@@ -176,14 +176,27 @@ footer{border-top:1px solid var(--line);margin-top:28px}footer .w{padding-block:
 .un.tap{cursor:pointer;transition:background-color .14s}main>section.w>.mock{max-width:none}#fob,.mxs{border-radius:16px}@media(hover:hover){.un.tap:hover{background:var(--tint)}}
 .lkp .b,.lkp .b.s{background:rgba(255,255,255,.16);border-color:transparent;color:#fff;box-shadow:none}.lkp .b.p{background:#fff;color:#1d2b4f}input[type=checkbox],input[type=radio]{accent-color:var(--pri)}.ans{border-radius:14px}
 @media(hover:hover){.lkp .b.p:hover:not(:disabled){background:#e9edf8}.b:hover:not(:disabled){background:var(--b1h);border-color:transparent}.b.s:hover:not(:disabled){background:var(--b2h)}.b.p:hover:not(:disabled){background:light-dark(#2a3c6b,#c9d5f7)}.b.q:hover:not(:disabled),.b.s.q:hover:not(:disabled){background:var(--b2h)}.chip:hover{border-color:transparent;background:var(--b2h)}.b.sw:hover:not(:disabled){background:light-dark(#b9bfcf,#565d70)}.b.sw[aria-pressed=true]:hover:not(:disabled){background:light-dark(#1b613d,#5cbb8a)}.lkb .b:hover:not(:disabled){background:rgba(255,255,255,.26)}.b.kn:hover:not(:disabled){background:var(--b1);border-color:light-dark(#8e9cc2,#6d7ca3)}.hgo .b.p:hover:not(:disabled){background:#ffe267}.opt button:hover:not(:disabled){background:var(--b2);border-color:var(--pri)}}
+/* 로딩 화면: 로고의 세 칸이 차례로 찬다 */
+body:not(.rdy){background:#1d2b4f}body:not(.rdy)>#app,body:not(.rdy)>footer{visibility:hidden}
+#ld{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:#1d2b4f;color:#fff;transition:opacity .22s,visibility .22s}.rdy>#ld{opacity:0;visibility:hidden;pointer-events:none}
+#ld>div{display:grid;justify-items:center;gap:14px;padding:24px;text-align:center}#ld img{border-radius:18px}#ld b{font-size:26px;font-weight:800;letter-spacing:-.02em}#ld p{min-height:27px;color:#c9d1e6;font-size:16px}#ld p .b{margin-top:16px;background:#fff;color:#1d2b4f}
+.ldc{display:flex;gap:7px}.ldc i{width:34px;height:14px;border-radius:4px;box-shadow:inset 0 0 0 2px #5a6a94;overflow:hidden;position:relative}.ldc i::after{content:'';position:absolute;inset:0;background:#ffd93b;transform:scaleX(0);transform-origin:left;animation:ldf 1.8s ease-in-out infinite}.ldc i:nth-child(2)::after{animation-delay:.25s}.ldc i:nth-child(3)::after{animation-delay:.5s}#ld.no .ldc{display:none}
+@keyframes ldf{0%{transform:scaleX(0)}28%,68%{transform:scaleX(1);opacity:1}88%,100%{transform:scaleX(1);opacity:0}}@media (prefers-reduced-motion:reduce){.ldc i:nth-child(-n+2)::after{transform:none}}
 </style>
+<div id="ld" role="status"><div><img src="icon.svg" alt="" width="84" height="84"><b>IEN Mate</b><span class="ldc" aria-hidden="true"><i></i><i></i><i></i></span><p id="ldt"><span class="vh0">불러오는 중</span></p></div></div>
+<script>
+/* 로딩 화면. app.js가 첫 화면을 그리면 body에 rdy를 붙이고 지운다. 늦으면 말을 띄우고, 파일을 못 받으면 다시 열기 단추를 보인다 */
+(function () { var t = function (h) { var e = document.getElementById('ldt'); if (e && !document.body.classList.contains('rdy')) e.innerHTML = h; }, no = function () { t('불러오지 못했어요. 인터넷 연결을 확인하세요.<br><button type="button" class="b" onclick="location.reload()">다시 열기</button>'); document.getElementById('ld').className = 'no'; };
+  setTimeout(function () { t('불러오고 있어요'); }, 1800); setTimeout(function () { t('기록을 맞추고 있어요. 조금만 기다려 주세요.'); }, 5000); setTimeout(function () { if (!document.body.classList.contains('rdy')) no(); }, 25000);
+  addEventListener('error', function (e) { if (e.target && e.target.tagName === 'SCRIPT' && /(data|app|units|core)\.js/.test(e.target.src)) no(); }, true); })();
+</script>
 <div id="stp" aria-hidden="true"></div>
-<div id="app"><div class="hero"><div class="w"><div class="gap"><h1>IEN Mate</h1><p>불러오고 있어요. 처음 열 때는 몇 초 걸릴 수 있어요.</p></div></div></div></div>
+<div id="app"></div>
 <footer><div class="w sm mu"><p><b>IEN Mate</b> · IEN 32기 학생들을 위한 비공식 공부 어플입니다.<br><b>제작자: IEN 32기 홍준영</b></p><p style="margin:10px 0"><a class="b s" id="sgf" href="https://docs.google.com/forms/d/e/1FAIpQLSdzmGWp6oPtYl3FHkjwQIO2HagcDUtghIUiRJ2IpdCWq4xDmQ/viewform" target="_blank" rel="noopener">제작자에게 건의하기</a></p><p id="save"></p><p id="gf"></p>
 <details><summary>범위와 자료 출처</summary><p>Technical Maths, Further Maths, 생물은 IEN 신입생 배포용 실라버스의 주제와 학습 성과를 따랐어요. <b>화학은 실라버스에 주제 목록이 없어서</b>, 학습 성과와 평가 비중만 따르고 주제와 순서는 보통의 대학 예비 과정에 맞춘 추정이에요. 모든 설명과 문제는 이 앱이 만들었고 선생님이 검토한 것은 아니에요.</p><p>Integrated Maths는 NCUK IFY 실라버스(신입생 배포용)의 학기별 범위와 시험 비중을 따랐어요. 경영 1학기는 센터의 주차별 수업 순서, 2학기는 <a href="https://www.ncuk.ac.uk/wp-content/uploads/2025/09/International-Foundation-Year-Programme-and-Module-Overview-September-2025.pdf">2025년 9월 NCUK 모듈 안내</a>의 학습 성과로 짠 추정이에요. 경제 단원은 <a href="https://www.ncuk.ac.uk/wp-content/uploads/2024/04/International-Foundation-Year-Programme-and-Module-Overview.pdf">2024년 안내</a>의 주제 목록에 2025년 9월 안내의 목표와 학습 성과를 더했고, 1학기는 미시경제학, 2학기는 거시경제학으로 나눴어요. 경제와 경영의 평가 비중은 2025년 9월 안내, 등급과 점수는 <a href="https://www.ncuk.ac.uk/wp-content/uploads/2026/06/International-Foundation-Year-Programme-Overview-June-2026.pdf">2026년 6월 과정 안내</a> 기준이에요.</p><p>과제의 분량과 날짜는 화학과 생물은 IEN 신입생 배포용 실라버스, 경제와 경영은 2025년 9월 NCUK 안내를 따랐어요. 영어 과제는 IEN 자료를 못 구해서 <a href="https://ufc.edu.qa/insights-and-articles/english-for-academic-purposes-eap-with-ncuk-ify-an-alternative-to-ielts/">다른 NCUK 센터(UFC Qatar)의 안내</a>를 참고했어요. 센터에서 받은 자료와 다르면 센터 자료가 맞아요.</p></details></div></footer>
 <script>window.IEN_PUSH = 'https://ien-mate.algak809.workers.dev';
 window.IEN_FB = { apiKey: 'AIzaSyCqtWuejvQ5fBoJHH47FMc65pDFlmTsPgk', authDomain: 'ien-mate-ee413.firebaseapp.com', projectId: 'ien-mate-ee413', storageBucket: 'ien-mate-ee413.firebasestorage.app', messagingSenderId: '300007042276', appId: '1:300007042276:web:86423cd9d877b92550d0f1' };</script>
 <script src="data.js?v=720da449"></script>
-<script src="app.js?v=e66ac8f9"></script>
+<script src="app.js?v=b6e88d28"></script>
 </body>
 </html>

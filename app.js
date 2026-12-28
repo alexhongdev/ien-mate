@@ -2914,7 +2914,7 @@ const boot = async d => {
   if (S.cfg && d.view && V[d.view]) view = d.view;
   if (GRAPHS[d.gsel]) gsel = d.gsel; if (d.gi) gi = d.gi; if (d.wd) wd = Object.assign(wd, d.wd); if (S.cfg && d.ses) ses = d.ses; if (d.wr && (!d.wr.id || WR[d.wr.id])) wr = Object.assign(wr, d.wr);
   if (d.wv) wv = Object.assign(wv, d.wv);
-  if (S.cfg) lkLoad(); lkRdy = 1; render();
+  if (S.cfg) lkLoad(); lkRdy = 1; render(); document.body.classList.add('rdy'); setTimeout(() => document.getElementById('ld')?.remove(), 400);
   if (ntHas && ntOn()) { LS('oreumak-nt', { ...ntL(), sig: '' }); navigator.serviceWorker.register('sw.js').then(ntSync, () => {}); ntTick(); if (!document.hidden) awBack(); } setInterval(ntTick, 20000);
   if (d.form && document.getElementById('ans')) document.getElementById('ans').value = d.form;
   if (d.set) for (const [i, v] of d.set) { const e = document.getElementById(i); if (e) e.value = v; }
