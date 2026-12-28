@@ -230,7 +230,7 @@ let onSnap = null, clT = 0, clN = 0, clBusy = 0, pullAt = 0;
 async function cloudOn(use, only) {
   const cloud = (async () => {
     const [db, user] = await Promise.all([use('db'), use('user')]);
-    if (!db || !user) { if (FBK && LS('oreumak-in')) { try { localStorage.removeItem('oreumak-in'); } catch (e) {} fbM = '로그인이 풀렸어요. 다시 로그인하면 이어서 맞춰요. 기록은 이 기기에 그대로 있어요.'; } return only(); }
+    if (!db || !user) { if (FBK && LS('oreumak-in')) { try { localStorage.removeItem('oreumak-in'); localStorage.removeItem('oreumak-gx'); } catch (e) {} fbM = '로그인이 풀렸어요. 다시 로그인하면 이어서 맞춰요. 기록은 이 기기에 그대로 있어요.'; } return only(); }
     const id = await user.id(); if (!id) return only(); myId = id;
     dbRef = db.collection('data/users/' + id).doc('oreumak'); wrCloud(db.collection('data/users/' + id + '/lists/writing'));
     dbRef.onSnapshot(onSnap = s => {
@@ -1996,14 +1996,17 @@ const fbBox = () => { const m = fbMe(); if (!FBK) return ''; if (!m) return INAP
   return `<div class="gap" style="gap:8px"><p><b>${esc(m.e || '구글 계정')}</b>로 로그인했어요. <span class="sm mu" id="sva">${svAt()}</span></p>${fbA ? `<div class="mis gap" role="alertdialog" aria-label="확인" tabindex="-1" id="gask"><p>${fbA === 'out' ? '로그아웃하면 <b>이 기기의 기록은 지워지고</b> 온라인에는 남아요. 다시 로그인하면 돌아와요.' : '<b>온라인에 저장한 기록을 모두 지우고</b> 로그아웃해요. 이 기기의 기록은 남아요. 지운 온라인 기록은 되돌릴 수 없어요.'}</p><div class="row"><button type="button" class="b p" data-a="${fbA === 'out' ? 'gout' : 'gwipe'}">${fbA === 'out' ? '로그아웃하기' : '온라인 기록 지우기'}</button><button type="button" class="b" data-a="gask" data-v="">취소</button></div></div>` : '<div class="row"><button type="button" class="b s" data-a="gsync">지금 맞추기</button><button type="button" class="b s" data-a="gask" data-v="out">로그아웃</button><button type="button" class="b s" data-a="gask" data-v="wipe">온라인 기록 지우기</button></div>'}<p class="sm" id="gm" role="status">${esc(fbM)}</p></div>`; };
 // 오늘 탭: 로그인 단추가 목표 탭 맨 아래에만 있으면 못 찾는다. 로그인하거나 '안 할래요'를 누를 때까지 보인다(oreumak-gx, 기기마다)
 const fbNote = () => { if (!FBK || INAPP || fbMe() || LS('oreumak-gx')) return ''; return `<div class="ppn" id="gnt"><div><p><b>휴대폰과 컴퓨터에서 이어서 공부하세요.</b></p><p>같은 구글 계정으로 로그인하면 기록이 똑같이 보여요. 안 해도 쓸 수 있어요.</p><p class="sm" id="gm" role="status">${esc(fbM)}</p></div><div class="row">${fbBtn('구글로 로그인하기')}<button type="button" class="b s" data-a="gno">안 할래요</button></div></div>`; };
-const fbSay = t => { fbM = t; const e = document.getElementById('gm'); if (e) e.textContent = t; };
+const fbSay = t => { fbM = t; for (const i of ['gm', 'gfm']) { const e = document.getElementById(i); if (e) e.textContent = t; } };
+// 모든 화면의 맨 아래에 로그인 단추를 둔다. 오늘 탭의 안내를 닫아도 언제든 로그인할 수 있게. 공부 중과 잠금 중에는 숨긴다
+const fbFoot = () => { const e = document.getElementById('gf'); if (!e) return; const on = FBK && !INAPP && !fbMe() && !!S.cfg && !ses && !S.lk && !document.getElementById('gm'); if (on === !!e.firstChild) return; e.innerHTML = on ? `${fbBtn('구글로 로그인하기').replace('"b"', '"b s"')}<span id="gfm" role="status">${esc(fbM)}</span>` : ''; const b = e.querySelector('button'); if (b) b.onclick = () => ACT.gin('', b); };
+let ginN = 0;
 const GACT = {
   bkup(v) { const x = BAK[+v]; if (!x) return; let o; try { o = JSON.parse(x.s); } catch (e) { return; } const z = S.rz || 0, r = S.rev, vv = S.vv; bakPut(S, '되살리기 전'); const n = mg({ ...cp(own(S)), rz: 0 }, { ...cp(o), rz: 0 }), A = flat(S), Q = flat(o); for (const k in Q) if (Q[k] > (A[k] || 0)) A[k] = Q[k]; const L = unDl({ dl: { x: { v: 0, c: A } } }); n.log = L.log; n.cd = L.cd; n.rz = z; n.tb = {}; for (const k of [...MK, ...MA]) for (const x of MA.includes(k) ? (o[k] || []).map(aid) : Object.keys(o[k] || {})) if (S.tb?.[k + '|' + x]) { n.mt[k + '|' + x] = Date.now(); if (MA.includes(k)) { if (!n[k].some(y => aid(y) === x)) n[k].push(o[k].find(y => aid(y) === x)); } else n[k][x] = n[k][x] ?? cp(o[k][x]); } n.rev = r; n.vv = vv; adopt(n); bakO = 1; bakM = '되살렸어요. 지금 기록에 더했어요.'; save(); const y = scrollY; render(); scrollTo(0, y); bakM = ''; },
   async gcp() { let c = 0; try { await navigator.clipboard.writeText(location.href); c = 1; } catch (e) {} const e = document.getElementById('iam'); if (e) e.textContent = c ? '복사했어요. 사파리나 크롬 주소창에 붙여 넣으세요.' : location.href; },
   async gin(v, b) {
-    b.disabled = true; fbSay('구글 로그인 창을 확인하세요.');
-    try { const F = await fbLoad(), u = await F.in(); LS('oreumak-in', { e: u.email }); }
-    catch (e) { const c = String(e && e.code || ''); if (b.isConnected) b.disabled = false; return fbSay(/closed|cancelled/.test(c) ? '로그인을 취소했어요.' : /blocked/.test(c) ? '브라우저가 로그인 창을 막았어요. 팝업을 허용하고 다시 눌러 주세요.' : /unauthorized-domain/.test(c) ? '이 주소에서는 아직 로그인할 수 없어요. 제작자에게 알려 주세요.' : /network|load/.test(c) ? '인터넷 연결을 확인하고 다시 눌러 주세요.' : '로그인하지 못했어요. 잠시 뒤에 다시 해 보세요.'); }
+    const id = ++ginN, free = () => { if (b.isConnected) b.disabled = false; }; b.disabled = true; fbSay('구글 로그인 창을 확인하세요.'); setTimeout(() => { if (id === ginN && !fbMe()) { free(); fbSay('구글 로그인 창을 확인하세요. 창을 닫았거나 안 보이면 다시 눌러 주세요.'); } }, 3000); // 휴대폰에서는 창을 닫아도 늦게 알거나 모른다
+    try { const F = await fbLoad(), u = await F.in(); if (fbMe()) return; LS('oreumak-in', { e: u.email }); b.disabled = true; }
+    catch (e) { const c = String(e && e.code || ''); if (id !== ginN || fbMe()) return; free(); return fbSay(/closed|cancelled/.test(c) ? '로그인을 취소했어요.' : /blocked/.test(c) ? '브라우저가 로그인 창을 막았어요. 팝업을 허용하고 다시 눌러 주세요.' : /unauthorized-domain/.test(c) ? '이 주소에서는 아직 로그인할 수 없어요. 제작자에게 알려 주세요.' : /network|load/.test(c) ? '인터넷 연결을 확인하고 다시 눌러 주세요.' : '로그인하지 못했어요. 잠시 뒤에 다시 해 보세요.'); }
     noW = 0; sv.st = 'wait'; fbSay('기록을 맞추는 중이에요.'); let bad = 0; await cloudOn(async n => IENFB.use(n), () => { bad = noW = 1; sv.st = 'local'; svNote(); });
     for (let i = 0; i < 50 && !canCloud && !bad; i++) await new Promise(f => setTimeout(f, 200));
     fbSay(bad || !canCloud ? '로그인은 했지만 온라인에 연결하지 못했어요. 기록은 이 기기에 저장돼 있어요.' : '이제 다른 기기에서도 같은 계정으로 로그인하면 이어져요.'); if (S.cfg && view === 'setup' && !ses) go('today'); else if (!ses) { const y = scrollY; render(); scrollTo(0, y); }
@@ -2629,7 +2632,7 @@ function render() {
       if (k) k.insertAdjacentHTML('afterend', h); else c.insertAdjacentHTML('afterbegin', `<div>${h}</div>`); } }
   if (ses && ses.step === 'read' && FML[ses.u]) { // 배우는 화면에는 공식 단추를 붙인다. 문제를 풀 때는 스스로 떠올려야 해서 안 붙인다
     const h = `<button class="b s" data-a="fopen" data-v="${ses.u}">공식</button>`, b = app.querySelector('.study [data-a=ptab]'); if (b) { b.parentElement.classList.add('row'); b.insertAdjacentHTML('afterend', h); } else app.querySelector('.study')?.insertAdjacentHTML('afterbegin', `<div>${h}</div>`); }
-  tpInit(); clearInterval(tick); if (ses) { clock(); tick = setInterval(clock, 1000); }
+  fbFoot(); tpInit(); clearInterval(tick); if (ses) { clock(); tick = setInterval(clock, 1000); }
   const a = document.getElementById('ans') || (ses && document.getElementById('nx')); if (a) a.focus({ preventScroll: true });
 }
 // 탭에 없는 화면은 어느 탭에서 왔는지 기억했다가 왼쪽 위의 뒤로 단추로 돌아간다
