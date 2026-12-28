@@ -1,0 +1,2567 @@
+{
+const app = document.getElementById('app'), ALLU = UNITS.slice(), BY = Object.fromEntries(ALLU.map(u => [u.id, u]));
+{ const q = k => { const [u, a, b] = k.split(':'); return a === 'e' ? EASY[u] && EASY[u].q[b] : BY[u] && BY[u].q[a]; }; for (const k in OPTFIX) { const x = q(k); if (x) for (const i in OPTFIX[k]) x[2][i] = OPTFIX[k][i]; } for (const k in QNEW) { const x = q(k); if (x) QNEW[k].forEach((v, i) => x[i] = v); } } // optfix.js
+const GR = ['U', 'E', 'D', 'C', 'B', 'A', 'A*'], PT = { U: 0, E: 16, D: 24, C: 32, B: 40, A: 48, 'A*': 56 }, PC = { U: '35% 미만', E: '35–39%', D: '40–49%', C: '50–59%', B: '60–69%', A: '70–79%', 'A*': '80% 이상' };
+const EXAM = { math: [['1학기말 시험(1학기 전체)', 40], ['Paper 1(심화 미적분, 수치해석)', 30], ['Paper 2(확률분포, 통계)', 30]], econ: [['사례 보고서(15주차)', 40], ['기말 시험', 60]], biz: [['창업 프로젝트와 성찰 일지', 60], ['기말 시험(전 범위)', 40]],
+  tech: [['1학기말 시험(1학기 전체)', 50], ['기말 시험(2학기 전체)', 50]], fm: [['1학기말 시험(1학기 전체)', 50], ['기말 시험(2학기 전체)', 50]], chem: [['1학기 시험(15주차)', 20], ['실습과 보고서(20주차)', 20], ['기말 시험(30주차)', 60]], bio: [['1학기 시험(15주차)', 30], ['연구 보고서(25주차)', 20], ['기말 시험(30주차)', 50]] };
+const COURSE = { econ: ['사례 보고서', 40], biz: ['창업 프로젝트와 성찰 일지', 60], chem: ['실습과 보고서', 20], bio: ['연구 보고서', 20] }; // 시험이 아닌 점수
+/* 과목은 일곱 개 중 세 개를 고른다(S.cfg.subs). UNITS에는 고른 과목의 단원만 남고, 안 고른 과목의 기록은 S.off에 보관했다가 다시 고르면 돌아온다.
+   Integrated와 Technical은 함께 들을 수 없어서, 겹치는 단원은 하나를 같이 쓰고 고른 쪽의 이름을 단다. TS: Technical에도 있는 수학 단원의 순서와 학기 */
+const DSUB = ['math', 'econ', 'biz'], ALLS = Object.keys(SUBJECTS), U0 = ALLU.map(u => [u, u.s, u.sem, u.paper]), HK = Object.keys(HQ);
+const TS = [['m1', 'm2', 'm4', 'm13', 'm5', 'm15', 't14', 'm3', 't15', 't1', 't2', 'm9', 'm14', 't3', 'm10', 'm16', 't16', 'm11', 'm12', 'm17'], ['t4', 't5', 'n1', 'n5', 't6', 'n2', 't7', 't8', 'n3', 'n4', 't9', 't10', 't11', 'm6', 'm7', 't12', 't17', 't13']];
+let SK = DSUB, MS = 'math', GSUB = [], FB = [], FE = [], ACTU = new Set(), pick3 = null;
+const subsOk = a => Array.isArray(a) && a.length === 3 && new Set(a).size === 3 && a.every(x => SUBJECTS[x]) && !(a.includes('math') && a.includes('tech'));
+const HQK = () => HK.filter(id => HQ[id].p.every(p => ACTU.has(p.u))), ES = () => ESSAYS.filter(x => SK.includes(x.s));
+const BKS = { ebase: 'econ', zbase: 'biz', fbase: 'fm', cbase: 'chem', bbase: 'bio' }, bkey = s => s === MS ? 'base' : Object.keys(BKS).find(k => BKS[k] === s) || 'base'; // 기초 묶음의 이름과 과목
+// 목표는 지금 예상 성적보다 낮을 수 없다. 예상을 올리면 목표도 따라 올라간다
+const tarOf = (c, t) => GR.indexOf(t) < GR.indexOf(c) ? c : t, tarG = c => GR.slice(GR.indexOf(c)).map(x => [x, `${x} ${PC[x]}`]);
+const tarFit = s => { const c = document.getElementById('cur-' + s).value, t = document.getElementById('tar-' + s), v = tarOf(c, t.value); t.innerHTML = tarG(c).map(([k, x]) => `<option value="${k}"${k === v ? ' selected' : ''}>${x}</option>`).join(''); };
+const TARN = '<p class="sm mu">목표는 지금 예상 성적과 같거나 높게만 고를 수 있어요. 예상 성적을 더 높게 바꾸면 목표도 함께 올라가요.</p>';
+function useSubs() {
+  const c = S.cfg, a = c && subsOk(c.subs) ? c.subs : !c && subsOk(pick3) ? pick3 : DSUB, t = a.includes('tech'); SK = ALLS.filter(x => a.includes(x));
+  for (const [u, s, m, p] of U0) { const i = s === 'math' && t ? (m ? TS.findIndex(L => L.includes(u.id)) + 1 : 0) : -1, on = i > 0 || i === 0 && !m; u.s = on ? 'tech' : s; u.sem = on ? i : m; u.paper = on ? 0 : p; }
+  const L = ALLU.filter(u => SK.includes(u.s)), T = TS.flat(), at = u => u.s === 'tech' && u.sem ? T.indexOf(u.id) : -1; if (t) { const ix = L.flatMap((u, i) => u.s === 'tech' && u.sem ? [i] : []), so = ix.map(i => L[i]).sort((x, y) => at(x) - at(y)); ix.forEach((i, k) => { L[i] = so[k]; }); }
+  UNITS.length = 0; UNITS.push(...L); ACTU = new Set(L.map(u => u.id)); for (const id of HK) HQ[id].s = BY[HQ[id].p[0].u].s;
+  MS = t ? 'tech' : a.includes('math') ? 'math' : ''; FB = L.filter(u => u.s === MS && !u.sem); FE = L.filter(u => u.s === 'econ' && !u.sem);
+  GSUB = SK.flatMap(k => [[k, SUBJECTS[k].ko, k]].concat(k === MS || Object.values(BKS).includes(k) ? [[bkey(k), k === MS ? '수학 기초' : SUBJECTS[k].ko + ' 기초', k]] : [])); // 고른 과목 순서대로, 과목 바로 뒤에 그 과목의 기초
+  if (c) for (const s of SK) { c.cur[s] = c.cur[s] || 'C'; c.tar[s] = c.tar[s] || 'A'; c.adj[s] = c.adj[s] || 1; c.tar[s] = tarOf(c.cur[s], c.tar[s]); }
+  // 기록 옮기기: 안 고른 과목은 보관함으로, 다시 고른 과목은 제자리로
+  const O = S.off = S.off || {}, one = k => k, col = k => k.split(':')[0], hq = id => HQ[id] && HQ[id].p.every(p => ACTU.has(p.u)), on = x => ACTU.has(x);
+  const W = { units: on, stat: on, wrong: k => on(col(k)), seen: k => on(col(k)), cards: k => k[0] === 'g' ? UNITS.some(u => ug(u).includes(k.split(':')[1])) : on(k.split(':')[1]), hq, hl: k => hq(k.split('.')[0]), cq: k => on(k.split('~')[0]) };
+  for (const m in W) { const A = S[m], B = O[m] = O[m] || {}; for (const k in A) if (!W[m](k) && (m !== 'units' && m !== 'stat' || BY[k])) { B[k] = A[k]; delete A[k]; } for (const k in B) if (W[m](k)) { if (!A[k]) A[k] = B[k]; delete B[k]; } }
+  if (S.hv && !hq(S.hv.id)) S.hv = null;
+  if (S.plan) S.plan.items = S.plan.items.filter(i => i.done && i.k !== 'learn' || !i.u || on(i.u));
+  if (!GSUB.some(g => g[0] === gsub(gsel))) gsel = (GSUB.map(g => glist(g[0])[0]).find(Boolean)) || 'market';
+  if (wd.s !== 'all' && !GSUB.some(g => g[0] === wd.s)) wd.s = 'all'; wd.u = wU(wd).filter(on);
+  for (const [v, set] of [[tsub, () => tsub = 'all'], [hs, () => hs = ''], [hws, () => hws = SK[0]], [sm.s, () => sm.s = '']]) if (v && v !== 'all' && !SK.includes(v)) set(); if (!SK.includes(hws)) hws = SK[0];
+  if (wr.s !== 'all' && !SK.includes(wr.s)) wr.s = 'all'; pz = pz && clOf(pz.id) && on(clOf(pz.id).u) ? pz : null;
+}
+const nmW = s => (s === 'etc' ? '영어' : SUBJECTS[s].ko).replace('(', '<wbr>('); // 좁은 칸에서는 괄호 앞에서 줄을 바꾼다
+const DEG = Object.fromEntries(MAJORS.flatMap(([, a]) => a).map(x => [x.id, x])), deg = (c = S.cfg) => DEG[c && c.deg] || DEG.none; // 학과
+const degSel = (id, v) => `<select id="${id}">${MAJORS.map(([g, a]) => { const o = a.map(x => `<option value="${x.id}"${x.id === v ? ' selected' : ''}>${x.t}</option>`).join(''); return g && g !== '기타' ? `<optgroup label="${g}">${o}</optgroup>` : o; }).join('')}</select>`;
+/* 학과 찾기. 한글이나 영어 이름으로 찾아서 누르면 아래 목록에서 골라진다. 띄어쓰기와 가운뎃점은 무시한다 */
+const dgK = s => s.toLowerCase().replace(/[\s·,–()-]/g, ''), dgN = MAJORS.flatMap(([, a]) => a).filter(x => !/^(none|other)$/.test(x.id)).length;
+const degBox = (id, v, t) => `<div class="gap" style="gap:10px"><label class="f">${t}<input type="search" data-dgq="${id}" autocomplete="off" enterkeyhint="search" placeholder="예: 간호, 디자인, Law"></label><div class="dgr" data-dgr="${id}" role="group" aria-label="찾은 학과"></div><p class="sm mu" data-dgs="${id}" role="status">${dgN}개 학과가 있어요. 이름을 적어서 찾거나 아래 목록에서 고르세요.</p>${degSel(id, v).replace('<select', `<select aria-label="학과 목록"`)}</div>`;
+function dgFind(el) {
+  const id = el.dataset.dgq, q = dgK(el.value), R = document.querySelector(`[data-dgr=${id}]`), P = document.querySelector(`[data-dgs=${id}]`), cur = document.getElementById(id).value; if (!q) { R.innerHTML = ''; P.textContent = `${dgN}개 학과가 있어요. 이름을 적어서 찾거나 아래 목록에서 고르세요.`; return; }
+  const at = x => { const a = dgK(x.t), b = dgK(x.en || ''), w = (x.en || '').toLowerCase().split(/\s+/).some(y => y.startsWith(q)); return a.startsWith(q) ? 0 : a.includes(q) ? 1 : w || b.startsWith(q) ? 2 : q.length > 3 && b.includes(q) ? 3 : 9; };
+  const L = MAJORS.flatMap(([, a]) => a).filter(x => !/^(none|other)$/.test(x.id)).map(x => [x, at(x)]).filter(x => x[1] < 9).sort((a, b) => a[1] - b[1]).map(x => x[0]);
+  R.innerHTML = L.slice(0, 30).map(x => `<button type="button" class="chip" data-dgp="${id}|${x.id}" aria-pressed="${x.id === cur}">${x.t}</button>`).join('');
+  P.textContent = L.length ? `${L.length}개를 찾았어요.${L.length > 30 ? ' 서른 개만 보여요. 더 자세히 적어 보세요.' : ' 누르면 골라져요.'}` : '찾는 학과가 없어요. 짧게 적어 보거나 비슷한 학과를 고르세요. 그래도 없으면 목록 맨 끝의 ‘선택지에 없어요’를 고르세요.';
+}
+addEventListener('input', e => { if (e.target.dataset && e.target.dataset.dgq) { e.stopPropagation(); dgFind(e.target); } }, true);
+for (const k of ['change', 'keydown']) addEventListener(k, e => { if (e.target.dataset && e.target.dataset.dgq && (k === 'change' || e.key === 'Enter')) { e.stopPropagation(); if (k === 'keydown') e.preventDefault(); } }, true); // 엔터를 쳐도 설정이 저장되지 않게
+addEventListener('click', e => {
+  const b = e.target.closest?.('[data-dgp]'); if (!b) return; const [id, v] = b.dataset.dgp.split('|'), s = document.getElementById(id); s.value = v; s.dispatchEvent(new Event('change', { bubbles: true }));
+  const q = document.querySelector(`[data-dgq=${id}]`); q.value = ''; dgFind(q); document.querySelector(`[data-dgs=${id}]`).innerHTML = `<b>${DEG[v].t}</b>${JO(DEG[v].t) === '가' ? '를' : '을'} 골랐어요.`; document.getElementById(id).focus({ preventScroll: true });
+}, true);
+const needNote = n => { const has = (pkd().length < 3 ? [] : n.match(/수학|물리|화학|생물/g) || []).filter((x, i, a) => a.indexOf(x) === i), ok = x => x === '수학' ? !!MS || SK.includes('fm') : SK.includes({ 화학: 'chem', 생물: 'bio' }[x]), y = has.filter(ok), z = has.filter(x => !ok(x)); return `<p class="sm">${y.length ? `지금 고른 과목에 있어요: <b>${y.join(', ')}</b>. ` : ''}${z.length ? `지금 고른 과목에 없어요: <b>${z.join(', ')}</b>. ` : ''}IFY는 과목을 세 개만 고르니까, 과목을 정하기 전에 센터와 먼저 상담하세요.${n.includes('물리') ? ' 물리는 아직 이 앱에 없어요.' : ''}</p>`; };
+// 과목마다 전공 가중치. 이과 과목은 학과가 그 과목을 원하면 더 준다
+const degW = s => { const m = deg(), f = m.f; return s === 'econ' ? f[1] : s === 'biz' ? f[2] : s === 'chem' ? (/화학/.test(m.need || '') ? 1.4 : 1) : s === 'bio' ? (/생물/.test(m.need || '') ? 1.4 : 1) : f[0]; };
+const degNote = m => `<p>${m.d}</p>${m.need ? `<p><b>보통 필요한 과목: ${m.need}</b></p>` : ''}${m.need ? needNote(m.need) : ''}<p class="sm">${m.k === 'math' ? '<b>수학 성적이 중요해요.</b> ' : m.k === 'more' ? '<b>다른 조건이 있을 수 있어요.</b> ' : ''}${m.n}</p>`;
+const GAPS = [1, 3, 7, 14], BLOCK = 25, PASS = .8;
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const day = (n = 0) => { const d = new Date(); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const mix = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const fresh = () => ({ v: 1, rev: 0, cfg: null, units: {}, wrong: {}, log: {}, cards: {}, stat: {}, seen: {}, tests: [], why: [], pp: [], hq: {}, hl: {}, hv: null, how: [], cq: {}, cl: [], off: {}, st: null, lk: null, lh: [], po: null, rq: [], dr: '', rvd: {}, wk: {}, tm: null, wr: {}, lp: {}, sp: 1, born: '', plan: null, level: 3, levelDay: day() });
+let lkRdy = 0, S = fresh(), view = 'today', ses = null, gsel = 'hpow', gi = {}, ask = 0, said = '', wd = { q: '', s: 'all', u: '', o: 'unit', h: '' }, tsub = 'all', dbRef = null, canCloud = false, tick = 0;
+
+/* ---------- 저장 ---------- */
+const note = t => { document.getElementById('save').textContent = t; };
+/* 저장은 세 겹이다. 1) localStorage 2) IndexedDB 거울 (localStorage가 지워지거나 꽉 찼을 때) 3) 온라인.
+   sy: 온라인과 마지막으로 같았던 rev {id 사용자, r}. S.rev가 이보다 크면 아직 안 올린 것이 있다. 그 사이 다른 기기의 기록이 올라왔으면 덮어쓰지 않고 합친다(mg)
+   sv: st 지금 상태(cloud 온라인, wait 다시 시도 중, local 이 기기만), at 마지막으로 온라인에 저장한 때. noW: 이 사람은 온라인에 쓸 수 없다 */
+let saving = false, again = false, noW = 0, pushT = 0, pushN = 0, pushed = 0, myId = ''; const sv = { st: 'local', at: 0, bad: 0 };
+const LS = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); return 1; } catch (e) { return null; } };
+const sy = () => { const x = LS('oreumak-sy'); return x && x.id === myId ? x.r : null; }, sySet = r => LS('oreumak-sy', { id: myId, r });
+const idb = (m, f) => new Promise(res => { try { const q = indexedDB.open('oreumak', 1); q.onupgradeneeded = () => q.result.createObjectStore('k'); q.onerror = q.onblocked = () => res(null); q.onsuccess = () => { const d = q.result; try { const x = d.transaction('k', m), a = f(x.objectStore('k')); x.oncomplete = () => { d.close(); res(a && a.result !== undefined ? a.result : 1); }; x.onerror = x.onabort = () => { d.close(); res(null); }; } catch (e) { d.close(); res(null); } }; } catch (e) { res(null); } });
+const idGet = k => Promise.race([idb('readonly', s => s.get(k)), new Promise(f => setTimeout(f, 1500, null))]).then(x => x === 1 ? null : x), idPut = (k, v) => idb('readwrite', s => s.put(v, k));
+let mirT = 0; const mirror = now => { clearTimeout(mirT); const go = () => { idPut('S', JSON.stringify(S)).then(x => { if (!x && sv.bad) svNote(); }); idPut('txt', JSON.stringify(txt)); }; now ? go() : mirT = setTimeout(go, 600); };
+function svNote() {
+  const hm = d => d.toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' });
+  note(sv.st === 'cloud' ? `기록이 온라인에 저장돼 있어요${sv.at ? ` (${hm(new Date(sv.at))})` : ''}. 같은 Claude 계정이면 다른 기기에서도 이어서 할 수 있어요.` : sv.st === 'wait' ? '이 기기에는 저장했어요. 온라인에는 연결되는 대로 저절로 저장할게요.' : sv.bad ? '이 브라우저가 저장을 막고 있어요. 시크릿 창이면 일반 창에서 열어 주세요.' : APL ? '나가기 전에 목표 탭에서 기록을 백업하세요. 아이폰, 아이패드, 사파리에서는 브라우저를 닫으면 기록이 사라질 수 있어요.' : '기록은 이 기기의 브라우저에만 저장돼요. 브라우저 기록을 지우면 사라지니, ' + (WEB ? '일주일에 한 번은' : '나가기 전에') + ' 목표 탭에서 백업해 두면 안전해요.');
+  const e = document.getElementById('svs'); if (e) e.innerHTML = svSt();
+}
+function save() {
+  S.rev = Math.max(Date.now(), S.rev + 1); sv.bad = LS('oreumak', S) ? 0 : 1; mirror();
+  if (canCloud && !noW) { clearTimeout(pushT); pushT = setTimeout(push, 700); } else if (sv.bad) svNote();
+}
+const svFit = o => { const n = x => new Blob([JSON.stringify(x)]).size; if (n(o) < 235e3) return o; for (const f of [x => x.rq = (x.rq || []).slice(-300), x => { x.pv = {}; x.pvl = {}; }, x => x.mx = null, x => { for (const d in x.log) if (d < day(-400)) delete x.log[d]; }]) { f(o); if (n(o) < 235e3) break; } return o; }; // 문서 하나는 256KB까지
+async function push() {
+  if (!canCloud || noW || !dbRef) return;
+  if (saving) { again = true; return; }
+  clearTimeout(pushT); saving = true; const r = S.rev; let x = '';
+  pushed = r;
+  try { await Promise.race([dbRef.set(svFit(JSON.parse(JSON.stringify(S)))), new Promise((_, f) => setTimeout(f, 25000, { code: 'timeout' }))]); } catch (e) { x = e && e.code || 'unavailable'; }
+  saving = false;
+  if (!x) { pushN = 0; sySet(r); sv.st = 'cloud'; sv.at = Date.now(); svNote(); if (again || S.rev > r) { again = false; push(); } return; }
+  again = false;
+  if (/^(invalid_argument|not_granted|revoked|capability|quota)/.test(x)) { noW = 1; sv.st = 'local'; } else { sv.st = 'wait'; clearTimeout(pushT); pushT = setTimeout(push, Math.min(12e4, 4000 * 2 ** pushN++)); }
+  svNote();
+}
+/* 두 기록을 합친다. a가 더 나중 것. 설정은 a를 따르고, 배운 것은 둘 중 더 나아간 쪽을 남긴다. 초기화하거나 불러온 기록(rz)이 있으면 그 전의 기록은 섞지 않는다 */
+function mg(a, b) {
+  if ((a.rz || 0) !== (b.rz || 0)) return JSON.parse(JSON.stringify((a.rz || 0) > (b.rz || 0) ? a : b));
+  const o = JSON.parse(JSON.stringify(a)), B = JSON.parse(JSON.stringify(b)), obj = x => x && typeof x === 'object' && !Array.isArray(x);
+  const each = (k, f) => { if (!obj(B[k])) return; o[k] = obj(o[k]) ? o[k] : {}; for (const i in B[k]) o[k][i] = i in o[k] ? f(o[k][i], B[k][i], i) : B[k][i]; }, sa = a.seen || {}, sb = b.seen || {};
+  for (const k in { ...(a.wrong || {}), ...(b.wrong || {}) }) if ((sb[k] || 0) > (sa[k] || 0)) { if (b.wrong[k]) o.wrong[k] = B.wrong[k]; else delete o.wrong[k]; } // 더 많이 푼 쪽의 결과를 따른다
+  const max = (x, y) => typeof x === 'number' && typeof y === 'number' ? Math.max(x, y) : x;
+  each('seen', max); each('mxu', max); each('pv', max);
+  each('units', (x, y) => !!x.ok !== !!y.ok && (x.at || '') === (y.at || '') ? (x.ok ? x : y) : (y.at || '') > (x.at || '') || (y.at || '') === (x.at || '') && (y.n || 0) > (x.n || 0) ? y : x);
+  each('cards', (x, y) => (y[2] || 0) > (x[2] || 0) || (y[2] || 0) === (x[2] || 0) && y[0] > x[0] ? y : x);
+  each('stat', (x, y) => y[0] > x[0] ? y : x); each('log', (x, y) => { const z = { ...y }; for (const i in x) z[i] = max(x[i], y[i] ?? x[i]); return z; });
+  each('cq', (x, y) => y.due > x.due ? y : x); each('lp', (x, y) => { if (x.n !== y.n) return x.n > y.n ? x : y; const z = { ...x, u: { ...y.u, ...x.u }, f: { ...y.f, ...x.f }, q: { ...y.q, ...x.q } }; if ((y.H || []).length > (x.H || []).length) z.H = y.H; return z; });
+  for (const k of ['hq', 'hl', 'wr', 'wk', 'rvd', 'off', 'cd', 'tqm', 'rp']) each(k, x => x);
+  for (const k of ['tests', 'why', 'pp', 'cl', 'lh', 'mxh', 'how', 'rq']) if (Array.isArray(B[k])) { const A = o[k] || [], id = x => obj(x) && x.id ? x.id : JSON.stringify(x), h = new Set(A.map(id)); o[k] = B[k].filter(x => !h.has(id(x))).concat(A); }
+  if (o.plan && B.plan && o.plan.date === B.plan.date) for (const i of o.plan.items) if (!i.done && B.plan.items.some(x => x.done && x.k === i.k && x.u === i.u && x.w === i.w)) i.done = 1;
+  for (const k in B) if (o[k] === undefined || o[k] === null && !['mx', 'lk', 'hv', 'fc', 'tm'].includes(k)) o[k] = B[k];
+  return o;
+}
+function svTake(d, m) { // 밖에서 온 기록을 받는다. m: 이 기기에만 있는 것과 합쳐서 다시 올린다
+  if (m) { const [a, b] = d.rev > S.rev ? [d, S] : [S, d], n = mg(a, b); n.rev = Math.max(d.rev, S.rev); adopt(n); save(); } else { adopt(d); LS('oreumak', S); mirror(); }
+  if (!ses && !document.activeElement?.closest?.('form,#rpp')) render();
+}
+// 시험 날짜가 하나뿐이던 때의 설정: 세 과목에 똑같이 넣는다
+const exMig = () => { const c = S.cfg; if (!c || c.ex) return; c.ex = {}; if (isD(c.exam || '')) for (const s of ALLS) c.ex[s] = c.exam; delete c.exam; };
+// 단원을 나누기 전(sp 없음)의 기록을 새 단원으로 옮긴다. 통과한 단원을 나눈 것은 둘 다 통과로 둔다
+function spMig() {
+  const o = S.off || {}; SPLIT.mig(S, S.lp); SPLIT.mig(o); const kid = u => Object.keys(SPLIT.u).filter(c => SPLIT.u[c] === u), more = a => a && a.flatMap(u => [u, ...kid(u)]);
+  for (const k in S.lp || {}) { const L = S.lp[k]; if (L.fa) L.fa = more(L.fa); if (L.wk) L.wk = more(L.wk); }
+  if (S.fc) S.fc.ks = S.fc.ks.map(k => SPLIT.v[k] || k); if (S.mx && S.mx.Q.mc) for (const x of S.mx.Q.mc) x[0] = SPLIT.q[x[0]] || SPLIT.g[x[0]] || x[0];
+}
+const adopt = d => { const o = S.lk; S = Object.assign(fresh(), JSON.parse(JSON.stringify(d))); if (!d.sp) spMig(); exMig(); if (S.lk && lkRdy) { S.lk.a = Date.now(); if (o && o.id === S.lk.id) S.lk.g = Math.max(o.g, S.lk.g); } useSubs(); tidy(); };
+function tidy() { // 단원 구성이 바뀌면 없어진 단원과 문제의 기록을 지운다
+  if (S.cfg && S.cfg.deg === 'both') S.cfg.deg = 'ba'; // 없어진 '지리학 고민 중'
+  for (const k of ['units', 'stat']) for (const u in S[k]) if (!BY[u]) delete S[k][u];
+  for (const k in S.wrong) if (!make(k)) delete S.wrong[k];
+  for (const k in S.seen) if (!BY[k.split(':')[0]]) delete S.seen[k];
+  for (const k in S.cards) if (!card(k)) delete S.cards[k];
+  if (S.wx) { for (const u of ALLU) u.terms.forEach((x, i) => { if (S.wx[wX(x[0], x[1])]) delete S.cards['v:' + u.id + ':' + i]; }); delete S.wx; } // 예전의 ‘목록에서 빼기’. 처음 상태로 되돌리려던 것이라 기록만 지우고 목록에 돌려놓는다
+  if (S.fc) { const L = wAll(), n = S.fc.ks.length; if (S.fc.ks.some(k => !wOf(k, L)) || !n) S.fc = null; }
+  for (const k in S.wr) if (!WR[k]) delete S.wr[k];
+  for (const k in S.wk) if (!WORK[k] && !S.wk[k].custom || !Array.isArray(S.wk[k].st)) delete S.wk[k];
+  for (const p of S.pp) for (const q of p.qs) if (q.u && !BY[q.u]) q.u = '';
+  for (const k in S.hq) if (!HQ[k]) delete S.hq[k];
+  for (const k in S.hl) { const L = hpart(k); if (!L || !S.hl[k].l.every(i => L.c[i])) delete S.hl[k]; }
+  if (S.hv && !HQ[S.hv.id]) S.hv = null;
+  if (S.mx && (!SK.includes(S.mx.s) || (S.mx.Q.mc || []).some(x => x[2] ? !BY[x[0].split(':')[0]] : !BY[x[0].split(':')[0]]?.q[+x[0].split(':')[1]]) || (S.mx.Q.hq || []).some(x => !HQ[x[0]]) || ['sw', 'd', 'p', 'e'].some(k => (S.mx.Q[k] || []).some(id => !WR[id] && !DG[id.split('|')[0]])))) S.mx = null;
+  for (const k in S.cq) if (!cqOf(k)) delete S.cq[k];
+  S.cl = S.cl.filter(x => BY[x.u]);
+  if (S.plan) for (const i of S.plan.items) if (i.o && !BY[i.o]) delete i.o;
+  if (S.plan && S.plan.items.some(i => i.u && !BY[i.u])) { S.plan.items = S.plan.items.filter(i => !i.u || BY[i.u]); if (S.cfg && S.plan.date === day()) replan(); }
+}
+async function load() {
+  let local = LS('oreumak'); const m = await idGet('S').then(x => { try { return JSON.parse(x); } catch (e) { return null; } });
+  if (m && m.v && !(local && local.rev >= m.rev)) local = m;
+  if (local && local.v) { adopt(local); if (!LS('oreumak-wr')) { const w = await idGet('txt'); try { if (w) { txt = JSON.parse(w) || {}; wrLocal(); } } catch (e) {} } }
+  if (S.cfg) try { navigator.storage?.persist?.().catch(() => {}); } catch (e) {} // 브라우저가 자리가 모자랄 때 지우지 않게 부탁한다
+  const only = () => { noW = 1; sv.st = 'local'; svNote(); };
+  if (!window.claude || !claude.use) return only();
+  const cloud = (async () => {
+    const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]);
+    if (!db || !user) return only();
+    const id = await user.id(); if (!id) return only(); myId = id;
+    dbRef = db.collection('data/users/' + id).doc('oreumak'); wrCloud(db.collection('data/users/' + id + '/lists/writing'));
+    dbRef.onSnapshot(s => {
+      if (s.metadata && (s.metadata.fromCache || s.metadata.hasPendingWrites)) return;
+      const d = s.exists ? s.data() : null, first = !canCloud, b = sy(); canCloud = true;
+      if (first) { sv.st = d ? 'cloud' : sv.st; svNote(); user.can?.('data.write').then(x => { if (x === false) { noW = 1; sv.st = 'local'; svNote(); } }).catch(() => {}); }
+      if (!d) { if (first && S.rev) push(); return; }
+      if (d.rev === S.rev) { sySet(d.rev); return; }
+      if (d.rev === pushed) return; // 방금 내가 올린 것
+      if (b === null) { svTake(d, S.rev ? 1 : 0); sySet(d.rev); return; } // 이 기기에서 처음 만난 기록. 연결되기 전에 시작한 것이 있어도 예전 기록을 덮어쓰지 않는다
+      if (d.rev <= b) { if (first && S.rev > b) push(); return; }
+      if (S.rev > b) svTake(d, 1); else svTake(d);
+      sySet(d.rev);
+    }, e => { if (/^(revoked|not_granted|capability)/.test(e && e.code || '')) only(); else { sv.st = 'wait'; svNote(); } });
+  })().catch(only);
+  // 온라인에 저장한 적이 없고 이 기기에 기록이 있으면 오래 기다리지 않는다. 계정 없이 여는 사람은 온라인이 없다는 답이 늦게 온다. 늦게 온 기록은 svTake가 합친다
+  await Promise.race([cloud, new Promise(r => setTimeout(r, S.cfg && !LS('oreumak-sy') ? 700 : 6000))]);
+  if (!S.cfg && dbRef && !canCloud) await new Promise(r => { let n = 0; const t = setInterval(() => { if (canCloud || ++n > 20) { clearInterval(t); r(); } }, 200); });
+}
+
+/* ---------- 비율과 계획 ---------- */
+const gap = s => Math.max(0, GR.indexOf(S.cfg.tar[s]) - GR.indexOf(S.cfg.cur[s]));
+/* 과목마다 가장 가까운 시험 날짜 S.cfg.ex{과목: 날짜}. exL 남은 날(없으면 null), exF 가중치: 8주(56일) 앞부터 하루하루 커져서 시험 날 2.2배, 끝난 뒤 2주는 0.7배 */
+const exD = s => (S.cfg.ex || {})[s] || '', exL = s => isD(exD(s)) ? wgap(exD(s)) : null, exF = s => { const n = exL(s); return n === null || n < -14 || n > 56 ? 1 : n < 0 ? .7 : 1 + 1.2 * (56 - n) / 56; };
+const exS = () => SK.filter(s => exL(s) !== null && exL(s) >= 0).sort((a, b) => exL(a) - exL(b)), exV = () => Math.max(...SK.map(exF)) - Math.min(...SK.map(exF)) > .05; // 남은 시험(가까운 순), 과목마다 시험 가중치가 다른가
+const exTop = (P, s) => Math.max(...P.filter(x => exF(x.s) <= exF(s) + .05).map(x => x.p)); // 따라잡기의 기준. 시험이 더 가까워서 앞서간 과목은 견주지 않는다
+function shares() {
+  const w = {}; let sum = 0;
+  for (const s of SK) sum += w[s] = (1 + .5 * gap(s)) * degW(s) * (S.cfg.adj[s] || 1) * exF(s);
+  for (const s of SK) w[s] /= sum;
+  const low = SK.filter(s => w[s] < .2), rest = SK.filter(s => w[s] >= .2), t = rest.reduce((a, s) => a + w[s], 0);
+  if (low.length) { for (const s of low) w[s] = .2; for (const s of rest) w[s] *= (1 - .2 * low.length) / t; }
+  return w;
+}
+function pcts() { const w = shares(), o = {}; let left = 100; SK.forEach((s, i) => { o[s] = i === SK.length - 1 ? left : Math.round(w[s] * 100); left -= o[s]; }); return o; }
+const mins = (s, days) => { let t = 0; for (let i = 0; i < days; i++) t += (S.log[day(-i)] || {})[s] || 0; return t; };
+const okd = u => S.units[u.id] && S.units[u.id].ok;
+/* ---------- 회독 ----------
+   고른 범위의 단원을 모두 통과하고 최종 테스트까지 통과하면 끝. 1회독은 처음 통과한 것으로 세고, 2회독부터는 새 문제로 다시 통과해야 센다.
+   S.lp[범위]: n 몇 회독째, d0 시작한 날, u{단원: 이번 회독에 통과한 날}, q{과목: [맞음, 푼 수]}, rdy 다 돈 과목들, f{과목: [점수, 만점]} 최종 테스트, H 끝낸 회독.
+   wk 지난 최종 테스트에서 점수를 잃은 단원(먼저 나온다), fa 확실히 아는 단원(두 문제로 확인하고 넘긴다), ms 이번 최종 테스트에서 잃은 점수 */
+const lpO = (k = rng()) => { const L = S.lp = S.lp || {}; return L[k] = L[k] || { n: 1, d0: S.born || day(), u: {}, q: {}, rdy: '', f: {}, H: [] }; };
+const ld = u => !!okd(u) && (!u.sem || !inR(u) || lpO().n < 2 || !!lpO().u[u.id]); // 이번 회독에 끝낸 단원인가
+const lpU = s => UNITS.filter(u => u.sem && inR(u) && (!s || u.s === s));
+const lpP = () => SK.map(s => { const a = lpU(s), n = a.filter(ld).length; return { s, n, m: a.length, p: a.length ? n / a.length : 1 }; });
+const lpK = u => ['all', String(u.sem)], lpMk = u => { if (u.sem) for (const k of lpK(u)) { const L = lpO(k); if (!L.u[u.id]) L.u[u.id] = day(); for (const s in L.rt || {}) L.rt[s] = L.rt[s].filter(x => x !== u.id); } };
+/* 최종 테스트 통과 점수. 과목마다 따로 넘어야 그 회독이 끝난다. 못 넘은 과목은 점수를 많이 잃은 단원(rt, 네 개까지)을 다시 통과해야 새 시험지가 열린다. tr{과목: [[점수, 만점, 날]]} 본 것 모두 */
+const fnP = (n = lpO().n) => n < 2 ? 60 : n < 3 ? 70 : 80, pc1 = f => Math.floor(f[0] / f[1] * 100 + 1e-9), rtO = s => ((lpO().rt || {})[s] || []).filter(u => BY[u]), FNR = '1회독은 60%, 2회독은 70%, 3회독부터는 80%';
+const lpR = () => lpO().rdy === SK.join(); // 단원을 다 돌아서 최종 테스트가 열렸나
+const lpChk = () => { const L = lpO(); if (L.rdy !== SK.join() && lpP().every(x => x.n >= x.m)) { L.rdy = SK.join(); L.f = {}; L.tr = {}; L.rt = {}; save(); } };
+const lpFa = () => (lpO().fa || []).filter(u => BY[u] && !ld(BY[u])), lpWk = () => (lpO().wk || []).filter(u => BY[u] && !ld(BY[u])), lpNm = (n = lpO().n) => `${rng() === 'all' ? '' : RNM[rng()] + ' '}${n}회독`;
+/* 따라잡기: 가장 앞선 과목보다 15%와 두 단원 넘게 처진 과목. 하루걸러 ‘오늘 집중할 과목’으로 켜고, 나머지 날에는 그 과목을 더 넣는다 */
+// cuP: 따라잡기에서 견주는 진도. 기초 단원도 해야 할 과목이면 기초까지 세야 기초를 하는 동안 처진 것으로 보이지 않는다. add: 더 센 것으로 칠 단원
+const cuP = (add = []) => lpP().map(x => { const has = u => okd(u) || add.includes(u.id), b = lpO().n < 2 && rng() !== 2 ? B0(x.s).filter(u => bOn(x.s) || okd(u)) : [], n = x.n + lpU(x.s).filter(u => !ld(u) && add.includes(u.id)).length + b.filter(has).length, m = x.m + b.length; return { ...x, p: m ? n / m : 1 }; });
+const cuOn = () => S.cfg.cu !== 0, cuL = () => { const P = cuP(); return P.map(x => ({ ...x, g: exTop(P, x.s) - x.p })).filter(x => x.n < x.m && x.g >= .15 && x.g * x.m >= 2).sort((a, b) => b.g - a.g).slice(0, 2); };
+const autoFo = () => { const L = cuOn() ? cuL() : []; if (!L.length || S.cuD === day(-1) || S.fo && S.fo.d === day()) return; S.fo = { d: day(), s: L.map(x => x.s), a: 1 }; S.cuD = day(); };
+// 수학이 아닌 과목은 낮은 계단부터. easy: 단원마다 쉬운 단계 먼저, ebase: 경제 기초 단원 먼저 (정한 적이 없으면 켬)
+const ez = () => S.cfg.easy !== 0, eb = () => S.cfg.ebase ?? (UNITS.filter(u => u.s === 'econ' && u.sem && okd(u)).length < 5 ? 1 : 0);
+const low = u => !!(ez() && EASY[u.id] && !okd(u) && !(S.units[u.id] && (S.units[u.id].ez || S.units[u.id].n))); // 아직 쉬운 단계인 단원
+// 기초부터 할 과목. 수학과 경제는 예전 설정을 그대로 쓰고, 나머지는 정한 적이 없으면 본 과정을 세 단원 통과하기 전까지 켠다. Further만 처음에 꺼 둔다
+const B0 = s => UNITS.filter(u => u.s === s && !u.sem), bOn = s => s === MS ? !!S.cfg.base : s === 'econ' ? !!eb() : (S.cfg.gb || {})[s] !== undefined ? !!S.cfg.gb[s] : s !== 'fm' && B0(s).length > 0 && UNITS.filter(u => u.s === s && u.sem && okd(u)).length < 3;
+const bName = s => /^(math|tech)$/.test(s) ? '수학' : s === 'fm' ? 'Further' : SUBJECTS[s].ko;
+/* 공부 범위. S.cfg.rng: all 전체, 1 1학기만, 2 2학기만. 오늘 계획, 단원 목록, 회독 계산, 예습 추천, 시험형 문제와 쓰기 목록이 이 범위를 따른다.
+   범위 안의 단원을 다 통과하면 다음 학기로 넘어가지 않고 오래된 단원부터 다시 나온다 */
+const rng = () => S.cfg && S.cfg.rng || 'all', RNM = { all: '1·2학기 전체', 1: '1학기', 2: '2학기' }, inR = u => rng() === 'all' || !u.sem && rng() === 1 || u.sem === rng();
+const rngB = () => `<div class="row" role="group" aria-label="공부 범위">${[['all', '전체'], [1, '1학기만'], [2, '2학기만']].map(([k, t]) => `<button class="chip" data-a="rng" data-v="${k}" aria-pressed="${rng() === k}">${t}</button>`).join('')}</div>`;
+const rngN = () => rng() === 'all' ? '' : `<p class="sm mu"><b>${RNM[rng()]}</b> 것만 보여 주고 있어요. <button class="b s" data-a="go" data-v="units">범위 바꾸기</button></p>`;
+function nextUnit(s, used) {
+  const rt = rtO(s).find(u => !used.includes(u)); if (rt) return BY[rt]; // 최종 테스트를 못 넘은 과목은 잃은 단원부터
+  if (bOn(s) && rng() !== 2) { const b = UNITS.find(u => u.s === s && u.sem === 0 && !okd(u) && !used.includes(u.id)); if (b) return b; }
+  const all = UNITS.filter(u => u.s === s && u.sem && inR(u) && !used.includes(u.id)), n = k => UNITS.filter(u => u.s === s && u.sem === k && ((lpO().n < 2 ? S.units[u.id] : ld(u)) || used.includes(u.id))).length;
+  const sem = S.cfg.sem === 'mix' ? (n(1) <= n(2) ? 1 : 2) : S.cfg.sem === 2 ? 2 : 1;
+  const wk = lpWk(), fa = lpFa(), lf = all.filter(u => !ld(u)), md = lf.filter(u => !fa.includes(u.id)); // 점수를 잃은 단원 먼저, 확실히 아는 단원은 맨 뒤
+  return lf.find(u => wk.includes(u.id)) || md.find(u => u.sem === sem) || md[0] || lf[0] || all.sort((a, b) => (S.units[a.id]?.at || '').localeCompare(S.units[b.id]?.at || ''))[0];
+}
+const due = () => Object.entries(S.wrong).filter(([, w]) => w.due <= day()).sort((a, b) => a[1].due.localeCompare(b[1].due)).map(([k]) => k);
+// 오늘만 집중할 과목. S.fo: {d 날, s 과목 한두 개, x 두 과목인데 칸이 홀수일 때 한 칸 더 할 과목}. 날이 바뀌면 저절로 풀린다
+const foc = () => { const L = S.fo && S.fo.d === day() ? S.fo.s.filter(s => SK.includes(s)) : []; return L.length < SK.length ? L : []; };
+// 한 칸 더 할 과목. 고르지 않았으면 비율이 큰 쪽
+const foX = () => { const F = foc(), w = shares(); return F.includes(S.fo.x) ? S.fo.x : F.slice().sort((a, b) => w[b] - w[a])[0]; };
+/* 오늘 순서. 먼저 하는 과목과 그다음 차례를 날마다 무작위로 정한다. 날짜와 S.rs(사람마다 다른 수)로 섞어서, 새로고침하거나 다른 기기에서 열어도 그날 순서는 그대로다.
+   같은 과목이 이어지지 않게 번갈아 놓고, 한 과목이 절반을 넘으면 그 과목을 띄엄띄엄 먼저 놓는다. 끝낸 것은 그대로 두고, 과목 안의 단원 차례도 그대로다 */
+const dayQ = (L, d) => L.map(x => { let h = S.rs ^ 2166136261; for (const c of d + x) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13; return [h >>> 0, x]; }).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+const dayR = (L, d) => { // 이틀 내리 같은 과목이 먼저였으면 셋째 날은 다음 과목부터
+  if (!S.rs) S.rs = 1 + Math.floor(Math.random() * 1e9); const b = k => new Date(Date.parse(d + 'T00:00Z') - k * 864e5).toISOString().slice(0, 10), q = dayQ(L, d);
+  return L.length > 2 && [1, 2].every(k => dayQ(L, b(k))[0] === q[0]) ? q.slice(1).concat(q[0]) : q; };
+function ordP(items) {
+  const F = foc(), O = dayR(F.length ? F : SK, day()), Q = {}, L = items.filter(i => i.k === 'learn' && !i.done), out = items.filter(i => !L.includes(i)); let last = (out.filter(i => i.k === 'learn').pop() || {}).s, left = L.length;
+  for (const i of L) (Q[i.s] = Q[i.s] || []).push(i);
+  while (left) {
+    const has = s => Q[s] && Q[s].length, big = O.find(s => has(s) && Q[s].length * 2 > left), a = O.indexOf(last), turn = O.slice(a + 1).concat(O.slice(0, a + 1)).find(has), s = big && big !== last && (last || F.length) ? big : turn || Object.keys(Q).find(has);
+    out.push(Q[s].shift()); last = s; left--;
+  }
+  return out;
+}
+function fill(items, n) {
+  const w = shares(), cr = {}, F = foc(); let T = 0;
+  if (F.length) { // 고른 과목끼리만 오늘 칸을 나눈다. 두 과목이면 반씩, 홀수면 고른 과목이 한 칸 더
+    const used = items.map(i => i.u).filter(Boolean), c = s => items.filter(i => i.k === 'learn' && i.s === s).length, N = n - items.filter(i => i.k === 'learn' && !F.includes(i.s)).length, x = foX(), tg = s => F.length < 2 ? N : Math.floor(N / 2) + (N % 2 && s === x ? 1 : 0);
+    while (items.filter(i => i.k === 'learn').length < n) { let u = null, s; for (s of F.slice().sort((a, b) => (tg(b) - c(b)) - (tg(a) - c(a)))) if (u = nextUnit(s, used)) break; if (!u) break; items.push({ k: 'learn', s, u: u.id }); used.push(u.id); }
+    return items;
+  }
+  for (const s of SK) { cr[s] = mins(s, 14) + BLOCK * items.filter(i => i.s === s && !i.done).length; T += cr[s]; }
+  const used = items.map(i => i.u).filter(Boolean), P0 = cuP(); // 지금까지 끝낸 진도로만 견준다. 오늘 넣은 칸 때문에 앞서간 것으로 치면 칸을 늘릴수록 한쪽으로 쏠린다
+  while (items.filter(i => i.k === 'learn').length < n) {
+    T += BLOCK;
+    // 이번 회독을 끝낸 과목은 다른 과목을 기다린다. 처진 과목은 처진 만큼 앞에 놓는다
+    const O = SK.filter(s => { const u = nextUnit(s, used); return u && (!ld(u) || rtO(s).includes(u.id)); }), A = O.length ? O : SK, P = cuP(used), gp = s => exTop(P0, s) - P.find(x => x.s === s).p, v = s => w[s] - cr[s] / T + (cuOn() && gp(s) >= .08 ? 1.5 * gp(s) : 0);
+    const s = A.slice().sort((a, b) => v(b) - v(a))[0], u = nextUnit(s, used);
+    if (!u) break;
+    items.push({ k: 'learn', s, u: u.id }); used.push(u.id); cr[s] += BLOCK;
+  }
+  return items;
+}
+const goal = () => Math.max(1, S.level - (S.plan && S.plan.date === day() && S.plan.less || 0));
+function plan() {
+  if (!S.cfg) return;
+  seed(); lpChk(); delete S.rw; delete S.th; delete S.rwN; // 없앤 보상
+  if (!S.plan || S.plan.date !== day()) {
+    autoFo();
+    // 최근 7일 중 5일을 채웠으면 하루 한 칸 늘린다
+    let full = 0; for (let i = 1; i <= 7; i++) if ((S.log[day(-i)] || {}).full) full++;
+    if (!S.cfg.fix && full >= 5 && S.levelDay <= day(-7) && S.level < S.cfg.max) { S.level++; S.levelDay = day(); }
+    const t = todo(); S.plan = { date: day(), less: S.cfg.fix || !total(t) || mint(t) < 20 ? 0 : mint(t) < 45 ? 1 : mint(t) < 70 ? 2 : 3, items: [] };
+    S.plan.items = fill((total(t) ? [{ k: 'review' }] : []).concat(testDue() ? [{ k: 'test' }] : []), goal()); S.plan.items = ordP(S.plan.items); S.plan.ord = 2;
+    save();
+  } else if (!ses && total(todo()) && !S.plan.items.some(i => i.k === 'review')) { S.plan.items.unshift({ k: 'review' }); save(); }
+  if (!ses && S.plan.ord !== 2) { S.plan.items = ordP(S.plan.items); S.plan.ord = 2; save(); }
+  if (!ses) wkPlan();
+}
+function replan() {
+  const keep = S.plan ? S.plan.items.filter(i => i.done) : [];
+  seed();
+  const less = S.plan && S.plan.date === day() ? S.plan.less : 0;
+  if (total(todo()) && !keep.some(i => i.k === 'review')) keep.push({ k: 'review' });
+  if (testDue() && !foc().length && !keep.some(i => i.k === 'test')) keep.push({ k: 'test' });
+  S.plan = { date: day(), less, items: [] };
+  S.plan = { date: day(), less, ord: 2, items: ordP(fill(keep, Math.max(goal(), keep.filter(i => i.k === 'learn').length))) };
+}
+
+/* ---------- 문제 ----------
+   만들어 내는 문제(g)는 최근에 본 것과 똑같으면 다시 만든다. S.rq: 본 문제의 지문 400개, made: 이번에 만들어 둔 것 */
+const hsh = t => { let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 ^ t.charCodeAt(i)) >>> 0; return h.toString(36); };
+const sigQ = q => hsh(q.q + '|' + (q.opts ? q.opts.map(o => o.t).sort().join('|') : q.parts ? q.parts.map(p => p.a).join('|') : q.a)); let made = [];
+const sawQ = q => { if (!/:g:/.test(q.key)) return; const k = sigQ(q); S.rq = (S.rq || []).filter(x => x !== k).concat(k).slice(-1500); };
+function genNew(f) { let g, k; for (let i = 0; i < 20; i++) { g = f(); k = sigQ(g); g.fresh = !(S.rq || []).includes(k) && !made.includes(k) && !(g.opts && new Set(g.opts.map(o => o.t)).size < g.opts.length); if (g.fresh) break; } if (g.fresh) made = made.concat(k).slice(-60); return g; }
+// 숫자를 읽는 소리에 맞춰 바로 뒤의 조사를 고친다 (4은 → 4는, 2이에요 → 2예요). 분수나 지수처럼 태그가 낀 것은 건드리지 않는다
+const nJ = (() => { const B = { 0: 1, 1: 2, 2: 0, 3: 1, 4: 0, 5: 0, 6: 1, 7: 2, 8: 2, 9: 0 }, J = [['은', '는'], ['을', '를'], ['과', '와'], ['이', '가'], ['이에요', '예요'], ['이라서', '라서']], P = {}; J.forEach(x => { P[x[0]] = P[x[1]] = x; });
+  return t => typeof t !== 'string' ? t : t.replace(/(^|[^\w.,^/⁄⁰-₉])(\d[\d,]*(?:\.\d+)?)(이에요|예요|이라서|라서|으로|로|은|는|을|를|과|와|이|가)(?=[\s,.)?!]|$)/g, (m, a, n, j) => { const e = B[n.slice(-1)]; return a + n + (j === '로' || j === '으로' ? (e === 1 ? '으로' : '로') : P[j][e ? 0 : 1]); }); })();
+const make = key => { const q = make0(key); if (q) for (const o of [q, ...(q.parts || [])]) for (const k of ['ko', 'how', 'pr']) if (typeof o[k] === 'string') o[k] = nJ(o[k]); return q; };
+function make0(key) {
+  const [uid, kind, name] = key.split(':'), u = BY[uid]; if (!u) return null;
+  if (kind === 'g') { if (!GEN[name]) return null; let g = genNew(GEN[name]); if (!g.fresh) for (const o of mix((u.gen || []).filter(x => x !== name && !/^f\d/.test(uid)))) { const h = genNew(GEN[o]); if (h.fresh) { g = h; key = uid + ':g:' + o; break; } } delete g.fresh; return Object.assign({ key, u: uid, num: g.opts || g.parts ? 0 : 1 }, g, g.parts ? { pr: [] } : {}); }
+  const q = kind === 'e' ? EASY[uid] && EASY[uid].q[+name] : u.q[+kind]; if (!q) return null;
+  return { key, u: uid, q: q[0], ko: q[1], how: q[3], opts: mix(q[2].map((t, i) => ({ t, r: !i }))) };
+}
+// 덜 본 문제부터. 같은 횟수면 무작위
+const newer = ks => ks.map(k => [k, (S.seen[k] || 0) + Math.random() * .9]).sort((a, b) => a[1] - b[1]).map(x => x[0]);
+function quiz(u, lv) {
+  const E = EASY[u.id], ek = E ? newer(E.q.map((_, i) => u.id + ':e:' + i)) : [];
+  if (lv === 1) return ek.slice(0, 5).map(make);
+  if (E && ez() && !okd(u)) { // 처음 만나는 시험 수준: 쉬운 문제 → 객관식 → 상황과 그래프 → 계산 순서
+    const g = newer((u.gen || []).map(k => u.id + ':g:' + k)), soft = g.filter(k => /:(ev|gr)[A-Z]/.test(k)).slice(0, 1), calc = g.filter(k => !/:(ev|gr)[A-Z]/.test(k)).slice(0, 1);
+    return ek.slice(0, 1).concat(newer(u.q.map((_, i) => u.id + ':' + i)).slice(0, 4 - soft.length - calc.length), soft, calc).map(make);
+  }
+  // 수학은 쉬운 것부터 풀고 마지막에 여러 단계 문제나 틀린 줄 찾기. 한 번 통과한 단원은 두 개
+  const H = u.hard || [], K = g => u.id + ':g:' + g, st0 = newer(u.q.map((_, i) => u.id + ':' + i)), gn = (u.gen || []).length, st = gn > 1 ? st0.filter(k => !S.seen[k]) : st0, gs = newer((u.gen || []).filter(g => !H.includes(g)).map(K)), hd = newer(H.map(K)).slice(0, S.units[u.id]?.ok ? (lpO().n > 2 ? 3 : 2) : 1), n = 5 - hd.length;
+  let ks = gs.slice(0, /^(math|tech|fm)$/.test(u.s) ? n - 1 : 3); ks = ks.concat(st.slice(0, n - ks.length));
+  while (ks.length < n && gs.length) ks.push(gs[ks.length % gs.length]);
+  return mix(ks).concat(hd).map(make);
+}
+const num = t => { t = t.replace(/[−–]/g, '-').replace(/[£$%,\s]/g, ''); const m = /^(-?\d*\.?\d+)\/(\d*\.?\d+)$/.exec(t); return m ? m[1] / m[2] : /^-?(\d+\.?\d*|\.\d+)$/.test(t) ? +t : NaN; };
+function begin(item, idx) {
+  if (item.k === 'review') return startReview('all', idx);
+  if (item.k === 'test') return startTest('all', 10, idx);
+  if (item.k === 'work') return KACT.wkopen(item.w);
+  if (fmLock(BY[item.u])) { lk = { u: item.u, idx }; return go('lock'); }
+  const lv = low(BY[item.u]) ? 1 : 2;
+  ses = { k: 'learn', u: item.u, idx, lv, step: 'read', qs: quiz(BY[item.u], lv), i: 0, n: 0, t0: Date.now() };
+  render(); scrollTo(0, 0);
+}
+function answer(right, got) {
+  const q = ses.qs[ses.i]; if (ses.done) return;
+  const w = S.wrong[q.key], rev = ses.k === 'review';
+  if (q.again) { ses.done = { right, got }; return render(); }
+  if (right) ses.n++;
+  S.seen[q.key] = (S.seen[q.key] || 0) + 1; sawQ(q);
+  const st = S.stat[q.u] = S.stat[q.u] || [0, 0]; st[0]++; if (right) st[1]++;
+  if (!right) S.wrong[q.key] = { due: day(1), step: 0, n: (w ? w.n : 0) + 1 };
+  else if (w && w.due <= day() && ses.k !== 'learn') { if (w.step + 1 >= GAPS.length) delete S.wrong[q.key]; else S.wrong[q.key] = { due: later(GAPS[w.step + 1], q.key), step: w.step + 1, n: w.n }; }
+  if (ses.k === 'test') { ses.ans.push({ right, got }); save(); return step1(); }
+  ses.done = { right, got };
+  if (rev) {
+    if (q.ru) { const t = ses.tl[q.ru] = ses.tl[q.ru] || [0, 0]; t[0]++; if (right) t[1]++; if (t[0] === q.of) unitDone(q.ru, t[1], t[0]); }
+    else { if (!ses.cls) did().wrong++; ses.res.wrong[1]++; if (right) ses.res.wrong[0]++; }
+    if (!right) { const a = make(q.key); if (a) ses.qs.push(Object.assign(a, { again: 1 })); }
+  }
+  save(); render();
+}
+function finish() {
+  const L = S.log[day()] = S.log[day()] || {}, m = Math.min(60, Math.max(1, Math.round((Date.now() - ses.t0) / 60000)));
+  if (ses.k === 'learn') {
+    const s = BY[ses.u].s, p = ses.n / ses.qs.length, o = S.units[ses.u] || { best: 0, n: 0 };
+    if (ses.lv === 1) S.units[ses.u] = Object.assign({}, o, { at: day(), ez: o.ez || p >= PASS ? 1 : 0 });
+    else S.units[ses.u] = Object.assign({}, o, { best: Math.max(o.best, p), n: o.n + 1, at: day(), ok: o.ok || p >= PASS ? 1 : 0 });
+    if (ses.lv !== 1 && BY[ses.u].sem) {
+      for (const k of lpK(BY[ses.u])) { const q = lpO(k).q, x = q[s] = q[s] || [0, 0]; x[0] += ses.n; x[1] += ses.qs.length; }
+      if (p >= PASS) { lpMk(BY[ses.u]); const x = S.units[ses.u]; if (o.ok && x.rd && x.rd <= day()) { x.rs = Math.min((x.rs || 0) + 1, 5); x.rd = later(STEP[x.rs], ses.u); x.rf = 0; did().unit++; } } // 다시 통과한 것은 오늘 복습으로도 센다
+      lpChk();
+    }
+    delete S.units[ses.u].skip; if (S.units[ses.u].ok && !o.ok) S.units[ses.u].pd = day();
+    seed();
+    if (!S.tm) L[s] = (L[s] || 0) + m;
+  } else {
+    if (ses.lq) { const L = lpO(); ses.lok = ses.lq.filter(u => ses.qs.every((q, i) => q.u !== u || ses.ans[i].right)); L.fa = (L.fa || []).filter(u => !ses.lq.includes(u)); for (const u of ses.lok) { lpMk(BY[u]); S.units[u].at = day(); } lpChk(); replan(); }
+    else if (ses.k === 'test') S.tests = S.tests.concat({ d: day(), s: ses.s, n: ses.qs.length, r: ses.n }).slice(-30);
+    if (ses.k === 'review') { S.rvd[day()] = 1; for (const d in S.rvd) if (d < day(-60)) delete S.rvd[d]; if (ses.day) S.dr = day(); }
+    const c = {}; ses.qs.slice(0, ses.i + 1).forEach(q => { const s = BY[q.u].s; c[s] = (c[s] || 0) + 1; });
+    if (!S.tm) for (const s in c) L[s] = Math.round(((L[s] || 0) + m * c[s] / (ses.i + 1)) * 10) / 10;
+  }
+  const it = S.plan && S.plan.date === day() ? S.plan.items : [];
+  const x = it[ses.idx] && (it[ses.idx].u === ses.u) ? it[ses.idx] : it.find(i => !i.done && i.k === ses.k && i.u === ses.u);
+  if (x && (ses.k !== 'review' || ses.all || !total(todo()))) x.done = 1;
+  if (it.length && it.every(i => i.done)) L.full = 1;
+  if (ses.k !== 'review' || m >= 15) fmCell(ses.k === 'learn' ? BY[ses.u].s : ses.s);
+  ses.step = 'end'; ses.m = m; save(); render(); scrollTo(0, 0);
+}
+
+/* ---------- 그림 ---------- */
+// 과목마다 한 줄. 눈금 하나가 단원 하나
+function track() {
+  const row = s => {
+    const us = UNITS.filter(u => u.s === s && u.sem), n = us.filter(ld).length, by = [1, 2].map(k => us.filter(u => u.sem === k)), T = by.map(x => `style="flex:${x.length}"`);
+    return `<div class="${s}" role="img" aria-label="${SUBJECTS[s].ko} ${us.length}단원 중 ${n}단원 통과"><div class="hd"><b class="nm">${nmW(s)}</b><span>${n} / ${us.length}단원 · 목표 ${esc(S.cfg.tar[s])}</span></div><div class="se">${by.map((x, k) => `<div ${T[k]}>${x.map(u => `<i class="${ld(u) ? 'f' : S.units[u.id] ? 'h' : ''}"></i>`).join('')}</div>`).join('')}</div>${s === SK[SK.length - 1] ? `<small aria-hidden="true">${by.map((x, k) => `<span ${T[k]}>${k + 1}학기</span>`).join('')}</small>` : ''}</div>`;
+  };
+  return `<div class="trk"><p class="lpt"><b>${lpNm()}</b> <button class="b s" data-a="go" data-v="lap">${lpR() ? '최종 테스트' : '자세히'}</button></p>${SK.map(row).join('')}</div>`;
+}
+// 그래프를 과목별로 나눈다. 단원 순서대로 보여 준다
+const ug = u => (u.graph ? [u.graph] : []).concat(u.gx || []), gun = k => UNITS.filter(u => ug(u).includes(k)); // 단원의 그래프, 그래프의 단원
+const gsub = k => GRAPHS[k].base ? (GRAPHS[k].base === 1 ? 'base' : GRAPHS[k].base) : (gun(k)[0] || { s: ALLU.some(u => ug(u).includes(k)) ? '' : 'econ' }).s;
+const glist = g => [...new Set(UNITS.flatMap(ug).concat(Object.keys(GRAPHS)))].filter(k => gsub(k) === g);
+const gbox = id => { const g = GRAPHS[id], i = Math.min(gi[id] || 0, g.s.length - 1), s = g.s[i]; return `<div class="gap">${drawGraph(g, i)}<div class="row">${g.s.map((x, j) => `<button class="chip" data-a="scene" data-v="${id}:${j}" aria-pressed="${j === i}">${esc(x.b)}</button>`).join('')}</div><p>${esc(s.ko)}</p><p class="en" lang="en">${esc(s.en)}</p></div>`; };
+
+const why1 = (id, en) => (WMEAN[id + '|' + whyK(en)] || '').replace(/\^\(([^)]*)\)/g, '<sup>$1</sup>'), whyX = x => x.us.map(u => why1(u.id, x.en)).find(Boolean) || ''; // 단어 풀이
+const wordsDl = (a, id) => `<dl class="terms">${a.map(([x, y]) => { const w = why1(id, x); return `<div><dt lang="en">${x}</dt><dd>${y}${w ? `<p class="mu sm">${w}</p>` : ''}</dd></div>`; }).join('')}</dl>`;
+// 쉬운 단계의 설명: 이야기, 이것만, 단어 다섯 개
+const easyRead = u => { const E = EASY[u.id], pre = (PRE[u.id] || []).filter(i => !okd(BY[i])); return `<section class="w"><div class="study ${u.s}"><div><p class="nm">${SUBJECTS[u.s].ko} · 쉬운 단계</p><h1>${u.t}</h1></div>${pre.length ? `<p class="mu">먼저 알면 좋은 단원: ${pre.map(i => `<button class="b s" data-a="unit" data-v="${i}">${BY[i].t}</button>`).join(' ')}</p>` : ''}
+  <div class="sec"><h2>이야기로 시작해요</h2>${E.st.map(p => `<p>${p}</p>`).join('')}</div><div class="sum sec"><h2>오늘은 이것만 알면 돼요</h2><ul>${E.know.map(x => `<li>${x}</li>`).join('')}</ul></div>
+  ${E.g ? `<div class="sec"><h2>그림 한 장</h2>${drawGraph(GRAPHS[E.g[0]], E.g[1])}<p>${GRAPHS[E.g[0]].s[E.g[1]].ko}</p></div>` : ''}<div class="gap"><h2>먼저 외울 단어 다섯 개</h2>${wordsDl(E.w.map(i => u.terms[i]), u.id)}</div>
+  <div class="row"><button class="b p" data-a="quiz">쉬운 문제 풀기</button><button class="b" data-a="lv" data-v="2">시험 수준 설명 보기</button></div></div></section>`; };
+// 수학이 아닌 과목은 처음 만날 때 심화 설명을 접어 둔다
+const fold = u => EASY[u.id] && ez() && !okd(u);
+const more = (t, h) => h ? `<details class="more"><summary>${t}</summary><div class="gap">${h}</div></details>` : '';
+const secs = a => a.map(([t, ps]) => `<div class="sec"><h2>${t}</h2>${ps.map(p => /^<(span class="mx"|table)/.test(p) ? `<div>${p}</div>` : `<p>${p}</p>`).join('')}</div>`).join('');
+/* 설명을 한 부분씩 보여 준다. ses.rd: 펼친 부분 수, ses.xs: 예제마다 펼친 줄 수. S.cfg.all이면 한꺼번에 */
+const chk = (u, i) => ((CORE[u.id] || []).slice(1)).filter(c => c[0] === i).map(c => `<div class="chk"><p><b>멈춰서 답해 보기</b></p><p>${c[1]}</p><details><summary>말로 답했으면 확인하기</summary><p>${c[2]}</p></details></div>`).join('');
+function steps(u) { // [제목, 내용]
+  const L = LESSONS[u.id], li = a => a.map(x => `<li>${x}</li>`).join(''), one = i => secs([L.secs[i]]) + chk(u, i), n = fold(u) ? L.core || 3 : L.secs.length, o = L.secs.slice(0, n).map((x, i) => [x[0], one(i)]);
+  if (n < L.secs.length) o.push(['더 깊이', more(`더 깊이: ${L.secs.slice(n).map(x => x[0]).join(', ')}`, L.secs.slice(n).map((_, i) => one(n + i)).join(''))]);
+  if (u.graph) o.push([u.sem ? '그래프로 보기' : '그림으로 보기', `<div class="sec"><h2>${u.sem ? '그래프로' : '그림으로'} 보기</h2><p class="mu">버튼을 누르기 전에 어디로 움직일지 먼저 말해 보세요.</p>${(L => fold(u) && L.length > 1 ? L[0] + more(`그래프 ${L.length - 1}개 더 보기`, L.slice(1).join('')) : L.join(''))(ug(u).map((k, i, L) => `${L.length > 1 ? `<h3 style="margin-top:${i ? 22 : 0}px">${GRAPHS[k].t}</h3>` : ''}${gbox(k)}`))}</div>`]);
+  const m = /^(math|tech|fm)$/.test(u.s) || !u.sem, xs = ses.xs || {};
+  o.push([m ? '예제 따라 풀기' : '답안 쓰기', `<div class="sec"><h2>${m ? '예제 따라 풀기' : '답안은 이렇게 써요'}</h2><p class="mu">먼저 종이에 직접 해 보고, 막히면 한 줄씩 열어 보세요.</p>${L.ex.map(([q, ko, st], k) => { const v = S.cfg.all ? st.length : xs[k] || 0; return `<div class="ex" data-x="${k}"><p class="qq" style="font-size:18px" lang="en">${q}</p><p class="mu sm">${ko}</p><ol>${st.map(([a, w], i) => `<li${i < v ? '' : ' hidden'}><b>${a}</b>${w ? `<span class="mu">${w}</span>` : ''}</li>`).join('')}</ol>${v < st.length ? `<div class="row"><button class="b s" data-a="exn" data-v="${k}">${v ? '다음 줄 보기' : '첫 줄 보기'}</button><button class="b s" data-a="exn" data-v="${k}:all">전부 보기</button></div>` : ''}</div>`; }).join('')}</div>`]);
+  o.push(['자주 하는 실수', `<div class="mis sec"><h2>자주 하는 실수</h2><ul>${li(L.miss)}</ul></div>${L.essay ? `<div class="sec"><h2>${/^(chem|bio)$/.test(u.s) ? '긴 답안' : /^(econ|biz)$/.test(u.s) ? '에세이' : '풀이'}에서 점수를 더 받으려면</h2><ul>${li(L.essay)}</ul></div>` : ''}${L.jour ? `<div class="sum sec"><h2>성찰 일지 생각거리</h2><p>있었던 일 → 배운 이론으로 설명 → 내가 깨달은 것 → 다음에 할 일 순서로 쓰면 짜임새가 생겨요. 350~400단어가 기준이고, 내용은 꼭 내 경험이어야 해요.</p><ul>${li(L.jour)}</ul></div>` : ''}`]);
+  return o;
+}
+function lesson(u, rest) {
+  const T = steps(u), N = T.length, n = S.cfg.all ? N : Math.min(N, ses.rd = ses.rd || 1), C = CORE[u.id];
+  return `<div><button class="b s" data-a="quiz">설명 건너뛰고 문제 풀기</button></div>${C ? `<div class="gist"><p class="sm mu">한마디로</p><p>${C[0]}</p></div>` : ''}<div class="row" role="group" aria-label="읽는 방법"><button class="chip" data-a="rall" data-v="0" aria-pressed="${!S.cfg.all}">하나씩</button><button class="chip" data-a="rall" data-v="1" aria-pressed="${!!S.cfg.all}">한꺼번에</button></div>
+  ${T.map(([, h], i) => `<div class="stp" data-st="${i}" tabindex="-1"${i < n ? '' : ' hidden'}>${h}</div>`).join('')}
+  <div id="rn">${rnav(u, T, n)}</div><div class="study" id="rest" style="padding:0"${n < N ? ' hidden' : ''}>${rest}</div>`;
+}
+const askB = v => `<button class="b s" data-a="askc" data-v="${v}">어려워요, 물어볼 글 복사</button>`;
+const rnav = (u, T, n) => n < T.length ? `<div class="rnv"><p class="sm mu">${n} / ${T.length} · 다음: ${T[n][0]}</p><div class="row"><button class="b p" data-a="rnext">이해했어요, 다음</button>${askB(n - 1)}</div><div id="askm"></div></div>` : `<div class="rnv"><div class="row">${askB(S.cfg.all ? -1 : n - 1)}</div><div id="askm"></div></div>`;
+
+
+/* ---------- 수학 시작 위치 찾기 ---------- */
+// 기초 단원을 순서대로 두 문제씩 묻는다. 둘 다 맞히면 아는 단원, 못 맞힌 단원이 둘이 되면 멈춘다.
+const ask2 = i => FB[i].gen.slice(-2).map(g => make(FB[i].id + ':g:' + g));
+const startE = () => `<div class="start gap"><h3>경제가 처음이거나 어렵게 느껴진다면</h3><p>계산과 어려운 말 없이 시작하는 6단원이에요. 보기까지 한국어가 같이 나와요. 다 끝내면 본 과정도 단원마다 쉬운 단계부터 나와요.</p>${eb() ? '' : '<div><button class="b" data-a="ebase">기초부터 할래요</button></div>'}</div>`;
+const startB = s => { const L = B0(s), n = L.filter(okd).length; return L.length ? `<div class="start gap"><h3>${s === 'fm' ? '앞의 수학이 헷갈린다면' : bName(s) + ' 공부가 처음이라면'}</h3><p>${{ fm: 'Further를 시작하기 전에 다져 둘 것만 모은 6단원이에요. 판별식에서 i가 나오는 까닭, 연립방정식과 행렬, 벡터, e, 미분과 적분, Σ를 봐요.', chem: '계산이 어렵지 않은 6단원이에요. 입자, 원자, 결합, 반응식, 몰, 산과 염기 순서로 가요. 보기까지 한국어가 같이 나와요.', bio: '외울 것이 적은 6단원이에요. 세포, 효소, 몸, 유전, 식물, 실험 읽는 법을 봐요. 보기까지 한국어가 같이 나와요.', biz: '가게 이야기로 시작하는 6단원이에요. 회사의 주인, 손님, 돈, 사람을 보고 마지막에 답 쓰는 법을 배워요. 보기까지 한국어가 같이 나와요.' }[s] || ''}${n ? ` <b>${n}/${L.length}단원을 통과했어요.</b>` : ''}</p><div><button class="b" data-a="gbase" data-v="${s}">${bOn(s) ? '본 과정부터 할래요' : '기초부터 할래요'}</button></div></div>` : ''; };
+const start = () => `<div class="start gap"><h3>수학이 오랜만이거나 처음이라면</h3><p>음수 계산부터 부등식까지 ${FB.length}단원으로 다시 쌓을 수 있어요.${MS === 'tech' ? ' 마지막 다섯 단원은 Technical로 넘어가는 다리예요.' : ''} 어디서 시작할지 모르겠으면 짧은 문제로 찾아 드릴게요. 막히면 거기서 멈추니까 다 못 풀어도 괜찮아요.</p><div class="row"><button class="b p" data-a="place">내 시작점 찾기</button>${S.cfg.base ? '' : '<button class="b" data-a="base">처음부터 할래요</button>'}</div></div>`;
+function placeNext(right) {
+  if (!right) ses.miss = 1;
+  if (right && ses.i === 0) ses.i = 1;
+  else {
+    (ses.miss ? ses.no : ses.yes).push(FB[ses.f].id);
+    ses.miss = 0; ses.i = 0; ses.f++;
+    if (ses.no.length >= 2 || ses.f >= FB.length) {
+      for (const id of ses.yes) if (!okd(BY[id])) S.units[id] = { best: 0, n: 0, at: day(), ok: 1, skip: 1 };
+      S.cfg.base = ses.no.length ? 1 : 0; replan(); ses.step = 'end'; save();
+    } else ses.qs = ask2(ses.f);
+  }
+  render(); scrollTo(0, 0);
+}
+const place = q => `<div class="top"><div class="w"><button class="b s" data-a="quit">그만하기</button><span class="sm">${ses.f + 1} / ${FB.length}단계</span></div></div><section class="w"><div class="study ${MS}"><p class="sm mu">시작점 찾기 · <span class="nm">${BY[q.u].t}</span></p><div class="qq" lang="en">${q.q}</div><p class="mu">${q.ko}</p><form id="num" class="row"><input id="ans" inputmode="text" autocomplete="off" aria-label="답" placeholder="답" style="width:9em;font-size:20px"><button class="b p">다음</button></form><p class="sm mu" id="hint">음수는 -3, 분수는 3/4처럼 써요. 계산기 없이 해 보세요.</p><div><button class="b s" data-a="idk">모르겠어요</button></div></div></section>`;
+function placed() {
+  const f = ses.no.length ? BY[ses.no[0]] : null;
+  return `<div class="top"><div class="w"><button class="b s" data-a="quit">닫기</button></div></div><section class="w"><div class="study ${MS}"><h1>${f ? `‘${f.t}’부터 시작해요` : '기초는 충분해요'}</h1><p>${f ? `${ses.yes.length ? ses.yes.length + '단원은 이미 알고 있어서 건너뛰었어요. ' : ''}여기서부터 한 칸씩 올라가면 돼요. 틀린 건 실력이 아니라 위치를 알려 준 거예요.` : '바로 ' + SUBJECTS[MS].en + ' 본 과정으로 가도 돼요. 오늘 계획도 본 과정으로 맞췄어요.'}</p>${ses.yes.length ? `<div class="sum sec"><h2>이미 아는 단원</h2><p>${ses.yes.map(i => BY[i].t).join(', ')}</p></div>` : ''}<div class="row">${f ? `<button class="b p" data-a="unit" data-v="${f.id}">지금 시작하기</button>` : ''}<button class="b" data-a="quit">오늘 화면으로</button></div></div></section>`;
+}
+
+/* ---------- 복습 ----------
+   배운 것은 모두 세 갈래로 다시 나온다.
+   단원: 설명을 안 보고 떠올린 뒤 3문제. 카드: 단어, 시험 문장, 그래프. 오답: 틀린 문제.
+   간격은 1, 3, 7, 14, 30, 60일. 기억하면 늘어나고 잊으면 1일로 돌아간다. */
+const STEP = [1, 3, 7, 14, 30, 60], MIN = { unit: 6, card: .25, wrong: 1.5, core: .7 };
+// 하루 몫. 공부량이 늘거나 단원을 다 끝내면 복습의 몫도 커진다
+const cap = () => { const k = UNITS.every(u => !u.sem || okd(u)) ? 2 : S.level >= 5 ? 1.5 : 1; return { unit: Math.round(3 * k), card: 30 * k, wrong: 10 * k, core: 6 * k }; };
+const studied = () => UNITS.filter(u => S.units[u.id] && !S.units[u.id].skip && (okd(u) || S.units[u.id].n));
+const whenT = d => { const n = Math.round((new Date(d + 'T00:00') - new Date(day() + 'T00:00')) / 864e5); return n <= 0 ? '오늘' : n === 1 ? '내일' : n + '일 뒤'; };
+// 시험 날짜를 넘기는 복습은 시험 전 며칠로 당긴다
+function later(n, key) {
+  const d = day(n), u0 = BY[String(key).replace(/^v:/, '').split(/[:~]/)[0]], ex = S.cfg && u0 && exD(u0.s); // 그 과목의 시험
+  if (!ex || !/^\d{4}-\d\d-\d\d$/.test(ex) || d < ex || ex <= day(1)) return d;
+  let h = 0; for (const c of key) h = (h + c.charCodeAt(0)) % 5;
+  const e = new Date(ex + 'T00:00'); e.setDate(e.getDate() - 1 - h);
+  const t = e.getFullYear() + '-' + String(e.getMonth() + 1).padStart(2, '0') + '-' + String(e.getDate()).padStart(2, '0');
+  return t > day() ? t : day(1);
+}
+function cardKeys(u) {
+  const k = u.terms.map((t, i) => u.terms.findIndex(x => x[0].toLowerCase() === t[0].toLowerCase() && x[1] === t[1]) === i ? 'v:' + u.id + ':' + i : '').filter(Boolean).concat('s:' + u.id); // 한 단원에 두 번 든 단어는 카드 하나
+  ug(u).filter(g => !GRAPHS[g].base).forEach(g => GRAPHS[g].s.forEach((x, i) => { if (x.b !== '처음 균형' && x.c !== 0) k.push('g:' + g + ':' + i); })); // c: 0인 장면은 카드로 묻지 않는다
+  return k;
+}
+function seed() { // 공부한 단원의 카드와 단원 복습 날짜를 만든다
+  if (!S.born) S.born = day();
+  for (const u of UNITS) {
+    const o = S.units[u.id]; if (!o) continue;
+    const first = o.at < day() ? day() : day(1);
+    const all = o.ok || o.n || !EASY[u.id]; // 쉬운 단계만 했으면 핵심 단어 다섯 장만
+    if (!o.skip && o.c !== (all ? 7 : 1)) { for (const k of all ? cardKeys(u) : EASY[u.id].w.map(i => 'v:' + u.id + ':' + i)) if (!S.cards[k]) S.cards[k] = [first, 0, 0]; o.c = all ? 7 : 1; }
+    if (o.ok && !o.rd) { o.rd = o.skip ? day(7) : first; o.rs = o.skip ? 2 : 0; }
+  }
+}
+function card(key) { // 카드 앞뒤. 익숙해진 단어는 한국어에서 영어로 뒤집어 묻는다
+  const [k, a, b] = key.split(':'), c = S.cards[key], st = c ? c[1] : 0;
+  if (k === 'v') { const u = BY[a], t = u && u.terms[+b]; return t && { u: a, kind: '단어', ask: st < 2 ? '무슨 뜻일까요?' : '영어로 뭐라고 할까요?', front: `<p class="big"${st < 2 ? ' lang="en"' : ''}>${st < 2 ? t[0] : t[1]}</p>`, back: `<p class="big"${st < 2 ? '' : ' lang="en"'}>${st < 2 ? t[1] : t[0]}</p>${why1(a, t[0]) ? `<p>${why1(a, t[0])}</p>` : ''}` }; }
+  if (k === 's') {
+    const u = BY[a]; if (!u) return null;
+    const w = u.sent.split(' '), key2 = u.terms.map(t => t[0]).join(' ').toLowerCase(), cl = x => x.replace(/[^A-Za-z-]/g, '');
+    let n = -1; w.forEach((x, i) => { const v = cl(x), sc = v.length + (v.length > 3 && key2.includes(v.toLowerCase()) ? 10 : 0), o = n < 0 ? 0 : cl(w[n]).length + (cl(w[n]).length > 3 && key2.includes(cl(w[n]).toLowerCase()) ? 10 : 0); if (i && sc > o) n = i; });
+    const v = cl(w[n]), sh = f => w.map((x, i) => i === n ? esc(x).replace(v, f) : esc(x)).join(' ');
+    return { u: a, kind: '시험 문장', ask: '빈칸을 채워 문장 전체를 소리 내어 말해 보세요.', front: `<p class="qq" lang="en">${sh(`<u>${v[0]}${'&nbsp;'.repeat(10)}</u>`)}</p>`, back: `<p class="qq" lang="en">${sh(`<b>${v}</b>`)}</p>` };
+  }
+  const g = GRAPHS[a], s = g && g.s[+b], u = g && (gun(a).find(x => S.units[x.id]) || gun(a)[0]);
+  return s && u ? { u: u.id, kind: '그래프', ask: '종이에 그려 보세요. 어느 선이 어디로 가는지, 결과가 무엇인지 말한 다음에 확인하세요.', front: `<p class="big">${g.t}<br>${esc(s.b)}</p>`, back: `${drawGraph(g, +b)}<p>${esc(s.ko)}</p><p class="en" lang="en">${esc(s.en)}</p>` } : null;
+}
+// 본 적 있는 카드 두 장마다 새 카드 한 장. 밀린 카드가 하루 몫보다 많으면 새 카드는 잠시 멈춘다
+const unseen = c => c[1] === 0 && c[2] === 0;
+const dueC = () => {
+  const L = Object.keys(S.cards).filter(k => S.cards[k][0] <= day()).map(k => [k, (1 + Math.round((new Date(day()) - new Date(S.cards[k][0])) / 864e5)) / STEP[S.cards[k][1]]]).sort((a, b) => b[1] - a[1]).map(x => x[0]);
+  const A = L.filter(k => !unseen(S.cards[k])), B = L.filter(k => unseen(S.cards[k])), o = [], rest = A.length > cap().card; let a = 0, b = 0;
+  while (a < A.length || b < B.length) { if (a < A.length) o.push(A[a++]); if (a < A.length) o.push(A[a++]); if (b < B.length && (!rest || a >= A.length)) o.push(B[b++]); }
+  return o;
+};
+const newC = n => dueC().slice(n).filter(k => unseen(S.cards[k])).length; // 오늘 몫 n장 뒤에 남는 새 카드
+const dueU = () => UNITS.filter(u => okd(u) && S.units[u.id].rd <= day()).sort((a, b) => acc(a.id) - acc(b.id)).map(u => u.id);
+const acc = u => { const s = S.stat[u]; return s ? (s[1] + 1) / (s[0] + 2) : .5; };
+// 오늘 이미 한 만큼 빼고 남은 몫. more면 하루 몫을 넘겨 밀린 것까지
+const did = () => (S.did && S.did.d === day() ? S.did : (S.did = { d: day(), unit: 0, card: 0, wrong: 0, core: 0 }));
+const todo = more => { const c = cap(), x = more ? {} : did(), n = (k, a) => Math.max(0, Math.min(c[k] - (x[k] || 0), a.length)); return { unit: n('unit', dueU()), card: n('card', dueC()), wrong: n('wrong', due()), core: n('core', dueQ()) }; };
+const total = t => t.unit + t.card + t.wrong + t.core, tmin = t => t.unit * MIN.unit + t.card * MIN.card + t.wrong * MIN.wrong + t.core * MIN.core, mint = t => Math.max(1, Math.round(tmin(t)));
+/* 핵심 질문. 키는 '단원~번호'. 막히면 S.cq에 남아 1, 3, 7일 뒤에 돌아오고, 세 번 답하면 끝난다 */
+const QG = [1, 3, 7], cqOf = k => { const [u, i] = k.split('~'); return BY[u] && CORE[u] && CORE[u][+i + 1]; };
+const cqs = u => (CORE[u] || []).slice(1).map((_, i) => ({ cq: 1, key: u + '~' + i, u })), dueQ = () => Object.keys(S.cq).filter(k => S.cq[k].due <= day());
+const today1 = () => UNITS.filter(u => S.units[u.id] && S.units[u.id].at === day() && !S.units[u.id].skip && (okd(u) || S.units[u.id].n) && CORE[u.id]);
+const weak3 = () => studied().filter(okd).sort((a, b) => acc(a.id) - acc(b.id) || (S.units[a.id].rs || 0) - (S.units[b.id].rs || 0)).slice(0, 3);
+function cqrate(ok) {
+  const q = ses.qs[ses.i], c = S.cq[q.key], late = c && c.due <= day();
+  if (!q.again) { if (late) did().core = (did().core || 0) + 1; ses.res.core[1]++; if (ok) ses.res.core[0]++; }
+  if (!ok) { S.cq[q.key] = { due: day(1), s: 0 }; if (!q.again) ses.qs.splice(Math.min(ses.i + 4, ses.qs.length), 0, { ...q, again: 1 }); }
+  else if (late && !q.again) { if (c.s + 1 >= QG.length) delete S.cq[q.key]; else S.cq[q.key] = { due: later(QG[c.s + 1], q.key), s: c.s + 1 }; }
+  save(); step1();
+}
+function cqView(q) {
+  const u = BY[q.u], c = cqOf(q.key), x = LESSONS[u.id].secs[c[0]];
+  return bar1() + `<section class="w"><div class="study ${u.s}"><div class="row" style="justify-content:space-between"><p class="sm mu"><span class="nm">핵심 질문</span> · ${u.t}${q.again ? ' · 다시' : ''}</p>${prog()}</div><p class="qq">${c[1]}</p>${ses.open ? `<div class="ans r"><p>${c[2]}</p></div>${x ? `<details><summary>설명 다시 읽기: ${x[0]}</summary><div class="gap">${secs([x])}</div></details>` : ''}<p class="mu">내 답에 <b>이유까지</b> 들어 있었나요? 고개만 끄덕였다면 막힌 거예요.</p><div class="row"><button class="b p" data-a="cqr" data-v="1" id="nx">제대로 답했어요</button><button class="b" data-a="cqr" data-v="0">막혔어요</button></div>${rpB('q|' + q.key)}` : '<p class="mu">소리 내어 말하거나 노트에 한 줄로 쓴 다음 확인하세요.</p><div><button class="b p" data-a="flip" id="nx">답했어요, 확인하기</button></div>'}</div></section>`;
+}
+const keysOf = u => u.q.map((_, i) => u.id + ':' + i).filter(k => (u.gen || []).length < 3 || !S.seen[k]).concat((u.gen || []).map(g => u.id + ':g:' + g));
+function recall(u, n = 3) {
+  const H = BY[u].hard || [], hard = k => H.includes(k.split(':')[2]), a = newer(keysOf(BY[u])), ks = a.filter(k => !hard(k)).slice(0, H.length ? n - 1 : n).concat(a.filter(hard).slice(0, 1)).slice(0, n), qs = ks.map(make).filter(Boolean);
+  return [{ rc: 1, u }].concat(mix(cqs(u)).slice(0, 2), qs.map(q => Object.assign(q, { ru: u, of: qs.length })));
+}
+function startReview(what, idx = -1) {
+  const more = what === 'more', T = todo(more); if (more) what = 'all';
+  let qs = [];
+  if (what === 'all' || what === 'card') qs = mix(dueC().slice(0, T.card)).filter(k => card(k)).map(k => ({ c: 1, key: k, u: card(k).u }));
+  if (what === 'all' || what === 'unit') for (const u of dueU().slice(0, T.unit)) qs = qs.concat(recall(u));
+  if (what === 'all' || what === 'core') qs = qs.concat(mix(dueQ()).slice(0, T.core).map(k => ({ cq: 1, key: k, u: k.split('~')[0] })));
+  if (BY[what]) qs = recall(what, 4);
+  if (what === 'day') qs = mix(today1().flatMap(u => cqs(u.id)));
+  if (what === 'weak') for (const u of weak3()) qs = qs.concat(recall(u.id));
+  const cls = /^cls:/.test(what) ? what.slice(4) : ''; if (cls) qs = cqs(cls).concat(newer(keysOf(BY[cls]).filter(k => !(BY[cls].hard || []).includes(k.split(':')[2]))).slice(0, 3).map(make).filter(Boolean));
+  if (what === 'all' || what === 'wrong') { const has = qs.map(q => q.key); qs = qs.concat(mix(due().filter(k => !has.includes(k)).slice(0, T.wrong)).map(make).filter(Boolean)); }
+  if (!qs.length) { const i = S.plan.items.find(x => x.k === 'review' && !x.done); if (i) i.done = 1; save(); return go('review'); }
+  ses = { k: 'review', all: what === 'all', day: what === 'day', cls, idx, qs, i: 0, n: 0, step: 'quiz', t0: Date.now(), tl: {}, res: { card: [0, 0], wrong: [0, 0], core: [0, 0], unit: [] }, lim: what === 'all' ? mint(T) : Math.max(2, Math.round(qs.reduce((t, q) => t + (q.c ? .25 : q.cq ? .7 : 1.3), 0))) };
+  render(); scrollTo(0, 0);
+}
+function rate(v) { // 0 몰랐어요, 1 애매해요, 2 알아요
+  const q = ses.qs[ses.i], c = S.cards[q.key];
+  if (!q.again) {
+    did().card++; ses.res.card[1]++; if (v === 2) ses.res.card[0]++;
+    if (c && q.key[0] === 'v') { wRate([q.key], v); S.fd = day(); } else if (c) S.cards[q.key] = v === 2 ? [later(STEP[Math.min(c[1] + 1, 5)], q.key), Math.min(c[1] + 1, 5), c[2]] : v === 1 ? [later(Math.max(1, Math.round(STEP[c[1]] / 2)), q.key), c[1], c[2]] : [day(1), 0, c[2] + 1];
+    save();
+  }
+  if (!v) ses.qs.splice(Math.min(ses.i + 5, ses.qs.length), 0, { c: 1, key: q.key, u: q.u, again: 1 });
+  step1();
+}
+function unitDone(u, r, a) {
+  const o = S.units[u]; if (!o) return; let out = 'keep'; if (o.rd <= day()) did().unit++;
+  if (r / a >= .6) { o.rs = Math.min((o.rs || 0) + (o.rd <= day() ? 1 : 0), 5); if (o.rd <= day()) o.rd = later(STEP[o.rs], u); o.rf = 0; out = 'up'; }
+  else { o.rf = (o.rf || 0) + 1; o.rs = 0; o.rd = day(1); out = 'down'; if (o.rf >= 2) { o.ok = 0; o.rf = 0; delete o.rd; delete o.skip; out = 'again'; } }
+  ses.res.unit.push({ u, r, a, out });
+}
+function step1() { ses.ko = 0; ses.open = 0; ses.done = null; if (ses.i + 1 < ses.qs.length) { ses.i++; render(); scrollTo(0, 0); } else finish(); }
+
+function startTest(s, n, idx = -1) { // 여러 단원을 섞어 푸는 점검. 채점은 끝에 한 번에
+  const us = studied().filter(u => s === 'all' || u.s === s).map(u => [acc(u.id) + Math.random() * .5, newer(keysOf(u)).reverse()]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  const ks = []; while (ks.length < n && us.some(k => k.length)) for (const k of us) if (k.length && ks.length < n) ks.push(k.pop());
+  const qs = mix(ks).map(make).filter(Boolean); if (!qs.length) return go('review');
+  ses = { k: 'test', s, idx, from: view, qs, i: 0, n: 0, step: 'quiz', t0: Date.now(), ans: [], lim: Math.round(qs.length * 1.5) };
+  render(); scrollTo(0, 0);
+}
+// 도형과 그래프 문제만 모아서 8개. 고른 수학 과목과 기초에서 덜 푼 단원부터 섞는다
+const geoU = () => Object.keys(GEO).filter(u => ACTU.has(u) && inR({ sem: BY[u].sem || 1 })).sort((a, b) => BY[a].sem - BY[b].sem || UNITS.indexOf(BY[a]) - UNITS.indexOf(BY[b])); // 배우는 순서대로. 기초가 먼저
+const geoK = k => GKD[k] ? Object.keys(GKD[k]).filter(u => ACTU.has(u) && inR({ sem: BY[u].sem || 1 })) : [];
+function startGeo(k) {
+  const M = GKD[k] || GEO, by = mix(GKD[k] ? geoK(k) : geoU()).map(u => mix(M[u]).map(g => u + ':g:' + g)), ks = []; while (ks.length < 8 && by.some(k => k.length)) for (const k of by) if (k.length && ks.length < 8) ks.push(k.pop());
+  const qs = mix(ks).map(make).filter(Boolean); if (!qs.length) return; ses = { k: 'test', s: MS || 'fm', idx: -1, from: view, geo: 1, qs, i: 0, n: 0, step: 'quiz', t0: Date.now(), ans: [], lim: 30 }; render(); scrollTo(0, 0);
+}
+const geoBox = () => { const L = [['plane', '평면도형'], ['solid', '입체도형'], ['graph', '그래프']].filter(([k]) => geoK(k).length); return L.length ? `<div class="mock gap"><h2>도형과 그래프 문제 모아 풀기</h2><p>그림을 보고 푸는 수학 문제예요. 숫자와 그림이 매번 바뀌어요.</p><p class="sm mu">${geoU().map(u => BY[u].t).join(', ')} 단원에서 나와요.</p><div class="row"><button class="b" data-a="geo">섞어서 8문제</button>${L.map(([k, n]) => `<button class="b s" data-a="geo" data-v="${k}">${n}만</button>`).join('')}</div></div>` : ''; };
+/* 용어 시험: 반 시험의 '용어를 영어로 쓰기'와 '정의 쓰기'를 닮았다. tq = {w 용어 열, d 정의 넷, a 쓴 답, st do|mark, ck 정의에서 맞은 것} */
+let tq = null;
+const tqS = x => String(x || '').toLowerCase().replace(/[-–]/g, ' ').replace(/\b(a|an|the)\b/g, '').replace(/\s+/g, ' ').trim(), tqOk = (w, a) => w[1].some(e => tqS(e) === tqS(a));
+const tqNew = () => { const m = S.tqm = S.tqm || {}, w = L => mix(L).sort((a, b) => (m[b[0]] || 0) - (m[a[0]] || 0)); tq = { w: mix([...w(TQW).slice(0, 5), ...mix(TQW)].filter((x, i, a) => a.indexOf(x) === i).slice(0, 10)), d: w(TQD).slice(0, 4), a: {}, st: 'do', ck: {} }; };
+const tqBox = () => MS ? `<div class="mock gap"><h2>수학 용어 시험</h2><p>용어 10개를 영어로 쓰고, 정의 4개를 영어로 써요. 반에서 보는 시험의 용어 문제와 같은 방식이에요. 틀린 용어는 다음에 먼저 나와요.</p><div><button class="b" data-a="tqgo">용어 시험 보기</button></div></div>` : '';
+function tqView() {
+  const mk = tq.st === 'mark', n = tq.w.filter((w, i) => tqOk(w, tq.a[i])).length;
+  return `<section class="w"><div class="study math"><div class="row mxh"><button class="b s" data-a="tqx">← 뒤로</button>${mk ? `<b class="tn">용어 ${n} / ${tq.w.length}</b>` : ''}</div><h1 style="font-size:30px">수학 용어 시험</h1>
+  <div class="gap"><h2>Translate the following into English.</h2>${tq.w.map((w, i) => { const v = tq.a[i] || '', ok = mk && tqOk(w, v); return mk ? `<div class="ans ${ok ? 'r' : 'x'}"><p><b>${w[0]}</b> <span lang="en">${esc(w[1][0])}</span></p>${ok ? '' : `<p class="sm">${v ? `내가 쓴 답: ${esc(v)}` : '비워 뒀어요'}</p>`}</div>` : `<label class="f">${i + 1}. ${w[0]}<input data-tq="${i}" lang="en" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(v)}" style="max-width:340px"></label>`; }).join('')}</div>
+  <div class="gap"><h2>Give a definition of the following terms in English.</h2>${tq.d.map((d, i) => { const v = tq.a['d' + i] || ''; return mk ? `<div class="gap" style="gap:8px"><p lang="en"><b>${d[0]}</b></p><p class="sm" lang="en">${v ? esc(v) : '<span lang="ko">비워 뒀어요</span>'}</p><div class="ans r"><p lang="en">${d[1]}</p><p class="sm">꼭 있어야 할 내용: ${d[2]}</p></div><div class="row" role="group" aria-label="${esc(d[0])} 스스로 채점"><button class="b s" data-a="tqck" data-v="${i}|1" aria-pressed="${tq.ck[i] === 1}">뜻이 맞아요</button><button class="b s" data-a="tqck" data-v="${i}|0" aria-pressed="${tq.ck[i] === 0}">다시 외울래요</button></div></div>` : `<label class="f"><span lang="en">${d[0]}</span><textarea data-tq="d${i}" lang="en" rows="2" spellcheck="false">${esc(v)}</textarea></label>`; }).join('')}</div>
+  <div>${mk ? '<button class="b p" data-a="tqgo">새 용어로 한 번 더</button>' : '<button class="b p" data-a="tqend">채점하기</button>'}</div></div></section>`;
+}
+app.addEventListener('input', e => { const k = e.target.dataset && e.target.dataset.tq; if (k && tq) tq.a[k] = e.target.value; });
+const testDue = () => studied().length >= 4 && ((S.tests.length ? S.tests[S.tests.length - 1].d : S.born) <= day(-7));
+
+/* 짧은 모의시험 칸. 모의고사 탭에서 쓴다 */
+function mock() {
+  const U = studied(), has = k => k === 'all' || U.some(u => u.s === k); if (!has(tsub)) tsub = 'all';
+  return `<div class="mock gap" id="mock" tabindex="-1"><h2>짧은 모의시험</h2>${U.length >= 2 ? `<p>배운 단원을 섞어서 시간을 재고 풀어요. 정답은 다 풀고 한 번에 보여 줘요.</p><div class="row" role="group" aria-label="시험 볼 과목">${[['all', '전체']].concat(SK.map(s => [s, SUBJECTS[s].ko])).filter(([k]) => has(k)).map(([k, x]) => `<button class="chip" data-a="tsub" data-v="${k}" aria-pressed="${tsub === k}">${x}</button>`).join('')}</div><div class="row"><button class="b" data-a="test" data-v="10">10문제 · 15분</button><button class="b" data-a="test" data-v="20">20문제 · 30분</button></div>` : `<p class="mu">단원 두 개를 공부하면 열려요. 지금은 ${U.length}개 했어요.</p>`}${S.tests.length ? `<div>${S.tests.slice(-3).reverse().map(x => `<div class="tr" style="--c:var(--ink);padding:5px 0;grid-template-columns:7em minmax(0,1fr) auto"><span class="sm">${esc(x.d.slice(5).replace('-', '/'))} ${x.s === 'all' ? '전체' : SUBJECTS[x.s]?.ko || ''}</span><span class="tk"><i style="width:${x.r / x.n * 100}%"></i></span><span class="sm">${+x.r}/${+x.n}</span></div>`).join('')}</div>` : ''}</div>`;
+}
+
+/* ---------- 공부 시간 ----------
+   S.log[날]: 과목마다 분, etc 영어, w 예전에 스톱워치로 잰 분.
+   스톱워치는 없앴다. 켜 둔 채로 남은 것(S.tm)이 있으면 그 시간만 기록에 넣고 끈다 */
+const TK = ALLS.concat('etc'), TC = () => SK.concat('etc'), tn = s => s === 'etc' ? '영어' : SUBJECTS[s].ko, r2 = x => Math.round(x * 100) / 100;
+const dayMin = d => TK.reduce((t, s) => t + ((S.log[d] || {})[s] || 0), 0);
+const hm = m => { m = Math.round(m); return m >= 60 ? `${Math.floor(m / 60)}시간${m % 60 ? ' ' + m % 60 + '분' : ''}` : m + '분'; };
+const hms = s => `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+const dstr = t => { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+let rv = { m: '', d: '', said: '' };
+function swPut(d, s, m, w) { const L = S.log[d] = S.log[d] || {}; L[s] = Math.max(0, r2((L[s] || 0) + m)); if (w) { L.w = L.w || {}; L.w[s] = Math.max(0, r2((L.w[s] || 0) + m)); } }
+function swStop() { // 자정을 넘기면 날마다 나누어 넣는다. 12시간이 넘으면 거기서 자른다
+  if (!S.tm) return; const { s, t0 } = S.tm, end = Math.min(Date.now(), t0 + 12 * 36e5); let a = t0; const ps = []; S.tm = null;
+  if (end - t0 >= 1e4) while (a < end) { const n = new Date(a); n.setHours(24, 0, 0, 0); const b = Math.min(end, +n); ps.push([dstr(a), r2((b - a) / 6e4)]); a = b; }
+  for (const [d, m] of ps) swPut(d, s, m, 1); save();
+}
+// 오늘 한 칸. S.cd[날]: 그날 끝낸 칸을 모두 센 것. 계획에 없던 단원이나 시험형 문제도 들어간다
+function doneBox() {
+  const it = S.plan.items.filter(i => i.k === 'learn' || i.k === 'work'), n = it.length, dn = it.filter(i => i.done).length, ex = Math.max(0, ((S.cd || {})[day()] || 0) - dn), by = SK.map(s => [s, it.filter(i => i.s === s && i.done).length, it.filter(i => i.s === s).length]).filter(x => x[2]);
+  return `<div class="mock gap" id="dnb"><div class="row" style="justify-content:space-between"><h2>오늘 끝낸 칸</h2><button class="b s" data-a="go" data-v="rec">기록 보기</button></div><p class="tn" style="font-size:44px;font-weight:600;line-height:1.1">${dn}<span style="font-size:24px"> / ${n}칸</span></p><div class="pip" aria-hidden="true">${it.map(i => `<i class="${i.s}${i.done ? ' on' : ''}"></i>`).join('')}</div><p class="sm">${by.map(([s, a, b]) => `<span class="${s}"><b class="nm">${nmW(s)}</b> ${a}/${b}</span>`).join(' · ')}</p><p class="sm mu">${!n ? '오늘은 정해진 칸이 없어요.' : dn >= n ? '오늘 칸을 모두 끝냈어요.' : dn ? `${n - dn}칸 남았어요.` : '첫 칸을 끝내면 여기가 채워져요.'}${ex ? ` 계획 말고도 <b>${ex}칸</b>을 더 했어요.` : ''}</p></div>`;
+}
+// 경제는 1학기가 미시, 2학기가 거시
+const semN = (s, k, en) => !k ? '기초' : k + '학기' + (s === 'econ' ? (k === 1 ? ' · 미시경제학' : ' · 거시경제학') + (en ? ` <span class="sm" style="font-weight:500" lang="en">${k === 1 ? 'Microeconomics' : 'Macroeconomics'}</span>` : '') : '');
+const cell0 = () => S.cfg.lv0 || 3; let cmsg = ''; // 처음 설정에서 고른 칸 수. 기록이 없으면 추천값 3
+// 뒤로: 칸을 바꾸기 전 상태. 그 뒤에 계획이 달라졌으면(칸을 끝냈거나 단원을 바꿈) 되돌리지 않는다
+let cun = []; const cmark = a => { const b = cst(); if (a === b) return; if (!cun.length || cun[cun.length - 1][1] !== a) cun = []; cun.push([a, b]); cun = cun.slice(-30); }, cst = () => JSON.stringify([S.plan, S.level, S.levelDay, S.cfg.fix]), cback = () => cun.length > 0 && cun[cun.length - 1][1] === cst();
+function cellBox() {
+  const it = S.plan.items, n = it.filter(i => i.k === 'learn' || i.k === 'work').length, dn = it.filter(i => (i.k === 'learn' || i.k === 'work') && i.done).length;
+  return `<div class="cel"><span><b>하루 공부 칸</b> <span class="sm mu">한 칸 25분</span></span><div class="row" style="gap:8px;flex-wrap:nowrap"><button class="b s" data-a="cell" data-v="-1" aria-label="한 칸 줄이기"${n <= Math.max(1, dn) ? ' disabled' : ''}>−</button><b class="tn" style="min-width:3.4em;text-align:center" aria-live="polite">${n}칸</b><button class="b s" data-a="cell" data-v="1" aria-label="한 칸 늘리기"${n >= 30 ? ' disabled' : ''}>＋</button></div><span class="sm mu">약 ${hm(n * BLOCK)} · ${S.cfg.fix ? '직접 정한 칸 수예요. 앱이 바꾸지 않아요.' : '앱이 맞춰요. 일주일에 5일을 다 채우면 한 칸씩, 8칸까지 늘어나요.'}${n > 8 ? '<br>많이 하는 날도 복습부터 하고, 두 칸마다 쉬어 주세요.' : ''}</span>${S.cfg.fix || n !== cell0() || cback() ? `<div class="row" style="gap:8px">${cback() ? '<button class="b s" data-a="cellundo">뒤로</button>' : ''}${S.cfg.fix ? '<button class="b s" data-a="cellauto">앱에 맡기기</button>' : ''}${S.cfg.fix || n !== cell0() ? `<button class="b s" data-a="cellreset">${cell0()}칸으로 초기화</button>` : ''}</div>` : ''}<span class="sm" role="status">${cmsg}</span></div>${lapLine()}`;
+}
+// 1회독: 고른 범위의 단원을 모두 한 번 통과하는 데 드는 칸과 날짜. 과목 비율대로 나눠서 센다
+let lapN = 0, lapOp = 0, lapMsg = ''; // 0이면 지금 하루 칸 수
+const lapO = () => ({ d: 5, mb: S.cfg.base ? 1 : 0, eb: eb() ? 1 : 0, gb: SK.some(s => s !== MS && s !== 'econ' && bOn(s)) ? 1 : 0, ...(S.cfg.lap || {}), r: String(rng()) });
+function lapCalc(o, n) {
+  const w = shares(), us = UNITS.filter(u => u.sem ? o.r === 'all' || u.sem === +o.r : lpO().n < 2 && o.r !== '2' && (u.s === 'econ' ? o.eb : u.s === MS ? o.mb : o.gb));
+  const by = SK.map(s => { const a = us.filter(u => u.s === s), l = a.filter(u => !ld(u)), c = l.reduce((t, u) => t + (low(u) ? 2 : 1), 0); return { s, all: a.length, left: l.length, c, days: Math.ceil(c / (w[s] * n * o.d / 7) - 1e-9) }; });
+  const c = by.reduce((t, x) => t + x.c, 0); return { by, c, left: by.reduce((t, x) => t + x.left, 0), all: us.length, days: Math.max(...by.map(x => x.days)), even: Math.ceil(c / (n * o.d / 7) - 1e-9) };
+}
+const lapD = n => { const d = day(Math.max(0, n - 1)); return d.slice(0, 4) + '년 ' + md(d); }, lapT = n => n < 14 ? n + '일' : n < 70 ? `약 ${Math.round(n / 7)}주` : `약 ${Math.round(n / 30.4)}개월`;
+const lapLine = () => { const L = lapCalc(lapO(), S.level); return `<div class="row" style="justify-content:space-between"><span class="sm">${L.c ? `일주일에 ${lapO().d}일, 하루 ${S.level}칸이면 <b>${lapD(L.days)}쯤</b> ${lpNm()}을 끝내요.` : `${lpNm()}의 단원을 다 돌았어요.`}</span><button class="b s" data-a="lapgo">자세히</button></div>`; };
+// 고른 범위의 끝나는 날. 전체를 골랐으면 1학기가 끝나는 날도 함께 보여 준다
+function lapSay(n) {
+  const o = lapO(), L = lapCalc(o, n), one = r => lapCalc({ ...o, r }, n), F = one('1');
+  if (!L.c) return `<p><b>${lpNm()}의 단원을 다 돌았어요.</b> 세 과목 최종 테스트를 모두 통과하면 ${lpNm()}이 끝나고 다음 회독이 시작돼요.</p><div class="row"><button class="b p" data-a="go" data-v="lap">최종 테스트 보러 가기</button>${rng() === 'all' ? '' : `<button class="b" data-a="rng" data-v="${rng() === 1 ? 2 : 'all'}">${rng() === 1 ? '2학기로 넘어가기' : '전체로 바꾸기'}</button>`}</div>`;
+  return `<p>하루 ${n}칸이면 <b style="font-size:21px">${lapD(L.days)}쯤</b> ${lpNm()}을 끝내요.</p>${rng() === 'all' && S.cfg.sem !== 'mix' && S.cfg.sem !== 2 ? `<p class="sm">${F.c ? `그 가운데 1학기는 <b>${lapD(F.days)}쯤</b> 끝나요.` : '1학기는 이미 다 돌았어요.'}</p>` : ''}`;
+}
+function lapBox() {
+  if (!lapOp) return `<div class="mock gap" id="lap" style="gap:14px"><div class="gap" style="gap:8px"><h2 style="font-size:21px">어디까지 공부할까요?</h2>${rngB()}<p class="sm mu">${rng() === 'all' ? '한 학기만 먼저 완벽하게 하고 싶으면 골라 보세요.' : `오늘 계획도 <b>${RNM[rng()]}</b> 단원에서만 나와요. 다른 학기의 기록은 그대로 있어요.`}</p></div><div class="gap" style="gap:4px" aria-live="polite">${lapSay(S.level)}</div><div><button class="b s" data-a="lapop">자세히 계산하기</button></div></div>`;
+  const o = lapO(), n = lapN || S.level, L = lapCalc(o, n), chip = (k, v, t, on) => `<button class="chip" data-a="lap" data-v="${k}:${v}" aria-pressed="${on}">${t}</button>`;
+  const by = isD(o.by) && o.by > day() ? o.by : '', ex = by || (L => L.length ? exD(L[L.length - 1]) : '')(exS()), left = isD(ex) ? Math.round((new Date(ex + 'T00:00') - new Date(day() + 'T00:00')) / 864e5) : 0;
+  let need = 0; if (left > 0 && L.c) for (need = 1; need <= 30 && lapCalc(o, need).days > left; need++);
+  const mx = Math.max(1, ...L.by.map(x => x.c));
+  return `<div class="mock gap" id="lap" style="gap:18px"><div class="row" style="justify-content:space-between"><h2>1회독에 걸리는 시간</h2><button class="b s" data-a="lapop">접기</button></div><p class="sm mu">고른 범위에 남은 단원을 모두 한 번씩 통과할 때까지예요. 범위를 고르면 오늘 계획도 거기서만 나와요.</p>
+  <div class="gap" style="gap:10px">${rngB()}
+  ${o.r === '2' ? '' : `<div class="row" role="group" aria-label="기초 단원">${MS ? chip('mb', o.mb ? 0 : 1, '수학 기초 넣기', !!o.mb) : ''}${FE.length ? chip('eb', o.eb ? 0 : 1, '경제 기초 넣기', !!o.eb) : ''}${(L => L.length ? chip('gb', o.gb ? 0 : 1, `${L.map(bName).join(', ')} 기초 넣기`, !!o.gb) : '')(SK.filter(s => s !== MS && s !== 'econ'))}</div>`}
+  <div class="row"><span class="row" style="gap:8px;flex-wrap:nowrap"><span class="sm">하루</span><button class="b s" data-a="lapn" data-v="-1" aria-label="하루 한 칸 줄여 보기"${n <= 1 ? ' disabled' : ''}>−</button><b class="tn" style="min-width:2.6em;text-align:center">${n}칸</b><button class="b s" data-a="lapn" data-v="1" aria-label="하루 한 칸 늘려 보기"${n >= 30 ? ' disabled' : ''}>＋</button></span><span class="row" role="group" aria-label="일주일에 며칠">${[3, 5, 6, 7].map(d => chip('d', d, `주 ${d}일`, o.d === d)).join('')}</span></div></div>
+  ${L.c ? `<div class="gap" style="gap:4px" aria-live="polite"><p style="font-size:26px;font-weight:600;line-height:1.3">${lapD(L.days)}쯤<br>${lpNm()}을 끝내요</p><p>${lapT(L.days)} 걸려요. 남은 공부는 <b>${L.left}단원, ${L.c}칸, ${hm(L.c * BLOCK)}</b>이에요.</p></div>
+  <div>${L.by.filter(x => x.all).map(x => `<div class="tr ${x.s}" style="padding:6px 0;grid-template-columns:${SK.some(s => SUBJECTS[s].ko.length > 3) ? 6 : 3}em minmax(0,1fr) auto"><span class="nm">${nmW(x.s)}</span><span class="tk"><i style="width:${x.c / mx * 100}%"></i></span><span class="sm">${x.c ? `${x.left}단원 ${x.c}칸<br>${lapD(x.days)}` : '다 했어요'}</span></div>`).join('')}</div>
+  ${L.days > L.even * 1.15 && L.days - L.even >= 7 ? `<p class="sm">과목 비율 때문에 끝나는 날이 서로 달라요. 남은 양에 맞춰 나누면 ${lapD(L.even)}쯤까지 당길 수 있어요. <button class="b s" data-a="go" data-v="ratio">비율 보기</button></p>` : ''}
+  <div class="gap" style="gap:10px;border-top:1px solid var(--line);padding-top:16px"><label class="f">언제까지 끝내고 싶어요?<input type="date" id="lby" value="${ex && left > 0 ? ex : ''}" min="${day(1)}" style="max-width:220px"></label>
+  ${need ? `<p>${ex.slice(0, 4)}년 ${md(ex)}까지 <b>${left}일</b> 남았어요${by ? '' : '(세 과목 가운데 가장 늦은 시험 날짜)'}. ${need > 30 ? '하루 30칸으로도 다 돌기 어려워요. 범위를 한 학기로 줄이거나 날짜를 늦춰 보세요.' : L.days <= left ? `하루 ${n}칸이면 <b>${left - L.days}일 일찍</b> 끝나요.${need < n ? ` 하루 ${need}칸만 해도 맞출 수 있어요.` : ''}` : `하루 <b>${need}칸</b>(${hm(need * BLOCK)})이면 맞출 수 있어요.${need > 10 ? ' 매일 하기에는 많은 양이에요. 날짜나 범위를 바꾸는 편이 나아요.' : ''}`}</p>${need <= 30 && need !== S.level ? `<div><button class="b" data-a="lapset" data-v="${need}">하루 ${need}칸으로 바꾸기</button></div>` : ''}` : '<p class="sm mu">날짜를 넣으면 하루 몇 칸이 필요한지 알려 줘요.</p>'}${lapMsg ? `<p class="sm" role="status">${lapMsg}</p>` : ''}</div>` : lapSay(n)}
+  <p class="sm mu">한 칸 25분으로 센 어림이에요. ${ez() && SK.some(k => !/^(math|tech|fm)$/.test(k)) ? '쉬운 단계가 남은 단원은 두 칸으로 세요. ' : ''}매일 하는 복습, 과제, 다시 푸는 단원은 안 들어 있어서 실제로는 더 걸려요. −와 ＋로 칸을 바꿔 봐도 오늘 계획은 그대로예요.</p></div>`;
+}
+/* 목표 등급까지 드는 시간. 한 과목 일주일 시간 [꾸준히, 권장]. 수업과 영어는 빼고 과제는 넣는다.
+   근거: NCUK 안내(30주에 자율 학습 660시간, 수업 18시간 중 과목 12시간 → 과목마다 약 5시간), 영국 고등학교 안내(과목마다 5시간, 가장 높은 성적은 세 과목 20–25시간). B 아래는 거기서 낮춰 잡은 어림 */
+const AIMH = { 'A*': [20 / 3, 25 / 3], A: [5, 20 / 3], B: [4, 5], C: [3, 4], D: [2.5, 3], E: [2, 2.5], U: [2, 2.5] }, r5 = m => Math.round(m / 5) * 5;
+const khf = m => Math.max(.5, Math.round(m / BLOCK * 2) / 2), kn1 = n => +n.toFixed(1) + '칸', cdn = s => Math.max((S.cs && S.cs.d === day() && S.cs[s]) || 0, S.plan ? S.plan.items.filter(i => i.s === s && i.done && /^(learn|work)$/.test(i.k)).length : 0); // 공부량은 반 칸까지 센다
+const AIMW = { 'A*': [30, 45, 25], A: [40, 35, 25], B: [45, 30, 25] }, aimD = () => S.cfg.aimd || 6;
+// 과목마다 그 과목의 목표로 센다. 두 등급 이상 올려야 하거나 시험이 8주 안이면 권장, 아니면 평균에 맞춘다
+/* 시험 날짜 칸과, 날짜로 정한 집중할 과목. 기준은 실제로 오늘 계획을 짜는 비율이다 */
+const exIn = (id, ex, L) => `<div class="exi">${L.map(s => `<label class="${s}"><b class="nm">${nmW(s)}</b><input type="date" id="${id}-${s}" value="${esc(ex[s] || '')}" aria-label="${SUBJECTS[s].ko} 시험 날짜"></label>`).join('')}</div>`;
+const rtBar = () => { const p = pcts(); return `<div class="bar" role="img" aria-label="${SK.map(s => SUBJECTS[s].ko + ' ' + p[s] + '%').join(', ')}">${SK.map(s => `<div class="${s}" style="width:${p[s]}%${SK.some(x => SUBJECTS[x].ko.length > 3) ? ';font-size:12px;line-height:1.35;text-align:center;align-content:center' : ';grid-auto-flow:column;justify-content:center;gap:5px'}"><span>${nmW(s)}</span> <span>${p[s]}%</span></div>`).join('')}</div>`; };
+const exLv = s => { const p = shares()[s] * 100; return p >= 37 ? 2 : p < 30 ? 0 : 1; }, EXN = ['덜 집중해도 돼요', '평소대로', '더 집중하세요'];
+const exDn = s => { const n = exL(s); return n === null ? '시험 날짜 없음' : n < 0 ? '시험 끝남' : n ? `시험까지 ${n}일` : '시험이 오늘이에요'; };
+function exWhy(s) { // 왜 그 정도인지와, 지금 속도로 시험 전에 단원을 다 도는지
+  const n = exL(s), g = SK.map(gap), o = [], mn = Math.min(...g), F = SK.map(exF), x = lapCalc(lapO(), S.level).by.find(y => y.s === s);
+  if (n !== null && n < 0 && n >= -14) o.push('막 끝나서 다른 과목에 시간을 넘겨요. 다음 시험 날짜를 넣어 주세요.');
+  else if (exF(s) > 1.05 && exF(s) >= Math.max(...F) - .001 && exV()) o.push('시험이 가장 가까워요.');
+  else if (exF(s) > 1.05) o.push('시험이 8주 안이에요.');
+  else if (exV()) o.push(n === null ? '날짜가 없어서 시험 몫을 안 더했어요.' : '시험이 아직 멀어요.');
+  if (gap(s) > mn) o.push(`목표까지 ${gap(s)}등급 남았어요.`);
+  if ((+S.cfg.adj[s] || 1) !== 1) o.push(`공부 비중을 ${S.cfg.adj[s] > 1 ? '높여' : '낮춰'} 두었어요.`);
+  if (n > 0 && x.c) o.push(x.days <= n ? `남은 ${x.left}단원은 시험 ${n - x.days ? `${n - x.days}일 전에` : '날에 맞춰'} 다 돌아요.` : `<b>남은 ${x.left}단원을 시험 전에 다 못 돌아요.</b> 지금 속도면 ${x.days - n}일 늦어요.`);
+  return o.join(' ');
+}
+const exRows = () => { const p = pcts(); return [2, 1, 0].map(k => [k, SK.filter(s => exLv(s) === k)]).filter(x => x[1].length).map(([k, L]) => `<div class="exg l${k}"><h3>${EXN[k]}</h3>${L.map(s => `<div class="${s}"><p><b class="nm">${nmW(s)}</b> ${p[s]}% · ${exDn(s)}</p>${(w => w ? `<p class="sm mu">${w}</p>` : '')(exWhy(s))}</div>`).join('')}</div>`).join(''); };
+const exBox = () => `<div class="gap" id="exb"><h2>시험 날짜와 집중할 과목</h2><p>과목마다 가장 가까운 시험 날짜를 넣으세요. <b>8주 앞부터</b> 시험이 가까운 과목에 시간을 점점 더 주고, 시험이 끝나면 다른 과목으로 넘겨요.</p>${exIn('gex', S.cfg.ex || {}, SK)}<div class="mock gap" id="exr" aria-live="polite">${exRows()}</div><p class="sm mu">시험 날짜만이 아니라 목표까지 남은 등급, 학과, 공부 비중까지 합친 결과예요. 오늘 계획도 이 비율로 나와요. 남은 단원이 끝나는 날은 하루 ${S.level}칸, 일주일에 ${lapO().d}일로 센 어림이에요.${rng() === 'all' ? ' 시험 범위가 한 학기면 단원 탭의 ‘어디까지 공부할까요?’를 그 학기로 바꿔야 맞게 계산돼요.' : ''}</p></div>`;
+const exCard = () => SK.some(s => exL(s) !== null && exL(s) >= -14) ? `<div class="mock gap"><div class="row" style="justify-content:space-between"><h2>시험 날짜로 본 집중할 과목</h2><button class="b s" data-a="exgo">날짜 바꾸기</button></div>${exRows()}</div>` : `<div class="mock gap"><h2>과목마다 시험 날짜를 넣어 보세요</h2><p>어느 과목에 더 집중하고 어느 과목은 덜 해도 되는지 보여 주고, 오늘 계획도 거기에 맞춰요.</p><div><button class="b" data-a="exgo">시험 날짜 넣기</button></div></div>`;
+function aimOf() {
+  const c = S.cfg, d = aimD(), nr = exS().filter(s => exL(s) <= 56), left = exS().length ? exL(exS()[0]) : -1, near = nr.length === SK.length;
+  const P = SK.map(s => { const H = AIMH[c.tar[s]], rec = nr.includes(s) || GR.indexOf(c.tar[s]) - GR.indexOf(c.cur[s]) >= 2, lo = khf(H[0] * 60 / d), hi = khf(H[1] * 60 / d); return { s, lo, hi, rec, m: rec ? hi : lo, t: rec ? hi : lo, h: H[rec ? 1 : 0], n: cdn(s) }; }), sum = k => P.reduce((t, x) => t + x[k], 0), wk = SK.reduce((t, s) => t + mins(s, 7), 0), R = P.filter(x => x.rec), F = foc();
+  if (F.length) { const T = P.reduce((t, x) => t + x.m, 0), W = shares(), q = F.reduce((t, s) => t + W[s], 0); let l = T; P.forEach(x => { x.t = 0; }); F.forEach((s, i) => { const x = P.find(y => y.s === s); x.t = i === F.length - 1 ? l : Math.round(T * W[s] / q * 2) / 2; l -= x.t; }); } // 집중하는 날에는 하루치를 고른 과목에 몰아 준다
+  return { d, P, left, near, nr, wk, a: wk / d / BLOCK, lo: sum('lo'), hi: sum('hi'), m: sum('m'), hw: sum('h'), now: sum('n'), miss: P.reduce((t, x) => t + Math.max(0, x.t - x.n), 0), F, R, rec: R.length === P.length, avg: !R.length, top: SK.reduce((t, s) => GR.indexOf(c.tar[s]) > GR.indexOf(t) ? c.tar[s] : t, 'U') };
+}
+const aimRows = a => `<div class="aimr">${a.P.map(x => `<div class="${x.s}"><div class="row" style="justify-content:space-between"><span><b class="nm">${nmW(x.s)}</b> <span class="sm mu">목표 ${S.cfg.tar[x.s]}</span></span><span class="sm">${a.F.length && !x.t ? '오늘은 쉬어요' : x.n >= x.t ? '<b>오늘 몫 끝</b>' : `오늘 <b>${kn1(x.n)}</b>${a.F.length ? ` / ${kn1(x.t)}` : ''}`}</span></div><div class="aimn"><span${x.rec ? '' : ' class="on"'}><span class="sm">하루 평균</span> <span>${kn1(x.lo)}</span></span><span${x.rec ? ' class="on"' : ''}><span class="sm">권장</span> <span>${kn1(x.hi)}</span></span></div><div class="tk" role="img" aria-label="${SUBJECTS[x.s].ko} 오늘 ${kn1(x.n)}, ${a.F.length ? '오늘 몫' : x.rec ? '권장' : '평균'} ${kn1(x.t)}"><i style="width:${x.t ? Math.min(100, x.n / x.t * 100) : 0}%"></i></div></div>`).join('')}</div>`;
+function aimCard() {
+  const a = aimOf();
+  return `<div class="mock gap aimc"><div class="row" style="justify-content:space-between"><h2>목표까지 하루 공부량</h2><button class="b s" data-a="go" data-v="aim">자세히</button></div>${aimRows(a)}
+  <p>세 과목을 합치면 하루 평균 <b>${kn1(a.lo)}</b>, 권장 <b>${kn1(a.hi)}</b>이에요. ${a.miss < .5 ? '오늘 몫을 모두 채웠어요.' : `오늘은 <b>${kn1(a.miss)}</b> 남았어요.`}</p><p class="sm mu">${a.F.length ? '오늘은 하루치를 집중하는 과목에 몰았어요. ' : ''}한 칸은 25분이고, 굵은 숫자가 ${a.F.length ? '평소에' : '지금'} 맞출 양이에요. 일주일에 ${a.d}일 기준이고, 수업과 영어는 뺐어요.</p></div>`;
+}
+function aimView() {
+  const a = aimOf(), c = S.cfg, day1 = h => kn1(khf(h * 60 / a.d) * 3), hq2 = n => `<span class="sm mu">${hm(r5(n * BLOCK))}</span>`, av = Math.round(a.a * 2) / 2, m = a.m, nx = Math.min(m, Math.max(1, av + 1)), wks = Math.ceil(m - Math.max(1, av)), all = SK.every(s => c.tar[s] === c.tar[SK[0]]) ? c.tar[SK[0]] : '';
+  const mix = a.near ? [15, 60, 25] : AIMW[a.top] || AIMW.B, hw = a.hw, us = UNITS.filter(u => u.sem), ok = us.filter(okd).length, chip = n => `<button class="chip" data-a="aimd" data-v="${n}" aria-pressed="${n === a.d}">주 ${n}일</button>`;
+  const row = (t, x) => `<li><b>${t}</b> ${x}</li>`;
+  const need = { 'A*': ['80% 이상', '열 문제에서 둘까지만 틀릴 수 있어요.', '85%'], A: ['70% 이상', '열 문제에서 셋까지 틀려도 돼요.', '75%'], B: ['60% 이상', '열 문제에서 넷까지 틀려도 돼요.', '65%'] }[a.top];
+  return `<section class="w gap" style="gap:36px">${backB()}<div class="gap" style="gap:6px"><h1>목표까지 공부량</h1><p class="mu">수업 말고 혼자 공부하는 양이에요. 한 칸은 25분이에요. 과제와 이 앱에서 하는 공부는 들어가고, 수업과 영어 과목은 빠져요.</p></div>
+  <div class="mock gap" style="gap:18px"><h2>내 목표로 계산하면</h2><p>${SK.map(s => `<span class="${s}"><span class="nm">${nmW(s)}</span> ${c.cur[s]} → <b>${c.tar[s]}</b></span>`).join(' · ')}</p><div class="row" role="group" aria-label="일주일에 공부할 날">${[5, 6, 7].map(chip).join('')}</div>
+  <div class="aim2"><div${a.avg ? ' class="on"' : ''}><span class="sm">하루 평균</span><b>${kn1(a.lo)}</b>${hq2(a.lo)}<span class="sm mu">학기 내내 꾸준히 지킬 양</span></div><div${a.rec ? ' class="on"' : ''}><span class="sm">권장</span><b>${kn1(a.hi)}</b>${hq2(a.hi)}<span class="sm mu">올릴 등급이 많거나 시험이 가까울 때</span></div></div>
+  <p>${a.near ? '<b>세 과목 시험이 모두 8주 안이라 권장 쪽에 맞추세요.</b>' : a.rec && !a.nr.length ? '<b>세 과목 모두 두 등급 이상 올려야 해서 권장 쪽에 맞추세요.</b>' : a.avg ? '<b>지금은 하루 평균만 지켜도 돼요.</b> 시험이 8주 안으로 들어오면 권장으로 올리세요.' : `<b>${a.R.map(x => SUBJECTS[x.s].ko).join(', ')}${a.rec ? '은 모두 권장 쪽에 맞추세요.' : '만 권장, 나머지는 평균에 맞추세요.'}</b> ${a.nr.length ? '시험이 8주 안이거나 ' : ''}두 등급 이상 올려야 하는 과목이라 그래요. 합치면 하루 <b>${kn1(m)}</b>이에요.`}${a.left > 0 ? ` 가장 가까운 시험까지 ${a.left}일 동안 모두 약 ${Math.round(m * a.left * a.d / 7)}칸이 돼요.` : ''}</p>
+  <div class="gap"><h3>과목별 하루 공부량</h3>${aimRows(a)}<p class="sm mu">과목마다 그 과목의 목표 등급으로 계산했어요. 굵은 숫자가 지금 맞출 양이고, 막대는 오늘 끝낸 칸이에요. 목표 탭의 과목 비율은 오늘 순서를 짤 때 쓰는 것이라 이 양과 조금 다를 수 있어요.</p></div><div class="row"><button class="b s" data-a="go" data-v="ratio">목표 등급 바꾸기</button></div></div>
+  <div class="gap"><h2>등급마다 이만큼</h2><p class="mu">세 과목이 모두 그 등급일 때, 일주일에 ${a.d}일 공부하는 기준이에요.</p><div style="overflow-x:auto"><table class="tt aimt"><thead><tr><th>목표</th><th>하루 평균</th><th>권장</th><th>일주일</th></tr></thead><tbody>${['A*', 'A', 'B'].map(g => `<tr${g === all ? ' class="me"' : ''}><th scope="row">${g}${g === all ? '<br><span class="tag">내 목표</span>' : ''}</th><td>${day1(AIMH[g][0])}</td><td><b>${day1(AIMH[g][1])}</b></td><td>${+(khf(AIMH[g][0] * 60 / a.d) * 3 * a.d).toFixed(0)}–${+(khf(AIMH[g][1] * 60 / a.d) * 3 * a.d).toFixed(0)}칸</td></tr>`).join('')}</tbody></table></div><p class="sm mu">B는 자료가 없어서 A보다 낮춰 잡은 어림이에요.</p></div>
+  <div class="mock gap"><h2>지금 나와의 차이</h2>${av >= m ? `<p>최근 7일을 ${a.d}일로 나누면 하루 <b>약 ${kn1(av)}</b>이에요. 목표한 양을 채우고 있어요. 이제 칸을 더 늘리기보다 틀린 문제를 줄이는 데 쓰세요.</p>` : `<p>${a.wk < 1 ? '최근 7일 기록이 아직 없어요.' : `최근 7일을 ${a.d}일로 나누면 하루 <b>약 ${kn1(av)}</b>이에요. 목표보다 ${kn1(m - av)} 적어요.`}</p><p>한 번에 다 늘리면 며칠 못 가요. <b>이번 주는 하루 ${kn1(nx)}</b>만 채우고, 매주 하루 한 칸씩 늘리세요.${wks > 1 ? ` 그러면 약 ${wks}주 뒤에 목표한 양이 돼요.` : ''}</p>`}<div class="row"><button class="b s" data-a="go" data-v="today">오늘 공부 칸 조절하기</button><button class="b s" data-a="go" data-v="rec">공부 기록 보기</button></div></div>
+  <div class="gap"><h2>그 칸을 이렇게 쓰세요</h2><p class="mu">${a.near ? '시험이 모두 8주 안이라 Past Papers를 가장 많이 해요.' : `목표 ${a.top}에 맞춘 나눔이에요.`} 일주일 ${Math.round(m * a.d)}칸 기준이에요.</p><div>${[['개념 배우기', '단원 읽고 핵심 문제 풀기'], ['문제와 Past Papers', '시간을 재고 풀고, 놓친 점수의 까닭 적기'], ['복습과 단어', '복습 탭과 영어 용어']].map(([t, x], i) => `<div style="padding:9px 0"><div class="row" style="justify-content:space-between"><b>${t}</b><span>${Math.round(m * a.d * mix[i] / 100)}칸</span></div><div class="tk" style="margin:6px 0"><i style="width:${mix[i]}%;background:var(--pri)"></i></div><p class="sm mu">${x}</p></div>`).join('')}</div></div>
+  <div class="gap"><h2>시간보다 중요한 확인</h2><p>같은 시간을 써도 결과는 달라요. 아래가 채워지는지로 판단하세요.</p><ul class="lines">${need ? row('점수', `${a.top}는 ${need[0]}예요. ${need[1]}`) : ''}${row('단원', `모두 통과하기. 지금 ${us.length}개 가운데 ${ok}개를 통과했어요.`)}${need ? row('Past Papers', `시험 전에 새 문제로 두 번 이어서 ${need[2]} 넘기기. 긴장해서 깎일 몫을 조금 남긴 거예요.`) : ''}${row('오답', '틀린 문제는 하루나 이틀 뒤에 답을 안 보고 다시 풀기')}</ul></div>
+  <div class="sum sec"><h2>이 숫자는 어디서 왔나요</h2><ul><li>NCUK 2025년 안내는 30주 동안 혼자 공부할 시간을 660시간으로 잡아요. 일주일에 22시간이고, 수업 시간 비율로 영어 몫을 빼면 한 과목에 약 5시간이에요.</li><li>영국 고등학교 여러 곳도 A-Level 한 과목에 일주일 5시간 이상을 권해요. 그 가운데 Beckfoot 학교의 안내는 가장 높은 성적을 받는 학생이 마지막 학년 끝 무렵 세 과목에 20–25시간을 한다고 적었어요.</li><li><b>NCUK 학생이 등급마다 실제로 몇 시간 공부했는지 조사한 자료는 찾지 못했어요.</b> 그래서 등급별 숫자는 위 자료에 맞춘 어림이고, 시간을 채운다고 그 등급이 보장되지는 않아요.</li></ul></div></section>`;
+}
+function recView() {
+  const M = rv.m || day().slice(0, 7), [y, mo] = M.split('-').map(Number), n = new Date(y, mo, 0).getDate(), f = new Date(y, mo - 1, 1).getDay(), ds = Array.from({ length: n }, (_, i) => `${M}-${String(i + 1).padStart(2, '0')}`), sum = ds.reduce((t, d) => t + dayMin(d), 0), on = ds.filter(d => dayMin(d) >= 1).length, sel = rv.d && rv.d.startsWith(M) ? rv.d : M === day().slice(0, 7) ? day() : ds[0], L = S.log[sel] || {};
+  let wk = 0, pw = 0, st = 0; for (let i = 0; i < 7; i++) { wk += dayMin(day(-i)); pw += dayMin(day(-i - 7)); } for (let i = dayMin(day()) >= 10 ? 0 : 1; dayMin(day(-i)) >= 10; i++) st++;
+  const lv = m => m < 1 ? 0 : m < 30 ? 1 : m < 90 ? 2 : m < 180 ? 3 : 4, by = TK.map(s => [s, ds.reduce((t, d) => t + ((S.log[d] || {})[s] || 0), 0)]).filter(x => x[1] >= 1), mx = Math.max(1, ...by.map(x => x[1])), step = k => { const d = new Date(y, mo - 1 + k, 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
+  return `<section class="w gap" style="gap:30px">${backB()}<h1>공부 기록</h1>
+  <div class="stt"><div><span class="sm mu">오늘</span><b>${Math.max((S.cd || {})[day()] || 0, S.plan.items.filter(i => i.done && (i.k === 'learn' || i.k === 'work')).length)}칸</b><span class="sm mu">공부 시간 ${hm(dayMin(day()))}</span></div><div><span class="sm mu">최근 7일</span><b>${hm(wk)}</b><span class="sm mu">${pw >= 1 ? `그 전 7일보다 ${Math.abs(wk - pw) < 1 ? '같아요' : hm(Math.abs(wk - pw)) + (wk > pw ? ' 많아요' : ' 적어요')}` : '7일을 더한 시간'}</span></div><div><span class="sm mu">연속</span><b>${st}일</b><span class="sm mu">하루 10분 이상</span></div></div>
+  <div class="gap" style="max-width:520px"><div class="row" style="gap:10px 18px"><h2>${y}년 ${mo}월</h2><div class="row" style="gap:8px"><button class="b s" data-a="recm" data-v="${step(-1)}">이전 달</button><button class="b s" data-a="recm" data-v="${step(1)}"${M >= day().slice(0, 7) ? ' disabled' : ''}>다음 달</button></div></div><p class="mu">${on ? `${on}일 동안 ${hm(sum)}, 공부한 날 평균 ${hm(sum / on)}` : '이 달에는 기록이 없어요.'}</p>
+  <div class="cal">${[...'일월화수목금토'].map(x => `<span class="sm mu" aria-hidden="true">${x}</span>`).join('')}${'<span></span>'.repeat(f)}${ds.map(d => { const m = dayMin(d); return `<button class="l${lv(m)}" data-a="recd" data-v="${d}" aria-pressed="${d === sel}" aria-label="${md(d)}, ${hm(m)}"${d > day() ? ' disabled' : ''}><b>${+d.slice(8)}</b><small>${m >= 1 ? (m >= 60 ? r2(Math.floor(m / 6) / 10) + 'h' : Math.round(m) + 'm') : ''}</small></button>`; }).join('')}</div><p class="sm mu">진할수록 오래 공부한 날이에요. 30분, 1시간 30분, 3시간에서 색이 바뀌어요.</p></div>
+  <div class="mock gap"><h2>${md(sel)}</h2><p>${TK.filter(s => L[s] >= .5).map(s => `<span class="${s}"><b class="nm">${nmW(s)}</b> ${hm(L[s])}</span>`).join(' · ') || '기록이 없어요.'}</p><form id="rf" class="gap" style="gap:12px"><input type="hidden" id="rd" value="${sel}"><p class="sm mu">종이로 푼 시간이나 빠뜨린 시간을 직접 넣을 수 있어요.</p><div class="row" style="align-items:end"><label class="f sm">과목<select id="rs">${TK.map(s => `<option value="${s}">${tn(s)}</option>`).join('')}</select></label><label class="f sm">몇 분<input id="rn" type="number" inputmode="numeric" min="1" max="720" required style="width:6em"></label><button class="b" value="1">더하기</button><button class="b s" value="-1">빼기</button></div></form><p class="sm" role="status">${rv.said}</p></div>
+  ${by.length ? `<div class="gap" style="max-width:640px"><h2>${mo}월 과목별 시간</h2><div>${by.map(([s, m]) => `<div class="tr ${s}" style="${s === 'etc' ? '--c:var(--soft);' : ''}padding:5px 0;grid-template-columns:6em minmax(0,1fr) auto"><span class="nm">${nmW(s)}</span><span class="tk"><i style="width:${m / mx * 100}%"></i></span><span class="sm">${hm(m)}</span></div>`).join('')}</div></div>` : ''}
+  <p class="sm mu">앱에서 단원, 복습, 단어를 끝내면 걸린 시간이 저절로 들어가요.</p></section>`;
+}
+function foBox() {
+  const F = foc(), chip = (v, t, on) => `<button class="chip" data-a="focus" data-v="${v}" aria-pressed="${on}">${t}</button>`;
+  const L = (S.plan ? S.plan.items : []).filter(i => i.k === 'learn' && F.includes(i.s)), dn = s => L.filter(i => i.done && i.s === s).length, n = L.length, hi = Math.ceil(n / 2), odd = F.length === 2 && n % 2 && F.every(s => dn(s) < hi), x = odd && foX(), N = s => SUBJECTS[s].ko;
+  const pick = odd ? `<p><b>${n}칸이라 한 칸이 남아요.</b> 어느 과목을 더 할까요?</p><div class="row" role="group" aria-label="한 칸 더 할 과목">${F.map(s => `<button class="chip" data-a="focx" data-v="${s}" aria-pressed="${s === x}">${N(s)} ${hi}칸, ${N(F.find(t => t !== s))} ${hi - 1}칸</button>`).join('')}</div>` : '';
+  const tm = ((S.plan ? S.plan.items : []).find(i => i.k === 'learn') || {}).s || SK[0], ln = S.plan ? S.plan.items.filter(i => i.k === 'learn').length : 0;
+  return `<div class="fob gap" id="fob"><p class="sm mu">먼저 하는 과목은 매일 무작위로 정해져요.${!F.length && ln >= SK.length ? ` 오늘은 <b class="${tm}"><span class="nm">${nmW(tm)}</span></b>부터예요.` : ''}</p>${F.length && S.fo.a ? `<p><b>따라잡는 날이에요.</b> ${F.map(s => { const x = lpP().find(y => y.s === s); return `${N(s)} 진도가 ${x.m}단원 중 ${x.n}단원`; }).join(', ')}이라 다른 과목보다 처져 있어요. 그래서 오늘은 앱이 알아서 골랐어요. 싫으면 ‘골고루’를 누르세요.</p>` : ''}<p><b>오늘 집중할 과목</b> <span class="sm mu">두 개까지</span></p><div class="row" role="group" aria-label="오늘 집중할 과목">${chip('', '골고루', !F.length)}${SK.map(s => chip(s, SUBJECTS[s].ko, F.includes(s))).join('')}</div>${pick}<p class="sm mu" role="status">${foSaid || (F.length ? `오늘 새 공부는 ${F.map(N).join(', ')}만 ${F.length > 1 && !odd ? '반씩 번갈아 ' : ''}나와요. 끝낸 칸은 그대로이고, 내일은 저절로 골고루로 돌아와요. 복습과 마감이 가까운 과제는 다른 과목도 나와요.` : '한 과목이나 두 과목을 누르면 오늘 순서를 그 과목으로만 다시 짜요.')}</p></div>`;
+}
+let foSaid = '';
+const RACT = {
+  exgo() { go('ratio'); document.getElementById('exb')?.scrollIntoView(); document.getElementById('gex-' + SK[0])?.focus({ preventScroll: true }); },
+  focus(v) {
+    let F = v ? foc() : []; foSaid = ''; if (v) F = F.includes(v) ? F.filter(x => x !== v) : F.concat(v);
+    if (F.length >= SK.length) { F = []; foSaid = '세 과목을 다 골라서 골고루로 돌아왔어요.'; }
+    S.fo = F.length ? { d: day(), s: F } : null; replan(); save(); const y = scrollY; render(); scrollTo(0, y); foSaid = ''; app.querySelector(`[data-a=focus][data-v="${v}"]`)?.focus({ preventScroll: true }); },
+  focx(v) { S.fo.x = v; replan(); save(); const y = scrollY; render(); scrollTo(0, y); app.querySelector(`[data-a=focx][data-v="${v}"]`)?.focus({ preventScroll: true }); },
+  aimd(v) { S.cfg.aimd = +v; save(); render(); app.querySelector(`[data-a=aimd][data-v="${v}"]`)?.focus({ preventScroll: true }); },
+  rng(v) { S.cfg.rng = v === 'all' ? v : +v; replan(); save(); const y = scrollY; render(); scrollTo(0, y); app.querySelector(`[data-a=rng][data-v="${v}"]`)?.focus({ preventScroll: true }); },
+  lapset(v) { // 끝낸 칸은 그대로 두고 하루 칸 수를 바꾼다
+    const was = cst(), it = S.plan.items, c = i => i.k === 'learn' || i.k === 'work', N = +v;
+    while (it.filter(c).length > N) { const j = it.map((i, k) => i.k === 'learn' && !i.done ? k : -1).filter(k => k >= 0).pop(); if (j === undefined) break; it.splice(j, 1); }
+    if (it.filter(c).length < N) fill(it, it.filter(i => i.k === 'learn').length + N - it.filter(c).length);
+    S.level = N; S.levelDay = day(); S.cfg.fix = 1; S.plan.less = 0; lapN = 0; lapMsg = `하루 ${N}칸으로 바꿨어요. 오늘 계획에도 넣었어요.`; cmark(was); save(); const y = scrollY; render(); scrollTo(0, y); lapMsg = ''; document.getElementById('lby')?.focus({ preventScroll: true }); },
+  lapgo() { lapN = 0; lapOp = 1; go('units'); document.getElementById('lap')?.scrollIntoView(); },
+  lap(v) { const [k, x] = v.split(':'); S.cfg.lap = { ...lapO(), [k]: +x }; save(); render(); app.querySelector(/^[meg]b$/.test(k) ? `[data-a=lap][data-v^="${k}:"]` : `[data-a=lap][data-v="${v}"]`)?.focus({ preventScroll: true }); },
+  lapop() { lapOp = lapOp ? 0 : 1; lapN = 0; render(); app.querySelector('[data-a=lapop]')?.focus({ preventScroll: true }); }, ujump(v) { document.getElementById('u-' + v).scrollIntoView(); },
+  lapn(v) { lapN = Math.min(30, Math.max(1, (lapN || S.level) + +v)); render(); const b = app.querySelector(`[data-a=lapn][data-v="${v}"]`); (b.disabled ? app.querySelector('[data-a=lapn]:not([disabled])') : b)?.focus({ preventScroll: true }); },
+  recm(v) { rv = { m: v, d: '', said: '' }; render(); app.querySelector(`[data-a=recm]:not([disabled])`)?.focus({ preventScroll: true }); }, recd(v) { rv.d = v; rv.said = ''; render(); app.querySelector(`[data-a=recd][data-v="${v}"]`)?.focus({ preventScroll: true }); },
+  cell(v) { // 오늘 계획은 끝난 칸과 바꾼 단원을 그대로 두고 끝에서 더하거나 뺀다
+    const was = cst(), it = S.plan.items, c = i => i.k === 'learn' || i.k === 'work', n = it.filter(c).length;
+    if (+v > 0) fill(it, it.filter(i => i.k === 'learn').length + 1); else { const j = it.map((i, k) => i.k === 'learn' && !i.done ? k : -1).filter(k => k >= 0).pop(); if (j === undefined || n < 2) return; it.splice(j, 1); }
+    S.level = Math.max(1, it.filter(c).length); S.levelDay = day(); S.cfg.fix = 1; S.plan.less = 0; cmsg = ''; cmark(was); save(); render(); const b = app.querySelector(`[data-a=cell][data-v="${v}"]`); (b.disabled ? app.querySelector('[data-a=cell]:not([disabled])') : b)?.focus({ preventScroll: true }); },
+  cellundo() {
+    if (!cback()) return render();
+    const [p, l, d, f] = JSON.parse(cun.pop()[0]); S.plan = p; S.level = l; S.levelDay = d; S.cfg.fix = f; cmsg = '바꾸기 전으로 돌아갔어요.'; save(); render(); cmsg = '';
+    (app.querySelector('[data-a=cellundo]') || app.querySelector('[data-a=cell][data-v="1"]'))?.focus({ preventScroll: true }); },
+  cellauto() { const was = cst(); S.cfg.fix = 0; S.levelDay = day(); cmsg = '지금 칸 수에서 시작해서 앱이 맞춰 갈게요.'; cmark(was); save(); render(); cmsg = ''; },
+  cellreset() { // 끝낸 칸은 지우지 않는다
+    const was = cst(), it = S.plan.items, c = i => i.k === 'learn' || i.k === 'work', N = cell0();
+    while (it.filter(c).length > N) { const j = it.map((i, k) => i.k === 'learn' && !i.done ? k : -1).filter(k => k >= 0).pop(); if (j === undefined) break; it.splice(j, 1); }
+    if (it.filter(c).length < N) fill(it, it.filter(i => i.k === 'learn').length + N - it.filter(c).length);
+    S.level = N; S.levelDay = day(); S.cfg.fix = 0; S.plan.less = 0; cmsg = it.filter(c).length > N ? `이미 끝낸 칸과 과제는 남겨 뒀어요. 내일부터 ${N}칸이에요.` : `${N}칸으로 되돌렸어요.`; cmark(was); save(); render(); cmsg = ''; app.querySelector('[data-a=cell][data-v="1"]')?.focus({ preventScroll: true }); }
+};
+
+/* ---------- 과제 ----------
+   S.wk[id]: {due 마감일, st: [[할 일, 이 날까지, 끝냄]], done 낸 날, rm 며칠 전에 알릴지, seen 확인한 알림, name·s·memo 직접 적은 것}. WORK는 자주 있는 과제의 본보기다. 날짜는 남은 기간을 비율로 나눈 것이라 고칠 수 있다 */
+const WORK = {
+  report: { s: 'econ', t: '경제 사례 보고서', en: 'Case report', w: '경제 성적의 40%', d: '한 경제 상황을 이론으로 분석하는 1,350~1,650단어 보고서예요(2025년 9월 NCUK 안내 기준).', go: ['unit', 'e17', '보고서 쓰는 법 배우기'],
+    st: [['과제 안내와 채점 기준 읽고 모르는 것 적기', .05], ['주제 하나 고르고 쓸 이론 두세 개 정하기', .15], ['자료와 통계 찾고 출처 적어 두기', .32], ['한 줄씩 개요 쓰기: 문단마다 이론과 증거', .42], ['초안 끝까지 쓰기', .65], ['선생님께 보여 주고 고칠 것 적기', .75], ['채점 기준에 맞춰 고치기', .92], ['단어 수와 참고문헌 확인하고 내기', 1]] },
+  project: { s: 'biz', t: '경영 창업 프로젝트', en: 'Start-up project', w: '성찰 일지와 합쳐서 경영 성적의 60%', d: '조원들과 사업 아이디어를 정해 발표하는 과제예요. 결과물의 형식은 센터 안내를 따르세요.', go: ['unit', 'b13', '목표 세우는 법 보기'],
+    st: [['과제 안내 읽고 조원과 역할 나누기', .06], ['아이디어 하나 고르기', .16], ['손님에게 물어보고 경쟁사 살펴보기', .34], ['가격, 비용, 손익분기점 계산하기', .5], ['발표 자료 초안 만들기', .68], ['시간 재고 함께 연습하기', .8], ['피드백 받아 고치기', .92], ['마지막 확인하고 내기', 1]] },
+  journal: { s: 'biz', t: '경영 성찰 일지', en: 'Reflective journal', w: '창업 프로젝트와 합쳐서 경영 성적의 60%', d: '수업과 프로젝트에서 겪은 일을 학습 성과(LO)에 맞춰 돌아보는 글이에요. 있었던 일을 그때그때 적어 두면 훨씬 쉬워요.', go: ['unit', 'b35', '일지 쓰는 법 배우기'],
+    st: [['과제 안내와 학습 성과(LO) 읽기', .05], ['LO마다 떠오르는 경험 한 줄씩 적기', .2], ['첫 번째 절반 초안 쓰기', .4], ['나머지 절반 초안 쓰기', .6], ['선생님께 보여 주고 고칠 것 적기', .72], ['설명은 줄이고 배운 점과 다음 행동 늘리기', .9], ['단어 수 확인하고 내기', 1]] },
+  chemlab: { s: 'chem', t: '화학 실습 보고서', en: 'Practical report', w: '화학 성적의 20%', d: '4시간 실습을 하고 쓰는 800~1,000단어 보고서예요(20주차 무렵, IEN 신입생 실라버스 기준).', go: ['unit', 'c13', '보고서 쓰는 법 배우기'],
+    st: [['과제 안내와 채점 기준 읽기', .05], ['배경 화학 정리하고 출처 적기', .2], ['실험 순서와 위험성 평가 미리 써 보기', .35], ['결과 표와 그래프, 계산 끝내기', .55], ['논의 쓰기: 뜻, 비교, 오차, 개선', .75], ['서론과 결론 쓰기', .85], ['참고문헌과 단어 수 확인하고 내기', 1]] },
+  biorep: { s: 'bio', t: '생물 연구 보고서', en: 'Research report', w: '생물 성적의 20%', d: '1,550~1,900단어 보고서예요(25주차 무렵, IEN 신입생 실라버스 기준).', go: ['unit', 'bi14', '보고서 쓰는 법 배우기'],
+    st: [['과제 안내와 채점 기준 읽기', .05], ['질문을 좁혀서 한 문장으로 쓰기', .12], ['믿을 만한 자료 다섯 개 찾고 출처 적기', .3], ['문단마다 근거를 넣어 개요 쓰기', .42], ['초안 끝까지 쓰기', .65], ['선생님께 보여 주고 고칠 것 적기', .75], ['근거를 비교하고 판단 문장 더하기', .92], ['참고문헌과 단어 수 확인하고 내기', 1]] }
+};
+// 과제의 이름과 과목. 직접 적은 것이 먼저고, 없으면 본보기에서 가져온다
+const wW = id => { const o = S.wk[id] || {}, W = WORK[id] || {}; return { s: o.s || W.s || 'etc', t: o.name || W.t || '지운 과제', w: W.w || '', d: o.memo !== undefined ? o.memo : W.d || '', go: W.go, st: W.st }; };
+const STD = ['안내 읽고 할 일 적기', '절반까지 하기', '나머지 끝내기', '다시 확인하고 내기'], RMS = [[7, '일주일 전'], [3, '3일 전'], [1, '하루 전'], [0, '당일']];
+const isD = d => /^\d{4}-\d\d-\d\d$/.test(d || '') && !isNaN(new Date(d + 'T00:00')), wgap = d => Math.round((new Date(d + 'T00:00') - new Date(day() + 'T00:00')) / 864e5), md = d => `${+d.slice(5, 7)}월 ${+d.slice(8)}일`;
+const wkOn = id => { const o = S.wk[id]; return o && isD(o.due) && !o.done ? o : null; }, wkStep = o => o.st.findIndex(x => !x[2]);
+let wv = { id: '', ed: 0, said: '' };
+// 안 끝난 단계를 오늘부터 마감 전날까지 다시 나눈다. 마지막 단계도 하루 여유를 둔다
+function wkSplit(id) {
+  const o = S.wk[id], T = wW(id).st, W = T && T.length === o.st.length ? T : o.st.map((x, i) => [x[0], (i + 1) / o.st.length]), L = Math.max(0, wgap(o.due) - (wgap(o.due) > 2 ? 1 : 0)), f = wkStep(o); if (f < 0) return; const b = f ? W[f - 1][1] : 0;
+  o.st.forEach((x, i) => { if (!x[2]) x[1] = day(Math.round((W[i][1] - b) / (1 - b) * L)); });
+}
+// 마감이 가까운 과제부터 하루 두 개까지. 단계 날짜가 일주일 안이거나 지났으면 오늘 계획에 한 칸 넣는다
+function wkPlan() {
+  const it = S.plan.items, n = it.length; let ch = 0;
+  for (let i = n - 1; i >= 0; i--) if (it[i].k === 'work' && !it[i].done && !wkOn(it[i].w)) { it.splice(i, 1); ch = 1; }
+  const L = Object.keys(S.wk).filter(wkOn).map(w => [w, S.wk[w], wkStep(S.wk[w])]).filter(([, o, k]) => k >= 0 && wgap(o.st[k][1]) <= 7).sort((a, b) => a[1].st[a[2]][1].localeCompare(b[1].st[b[2]][1])).slice(0, 2);
+  // 더 급한 과제가 생기면 덜 급한 과제의 자리와 바꾼다
+  const want = L.map(x => x[0]).filter(w => !it.some(i => i.k === 'work' && i.w === w)); for (const i of it) if (i.k === 'work' && !i.done && !L.some(x => x[0] === i.w) && want.length) { i.w = want.shift(); i.s = wW(i.w).s; ch = 1; }
+  for (const [w] of L) if (!it.some(i => i.k === 'work' && i.w === w) && it.filter(i => i.k === 'work').length < 2) {
+    const at = it.findIndex(i => !i.done && i.k === 'learn'), ls = it.map((i, j) => [i, j]).filter(([i]) => i.k === 'learn' && !i.done);
+    if (ls.length > 1 && it.filter(i => i.k === 'learn').length > 2) it.splice(ls[ls.length - 1][1], 1); // 하루 양이 늘지 않게 새 공부 한 칸을 뺀다
+    it.splice(at < 0 ? it.length : at, 0, { k: 'work', s: wW(w).s, w }); ch = 1;
+  }
+  if (ch) save();
+}
+function wkLog(id) { // 오늘 몫 한 칸을 채운다
+  const L = S.log[day()] = S.log[day()] || {}, s = wW(id).s, i = S.plan.items.find(i => i.k === 'work' && i.w === id); if (i && i.done) return; fmCell(s);
+  if (!S.tm && !(L.w && L.w[s] >= 1)) L[s] = (L[s] || 0) + BLOCK; if (i) i.done = 1; if (S.plan.items.length && S.plan.items.every(i => i.done)) L.full = 1;
+}
+const wkLine = id => { const o = S.wk[id], k = wkStep(o); return k < 0 ? '' : o.st[k][0]; };
+const wdd = d => { const n = wgap(d); return n > 1 ? n + '일 남음' : n === 1 ? '내일' : n === 0 ? '오늘' : -n + '일 지남'; };
+// 알릴 때가 된 과제. 앱을 며칠 안 열었어도 놓친 알림 가운데 가장 가까운 것 하나를 보여 준다
+const wkTrig = o => { const n = wgap(o.due); return n < 0 ? -1 : (o.rm || [7, 3, 1, 0]).filter(r => r >= n).sort((x, y) => x - y)[0]; };
+const wkRem = () => Object.keys(S.wk).filter(id => { const o = wkOn(id), r = o && wkTrig(o); return o && r !== undefined && (o.seen === undefined || o.seen === null || o.seen > r); }).sort((x, y) => S.wk[x].due.localeCompare(S.wk[y].due));
+function remBox() {
+  const R = wkRem(); return R.length ? `<div class="rem gap" role="region" aria-label="과제 알림"><h2>과제 알림</h2>${R.map(id => { const o = S.wk[id], n = wgap(o.due), W = wW(id); return `<div class="rmi"><p><b>${esc(W.t)}</b> ${n < 0 ? `마감이 ${-n}일 지났어요. 냈으면 열어서 표시해 주세요.` : n === 0 ? '오늘이 마감이에요.' : n === 1 ? '내일이 마감이에요.' : `마감까지 ${n}일 남았어요.`}${n >= 0 && wkLine(id) ? `<br><span class="sm">다음 할 일: ${esc(wkLine(id))}</span>` : ''}</p><div class="row"><button class="b s" data-a="wkopen" data-v="${id}">열기</button><button class="b s" data-a="wkseen" data-v="${id}">확인했어요</button></div></div>`; }).join('')}</div>` : '';
+}
+const gcal = id => { const o = S.wk[id], d = x => x.replace(/-/g, ''), e = new Date(o.due + 'T00:00'); e.setDate(e.getDate() + 1); return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('[마감] ' + wW(id).t) + '&dates=' + d(o.due) + '/' + d(dstr(+e)); };
+// 휴대폰 캘린더용 파일(.ics). 알림 시각은 고른 날 아침 9시
+let DL; // undefined 확인 중, null 저장할 수 없는 화면
+const dlP = window.claude && claude.use ? claude.use('downloads').then(x => { DL = x; if (x && !ses && document.querySelector('[data-cal]') && !document.activeElement?.closest?.('form,#rpp')) { const y = scrollY; render(); scrollTo(0, y); } }, () => DL = null) : Promise.resolve(DL = { save({ filename, data }) { // 자기 주소에서 열 때는 브라우저의 내려받기를 쓴다
+  const u = URL.createObjectURL(new Blob([data], { type: /\.ics$/.test(filename) ? 'text/calendar;charset=utf-8' : 'text/plain;charset=utf-8' })), a = document.createElement('a'); a.href = u; a.download = filename; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 6e4); return Promise.resolve(); } });
+// 캘린더 단추. 링크로 들어온 사람은 파일을 저장할 수 없으므로(DL 없음) 구글 캘린더만 보인다. a 파일 단추, t 파일 단추 글, u 구글 주소, g 구글 단추의 동작
+const calB = (a, t, u, g = '') => `<div class="row" data-cal>${DL ? `<button class="b p" data-a="${a}">${t}</button>` : ''}<a class="b${DL ? '' : ' p'}"${g ? ` data-a="${g}"` : ''} href="${esc(u)}" target="_blank" rel="noopener">구글 캘린더에 넣기</a></div>`, calN = () => DL ? '' : '<p class="sm">구글 캘린더를 안 쓰면 휴대폰 시계 앱에서 같은 시각에 알람을 맞춰도 돼요.</p>';
+const icsText = id => {
+  const o = S.wk[id], W = wW(id), d = x => x.replace(/-/g, ''), e = new Date(o.due + 'T00:00'); e.setDate(e.getDate() + 1);
+  const q = t => t.replace(/\r/g, '').replace(/[\\;,]/g, '\\$&').replace(/\n/g, '\\n'), enc = new TextEncoder();
+  const fold = l => { let out = '', n = 0; for (const c of l) { const k = enc.encode(c).length; if (n + k > 73) { out += '\r\n '; n = 1; } out += c; n += k; } return out; };
+  const T = q('[마감] ' + W.t), note = [o.memo, o.st.filter(x => !x[2]).map(x => `- ${x[0]} (${md(x[1])}까지)`).join('\n')].filter(Boolean).join('\n\n');
+  const al = (o.rm || [7, 3, 1, 0]).flatMap(n => ['BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + T, 'TRIGGER:' + (n ? `-P${n > 1 ? n - 1 + 'D' : ''}T15H` : 'PT9H'), 'END:VALARM']);
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Oreumak//Study//KO', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT', `UID:${id}@oreumak`, 'DTSTAMP:' + new Date().toISOString().replace(/[-:]|\.\d+/g, ''), 'SEQUENCE:' + Math.floor(Date.now() / 6e4), 'DTSTART;VALUE=DATE:' + d(o.due), 'DTEND;VALUE=DATE:' + d(dstr(+e)), 'SUMMARY:' + T, ...(note ? ['DESCRIPTION:' + q(note)] : []), 'TRANSP:TRANSPARENT', ...al, 'END:VEVENT', 'END:VCALENDAR', ''].map(fold).join('\r\n');
+};
+const CALM = {
+  ok: '<b>캘린더 파일을 넘겼어요.</b> 그 파일을 열고 캘린더 앱에서 ‘추가’를 누르면 끝나요.',
+  no: '저장을 취소했어요. 필요하면 다시 눌러 주세요.', wait: '저장 창이 이미 열려 있거나 너무 자주 눌렀어요. 잠시 뒤에 다시 눌러 주세요.',
+  off: '이 화면에서는 파일을 저장할 수 없어요. 휴대폰 브라우저에서 이 앱을 열어 다시 해 보거나, 아래 구글 캘린더를 쓰세요.' };
+const calBox = id => `<div class="gap" style="gap:8px"><h2>휴대폰으로 알림 받기</h2><p class="mu">이 앱은 닫혀 있으면 알림을 보내지 못해요. 마감일을 휴대폰 캘린더에 넣어 두면 캘린더 앱이 알려 줘요.</p>${calB('wkcal', '휴대폰 캘린더에 넣기', gcal(id))}${DL ? '' : '<p class="sm">저장하기 전에 알림을 며칠 전에 받을지 정하세요.</p>'}<p class="sm" role="status">${CALM[wv.cal] || ''}</p><p class="sm mu">이 버튼은 휴대폰에서 누르세요. 나중에 마감일을 바꾸면 캘린더는 저절로 바뀌지 않으니, 예전 일정을 지우고 다시 넣어 주세요.</p></div>`;
+/* 매일 공부 알림. 앱은 닫혀 있으면 알림을 못 보내서, 되풀이되는 일정을 휴대폰 캘린더에 넣어 캘린더가 알리게 한다.
+   S.rd: {t 시각, r 쉬는 요일들} */
+const APPU = window.claude ? 'https://claude.ai/artifact/6o4y1WU56kXyStQWasXkgv' : location.origin + location.pathname, BYD = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'], rdO = () => ({ t: '20:00', r: [], ...(S.rd || {}) }), vrO = () => ({ t: '21:00', r: [], ...(S.vr || {}) }); let rdM = '', vrM = '';
+const rdK = w => w ? { o: vrO(), id: 'daily-words', T: 'IEN Mate 단어 외울 시간', D: '단어 탭에서 카드를 펼쳐요.', n: 10 } : { o: rdO(), id: 'daily-study', T: 'IEN Mate 공부할 시간', D: '오늘 첫 칸부터 시작해요.', n: BLOCK };
+function rdEv(w) { // 다음 공부하는 날부터 시작하고, 고른 요일마다 되풀이한다
+  const { o: { t, r }, n } = rdK(w), on = [0, 1, 2, 3, 4, 5, 6].filter(i => !r.includes(i)), d = new Date(), [h, m] = t.split(':').map(Number); d.setHours(h, m, 0, 0); if (d <= new Date()) d.setDate(d.getDate() + 1);
+  while (!on.includes(d.getDay())) d.setDate(d.getDate() + 1); const f = x => dstr(+x).replace(/-/g, '') + 'T' + String(x.getHours()).padStart(2, '0') + String(x.getMinutes()).padStart(2, '0') + '00', e = new Date(+d + n * 6e4);
+  return { a: f(d), b: f(e), rule: on.length === 7 ? 'RRULE:FREQ=DAILY' : 'RRULE:FREQ=WEEKLY;BYDAY=' + on.map(i => BYD[i]).join(',') };
+}
+const rdIcs = w => { const v = rdEv(w), K = rdK(w); return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Oreumak//Study//KO', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT', 'UID:' + K.id + '@oreumak', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]|\.\d+/g, ''), 'SEQUENCE:' + Math.floor(Date.now() / 6e4), 'DTSTART:' + v.a, 'DTEND:' + v.b, v.rule, 'SUMMARY:' + K.T, 'DESCRIPTION:' + K.D, 'URL:' + APPU, 'TRANSP:TRANSPARENT', 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + K.T, 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n'); };
+const rdG = w => { const v = rdEv(w), K = rdK(w); return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(K.T) + '&dates=' + v.a + '/' + v.b + '&recur=' + encodeURIComponent(v.rule) + '&details=' + encodeURIComponent(K.D + '\n' + APPU); };
+const RDM = { ok: '<b>캘린더 파일을 넘겼어요.</b> 파일을 열고 ‘추가’를 누르면 그때부터 캘린더가 알려 줘요.', no: CALM.no, wait: CALM.wait, off: '이 화면에서는 파일을 저장할 수 없어요. 휴대폰 브라우저에서 다시 해 보거나 아래 구글 캘린더를 쓰세요.' };
+// 알림은 캘린더에 넣어야만 온다는 당부. 오늘 화면에 넣을 때까지 단추와 함께 보인다. S.rd.in: 넣었음
+const rdNote = () => rdO().in ? '' : `<div class="ppn" id="rdn"><div><p><b>알림을 받으려면 꼭 캘린더에 넣어야 해요.</b></p><p>이 앱은 닫혀 있으면 알림을 못 보내요. 공부 알림과 과제 마감일을 휴대폰 캘린더에 넣어 두면 캘린더가 대신 알려 줘요.</p></div><div class="row"><button class="b p" data-a="rdgo">공부 알림 넣기</button><button class="b s" data-a="rdin">이미 넣었어요</button></div></div>`;
+function rdBox() {
+  const o = rdO(), n = 7 - o.r.length;
+  return `<div class="mock gap" id="rdb"><h2>매일 공부 알림</h2><p>앱을 닫아 두어도 정한 시각에 <b>휴대폰 캘린더</b>가 알려 줘요. 한 번만 넣으면 계속 되풀이돼요.</p><label class="f">알릴 시각<input id="rdt" type="time" value="${o.t}" style="max-width:180px"></label><div class="gap" style="gap:8px"><p class="sm">알릴 요일</p><div class="row" role="group" aria-label="알릴 요일" style="gap:8px">${WDO.map(i => `<button type="button" class="chip" data-a="rdd" data-v="${i}" aria-pressed="${!o.r.includes(i)}">${WD[i]}</button>`).join('')}</div></div>
+  ${calB('rdcal', `${n === 7 ? '매일' : `일주일에 ${n}일`} ${o.t}에 알림 넣기`, rdG(), 'rdg')}${calN()}<p class="sm" role="status">${RDM[rdM] || ''}</p><p class="sm mu">휴대폰에서 누르세요. 시각을 바꾸면 캘린더에서 예전 일정을 지우고 다시 넣어야 해요. 그날 공부를 이미 끝냈어도 알림은 와요. 구글 캘린더에서는 저장하기 전에 알림이 ‘0분 전’인지 확인하세요. 단어 외우기 알림은 단어 탭에 따로 있어요.</p></div>`;
+}
+function wkBox() {
+  const ids = Object.keys(S.wk).filter(id => isD(S.wk[id].due) || S.wk[id].custom).sort((x, y) => !!S.wk[x].done - !!S.wk[y].done || (S.wk[x].due || '9').localeCompare(S.wk[y].due || '9')), rest = Object.keys(WORK).filter(id => !ids.includes(id) && SK.includes(WORK[id].s));
+  return `<div class="gap" style="gap:10px" id="wkb"><div class="row" style="gap:10px 18px"><h2>과제</h2><button class="b" data-a="wknew">과제 추가</button></div>${ids.length ? `<div>${ids.map(id => { const o = S.wk[id], W = wW(id), on = wkOn(id), n = o.st.filter(x => x[2]).length; return `<div class="un ${W.s}"><span class="dot ${o.done ? 'full' : on ? 'half' : ''}"></span><div><h3>${esc(W.t)}</h3><p class="sm mu"><span class="nm">${nmW(W.s)}</span> · ${o.done ? '냈어요' : on ? `<b>${md(o.due)}, ${wdd(o.due)}</b> · ${n}/${o.st.length}단계${wkLine(id) ? ' · 다음: ' + esc(wkLine(id)) : ''}` : '마감일 없음'}</p></div><button class="b s" data-a="wkopen" data-v="${id}">열기</button></div>`; }).join('')}</div>` : '<p class="mu">받은 과제를 적어 두면 마감 전에 알려 주고, 할 일을 나눠서 오늘 계획에 넣어 줘요.</p>'}${rest.length ? `<div class="row" style="gap:8px"><span class="sm mu">자주 있는 과제</span>${rest.map(id => `<button class="chip" data-a="wknew" data-v="${id}">${WORK[id].t}</button>`).join('')}</div>` : ''}</div>`;
+}
+function wkForm() { // 추가와 고치기가 같은 칸을 쓴다
+  const id = wv.id, o = S.wk[id], W = o ? wW(id) : WORK[wv.tpl] ? { ...WORK[wv.tpl] } : { s: SK[0], t: '', d: '' }, rm = o ? o.rm || [7, 3, 1, 0] : [7, 3, 1, 0], st = o ? o.st.map(x => x[0]) : W.st ? W.st.map(x => x[0]) : [];
+  return `<section class="w gap" style="gap:24px"><div><button class="b s" data-a="${o ? 'wkcancel' : 'go'}" data-v="today">취소</button></div><h1>${o ? '과제 고치기' : '과제 추가'}</h1><form id="af" class="gap" style="gap:18px;max-width:620px">
+  <label class="f">과제 이름<input id="an" required maxlength="80" value="${esc(W.t)}" placeholder="예: 통계 연습 문제 3장"></label>
+  <div class="row" style="align-items:end;gap:14px"><label class="f">과목<select id="as">${TK.filter(s => s === W.s || TC().includes(s)).map(s => `<option value="${s}"${s === W.s ? ' selected' : ''}>${tn(s)}</option>`).join('')}</select></label><label class="f">마감일<input id="ad" type="date" required value="${o && isD(o.due) ? o.due : ''}"></label></div>
+  <label class="f">할 일 <span class="sm mu" style="font-weight:400">한 줄에 하나씩 적어요. 비워 두면 네 단계로 나눠 줘요.</span><textarea id="at" rows="${Math.max(4, Math.min(10, st.length + 1))}" placeholder="${STD.join('\n')}">${esc(st.join('\n'))}</textarea></label>
+  <label class="f">메모 <span class="sm mu" style="font-weight:400">안 적어도 돼요. 분량, 제출 방법, 선생님이 한 말 등</span><textarea id="am" rows="3" maxlength="1000">${esc(W.d)}</textarea></label>
+  <fieldset class="rmf"><legend>언제 알려 줄까요?</legend><div class="row">${RMS.map(([n, t]) => `<label class="ck"><input type="checkbox" name="rm" value="${n}"${rm.includes(n) ? ' checked' : ''}> ${t}</label>`).join('')}</div><p class="sm mu">앱을 열었을 때 오늘 탭 맨 위에 보여 줘요.</p></fieldset>
+  <div class="row"><button class="b p">저장하기</button></div></form></section>`;
+}
+function wkSave() {
+  const g = k => document.getElementById(k).value.trim(), nm = g('an'), due = g('ad'); if (!nm || !isD(due)) return;
+  const L = g('at').split('\n').map(x => x.trim().slice(0, 120)).filter(Boolean).slice(0, 20), T = L.length ? L : STD, rm = [...document.querySelectorAll('[name=rm]:checked')].map(e => +e.value), old = S.wk[wv.id], id = old ? wv.id : WORK[wv.tpl] ? wv.tpl : 'c' + Date.now().toString(36);
+  const keep = old ? old.st.slice() : [], st = T.map(t => { const k = keep.findIndex(x => x[0] === t); return k < 0 ? [t, '', 0] : keep.splice(k, 1)[0]; }), same = old && old.due === due && st.every(x => x[1]);
+  S.wk[id] = { ...(old || {}), custom: 1, name: nm, s: g('as'), memo: g('am'), due, st, rm, done: old && same ? old.done || '' : '' };
+  if (!same) { wkSplit(id); const o = S.wk[id], r = wkTrig(o); o.seen = r === undefined || wgap(due) <= 1 ? null : r; } // 방금 적은 과제는 곧바로 다시 알리지 않는다
+  for (const i of S.plan.items) if (i.k === 'work' && i.w === id) i.s = S.wk[id].s;
+  wv = { id, ed: 0, form: 0, tpl: '', del: 0, said: wgap(due) < 0 ? '저장했어요. 그런데 이미 지난 날짜예요. 마감일을 확인해 주세요.' : '저장했어요. 할 일을 마감일까지 나눴어요.' }; save(); render(); scrollTo(0, 0);
+}
+function wkView() {
+  const id = wv.id, o = S.wk[id]; if (wv.form || !o) return wkForm();
+  const W = wW(id), on = isD(o.due), k = on ? wkStep(o) : -1, late = on && !o.done && o.st.some(x => !x[2] && wgap(x[1]) < 0), did = S.plan.items.some(i => i.k === 'work' && i.w === id && i.done), rm = (o.rm || [7, 3, 1, 0]).slice().sort((x, y) => y - x);
+  return `<section class="w gap ${W.s === 'etc' ? '' : W.s}" style="gap:28px"><div class="row" style="gap:10px 18px">${backB(1)}<button class="b s" data-a="wkedit">과제 고치기</button></div><div class="gap" style="gap:8px"><p class="nm">${nmW(W.s)} · 과제</p><h1 style="overflow-wrap:anywhere">${esc(W.t)}</h1>${W.d ? `<p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(W.d)}</p>` : ''}${W.w ? `<p class="sm mu">${W.w}</p>` : ''}<p>${on ? `<b>마감 ${md(o.due)}, ${wdd(o.due)}</b>` : '마감일이 없어요.'} <span class="sm mu">· 알림 ${rm.length ? rm.map(n => RMS.find(x => x[0] === n)?.[1] || n + '일 전').join(', ') : '없음'}</span></p>${wv.said ? `<p class="sm" role="status">${wv.said}</p>` : ''}</div>
+  ${!on ? '<div><button class="b p" data-a="wkedit">마감일 넣기</button></div>' : `${o.done ? `<div class="sum"><h2>냈어요</h2><p>${md(o.done)}에 끝냈어요. 수고했어요.</p></div>` : `<div class="mock gap">${k < 0 ? '<h2>모든 단계를 끝냈어요</h2><p>내고 나서 눌러 주세요.</p><div><button class="b p" data-a="wkend">냈어요</button></div>' : `<h2>지금 할 일</h2><p style="font-size:19px"><b>${esc(o.st[k][0])}</b></p><p class="sm mu">${md(o.st[k][1])}까지</p><div class="row"><button class="b p" data-a="wktick" data-v="${k}">이 단계 끝냈어요</button><button class="b" data-a="wkday"${did ? ' disabled' : ''}>${did ? '오늘 몫은 했어요' : '오늘 25분 했어요'}</button></div>`}</div>`}
+  ${late ? '<div class="start gap"><p><b>밀린 단계가 있어요.</b> 괜찮아요. 남은 날에 맞춰 다시 나누면 돼요.</p><div><button class="b" data-a="wkre">남은 일정 다시 나누기</button></div></div>' : ''}
+  ${o.done ? '' : calBox(id)}
+  <div class="gap" style="gap:8px"><div class="row" style="gap:10px 18px"><h2>할 일</h2><button class="b s" data-a="wked">${wv.ed ? '다 고쳤어요' : '날짜 고치기'}</button></div><div>${o.st.map(([t, d, ok], i) => `<div class="un re"><span class="dot ${ok ? 'full' : i === k ? 'half' : ''}" role="img" aria-label="${ok ? '끝냄' : i === k ? '지금 할 일' : '아직'}"></span><div><h3 style="overflow-wrap:anywhere">${i + 1}. ${esc(t)}</h3>${wv.ed && !ok ? '' : `<p class="sm mu">${ok ? '끝냄' : md(d) + '까지' + (wgap(d) < 0 ? ` · <b>${wdd(d)}</b>` : '')}</p>`}</div>${wv.ed && !ok ? `<div class="row"><input type="date" data-wk="${i}" value="${d}" max="${o.due}" aria-label="${i + 1}단계 날짜"></div>` : `<div class="row"><button class="b s" data-a="wktick" data-v="${i}">${ok ? '되돌리기' : '끝냈어요'}</button></div>`}</div>`).join('')}</div></div>`}
+  ${W.go ? `<div class="sum sec"><h2>꼭 지킬 것</h2><p><b>센터 안내가 먼저예요.</b> 처음에 들어 있던 단계는 일반적인 순서예요. 안내와 다르면 ‘과제 고치기’에서 바꾸세요.</p><p><b>글은 직접 써야 해요.</b> 쓰기 탭의 본보기나 AI가 쓴 문장을 그대로 넣으면 표절이 될 수 있어요.</p><div class="row"><button class="b" data-a="${W.go[0]}" data-v="${W.go[1]}">${W.go[2]}</button></div></div>` : ''}
+  <div class="row">${wv.del ? '<span class="sm">이 과제를 지울까요?</span><button class="b s" data-a="wkdel" data-v="1">지우기</button><button class="b s" data-a="wkdel" data-v="0">취소</button>' : '<button class="b s" data-a="wkdel">이 과제 지우기</button>'}</div></section>`;
+}
+const wkGo = o => { wv = { id: '', ed: 0, form: 0, tpl: '', del: 0, said: '', ...o }; go('work'); };
+const KACT = {
+  wknew(v) { wkGo({ form: 1, tpl: v || '' }); document.getElementById(v ? 'ad' : 'an')?.focus({ preventScroll: true }); }, wkopen(v) { wkGo({ id: v }); }, wkedit() { wkGo({ id: wv.id, form: 1 }); }, wkcancel() { wkGo({ id: wv.id }); },
+  rdgo() { go('ratio'); document.getElementById('rdb')?.scrollIntoView(); }, rdin() { S.rd = { ...rdO(), in: 1 }; save(); const y = scrollY; render(); scrollTo(0, y); }, rdg() { S.rd = { ...rdO(), in: 1 }; save(); },
+  rdd(v) { const o = rdO(), i = +v, r = o.r.includes(i) ? o.r.filter(x => x !== i) : o.r.concat(i); if (r.length < 7) S.rd = { ...o, r, in: 0 }; rdM = ''; save(); const y = scrollY; render(); scrollTo(0, y); app.querySelector(`[data-a=rdd][data-v="${v}"]`)?.focus({ preventScroll: true }); },
+  async rdcal() {
+    let m = 'ok'; if (DL === undefined) await Promise.race([dlP, new Promise(r => setTimeout(r, 4000))]);
+    if (!DL) m = 'off'; else try { await DL.save({ filename: 'study-reminder.ics', data: rdIcs() }); } catch (e) { m = e?.code === 'declined' ? 'no' : e?.code === 'rate_limited' ? 'wait' : 'off'; }
+    if (!document.getElementById('rdb')) return; rdM = m; if (m === 'ok') { S.rd = { ...rdO(), in: 1 }; save(); } const y = scrollY; render(); scrollTo(0, y); rdM = ''; app.querySelector('[data-a=rdcal]')?.focus({ preventScroll: true });
+  },
+  async wkcal() {
+    const id = wv.id; let m = 'ok';
+    if (DL === undefined) await Promise.race([dlP, new Promise(r => setTimeout(r, 4000))]);
+    if (!DL) m = 'off'; else try { await DL.save({ filename: 'deadline.ics', data: icsText(id) }); } catch (e) { m = e?.code === 'declined' ? 'no' : e?.code === 'rate_limited' ? 'wait' : 'off'; }
+    if (wv.id !== id || wv.form || !app.querySelector('[data-a=wkcal]')) return;
+    wv.cal = m; render(); app.querySelector('[data-a=wkcal]')?.focus({ preventScroll: true });
+  },
+  wkseen(v) { S.wk[v].seen = wkTrig(S.wk[v]); save(); render(); app.querySelector('[data-a=wkseen],[data-a=start]')?.focus({ preventScroll: true }); },
+  wktick(v) { const o = S.wk[wv.id], x = o.st[+v]; x[2] = x[2] ? 0 : 1; if (x[2]) wkLog(wv.id); else o.done = ''; wv.said = x[2] ? '끝낸 단계로 표시했어요.' : ''; save(); render(); },
+  wkday() { wkLog(wv.id); wv.said = '오늘 몫을 기록했어요. 이 단계는 내일 또 나와요.'; save(); render(); },
+  wkre() { wkSplit(wv.id); wv.said = '오늘부터 마감일까지 다시 나눴어요.'; save(); render(); }, wked() { wv.ed = wv.ed ? 0 : 1; render(); app.querySelector('[data-a=wked]').focus({ preventScroll: true }); },
+  wkend() { S.wk[wv.id].done = day(); wv.said = ''; save(); render(); },
+  wkdel(v) { if (v === '1') { delete S.wk[wv.id]; save(); return go('today'); } wv.del = v === '0' ? 0 : 1; render(); app.querySelector('[data-a=wkdel]').focus({ preventScroll: true }); }
+};
+function wkInput(e) { if (isD(e.value)) { S.wk[wv.id].st[+e.dataset.wk][1] = e.value; save(); } }
+
+/* ---------- 기출 ----------
+   S.pp[]: 시험지 한 부. s 과목, n 이름, d 푼 날, done 단원에 반영한 날, qs[] {n 번호, m 배점, g 받은 점수, u 단원, c 이유, ok 다시 맞힘, r 다음에 다시 볼 날} */
+const band = p => p >= 80 ? 'A*' : p >= 70 ? 'A' : p >= 60 ? 'B' : p >= 50 ? 'C' : p >= 40 ? 'D' : p >= 35 ? 'E' : 'U';
+const full = q => q.m > 0 && q.g !== '' && q.g != null, lost = q => full(q) ? q.m - q.g : 0;
+let pv = { id: '', del: 0, said: '' };
+const ppOf = () => S.pp.find(p => p.id === pv.id), ppSum = p => p.qs.filter(full).reduce((t, q) => [t[0] + q.g, t[1] + q.m], [0, 0]);
+const ppUnits = qs => { const o = {}; for (const q of qs) if (q.u && BY[q.u] && full(q)) { const x = o[q.u] = o[q.u] || [0, 0]; x[0] += q.g; x[1] += q.m; } return Object.entries(o).sort((x, y) => (y[1][1] - y[1][0]) - (x[1][1] - x[1][0])); };
+const ppRedo = () => S.pp.filter(p => p.done).flatMap(p => p.qs.map((q, i) => ({ p, q, i })).filter(x => lost(x.q) > 0 && !x.q.ok && x.q.r && x.q.r <= day()));
+const ppBars = a => a.map(([u, [g, m]]) => `<div class="tr ${BY[u].s}" style="padding:5px 0;grid-template-columns:minmax(0,10em) minmax(0,1fr) auto"><span class="sm">${BY[u].t}</span><span class="tk"><i style="width:${g / m * 100}%"></i></span><span class="sm">${g}/${m}점</span></div>`).join('');
+function ppSummary(p) {
+  const [g, m] = ppSum(p), U = ppUnits(p.qs), pc = m ? Math.round(g / m * 100) : 0, half = p.qs.filter(q => !full(q) || !q.u).length;
+  if (!m) return '<p class="mu">배점과 받은 점수를 넣으면 여기에 결과가 나와요.</p>';
+  return `<h2>${m}점 중 ${g}점, ${pc}%</h2><p>NCUK 등급 구간으로는 <b>${band(pc)}</b>, 목표는 <b>${esc(S.cfg.tar[p.s])}</b>예요. 시험지 한 부의 결과라 참고로만 보세요.</p>${U.length ? `<div><h3>단원별로 받은 점수</h3>${ppBars(U)}</div>` : ''}${half ? `<p class="sm mu">점수나 단원이 빈 문제가 ${half}개 있어요. 빈 문제는 계산에서 빠져요.</p>` : ''}`;
+}
+const ppWhy = (q, i) => lost(q) > 0 ? `<p class="sm" style="font-weight:600">왜 점수를 잃었나요?</p><div class="row" style="gap:8px">${WHY.map(([k, t]) => `<button type="button" class="chip" data-a="ppc" data-v="${i}|${k}" aria-pressed="${q.c === k}">${t}</button>`).join('')}</div>` : '';
+function ppEdit(p) {
+  const us = UNITS.filter(u => u.s === p.s && u.sem), op = v => `<option value="">단원 고르기</option>${[1, 2].map(k => `<optgroup label="${semN(p.s, k)}">${us.filter(u => u.sem === k).map(u => `<option value="${u.id}"${v === u.id ? ' selected' : ''}>${u.t}</option>`).join('')}</optgroup>`).join('')}`;
+  return `<section class="w gap ${p.s}" style="gap:26px"><div><button class="b s" data-a="ppback">← 뒤로</button></div><div class="gap" style="gap:8px"><p class="nm">${SUBJECTS[p.s].ko} · 기출</p><label class="f">시험지 이름<input id="pn" value="${esc(p.n)}" maxlength="60" placeholder="예: 2024 Paper 1"></label><h1 class="vh0">${esc(p.n)}</h1><p>채점 기준(mark scheme)으로 채점한 점수를 문제마다 넣으세요. (a), (b)로 나뉘면 따로 넣는 게 좋아요. 쓰는 동안 저절로 저장돼요.</p></div>
+  <div class="gap">${p.qs.map((q, i) => `<div class="ex gap" style="gap:10px"><div class="pq"><label class="f sm">번호<input data-p="${i}|n" value="${esc(q.n)}" maxlength="8"></label><label class="f sm">배점<input data-p="${i}|m" type="number" inputmode="decimal" min="0" max="200" step="any" value="${q.m || ''}"></label><label class="f sm">내 점수<input data-p="${i}|g" type="number" inputmode="decimal" min="0" max="200" step="any" value="${q.g ?? ''}"></label><label class="f sm pu">단원<select data-p="${i}|u">${op(q.u)}</select></label></div><div class="gap" style="gap:8px" id="pw${i}">${ppWhy(q, i)}</div></div>`).join('')}<div class="row"><button class="b" data-a="ppadd">문제 추가</button>${p.qs.length > 1 ? '<button class="b s" data-a="pppop">마지막 문제 지우기</button>' : ''}</div></div>
+  <div class="mock gap" id="ps">${ppSummary(p)}</div>
+  <div class="gap" style="gap:10px"><div class="row"><button class="b p" data-a="ppdone">약한 단원을 공부 계획에 넣기</button></div><p class="sm mu" id="pd" role="status">${pv.said || (p.done ? '이미 한 번 넣었어요. 점수를 고쳤으면 다시 눌러도 돼요.' : '목표 등급의 기준보다 적게 받은 단원을 복습과 오늘 계획에 넣고, 잃은 문제는 일주일 뒤에 다시 풀라고 알려 줘요.')}</p></div>
+  <div class="row">${pv.del ? '<span class="sm">이 기록을 지울까요?</span><button class="b s" data-a="ppdel" data-v="1">지우기</button><button class="b s" data-a="ppdel" data-v="0">취소</button>' : '<button class="b s" data-a="ppdel">이 시험지 기록 지우기</button>'}</div></section>`;
+}
+function ppStage(s) { // 단원을 얼마나 했는지에 따라 기출을 쓰는 방법이 다르다
+  const us = UNITS.filter(u => u.s === s && u.sem), n = us.filter(okd).length, r = n / us.length, P = S.pp.filter(p => p.s === s && p.k !== 'u' && ppSum(p)[1]).sort((x, y) => x.d.localeCompare(y.d)), l = P.length ? ppSum(P[P.length - 1]) : null, pc = l && Math.round(l[0] / l[1] * 100);
+  const t = n < 3 ? '아직 단원부터 해요. 세 단원을 통과하면 그 단원 문제만 골라 풀기 시작해요.' : r < .6 ? '배운 단원의 문제만 골라 풀어요. 책을 봐도 되고 시간은 재지 않아요.' : P.length < 2 ? '이제 한 부를 통째로, 진짜 시험 시간에 맞춰 풀어 봐요.' : '일주일에 한 부씩 시간을 재고 풀고, 잃은 문제를 다시 풀어요.';
+  return `<div class="un ${s}"><span class="dot ${r >= .6 ? 'full' : n ? 'half' : ''}"></span><div><h3 class="nm">${nmW(s)}</h3><p class="sm mu">단원 ${n}/${us.length} · 기출 ${P.length}부${l ? ` · 최근 ${pc}% (${band(pc)})` : ''} · 목표 ${esc(S.cfg.tar[s])}</p><p class="sm">${t}</p></div><button class="b s" data-a="ppnew" data-v="${s}">점수 넣기</button></div>`;
+}
+function ppView() {
+  const p = ppOf(); if (p) return ppEdit(p);
+  const CW = SK.filter(s => COURSE[s]).map(s => [s, ...COURSE[s]]), R = ppRedo(), all = S.pp.flatMap(p => p.qs), U = ppUnits(all).filter(([, [g, m]]) => g < m).slice(0, 6);
+  return `<section class="w gap" style="gap:34px"><div class="gap" style="gap:8px"><h1>기출</h1><p>기출(Past Papers)은 많이 푸는 것보다 <b>잃은 점수를 되찾는 것</b>이 중요해요. 채점한 점수를 넣으면 약한 단원을 찾아서 공부 계획에 넣어 줘요.</p><p><b>시험지는 이 앱에 없어요.</b> IEN 센터에서 과목별 Past Papers와 채점 기준(mark scheme)을 함께 받아 오세요.</p></div>
+  ${handBox()}
+  ${ckTab()}
+  <div><h2>지금 할 일</h2>${SK.map(ppStage).join('')}</div>
+  ${R.length ? `<div><h2>다시 풀 문제 <span class="sm mu" style="font-weight:500">${R.length}개</span></h2><p class="mu">풀이를 보지 말고 처음부터 다시 풀어 보세요.</p>${R.map(({ p, q, i }) => `<div class="un re ${p.s}"><span class="dot"></span><div><h3>${esc(p.n)} · ${esc(q.n)}번</h3><p class="sm mu"><span class="nm">${nmW(p.s)}</span>${q.u && BY[q.u] ? ' · ' + BY[q.u].t : ''} · 지난번 ${q.g}/${q.m}점</p></div><div class="row"><button class="b s" data-a="ppre" data-v="${p.id}|${i}|1">다 맞혔어요</button><button class="b s" data-a="ppre" data-v="${p.id}|${i}|0">아직이에요</button></div></div>`).join('')}</div>` : ''}
+  ${U.length ? `<div class="gap"><h2>점수를 가장 많이 잃은 단원</h2><div>${ppBars(U)}</div><div><button class="b" data-a="unit" data-v="${U[0][0]}">${BY[U[0][0]].t} 다시 배우기</button></div></div>` : ''}
+  ${S.pp.length ? `<div><h2>푼 시험지</h2>${S.pp.slice().sort((x, y) => y.d.localeCompare(x.d)).map(p => { const [g, m] = ppSum(p); return `<div class="un ${p.s}"><span class="dot ${p.done ? 'full' : 'half'}" role="img" aria-label="${p.done ? '계획에 넣음' : '넣는 중'}"></span><div><h3>${esc(p.n)}</h3><p class="sm mu"><span class="nm">${nmW(p.s)}</span> · ${esc(p.d.slice(5).replace('-', '/'))}${m ? ` · ${g}/${m}점, ${Math.round(g / m * 100)}%` : ' · 점수 없음'}</p></div><button class="b s" data-a="ppopen" data-v="${p.id}">열기</button></div>`; }).join('')}</div>` : ''}
+  <div class="sum sec"><h2>한 부를 끝까지 쓰는 법</h2><ol style="margin:0;padding-left:1.3em;display:grid;gap:8px"><li><b>시간을 재고</b> 종이에 풀어요. 시간이 끝나면 줄을 긋고, 못 푼 문제는 다른 색으로 이어서 풀어요.</li><li><b>채점 기준으로 직접 채점해요.</b> 수학은 답이 틀려도 풀이 점수가 있는지 보고, 에세이는 기준의 어느 단계인지 찾아요.</li><li>문제마다 점수와 단원을 <b>여기에 넣어요.</b></li><li>약한 단원을 앱에서 <b>다시 배워요.</b></li><li>일주일 뒤 잃은 문제만 <b>다시 풀어요.</b></li></ol><p class="sm mu">가장 최근 시험지 한두 부는 아껴 두었다가 시험 2주 전에 푸세요.</p></div>
+  ${CW.length ? `<div class="gap"><h2>기출로 준비할 수 없는 점수</h2><p>시험이 아닌 과제도 점수에 들어가요. 이 부분은 센터의 과제 안내와 선생님의 피드백이 꼭 필요해요. 마감일은 ‘오늘’ 탭의 과제에서 관리하세요.</p><div>${CW.map(([s, t, n]) => `<div class="tr ${s}" style="padding:5px 0;grid-template-columns:minmax(0,13em) minmax(0,1fr) auto"><span class="sm"><span class="nm">${nmW(s)}</span> ${t}</span><span class="tk"><i style="width:${n}%"></i></span><span class="sm">${n}%</span></div>`).join('')}</div></div>` : ''}</section>`;
+}
+const PACT = {
+  ppnew(v) { const n = S.pp.filter(p => p.s === v && p.k !== 'u').length + 1, id = 'p' + Date.now().toString(36); S.pp = S.pp.concat({ id, s: v, n: `${SUBJECTS[v].ko} 기출 ${n}`, d: day(), done: '', qs: [{ n: '1', m: 0, g: '', u: '', c: '' }] }).slice(-200); pv = { id, del: 0, said: '' }; save(); render(); scrollTo(0, 0); document.querySelector('[data-p="0|m"]')?.focus({ preventScroll: true }); },
+  ppopen(v) { pv = { id: v, del: 0, said: '' }; render(); scrollTo(0, 0); }, ppback() { pv.id = ''; render(); scrollTo(0, 0); },
+  ppadd() { const p = ppOf(), l = p.qs[p.qs.length - 1], k = /^\d+$/.test(l.n) ? String(+l.n + 1) : ''; if (p.qs.length >= 80) return; p.qs.push({ n: k, m: 0, g: '', u: l.u, c: '' }); save(); render(); const e = document.querySelector(`[data-p="${p.qs.length - 1}|${k ? 'm' : 'n'}"]`); e.focus({ preventScroll: true }); e.scrollIntoView({ block: 'center' }); },
+  pppop() { ppOf().qs.pop(); save(); render(); app.querySelector('[data-a=ppadd]').focus({ preventScroll: true }); },
+  ppc(v) { const [i, c] = v.split('|'), q = ppOf().qs[+i]; q.c = q.c === c ? '' : c; save(); document.getElementById('pw' + i).innerHTML = ppWhy(q, i); app.querySelector(`[data-a=ppc][data-v="${v}"]`).focus({ preventScroll: true }); },
+  ppdel(v) { if (v === '1') { S.pp = S.pp.filter(p => p.id !== pv.id); pv = { id: '', del: 0, said: '' }; save(); } else pv.del = v === '0' ? 0 : 1; render(); if (!pv.id) scrollTo(0, 0); else app.querySelector('[data-a=ppdel]').focus({ preventScroll: true }); },
+  ppre(v) { const [id, i, ok] = v.split('|'), q = S.pp.find(p => p.id === id).qs[+i]; if (ok === '1') q.ok = 1; else q.r = day(7); save(); render(); },
+  ppdone() {
+    const p = ppOf(), U = ppUnits(p.qs); if (!U.length) { pv.said = '먼저 배점, 내 점수, 단원을 넣어 주세요.'; render(); return; }
+    const weak = U.filter(([u, [g, m]]) => g / m * 100 < goalP(BY[u].s)).map(x => x[0]);
+    for (const u of weak) if (okd(BY[u])) { S.units[u].rd = day(); S.units[u].rs = 0; }
+    const w = weak[0], it = S.plan.items; let add = 0; if (w && !it.some(i => i.u === w && !i.done)) { it.push({ k: 'learn', s: p.s, u: w }); add = 1; }
+    for (const q of p.qs) if (lost(q) > 0 && !q.ok && !q.r) q.r = day(7);
+    p.done = day(); save(); const rv = weak.filter(u => okd(BY[u])).length;
+    pv.said = weak.length ? `${w ? `오늘 계획에 ‘${BY[w].t}’${add ? ' 단원을 넣었어요.' : '이 이미 있어요.'}` : ''}${rv ? ` 통과했던 약한 단원 ${rv}개는 오늘 복습에 나와요.` : ''} 잃은 문제는 일주일 뒤 기출 탭에 다시 나와요.` : '목표 등급의 기준보다 적게 받은 단원이 없어요. 잃은 문제만 일주일 뒤에 다시 풀어요.';
+    render(); document.getElementById('pd').scrollIntoView({ block: 'center' });
+  }
+};
+function ppInput(e) { // 칸을 벗어날 때 저장하고, 다른 칸의 초점은 건드리지 않는다
+  const [i, f] = e.dataset.p.split('|'), p = ppOf(), q = p && p.qs[+i]; if (!q) return;
+  if (f === 'm' || f === 'g') { let v = e.value === '' ? '' : Math.max(0, Math.min(200, +e.value || 0)); if (f === 'g' && v !== '' && q.m && v > q.m) v = q.m; if (f === 'm') { v = v || 0; if (q.g !== '' && v && q.g > v) { q.g = v; document.querySelector(`[data-p="${i}|g"]`).value = v; } } q[f] = v; e.value = f === 'm' && !v ? '' : v; } else q[f] = f === 'n' ? e.value.trim().slice(0, 8) : e.value;
+  save(); document.getElementById('ps').innerHTML = ppSummary(p); if (f === 'm' || f === 'g') document.getElementById('pw' + i).innerHTML = ppWhy(q, i);
+}
+
+/* 틀린 이유. 하루에 한 문제당 하나만 남기고, 최근 30일만 센다 */
+const WHY = [['en', '영어를 몰라서'], ['idea', '개념이 헷갈려서'], ['slip', '계산 실수'], ['read', '문제를 잘못 읽어서']];
+const whys = () => (S.why || []).concat((S.pp || []).filter(p => p.done).flatMap(p => p.qs.filter(q => q.u && q.c && lost(q) > 0).map(q => ({ d: p.done, k: q.u + ':p', c: q.c })))).filter(x => x.d > day(-30) && ACTU.has(x.k.split(':')[0]) && WHY.some(w => w[0] === x.c));
+const whyIn = q => { const c = (whys().find(x => x.k === q.key && x.d === day()) || {}).c; return `<p class="sm" style="font-weight:600">왜 틀렸을까요? <span class="mu" style="font-weight:400">안 골라도 돼요.</span></p><div class="row" style="gap:8px">${WHY.filter(w => w[0] !== 'slip' || q.num || q.parts).map(([k, t]) => `<button class="chip" data-a="why" data-v="${q.key}|${k}" aria-pressed="${c === k}">${t}</button>`).join('')}</div>${c ? '<p class="sm mu" role="status">기록했어요. 복습 탭에 모여요.</p>' : ''}`; };
+const whyBox = q => `<div class="gap" style="gap:8px" data-why="${q.key}">${whyIn(q)}</div>`;
+const most = a => { const n = {}; a.forEach(x => { n[x] = (n[x] || 0) + 1; }); return Object.keys(n).sort((x, y) => n[y] - n[x])[0]; };
+function whyView() {
+  const a = whys(), n = a.length, by = WHY.map(([k, t]) => [k, t, a.filter(x => x.c === k)]).sort((x, y) => y[2].length - x[2].length), h = '<div class="gap"><h2>내가 틀리는 이유</h2>';
+  if (!n) return h + '<p class="mu">문제를 틀리면 답 아래에서 이유를 하나 눌러 두세요. 다섯 번 모이면 무엇부터 고치면 좋은지 알려 줄게요.</p></div>';
+  const [k, , l] = by[0], u = BY[most(l.map(x => x.k.split(':')[0]))], sub = most(l.map(x => (v => v.sem ? v.s : bkey(v.s))(BY[x.k.split(':')[0]]))), G = GSUB.find(g => g[0] === sub), nm = `<b class="nm ${G[2]}">${G[1]}</b>`;
+  const tip = { en: `<p><b>먼저 단어예요.</b> ${nm}에서 가장 많이 막혔어요. 내용을 다시 읽기 전에 그 과목 단어부터 하루 열 개씩 가려 보세요.</p><div><button class="b" data-a="whyw" data-v="${sub}">${G[1]} 단어 보기</button></div>`,
+    idea: `<p><b>문제를 더 풀기 전에 설명으로 돌아가요.</b> <span class="nm ${u.s}">${u.t}</span>에서 가장 많이 헷갈렸어요.</p><div><button class="b" data-a="unit" data-v="${u.id}">이 단원 다시 배우기</button></div>`,
+    slip: '<p><b>아는데 놓치는 점수예요.</b> 풀이를 한 줄에 하나씩 쓰고, 끝나면 답을 처음 식에 넣어 맞는지 확인하세요. 부호와 단위를 가장 먼저 보세요.</p>',
+    read: '<p><b>읽는 습관을 바꿔요.</b> 풀기 전에 calculate, explain, not 같은 지시어와 단위에 밑줄을 긋고, 답을 쓴 다음 질문을 한 번 더 읽으세요.</p>' }[k];
+  return h + `<p class="mu">최근 30일 동안 기록한 ${n}번이에요.</p><div>${by.map(([, t, x]) => `<div class="tr" style="--c:var(--ink);padding:5px 0;grid-template-columns:9.5em minmax(0,1fr) auto"><span class="sm">${t}</span><span class="tk"><i style="width:${x.length / n * 100}%"></i></span><span class="sm">${x.length}번</span></div>`).join('')}</div>${n < 5 ? `<p class="sm mu">${5 - n}번 더 모이면 무엇부터 고치면 좋은지 알려 줄게요.</p>` : by[1][2].length === l.length ? '<p class="sm mu">두 이유가 똑같이 많아요. 조금 더 모이면 무엇이 먼저인지 보일 거예요.</p>' : `<div class="sum gap" style="gap:12px">${tip}</div>`}</div>`;
+}
+
+/* 복습 화면 조각 */
+const bar1 = (t, r) => `<div class="top"><div class="w"><button class="b s" data-a="quit">그만하기</button>${r || '<span class="clock" id="clock" aria-label="남은 시간"></span>'}</div></div>`;
+const prog = () => `<p class="sm mu">${ses.i + 1} / ${ses.qs.length}</p>`;
+function cardView(q) {
+  const f = card(q.key); if (!f) { setTimeout(step1); return ''; }
+  const c = S.cards[q.key] || ['', 0, 0], nx = [q.again ? '한 번 더' : '내일', (n => n === 1 ? '내일' : n + '일 뒤')(Math.max(1, Math.round(STEP[c[1]] / 2))), STEP[Math.min(c[1] + 1, 5)] + '일 뒤'];
+  if (q.key[0] === 'v' && !q.again) { const x = { us: [BY[f.u]], en: BY[f.u].terms[+q.key.split(':')[2]][0], ko: BY[f.u].terms[+q.key.split(':')[2]][1] }; [0, 1, 2].forEach(v => { nx[v] = fcWhen(x, v); }); }
+  return bar1() + `<section class="w"><div class="study ${BY[f.u].s}"><div class="row" style="justify-content:space-between"><p class="sm mu"><span class="nm">${f.kind}</span> · ${BY[f.u].t}${q.again ? ' · 다시' : ''}</p>${prog()}</div><div class="flip">${f.front}${ses.open ? `<hr>${f.back}` : ''}</div>${ses.open ? `<p class="mu sm">얼마나 잘 떠올랐나요?</p><div class="rates">${[[2, '알고 있음', 'k'], [1, '애매함', 'm'], [0, '잘 모르겠음', 'x']].map(([i, t, k]) => `<button class="b f${k}" data-a="rate" data-v="${i}"${i === 2 ? ' id="nx"' : ''}>${t}<small>${q.again && i ? '계속' : nx[i]}</small></button>`).join('')}</div>${rpB('cd|' + q.key)}` : `<p class="mu">${f.ask}</p><div><button class="b p" data-a="flip" id="nx">답 보기</button></div>`}</div></section>`;
+}
+function recallView(q) {
+  const u = BY[q.u], L = LESSONS[u.id];
+  return bar1() + `<section class="w"><div class="study ${u.s}"><div class="row" style="justify-content:space-between"><p class="sm mu"><span class="nm">단원 떠올리기</span> · ${nmW(u.s)}</p>${prog()}</div><h1>${u.t}</h1>${ses.open ? `<div class="sum sec"><h2>핵심 확인</h2>${u.body.map(b => `<p>${b}</p>`).join('')}</div><div class="mis sec"><h2>자주 하는 실수</h2><ul>${L.miss.map(x => `<li>${x}</li>`).join('')}</ul></div><p>빠뜨린 게 있으면 지금 종이에 다른 색으로 덧붙이세요. 이어서 핵심 질문과 문제로 확인해요.</p><div class="row"><button class="b p" data-a="next" id="nx">질문으로 확인하기</button></div>` : `<p>설명을 보지 말고, 아래 질문에 답하듯 종이에 적거나 소리 내어 말해 보세요. 잘 안 떠올라도 괜찮아요. 떠올리려고 애쓰는 게 복습이에요.</p><ol class="rc">${L.secs.map(([t]) => `<li>${t}</li>`).join('')}</ol><div><button class="b p" data-a="flip" id="nx">다 떠올렸어요, 확인하기</button></div>`}</div></section>`;
+}
+function reviewEnd() {
+  const R = ses.res, T = { up: '기억하고 있어요', down: '내일 다시 볼게요', again: '두 번 연속 막혀서 다시 배우는 단원으로 돌렸어요', keep: '' }, left = total(todo()), over = dueU().length + dueC().length + due().length + dueQ().length - newC(0), t1 = Object.keys(S.cards).filter(k => S.cards[k][0] === day(1)).length + UNITS.filter(u => okd(u) && S.units[u.id].rd === day(1)).length + Object.values(S.wrong).filter(w => w.due === day(1)).length + Object.values(S.cq).filter(w => w.due === day(1)).length, nx = S.plan.items.findIndex(i => !i.done);
+  return `<div class="top"><div class="w"><button class="b s" data-a="quit">닫기</button></div></div><section class="w"><div class="study"><h1>${ses.day ? '되짚기 끝' : ses.cls ? '수업 뒤 복습 끝' : '복습 끝'}</h1><p>${ses.m}분 동안 했어요.</p>${ses.cls && !okd(BY[ses.cls]) ? `<div class="sum gap"><p><b>수업 내용이 생생할 때 단원을 통과해 두세요.</b> 오늘이나 내일 하면 훨씬 쉬워요.</p><div><button class="b p" data-a="unit" data-v="${ses.cls}">‘${BY[ses.cls].t}’ 배우기</button></div></div>` : ''}<div>${R.card[1] ? `<div class="un"><span class="dot full"></span><p>카드 ${R.card[1]}장 중 <b>${R.card[0]}장</b>을 바로 떠올렸어요.</p></div>` : ''}${R.core[1] ? `<div class="un"><span class="dot full"></span><p>핵심 질문 ${R.core[1]}개 중 <b>${R.core[0]}개</b>에 제대로 답했어요.${R.core[0] < R.core[1] ? ' 막힌 질문은 내일 다시 나와요.' : ''}</p></div>` : ''}${R.unit.map(x => `<div class="un ${BY[x.u].s}"><span class="dot ${x.out === 'up' ? 'full' : 'half'}"></span><p><b>${BY[x.u].t}</b> ${x.r}/${x.a}. ${T[x.out]}</p></div>`).join('')}${R.wrong[1] ? `<div class="un"><span class="dot full"></span><p>${ses.cls ? `확인 문제 ${R.wrong[1]}개 중 <b>${R.wrong[0]}개</b>를 맞혔어요.${R.wrong[0] < R.wrong[1] ? ' 틀린 문제는 내일 다시 나와요.' : ''}` : `틀렸던 문제 ${R.wrong[1]}개 중 <b>${R.wrong[0]}개</b>를 이번엔 맞혔어요.`}</p></div>` : ''}</div>${left ? `<p>오늘 몫이 아직 ${left}개 남았어요.</p>` : over ? '<p><b>오늘 몫은 다 했어요.</b> 밀린 것이 조금 있지만 며칠에 나눠 나오니까 여기서 멈춰도 돼요.</p>' : `<p><b>오늘 복습은 다 했어요.</b> 내일은 ${t1}개가 돌아와요.</p>`}<div class="row">${nx >= 0 ? `<button class="b p" data-a="start" data-v="${nx}">다음: ${itemT(S.plan.items[nx])}</button>` : ''}${!left && over ? '<button class="b" data-a="rev" data-v="more">밀린 것 더 하기</button>' : left && (nx < 0 || S.plan.items[nx].k !== 'review') ? '<button class="b" data-a="rev" data-v="all">남은 복습 하기</button>' : ''}<button class="b" data-a="quit">닫기</button></div></div></section>`;
+}
+function testEnd() {
+  const by = {}; ses.qs.forEach((q, i) => { const b = by[q.u] = by[q.u] || [0, 0]; b[0]++; if (ses.ans[i].right) b[1]++; });
+  const p = Math.round(ses.n / ses.qs.length * 100), g = band(p), bad = ses.qs.map((q, i) => [q, ses.ans[i]]).filter(x => !x[1].right);
+  return `<div class="top"><div class="w"><button class="b s" data-a="quit">닫기</button></div></div><section class="w"><div class="study"><h1>${ses.lq ? `${ses.lq.length}단원 중 ${ses.lok.length}단원을 넘겼어요` : `${ses.qs.length}문제 중 ${ses.n}개, ${p}%`}</h1>${ses.lq ? `<p>${ses.lok.length === ses.lq.length ? '모두 두 문제씩 맞혔어요. 이번 회독에서 이 단원들은 끝났어요.' : '하나라도 틀린 단원은 이번 회독에서 25분 공부로 다시 나와요.'}${lpFa().length ? ` 확인할 단원이 ${lpFa().length}개 더 있어요.` : ''}</p>` : `<p>NCUK 등급 구간으로는 <b>${g}</b>에 해당하는 비율이에요. 실제 시험에는 에세이와 긴 풀이가 있어서 참고로만 보세요.</p>`}<div class="sec"><h2>단원별 결과</h2>${Object.entries(by).sort((a, b) => a[1][1] / a[1][0] - b[1][1] / b[1][0]).map(([u, [n, r]]) => `<div class="tr ${BY[u].s}" style="grid-template-columns:minmax(0,9em) minmax(0,1fr) auto"><span>${BY[u].t}</span><span class="tk"><i style="width:${r / n * 100}%"></i></span><span class="sm">${r}/${n}</span></div>`).join('')}</div>
+  ${bad.length ? `<div class="sec"><h2>틀린 문제</h2>${bad.map(([q, a]) => `<div class="ex ${BY[q.u].s}"><p class="sm nm">${BY[q.u].t}</p><div class="qq" style="font-size:18px" lang="en">${q.q}</div>${q.parts ? partsView(q, 1) : `<p><b>정답: ${q.num ? m1(q.a) : q.opts.find(o => o.r).t}</b>${a.got != null ? `<span class="mu"> · 내 답: ${q.num ? esc(a.got) : q.opts[a.got].t}</span>` : ''}</p><p class="mu">${q.how}</p>`}${whyBox(q)}${rpB('q|' + q.key)}</div>`).join('')}<p>틀린 문제는 내일부터 복습에 다시 나와요.</p></div>` : '<p>전부 맞혔어요.</p>'}<div><button class="b p" data-a="quit">닫기</button></div></div></section>`;
+}
+// 여러 단계 문제. 연습 중에는 한 단계씩 바로 확인하고, 점검에서는 끝난 뒤에 보여 준다
+const partsView = (q, end, quiet) => q.parts.slice(0, end ? q.parts.length : q.pr.length + 1).map((w, i) => { const a = q.pr[i], L = `<p lang="en"><b>(${'abcd'[i]})</b> ${w.q}</p>`;
+  return `<div class="pt">${L}${end || a && !quiet ? `<div class="ans ${a && a.right ? 'r' : 'x'}"><p><b>${a && a.right ? '맞았어요.' : `정답은 ${m1(w.a)}`}</b>${a && !a.right ? ` (내 답 ${esc(a.got)})` : ''}</p><p>${w.how}</p></div>` : a ? `<p class="mu">내 답: ${esc(a.got)}</p>` : ses.ko || !BY[q.u].sem ? `<p class="mu">${w.ko}</p>` : ''}</div>`; }).join('');
+/* ---------- 오답 목록 ---------- */
+// 틀린 문제를 보고, 하나씩 또는 한꺼번에 지운다. 방금 지운 것은 화면을 떠나기 전까지 되돌릴 수 있다
+let wrO = 0, wrA = 0, wrU = null;
+const wrNm = k => { const [u, t, g] = k.split(':'); return t === 'e' ? EASY[u]?.q[+g]?.[0] || '' : t === 'g' ? (/^gr[EB]/.test(g) ? '그래프 읽기 문제' : /^ev[A-Z]/.test(g) ? '사건 보고 판단하기 문제' : GEN[g]().parts ? '여러 단계 문제' : GEN[g]().opts ? '틀린 줄 찾기 문제' : '숫자가 바뀌는 계산 문제') : BY[u].q[+t]?.[0] || ''; };
+const wrAns = k => { const [u, t, g] = k.split(':'), q = t === 'e' ? EASY[u]?.q[+g] : t === 'g' ? null : BY[u].q[+t]; return q && Array.isArray(q[2]) ? `<details><summary class="sm">정답 보기</summary><p><b lang="en">${q[2][0].replace(/([^\s>])(<(?:span|small|i)[^>]*>)(?=[가-힣])/, '$1 $2')}</b></p><p class="mu">${q[3] || ''}</p></details>` : t === 'g' ? '<p class="sm mu">숫자가 바뀌는 문제라 복습할 때 새로 나와요.</p>' : ''; };
+const odBox = ks => `<details id="wrb" tabindex="-1"${wrO ? ' open' : ''}><summary><b>오답 목록 (${ks.length})</b></summary><div class="gap" style="padding-top:12px">${ks.length ? '<p class="mu sm">틀린 문제는 1일, 3일, 7일, 14일 뒤에 다시 나와요. 끝까지 맞히면 여기서 저절로 사라져요.</p>' : '<p class="mu">지금은 틀린 문제가 없어요.</p>'}
+  ${wrU ? `<div class="row" role="status"><span>${Object.keys(wrU).length}개를 지웠어요.</span><button class="b s" data-a="wrun">되돌리기</button></div>` : ''}
+  ${!ks.length ? '' : wrA ? `<div class="mis gap" id="wra" role="alertdialog" aria-label="오답 지우기 확인" tabindex="-1"><p>오답 ${ks.length}개를 모두 지울까요? 이 문제들은 틀렸던 문제 복습에 더 나오지 않아요. 통과한 단원과 정답률은 그대로예요.</p><div class="row"><button class="b p" data-a="wrall">모두 지우기</button><button class="b" data-a="wrask" data-v="0">취소</button></div></div>` : '<div><button class="b s" data-a="wrask" data-v="1">모두 지우기</button></div>'}
+  <div>${ks.map(k => { const u = BY[k.split(':')[0]], w = S.wrong[k]; return `<div class="un ${u.s}"><span class="dot ${w.step ? 'half' : ''}"></span><div><p lang="en">${wrNm(k)}</p><p class="sm mu"><span class="nm">${nmW(u.s)}</span> · ${u.t} · ${+w.n}번 틀림 · 다음 복습 ${whenT(w.due)}</p>${wrAns(k)}</div><button class="b s" data-a="wrx" data-v="${esc(k)}" aria-label="이 오답 지우기">지우기</button></div>`; }).join('')}</div></div></details>`;
+const wrDel = L => { wrU = {}; for (const k of L) { wrU[k] = S.wrong[k]; delete S.wrong[k]; } wrO = 1; wrA = 0; save(); render(); document.getElementById('wrb')?.focus({ preventScroll: true }); };
+// 초기화. 무엇을 지울지 고르면 한 번 더 확인한다
+/* 백업. 기록을 짧은 코드로 줄여서 복사하거나 파일로 저장하고, 다른 기기에서 붙여 넣는다. IENM1. 압축, IENM0. 압축 못 하는 브라우저. S.bk: 마지막으로 백업한 날
+   풀던 모의고사, 강제 모드, 본 문제 목록은 크기만 커서 넣지 않는다. 불러오기 전의 기록은 IndexedDB의 prev에 남겨 되돌릴 수 있게 한다 */
+const b64 = u => { let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(s); }, u8 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), pipe = (u, x) => new Response(new Blob([u]).stream().pipeThrough(x)).arrayBuffer().then(a => new Uint8Array(a));
+async function bkMake() { const o = JSON.parse(JSON.stringify(S)); for (const k of ['mx', 'lk', 'rq', 'pvl', 'plan', 'hv', 'fc']) delete o[k]; const u = new TextEncoder().encode(JSON.stringify({ S: o, txt, d: day() })); try { return 'IENM1.' + b64(await pipe(u, new CompressionStream('gzip'))); } catch (e) { return 'IENM0.' + b64(u); } }
+async function bkRead(x) { // 붙여 넣은 글에 다른 말이 섞여 있어도 코드만 찾는다. 다른 사람이 만든 코드일 수 있으니 태그가 될 글자는 바꾼다
+  const m = /IENM([01])\.([A-Za-z0-9+/=\s]+)/.exec(x); if (!m) return null;
+  try { let u = u8(m[2].replace(/\s/g, '')); if (m[1] === '1') u = await pipe(u, new DecompressionStream('gzip')); if (u.length > 5e6) return null; const o = JSON.parse(new TextDecoder().decode(u).replace(/</g, '‹').replace(/>/g, '›')); return o && o.S && o.S.v === 1 && o.S.cfg && typeof o.S.units === 'object' && typeof o.S.cards === 'object' ? o : null; } catch (e) { return null; }
+}
+const svSt = () => sv.st === 'cloud' ? '<b>온라인에 저장되고 있어요.</b> 같은 Claude 계정으로 열면 다른 기기에서도 이어져요.' : sv.st === 'wait' ? '<b>이 기기에는 저장했어요.</b> 온라인에는 연결되는 대로 저절로 저장할게요.' : APL ? '<b>나가기 전에 꼭 백업하세요.</b> 아이폰, 아이패드, 사파리에서는 브라우저를 완전히 닫으면 기록이 사라질 수 있어요.' : '<b>이 기기의 브라우저에만 저장돼요.</b> 브라우저 기록을 지우거나 기기를 바꾸면 사라져요. ' + (WEB ? '일주일에 한 번은' : '나가기 전에') + ' 백업해 두면 안전해요.';
+const bkBox = () => `<div class="sec gap" id="bk" style="max-width:640px"><h2>기록 저장과 백업</h2><p id="svs">${svSt()}</p><p class="sm mu">${S.bk ? `마지막으로 백업한 날은 ${md(S.bk)}이에요.` : '아직 백업한 적이 없어요.'} 풀던 모의고사는 백업에 안 들어가요.</p><div class="row"><button type="button" class="b" data-a="bkm">기록 백업하기</button><button type="button" class="b" data-a="bkr">백업한 기록 불러오기</button></div></div>`;
+/* 나가기 전에 백업하라는 안내. 온라인에 저장할 수 없는 사람(링크로 들어온 사람)에게만, 마지막 백업 뒤에 공부한 것이 있을 때 보인다.
+   APL: 아이폰, 아이패드, 사파리. 다른 사이트 안에 든 화면의 저장 공간을 브라우저를 닫을 때 지울 수 있어서 더 강하게 말한다. S.bg: 마지막으로 백업한 기록의 지문 */
+// WEB: 클로드 밖의 자기 주소에서 열었을 때. 기록이 브라우저를 닫아도 남으므로 APL의 강한 안내를 쓰지 않는다. 사파리는 오래 안 열면 지울 수 있어 IOS에게는 홈 화면에 추가하라고 한다
+const WEB = !window.claude, IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1, HOME = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+const APL = !WEB && /iP(hone|ad|od)/.test(navigator.userAgent) || !WEB && /Macintosh/.test(navigator.userAgent) && (navigator.maxTouchPoints > 1 || /Version\/[\d.]+ .*Safari/.test(navigator.userAgent));
+const lone = () => noW || !canCloud && !LS('oreumak-sy'), bkSig = () => hsh(JSON.stringify([S.seen, S.units, S.cards, S.log, S.pp, S.wr, S.wk, txt]));
+const bkNeed = () => S.cfg && lone() && (Object.keys(S.seen || {}).length || Object.keys(S.log || {}).length || UNITS.some(okd)) && S.bg !== bkSig();
+const bkRem = end => !bkNeed() || WEB && (end || S.bk && S.bk > day(-7) || UNITS.filter(okd).length < 3) || !end && !APL && S.bks === day() ? '' : `<div class="ppn bkn" role="status"><p>${APL ? '<b>나가기 전에 꼭 백업하세요.</b> 브라우저를 완전히 닫으면 기록이 사라질 수 있어요. 복사한 코드를 메모 앱에 붙여 두세요.' : WEB ? '<b>일주일에 한 번은 백업해 두세요.</b> 기록은 이 기기에 저절로 저장되지만, 브라우저 기록을 지우면 사라져요.' : '<b>나가기 전에 백업해 두면 안전해요.</b> 기록은 이 기기에 저절로 저장되지만, 브라우저 기록을 지우면 사라져요.'}</p><div class="row"><button class="b${APL ? ' p' : ''}" data-a="bkm">기록 백업하기</button>${end || APL ? '' : '<button class="b" data-a="bkx">오늘은 그만 보기</button>'}</div></div>`;
+function bkOpen(el, h, f) { // 백업 창. h 안의 글, f($, end) 단추 잇기
+  if (document.getElementById('rpp')) return; document.body.insertAdjacentHTML('beforeend', `<div id="rpp" class="lvp" role="dialog" aria-modal="true" aria-labelledby="rph"><div>${h}</div></div>`);
+  app.inert = true; const e = document.getElementById('rpp'), $ = i => document.getElementById(i), end = () => { e.remove(); app.inert = !!document.getElementById('lkp'); if (el && el.isConnected) el.focus({ preventScroll: true }); };
+  e.onkeydown = k => { if (k.key === 'Escape') { k.preventDefault(); end(); } k.stopPropagation(); }; $('rpn').onclick = end; $('rpn').focus({ preventScroll: true }); f($, end);
+}
+const BKACT = {
+  bkx() { S.bks = day(); save(); render(); },
+  async bkm(v, el) {
+    const x = await bkMake(), n = UNITS.filter(okd).length;
+    bkOpen(el, `<h2 id="rph">기록 백업하기</h2><p>통과한 단원 ${n}개와 복습, 설정, 쓴 글을 담은 코드예요. 복사해서 메모 앱이나 나와의 채팅에 붙여 두세요. 다른 기기에서는 이 코드로 이어서 할 수 있어요.</p><textarea id="rpc" rows="4" readonly aria-label="백업 코드" style="overflow-wrap:anywhere"></textarea><p class="sm mu">${x.length.toLocaleString()}글자. 줄이거나 고치면 못 불러와요. 카톡에서 잘리면 메모 앱을 쓰세요.</p><div class="row"><button class="b p" id="rpx">복사하기</button>${DL ? '<button class="b" id="bkf">파일로 저장</button>' : ''}<button class="b" id="rpn">닫기</button></div><p class="sm" id="rps" role="status"></p>`, $ => {
+      const T = $('rpc'), ok = t => { S.bk = day(); S.bg = bkSig(); save(); $('rps').textContent = t; document.querySelectorAll('.bkn').forEach(e => (e.closest('.study') || !e.parentElement.matches('.w') ? e : e.parentElement).remove()); }; T.value = x;
+      $('rpx').onclick = async () => { await cpy(x, T) ? ok('복사했어요. 이제 메모 앱에 붙여 넣으세요.') : $('rps').textContent = '코드를 길게 눌러 모두 선택한 다음 복사하세요.'; };
+      if ($('bkf')) $('bkf').onclick = async () => { try { await DL.save({ filename: `ien-mate-${day()}.txt`, data: x }); ok('파일로 저장했어요.'); } catch (e) { $('rps').textContent = e?.code === 'declined' ? '저장을 취소했어요.' : '파일로 저장하지 못했어요. 복사하기를 써 주세요.'; } };
+    });
+  },
+  async bkr(v, el) {
+    const P = await idGet('prev');
+    bkOpen(el, `<h2 id="rph">백업한 기록 불러오기</h2><label class="f">백업 코드 붙여 넣기<textarea id="rpc" rows="4" placeholder="IENM1.으로 시작해요" autocomplete="off" spellcheck="false" style="overflow-wrap:anywhere"></textarea></label><label class="f">또는 저장한 파일 고르기<input type="file" id="bkf" accept=".txt,text/plain"></label><p id="rps" role="status"></p><div class="row"><button class="b p" id="bky" disabled>불러오기</button><button class="b" id="rpn">닫기</button></div>${P ? '<p class="sm"><button class="b s" id="bkp">마지막으로 불러오기 전 기록으로 되돌리기</button></p>' : ''}`, ($, end) => {
+      let o = null, n = 0; const put = (s, w) => { const c = JSON.stringify({ S, txt }); idPut('prev', c); const r = S.rev, z = s.rz || 0; adopt({ ...s, mx: null, lk: null }); S.rev = r; S.rz = Date.now(); txt = w && typeof w === 'object' ? w : {}; for (const k in txt) { if (!WR[k]) delete txt[k]; else txt[k].at = Date.now(); } S.bg = bkSig(); wrLocal(); save(); for (const k in txt) wrPush(k); end(); ses = null; go('today'); };
+      const chk = async x => { const i = ++n; o = null; $('bky').disabled = true; if (!x.trim()) { $('rps').textContent = ''; return; } const q = await bkRead(x); if (i !== n || !$('bky')) return; o = q; $('bky').disabled = !q; $('rps').innerHTML = q ? `<b>${esc(q.d || '')}에 백업한 기록이에요.</b> 통과한 단원 ${Object.values(q.S.units).filter(u => u && u.ok).length}개, 복습 카드 ${Object.keys(q.S.cards).length}장. ${UNITS.some(okd) ? '불러오면 <b>지금 이 기기의 기록을 바꿔요.</b>' : ''}` : '백업 코드가 아니거나 중간이 잘렸어요. 처음부터 끝까지 다시 복사해 주세요.'; };
+      $('rpc').oninput = () => chk($('rpc').value); $('bkf').onchange = async () => { const f = $('bkf').files[0]; if (f && f.size < 5e6) chk(await f.text()); else if (f) $('rps').textContent = '백업 파일이 아니에요.'; };
+      $('bky').onclick = () => { if (o) put(o.S, o.txt); }; if ($('bkp')) $('bkp').onclick = () => { const p = JSON.parse(P); put(p.S, p.txt); };
+    });
+  }
+};
+const resetBox = only => {
+  const all = ask === 'all', n = `통과한 단원 ${UNITS.filter(okd).length}개, 복습 카드 ${Object.keys(S.cards).length}장, 틀린 문제 ${Object.keys(S.wrong).length}개, 쓴 글 ${Object.values(txt).filter(wrAny).length}개, 기출 기록 ${S.pp.length}부, 과제 일정, 공부 시간 기록`;
+  return `<div class="sec gap" id="rb" tabindex="-1" style="max-width:640px;outline-offset:6px"><h2>${only ? '처음부터 다시 시작' : '초기화'}</h2>${ask ? `<div class="mis gap" id="ask" role="alertdialog" aria-label="초기화 확인" tabindex="-1"><h3>${all ? '정말 완전히 초기화할까요?' : '공부 기록만 지울까요?'}</h3><p>${n}이 지워져요. ${all ? '<b>성적과 목표, 과목 비율, 학과, 시험 날짜도 모두 지우고</b> 목표 등급을 정하는 첫 화면으로 돌아가요.' : '성적과 목표, 설정은 그대로 남아요.'} 지운 기록은 되돌릴 수 없어요.</p><div class="row"><button type="button" class="b p" data-a="reset" data-v="${all ? 'all' : 'log'}">${all ? '모두 지우고 처음으로' : '공부 기록만 지우기'}</button><button type="button" class="b" data-a="ask" data-v="0">취소</button></div></div>`
+    : `<p class="mu">${only ? '' : '공부 기록만 지우거나, '}모두 지우고 목표 등급을 정하는 첫 화면부터 다시 할 수 있어요.</p><div class="row">${only ? '' : '<button type="button" class="b" data-a="ask" data-v="log">공부 기록만 지우기</button>'}<button type="button" class="b" data-a="ask" data-v="all">완전 초기화</button></div>`}</div>`;
+};
+const m1 = a => String(Math.round(a * 1000) / 1000).replace('-', '−');
+const itemT = i => i.u ? BY[i.u].t + (!i.done && low(BY[i.u]) ? ' <span class="tag">쉬운 단계</span>' : '') : i.k === 'work' ? esc(wW(i.w).t) : i.k === 'test' ? '이번 주 모의시험' : '복습';
+
+/* ---------- 단어장 ---------- */
+const inSub = (u, k) => k === 'all' || (k === 'base' ? u.s === MS && u.sem === 0 : BKS[k] ? u.s === BKS[k] && u.sem === 0 : u.s === k && u.sem !== 0);
+const wU = w => [].concat(w.u || []), wX = (en, ko) => en.toLowerCase() + '|' + ko; // 고른 단원들(비면 전체), 단어의 이름표.
+function wordList(w) { // 같은 용어가 여러 단원에 나오면 하나로 합친다
+  const by = new Map(), q = w.q.trim().toLowerCase(), us = wU(w);
+  for (const u of UNITS) {
+    if (!inSub(u, w.s) || us.length && !us.includes(u.id)) continue;
+    for (const [en, ko] of u.terms) { const k = wX(en, ko), x = by.get(k); if (x) x.us.push(u); else by.set(k, { en, ko, us: [u] }); }
+  }
+  const a = [...by.values()].filter(x => !q || (x.en + ' ' + x.ko).toLowerCase().includes(q));
+  return w.o === 'abc' ? a.sort((x, y) => x.en.localeCompare(y.en, 'en', { sensitivity: 'base' })) : a;
+}
+// 아는 정도: k 알고 있음(2단계부터), m 애매함(1), x 잘 모르겠음(0), n 아직 안 봄. 복습 카드의 단계에서 바로 읽는다
+const wSt = x => { const b = wBox(x); return b >= 2 ? 'k' : b === 1 ? 'm' : b === 0 ? 'x' : 'n'; }, WT = { k: '알고 있음', m: '애매함', x: '잘 모르겠음', n: '아직 안 봄' }, wF = [['', '전체'], ...Object.entries(WT)];
+const wNote = x => { const b = wBox(x); if (b < 0) return ''; const c = wKeys(x).map(k => S.cards[k]).filter(y => y && !unseen(y)).sort((p, q) => q[1] - p[1])[0]; return `<span class="sm mu wn"><span class="mem" role="img" aria-label="기억 단계 ${b + 1} / 6">${STEP.map((_, i) => `<i class="${i <= b ? 'on' : ''}"></i>`).join('')}</span> <b class="w${wSt(x)}">${WT[wSt(x)]}</b> · 다음 복습 ${whenT(c[0])}</span>`; };
+let wxA = 0, wxSaid = '', wxB = null; // 모두 되돌릴지 물어보는 중인지, 방금 한 일, 취소할 때 쓸 앞의 기록
+function wordsHtml() {
+  const A = wordList(wd), rated = /^[kmx]$/.test(wd.f), a = A.filter(x => !wd.f || wSt(x) === wd.f), row = x => `<li class="${x.us[0].s}"><button class="wr${wd.h ? ' h' + wd.h : ''}" data-a="${wd.h ? 'peek' : 'none'}"${wd.h ? ' aria-expanded="false"' : ' tabindex="-1"'}><span class="we" lang="en">${x.en}</span><span class="wk">${x.ko}</span></button>${wNote(x)}${!wd.h && whyX(x) ? `<p class="sm mu wy">${whyX(x)}</p>` : ''}${wSt(x) !== 'n' ? `<div class="row" style="margin:6px 0"><button class="b s" data-a="wxnew" data-v="${esc(wKeys(x)[0])}" aria-label="${esc(x.en)} 처음 상태로">처음 상태로</button></div>` : ''}${wd.o === 'abc' ? `<span class="sm mu ${x.us[0].s}"><span class="nm">${nmW(x.us[0].s)}</span> ${x.us[0].t}</span>` : ''}</li>`;
+  const F = `<div class="row" role="group" aria-label="아는 정도" style="margin-bottom:14px">${wF.map(([k, t]) => `<button class="chip" data-a="wf" data-v="${k}" aria-pressed="${(wd.f || '') === k}">${t} ${k ? A.filter(x => wSt(x) === k).length : A.length}</button>`).join('')}</div>${wxSaid ? `<div class="row" style="margin-bottom:12px"><p class="sm" role="status">${wxSaid}</p>${wxB ? '<button class="b s" data-a="wxundo">취소하고 기록 살리기</button>' : ''}</div>` : ''}`;
+  if (!A.length) return '<p>찾는 단어가 없어요. 철자를 줄이거나 단원과 과목을 바꿔 보세요.</p>';
+  if (!a.length) return F + `<p>${{ k: '이 범위에는 아직 ‘알고 있음’을 누른 단어가 없어요.', m: '지금은 애매한 단어가 없어요.', x: '지금은 모르는 단어가 없어요.', n: '이 범위의 단어를 한 번씩 다 봤어요.' }[wd.f]}</p>`;
+  let h = F + `<p class="sm mu" style="margin-bottom:8px">${a.length}개${rated ? '. 처음 상태로 되돌리면 누른 기록이 지워지고 ‘아직 안 봄’이 돼요.' : ''}</p>${rated ? `<div class="row" style="margin-bottom:10px">${wxA ? `<span>${a.length}개를 모두 처음 상태로 되돌릴까요?</span><button class="b p" data-a="wxall" data-v="1">모두 되돌리기</button><button class="b s" data-a="wxall" data-v="0">취소</button>` : '<button class="b s" data-a="wxall">보이는 단어 모두 처음 상태로</button>'}</div>` : ''}`;
+  if (wd.o === 'abc') return h + `<ul class="wl">${a.map(row).join('')}</ul>`;
+  const g = new Map(); for (const x of a) { const u = x.us[0]; if (!g.has(u)) g.set(u, []); g.get(u).push(x); }
+  const at = u => SK.indexOf(u.s) * 1e4 + (u.sem || 3) * 1e3 + UNITS.indexOf(u); // 위의 단추와 같은 차례: 과목마다 1학기, 2학기, 기초
+  return h + [...g].sort((a, b) => at(a[0]) - at(b[0])).map(([u, xs]) => `<div class="${u.s} wg"><h2><span class="nm">${nmW(u.s)}</span> ${u.t}</h2><ul class="wl">${xs.map(row).join('')}</ul></div>`).join('');
+}
+
+/* ---------- 직접 써 보기 ----------
+   카드에서 애매하거나 모른다고 한 단어만 다섯 개씩.
+   보기 → 뜻 고르기 → 영어 고르기 → 직접 쓰기. 틀리면 세 문제 뒤에 다시 나온다. 끝내면 복습 카드로 넘어간다 */
+const wKeys = x => x.us.map(u => 'v:' + u.id + ':' + u.terms.findIndex(t => t[0].toLowerCase() === x.en.toLowerCase() && t[1] === x.ko));
+const wBox = x => { const c = wKeys(x).map(k => S.cards[k]).filter(Boolean); return !c.length || c.every(unseen) ? -1 : Math.max(...c.filter(y => !unseen(y)).map(y => y[1])); };
+// 둘을 묶은 용어는 앞의 것을 쓰게 한다. unlimited / limited liability처럼 뜻의 개수가 다르면 뜻은 그대로 둔다
+const wOne = x => { const e = x.en.replace(/\s*\([^)]*\)/g, '').replace(/[μσ]/g, '').trim().split(' / '), k = x.ko.split(' / '); return { en: e[0].trim(), ko: k.length === e.length ? k[0] : x.ko, all: e.concat(e.join(' / ')) }; };
+const wEx = (() => { let L; return en => { L = L || ESSAYS.filter(x => x.kind === 'e').flatMap(x => x.A.concat(x.B)).sort((p, q) => p[0].length - q[0].length).concat(Object.values(BANK).flat().map(x => [x[0].replace(/<[^>]+>/g, ''), '']).sort((p, q) => p[0].length - q[0].length)); const r = new RegExp('(^|[^a-z-])(' + en.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')(s?)(?![a-z-])', 'i'), s = L.find(p => r.test(p[0])); return s && [esc(s[0]).replace(r, '$1<b>$2$3</b>'), s[1]]; }; })();
+const wParts = en => PARTS.filter(p => p[2].test(en));
+const canSay = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+const sayB = en => canSay ? `<button class="b s" data-a="say" data-v="${esc(en)}">발음 듣기</button>` : '';
+const vocPool = () => { const a = wordList({ ...wd, q: '', o: 'unit' }); return a.filter(x => wBox(x) === 0).concat(a.filter(x => wBox(x) === 1)); };
+/* ---------- 단어 카드 ----------
+   앞을 보고 뜻을 떠올린 다음 알고 있음, 애매함, 잘 모르겠음 가운데 하나를 누른다. 끝까지 보면 1회독이고, 2회독부터는 애매하거나 모른 것만 돈다.
+   누를 때마다 S.cards에 저장되니 언제 나가도 된다. S.fc: 돌던 카드 {ks 단어의 열쇠, i 자리, rd 회독, r 이번 회독에 누른 것, b 되돌리기용 앞 카드}, S.fp: 고른 설정 {k 종류, n 개수, d 방향} */
+const FK = [['auto', '추천'], ['n', '아직 안 본 단어'], ['w', '애매함과 잘 모르겠음'], ['all', '전체']], fp = () => { const o = S.fp = Object.assign(S.fp || {}, { k: 'auto', n: 20, d: 'en', ...S.fp }); if (!(o.n >= 1)) o.n = 20; return o; };
+const wAll = () => wordList({ s: 'all', u: '', q: '', o: 'unit' }), wOf = (k, L) => (L || wAll()).find(x => wKeys(x).includes(k)), wDue = x => wBox(x) >= 0 && wKeys(x).some(k => S.cards[k] && !unseen(S.cards[k]) && S.cards[k][0] <= day());
+function fcPool() { // 추천: 오늘 다시 볼 것, 배운 단원의 새 단어, 나머지 새 단어, 애매하거나 모르는 것
+  const a = wordList({ ...wd, q: '', o: 'unit' }), k = fp().k; if (k === 'all') return mix(a); if (k === 'n') return a.filter(x => wBox(x) < 0); const weak = a.filter(x => wBox(x) === 0).concat(a.filter(x => wBox(x) === 1)); if (k === 'w') return weak;
+  const due = a.filter(wDue), nw = a.filter(x => wBox(x) < 0), st = nw.filter(x => x.us.some(u => S.units[u.id])); return [...new Set(due.concat(st, nw, weak))];
+}
+function wRate(ks, v, again) { // v 2 알고 있음, 1 애매함, 0 잘 모르겠음. again: 오늘 이미 틀렸던 단어라 내일 한 번 더 본다
+  for (const k of ks) {
+    const c = S.cards[k], nw = !c || unseen(c), n = c ? c[2] : 0, due = !nw && c[0] <= day(), s = nw ? 2 : Math.max(2, Math.min(c[1] + 1, 5));
+    if (v === 2) { if (again) S.cards[k] = [day(1), 2, n]; else if (nw || due || c[1] < 2) S.cards[k] = [later(STEP[s], k), s, n]; }
+    else if (v === 1) S.cards[k] = [later(again ? 1 : 2, k), 1, Math.max(n, 1)];
+    else S.cards[k] = [day(1), 0, n + (again ? 0 : 1) || 1];
+  }
+}
+const fcWhen = (x, v, again) => { if (again || !v) return '내일'; if (v === 1) return '2일쯤 뒤'; const c = wKeys(x).map(k => S.cards[k]).filter(y => y && !unseen(y)).sort((p, q) => q[1] - p[1])[0]; if (c && c[0] > day() && c[1] >= 2) return '예정대로'; return STEP[c ? Math.max(2, Math.min(c[1] + 1, 5)) : 2] + '일쯤 뒤'; };
+const wUt = () => { const a = wU(wd), g = wd.s === 'all' ? '전체' : GSUB.find(g => g[0] === wd.s)[1] + ' 전체'; return !a.length ? g : a.length < 4 ? a.map(i => `‘${BY[i].t}’`).join(', ') : `‘${BY[a[0]].t}’ 외 ${a.length - 1}단원`; };
+const wuG = () => GSUB.flatMap(([k, t]) => (/base/.test(k) ? [0] : [1, 2]).map(m => [k + ':' + m, /base/.test(k) ? t : `${t} ${semN(k, m)}`, UNITS.filter(u => u.sem === m && inSub(u, k) && inSub(u, wd.s))])).filter(x => x[2].length);
+function wuBox() { // 단원을 여러 개 고르는 칸. wd.uo: 펼쳤는지
+  const a = wU(wd);
+  return `<div class="gap" style="gap:12px" id="wub"><div class="row" style="gap:10px"><button class="b s" data-a="wuo" aria-expanded="${!!wd.uo}">${wd.uo ? '단원 접기' : '단원 고르기'}</button>${a.length ? `<span><b>${a.length}단원</b>을 골랐어요.</span><button class="b s" data-a="wuc">고른 단원 비우기</button>` : '<span class="sm mu">여러 개를 함께 고를 수 있어요. 안 고르면 전체예요.</span>'}</div>
+  ${wd.uo ? wuG().map(([k, t, us]) => { const m = us.filter(u => a.includes(u.id)).length; return `<div class="gap ${us[0].s}" style="gap:8px"><div class="row" style="gap:10px"><h3>${t}</h3><button class="b s" data-a="wug" data-v="${k}"${m === us.length ? ' disabled' : ''} aria-label="${t} 모두 고르기">모두 고르기</button><button class="b s" data-a="wur" data-v="${k}"${m ? '' : ' disabled'} aria-label="${t} 전체 제거">전체 제거</button></div><div class="row" role="group" aria-label="${t} 단원" style="gap:8px">${us.map(u => `<button class="chip" data-a="wu" data-v="${u.id}" aria-pressed="${a.includes(u.id)}">${u.t}</button>`).join('')}</div></div>`; }).join('') : ''}</div>`;
+}
+/* 단어 알림. 오늘 탭에 띄우는 것과, 휴대폰 캘린더에 넣어 앱을 닫아도 울리는 것 두 가지.
+   S.vr: {t 시각, r 쉬는 요일들, in 캘린더에 넣었음, off 오늘 탭에 안 띄움, x 오늘은 그만 보기를 누른 날}, S.fd: 마지막으로 단어를 외운 날 */
+const vrDue = () => wAll().filter(wDue).length, vrOn = () => { const o = vrO(); return !o.off && o.x !== day() && S.fd !== day() && !o.r.includes(new Date().getDay()); };
+const vrNote = () => { if (!vrOn()) return ''; const n = vrDue(), F = S.fc; return `<div class="start gap" role="region" aria-label="단어 알림"><p><b>오늘 단어를 아직 안 외웠어요.</b> ${F && F.i < F.ks.length ? `지난번에 하던 카드가 ${F.ks.length - F.i}장 남았어요.` : n ? `다시 볼 때가 된 단어가 ${n}개 있어요.` : `카드 ${Math.min(fp().n, wAll().length)}장이면 돼요.`}</p><div class="row"><button class="b p" data-a="vrgo">단어 외우기</button><button class="b s" data-a="vrx">오늘은 그만 보기</button></div></div>`; };
+function vrBox() {
+  const o = vrO(), n = 7 - o.r.length;
+  return `<div class="mock gap" id="vrb"><h2>단어 외우기 알림</h2><p>단어를 안 외운 날에는 오늘 탭에 알려 줘요. 앱을 닫아도 알림을 받으려면 <b>휴대폰 캘린더</b>에 한 번 넣으세요.</p><div class="row" role="group" aria-label="오늘 탭 알림"><button class="chip" data-a="vroff" data-v="0" aria-pressed="${!o.off}">오늘 탭에 띄우기</button><button class="chip" data-a="vroff" data-v="1" aria-pressed="${!!o.off}">안 띄우기</button></div>
+  <label class="f">알릴 시각<input id="vrt" type="time" value="${o.t}" style="max-width:180px"></label><div class="gap" style="gap:8px"><p class="sm">알릴 요일</p><div class="row" role="group" aria-label="단어를 알릴 요일" style="gap:8px">${WDO.map(i => `<button type="button" class="chip" data-a="vrd" data-v="${i}" aria-pressed="${!o.r.includes(i)}">${WD[i]}</button>`).join('')}</div></div>
+  ${calB('vrcal', `${n === 7 ? '매일' : `일주일에 ${n}일`} ${o.t}에 알림 넣기`, rdG(1), 'vrg')}${calN()}<p class="sm" role="status">${RDM[vrM] || (o.in ? '캘린더에 넣었어요.' : '')}</p><p class="sm mu">휴대폰에서 누르세요. 시각이나 요일을 바꾸면 캘린더에서 예전 일정을 지우고 다시 넣어야 해요. 그날 단어를 이미 외웠어도 캘린더 알림은 와요. 구글 캘린더에서는 저장하기 전에 알림이 ‘0분 전’인지 확인하세요.</p></div>`;
+}
+function vocBox() {
+  const a = wordList({ ...wd, q: '' }), N = { k: 0, m: 0, x: 0, n: 0 }; a.forEach(x => N[wSt(x)]++); const o = fp(), p = fcPool(), n = Math.min(o.n, p.length), w = N.m + N.x, chip = (k, v, t, on) => `<button class="chip" data-a="${k}" data-v="${v}" aria-pressed="${on}">${t}</button>`, F = S.fc;
+  return `<div class="mock gap" id="vb"><h2>단어 카드로 외우기</h2><p>고른 범위: <b>${wUt()}</b></p>
+  <div class="gap" style="gap:8px"><div class="fbar" role="img" aria-label="${Object.keys(WT).map(k => `${WT[k]} ${N[k]}개`).join(', ')}">${Object.keys(WT).map(k => N[k] ? `<i class="f${k}" style="flex:${N[k]}"></i>` : '').join('')}</div><p class="sm fleg">${Object.keys(WT).map(k => `<span><i class="f${k}"></i>${WT[k]} <b>${N[k]}</b></span>`).join('')}</p></div>
+  ${F ? `<div class="start gap"><p><b>${F.rd}회독을 하던 중이에요.</b> ${F.i >= F.ks.length ? '이번 회독을 끝냈어요.' : `${F.ks.length}장 중 ${F.i}장을 봤어요.`}</p><div class="row"><button class="b p" data-a="fcgo">이어서 하기</button><button class="b s" data-a="fcend">그만두기</button></div></div>` : ''}
+  <div class="row" role="group" aria-label="볼 단어">${FK.map(([k, t]) => chip('fck', k, t, o.k === k)).join('')}</div>
+  ${p.length ? `<div class="row fcc"><label for="fcq">카드 수</label><div class="fst"><button class="b s" data-a="fcn" data-v="-5" aria-label="다섯 장 줄이기"${n <= 1 ? ' disabled' : ''}>−</button><input id="fcq" type="number" inputmode="numeric" min="1" max="${p.length}" value="${n}"><button class="b s" data-a="fcn" data-v="5" aria-label="다섯 장 늘리기"${n >= p.length ? ' disabled' : ''}>+</button></div><span class="sm mu">−와 +를 누르고 있으면 빨리 바뀌어요. 숫자를 직접 써도 되고, ${p.length}장까지 고를 수 있어요.</span></div>` : ''}
+  <div class="row" role="group" aria-label="방향">${chip('fcd', 'en', '영어 보고 뜻', o.d === 'en')}${chip('fcd', 'ko', '뜻 보고 영어', o.d === 'ko')}</div>
+  ${o.k === 'auto' ? '<p class="sm mu">추천은 오늘 다시 볼 단어, 새 단어, 헷갈리는 단어 순서로 골라요.</p>' : ''}
+  <div class="row">${n ? `<button class="b${F ? '' : ' p'}" data-a="fcnew"><span class="fcx"><span>카드 <span id="fcm">${n}</span>장 ${F ? '새로 ' : ''}시작하기</span><span aria-hidden="true">카드 ${'0'.repeat(String(p.length).length)}장 ${F ? '새로 ' : ''}시작하기</span></span></button>` : `<p>${{ n: '이 범위의 단어를 한 번씩 다 봤어요.', w: '이 범위에는 애매하거나 모르는 단어가 없어요.' }[o.k] || '이 범위에는 단어가 없어요.'}</p>`}${w ? `<button class="b s" data-a="voc">헷갈리는 단어 ${Math.min(5, w)}개 써 보기</button>` : ''}</div></div>`;
+}
+const fcOpen = () => { ses = { k: 'fc', qs: [], i: 0, t0: Date.now(), step: 'fc', open: 0 }; render(); scrollTo(0, 0); };
+function fcRate(v) {
+  const F = S.fc, L = wAll(), x = wOf(F.ks[F.i], L); if (!x || !ses.open) return; const ks = wKeys(x), s = x.us[0].s;
+  F.b = [ks.map(k => [k, S.cards[k] || null])]; wRate(ks, v, F.rd > 1); F.r[F.i] = v; F.i++; S.fd = day(); ses.open = 0;
+  if (!S.tm) { const G = S.log[day()] = S.log[day()] || {}; G[s] = Math.round(((G[s] || 0) + .15) * 100) / 100; }
+  if (F.i >= F.ks.length) ses.step = 'end'; save(); render(); scrollTo(0, 0);
+}
+function fcView() {
+  const F = S.fc, L = wAll(), top = `<div class="top"><div class="w"><button class="b s" data-a="quit">← 뒤로</button><span class="sm">${F.rd}회독 · ${Math.min(F.i + 1, F.ks.length)} / ${F.ks.length}</span></div></div>`;
+  if (F.i >= F.ks.length) {
+    const G = [2, 1, 0].map(v => F.ks.filter((_, i) => F.r[i] === v)), left = G[2].concat(G[1]);
+    return top + `<section class="w"><div class="study"><h1>${F.rd}회독 끝</h1><div class="fcs">${[['k', 0], ['m', 1], ['x', 2]].map(([k, i]) => `<div class="f${k}"><b>${G[i].length}</b><span>${WT[k]}</span></div>`).join('')}</div>${left.length ? `<p>지금 ${left.length}개만 한 번 더 보면 훨씬 오래 남아요.</p>` : `<p><b>모두 알고 있어요.</b> ${F.rd > 1 ? '오늘 헷갈렸던 단어는 내일 한 번 더 나와요.' : '잊을 때쯤 다시 나와요.'}</p>`}
+    <div class="row">${left.length ? `<button class="b p" data-a="fcmore" id="nx">${left.length}개로 ${F.rd + 1}회독</button>` : ''}<button class="b${left.length ? '' : ' p'}" data-a="fcend">${left.length ? '여기까지 하기' : '단어 탭으로'}</button></div>
+    ${left.length ? `<div>${left.map(k => { const x = wOf(k, L); return x ? `<div class="un ${x.us[0].s}"><span class="dot ${wSt(x) === 'm' ? 'half' : ''}"></span><div><h3 lang="en">${x.en}</h3><p class="sm mu">${x.ko} · ${WT[wSt(x)]}</p></div><button class="b s" data-a="wxnew" data-v="${esc(wKeys(x)[0])}" aria-label="${esc(x.en)} 처음 상태로">처음 상태로</button></div>` : ''; }).join('')}</div>` : ''}</div></section>`;
+  }
+  const x = wOf(F.ks[F.i], L); if (!x) { F.ks.splice(F.i, 1); return fcView(); }
+  const u = x.us[0], en = `<p class="big" lang="en">${x.en}</p>`, ko = `<p class="big">${x.ko}</p>`, d = F.d === 'en', o = ses.open, one = wOne(x), ex = o && wEx(one.en), Q = o ? wParts(x.en) : [];
+  return top + `<section class="w"><div class="study ${u.s}"><p class="sm mu"><span class="nm">${nmW(u.s)}</span> · ${u.t}</p><div class="fbar thin" aria-hidden="true"><i class="fk" style="flex:${F.i}"></i><i class="fn" style="flex:${F.ks.length - F.i}"></i></div>
+  <div class="flip fcf">${d ? en : ko}${o ? `<hr>${d ? ko : en}` : ''}</div>
+  ${o ? `<div class="rates">${[[2, '알고 있음', 'k'], [1, '애매함', 'm'], [0, '잘 모르겠음', 'x']].map(([v, t, k]) => `<button class="b f${k}" data-a="fcr" data-v="${v}">${t}<small>${fcWhen(x, v, F.rd > 1)}</small></button>`).join('')}</div>` : `<button class="b p fcb" data-a="fcopen" id="nx">${d ? '뜻 보기' : '영어 보기'}</button><p class="mu sm">${d ? '뜻을 떠올린 다음에 누르세요.' : '영어로 말해 본 다음에 누르세요.'}</p>`}
+  <div class="row">${o || d ? sayB(one.en) : ''}${F.b && F.i ? '<button class="b s" data-a="fcundo">방금 누른 것 바꾸기</button>' : ''}</div>
+  ${o && whyX(x) ? `<div class="sec"><h2>무슨 뜻일까</h2><p>${whyX(x)}</p></div>` : ''}${Q.length ? `<div class="sec"><h2>쪼개 보기</h2><p>${Q.map(p => `<b lang="en">${p[0]}</b> ${p[1]}`).join(' + ')}</p></div>` : ''}${ex ? `<div class="sec"><h2>문장으로 보기</h2><p lang="en">${ex[0]}</p>${ex[1] ? `<p class="mu">${ex[1]}</p>` : ''}</div>` : ''}</div></section>`;
+}
+function fcLeave(yes, no) { // 외우던 중에 나갈 때: 계속하기, 저장하고 나가기, 그만두기
+  const F = S.fc; if (!F || !F.i && F.rd === 1 && !ses.open) { S.fc = null; save(); return yes(); }
+  const left = F.ks.length - F.i, was = document.activeElement;
+  document.body.insertAdjacentHTML('beforeend', `<div id="lvp" class="lvp" role="alertdialog" aria-modal="true" aria-labelledby="lvh" aria-describedby="lvt"><div><h2 id="lvh">단어를 외우던 중이에요</h2><p id="lvt">${F.rd}회독 ${F.ks.length}장 중 ${F.i}장을 봤고, ${left}장 남았어요.</p><div class="lv3"><button class="b p" id="lvn">계속 외우기</button><button class="b" id="lvs">여기까지 저장하고 나가기<small>다음에 ${F.i + 1}번째 카드부터 이어서 해요</small></button><button class="b" id="lvy">그만두기<small>남은 ${left}장은 버려요. ${F.i ? `이미 누른 ${F.i}장의 기록은 남아요` : '다음에는 새로 골라요'}</small></button></div></div></div>`);
+  app.inert = true; const e = document.getElementById('lvp'), end = f => { e.remove(); app.inert = !!document.getElementById('lkp'); f(); }, stay = () => end(() => { no && no(); if (was && was.isConnected) was.focus({ preventScroll: true }); });
+  document.getElementById('lvn').onclick = stay; document.getElementById('lvs').onclick = () => end(() => { save(); yes(); }); document.getElementById('lvy').onclick = () => end(() => { S.fc = null; save(); yes(); });
+  e.onkeydown = k => { if (k.key === 'Escape') { k.preventDefault(); stay(); } }; document.getElementById('lvn').focus({ preventScroll: true });
+}
+const wuDraw = (a, v) => { wxA = 0; wxSaid = ''; wxB = null; const y = scrollY; render(); scrollTo(0, y); app.querySelector(`[data-a=${a}]${v === undefined ? '' : `[data-v="${v}"]`}`)?.focus({ preventScroll: true }); };
+// 누른 기록을 지워 한 번도 안 본 단어로 만든다. 통과한 단원의 단어는 새 카드로 다시 기다린다. 돌던 회독에서 이미 본 카드였으면 거기서도 뺀다
+function wxReset(xs) {
+  const ks = new Set(xs.flatMap(wKeys)), F = S.fc; wxB = { c: {}, fc: F && JSON.stringify(F) };
+  for (const k of ks) if (S.cards[k]) { wxB.c[k] = S.cards[k]; if (S.units[k.split(':')[1]]?.c === 7) S.cards[k] = [day(), 0, 0]; else delete S.cards[k]; }
+  if (F) { const o = F.ks.map((k, i) => [k, F.r[i], i < F.i]).filter(([k, , seen]) => !seen || !ks.has(k)); F.ks = o.map(x => x[0]); F.r = Object.fromEntries(o.flatMap((x, i) => x[1] === undefined ? [] : [[i, x[1]]])); F.i = o.filter(x => x[2]).length; F.b = null; }
+}
+const wxDraw = t => { wxA = 0; wxSaid = t; save(); const y = scrollY; render(); scrollTo(0, y); (app.querySelector('[data-a=wxnew]') || app.querySelector(`[data-a=wf][data-v="${wd.f}"]`))?.focus({ preventScroll: true }); };
+const vrSet = (x, a, v) => { S.vr = { ...vrO(), ...x }; vrM = ''; save(); const y = scrollY; render(); scrollTo(0, y); a && app.querySelector(`[data-a=${a}][data-v="${v}"]`)?.focus({ preventScroll: true }); };
+/* 카드 수의 −와 +. 한 번 누르면 다섯 장, 누르고 있으면 계속 바뀌고 오래 누를수록 빨라진다. 누르는 동안 화면을 다시 그리면 손가락 밑의 단추가 바뀌므로 숫자만 고친다 */
+const fcH = { t: 0, held: 0, on: 0 };
+function fcStep(d, k) { // k의 배수로 맞춰 한 칸. 끝이면 false
+  const q = document.getElementById('fcq'); if (!q) return false; const m = +q.max, n = Math.min(fp().n, m), x = Math.max(1, Math.min(m, d < 0 ? Math.ceil(n / k) * k - k : Math.floor(n / k) * k + k));
+  fp().n = x; q.value = x; const s = document.getElementById('fcm'); if (s) s.textContent = x; return d < 0 ? x > 1 : x < m;
+}
+function fcSet() { const q = document.getElementById('fcq'); if (!q) return; for (const b of app.querySelectorAll('[data-a=fcn]')) { const off = +b.dataset.v < 0 ? +q.value <= 1 : +q.value >= +q.max, f = document.activeElement === b; b.disabled = off; if (off && f) app.querySelector(`[data-a=fcn][data-v="${-b.dataset.v}"]`).focus({ preventScroll: true }); } }
+function fcStop() { if (!fcH.on) return; fcH.on = 0; clearTimeout(fcH.t); if (fcH.held) { fcSet(); save(); } }
+app.addEventListener('pointerdown', e => {
+  const b = e.target.closest('[data-a=fcn]'); fcH.held = 0; if (!b || b.disabled || e.button) return; const d = Math.sign(+b.dataset.v), t0 = Date.now() + 400; fcH.on = 1;
+  const go = () => { if (!fcH.on || !b.isConnected) return fcStop(); fcH.held = 1; const s = (Date.now() - t0) / 1000; if (!fcStep(d, s < 2.5 ? 5 : s < 4.5 ? 10 : 50)) { clearTimeout(fcH.t); return; } fcH.t = setTimeout(go, Math.max(50, 220 - s * 80)); }; // 처음엔 1초에 네다섯 번, 2초쯤부터 스무 번
+  clearTimeout(fcH.t); fcH.t = setTimeout(go, 400);
+});
+for (const k of ['pointerup', 'pointercancel', 'blur']) addEventListener(k, fcStop);
+app.addEventListener('pointerout', e => { if (fcH.on && e.target.closest('[data-a=fcn]') && !e.relatedTarget?.closest?.('[data-a=fcn]')) fcStop(); });
+app.addEventListener('contextmenu', e => { if (e.target.closest('[data-a=fcn]')) e.preventDefault(); }); // 휴대폰에서 길게 누를 때 뜨는 메뉴
+const FCACT = {
+  wuo() { wd.uo = !wd.uo; wuDraw('wuo'); }, wuc() { wd.u = []; wuDraw('wuo'); }, wu(v) { const a = wU(wd); wd.u = a.includes(v) ? a.filter(x => x !== v) : a.concat(v); wuDraw('wu', v); },
+  wug(v) { const us = wuG().find(x => x[0] === v)[2].map(u => u.id), a = wU(wd); wd.u = [...new Set(a.concat(us))]; wuDraw('wur', v); },
+  wur(v) { const us = wuG().find(x => x[0] === v)[2].map(u => u.id); wd.u = wU(wd).filter(i => !us.includes(i)); wuDraw('wug', v); },
+  wxnew(v) { const x = wOf(v); if (!x) return; wxReset([x]); if (S.fc && !S.fc.ks.length) { S.fc = null; if (ses && ses.k === 'fc') go('words'); } wxDraw(`<b lang="en">${x.en}</b> 단어를 처음 상태로 되돌렸어요.`); },
+  wxundo() { if (!wxB) return; for (const k in wxB.c) S.cards[k] = wxB.c[k]; S.fc = wxB.fc && JSON.parse(wxB.fc); wxB = null; wxDraw('기록을 다시 살렸어요.'); },
+  wxall(v) { if (v === undefined || v === '0') { wxA = v === undefined ? 1 : 0; wxSaid = ''; wxB = null; const y = scrollY; render(); scrollTo(0, y); app.querySelector('[data-a=wxall]')?.focus({ preventScroll: true }); return; } const a = wordList(wd).filter(x => wSt(x) === wd.f); wxReset(a); if (S.fc && !S.fc.ks.length) S.fc = null; wxDraw(`${a.length}개를 처음 상태로 되돌렸어요.`); },
+  vrgo() { if (S.fc && S.fc.i < S.fc.ks.length) return ACT.fcgo(); go('words'); document.getElementById('vb')?.scrollIntoView(); }, vrx() { vrSet({ x: day() }); }, vroff(v) { vrSet({ off: +v }, 'vroff', v); }, vrg() { S.vr = { ...vrO(), in: 1 }; save(); },
+  vrd(v) { const o = vrO(), i = +v, r = o.r.includes(i) ? o.r.filter(x => x !== i) : o.r.concat(i); vrSet(r.length < 7 ? { r, in: 0 } : {}, 'vrd', v); },
+  async vrcal() {
+    let m = 'ok'; if (DL === undefined) await Promise.race([dlP, new Promise(r => setTimeout(r, 4000))]);
+    if (!DL) m = 'off'; else try { await DL.save({ filename: 'word-reminder.ics', data: rdIcs(1) }); } catch (e) { m = e?.code === 'declined' ? 'no' : e?.code === 'rate_limited' ? 'wait' : 'off'; }
+    if (!document.getElementById('vrb')) return; vrM = m; if (m === 'ok') { S.vr = { ...vrO(), in: 1 }; save(); } const y = scrollY; render(); scrollTo(0, y); vrM = ''; app.querySelector('[data-a=vrcal]')?.focus({ preventScroll: true });
+  },
+  fck(v) { fp().k = v; save(); wdraw('fck', v); }, fcn(v) { if (fcH.held) { fcH.held = 0; return; } fcStep(Math.sign(+v), 5); fcSet(); save(); }, fcd(v) { fp().d = v; save(); wdraw('fcd', v); },
+  fcnew() { const o = fp(), p = fcPool(), ks = p.slice(0, o.n).map(x => wKeys(x)[0]); if (!ks.length) return; S.fc = { ks, i: 0, rd: 1, r: {}, d: o.d }; save(); fcOpen(); }, fcgo() { fcOpen(); if (S.fc.i >= S.fc.ks.length) { ses.step = 'end'; render(); } },
+  fcopen() { ses.open = 1; render(); }, fcr(v) { fcRate(+v); }, fcmore() { const F = S.fc, L = F.ks.filter((_, i) => F.r[i] === 0).concat(F.ks.filter((_, i) => F.r[i] === 1)); S.fc = { ks: mix(L), i: 0, rd: F.rd + 1, r: {}, d: F.d }; save(); fcOpen(); },
+  fcend() { S.fc = null; save(); go('words'); },
+  fcundo() { const F = S.fc; if (!F.b || !F.i) return; for (const [k, c] of F.b[0]) if (c) S.cards[k] = c; else delete S.cards[k]; F.i--; delete F.r[F.i]; F.b = null; ses.step = 'fc'; ses.open = 1; save(); render(); }
+};
+const vocT = (ws, t) => mix(ws.map((_, w) => ({ t, w })));
+function vocStart() {
+  const p = vocPool(), ws = p.slice(0, 5).map(x => ({ ...wOne(x), full: x.en, mean: x.ko, keys: wKeys(x), s: x.us[0].s, u: x.us[0].id, bad: 0 })); if (!ws.length) return;
+  ses = { k: 'voc', qs: [], i: 0, t0: Date.now(), step: 'voc', ws, rest: p.slice(5, 25).map(x => ({ ...wOne(x), full: x.en, mean: x.ko, keys: wKeys(x), s: x.us[0].s, u: x.us[0].id, bad: 0 })), L: ws.map((_, w) => ({ t: 0, w })), n: 0, d: null }; vocPrep(); render(); scrollTo(0, 0);
+}
+function vocPrep() { // 고르기 문제의 보기. 같은 단원에서 먼저 뽑는다
+  const q = ses.L[ses.n]; if (!q || q.t !== 1 && q.t !== 2) return;
+  const w = ses.ws[q.w], f = q.t === 1 ? 'mean' : 'full', near = mix(BY[w.u].terms).concat(mix(UNITS.filter(u => u.s === w.s && u.id !== w.u).flatMap(u => u.terms))).map(t => ({ full: t[0], mean: t[1] })), o = [w[f]];
+  for (const x of near) { if (o.length === 4) break; if (!o.includes(x[f]) && x.full.toLowerCase() !== w.full.toLowerCase() && x.mean !== w.mean) o.push(x[f]); }
+  q.o = mix(o);
+}
+function vocNext() {
+  ses.d = null; ses.hint = 0; ses.n++;
+  if (ses.n >= ses.L.length) { const t = ses.L[ses.n - 1].st || ses.L[ses.n - 1].t; if (t < 3) ses.L = ses.L.concat(vocT(ses.ws, t + 1)); else return vocDone(); }
+  vocPrep(); render(); scrollTo(0, 0);
+}
+function vocMark(ok, got) {
+  if (ses.d) return; const q = ses.L[ses.n]; ses.d = { ok, got };
+  if (!ok) { ses.ws[q.w].bad++; ses.L.splice(Math.min(ses.n + 4, ses.L.length), 0, { t: q.t, w: q.w }); }
+  render();
+}
+function vocDone() {
+  S.fd = day(); for (const w of ses.ws) for (const k of w.keys) { const c = S.cards[k]; if (!c || unseen(c) || c[1] === 0) S.cards[k] = w.bad < 2 ? [day(1), 1, c ? c[2] : 0] : [day(1), 0, (c ? c[2] : 0) + 1]; }
+  const L = S.log[day()] = S.log[day()] || {}, m = Math.min(30, Math.max(1, Math.round((Date.now() - ses.t0) / 60000))); if (!S.tm) for (const w of ses.ws) L[w.s] = Math.round(((L[w.s] || 0) + m / ses.ws.length) * 10) / 10;
+  ses.step = 'end'; save(); render(); scrollTo(0, 0);
+}
+function vocView() {
+  const top = `<div class="top"><div class="w"><button class="b s" data-a="quit">${ses.step === 'end' ? '닫기' : '그만하기'}</button></div></div>`;
+  if (ses.step === 'end') return top + `<section class="w"><div class="study"><h1>단어 ${ses.ws.length}개 끝</h1><p>내일 다시 나와요. 내일 한 번 더 떠올려야 오래 남아요.</p><div>${ses.ws.map(w => `<div class="un ${w.s}"><span class="dot ${w.bad < 2 ? 'full' : 'half'}"></span><div><h3 lang="en">${w.full}</h3><p class="sm mu">${w.mean}${w.bad ? ` · ${w.bad}번 틀림` : ''}</p></div><span></span></div>`).join('')}</div><div class="row"><button class="b p" data-a="voc" id="nx">다섯 개 더</button><button class="b" data-a="quit">오늘은 여기까지</button></div></div></section>`;
+  const q = ses.L[ses.n], w = ses.ws[q.w], d = ses.d, T = ['보기', '뜻 고르기', '영어 고르기', '직접 쓰기'], ex = wEx(w.en), P = wParts(w.full);
+  const info = `${P.length ? `<div class="sec"><h2>쪼개 보기</h2><p>${P.map(p => `<b lang="en">${p[0]}</b> ${p[1]}`).join(' + ')}</p></div>` : ''}${ex ? `<div class="sec"><h2>문장으로 보기</h2><p lang="en">${ex[0]}</p>${ex[1] ? `<p class="mu">${ex[1]}</p>` : ''}</div>` : ''}`;
+  const bar = `<ol class="vst" aria-label="단계">${T.map((t, i) => `<li${i === q.t ? ' aria-current="step"' : ''}>${t}</li>`).join('')}</ol>`, head = `<p class="sm mu"><span class="nm">${nmW(w.s)}</span> · ${BY[w.u].t}</p>`;
+  const after = d ? `<div class="ans ${d.ok ? 'r' : 'x'}" role="status"><p><b>${d.ok ? '맞았어요.' : '아직이에요. 조금 뒤에 다시 나와요.'}</b></p><p><span lang="en">${w.full}</span> = ${w.mean}</p></div>${d.ok ? '' : info}<div class="row"><button class="b p" data-a="vnext" id="nx">다음</button>${sayB(w.en)}</div>` : '';
+  let b;
+  if (q.t === 0) b = `<div><p class="big" lang="en">${w.full}</p><p style="font-size:20px">${w.mean}</p></div>${info}<p class="mu">소리 내어 두 번 읽고, 뜻을 말한 다음 넘어가세요.</p><div class="row"><button class="b p" data-a="vnext" id="nx">읽었어요</button>${sayB(w.en)}<button class="b" data-a="vknow">이미 알아요</button></div>`;
+  else if (q.t < 3) b = `<p class="big"${q.t === 1 ? ' lang="en"' : ''}>${q.t === 1 ? w.full : w.mean}</p><div class="opt">${q.o.map((o, i) => { const r = o === (q.t === 1 ? w.mean : w.full); return `<button data-a="vpick" data-v="${i}"${q.t === 2 ? ' lang="en"' : ''}${d ? ' disabled' : ''} class="${d ? (r ? 'r' : d.got === i ? 'x' : '') : ''}">${o}</button>`; }).join('')}</div>${after}`;
+  else b = `<p class="big">${w.ko}</p><p class="vh" lang="en" aria-label="첫 글자 힌트">${esc(ses.hint ? w.en.replace(/[A-Za-z]+/g, m => m.slice(0, Math.ceil(m.length / 2)) + '_'.repeat(Math.floor(m.length / 2))) : w.en.replace(/[A-Za-z]+/g, m => m[0] + '_'.repeat(m.length - 1)))}</p>${d ? (d.ok ? '' : `<p>내 답: <span lang="en">${esc(d.got) || '없음'}</span></p>`) + after : `<form id="vf" class="row"><input id="ans" lang="en" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="영어로 쓰기" placeholder="영어로 쓰기" style="flex:1;min-width:0;max-width:22em;font-size:20px"><button class="b p">확인</button></form><div class="row">${ses.hint ? '' : '<button class="b s" data-a="vhint">글자 더 보기</button>'}<button class="b s" data-a="vidk">모르겠어요</button></div>`}`;
+  return top + `<section class="w"><div class="study ${w.s}">${bar}${head}${b}</div></section>`;
+}
+
+/* ---------- 화면 ---------- */
+/* ---------- 글쓰기 연습 ----------
+   글은 S와 따로 저장한다. 이 기기의 oreumak-wr, 온라인은 글마다 문서 하나.
+   S.wr[id]: a·b 순서 맞추기를 끝낸 문단, p·e 다 쓴 문단과 글, ck 스스로 점검, d 마지막 날 */
+const WR = Object.fromEntries(ESSAYS.map(x => [x.id, x])), KIND = { e: '에세이', t: '10점 설명', d: '자료 해석', j: '성찰 일지', x: '6점 설명', p: '실험 설계', v: '결과 평가' }, wSci = x => !!x.pt, wN = x => wSci(x) ? x.pt.length : 4, wM = x => x.kind === 'e' ? 20 : x.kind === 'd' ? x.qs.reduce((t, q) => t + +(q[0].match(/\((\d+)\)/) || [0, 0])[1], 0) : wSci(x) ? x.pt.length * (x.mk || 1) : 0, wQ = x => x.kind === 'e' ? x.q + ' (20)' : x.q, wMin = x => x.kind === 't' ? 15 : 8;
+let txt = {}, wrCol = null, wr = { id: '', step: 'order', k: 'e', s: 'all', side: 'A', pool: [], pick: [], show: {}, t1: 0, t0: 0, out: '' };
+try { txt = JSON.parse(localStorage.getItem('oreumak-wr')) || {}; } catch (e) {}
+const wrAny = x => x && [x.p, x.e, ...(x.q || [])].some(t => (t || '').trim()), wc = t => (String(t || '').match(/[A-Za-z0-9£%$][A-Za-z0-9£%$.,’'-]*/g) || []).length;
+const wrT = {}, wrBusy = {};
+const wrLocal = () => { LS('oreumak-wr', txt); mirror(); };
+async function wrPush(id) {
+  if (!wrCol || !txt[id]) return;
+  if (wrBusy[id]) { wrBusy[id] = 2; return; }
+  wrBusy[id] = 1;
+  try { await wrCol.doc(id).set(JSON.parse(JSON.stringify(txt[id]))); sv.at = Date.now(); if (sv.st === 'cloud') svNote(); } catch (e) { if (!/^(invalid_argument|not_granted|revoked|capability|quota)/.test(e && e.code || '')) setTimeout(wrPush, 15000, id); }
+  const again = wrBusy[id] === 2; wrBusy[id] = 0; if (again) wrPush(id);
+}
+async function wrCloud(col) { // 기기마다 더 나중에 쓴 글을 남긴다
+  try {
+    const s = await col.get(); wrCol = col;
+    for (const d of s.docs) { const v = d.data(); if (WR[d.id] && v && (v.at || 0) > ((txt[d.id] || {}).at || 0)) txt[d.id] = JSON.parse(JSON.stringify(v)); }
+    for (const id in txt) if (!s.docs.some(d => d.id === id && (d.data().at || 0) >= (txt[id].at || 0))) wrPush(id);
+    wrLocal(); if (view === 'write' && !ses && !document.activeElement?.closest?.('form')) render();
+  } catch (e) {}
+}
+function wrClear() { const ids = Object.keys(txt); txt = {}; wrLocal(); wr = { ...wr, id: '', show: {}, t1: 0, out: '' }; if (wrCol) ids.forEach(id => wrCol.doc(id).delete().catch(() => {})); }
+function wrType(el) { // 칸에 쓰는 동안에는 화면을 다시 그리지 않는다
+  const id = wr.id, t = txt[id] = txt[id] || {}, [f, i] = el.dataset.w.split(':');
+  if (i !== undefined) (t[f] = t[f] || [])[+i] = el.value; else t[f] = el.value;
+  for (const k of ['q', 'pl']) if (t[k]) t[k] = Array.from(t[k], x => x || '');
+  t.at = Date.now(); const c = document.getElementById('wn-' + el.id); if (c) c.textContent = wc(el.value) + '단어';
+  clearTimeout(wrT[id]); wrT[id] = setTimeout(() => { wrLocal(); wrPush(id); }, 900);
+}
+const wrFor = u => ES().filter(x => x.u.includes(u) && x.kind !== 'j');
+const wrDone = x => { const o = S.wr[x.id] || {}; return x.kind === 'e' ? [o.a && o.b, o.p, o.e] : wSci(x) ? [o.a, o.e] : [o.e]; };
+const wrOpen = (id, step) => { const x = WR[id], o = S.wr[id] || {}; wr = { ...wr, id, step: step || (wSci(x) && !o.a && !o.e && !wc((txt[id] || {}).e) ? 'order' : x.kind !== 'e' || o.e || wc((txt[id] || {}).e) ? 'essay' : !(o.a && o.b) ? 'order' : !o.p ? 'para' : 'essay'), side: o.a && !o.b ? 'B' : 'A', pick: [], show: {}, t1: 0, t0: Date.now(), bad: -1, out: '' }; wr.pool = mix([...Array(wN(x)).keys()]); };
+function wrWeek() { // 일주일 동안 글을 안 썼으면 배운 단원에서 하나 권한다
+  if (Object.values(S.wr).some(o => o.d > day(-7))) return '';
+  const x = ES().find(x => (x.kind === 'e' ? !wrDone(x)[2] : wSci(x) && !wrDone(x)[1]) && x.u.some(u => okd(BY[u]))) || ES().find(x => x.kind === 'd' && !wrDone(x)[0] && x.u.some(u => okd(BY[u])));
+  return x ? `<div class="start gap ${x.s}"><h3>이번 주에 글 하나 써 볼까요?</h3><p>배운 단원으로 쓸 수 있는 ${KIND[x.kind]}예요. <b>${x.t}</b>. 문장 맞추기부터라 5분이면 시작할 수 있어요.</p><div><button class="b" data-a="wgo" data-v="${x.id}">글쓰기 열기</button></div></div>` : '';
+}
+/* 쓴 글에서 프로그램이 셀 수 있는 것만 알려 준다. 내용이 맞는지는 판단하지 못한다 */
+function wrLook(x, t) {
+  const L = t.toLowerCase().replace(/’/g, "'"), n = wc(t), O = [], add = (ok, s) => O.push([ok, s]), uses = k => k.toLowerCase().split(' ').every(w => L.includes(w.length > 5 ? w.slice(0, -2) : w));
+  const sents = t.split(/[.!?]+(?:\s|$)/).map(wc).filter(Boolean), long = sents.filter(k => k > 28).length, ps = t.split(/\n+/).filter(p => wc(p) > 5).length;
+  const why = (L.match(/\b(because|therefore|as a result|this means|leads? to|consequently)\b|, which (reduces|increases|means|lowers|raises)/g) || []).length, but = /\b(however|on the other hand|nevertheless|although)\b/.test(L), end = /\b(overall|in conclusion|to conclude|recommend)\b/.test(L), cond = /\b(depends? on|as long as|if|especially|provided that)\b/.test(L);
+  if (x.kind === 'j') {
+    add(n >= 350 && n <= 400, `${n}단어예요. ${n < 350 ? `350단어까지 ${350 - n}단어 남았어요.` : n > 400 ? `400단어보다 ${n - 400}단어 많아요. 있었던 일을 설명한 부분부터 줄여 보세요.` : '350~400단어 안에 들어왔어요.'}`);
+    add(/\b(i|my|we|our)\b/.test(L), /\b(i|my|we|our)\b/.test(L) ? '내 이야기로 썼어요.' : 'I나 we가 없어요. 내 경험으로 써야 성찰이 돼요.');
+    add(/\b(learn|learned|learnt|reali[sz]ed?|understood|surprised)\b/.test(L), /\b(learn|learned|learnt|reali[sz]ed?|understood|surprised)\b/.test(L) ? '배우거나 깨달은 것을 말하는 표현이 있어요.' : 'learned, realised 같은 표현이 없어요. 무엇을 깨달았는지 써 보세요.');
+    const th = x.u.flatMap(u => BY[u].terms.map(q => q[0])).filter(k => k.length < 40 && !k.includes('/') && uses(k));
+    add(th.length > 0, th.length ? `수업에서 배운 용어를 썼어요: ${th.slice(0, 4).map(esc).join(', ')}` : '이 단원의 용어를 못 찾았어요. 이론 이름을 하나 넣어 보세요.');
+    add(/\b(next time|in the future|i will|next project|i would)\b/.test(L), /\b(next time|in the future|i will|next project|i would)\b/.test(L) ? '다음 행동이 있어요.' : '다음에 무엇을 다르게 할지(I will …)가 없어요.');
+  } else {
+    add(n >= (x.min || 40), `${n}단어, 문장 ${sents.length}개예요.${n < (x.min || 40) ? ` ${x.min || 40}단어를 넘겨 보세요.` : ''}`);
+    if (x.kind === 'v') { const m = (t.match(/\d+(?:\.\d+)?/g) || []).length; add(m >= 2, m >= 2 ? `자료의 숫자를 ${m}번 썼어요.` : '표의 숫자가 거의 없어요. 어디에서 어디로 변했는지 숫자 두 개를 넣어 보세요.'); }
+    if (x.full) add(ps >= 3, ps >= 3 ? `문단이 ${ps}개예요.` : `문단이 ${ps}개뿐이에요. 엔터로 서론, 본문, 결론을 나눠 보세요.`);
+    add(why >= (x.full ? 3 : 1), why ? `이유와 결과를 잇는 말을 ${why}번 썼어요.${why < (x.full ? 3 : 1) ? ' because, therefore, as a result를 더 써 보세요.' : ''}` : 'because, therefore, as a result가 하나도 없어요. "그래서"를 이어 보세요.');
+    if (x.full) { add(but, but ? '반대쪽을 꺼내는 말이 있어요.' : 'However나 On the other hand가 없어요. 반대쪽 문단이 빠졌을 수 있어요.'); add(end, end ? '결론을 알리는 말이 있어요.' : 'Overall이나 In conclusion이 없어요. 결론을 꼭 쓰세요.'); add(cond, cond ? '조건을 다는 말이 있어요.' : 'depends on, if 같은 조건이 없어요. 언제 맞고 언제 안 맞는지 써 보세요.'); }
+    const yes = x.k.filter(uses), no = x.k.filter(k => !uses(k));
+    if (x.k.length) add(yes.length >= x.k.length / 2, `핵심 용어 ${x.k.length}개 중 ${yes.length}개를 썼어요.${no.length ? ` 안 쓴 것: <span lang="en">${no.map(esc).join(', ')}</span>` : ''}`);
+  }
+  if (long) add(false, `28단어가 넘는 긴 문장이 ${long}개 있어요. 둘로 나누면 읽기 쉽고 문법도 덜 틀려요.`);
+  const sh = (t.match(/\b\w+(?:n['’]t|['’]ll|['’]re|['’]ve)\b/g) || []); if (sh.length && x.kind !== 'j') add(false, `줄임말(${[...new Set(sh)].slice(0, 3).map(esc).join(', ')})은 풀어서 써요. don’t → do not`);
+  if (/[가-힣]/.test(t)) add(false, '한국어가 남아 있어요. 영어로 바꾸거나 지워 주세요.');
+  return O;
+}
+const SCK = x => x.pt.map(p => p[1]);
+const CK = { e: ['묻는 것에 답했다 (Evaluate와 Discuss는 양쪽과 판단)', '서론에서 핵심 용어의 뜻을 썼다', '문단마다 주장 한 문장으로 시작했다', '"그래서"로 두 번 이상 이어 갔다', '문제의 상황, 회사, 숫자를 근거로 썼다', '반대쪽도 이유까지 설명했다', '결론에서 한쪽을 고르고 조건을 달았다', '다 쓰고 소리 내어 한 번 읽었다'], j: ['있었던 일은 짧게, 배운 것은 길게 썼다', '이론의 이름을 하나 이상 썼다', '생각이 바뀐 순간이 있다', '다음 행동이 구체적이다', '모두 내가 실제로 겪은 일이다'] };
+const wrBox = (x, f, v, rows, ph, label) => `<label class="f">${label}<textarea id="w-${f.replace(':', '-')}" data-w="${f}" rows="${rows}" lang="en" spellcheck="true" maxlength="8000" placeholder="${ph}">${esc(v || '')}</textarea></label><p class="sm mu"><span id="wn-w-${f.replace(':', '-')}">${wc(v)}단어</span> · 쓰는 동안 저절로 저장돼요.</p>`;
+const wrPara = (L, lab) => `<ol class="wp">${L.map(([a, b], i) => `<li><span class="tag">${lab[i]}</span> <span lang="en">${esc(a)}</span><small>${esc(b)}</small></li>`).join('')}</ol>`;
+const LAB = ['주장', '이유', '그래서', '뜻'], LABB = ['반대', '이유', '그래서', '뜻'];
+const ideas = L => `<ul>${L.map(s => { const [a, b] = s.split('|'); return `<li><span lang="en">${esc(a)}</span><br><span class="sm mu">${esc(b)}</span></li>`; }).join('')}</ul>`;
+const table = tb => `<div style="overflow-x:auto"><table class="tt dt"><thead><tr>${tb[0].map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${tb.slice(1).map(r => `<tr>${r.map((c, i) => i ? `<td>${c}</td>` : `<th scope="row">${c}</th>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const phrases = s => phr(s === undefined ? [...(wrSubs().some(k => /econ|biz/.test(k)) ? PHRASES : []), ...(wrSubs().some(k => /chem|bio/.test(k)) ? PHRASES2 : [])] : /chem|bio/.test(s) ? PHRASES2 : PHRASES);
+const phr = P => `<details class="more"><summary>바로 쓰는 표현</summary><div class="gap">${P.map(([t, L]) => `<div><h3>${t}</h3>${`<dl class="terms">${L.map(([a, b]) => `<div><dt lang="en">${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`}</div>`).join('')}</div></details>`;
+const clock2 = () => { const e = document.getElementById('wclk'); if (!e) return; const l = Math.round((wr.t1 - Date.now()) / 1000); e.textContent = !wr.t1 ? '' : l > 0 ? `${Math.floor(l / 60)}:${String(l % 60).padStart(2, '0')} 남았어요` : '시간이 됐어요. 쓰던 문장만 마무리해요.'; };
+setInterval(clock2, 1000);
+const lookBox = (x, f) => `<div class="row"><button type="button" class="b" data-a="wlook" data-v="${f}">글 살펴보기</button><button type="button" class="b p" data-a="wdone" data-v="${f}">다 썼어요</button><button type="button" class="b" data-a="wrcopy" data-v="${f}">첨삭용으로 복사하기</button></div><div id="wout" class="gap" tabindex="-1" aria-live="polite">${wr.out}</div>`;
+// 에세이의 사례. cv: 몇 번째 사례인지(글과 함께 저장)
+const wCase = x => caseAt(x.id, +((txt[x.id] || {}).cv || 0)), csBox = c => c ? `<div class="gap" style="gap:8px"><div class="en" lang="en"><p>${esc(c.t)}</p></div>${hko(c.ko)}</div>` : '', csUse = c => c ? `<div class="sum sec"><h3>사례는 이렇게 써요</h3><ul>${c.u.map(u => `<li>${u}</li>`).join('')}</ul></div>` : '';
+function wrView() {
+  const x = WR[wr.id]; if (!x) return wrList();
+  const o = S.wr[x.id] || {}, t = txt[x.id] || {}, head = `<section class="w"><div class="study ${x.s}"><div class="row"><button class="b s" data-a="wback">← 뒤로</button></div><div><p class="nm">${SUBJECTS[x.s].ko} · ${KIND[x.kind]}${/^[tx]$/.test(x.kind) ? ` · 약 ${wMin(x)}분` : wM(x) ? ` · <b>${wM(x)}점</b>${x.kind === 'e' ? ', 30분' : wSci(x) ? `, 약 ${wMin(x)}분` : ''}` : ''}</p><h1>${x.t}</h1></div>`, foot = `<p class="sm mu">바탕이 되는 단원: ${x.u.map(u => `<button class="b s" data-a="unit" data-v="${u}">${BY[u].t}</button>`).join(' ')}</p>${phrases(x.s)}${rpB('wr|' + x.id)}<p class="sm mu">시험 연습용이에요. 성적에 들어가는 보고서나 일지에 이 문장을 그대로 옮기면 안 돼요.</p></div></section>`;
+  if (x.kind === 'd') return head + `<p>${x.ko}</p>${wM(x) === 20 ? '<p class="sm mu">NCUK 경영 기말시험의 2부처럼 한 문제가 20점이에요. 30분을 목표로 하세요.</p>' : ''}${table(x.tb)}<form id="wf" class="gap" style="gap:30px">${x.qs.map(([q, ko, a, tip], i) => `<div class="ex"><p class="qq" style="font-size:19px" lang="en">${i + 1}. ${q}</p><p class="mu sm">${ko}</p>${wrBox(x, 'q:' + i, (t.q || [])[i], i >= 2 ? 8 : 3, i >= 2 ? 'Use the numbers in the table…' : 'Show your workings…', '내 답')}${wr.show[i] ? `<div class="ans r"><p><b>본보기</b></p><p lang="en">${a}</p>${tip ? `<p>${tip}</p>` : ''}</div>${i === 2 && ESF[x.id] ? wrC(ESF[x.id].C, 1) : ''}` : `<div><button type="button" class="b" data-a="wshow" data-v="${i}">답과 비교하기</button></div>`}</div>`).join('')}${lookBox(x, 'q:2')}</form>` + foot;
+  if (wSci(x)) return wrSci(x, o, t, head, foot);
+  if (x.kind === 'j') return head + `<div class="qq" lang="en">${x.q}</div><p class="mu">${x.ko}</p><div class="sum sec"><h2>먼저 한국어로 떠올려 보세요</h2><ul>${x.ask.map(a => `<li>${a}</li>`).join('')}</ul></div><p>순서는 <b>What?</b> 무슨 일 (약 80단어) → <b>So what?</b> 왜 중요하고 어떤 이론인지 (약 200단어) → <b>Now what?</b> 다음에는 (약 100단어)예요. 본보기는 없어요. 저마다 겪은 일이 달라서 정답이 하나가 아니거든요. 쓰는 법은 ‘성찰 일지 쓰기’ 단원에 있어요.</p><form id="wf" class="gap">${wrBox(x, 'e', t.e, 16, 'At first, I thought that…', '내 성찰')}${lookBox(x, 'e')}</form>` + foot;
+  const step = wr.step, tabs = [['order', '1. 순서 맞추기', o.a && o.b], ['para', '2. 한 문단', o.p], ['essay', '3. 한 편', o.e], ['model', '시험 길이 본보기'], ['cmp', 'C와 A 비교']];
+  const cs = wCase(x), top = head + `${csBox(cs)}<div class="qq" lang="en">${wQ(x)}</div><p class="mu">${x.ko}${cs ? ' 위의 사례를 근거로 쓰세요.' : ''}</p>${cs ? '<div class="row"><button type="button" class="b s" data-a="wcase">다른 사례로 바꾸기</button><span class="sm mu">회사와 나라는 지어낸 거예요. 쓴 글은 지워지지 않아요.</span></div>' : ''}${x.a10 && WR[x.a10] ? `<p class="sm mu">예전 NCUK 경제 기출(2017–18)은 한 문제가 (a) 10점 설명과 (b) 20점 평가로 나뉘었어요. 이 글이 (b)예요. <button class="b s" data-a="wgo" data-v="${x.a10}">(a) 10점도 풀기</button></p>` : ''}<div class="row" role="group" aria-label="연습 단계">${tabs.map(([k, n, d]) => `<button class="chip" data-a="wstep" data-v="${k}" aria-pressed="${step === k}">${n}${d ? ' ✓' : ''}</button>`).join('')}</div>`;
+  if (step === 'order') {
+    const P = x[wr.side], full = wr.pick.length === 4, ok = full && wr.pick.every((v, i) => v === i), first = wr.pick.findIndex((v, i) => v !== i);
+    return top + `<div class="gap"><h2>${wr.side === 'A' ? '찬성 문단' : '반대 문단'} (${wr.side === 'A' ? 1 : 2} / 2)</h2><p>흩어진 네 문장을 순서대로 누르세요. <b>주장 → 이유 → 그래서 → 뜻</b>의 순서예요. This, As a result, therefore 같은 말이 단서예요.</p>
+    ${wr.pick.length ? `<ol class="wp">${wr.pick.map((v, i) => `<li><span class="tag">${(wr.side === 'A' ? LAB : LABB)[i]}</span> <span lang="en">${esc(P[v][0])}</span>${ok ? `<small>${esc(P[v][1])}</small>` : ''}</li>`).join('')}</ol>` : ''}
+    ${full ? `<div class="ans ${ok ? 'r' : 'x'}" role="status"><p><b>${ok ? '맞았어요. 문단이 자연스럽게 이어져요.' : `${first + 1}번째 문장부터 다시 볼까요?`}</b></p><p>${ok ? '소리 내어 한 번 읽어 보세요. 다음 단계에서 이런 문단을 직접 써요.' : ['첫 문장은 이 문단의 주장이에요. 앞에 다른 문장이 없어도 뜻이 통해야 해요.', '두 번째는 왜 그런지 설명을 시작하는 문장이에요.', '세 번째는 앞 문장 때문에 생기는 결과예요.', '마지막은 그래서 누구에게 어떤 뜻인지예요.'][first]}</p></div><div class="row">${ok ? (wr.side === 'A' ? '<button class="b p" data-a="wside" data-v="B" id="nx">반대 문단 하기</button>' : '<button class="b p" data-a="wstep" data-v="para" id="nx">한 문단 써 보기</button>') : `<button class="b p" data-a="wundo" data-v="${first}" id="nx">${first + 1}번째부터 다시</button>`}</div>` : `<div class="opt">${wr.pool.filter(v => !wr.pick.includes(v)).map(v => `<button data-a="wpick" data-v="${v}" lang="en">${esc(P[v][0])}</button>`).join('')}</div>${wr.pick.length ? '<div><button class="b s" data-a="wundo" data-v="-1">하나 되돌리기</button></div>' : ''}`}</div>` + foot;
+  }
+  if (step === 'para') return top + `<div class="gap"><h2>한 문단 쓰기</h2><p>찬성이든 반대든 <b>한쪽을 골라 네 문장</b>으로 써 보세요. 완벽하지 않아도 돼요. 막히면 아래 시작말을 이어서 쓰세요.</p><div class="sum sec"><h3>시작말</h3><p lang="en">1. One argument is that …<br>2. This is because …<br>3. As a result, …<br>4. Therefore, …</p><h3>쓰면 좋은 용어</h3><p lang="en">${x.k.join(', ')}</p></div>${more('무엇을 쓸지 모르겠으면', `${csUse(cs)}<h3>찬성 쪽</h3>${ideas(x.f)}<h3>반대 쪽</h3>${ideas(x.g)}`)}<form id="wf" class="gap">${wrBox(x, 'p', t.p, 7, 'One argument is that…', '내 문단 (40~80단어)')}${lookBox(x, 'p')}</form></div>` + foot;
+  if (step === 'essay') return top + `<div class="gap"><h2>한 편 쓰기</h2><p>계획 4분, 쓰기 22분, 다시 읽기 4분이에요. 처음에는 시간을 재지 말고 <b>150단어</b>부터, 익숙해지면 시간 안에 <b>250단어 이상</b>을 목표로 하세요.</p><div class="row"><button class="b s" data-a="wtime">${wr.t1 ? '시계 끄기' : '30분 재기'}</button><span id="wclk" class="sm" role="timer"></span></div>
+    <form id="wf" class="gap"><div class="gap" style="gap:10px"><h3>계획 (한국어로 써도 돼요)</h3>${['찬성 1', '찬성 2', '반대 1', '반대 2', '결론'].map((n, i) => `<label class="f pl"><span class="sm">${n}</span><input data-w="pl:${i}" id="w-pl-${i}" value="${esc((t.pl || [])[i] || '')}" autocomplete="off"></label>`).join('')}</div>${more('생각이 안 나면', `${csUse(cs)}<h3>찬성 쪽</h3>${ideas(x.f)}<h3>반대 쪽</h3>${ideas(x.g)}`)}${wrBox(x, 'e', t.e, 18, 'Introduction: define the key term…', '내 에세이')}${lookBox(x, 'e')}</form>${wrCk(x, 'e')}${wrBand(x)}</div>` + foot;
+  const wrote = wc(t.p) + wc(t.e) >= 30;
+  if (!wrote && !wr.show.m) return top + `<div class="start gap"><h3>먼저 써 보고 비교하면 훨씬 많이 남아요</h3><p>한 문단만 써도 괜찮아요. 급하게 확인해야 하면 바로 봐도 돼요.</p><div class="row"><button class="b p" data-a="wstep" data-v="para">한 문단 써 보기</button><button class="b" data-a="wshow" data-v="m">그래도 볼래요</button></div></div>` + foot;
+  const F = ESF[x.id], pr = (h, L) => `<div class="sec"><h3>${h}</h3><p lang="en" style="line-height:1.75">${esc(Array.isArray(L) ? L.map(a => Array.isArray(a) ? a[0] : a).join(' ') : L)}</p></div>`, mine = wrote ? `<div class="ex"><h3>내가 쓴 글</h3><p lang="en" style="white-space:pre-wrap">${esc(t.e || t.p)}</p><p class="sm mu">본보기와 견주어 빠진 것 하나만 골라 고쳐 보세요.</p></div>` : '';
+  if (step === 'cmp') return top + `<div class="gap" style="gap:26px"><div class="gap" style="gap:8px"><h2>같은 문제, 다른 점수</h2><p>C 수준의 답안은 틀린 말보다 <b>덜 이어진 말</b>이 많아요. 문장마다 왜 점수를 잃는지 먼저 생각해 보고 열어 보세요.</p></div>${wrC(F.C)}
+    <div class="gap"><h2>A 답안은 이렇게 달라요</h2><p class="mu">첫 주장 하나를 네 문장으로 끝까지 이어 가요.</p>${wrPara(x.A, LAB)}</div><div class="sum sec"><h3>A 답안의 결론</h3><p lang="en">${esc(x.c)}</p><p class="sm mu">한쪽을 고르고, 언제 그런지 조건을 달았어요.</p></div>
+    <div class="gap"><h2>C에서 A로 가는 네 가지</h2><div style="overflow-x:auto"><table class="tt dt"><thead><tr><th scope="col">보는 것</th><th scope="col">C 답안</th><th scope="col">A 답안</th></tr></thead><tbody>${[['개념', '이름만 쓰거나 뜻이 헐거워요', '용어를 정확히 쓰고 바로 써먹어요'], ['적용', '어느 회사, 어느 나라에나 맞는 말', '문제의 상황에만 맞는 예와 숫자'], ['분석', '원인 다음에 바로 결론', '그래서를 두세 번 이어요'], ['평가', '장단점이 있다로 끝나요', '한쪽을 고르고 조건을 달아요']].map(r => `<tr><th scope="row">${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table></div></div>
+    <div class="row"><button class="b p" data-a="wstep" data-v="model">A 답안 전체 보기</button><button class="b" data-a="wstep" data-v="essay">내 글 고치러 가기</button></div>${mine}${GNOTE}</div>` + foot;
+  const all = [x.i, ...x.A.map(a => a[0]), ...F.A2, ...x.B.map(a => a[0]), ...F.B2, x.c].join(' ');
+  return top + `<div class="gap" style="gap:22px"><div class="gap" style="gap:8px"><h2>시험 길이 본보기</h2><p>${wc(all)}단어예요. 서론, 찬성 두 문단, 반대 두 문단, 결론으로 30분 안에 쓸 수 있는 길이예요. 외우지 말고 <b>문단마다 무엇을 하는지</b> 보세요.</p>${cs ? '<p><b>이 본보기는 사례를 넣기 전의 뼈대예요.</b> 시험에서는 아래처럼 사례의 이름과 숫자를 넣어야 점수가 더 올라요.</p>' : ''}</div>${csUse(cs)}${LV20(x)}${pr('서론: 뜻부터', x.i)}${pr('찬성 1', x.A)}${pr('찬성 2', F.A2)}${pr('반대 1', x.B)}${pr('반대 2', F.B2)}<div class="sum sec"><h3>결론: 고르고 조건 달기</h3><p lang="en" style="line-height:1.75">${esc(x.c)}</p></div>${more('문장마다 한국어 뜻과 역할 보기', `<h3>찬성 1</h3>${wrPara(x.A, LAB)}<h3>반대 1</h3>${wrPara(x.B, LABB)}`)}<div class="row"><button class="b p" data-a="wstep" data-v="cmp">C와 A 비교하기</button></div>${mine}${GNOTE}</div>` + foot;
+}
+// 20점의 세 단계. 예전 NCUK 경제 기출(2017-18)의 (b) 채점표를 우리말로 간추렸다
+const BAND = [['15~20점', '짜임새가 있고, 근거로 받친 판단이 있어요. 주장의 한계까지 따져요.'], ['8~14점', '대체로 맞게 분석했어요. 결론은 있지만 근거가 약해요.'], ['1~7점', '맞는 말이 있지만 이어지지 않아요. 평가가 거의 없어요.']];
+const LV20 = x => `<div class="ex"><h3>20점은 이렇게 나뉘어요</h3><div style="overflow-x:auto"><table class="tt"><tbody>${BAND.map(([a, b]) => `<tr><th scope="row" style="white-space:nowrap">${a}</th><td style="text-align:left">${b}</td></tr>`).join('')}</tbody></table></div><p class="sm mu">2017–18년 NCUK 경제 기출의 채점표를 간추린 거예요. ${x.s === 'biz' ? '경영의 채점표는 다를 수 있어요. ' : ''}지금 쓰는 채점표는 센터에서 꼭 확인하세요.</p></div>`;
+const wrBand = x => { const v = (S.wr[x.id] || {}).bd; return `<div class="ex"><h3>몇 점쯤일까?</h3><p class="sm mu">20점 가운데 내 글이 어디에 있는지 골라 보세요. 다음에 쓸 때 견줄 수 있게 남겨 둬요.</p>${BAND.map(([a, b], i) => `<button type="button" class="ckb" data-a="wband" data-v="${i}" aria-pressed="${v === i}"><span aria-hidden="true">${v === i ? '☑' : '☐'}</span> <b>${a}</b> ${b}</button>`).join('')}</div>`; };
+const GNOTE = '<p class="sm mu">C와 A는 이 앱이 흔한 채점 기준에 맞춰 잡은 어림이에요. 센터의 공식 등급이 아니니, 받은 채점 기준과 꼭 견주어 보세요.</p>';
+// C 답안: 문장마다 까닭을 열어 본다. all이면 바로 보여 준다
+const wrC = (C, all) => `<div class="ex"><h3>C 수준의 답안</h3><p class="sm mu">중요한 문장만 줄여 놓은 거예요.</p><ol class="wp">${C.map(([a, b]) => `<li><span lang="en">${esc(a)}</span>${all ? `<p class="sm" style="margin-top:4px">${b}</p>` : `<details><summary class="sm">왜 점수를 잃을까?</summary><p>${b}</p></details>`}</li>`).join('')}</ol></div>`;
+/* 과학 쓰기: 1 한국어 요점에 맞는 영어 문장 고르기 → 2 직접 쓰고 6점 기준으로 채점 → 본보기, C와 A 비교 */
+function wrSci(x, o, t, head, foot) {
+  const step = wr.step, N = x.pt.length, tabs = [['order', '1. 문장 맞추기', o.a], ['essay', '2. 직접 쓰기', o.e], ['model', '본보기'], ['cmp', 'C와 A 비교']];
+  const top = head + `<div class="qq" lang="en">${x.q}</div><p class="mu">${x.ko}</p>${x.tb ? table(x.tb) : ''}${x.b20 ? `<p class="sm mu">이 글이 (a)예요. <button class="b s" data-a="wgo" data-v="${x.b20}">이어지는 (b) 20점 에세이</button></p>` : ''}<div class="row" role="group" aria-label="연습 단계">${tabs.map(([k, n, d]) => `<button class="chip" data-a="wstep" data-v="${k}" aria-pressed="${step === k}">${n}${d ? ' ✓' : ''}</button>`).join('')}</div>`;
+  if (step === 'order') {
+    const n = wr.pick.length;
+    return top + `<div class="gap"><h2>${n < N ? `${n + 1} / ${N}` : '문장 완성'}</h2><p>한국어 요점에 맞는 영어 문장을 고르세요. 다 이으면 ${wM(x)}점짜리 답안이 돼요.</p>${n ? `<ol class="wp">${wr.pick.map(v => `<li><span lang="en">${esc(x.pt[v][0])}</span><small>${x.pt[v][1]}</small></li>`).join('')}</ol>` : ''}
+    ${n < N ? `<div class="start"><p><b>${x.pt[n][1]}</b></p></div>${wr.bad >= 0 ? '<div class="ans x" role="status"><p><b>그 문장은 다른 자리예요.</b> 요점의 단어가 영어 문장에 있는지 찾아보세요.</p></div>' : ''}<div class="opt">${wr.pool.filter(v => !wr.pick.includes(v)).map(v => `<button data-a="wpick" data-v="${v}" lang="en">${esc(x.pt[v][0])}</button>`).join('')}</div>` : '<div class="ans r" role="status"><p><b>다 이었어요.</b></p><p>처음부터 소리 내어 한 번 읽고, 이제 안 보고 써 보세요.</p></div><div class="row"><button class="b p" data-a="wstep" data-v="essay" id="nx">직접 써 보기</button></div>'}</div>` + foot;
+  }
+  if (step === 'essay') return top + `<div class="gap"><h2>직접 쓰기</h2><p>${{ t: '10점이면 <b>내용 다섯 개를 까닭까지</b> 써야 해요. 뜻 → 그래프의 움직임 → 까닭 → 결과 순서예요. 판단은 (b)에서 하니까 여기서는 안 써도 돼요. 그래프가 필요한 문제는 노트에 먼저 그리세요.', x: '6점이면 <b>내용 여섯 개</b>가 필요해요. 순서대로, because와 so로 이어 쓰세요.', p: '다른 사람이 <b>그대로 따라 할 수 있게</b> 쓰세요. 바꾸는 것, 재는 것, 똑같이 둘 것, 절차, 되풀이, 안전 순서예요.', v: '표의 <b>숫자</b>를 넣어 흐름을 쓰고, 까닭을 설명하고, 한계나 개선점까지 가세요.' }[x.kind]}</p><div class="row"><button class="b s" data-a="wtime">${wr.t1 ? '시계 끄기' : wMin(x) + '분 재기'}</button><span id="wclk" class="sm" role="timer"></span></div>${more('쓰면 좋은 용어 보기', `<p lang="en">${x.k.join(', ')}</p>`)}<form id="wf" class="gap">${wrBox(x, 'e', t.e, 11, 'Write in full sentences…', x.kind === 't' ? '내 답안 (80~150단어)' : '내 답안 (80~130단어)')}${lookBox(x, 'e')}</form>${wr.show.k ? wrCk(x, 'e') : '<div><button type="button" class="b" data-a="wshow" data-v="k">채점 기준으로 점수 매기기</button></div>'}</div>` + foot;
+  const wrote = wc(t.e) >= 20, mine = wrote ? `<div class="ex"><h3>내가 쓴 글</h3><p lang="en" style="white-space:pre-wrap">${esc(t.e)}</p></div>` : '';
+  if (!wrote && !wr.show.m) return top + `<div class="start gap"><h3>먼저 써 보고 비교하면 훨씬 많이 남아요</h3><p>세 문장만 써도 괜찮아요. 급하면 바로 봐도 돼요.</p><div class="row"><button class="b p" data-a="wstep" data-v="essay">직접 써 보기</button><button class="b" data-a="wshow" data-v="m">그래도 볼래요</button></div></div>` + foot;
+  if (step === 'cmp') return top + `<div class="gap" style="gap:26px"><div class="gap" style="gap:8px"><h2>같은 문제, 다른 점수</h2><p>문장마다 왜 점수를 잃는지 먼저 생각해 보고 열어 보세요.</p></div>${wrC(x.C)}<div class="gap"><h2>A 답안은 이렇게 달라요</h2><p class="mu">줄마다 ${x.mk || 1}점이 되는 내용이 하나씩 있고, 앞뒤가 까닭으로 이어져요.</p><ol class="wp">${x.pt.map(p => `<li><span lang="en">${esc(p[0])}</span><small>${p[1]}</small></li>`).join('')}</ol></div>${mine}${GNOTE}</div>` + foot;
+  const all = x.pt.map(p => p[0]).join(' ');
+  return top + `<div class="gap" style="gap:22px"><h2>본보기 <span class="sm mu" style="font-weight:500">${wc(all)}단어</span></h2><div class="sec"><p lang="en" style="line-height:1.75">${esc(all)}</p></div>${more('문장마다 요점 보기', `<ol class="wp">${x.pt.map(p => `<li><span lang="en">${esc(p[0])}</span><small>${p[1]}</small></li>`).join('')}</ol>`)}<div class="row"><button class="b p" data-a="wstep" data-v="cmp">C와 A 비교하기</button></div>${mine}${GNOTE}</div>` + foot;
+}
+const wrCk = (x, k) => { const c = (S.wr[x.id] || {}).ck || []; if (wSci(x)) return `<div class="ex"><h3>채점 기준 <span class="tn">${c.length * (x.mk || 1)} / ${wM(x)}점</span></h3>${x.mk ? `<p class="sm mu">한 줄에 ${x.mk}점이에요. 까닭까지 이어 썼을 때만 누르세요.</p>` : ''}<p class="sm mu">내 글에 <b>실제로 쓴 것만</b> 누르세요. 표현이 달라도 뜻이 같으면 점수를 줘요.</p>${x.pt.map((p, i) => `<button type="button" class="ckb" data-a="wck" data-v="${i}" aria-pressed="${c.includes(i)}"><span aria-hidden="true">${c.includes(i) ? '☑' : '☐'}</span> ${p[1]}</button>`).join('')}</div>`; return `<div class="ex"><h3>스스로 점검하기 <span class="sm mu">${c.length} / ${CK[k].length}</span></h3>${CK[k].map((s, i) => `<button type="button" class="ckb" data-a="wck" data-v="${i}" aria-pressed="${c.includes(i)}"><span aria-hidden="true">${c.includes(i) ? '☑' : '☐'}</span> ${s}</button>`).join('')}</div>`; };
+const wrSubs = () => SK.filter(s => ESSAYS.some(x => x.s === s));
+function wrList() {
+  if (wr.s !== 'all' && !wrSubs().includes(wr.s)) wr.s = 'all'; const E = ES().filter(x => wr.s === 'all' || x.s === wr.s); if (!E.some(x => x.kind === wr.k)) wr.k = (E[0] || { kind: 'e' }).kind;
+  const L = E.filter(x => x.kind === wr.k && inR(BY[x.u[0]])), ready = x => x.u.some(u => okd(BY[u])), at = x => UNITS.indexOf(BY[x.u[0]]), grp = wr.k === 'j' ? [['', L]] : [['배운 단원', L.filter(ready)]].concat(wrSubs().flatMap(s => [1, 2].map(m => [`${SUBJECTS[s].ko} ${semN(s, m)}`, L.filter(x => !ready(x) && x.s === s && BY[x.u[0]].sem === m)]))).filter(g => g[1].length).map(([t, g]) => [t, g.slice().sort((a, b) => at(a) - at(b))]), n = Object.values(S.wr).filter(o => o.e || o.p).length;
+  return `<section class="w gap" style="gap:26px"><div class="gap" style="gap:8px"><h1>글쓰기 연습</h1><p>${wrSubs().map(s => SUBJECTS[s].ko).join(', ')}에서는 아는 것을 <b>영어로 써야</b> 점수가 돼요. 문장 맞추기부터 시작해서 직접 쓰고, C 답안과 A 답안을 견주어 봐요.</p><p class="sm mu">프로그램은 단어 수나 연결어처럼 셀 수 있는 것만 봐 줘요. 내용이 맞는지는 본보기와 비교하거나 선생님께 보여 주세요.${n ? ` 지금까지 ${n}편을 썼어요.` : ''}</p></div>
+  <div class="gap" style="gap:10px">${wrSubs().length > 1 ? `<div class="row" role="group" aria-label="과목">${[['all', '전체']].concat(wrSubs().map(s => [s, SUBJECTS[s].ko])).map(([k, t]) => `<button class="chip" data-a="wsub" data-v="${k}" aria-pressed="${wr.s === k}">${t}</button>`).join('')}</div>` : ''}<div class="row" role="group" aria-label="종류">${Object.entries(KIND).filter(([k]) => E.some(x => x.kind === k)).map(([k, t]) => `<button class="chip" data-a="wkind" data-v="${k}" aria-pressed="${wr.k === k}">${t} ${E.filter(x => x.kind === k && inR(BY[x.u[0]])).length}</button>`).join('')}</div>${wr.k === 'j' ? '<p class="sm mu">경영 성찰 일지의 학습 성과(LO)마다 하나씩이에요. 실제 과제는 센터의 안내를 따르세요.</p>' : ''}${rngN()}</div>
+  ${grp.map(([t, g]) => `<div>${t ? `<h2>${t} <span class="sm mu" style="font-weight:500">${g.length}개</span></h2>` : ''}${g.map(x => { const d = wrDone(x), c = d.filter(Boolean).length; return `<div class="un ${x.s}"><span class="dot ${c === d.length ? 'full' : c || wrAny(txt[x.id]) ? 'half' : ''}" role="img" aria-label="${c === d.length ? '끝냄' : c || wrAny(txt[x.id]) ? '쓰는 중' : '아직 안 함'}"></span><div><h3>${x.t}</h3><p class="sm mu"><span class="nm">${nmW(x.s)}</span>${x.kind === 'j' ? '' : ` · ${BY[x.u[0]].t}`} · ${wM(x) ? `<b>${wM(x)}점</b> · ` : ''}<span lang="en">${x.q}</span>${d.length > 1 && c ? ` · ${c}/${d.length}단계` : ''}</p></div><button class="b s" data-a="wgo" data-v="${x.id}">열기</button></div>`; }).join('')}</div>`).join('')}${phrases()}</section>`;
+}
+const wrMeta = o => { S.wr[wr.id] = Object.assign({}, S.wr[wr.id], o, { d: day() }); save(); };
+const wrVal = f => { const t = txt[wr.id] || {}, [a, i] = f.split(':'); return (i !== undefined ? (t[a] || [])[+i] : t[a]) || ''; };
+const wrOut = h => { wr.out = h; const e = document.getElementById('wout'); if (e) { e.innerHTML = h; e.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } };
+const WACT = {
+  wgo(v) { ses = null; wrOpen(v); go('write'); scrollTo(0, 0); }, wback() { wr.id = ''; render(); scrollTo(0, 0); }, wkind(v) { wr.k = v; render(); }, wsub(v) { wr.s = v; render(); },
+  wstep(v) { wr.step = v; wr.out = ''; if (v === 'order') { wr.side = 'A'; wr.pick = []; wr.bad = -1; wr.pool = mix([...Array(wN(WR[wr.id])).keys()]); } render(); const c = app.querySelector(`.chip[data-a=wstep][data-v=${v}]`); c?.focus({ preventScroll: true }); if (c && c.getBoundingClientRect().top < 0) c.scrollIntoView({ block: 'start' }); },
+  wside(v) { wr.side = v; wr.pick = []; wr.pool = mix([0, 1, 2, 3]); render(); },
+  wpick(v) {
+    if (wSci(WR[wr.id])) { if (+v === wr.pick.length) { wr.pick.push(+v); wr.bad = -1; if (wr.pick.length === wN(WR[wr.id])) wrMeta({ a: 1 }); } else wr.bad = +v; const y = scrollY; render(); scrollTo(0, y); (document.getElementById('nx') || app.querySelector('[data-a=wpick]'))?.focus({ preventScroll: true }); return; }
+    wr.pick.push(+v); if (wr.pick.length === 4 && wr.pick.every((x, i) => x === i)) wrMeta({ [wr.side.toLowerCase()]: 1 }); render(); (document.getElementById('nx') || app.querySelector('[data-a=wpick]'))?.focus({ preventScroll: true }); },
+  wundo(v) { wr.pick = wr.pick.slice(0, +v < 0 ? -1 : +v); render(); app.querySelector('[data-a=wpick]')?.focus({ preventScroll: true }); },
+  wshow(v) { wr.show[v] = 1; render(); }, wtime() { wr.t1 = wr.t1 ? 0 : Date.now() + (wSci(WR[wr.id]) ? wMin(WR[wr.id]) : 30) * 6e4; render(); clock2(); },
+  wck(v) { const c = ((S.wr[wr.id] || {}).ck || []).slice(), i = c.indexOf(+v); i < 0 ? c.push(+v) : c.splice(i, 1); wrMeta({ ck: c }); render(); app.querySelector(`[data-a=wck][data-v="${v}"]`)?.focus({ preventScroll: true }); },
+  wcase() { const t = txt[wr.id] = txt[wr.id] || {}; t.cv = +(t.cv || 0) + 1; t.at = Date.now(); wrLocal(); wrPush(wr.id); const y = scrollY; render(); scrollTo(0, y); app.querySelector('[data-a=wcase]')?.focus({ preventScroll: true }); },
+  wband(v) { wrMeta({ bd: (S.wr[wr.id] || {}).bd === +v ? null : +v }); const y = scrollY; render(); scrollTo(0, y); app.querySelector(`[data-a=wband][data-v="${v}"]`)?.focus({ preventScroll: true }); },
+  wlook(f) {
+    const x = WR[wr.id], t = wrVal(f); if (wc(t) < 10) return wrOut('<p class="mu">아직 살펴볼 글이 짧아요. 두 문장만 더 써 보세요.</p>');
+    const L = wrLook({ ...x, full: f === 'e' && x.kind === 'e', min: f === 'e' ? 150 : 40 }, t);
+    wrOut(`<div class="ex"><h3>셀 수 있는 것 살펴보기</h3><ul class="lk">${L.map(([ok, s]) => `<li class="${ok ? 'y' : 'n'}"><b>${ok ? '좋아요' : '고쳐요'}</b> ${s}</li>`).join('')}</ul><p class="sm mu">점수가 아니에요. 단어를 넣었는지만 세니까, 뜻이 맞는지는 본보기와 비교해 보세요.</p></div>`);
+  },
+  wdone(f) {
+    const x = WR[wr.id], t = wrVal(f); if (wc(t) < 20) return wrOut('<p class="mu">20단어를 넘기면 끝낸 것으로 표시할게요. 조금만 더 써 보세요.</p>');
+    const L = S.log[day()] = S.log[day()] || {}, m = Math.min(60, Math.max(1, Math.round((Date.now() - wr.t0) / 6e4))); if (!S.tm) L[x.s] = (L[x.s] || 0) + m; wr.t0 = Date.now(); wr.t1 = 0;
+    wrLocal(); wrPush(x.id); wrMeta({ [f === 'p' ? 'p' : 'e']: 1 });
+    wrOut(`<div class="ans r"><p><b>${m}분 동안 ${wc(t)}단어를 썼어요.</b></p><p>${x.kind === 'j' ? '하루 뒤에 다시 읽고 한 문장만 고쳐 보세요.' : x.kind === 'd' ? '본보기와 비교해서 빠뜨린 숫자가 있는지 보세요.' : wSci(x) ? '이제 채점 기준을 열고 한 줄씩 점수를 매겨 보세요.' : f === 'p' ? '이제 본보기와 비교해 보고, 다음에는 반대쪽 문단도 써 보세요.' : '본보기와 비교해서 빠진 것 하나만 골라 고쳐 보세요.'}</p>${x.kind === 'e' ? `<div class="row"><button type="button" class="b" data-a="wstep" data-v="model">본보기와 비교하기</button>${f === 'p' ? '<button type="button" class="b" data-a="wstep" data-v="essay">한 편 쓰러 가기</button>' : ''}</div>` : ''}</div>`);
+    document.querySelectorAll('[data-a=wstep]').forEach(b => { if (b.dataset.v === (f === 'p' ? 'para' : 'essay') && b.classList.contains('chip') && !b.textContent.includes('✓')) b.textContent += ' ✓'; });
+  },
+  async wrcopy(f) {
+    const x = WR[wr.id], t = x.kind === 'd' ? x.qs.map((q, i) => `${i + 1}. ${q[0]}\n${wrVal('q:' + i)}`).join('\n\n') : wrVal(f); if (wc(t) < 10) return wrOut('<p class="mu">복사할 글이 아직 짧아요.</p>');
+    const m = `NCUK IFY ${SUBJECTS[x.s].en} ${KIND[x.kind]} 연습으로 내가 직접 쓴 글이야. 한국어로 첨삭해 줘.\n1. 잘한 점 두 가지\n2. ${x.kind === 'j' ? '성찰의 깊이(경험, 이론 연결, 다음 행동)' : /chem|bio/.test(x.s) ? '과학 개념, 설명의 순서, 정확한 용어, 자료 사용' : '지식, 적용, 분석, 평가'}에서 고칠 점\n3. 문법이 틀린 문장(최대 다섯 개)과 이유\n4. 다음에 연습할 것 하나\n글을 대신 다시 써 주지는 말고, 내가 고칠 수 있게 힌트를 줘.\n\n[문제]\n${x.kind === 'e' && wCase(x) ? '사례: ' + wCase(x).t + '\n' : ''}${x.q}\n${x.tb ? x.tb.map(r => r.join(' | ')).join('\n') + '\n' : ''}\n[내 글]\n${t}`;
+    let ok = 0; try { ok = await Promise.race([navigator.clipboard.writeText(m).then(() => 1), new Promise(r => setTimeout(r, 1500, 0))]); } catch (e) {}
+    wrOut(ok ? '<div class="ans r"><p><b>복사했어요.</b></p><p>Claude나 ChatGPT 같은 AI와의 대화, 또는 선생님께 보내는 메일에 붙여 넣으세요.</p></div>' : '<div class="ex"><p><b>자동으로 복사하지 못했어요.</b> 아래 글을 직접 복사하세요.</p><textarea id="wm" rows="8" readonly aria-label="복사할 글"></textarea></div>');
+    if (!ok) { const e = document.getElementById('wm'); e.value = m; e.focus(); e.select(); }
+  }
+};
+/* ---------- 공부법 ---------- S.how: 첫 일주일에서 끝낸 날 번호 */
+let hws = 'math';
+const howB = b => b ? `<button class="b s" data-a="${b[1]}" data-v="${b[2]}">${b[0]}</button>` : '';
+const howBox = () => studied().length < 3 ? `<div class="mock row" style="justify-content:space-between;max-width:none"><div style="flex:1 1 260px"><h2 style="font-size:21px">어떻게 공부해야 할지 모르겠다면</h2><p>공부가 처음인 사람을 위한 첫 일주일과 과목별 방법을 정리했어요.</p></div><button class="b" data-a="go" data-v="how">공부법 보기</button></div>` : '';
+function howView() {
+  const H = HOW, n = S.how.length, nx = H.week.findIndex((_, i) => !S.how.includes(i)), [t, L, b] = H.sub[hws], card = ([h, p]) => `<div class="hwc"><h3>${h}</h3><p>${p}</p></div>`;
+  return `<section class="w gap" style="gap:44px">${backB()}<div class="gap" style="gap:8px"><h1>공부법</h1><p>공부를 못하는 게 아니라 방법을 배운 적이 없는 걸 수 있어요. 다 지키려고 하지 말고, <b>오늘 하나만</b> 골라서 해 보세요.</p></div>
+  <div class="gap"><h2>이 세 가지가 가장 중요해요</h2><div class="hw3">${H.core.map(([h, p, b], i) => `<div class="mock gap"><span class="hwn" aria-hidden="true">${i + 1}</span><h3 style="font-size:20px">${h}</h3><p>${p}</p><div>${howB(b)}</div></div>`).join('')}</div></div>
+  <div class="gap"><div><h2>첫 일주일</h2><p class="mu">공부를 해 본 적이 없다면 이대로만 하세요. 하루를 건너뛰었으면 그다음 날 이어서 하면 돼요.</p></div><div>${H.week.map(([h, p, b], i) => { const ok = S.how.includes(i); return `<div class="un re${i === nx ? ' hwx' : ''}"><span class="dot ${ok ? 'full' : ''}" role="img" aria-label="${ok ? '했어요' : '아직'}"></span><div><h3>${i + 1}일째. ${h}</h3><p class="sm mu">${p}</p></div><div class="row">${ok ? '' : howB(b)}<button class="b s" data-a="howd" data-v="${i}">${ok ? '되돌리기' : '했어요'}</button></div></div>`; }).join('')}</div>${n >= 7 ? '<div class="ans r"><p><b>첫 일주일을 끝냈어요.</b> 이제 오늘 탭의 순서대로 하면 돼요. 가장 어려운 고비를 넘겼어요.</p></div>' : ''}</div>
+  <div class="gap"><div><h2>25분 한 칸을 쓰는 법</h2><p class="mu">시간이 정확하지 않아도 돼요. 마지막 3분만은 꼭 남기세요.</p></div><ol class="hwt">${H.block.map(([a, h, p]) => `<li><b class="tn">${a}</b><div><h3>${h}</h3><p>${p}</p></div></li>`).join('')}</ol></div>
+  <div class="gap"><h2>과목마다 방법이 달라요</h2><div class="row" role="group" aria-label="과목">${SK.map(s => `<button class="chip" data-a="hows" data-v="${s}" aria-pressed="${hws === s}">${nmW(s)}</button>`).join('')}</div><div class="${hws} gap"><p style="font-size:21px"><b class="nm">${t}</b></p>${L.map(card).join('')}<div>${howB(b)}</div></div></div>
+  <div class="gap"><h2>언제 무엇을 할까</h2><div class="hw3">${H.time.map(([h, l]) => `<div class="hwc"><h3>${h}</h3><ul>${l.map(x => `<li>${x}</li>`).join('')}</ul></div>`).join('')}</div></div>
+  <div class="gap" style="gap:4px"><h2>이럴 때는 이렇게</h2>${H.stuck.map(([h, p]) => `<details class="hwd"><summary><b>${h}</b></summary><p>${p}</p></details>`).join('')}</div>
+  <div class="mis sec"><h2>열심히 한 것 같지만 효과가 적은 것</h2>${H.no.map(([h, p]) => `<p><b>${h}</b><br>${p}</p>`).join('')}</div>
+  <p class="sm mu">떠올리기와 나눠서 복습하기는 여러 연구에서 효과가 확인된 방법이에요. 시간과 횟수는 이 앱이 정한 제안이니 나에게 맞게 바꿔도 돼요.</p></section>`;
+}
+/* ---------- 예습 ----------
+   S.cl[]: 수업 {id, u 단원, d 날짜, pre 예습한 날, post 수업 뒤 복습한 날, q 물어볼 것, a 들은 답}. pz: 지금 하는 예습 {id, st 단계, got, t0} */
+let pz = null, pform = 0, sm = { s: '', f: 'done', h: 0, o: {} };
+const clOf = id => S.cl.find(x => x.id === id), clNext = () => S.cl.filter(x => ACTU.has(x.u) && !x.post && (x.d >= day(-7) || !x.d)).sort((a, b) => (a.d || '9').localeCompare(b.d || '9'));
+const clNew = (u, d) => { const id = 'k' + Date.now().toString(36); S.cl = S.cl.concat({ id, u, d: d || '', pre: '', post: '', q: '', a: '' }).slice(-80); save(); return id; };
+const clDay = d => { const n = wgap(d); return n === 0 ? '오늘 수업' : n === 1 ? '내일 수업' : n > 1 ? `${md(d)} 수업, ${n}일 뒤` : `${md(d)} 수업`; };
+const unitOp = v => SK.map(s => [1, 2].map(k => `<optgroup label="${SUBJECTS[s].ko} ${semN(s, k)}">${UNITS.filter(u => u.s === s && u.sem === k).map(u => `<option value="${u.id}"${u.id === v ? ' selected' : ''}>${u.t}</option>`).join('')}</optgroup>`).join('')).join('');
+const PS = ['찍어 보기', '큰 그림', '첫 설명', '답 확인', '물어볼 것'];
+/* 예습 문제 세 개. 할 때마다 바뀐다. S.pv: 예습에서 나온 횟수 {문제 key: n}
+   쉬운 문제와 어렵지 않은 객관식은 안 나온 것부터 두 개, 나머지는 숫자나 상황을 새로 만드는 문제. 다 나온 다음에는 덜 나온 것부터 */
+const pvOp = (f, q) => { // 숫자를 쓰는 문제를 고르는 문제로. 틀린 답은 같은 유형의 다른 답에서 가져온다
+  const v = num(String(q.a)); if (isNaN(v)) return null;
+  const dp = /(\d|one|two|three) decimal place/.exec(q.q), D = dp ? +dp[1] || { one: 1, two: 2, three: 3 }[dp[1]] : -1, sh = x => D < 0 ? m1(x) : num(String(x)).toFixed(D).replace('-', '−'), o = [], far0 = x => !isNaN(x) && [v, ...o.map(y => y[1])].every(y => Math.abs(x - y) > Math.max(1e-9, (q.tol || 0) * 4, Number.isInteger(v) && Number.isInteger(x) ? 0 : Math.abs(v) * .04));
+  const far = x => far0(x) && ![v, ...o.map(y => y[1])].some(y => sh(y) === sh(x));
+  for (let i = 0; i < 60 && o.length < 7; i++) { const a = String(f().a), x = num(a); if (far(x)) o.push([a, x]); }
+  const d = (/\.(\d+)$/.exec(String(q.a)) || [0, ''])[1].length; for (const k of [2, .5, 3, 1.5, 4]) if (o.length < 3) { const a = (v ? v * k : k * 2).toFixed(Math.max(d, 0)), x = +a; if (far(x)) o.push([a, x]); }
+  if (o.length < 3) return null;
+  const w = mix(o.sort((a, b) => Math.abs(a[1] - v) - Math.abs(b[1] - v)).slice(0, 5)).slice(0, 3);
+  return { q: q.q, ko: q.ko, how: q.how, opts: w.concat([[String(q.a), v, 1]]).sort((a, b) => a[1] - b[1]).map(x => ({ t: sh(x[1]), r: !!x[2] })) };
+};
+function pvQ(id) {
+  const u = BY[id], P = S.pv = S.pv || {}, by = a => a.map(k => [k, (P[k] || 0) + Math.random() * .5 + (/:e:/.test(k) ? 0 : .4)]).sort((a, b) => a[1] - b[1]).map(x => x[0]);
+  const st = by((EASY[id] ? EASY[id].q.map((_, i) => id + ':e:' + i) : []).concat(u.q.map((_, i) => id + ':' + i).filter((_, i) => i < (u.hx || 1e9)))), gs = by((u.gen || []).filter(g => GEN[g] && !(u.hard || []).includes(g)).map(g => id + ':g:' + g));
+  const G = (k, any) => { const f = GEN[k.split(':')[2]], g = genNew(f); if (g.parts || (!g.fresh && !any)) return null; const q = g.opts ? { q: g.q, ko: g.ko, how: g.how, opts: g.opts } : pvOp(f, g); if (!q) return null; sawQ({ key: k, ...g }); return { key: k, u: id, ...q }; };
+  const V = S.pvl = S.pvl || {}, old = V[id] || []; let lax = 0; // S.pvl: 단원마다 바로 전 예습에 나온 문제
+  const out = [], put = q => { if (q && !out.some(x => x.q === q.q) && (lax || !old.includes(hsh(q.q)))) out.push(q); };
+  st.filter(k => !P[k]).slice(0, 2).forEach(k => put(make(k)));
+  for (const any of [0, 1]) for (const k of gs) if (out.length < 3 && (!any || !st.length)) put(G(k, any));
+  for (lax = 0; lax < 2; lax++) for (const k of st) if (out.length < 3) put(make(k));
+  V[id] = out.map(q => hsh(q.q));
+  out.forEach(q => P[q.key] = (P[q.key] || 0) + 1); save(); return out;
+}
+function prepBox() { // 오늘 탭: 예습할 수업, 수업 뒤 복습, 오늘 배운 것 되짚기
+  const T = today1(), L = clNext().filter(x => x.d && wgap(x.d) <= 2), row = (c, h, p, b) => `<div class="un re ${c}"><span class="dot half"></span><div><h3>${h}</h3><p class="sm mu">${p}</p></div><div class="row">${b}</div></div>`;
+  const rows = L.map(x => { const u = BY[x.u], pre = !x.pre && wgap(x.d) >= 0; return pre ? row(u.s, `예습: ${u.t}`, `${clDay(x.d)} · 약 10분`, `<div class="row"><button class="b s" data-a="pgo" data-v="${x.id}">예습하기</button>${wgap(x.d) === 0 ? `<button class="b s" data-a="ppost" data-v="${x.id}">수업 들었어요</button>` : ''}</div>`) : wgap(x.d) <= 0 ? row(u.s, `수업 뒤 복습: ${u.t}`, `${clDay(x.d)} · 약 7분`, `<button class="b s" data-a="ppost" data-v="${x.id}">복습하기</button>`) : ''; }).join('') + (T.length && S.dr !== day() ? row('', '오늘 배운 것 되짚기', `${T.map(u => u.t).join(', ')} · 약 ${Math.max(1, Math.round(T.reduce((n, u) => n + cqs(u.id).length, 0) * .7))}분. 자기 전에 하면 좋아요.`, '<button class="b s" data-a="rev" data-v="day">되짚기</button>') : '');
+  return `<div class="gap" style="gap:8px"><div class="row" style="gap:10px 18px"><h2>예습과 되짚기</h2><button class="b s" data-a="prep">예습 화면 열기</button></div>${rows ? `<div>${rows}</div>` : '<p class="mu">다음 수업에서 배울 단원을 적어 두면 전날 예습을, 수업 뒤에는 복습을 알려 줘요.</p>'}</div>`;
+}
+function prepView() {
+  if (pz) return pz.post ? postView() : pzView();
+  const L = clNext(), old = S.cl.filter(x => x.post && ACTU.has(x.u)).slice(-6).reverse(), nu = SK.map(s => nextUnit(s, [])).filter(u => u && u.sem && !okd(u) && !S.cl.some(x => x.u === u.id && !x.post));
+  return `<section class="w gap" style="gap:34px">${backB()}<div class="gap" style="gap:8px"><h1>예습</h1><p>예습은 다 이해하는 게 아니에요. 수업에서 <b>무엇을 들어야 하는지</b> 미리 알고 가는 거예요. 한 단원에 10분이면 돼요.</p></div>
+  <form id="clf" class="mock gap"><h2>다음 수업 넣기</h2><div class="row" style="align-items:end;gap:14px"><label class="f" style="flex:1 1 240px">배울 단원<select id="cu" style="width:100%">${unitOp(nu[0] && nu[0].id)}</select></label><label class="f">수업 날짜<input type="date" id="cd" value="${day(1)}" required></label><button class="b p">넣기</button></div><p class="sm mu">전날과 당일에 예습을, 수업 뒤에는 복습을 오늘 탭에서 알려 줘요. 단원 이름은 센터의 이번 주 수업 제목과 비교해서 고르세요.</p></form>
+  ${L.length ? `<div><h2>다가오는 수업</h2>${L.map(x => { const u = BY[x.u], g = x.d ? wgap(x.d) : 1; return `<div class="un re ${u.s}"><span class="dot ${x.pre ? 'half' : ''}" role="img" aria-label="${x.pre ? '예습함' : '예습 전'}"></span><div><h3>${u.t}</h3><p class="sm mu"><span class="nm">${nmW(u.s)}</span> · ${x.d ? clDay(x.d) : '날짜 없음'} · ${x.pre ? '예습했어요' : '예습 전'}</p>${x.q ? `<p class="sm" style="overflow-wrap:anywhere">물어볼 것: ${esc(x.q)}</p>` : ''}</div><div class="row">${!x.pre || g > 0 ? `<button class="b s" data-a="pgo" data-v="${x.id}">${x.pre ? '다시 예습' : '예습하기'}</button>` : ''}${g <= 0 || !x.d ? `<button class="b s" data-a="ppost" data-v="${x.id}">수업 뒤 복습</button>` : ''}<button class="b s" data-a="pdel" data-v="${x.id}">지우기</button></div></div>`; }).join('')}</div>` : ''}
+  ${nu.length ? `<div><h2>바로 예습하기</h2><p class="mu">과목마다 아직 안 배운 다음 단원이에요.</p>${nu.map(u => `<div class="un ${u.s}"><span class="dot"></span><div><h3>${u.t}</h3><p class="sm mu"><span class="nm">${nmW(u.s)}</span> · ${semN(u.s, u.sem)} · <span lang="en">${u.en}</span></p></div><button class="b s" data-a="pnow" data-v="${u.id}">예습하기</button></div>`).join('')}</div>` : ''}
+  ${old.length ? `<div><h2>끝낸 수업</h2>${old.map(x => `<div class="un ${BY[x.u].s}"><span class="dot full"></span><div><h3>${BY[x.u].t}</h3>${x.q ? `<p class="sm mu" style="overflow-wrap:anywhere">질문: ${esc(x.q)}${x.a ? `<br>답: ${esc(x.a)}` : ''}</p>` : ''}</div></div>`).join('')}</div>` : ''}
+  <div class="sum sec"><h2>예습부터 복습까지 이렇게 이어져요</h2><ol style="margin:0;padding-left:1.3em;display:grid;gap:8px"><li><b>수업 전날</b> 10분 예습. 문제를 먼저 찍어 보고 큰 그림만 봐요.</li><li><b>수업</b>에서 적어 둔 질문의 답을 들어요.</li><li><b>수업 당일</b> 7분 복습. 핵심 질문과 문제로 확인해요.</li><li><b>하루나 이틀 안에</b> 단원을 통과해요. 그다음부터는 복습이 알아서 돌아와요.</li></ol></div></section>`;
+}
+function pzView() {
+  const x = clOf(pz.id), u = BY[x.u], L = LESSONS[u.id], C = CORE[u.id], E = EASY[u.id], st = pz.st, qs = pz.qs, W = (E ? E.w.map(i => u.terms[i]) : u.terms.slice(0, 5)), pre = (PRE[u.id] || []).filter(i => !okd(BY[i]));
+  const head = `<div class="row" style="justify-content:space-between"><button class="b s" data-a="pquit">나가기</button><span class="sm mu">${st + 1} / ${PS.length}</span></div><ol class="vst">${PS.map((t, i) => `<li${i === st ? ' aria-current="step"' : ''}>${t}</li>`).join('')}</ol><div><p class="nm">${SUBJECTS[u.s].ko} · 예습</p><h1 style="font-size:30px">${u.t}</h1></div>`, nx = (t, d) => `<div class="row"><button class="b p" data-a="pnext"${d ? ' disabled' : ''}>${t}</button></div>`;
+  const quiz = show => qs.map((q, i) => { const g = pz.got[i]; return `<div class="gap" style="gap:10px"><div class="qq" style="font-size:19px" lang="en">${i + 1}. ${q.q}</div><p class="mu">${q.ko}</p><div class="opt">${q.opts.map((o, j) => `<button data-a="ppick" data-v="${i}|${j}" lang="en"${show ? ' disabled' : ` aria-pressed="${g === j}"`} class="${show ? (o.r ? 'r' : g === j ? 'x' : '') : g === j ? 'sel' : ''}">${o.t}</button>`).join('')}</div>${show && q.how ? `<div class="ans ${g !== undefined && q.opts[g].r ? 'r' : 'x'}"><p>${q.how}</p></div>` : ''}</div>`; }).join('');
+  const body = [
+    () => `<p>아직 안 배웠으니 <b>몰라도 정상이에요.</b> 느낌대로 찍어 보세요. 먼저 틀려 보면 수업에서 답이 훨씬 잘 들려요. 맞고 틀린 것은 기록에 남지 않고, 문제는 예습할 때마다 바뀌어요.</p>${quiz(0)}${nx('다 찍었어요', Object.keys(pz.got).length < qs.length)}`,
+    () => `${C ? `<div class="gist"><p class="sm mu">한마디로</p><p>${C[0]}</p></div>` : ''}<div class="gap"><h2>수업에서 나올 이야기</h2><ol class="rc" style="font-size:18px">${L.secs.map(([t]) => `<li>${t}</li>`).join('')}</ol></div><div class="gap"><h2>귀에 익혀 둘 단어 ${W.length}개</h2><p class="mu">외우지 않아도 돼요. 소리만 들어 두면 수업에서 놓치지 않아요.</p><div>${W.map(t => `<div class="un" style="grid-template-columns:minmax(0,1fr) auto"><p><b lang="en">${t[0]}</b><br><span class="mu">${t[1]}</span></p><button class="b s" data-a="say" data-v="${esc(t[0].replace(/ \/ /g, ', '))}">듣기</button></div>`).join('')}</div></div>${pre.length ? `<div class="sum gap"><p><b>이 단원 전에 알면 좋은 것</b></p><div class="row">${pre.map(i => `<button class="b s" data-a="unit" data-v="${i}">${BY[i].t}</button>`).join('')}</div></div>` : ''}${nx('다음')}`,
+    () => `<p>첫 부분만 가볍게 읽어요. 이해가 안 되는 곳은 멈추지 말고 <b>표시만</b> 해 두세요. 그게 수업에서 물어볼 것이에요.</p>${secs([L.secs[0]])}${u.graph && ug(u)[0] ? `<div class="gap"><h2>${u.sem ? '그래프' : '그림'} 하나 미리 보기</h2>${drawGraph(GRAPHS[ug(u)[0]], 0)}<p class="mu">${GRAPHS[ug(u)[0]].s[0].ko}</p></div>` : ''}${nx('읽었어요')}`,
+    () => `<p><b>처음에 찍은 답과 비교해 보세요.</b> ${qs.length}개 중 ${qs.filter((q, i) => pz.got[i] !== undefined && q.opts[pz.got[i]].r).length}개를 맞혔어요. 틀린 문제의 이유는 수업에서 귀 기울여 들으세요.</p>${quiz(1)}${nx('다음')}`,
+    () => `<p>수업에서 알아 올 것을 <b>하나만</b> 적으세요. 질문이 있으면 수업이 훨씬 잘 들려요.</p><label class="f">물어볼 것<textarea id="pq" rows="3" maxlength="300" placeholder="예: ${esc((C && C[1] ? C[1][1] : '이건 왜 그럴까?').replace(/<[^>]+>/g, ''))}">${esc(x.q)}</textarea></label>${C ? `<div class="gap" style="gap:8px"><p class="sm mu">떠오르지 않으면 이 중에서 골라도 돼요.</p>${C.slice(1).map((c, i) => `<button class="chip" style="text-align:start;height:auto;border-radius:8px;padding:10px 14px" data-a="psug" data-v="${i}">${c[1]}</button>`).join('')}</div>` : ''}${nx('예습 끝내기')}`][st]();
+  return `<section class="w"><div class="study ${u.s}">${head}${body}</div></section>`;
+}
+function postView() {
+  const x = clOf(pz.id), u = BY[x.u];
+  return `<section class="w"><div class="study ${u.s}"><div><button class="b s" data-a="pquit">나가기</button></div><div><p class="nm">${SUBJECTS[u.s].ko} · 수업 뒤 복습</p><h1 style="font-size:30px">${u.t}</h1></div>${x.q ? `<div class="sum gap"><p class="sm mu">수업 전에 적은 질문</p><p style="font-size:19px;overflow-wrap:anywhere"><b>${esc(x.q)}</b></p></div><label class="f">수업에서 들은 답을 내 말로<textarea id="pa" rows="3" maxlength="500" placeholder="못 들었으면 비워 두세요. 아래에서 확인할 수 있어요.">${esc(x.a)}</textarea></label>` : `<label class="f">오늘 수업에서 가장 중요했던 것 한 가지<textarea id="pa" rows="3" maxlength="500">${esc(x.a)}</textarea></label>`}<p>필기를 덮고 핵심 질문에 답한 다음, 문제 세 개로 확인해요. 막힌 것은 내일 다시 나와요.</p><div class="row"><button class="b p" data-a="pcheck">필기 덮고 확인하기</button></div></div></section>`;
+}
+/* ---------- 자료실 ----------
+   그래프, 공식, 시험 지시어를 한 탭에 둔다. 주기율표는 화학을 고른 사람에게만 보인다. refT: g 그래프, f 공식, c 지시어 */
+let refT = 'g', refS = '', refQ = '', refH = 0;
+const fmU = s => UNITS.filter(u => u.s === s && FML[u.id]), fmN = s => fmU(s).reduce((t, u) => t + FML[u.id].length, 0);
+const fmRow = ([n, f, w], hide) => `<div class="fmr"><b>${n}</b>${hide ? `<details><summary>공식 보기</summary><div class="mx fmx">${f}</div></details>` : `<div class="mx fmx">${f}</div>`}<p class="sm mu">${w}</p></div>`;
+const refHead = () => `<section class="w gap" style="gap:22px"><h1>자료실</h1><div class="row" role="group" aria-label="자료 종류">${[['g', '그래프'], ['f', '공식'], ['c', '시험 지시어']].map(([k, t]) => `<button class="chip" data-a="reft" data-v="${k}" aria-pressed="${refT === k}">${t}</button>`).join('')}${SK.includes('chem') ? '<button class="chip" data-a="ptab">주기율표</button>' : ''}</div>`;
+const refHb = t => `<div><button class="b s" data-a="refh" aria-pressed="${!!refH}">${refH ? `${t} 모두 보기` : '가리고 떠올리기'}</button></div>`;
+const fmTx = t => t.replace(/<[^>]+>/g, ' ').toLowerCase();
+function refFl() { // 과목이나 검색어로 고른 공식
+  const q = refQ.trim().toLowerCase(), L = SK.filter(s => q || s === refS).flatMap(s => fmU(s).map(u => [u, FML[u.id].filter(r => !q || fmTx(r.join(' ')).includes(q) || (u.t + ' ' + u.en).toLowerCase().includes(q))])).filter(([, r]) => r.length);
+  return L.map(([u, r]) => `<div class="${u.s} gap" style="gap:4px"><h2 style="font-size:21px">${u.t}${q ? ` <span class="sm nm">${nmW(u.s)}</span>` : ''}</h2><div>${r.map(x => fmRow(x, refH)).join('')}</div>${S.lk ? '' : `<div><button class="b s" data-a="hub" data-v="${u.id}">이 단원 보기</button></div>`}</div>`).join('') || '<p class="mu">찾는 공식이 없어요. 다른 말로 찾아보세요.</p>';
+}
+function refFm() {
+  if (!SK.includes(refS)) refS = SK[0];
+  return `<p>이름을 보고 공식을 먼저 말한 다음 확인하세요. 시험에서 공식표를 주는지는 센터에 꼭 물어보세요.</p><div class="gtab" role="group" aria-label="과목">${SK.map(s => `<button class="${s}" data-a="refs" data-v="${s}" aria-pressed="${s === refS}">${nmW(s)}<small>${fmN(s)}개</small></button>`).join('')}</div>
+  <label class="f" style="max-width:420px">세 과목에서 찾기<input id="rq" type="search" autocomplete="off" placeholder="예: 탄력성, 부분적분, pH" value="${esc(refQ)}"></label>${refHb('공식')}<div id="rfl" class="gap" style="gap:34px;max-width:720px">${refFl()}</div>`;
+}
+const CMG = [['짧게 쓰기', '1~2점. 한두 문장이면 충분해요. 길게 써도 점수가 안 늘어요.'], ['설명하기', '2~6점. 1점마다 새로운 내용 하나씩이라고 생각하세요.'], ['계산하고 그리기', '식과 과정을 남기면 답이 틀려도 방법 점수를 받을 수 있어요.'], ['판단하기', '점수가 큰 문제예요. 고리를 두세 번 잇고, 양쪽을 견주고, 판단으로 끝내요.']];
+const CMP = [['h s', 'Describe와 Explain', 'Describe는 <b>무엇이</b> 일어났는지, Explain은 <b>왜</b> 일어났는지예요. 그래프를 describe하라는데 까닭만 쓰면 점수가 없어요.'], ['h s', 'Analyse와 Evaluate', 'Analyse는 원인에서 결과까지 잇기, Evaluate는 거기에 <b>견주기와 판단</b>을 더하기예요.'], ['h', 'Discuss와 To what extent', 'Discuss는 양쪽을 고루 다루기, To what extent는 <b>어느 정도인지</b> 답을 정하기예요.'], ['m', 'Hence와 Hence, or otherwise', 'Hence는 앞의 결과를 <b>꼭</b> 써야 하고, or otherwise가 붙으면 다른 방법도 돼요.'], ['m s', 'Show that과 Calculate', 'Show that은 답이 나와 있으니 <b>과정이 전부</b>예요. Calculate는 답과 단위까지 써요.'], ['m s', 'Sketch와 Plot', 'Sketch는 모양과 중요한 점만, Plot은 눈금에 맞춰 정확히 그려요.']];
+function refCmd() {
+  const g = new Set(SK.map(s => /^(math|tech|fm)$/.test(s) ? 'm' : /^(chem|bio)$/.test(s) ? 's' : 'h')), ok = t => [...g].some(x => t.includes(x)), nm = { m: '수학', s: '과학', h: '경제·경영' };
+  return `<p>문제의 지시어가 답의 모양을 정해요. 풀기 전에 지시어에 동그라미를 치고 점수를 보세요.</p>
+  <div class="mock gap" style="max-width:720px"><h2 style="font-size:21px">헷갈리는 짝</h2>${CMP.filter(c => ok(c[0])).map(c => `<div><h3>${c[1]}</h3><p>${c[2]}</p></div>`).join('')}</div>${refHb('뜻')}
+  ${CMG.map(([t, d], i) => { const L = CMD.filter(c => c[2] === i && ok(c[3])); return L.length ? `<div style="max-width:720px"><h2>${t}</h2><p class="mu">${d}</p>${L.map(([en, ko, , tg, how, eg, no]) => { const b = `<p>${how}</p><p lang="en" class="cmx">${eg}</p><p class="sm"><b>점수를 잃는 곳</b> ${no}</p>`; return `<div class="fmr"><h3><span lang="en">${en}</span>${refH ? '' : ` <span class="mu" style="font-weight:500">${ko}</span>`}</h3>${g.size > 1 ? `<p class="sm mu">${[...tg].filter(x => g.has(x)).map(x => nm[x]).join(', ')}</p>` : ''}${refH ? `<details><summary>뜻 보기</summary><p><b>${ko}</b></p>${b}</details>` : b}</div>`; }).join('')}</div>` : ''; }).join('')}
+  <p class="sm mu" style="max-width:720px">영국식 시험에서 널리 쓰는 뜻을 모은 거예요. 센터에서 받은 안내나 채점 기준이 다르면 그쪽을 따르세요.</p>`;
+}
+// 배우는 중에 여는 공식 창. 읽던 자리가 그대로 남는다
+function fmOpen(id) {
+  if (document.getElementById('fop')) return; const u = BY[id], back = document.activeElement;
+  document.body.insertAdjacentHTML('beforeend', `<div id="fop" class="ptp" role="dialog" aria-modal="true" aria-labelledby="foh"><div class="ptt"><div class="w2"><h2 id="foh">공식</h2><button class="b s" id="fox">닫기</button></div></div><div class="w ${u.s}" style="padding-block:16px 40px"><h3>${u.t}</h3>${FML[id].map(x => fmRow(x)).join('')}</div></div>`);
+  try { window.mtRun(document.getElementById('fop')); } catch (e) {}
+  app.inert = true; const e = document.getElementById('fop'), off = () => { e.remove(); app.inert = !!document.querySelector('#lkp,#lvp,#ptp'); back?.focus?.({ preventScroll: true }); };
+  document.getElementById('fox').onclick = off; e.addEventListener('keydown', k => { if (k.key === 'Escape') { k.preventDefault(); off(); } }); document.getElementById('fox').focus({ preventScroll: true });
+}
+const reR = q => { const y = scrollY; render(); scrollTo(0, y); app.querySelector(q)?.focus({ preventScroll: true }); };
+const REFACT = {
+  reft(v) { refT = v; reR(`[data-a=reft][data-v=${v}]`); }, refs(v) { refS = v; refQ = ''; reR(`[data-a=refs][data-v=${v}]`); }, refh() { refH = refH ? 0 : 1; reR('[data-a=refh]'); }, fopen(v) { fmOpen(v); }
+};
+/* 한 장 총정리: 배운 단원의 핵심만. 가리면 제목을 보고 떠올린 다음 연다 */
+function sumView() {
+  const U = UNITS.filter(u => (!sm.s || u.s === sm.s) && (sm.f === 'all' ? u.sem : sm.f === 'weak' ? okd(u) && acc(u.id) < .75 : okd(u) && !S.units[u.id].skip || S.units[u.id] && S.units[u.id].n)), chip = (a, v, t, on) => `<button class="chip" data-a="${a}" data-v="${v}" aria-pressed="${on}">${t}</button>`;
+  return `<section class="w gap" style="gap:24px">${backB()}<div class="gap" style="gap:8px"><h1>한 장 총정리</h1><p>‘가리고 떠올리기’를 켜고, 제목만 보고 핵심을 말한 다음 확인하세요. 그냥 읽기만 하면 아는 것처럼 느껴질 뿐이에요.</p></div>
+  <div class="gap" style="gap:10px"><div class="row" role="group" aria-label="과목">${chip('sms', '', '전체', !sm.s)}${SK.map(s => chip('sms', s, SUBJECTS[s].ko, sm.s === s)).join('')}</div><div class="row" role="group" aria-label="범위">${chip('smf', 'done', '배운 단원', sm.f === 'done')}${chip('smf', 'weak', '약한 단원만', sm.f === 'weak')}${chip('smf', 'all', '모든 단원', sm.f === 'all')}</div><div class="row">${chip('smh', '', '가리고 떠올리기', !!sm.h)}</div></div>
+  ${U.length ? U.map(u => `<article class="ex ${u.s}"><p class="sm"><span class="nm">${nmW(u.s)}</span> <span class="mu">· ${semN(u.s, u.sem)}</span></p><h2 style="font-size:21px">${u.t}</h2>${sm.h && !sm.o[u.id] ? `<p class="mu">${LESSONS[u.id].secs.map(x => x[0]).join(' · ')}</p><div><button class="b s" data-a="smo" data-v="${u.id}">떠올렸어요, 보기</button></div>` : `${CORE[u.id] ? `<p><b>${CORE[u.id][0]}</b></p>` : ''}<ul style="margin:0;padding-left:1.2em;display:grid;gap:6px">${u.body.map(b => `<li>${b}</li>`).join('')}</ul><details><summary>자주 하는 실수</summary><ul style="margin:0;padding-left:1.2em;display:grid;gap:6px">${LESSONS[u.id].miss.map(b => `<li>${b}</li>`).join('')}</ul></details><div class="row">${okd(u) ? `<button class="b s" data-a="rev" data-v="${u.id}">문제로 확인</button>` : `<button class="b s" data-a="unit" data-v="${u.id}">단원 열기</button>`}</div>`}</article>`).join('') : `<p class="mu">${sm.f === 'weak' ? '지금은 정답률이 75%보다 낮은 단원이 없어요.' : '아직 배운 단원이 없어요. ‘모든 단원’을 누르면 미리 볼 수 있어요.'}</p>`}</section>`;
+}
+const pzNote = () => { const x = pz && clOf(pz.id), q = document.getElementById('pq'), a = document.getElementById('pa'); if (x && q) x.q = q.value.trim(); if (x && a) x.a = a.value.trim(); if (x && (q || a)) save(); };
+const pzLog = s => { if (!S.tm) { const L = S.log[day()] = S.log[day()] || {}; L[s] = (L[s] || 0) + Math.min(30, Math.max(1, Math.round((Date.now() - pz.t0) / 6e4))); } };
+const YACT = {
+  hows(v) { hws = v; wdraw('hows', v); }, howd(v) { const i = +v; S.how = S.how.includes(i) ? S.how.filter(x => x !== i) : S.how.concat(i); save(); wdraw('howd', v); }, howu(v) { go('units'); document.getElementById('u-' + v).scrollIntoView(); },
+  prep() { pz = null; go('prep'); }, pgo(id) { const u = clOf(id).u; pz = { id, st: 0, got: {}, qs: pvQ(u), t0: Date.now() }; go('prep'); }, pnow(u) { const x = S.cl.find(y => y.u === u && !y.post); YACT.pgo(x ? x.id : clNew(u)); },
+  ppick(v) { const [i, j] = v.split('|'); pz.got[i] = +j; app.querySelectorAll(`[data-a=ppick][data-v^="${i}|"]`).forEach(b => { const on = b.dataset.v === v; b.classList.toggle('sel', on); b.setAttribute('aria-pressed', on); }); app.querySelector('[data-a=pnext]').disabled = Object.keys(pz.got).length < pz.qs.length; },
+  pnext() { pzNote(); if (pz.st < PS.length - 1) { pz.st++; render(); scrollTo(0, 0); return; } const x = clOf(pz.id); x.pre = day(); pzLog(BY[x.u].s); pz = null; save(); go('prep'); },
+  psug(i) { const t = CORE[BY[clOf(pz.id).u].id][+i + 1][1]; document.getElementById('pq').value = t.replace(/<[^>]+>/g, ''); pzNote(); document.getElementById('pq').focus(); },
+  pquit() { pzNote(); pz = null; go('prep'); }, pdel(id) { S.cl = S.cl.filter(x => x.id !== id); save(); render(); },
+  ppost(id) { pz = { id, post: 1, t0: Date.now() }; go('prep'); }, pcheck() { pzNote(); const x = clOf(pz.id); x.post = day(); pzLog(BY[x.u].s); pz = null; save(); startReview('cls:' + x.u); },
+  cqr: v => cqrate(v === '1'), sms(v) { sm.s = v; sm.o = {}; wdraw('sms', v); }, smf(v) { sm.f = v; sm.o = {}; wdraw('smf', v); }, smh() { sm.h = sm.h ? 0 : 1; sm.o = {}; wdraw('smh', ''); }, smo(v) { sm.o[v] = 1; const e = app.querySelector(`[data-a=smo][data-v="${v}"]`).closest('article'), i = [...app.querySelectorAll('article')].indexOf(e); render(); app.querySelectorAll('article')[i].scrollIntoView({ block: 'nearest' }); }
+};
+/* ---------- 손으로 푸는 시험형 문제 ----------
+   S.hq[id]: 푼 기록 {n 횟수, d 마지막 날, h [[날, 점수]…]}. S.hv: 푸는 중 {id, v 숫자 씨앗, t0, st do|mark|end, used 분, ck {'부분.줄': 받은 점수}}
+   S.hl['id.부분']: 놓친 채점 줄 {l 줄 번호들, due, s 단계}. 3일, 7일, 14일 뒤에 다시 묻고 끝난다 */
+function hpart(k) { const [id, i] = k.split('.'); return HQ[id] && HQ[id].p[+i]; }
+const hqA = (id, v) => Object.assign(hqAt(id, v), { s: HQ[id].s }), hnow = () => hqA(S.hv.id, S.hv.v), hseed = () => 1 + Math.floor(Math.random() * 1e6);
+const HG = [3, 7, 14], hsum = h => h.p.reduce((t, p) => t + p.c.reduce((a, x) => a + x[0], 0), 0), hmin = h => Math.ceil(hsum(h) * 1.25);
+const hun = h => [...new Set(h.p.map(p => p.u))], hready = h => hun(h).every(u => okd(BY[u])), hgot = () => Object.values(S.hv.ck).reduce((a, b) => a + b, 0);
+const hdue = () => Object.keys(S.hl).filter(k => S.hl[k].due <= day()).sort((a, b) => S.hl[a].due.localeCompare(S.hl[b].due));
+let hs = '', hr = null; // 목록에서 고른 과목, 놓친 줄 복습 {ks, i, open, ok}
+// 추천: 다 배운 단원의 문제 가운데 안 푼 것, 그다음 점수가 낮았던 것. 오늘 푼 것은 뺀다
+const hrate = id => { const o = S.hq[id]; return o ? o.h[o.h.length - 1][1] / hsum(HQ[id]) : -1; };
+const hnext = s => { const w = shares(), c = HQK().filter(id => (!s || HQ[id].s === s) && hready(HQ[id]) && inR({ sem: Math.max(...hun(HQ[id]).map(u => BY[u].sem)) }) && (S.hq[id]?.d || '') < day() && (hrate(id) < 1 || lpO().n > 1 && S.hq[id].d < lpO().d0)), n = k => Object.keys(S.hq).filter(id => HQ[id].s === k).length; return c.sort((a, b) => (hrate(a) >= 0) - (hrate(b) >= 0) || n(HQ[a].s) / w[HQ[a].s] - n(HQ[b].s) / w[HQ[b].s] || hrate(a) - hrate(b))[0]; };
+// 이 앱만으로는 부족하다는 안내. 오늘 탭과 첫 설정 화면에 보인다
+const ppNote = go => `<div class="ppn"><div><p><b>이 앱만으로는 시험 준비가 부족할 수 있어요.</b></p><p>앱으로 예습, 개념, 문제, 복습을 한 다음, 마지막 점검은 IEN 센터에서 뽑은 Past Papers(기출)로 꼭 하세요.</p></div>${go ? '<button class="b" data-a="go" data-v="paper">기출 푸는 법 보기</button>' : ''}</div>`;
+function handBox() {
+  const d = hdue().length, v = S.hv && S.hv.st !== 'end' ? S.hv : null, nx = v ? null : hnext();
+  return `<div class="mock gap"><h2>손으로 푸는 시험형 문제</h2><p>${v ? `‘${HQ[v.id].t}’ 문제를 풀고 있었어요.` : nx ? `<span class="nm ${HQ[nx].s}">${nmW(HQ[nx].s)}</span> ${HQ[nx].t}, ${hsum(HQ[nx])}점, 약 ${hmin(HQ[nx])}분` : '노트에 직접 풀고, 채점 기준을 보며 점수를 매겨요.'}</p>${d ? `<p class="sm"><b>지난번에 놓친 부분 ${d}개</b>를 다시 써 볼 때예요.</p>` : ''}<div class="row">${v ? '<button class="b p" data-a="hback">이어서 풀기</button>' : nx ? `<button class="b" data-a="hopen" data-v="${nx}">이 문제 풀기</button>` : ''}${d ? '<button class="b" data-a="hrev">놓친 부분 다시 쓰기</button>' : ''}<button class="b s" data-a="hlist">문제 ${HQK().length}개 보기</button></div></div>`;
+}
+const hq1 = (h, p, i) => `<div class="row" style="justify-content:space-between;align-items:baseline;flex-wrap:nowrap"><div class="qq" style="font-size:18px" lang="en">${h.p.length > 1 ? `(${'abcdef'[i]}) ` : ''}${p.q}</div><b class="hm" aria-label="${p.c.reduce((a, x) => a + x[0], 0)}점">[${p.c.reduce((a, x) => a + x[0], 0)}]</b></div>`;
+const hko = t => t ? `<details class="sm"><summary>한국어 뜻 보기</summary><p style="padding-top:6px">${t}</p></details>` : '';
+function handView() {
+  if (hr) return hrView(); const v = S.hv; if (!v || v.off) return hlView();
+  const h = hnow(), M = hsum(h), top = `<div class="row" style="justify-content:space-between"><button class="b s" data-a="hlist">← 뒤로</button>${v.st === 'do' ? `<span class="tn"><b class="clock" data-hc>${hclk()}</b> <span class="sm mu">/ ${hmin(h)}분</span></span>` : v.st === 'mark' ? `<b class="tn" id="hsum" role="status">${hgot()} / ${M}점</b>` : ''}</div>`;
+  const wrap = x => `<section class="w"><div class="study ${h.s}">${top}${x}</div></section>`;
+  const head = `<div class="gap" style="gap:6px"><p class="sm"><span class="nm">${nmW(h.s)}</span> · ${M}점</p><h1 style="font-size:30px">${h.t}</h1></div>`, sit = h.q ? `<div class="gap" style="gap:8px"><div class="en" lang="en">${h.q}</div>${hko(h.ko)}</div>` : '';
+  if (v.st === 'do') return wrap(`${head}<p class="mu">노트를 펴고 풀이와 그림을 모두 손으로 쓰세요. 막히면 비워 두고 다음으로 가요. 시간이 지나도 계속 풀 수 있어요.</p>${sit}${h.p.map((p, i) => `<div class="hq">${hq1(h, p, i)}${hko(p.ko)}</div>`).join('')}<div><button class="b p" data-a="hmark">다 풀었어요, 채점하기</button></div>`);
+  if (v.st === 'mark') return wrap(`${head}<div class="sum sec"><h2>이렇게 채점해요</h2><ul><li><b>노트에 실제로 쓴 것만</b> 점수를 줘요. 머릿속에 있던 것은 안 돼요.</li><li>영어 문장은 예시예요. 표현이 달라도 뜻이 같으면 점수를 줘요.</li><li>앞에서 계산을 틀렸어도, 그 숫자로 방법을 바르게 썼으면 방법 점수는 줘요.</li></ul></div>${sit}${h.p.map((p, i) => `<div class="hq">${hq1(h, p, i)}${p.g ? `<details open><summary class="sm">그림 비교하기</summary><div style="padding-top:8px">${drawGraph(GRAPHS[p.g[0]], p.g[1])}<p class="sm mu" style="padding-top:6px">모양과 이동 방향을 비교하세요. 이름이나 숫자는 문제와 다를 수 있어요.</p></div></details>` : ''}<div>${p.c.map(([m, ko, en], j) => { const k = i + '.' + j, g = v.ck[k] || 0; return `<div class="hl"><div class="row" role="group" aria-label="${m}점짜리 채점 줄">${Array.from({ length: m }, (_, x) => `<button class="b s" data-a="hck" data-v="${k}|${x + 1}" aria-pressed="${g === x + 1}">+${x + 1}</button>`).join('')}</div><div><p>${ko}</p>${en ? `<p class="mu" lang="en">${en}</p>` : ''}</div></div>`; }).join('')}</div></div>`).join('')}<p class="sm mu">안 누른 줄은 0점이에요.</p><div class="row"><button class="b p" data-a="hend">채점 끝내기</button><button class="b s" data-a="hcopy">채점이 헷갈려요, 물어볼 글 복사</button></div><div id="hout" role="status"></div>${rpB('hq|' + v.id + '|' + v.v)}`);
+  const g = hgot(), miss = h.p.flatMap((p, i) => p.c.map((c, j) => [p, i, j, c, v.ck[i + '.' + j] || 0]).filter(x => x[4] < x[3][0])), us = [...new Set(miss.map(x => x[0].u))], old = S.hq[v.id].h.slice(0, -1).pop();
+  return wrap(`${head}<div class="gap" style="gap:6px"><p style="font-size:40px;font-weight:700;line-height:1.1" class="tn">${g} / ${M}점</p><p>${Math.round(g / M * 100)}%${v.used <= 180 ? ` · ${v.used}분 걸림, 기준은 ${hmin(h)}분` : ''}${old ? ` · 지난번 ${old[1]}점` : ''}</p></div>${miss.length ? `<div><h2>놓친 점수</h2>${miss.map(([p, i, , [m, ko, en], x]) => `<div class="hl"><span class="hm">(${'abcdef'[i]}) ${m - x}점</span><div><p>${ko}</p>${en ? `<p class="mu" lang="en">${en}</p>` : ''}</div></div>`).join('')}</div><div class="sum sec"><h2>이제 할 일</h2><p>놓친 부분을 <b>지금 노트에 다른 색으로</b> 써 넣으세요. 3일 뒤에 그 부분만 다시 물어볼게요.</p><div class="row">${us.map(u => `<button class="b s" data-a="unit" data-v="${u}">${BY[u].t} 다시 보기</button>`).join('')}</div></div>` : '<div class="ans r"><p><b>모든 점수를 받았어요.</b></p><p>시간이 오래 걸렸다면 며칠 뒤에 기준 시간 안에 다시 풀어 보세요.</p></div>'}<div class="row"><button class="b p" data-a="hlist">문제 목록으로</button><button class="b" data-a="go" data-v="today">오늘로</button></div>`);
+}
+// 시험형 문제의 자리: 필요한 단원 가운데 가장 나중에 배우는 단원. 그 단원까지 배우면 풀 수 있다
+const hSide = ['m8', 'x16', 'c6', 'c13', 'bi21', 'bi14', 'e17', 'b34', 'b35']; // 곁들여 쓰는 단원: 다른 단원이 있으면 그쪽에 둔다
+const hAt = id => { const a = hun(HQ[id]), m = a.filter(u => !hSide.includes(u)); return Math.max(...(m.length ? m : a).map(u => BY[u].sem ? UNITS.indexOf(BY[u]) : -1)); }, hOrd = L => L.map(id => [id, hAt(id), hun(HQ[id]).length, hsum(HQ[id])]).sort((a, b) => SK.indexOf(HQ[a[0]].s) - SK.indexOf(HQ[b[0]].s) || a[1] - b[1] || a[2] - b[2] || a[3] - b[3]).map(x => x[0]);
+let hrO = false; // 배운 단원의 문제만 보기
+function hlView() {
+  const ids = hOrd(HQK().filter(id => (!hs || HQ[id].s === hs) && inR({ sem: Math.max(...hun(HQ[id]).map(u => BY[u].sem)) }))), a = ids.filter(id => hready(HQ[id])), rO = hrO && a.length > 0, L = rO ? a : ids, d = hdue().length, nx = hnext(hs), v = S.hv && S.hv.st !== 'end' ? S.hv : null;
+  const row = (id, at) => { const h = HQ[id], o = S.hq[id], M = hsum(h), g = o && o.h[o.h.length - 1][1], no = hun(h).filter(u => BY[u] !== at && !okd(BY[u])); return `<div class="un ${h.s}"><span class="dot ${o ? (g / M >= .8 ? 'full' : 'half') : ''}" role="img" aria-label="${o ? '풀어 봄' : '아직 안 풂'}"></span><div><h4>${h.t}</h4><p class="sm mu">${M}점 · 약 ${hmin(h)}분${HV[id] && HV[id].length ? ' · <b>숫자 바뀜</b>' : ''}${o ? ` · 지난번 ${g}점` : ''}${no.length ? ` · 이 단원도 필요해요: ${no.map(u => BY[u].t).join(', ')}` : ''}</p></div><button class="b s" data-a="hopen" data-v="${id}">${o ? '다시 풀기' : '풀기'}</button></div>`; };
+  // 단원을 하나도 빼지 않고 차례로 보여 준다. 제자리 문제가 없는 단원에는 그 단원을 함께 쓰는 문제를 한 번 더 놓는다
+  const at = {}; for (const id of L) { const u = UNITS[hAt(id)] || BY[hun(HQ[id])[0]]; (at[u.id] = at[u.id] || []).push(id); }
+  const G = []; for (const s of SK) if (!hs || s === hs) for (const m of [0, 1, 2]) { const U = UNITS.filter(u => u.s === s && u.sem === m && (m || at[u.id]) && inR(u)).map(u => [u, at[u.id] || L.filter(id => hun(HQ[id]).includes(u.id)), !at[u.id]]).filter(x => x[1].length || !rO); if (U.length) G.push({ u: U[0][0], U }); }
+  return `<section class="w gap" style="gap:28px">${backB()}<div class="gap" style="gap:8px"><h1>손으로 푸는 시험형 문제</h1><p>시험처럼 풀이와 설명을 노트에 직접 쓰고, 채점 기준을 한 줄씩 보며 점수를 매겨요. 놓친 부분은 3일 뒤에 다시 물어봐요. <b>‘숫자 바뀜’</b>이 붙은 문제는 열 때마다 숫자나 상황이 달라져요.</p><p class="sm mu">문제와 배점은 이 앱이 만든 연습용이에요. 실제 NCUK 시험과 형식이 다를 수 있으니, 기출을 구하면 꼭 비교하세요.</p>${rngN()}</div>
+  ${v || d ? `<div class="mock gap">${v ? `<p>‘${HQ[v.id].t}’ 문제를 풀고 있었어요.</p><div class="row"><button class="b p" data-a="hback">이어서 풀기</button><button class="b s" data-a="hquit">그만두기</button></div>` : ''}${d ? `<p><b>놓친 부분 ${d}개</b>를 다시 써 볼 때예요.</p><div><button class="b${v ? '' : ' p'}" data-a="hrev">다시 쓰기</button></div>` : ''}</div>` : ''}
+  <div class="row" role="group" aria-label="과목">${[['', '전체']].concat(SK.map(s => [s, SUBJECTS[s].ko])).map(([k, t]) => `<button class="chip" data-a="hsub" data-v="${k}" aria-pressed="${hs === k}">${t}</button>`).join('')}</div>
+  ${nx && !v ? `<div><button class="b p" data-a="hopen" data-v="${nx}">추천 문제 풀기: ${HQ[nx].t}</button></div>` : ''}
+  ${a.length ? `<div class="row" role="group" aria-label="볼 문제">${[['', `모두 ${ids.length}`], ['1', `배운 단원만 ${a.length}`]].map(([k, t]) => `<button class="chip" data-a="hrdy" data-v="${k}" aria-pressed="${rO === !!k}">${t}</button>`).join('')}</div>` : ''}
+  <p class="sm mu">모든 단원을 배우는 순서대로 놓았어요. 여러 단원을 쓰는 문제는 그중 가장 나중에 배우는 단원에 있어요. 앱에서 아직 안 한 단원도 학교에서 배웠다면 풀어도 돼요.</p>
+  ${G.map(g => `<div class="${g.u.s}"><h2>${SUBJECTS[g.u.s].ko} · ${semN(g.u.s, g.u.sem)} <span class="sm mu" style="font-weight:500">${g.U.reduce((n, x) => n + (x[2] ? 0 : x[1].length), 0)}개</span></h2>${g.U.map(([u, I, X], i) => `<h3 class="hlu nm">${g.u.sem ? i + 1 + '. ' : ''}${u.t}${okd(u) ? ' <span class="sm">✓ 배움</span>' : ''}</h3>${!I.length ? `<div class="row" style="padding:8px 0"><span class="sm mu">${/쓰기$/.test(u.t) || ES().some(x => x.u.includes(u.id)) ? '이 단원은 글로 답하는 곳이라 쓰기 탭에서 연습해요.' : '이 단원만 쓰는 시험형 문제는 아직 없어요.'}</span>${/쓰기$/.test(u.t) || ES().some(x => x.u.includes(u.id)) ? '<button class="b s" data-a="go" data-v="write">쓰기 열기</button>' : ''}</div>` : (X ? '<p class="sm mu">뒤 단원까지 배워야 풀 수 있는 문제예요. 뒤 단원에도 똑같이 나와요.</p>' : '') + I.map(x => row(x, u)).join('')}`).join('')}</div>`).join('')}</section>`;
+}
+function hrView() {
+  while (hr.i < hr.ks.length && !S.hl[hr.ks[hr.i]]) hr.ks.splice(hr.i, 1);
+  const n = hr.ks.length, back = '<div><button class="b s" data-a="hlist">← 뒤로</button></div>';
+  if (hr.i >= n) return `<section class="w"><div class="study">${back}<h1>다시 쓰기 끝</h1><p>${n}개 중 ${hr.ok}개를 이번에는 썼어요. ${hr.ok < n ? '또 놓친 부분은 3일 뒤에 다시 물어볼게요.' : '시간이 더 지난 뒤에도 쓸 수 있는지 다시 확인할게요.'}</p><div><button class="b p" data-a="go" data-v="today">오늘로</button></div></div></section>`;
+  const k = hr.ks[hr.i], [id, i] = k.split('.'), h = hqA(id, hr.v), p = h.p[+i], L = S.hl[k].l.map(j => p.c[j]);
+  return `<section class="w"><div class="study ${h.s}"><div class="row" style="justify-content:space-between"><button class="b s" data-a="hlist">← 뒤로</button><span class="sm mu">${hr.i + 1} / ${n}</span></div><div class="gap" style="gap:6px"><p class="sm nm">${nmW(h.s)}</p><h1 style="font-size:28px">${h.t}</h1></div>${h.q ? `<div class="gap" style="gap:8px"><div class="en" lang="en">${h.q}</div>${hko(h.ko)}</div>` : ''}<div class="hq">${hq1(h, p, +i)}${hko(p.ko)}</div>
+  ${hr.open ? `<div><h2>지난번에 놓친 줄</h2>${L.map(([m, ko, en]) => `<div class="hl"><span class="hm">${m}점</span><div><p>${ko}</p>${en ? `<p class="mu" lang="en">${en}</p>` : ''}</div></div>`).join('')}</div>${p.g ? drawGraph(GRAPHS[p.g[0]], p.g[1]) : ''}<div class="row"><button class="b p" data-a="hrate" data-v="1">이번에는 썼어요</button><button class="b" data-a="hrate" data-v="0">또 놓쳤어요</button></div>` : `<p>이 부분에서 점수를 놓쳤어요. 노트에 답을 처음부터 다시 쓴 다음 확인하세요.</p><div><button class="b p" data-a="hflip">다 썼어요, 확인하기</button></div>`}</div></section>`;
+}
+const hclk = () => { const n = Math.max(0, Math.floor((Date.now() - S.hv.t0) / 1000)); return Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0'); };
+setInterval(() => { const e = document.querySelector('[data-hc]'); if (e && S.hv) e.textContent = hclk(); }, 1000);
+const HACT = {
+  hopen(id) { hr = null; S.hv = { id, v: hseed(), t0: Date.now(), st: 'do', used: 0, ck: {} }; save(); go('hand'); },
+  hback() { hr = null; delete S.hv.off; save(); go('hand'); },
+  hlist() { hr = null; if (S.hv) { if (S.hv.st === 'end') S.hv = null; else S.hv.off = 1; save(); } go('hand'); },
+  hquit() { S.hv = null; save(); go('hand'); }, hsub(v) { hs = v; render(); app.querySelector(`[data-a=hsub][data-v="${v}"]`)?.focus({ preventScroll: true }); }, hrdy(v) { hrO = !!v; render(); app.querySelector(`[data-a=hrdy][data-v="${v}"]`)?.focus({ preventScroll: true }); },
+  hmark() { S.hv.used = Math.max(1, Math.round((Date.now() - S.hv.t0) / 6e4)); S.hv.st = 'mark'; save(); render(); scrollTo(0, 0); },
+  hck(v) { const [k, n] = v.split('|'), c = S.hv.ck; if (c[k] === +n) delete c[k]; else c[k] = +n; save(); app.querySelectorAll(`[data-a=hck][data-v^="${k}|"]`).forEach(b => b.setAttribute('aria-pressed', c[k] === +b.dataset.v.split('|')[1])); document.getElementById('hsum').textContent = `${hgot()} / ${hsum(HQ[S.hv.id])}점`; },
+  hend() {
+    const v = S.hv, h = hnow(), o = S.hq[v.id] || { n: 0, h: [] }; if (v.st !== 'mark') return;
+    fmCell(h.s); S.hq[v.id] = { n: o.n + 1, d: day(), h: o.h.concat([[day(), hgot()]]).slice(-6) };
+    h.p.forEach((p, i) => { const k = v.id + '.' + i, l = p.c.map((c, j) => (v.ck[i + '.' + j] || 0) < c[0] ? j : -1).filter(j => j >= 0); if (l.length) S.hl[k] = { l, due: day(HG[0]), s: 0 }; else delete S.hl[k]; });
+    if (!S.tm) { const L = S.log[day()] = S.log[day()] || {}; L[h.s] = (L[h.s] || 0) + Math.min(60, Math.max(1, Math.round((Date.now() - v.t0) / 6e4))); }
+    v.st = 'end'; save(); render(); scrollTo(0, 0);
+  },
+  hrev() { hr = { ks: hdue(), i: 0, open: 0, ok: 0, t0: Date.now(), v: hseed() }; go('hand'); }, hflip() { hr.open = 1; render(); },
+  hrate(v) {
+    const k = hr.ks[hr.i], o = S.hl[k], s = HQ[k.split('.')[0]].s; if (v === '1') { hr.ok++; if (o.s + 1 >= HG.length) delete S.hl[k]; else { o.s++; o.due = day(HG[o.s]); } } else { o.s = 0; o.due = day(HG[0]); }
+    if (!S.tm) { const L = S.log[day()] = S.log[day()] || {}; L[s] = (L[s] || 0) + Math.min(15, Math.max(1, Math.round((Date.now() - hr.t0) / 6e4))); } hr.t0 = Date.now();
+    hr.i++; hr.open = 0; save(); render(); scrollTo(0, 0);
+  },
+  async hcopy() {
+    const h = hnow(), tx = t => { const e = document.createElement('div'); e.innerHTML = t.replace(/<svg[\s\S]*?<\/svg>/g, ' [그림은 사진 참고] ').replace(/<\/(th|td|tr|thead)>/g, ' $&').replace(/<\/i><i>/g, ' / ').replace(/<sup>/g, '^(').replace(/<\/sup>/g, ')'); return e.textContent.replace(/\s+/g, ' ').trim(); };
+    const m = `NCUK IFY ${SUBJECTS[h.s].en} 연습 문제를 손으로 풀었어. 내 풀이 사진을 같이 올릴 테니, 아래 채점 기준으로 한 줄씩 채점해 줘. 후하게 주지 말고, 놓친 점수마다 노트에 무엇을 더 써야 했는지 한국어로 짧게 알려 줘.\n\n${h.q ? tx(h.q) + '\n\n' : ''}${h.p.map((p, i) => `(${'abcdef'[i]}) ${tx(p.q)}\n${p.c.map(c => `- ${c[0]}점: ${tx(c[1])}${c[2] ? ` (예: ${tx(c[2])})` : ''}`).join('\n')}`).join('\n\n')}`;
+    let ok = 0; try { ok = await Promise.race([navigator.clipboard.writeText(m).then(() => 1), new Promise(r => setTimeout(r, 1500, 0))]); } catch (e) {}
+    const O = document.getElementById('hout'); if (!O) return; O.innerHTML = ok ? '<div class="ans r"><p><b>복사했어요.</b> Claude나 ChatGPT 같은 AI와의 대화에 붙여 넣고 풀이 사진을 함께 올리세요. AI도 틀릴 수 있으니 정답과 견주어 보세요.</p></div>' : '<div class="ex"><p><b>자동으로 복사하지 못했어요.</b> 아래 글을 직접 복사하세요.</p><textarea id="hm" rows="8" readonly aria-label="복사할 글"></textarea></div>';
+    if (!ok) { const e = document.getElementById('hm'); e.value = m; e.focus(); e.select(); }
+  }
+};
+/* ---------- 가상 모의고사 ----------
+   S.mx: 보는 중 {s 과목, r 범위, h 절반, t0, lim 분, st do|mark|end, tab 보는 부분, used, off 채점을 미룸, Q 문제, a {객관식 번호: 고른 답}, pk 고른 에세이, ck {채점 줄: 점수}, res 결과}
+   Q.mc [[문제 열쇠, 보기 순서]], Q.hq [[시험형 문제, 숫자 씨앗]], Q.sw 과학 쓰기, Q.d 자료 해석, Q.p (a)와 (b), Q.e 에세이. S.mxh: 지난 결과 */
+const MXP = { // 과목마다 [객관식, 손으로 푸는 문제 점수, 과학 쓰기, 자료, (a)(b) 고를 문제, 에세이 고를 문제, 시간, 짧은 풀이 점수] 전체와 절반
+  math: [[0, 52, 0, 0, 0, 0, 120, 28], [0, 26, 0, 0, 0, 0, 60, 14]], chem: [[20, 46, 3, 0, 0, 0, 160, 16], [10, 24, 1, 0, 0, 0, 80, 10]], bio: [[20, 40, 3, 0, 0, 0, 155, 12], [10, 21, 1, 0, 0, 0, 80, 8]], econ: [[20, 20, 0, 1, 2, 0, 150], [10, 0, 0, 0, 2, 0, 75]], biz: [[20, 0, 0, 2, 0, 4, 160], [10, 0, 0, 1, 0, 2, 80]] };
+MXP.tech = MXP.fm = MXP.math;
+const mxNote = (s, r) => { const o = MXO[s] && MXO[s][r]; return `<div class="ppn"><div><p><b>가상 모의고사예요. 실제 시험과 다를 수 있어요.</b></p>${o ? `<p>${o[3]}</p><p>센터가 나눠 준 과목 안내와 NCUK의 2025년 9월 안내를 따랐고, 거기 없는 문제 수와 배점은 이 앱이 정했어요.</p>` : ''}<p>마지막 점검은 꼭 Past Papers로 하세요.</p></div></div>`; };
+let mxo = { s: '', r: '1', h: 0 }, mxT = '', mxD = {}; // mxD: 목록에 보여 준 시험지. 시작하면 바로 그것을 쓴다
+// 범위마다 공식 안내의 총점과 시간, 문제 구성 (official.js). 절반 길이는 모두 반으로 줄인다
+const mxSet = (s, r, h) => { const [, m, L] = MXO[s][r], a = (L || MXP[s][0]).slice(); if (!L) { const x = MXP[s][h ? 1 : 0].slice(); x[6] = h ? m / 2 : m; return x; } if (h) for (const i of [0, 1, 2, 7]) a[i] = i === 2 ? (r === '1' ? 0 : a[i] && 1) : Math.round(a[i] / 2); a[6] = h ? m / 2 : m; return a; };
+const mxDr = () => { const k = [mxo.s, mxo.r, mxo.h, day()].join(); if (mxD.k !== k) mxD = { k, M: mxMake(mxo.s, mxo.r, mxo.h) }; return mxD.M; };
+const mxR = s => s === 'math' ? [['1', '1학기 전체'], ['p1', 'Paper 1'], ['p2', 'Paper 2'], ['all', '전체 섞기']] : [['1', '1학기'], ['2', '2학기'], ['all', '전체']], mxIn = (u, r) => u.sem > 0 && (r === 'all' || (r[0] === 'p' ? u.paper === +r[1] : u.sem === +r)), mxOk = (u, r) => mxIn(u, r) || u.sem < (r === '1' ? 1 : r === 'all' ? 3 : 2);
+const mxOn = () => view === 'mx' && !ses && !!S.mx && S.mx.st === 'do';
+function mxMake(s, r, h, X) { // X: 최종 테스트의 틀
+  const [nm, nh, ns, nd, np, ne, t, nq = 0] = X || mxSet(s, r, h), us = UNITS.filter(u => u.s === s && mxIn(u, r) && !/^(e17|b34|b35|c13)$/.test(u.id)), Q = {}, mu = S.mxu || {}, tm = t, tried = id => (mu[id] || 0) * 4 + (S.wr[id] ? 1 : 0);
+  if (nm) { // 셋 중 둘은 쓰인 문제, 나머지는 그때그때 만들어지는 문제. 안 나온 어려운 문제, 안 나온 다른 문제 순서로 담는다
+    const w = k => (mu[k] || 0) * 2 + (+k.split(':')[1] >= BY[k.split(':')[0]].hx ? 0 : 1), by = mix(us).map(u => ({ a: newer(u.q.map((_, i) => u.id + ':' + i).filter(k => +k.split(':')[1] >= u.hx || mxFit(u.q[+k.split(':')[1]]))).sort((x, y) => w(x) - w(y)), g: mix((u.gen || []).filter(k => !/^gr/.test(k))).map(k => u.id + ':g:' + k) })), L = []; let a = 0, tf = 0; // tf: 맞는 문장·틀린 문장 고르기는 셋에 하나까지
+    for (let k = 0; L.length < nm && k < 60; k++) for (const b of by) { if (L.length >= nm) break; let e = null; if (k < 30 && !(b.a.length && !mu[b.a[0]]) && !(b.g.length && a >= Math.max(1, L.length * .66))) continue; // 앞의 서른 번은 한 번도 안 나온 문제만
+      while (!e && b.g.length && a >= Math.max(1, L.length * .66)) { const g = b.g.shift(), y = /:s[TF][^:]*$/.test(g); if (y && tf >= nm * .3) continue; e = mxGen(g); if (e && y) tf++; } if (!e && b.a.length && (k >= 30 || !mu[b.a[0]])) { const x = b.a.shift(), [u, i] = x.split(':'); e = [x, mix(BY[u].q[+i][2].map((_, j) => j))]; a++; } if (e) L.push(e); }
+    Q.mc = mix(L);
+  }
+  if (nq && (X || !(s === 'math' && r === '1'))) { // 숫자가 바뀌는 짧은 풀이. 여러 단계 문제 두 개(절반이면 하나)와 한 줄짜리
+    const G = mix(us).flatMap(u => mix(u.gen || []).map((g, i) => [i, u.id + ':g:' + g])).sort((a, b) => a[0] - b[0]).map(x => x[1]), L = [], on = {}; { const i = G.findIndex(k => /:g:sg/.test(k)); if (i > 0) G.unshift(...G.splice(i, 1)); } // 과학은 그래프 문제 하나가 꼭 나온다
+    let left = nq, big = h ? 1 : 2;
+    for (const two of [1, 0]) for (const k of G) { const u = k.split(':')[0]; if (left < 2 || two && !big || on[u] >= (two ? 1 : 2)) continue; const g = genNew(GEN[k.split(':')[2]]), n = g.parts ? g.parts.length * 2 : 2; if (g.opts || !!g.parts !== !!two || n > left) continue; L.push({ k, q: g.q, g: sigQ(g), p: (g.parts || [{ q: '', a: g.a, tol: g.tol, how: g.how }]).map(p => ({ q: p.q, a: p.a, tol: p.tol || .011, how: p.how })) }); on[u] = (on[u] || 0) + 1; left -= n; if (two) big--; }
+    Q.sh = L.sort((a, b) => a.p.length - b.p.length);
+  }
+  // 실생활 문제에는 상황이 여러 개라, 다시 낼 때는 다음 상황이 나오는 씨앗을 준다 (r.k)
+  const hsk = id => 12 * (1 + Math.floor(Math.random() * 8e4)) + (mu[id] || 0) % 12, APP = id => HQ[id].rl || /^(hm(4|6|9|15|18|19|21|24|25|27|28|3[1-9]|4[0-3]|69|7[0358])|ht(2|3|8|1[0567]|2[13478])|hx(10|24|26|27)|hc(1|3|4|6|9|1[678]|2[4589]|3[039]|4[0-3])|hi(1|2|4|6|7|8|9|1[5-9]|2[0-2]|3[19]|4[0-46])|he\d+)$/.test(id), use = id => (mu[id] || 0) * (HQ[id].rl ? .7 : 1);
+  if (!X && s === 'math' && r === '1') { // 센터 시험지와 같은 틀: 자리마다 한 문제. 짧은 것부터 긴 것으로, 그림 문제의 수가 정해져 있다 (NS1)
+    delete Q.sh; const f = L => mix(L).sort((a, b) => use(a) * 4 + (S.hq[a] ? 1 : 0) - use(b) * 4 - (S.hq[b] ? 1 : 0) + (na < (h ? 3 : 5) ? (APP(b) ? .5 : 0) - (APP(a) ? .5 : 0) : 0))[0]; let na = 0; const pc = i => Math.min(...NS1[i].map(use)), I = h ? [mix([8, 9, 10])[0], ...mix([11, 12, 13]).slice(0, 2), mix([14, 15])[0]] : NS1L.slice(), got = {}, cap = h ? 42 : 82; let sum = 0; const add = i => { const x = f(NS1[i]), m = hsum(HQ[x]); if (i < 8 && sum + m > cap) return; if (APP(x)) na++; got[i] = [x, hsk(x)]; sum += m; }; mix(I).forEach(add); mix(NS1P).sort((a, b) => pc(a) - pc(b)).forEach(add); // 긴 문제를 먼저 담고 짧은 문제로 80점을 채운다
+    Q.hq = Object.keys(got).sort((a, b) => a - b).map(i => got[i]); // 여섯 문제쯤은 실생활
+  } else if (nh) { // 단원이 덜 겹치고 덜 풀어 본 문제부터 담는다
+    let c = mix(HQK().filter(id => HQ[id].s === s && hun(HQ[id]).some(u => mxIn(BY[u], r)) && hun(HQ[id]).every(u => mxOk(BY[u], r)))), left = nh; const used = {}, L = [], na = () => L.filter(x => APP(x[0])).length, put = b => { L.push([b, hsk(b)]); hun(HQ[b]).forEach(u => { used[u] = (used[u] || 0) + 1; }); left -= hsum(HQ[b]); c = c.filter(x => x !== b); };
+    if (r === 'p1') { const L = mix(P1C).sort((a, b) => use(a) - use(b)); if (!X) c = c.filter(x => !P1C.includes(x)); put(L[0]); if (!h) { put(L[1]); put(mix(['hm71', 'hm72', 'hm88', 'hm89', 'hm90', 'hm10', 'hm33']).sort((a, b) => use(a) - use(b))[0]); } }
+    if (r === 'p2' && !h) for (const i of [12, 13]) put(mix(NS1[i]).filter(id => !/^hm7[67]$/.test(id)).sort((a, b) => use(a) - use(b))[0]); // 최적화 하나, 적분 하나
+    if (!X && s === 'math' && r === 'all') for (const i of [11, 12]) put(mix(NS1[i]).sort((a, b) => use(a) - use(b))[0]); // 평면 하나, 입체 하나
+    // 덜 나온 문제가 먼저, 점수 맞추기는 그다음. 안 나온 문제가 안 맞으면 몇 점 모자란 채로 끝낸다
+    while (c.length && left > 3) { const lo = Math.min(...c.map(use)), nw = c.filter(id => use(id) < lo + .5 && hsum(HQ[id]) <= left + 4), f = nw.length ? nw : left > (lo ? 3 : 6) ? c.filter(id => hsum(HQ[id]) <= left + 2) : []; if (!f.length) break; const sc = id => hun(HQ[id]).reduce((n, u) => n + (used[u] || 0), 0) * 3 + (S.hq[id] ? 1 : 0) + use(id) * 4 + (na() * 2 <= L.length && !APP(id) ? 2 : 0) + (left < 13 ? Math.abs(left - hsum(HQ[id])) : 0), b = f.sort((x, y) => sc(x) - sc(y))[0]; put(b); }
+    Q.hq = L.sort((a, b) => UNITS.indexOf(BY[HQ[a[0]].p[0].u]) - UNITS.indexOf(BY[HQ[b[0]].p[0].u]));
+  }
+  const E = mix(ESSAYS.filter(x => x.s === s && x.u.every(u => mxOk(BY[u], r)) && mxIn(BY[x.u[0]], r))).sort((a, b) => tried(a.id) - tried(b.id)), take = (L, n) => { const o = [], sn = {}; for (const ok of [x => !mu[x.id] && !sn[x.u[0]], x => !mu[x.id], x => !sn[x.u[0]], () => 1]) for (const x of L) if (o.length < n && !o.includes(x.id) && ok(x)) { o.push(x.id); sn[x.u[0]] = 1; } return o; };
+  if (ns) { let c = E.filter(wSci); Q.sw = []; const kd = {}, un = {}, sc = x => tried(x.id) * 10 + (un[x.u[0]] || 0) * 3 + (kd[x.kind] || 0) * 2; while (c.length && Q.sw.length < ns) { const x = c.slice().sort((a, b) => sc(a) - sc(b))[0]; Q.sw.push(x.id); kd[x.kind] = (kd[x.kind] || 0) + 1; un[x.u[0]] = (un[x.u[0]] || 0) + 1; c = c.filter(y => y !== x); } } // 안 나온 것이 먼저, 그다음 종류와 단원이 덜 겹치게
+  if (nd) { const D = E.filter(x => x.kind === 'd').map(x => [x.id, x.u[0]]).concat(Object.entries(DG).filter(([, [k, u]]) => k === s && mxIn(BY[u[0]], r) && u.every(v => mxOk(BY[v], r))).map(([id, [, u]]) => [id + '|' + hsk(id), u[0]])), at = x => (mu[x[0].split('|')[0]] || 0), L = []; for (const x of mix(D).filter(x => s !== 'econ' || wM({ kind: 'd', qs: mxD1(x[0]).qs }) <= 12).sort((a, b) => at(a) - at(b))) if (L.length < nd && !L.some(y => y[1] === x[1])) L.push(x); Q.d = L.map(x => x[0]); } if (np) Q.p = take(E.filter(x => x.kind === 'e' && WR[x.a10]), np); if (ne) Q.e = take(E.filter(x => x.kind === 'e'), ne);
+  for (const id of [...(Q.p || []), ...(Q.e || [])]) if (CASES[id]) (Q.cs = Q.cs || {})[id] = 2 * Math.floor(Math.random() * 1e5) + (mu[id] || 0) % 2; // 다시 나온 에세이는 다른 사례로
+  if (np && r === 'all') { const o = [1, 2].map(m => E.find(x => x.kind === 'e' && WR[x.a10] && BY[x.u[0]].sem === m)).filter(Boolean); if (o.length === np) { Q.p = o.map(x => x.id); Q.cs = {}; for (const id of Q.p) if (CASES[id]) Q.cs[id] = 2 * Math.floor(Math.random() * 1e5) + (mu[id] || 0) % 2; } } // 미시 하나, 거시 하나
+  const M = { s, r, h: h ? 1 : 0, t0: Date.now(), st: 'do', tab: 0, used: 0, Q, a: {}, sa: {}, pk: [], ck: {} }, full = mxSec({ ...M, h }).reduce((n, x) => n + x.m, 0), want = X ? 50 : MXO[s][r][0] * (h ? .5 : 1);
+  M.lim = Math.round(tm * Math.min(1, full / want) / 5) * 5; return M;
+}
+// 시험에 쓸 만한 객관식인지. 정답만 눈에 띄게 길거나, always·only 같은 말로 틀린 보기가 티 나면 뺀다
+const mxFit = q => { const T = q[2].map(t => t.replace(/<[^>]+>/g, '')), ab = /\b(always|never|all|only|nothing|none|no|cannot|any|every|zero)\b/i, l = Math.max(...T.slice(1).map(t => t.length)); return T.length === 4 && !(T[0].length > 14 && T[0].length > l * 1.25) && !(T.slice(1).filter(t => ab.test(t)).length > 1 && !ab.test(T[0])); };
+const mxGen = k => { const g = genNew(GEN[k.split(':')[2]]); return g.opts && g.opts.length === 4 && !/<svg|<ol/.test(g.q) && !/[가-힣]/.test(g.q + g.opts.map(o => o.t).join('')) ? [k, null, { q: g.q, ko: g.ko, how: g.how, o: g.opts.map(o => o.t), r: g.opts.findIndex(o => o.r), g: sigQ(g) }] : null; };
+const mxD1 = x => { const [id, v] = x.split('|'); return v ? { id, ...DG[id][2](hvR(+v)) } : WR[id]; };
+const mxSh = (M, i, j) => { const p = M.Q.sh[i].p[j], x = num((M.sa || {})[i + '.' + j] || ''); return !isNaN(x) && Math.abs(x - p.a) <= p.tol; }, mxShP = (M, i, j) => mxSh(M, i, j) ? 2 : M.ck[`n${i}.${j}`] || 0;
+const mxPN = M => M.Q.p ? 1 : M.Q.e ? M.Q.e.length / 2 : 0; // 골라 쓸 문제 수
+function mxSec(M) {
+  const Q = M.Q, L = []; if (Q.mc) L.push({ k: 'mc', t: '객관식', m: Q.mc.length, d: `${Q.mc.length}문제 모두` });
+  if (Q.sh) L.push({ k: 'sh', t: /chem|bio/.test(M.s) ? '계산' : '짧은 풀이', m: Q.sh.reduce((n, x) => n + x.p.length * 2, 0), d: `${Q.sh.length}문제 모두` });
+  if (Q.hq) L.push({ k: 'hq', t: !Q.sh && !Q.mc ? '문제' : /math|tech|fm/.test(M.s) ? '긴 풀이' : '서술형', m: Q.hq.reduce((n, x) => n + hsum(HQ[x[0]]), 0), d: `${Q.hq.length}문제 모두` });
+  if (Q.sw) L.push({ k: 'sw', t: '쓰기', m: Q.sw.reduce((n, id) => n + wM(WR[id]), 0), d: `${Q.sw.length}문제 모두` });
+  if (Q.d) L.push({ k: 'd', t: '자료 해석', m: Q.d.reduce((n, id) => n + wM({ kind: 'd', qs: mxD1(id).qs }), 0), d: `${Q.d.length}문제 모두` });
+  if (Q.p) L.push({ k: 'p', t: '에세이', m: 30, d: `${Q.p.length}문제 중 하나 골라 (a) 10점, (b) 20점` });
+  if (Q.e) L.push({ k: 'e', t: '에세이', m: Q.e.length * 10, d: `${Q.e.length}문제 중 ${mxPN(M)}개 골라 20점씩` });
+  return L;
+}
+const mxQ = ([key, o, G]) => { if (G) return { u: key.split(':')[0], ...G }; const [u, i] = key.split(':'), q = BY[u].q[+i]; return { u, q: q[0], ko: q[1], how: q[3], o: o.map(j => q[2][j]), r: o.indexOf(0) }; };
+const mxGot = (M, k) => k === 'mc' ? M.Q.mc.filter((x, i) => M.a[i] === mxQ(x).r).length : k === 'sh' ? M.Q.sh.reduce((n, x, i) => n + x.p.reduce((a, _, j) => a + mxShP(M, i, j), 0), 0) : Object.entries(M.ck).reduce((n, [c, v]) => n + (c[0] === { hq: 'h', sw: 's', d: 'd', p: 'p', e: 'e' }[k] && (!/[pe]/.test(c[0]) || M.pk.includes(+c.slice(1).split('.')[0])) ? v : 0), 0);
+const mxAll = M => mxSec(M).reduce((n, x) => n + mxGot(M, x.k), 0), mxTot = M => mxSec(M).reduce((n, x) => n + x.m, 0);
+const mxClk = () => { const l = S.mx.lim * 60 - Math.floor((Date.now() - S.mx.t0) / 1000), a = Math.abs(l), t = (a >= 3600 ? Math.floor(a / 3600) + ':' + String(Math.floor(a / 60) % 60).padStart(2, '0') : Math.floor(a / 60)) + ':' + String(a % 60).padStart(2, '0'); return l >= 0 ? t + ' 남음' : t + ' 넘김'; };
+setInterval(() => { const e = document.querySelector('[data-mc]'); if (e && S.mx) e.textContent = mxClk(); }, 1000);
+const mxPts = (k, m, v) => `<label class="f mxp">받은 점수<span class="row" style="gap:8px"><select data-mk="${k}">${Array.from({ length: m + 1 }, (_, i) => `<option${(v || 0) === i ? ' selected' : ''}>${i}</option>`).join('')}</select><span>/ ${m}점</span></span></label>`;
+const mxBtn = (k, m, v) => `<div class="row" role="group" aria-label="${m}점짜리 채점 줄">${Array.from({ length: m }, (_, x) => `<button class="b s" data-a="mxck" data-v="${k}|${x + 1}" aria-pressed="${v === x + 1}">+${x + 1}</button>`).join('')}</div>`;
+const mxLn = (M, k, m, ko, en) => `<div class="hl">${mxBtn(k, m, M.ck[k])}<div><p>${ko}</p>${en ? `<p class="mu" lang="en">${en}</p>` : ''}</div></div>`;
+function mxPart(M, k) { // 시험지 한 부분. 채점할 때는 답과 채점 기준을 붙인다
+  const Q = M.Q, mk = M.st === 'mark', C = M.ck, no = (n, m) => `<p class="sm mu">${n}번 · ${m}점</p>`, nc = M.s === 'math';
+  if (k === 'mc') return `<p class="mu">${mk ? '저절로 채점했어요. 틀린 문제는 까닭을 읽고 넘어가세요.' : '하나씩 고르세요. 다시 눌러 바꿀 수 있어요. 모르는 문제도 비워 두지 말고 찍으세요.'}</p>` + Q.mc.map((x, i) => { const q = mxQ(x), g = M.a[i]; return `<div class="ex ${M.s}"><div class="qq" style="font-size:19px" lang="en">${i + 1}. ${q.q}</div><div class="opt">${q.o.map((t, j) => `<button data-a="mxa" data-v="${i}|${j}" lang="en"${mk ? ' disabled' : ` aria-pressed="${g === j}"`} class="${mk ? (j === q.r ? 'r' : g === j ? 'x' : '') : ''}">${t}</button>`).join('')}</div>${mk ? `<p><b>${g === q.r ? '맞았어요.' : g === undefined ? '비워 뒀어요.' : '틀렸어요.'}</b> <span class="mu">${q.how}</span></p>${rpB('mx|' + x[0])}` : ''}</div>`; }).join('');
+  if (k === 'sh') return `<p class="mu">${mk ? '저절로 채점했어요. 답은 틀렸지만 노트의 방법이 맞으면 1점을 주세요.' : '풀이는 노트에 쓰고 마지막 답만 여기에 적으세요. 한 칸에 2점이에요. 음수는 -3, 분수는 3/4처럼 써요.'}</p>` + Q.sh.map((x, i) => `<div class="gap mxq">${no(i + 1, x.p.length * 2)}<div class="qq" style="font-size:19px" lang="en">${x.q}</div>${x.p.map((p, j) => { const c = i + '.' + j, v = (M.sa || {})[c] || '', ok = mk && mxSh(M, i, j); return `<div class="gap" style="gap:8px">${p.q ? `<p lang="en"><b>(${'abcdef'[j]})</b> ${p.q}</p>` : ''}${mk ? `<div class="ans ${ok ? 'r' : 'x'}"><p><b>${ok ? '맞았어요. 2점' : `정답은 ${m1(p.a)}`}</b> ${v ? `(내 답 ${esc(v)})` : '(비워 뒀어요)'}</p><p>${p.how}</p></div>${ok ? '' : `<div class="row">${mxBtn('n' + c, 1, C['n' + c])}<span class="sm">방법은 맞았어요</span></div>`}` : `<label class="f">답<input data-ms="${c}" value="${esc(v)}" autocomplete="off" style="max-width:200px"></label>`}</div>`; }).join('')}${mk ? rpB('mx|' + x.k) : ''}</div>`).join('');
+  if (k === 'hq') return `${nc && !mk ? `<div class="en" lang="en"><p><b>Answer ALL questions.</b> ${M.r === 'p1' ? 'Where a part says EITHER … OR …, answer only one of the two. ' : ''}The marks for each part are shown in square brackets. You must show all your working. Give exact answers unless the question tells you to round.</p></div>` : ''}<p class="mu">${mk ? '노트에 <b>실제로 쓴 것만</b> 점수를 주세요. 표현이 달라도 뜻이 같으면 줘요. 안 누른 줄은 0점이에요.' : '노트에 풀이와 그림을 모두 쓰세요. 막히면 비워 두고 다음으로 가요.'}</p>` + Q.hq.map(([id, sd], i) => { const h = hqA(id, sd); return `<div class="gap mxq">${no(i + 1, hsum(h))}${h.q ? `<div class="en" lang="en">${h.q}</div>` : ''}${h.p.map((p, a) => `<div class="hq">${hq1(h, p, a)}${mk ? `${p.g ? `<details><summary class="sm">그림 비교하기</summary><div style="padding-top:8px">${drawGraph(GRAPHS[p.g[0]], p.g[1])}<p class="sm mu" style="padding-top:6px">이름이나 숫자는 문제와 다를 수 있어요.</p></div></details>` : ''}<div>${p.c.map(([m, ko, en], j) => mxLn(M, `h${i}.${a}.${j}`, m, ko, en)).join('')}</div>` : ''}</div>`).join('')}${mk ? rpB('hq|' + id + '|' + sd) : ''}</div>`; }).join('');
+  const pt = (x, c, i) => `<div>${x.pt.map((p, j) => mxLn(M, `${c}${i}.${j}`, x.mk || 1, p[1], esc(p[0]))).join('')}</div>`;
+  if (k === 'sw') return `<p class="mu">${mk ? '한 줄에 1점이에요. 실제로 쓴 내용만 누르세요.' : '노트에 영어 문장으로 쓰세요. 6점이면 내용 여섯 개가 필요해요.'}</p>` + Q.sw.map((id, i) => { const x = WR[id]; return `<div class="gap mxq">${no(i + 1, wM(x))}<div class="qq" style="font-size:19px" lang="en">${x.q}</div>${x.tb ? table(x.tb) : ''}${mk ? pt(x, 's', i) + rpB('wr|' + id) : ''}</div>`; }).join('');
+  if (k === 'd') return `<p class="mu">${mk ? '본보기와 견주어 점수를 고르세요. 계산은 식까지 써야 점수를 다 줘요.' : '계산은 식까지 쓰고, 설명에는 표의 숫자를 넣으세요.'}</p>` + Q.d.map((id, i) => { const x = { kind: 'd', ...mxD1(id) }; return `<div class="gap mxq">${no(i + 1, wM(x))}<div class="qq" style="font-size:19px" lang="en">${x.q}</div>${table(x.tb)}${x.qs.map(([q, ko, a, tip], j) => `<div class="hq"><p lang="en" style="font-size:18px">(${'abcdef'[j]}) ${q}</p>${mk ? `<div class="ans r"><p><b>본보기</b></p><p lang="en">${a}</p>${tip ? `<p>${tip}</p>` : ''}</div>${mxDg(q, +(q.match(/\((\d+)\)/) || [0, 0])[1])}${mxPts(`d${i}.${j}`, +(q.match(/\((\d+)\)/) || [0, 0])[1], C[`d${i}.${j}`])}` : ''}</div>`).join('')}${mk ? rpB('wr|' + id) : ''}</div>`; }).join('');
+  const N = mxPN(M), L = Q[k], full = x => { const F = ESF[x.id]; return [x.i, x.A.map(a => a[0]).join(' '), F.A2 && F.A2.map(a => Array.isArray(a) ? a[0] : a).join(' '), x.B.map(a => a[0]).join(' '), F.B2 && F.B2.map(a => Array.isArray(a) ? a[0] : a).join(' '), x.c].filter(Boolean).map(t => `<p lang="en" style="line-height:1.75">${esc(t)}</p>`).join(''); };
+  return `<p class="mu">${mk ? '채점표를 읽고 내 글이 어디쯤인지 정하세요. 헷갈리면 낮은 쪽으로 매기세요.' : `<b>${L.length}문제 중 ${N}개</b>를 골라 노트에 쓰세요. 먼저 모두 읽고 근거가 많이 떠오르는 것을 고르세요.`}</p><p class="sm" id="mxn" role="status">${mxPk(M)}</p>` + L.map((id, i) => { const x = WR[id], on = M.pk.includes(i), a = k === 'p' ? WR[x.a10] : null, cs = Q.cs && Q.cs[id] !== undefined ? caseAt(id, Q.cs[id]) : null; return `<div class="gap mxq">${no(i + 1, a ? 30 : 20)}${cs ? `<div class="en" lang="en"><p>${esc(cs.t)}</p><p><b>${a ? 'Use the information in part (b).' : 'Refer to this information in your answer.'}</b></p></div>` : ''}${a ? `<div class="qq" style="font-size:19px" lang="en">(a) ${a.q}</div>` : ''}<div class="qq" style="font-size:19px" lang="en">${a ? '(b) ' : ''}${wQ(x)}</div><div><button class="chip" data-a="mxpk" data-v="${i}" aria-pressed="${on}">${on ? '이 문제를 골랐어요' : '이 문제 고르기'}</button></div>${mk && on ? `${a ? `<h3>(a) 채점하기</h3><p class="sm mu">한 줄에 2점이에요. 까닭까지 썼으면 2점, 말만 꺼냈으면 1점이에요.</p>${pt(a, 'p', i)}<h3>(b) 채점하기</h3>` : ''}${csUse(cs)}${LV20(x)}${more('본보기 답안 보기', `${cs ? '<p>사례를 넣기 전의 뼈대예요. 위의 세 가지를 넣었는지도 확인하세요.</p>' : ''}${full(x)}`)}${mxPts(a ? `p${i}.b` : `e${i}`, 20, C[a ? `p${i}.b` : `e${i}`])}${rpB('wr|' + id)}` : ''}</div>`; }).join('');
+}
+// 부분마다 점수를 어떻게 주는지. 목록 화면과 채점 첫 화면에서 같이 쓴다
+const MXG = {
+  mc: ['앱이 채점', '맞으면 1점이에요. 틀려도 점수를 깎지 않으니 비워 두지 마세요.'],
+  sh: ['앱이 채점, 방법 점수는 내가', '답이 맞으면 2점이에요. 답은 틀렸지만 노트의 방법이 맞으면 1점을 직접 눌러요.'],
+  hq: ['내가 채점', '채점 기준이 한 줄에 1점씩 나와요. 노트에 그 줄의 내용을 실제로 썼으면 눌러요. 앞에서 계산을 틀렸어도, 그 숫자로 방법을 바르게 이어 갔으면 뒤의 방법 점수는 줘요.'],
+  sw: ['내가 채점', '한 문제가 6점이고, 필요한 내용 여섯 개에 1점씩이에요. 영어 표현이 달라도 뜻이 같으면 줘요.'],
+  d: ['내가 채점', '물음마다 본보기와 점수 기준이 나와요. 계산은 식과 답에 나눠 주고, 설명은 표의 숫자와 까닭을 얼마나 이었는지로 정해요.'],
+  p: ['내가 채점', '(a) 10점은 내용 다섯 개에 2점씩이에요. 까닭까지 쓰면 2점, 말만 꺼내면 1점이에요. (b) 20점은 아래 에세이 기준표에서 골라요.'],
+  e: ['내가 채점', '한 편이 20점이에요. 기준표에서 내 글이 속한 단계를 고르고, 그 안에서 점수를 정해요.']
+};
+const mxHow = (M, open) => { const L = mxSec(M), es = L.some(x => /^[pe]$/.test(x.k)); return `<details class="more"${open ? ' open' : ''}><summary>채점은 이렇게 해요</summary><div class="gap">${L.map((x, i) => `<div><h3>${L.length > 1 ? `${i + 1}부 ` : ''}${x.t} ${x.m}점 <span class="tag">${MXG[x.k][0]}</span></h3><p>${MXG[x.k][1]}</p></div>`).join('')}
+  ${es ? `<div><h3>에세이 20점 기준표</h3><ul class="lines">${BAND.map(([a, b]) => `<li><b>${a}</b> ${b}</li>`).join('')}</ul></div>` : ''}<div><h3>등급</h3><p>전체 점수의 80% 이상이면 A*, 70% A, 60% B, 50% C, 40% D, 35% E예요.</p></div>
+  <p class="sm mu">${es ? '에세이 기준표는 2017–18년 NCUK 경제 기출의 채점표를 간추린 거예요. ' : ''}나머지 점수 기준은 이 앱이 정했어요. 공식 채점표가 아니니 센터에서 받은 채점표가 있으면 그것을 따르세요. 스스로 매기면 후해지기 쉬워요. 헷갈리면 낮은 점수를 주세요.</p></div></details>`; };
+// 자료 해석: 물음의 종류와 점수에 맞춘 기준
+function mxDg(q, m) {
+  const c = /calculate/i.test(q), t = c && !/explain|state/i.test(q), li = L => `<ul class="lines sm">${L.map(([a, b]) => `<li><b>${a}</b> ${b}</li>`).join('')}</ul>`;
+  if (m === 1 || /^State/.test(q)) return li([[m + '점', m > 1 ? '묻는 것을 모두 맞게 썼어요. 하나만 맞으면 그만큼만 줘요.' : '답이 맞아요.'], ['0점', '답이 틀렸어요.']]);
+  if (t) return li([[m + '점', '식과 답이 모두 맞아요. 단위도 있어요.'], [m > 2 ? `1~${m - 1}점` : '1점', m > 3 ? '맞은 식과 답마다 나눠 줘요. 식만 맞고 답이 틀리면 그 계산은 절반이에요.' : '식은 맞는데 답이 틀렸거나, 일부만 맞았어요.'], ['0점', '식 없이 틀린 답만 썼어요.']]);
+  if (m <= 5) return li([[m + '점', `${c ? '계산이 맞고, ' : ''}내용마다 까닭을 설명하고 표의 숫자나 상황과 이었어요.`], [`${Math.ceil(m / 2)}점쯤`, `${c ? '계산만 맞았거나, ' : ''}맞는 내용을 썼지만 까닭이 없어요.`], ['0~1점', '내용의 이름만 댔거나 표와 상관없는 말이에요.']]);
+  const a = Math.ceil(m / 3), b = Math.ceil(m * 2 / 3), j = /recommend|discuss|evaluate/i.test(q);
+  return li([[`${b + 1}~${m}점`, j ? '판단을 분명히 하고, 표의 숫자로 까닭을 대고, 다른 쪽이나 조건까지 따졌어요.' : '표의 숫자를 써서 원인 → 결과 → 회사나 나라에 주는 뜻까지 이었어요.'], [`${a + 1}~${b}점`, j ? '판단한 까닭은 있지만 숫자나 반대쪽이 빠졌어요.' : '숫자를 썼지만 왜 그런지, 그래서 어떤지가 짧아요.'], [`1~${a}점`, '표를 그대로 옮겨 쓰거나 일반적인 말만 했어요.']]);
+}
+const mxPk = M => `고른 문제 <b>${M.pk.length} / ${mxPN(M)}</b>`;
+const mxRN = (s, r) => r === 'fin' ? '최종 테스트' : (mxR(s).find(x => x[0] === r) || ['', ''])[1];
+function mxView() {
+  if (tq) return tqView(); const M = S.mx; if (!M || M.off) return mxList(); if (M.st === 'end') return mxEnd();
+  const L = mxSec(M), i = Math.min(M.tab, L.length - 1), mk = M.st === 'mark', nx = i < L.length - 1;
+  const tabs = id => L.length < 2 ? '' : `<div class="row" role="group" aria-label="시험지 부분"${id ? '' : ' style="margin-top:6px"'}>${L.map((x, j) => `<button class="chip" data-a="mxtab" data-v="${j}" aria-pressed="${i === j}">${j + 1}부 ${x.t} ${x.m}점</button>`).join('')}</div>`;
+  return `<section class="w"><div class="study ${M.s}"><div class="row mxh"><button class="b s" data-a="mxback">← 뒤로</button>${mk ? `<b class="tn" id="mxg" role="status">${mxAll(M)} / ${mxTot(M)}점</b>` : `<b class="tn" data-mc role="timer">${mxClk()}</b>`}</div><div class="gap" style="gap:6px"><p class="sm"><span class="nm">${nmW(M.s)}</span> · ${mxRN(M.s, M.r)} · ${mxTot(M)}점 · ${hm(M.lim)}</p><h1 style="font-size:30px">${M.fin ? `${M.fin.n}회독 최종 테스트${mk ? ' 채점' : ''}` : mk ? '모의고사 채점' : '가상 모의고사'}</h1></div>${mk && !i ? `<p>${M.used}분 걸렸어요. 부분마다 채점하고 마지막에 결과를 봐요. 중간에 나가도 매긴 점수는 남아 있어요.</p>${mxHow(M, 1)}` : ''}${tabs(1)}<div><h2>${L.length > 1 ? `${i + 1}부 ` : ''}${L[i].t} <span class="sm mu" style="font-weight:500">${L[i].m}점 · ${L[i].d}</span></h2></div>${mxPart(M, L[i].k)}<div class="row">${nx ? `<button class="b p" data-a="mxtab" data-v="${i + 1}">${i + 2}부로 넘어가기</button>` : ''}${mk ? `<button class="b${nx ? '' : ' p'}" data-a="mxend">채점 끝내고 결과 보기</button>` : `<button class="b${nx ? '' : ' p'}" data-a="mxsub">다 풀었어요, 제출하기</button>`}</div></div></section>`;
+}
+function mxEnd() {
+  const M = S.mx, R = M.res, p = pc1([R.g, R.m]), old = (S.mxh || []).slice(0, -1).filter(x => x.s === M.s).pop(), bad = (M.Q.mc || []).map((x, i) => [mxQ(x), M.a[i]]).filter(([q, g]) => g !== q.r);
+  return `<section class="w"><div class="study ${M.s}"><div><button class="b s" data-a="mxback">← 뒤로</button></div><div class="gap" style="gap:6px"><p class="sm"><span class="nm">${nmW(M.s)}</span> · ${mxRN(M.s, M.r)}</p><h1 class="tn" style="font-size:40px">${R.g} / ${R.m}점</h1><p>${p}%, NCUK 등급 구간으로는 <b>${band(p)}</b>에 해당해요. ${M.used}분 걸렸고 기준은 ${M.lim}분이에요.${old ? ` 지난번 이 과목은 ${Math.round(old.g / old.m * 100)}%였어요.` : ''}</p></div>${M.fin ? finNx() : ''}
+  <div class="sec"><h2>부분별 점수</h2>${mxSec(M).map((x, i) => `<div class="tr ${M.s}" style="grid-template-columns:6em minmax(0,1fr) auto"><span>${x.t}</span><span class="tk"><i style="width:${R.p[i] / x.m * 100}%"></i></span><span class="sm">${R.p[i]}/${x.m}</span></div>`).join('')}</div>
+  ${R.w.length ? `<div class="sum sec"><h2>다시 볼 단원</h2><p>점수를 가장 많이 놓친 순서예요.</p><div class="row">${R.w.slice(0, 6).map(([u, n]) => `<button class="b s" data-a="unit" data-v="${u}">${BY[u].t} −${n}점</button>`).join('')}</div><p class="sm mu">틀린 객관식과 답만 적는 문제는 내일부터 복습에, 놓친 풀이는 3일 뒤에 다시 나와요.</p></div>` : '<div class="ans r"><p><b>객관식과 채점표에서 놓친 점수가 없어요.</b></p></div>'}
+  ${bad.length ? `<details class="more"><summary>틀린 객관식 ${bad.length}개 보기</summary><div class="gap">${bad.map(([q, g]) => `<div class="ex"><p class="sm nm">${BY[q.u].t}</p><p lang="en"><b>${q.q}</b></p><p>정답: <b>${q.o[q.r]}</b>${g === undefined ? '' : `<span class="mu"> · 내 답: ${q.o[g]}</span>`}</p><p class="mu">${q.how}</p></div>`).join('')}</div></details>` : ''}${mxNote(M.s, M.r)}<div class="row"><button class="b p" data-a="mxback">모의고사 목록으로</button></div></div></section>`;
+}
+function mxList() {
+  if (!SK.includes(mxo.s)) mxo = { s: SK[0], r: '1', h: 0 }; const { s, r, h } = mxo, chip = (a, v, t, on) => `<button class="chip" data-a="${a}" data-v="${v}" aria-pressed="${on}">${t}</button>`;
+  const us = UNITS.filter(u => u.s === s && mxIn(u, r)), ok = us.filter(okd).length, P = mxDr(), L = mxSec(P), H = (S.mxh || []).filter(x => SK.includes(x.s)).slice(-8).reverse();
+  return `<section class="w gap" style="gap:30px"><div class="gap" style="gap:6px"><h1>모의고사</h1><p class="mu">시간을 재고 시험지 한 부를 통째로 푼 다음, 채점 기준으로 점수를 매겨요. 시험지는 시작할 때마다 새로 짜요. 안 나왔던 문제부터 넣고, 같은 유형이 다시 나오면 숫자나 상황을 바꿔요.</p></div>
+  ${S.mx ? `<div class="start gap"><p><b>${SUBJECTS[S.mx.s].ko} 모의고사를 채점하던 중이에요.</b> 새로 시작하면 이 기록은 사라져요.</p><div><button class="b p" data-a="mxgo">이어서 채점하기</button></div></div>` : ''}
+  <div class="mock gap" style="gap:16px"><h2>가상 모의고사</h2><div class="row" role="group" aria-label="과목">${SK.map(k => chip('mxs', k, SUBJECTS[k].ko, k === s)).join('')}</div><div class="row" role="group" aria-label="범위">${mxR(s).map(([k, t]) => chip('mxr', k, t, k === r)).join('')}</div><div class="row" role="group" aria-label="길이">${chip('mxl', 0, '전체 길이', !h)}${chip('mxl', 1, '절반 길이', !!h)}</div>
+  <div><p style="font-size:22px;font-weight:600">${mxTot(P)}점 · ${hm(P.lim)}</p><ul class="lines">${L.map((x, i) => `<li><b>${L.length > 1 ? `${i + 1}부 ` : ''}${x.t} ${x.m}점</b> ${x.d}</li>`).join('')}</ul></div>
+  ${ok < us.length / 2 ? `<p class="sm">이 범위 ${us.length}단원 가운데 ${ok}단원을 통과했어요. 절반은 넘긴 다음에 보면 결과가 더 쓸모 있어요. 지금 봐도 돼요.</p>` : ''}<p class="sm mu">노트, 펜, 계산기를 준비하세요. 시작하면 시계가 멈추지 않아요. 화면을 닫았다가 다시 열어도 이어서 볼 수 있어요.</p>${mxHow(P)}<div><button class="b p" data-a="mxnew">시험 시작하기</button></div></div>${mxNote(s, r)}
+  ${H.length ? `<div><h2>지난 결과</h2>${H.map(x => `<div class="tr ${x.s}" style="padding:7px 0;grid-template-columns:8.5em minmax(0,1fr) auto"><span class="sm">${x.d.slice(5).replace('-', '/')} <span class="nm">${nmW(x.s)}</span><br><span class="mu">${mxRN(x.s, x.r)}${x.h ? ', 절반' : ''}</span></span><span class="tk"><i style="width:${x.g / x.m * 100}%"></i></span><span class="sm">${+x.g}/${+x.m} · ${band(Math.round(x.g / x.m * 100))}</span></div>`).join('')}</div>` : ''}
+  <div class="gap"><h2>짧게 연습하기</h2><div class="duo">${mock()}${handBox()}${geoBox()}${tqBox()}</div></div></section>`;
+}
+/* ---------- 회독 화면, 최종 테스트, 다음 회독 줄이기 ----------
+   최종 테스트는 세 과목이 50점씩 150점, 한 과목에 60분. 과목마다 다른 날에 봐도 된다.
+   틀은 mxSet과 같은 순서: [객관식, 손 문제, 과학 쓰기, 자료, (a)(b), 에세이, 시간, 짧은 풀이] */
+const FINX = { math: [0, 40, 0, 0, 0, 0, 60, 10], tech: [4, 34, 0, 0, 0, 0, 60, 12], fm: [0, 38, 0, 0, 0, 0, 60, 12], chem: [14, 24, 1, 0, 0, 0, 60, 6], bio: [14, 24, 1, 0, 0, 0, 60, 6], econ: [12, 10, 0, 1, 0, 2, 60, 0], biz: [10, 0, 0, 1, 0, 2, 60, 0] };
+const FIND = { math: '짧은 풀이와 긴 풀이', tech: '객관식, 짧은 풀이, 긴 풀이', fm: '짧은 풀이와 긴 풀이', chem: '객관식, 계산, 서술형, 쓰기', bio: '객관식, 계산, 서술형, 쓰기', econ: '객관식, 서술형, 자료 해석, 에세이 하나', biz: '객관식, 자료 해석, 에세이 하나' };
+const lpBar = P => `<div class="lpp">${P.map(x => `<div class="tr ${x.s}"><span class="nm">${nmW(x.s)}</span><span class="tk"><i style="width:${x.p * 100}%"></i></span><span class="sm">${x.n}/${x.m}단원</span></div>`).join('')}</div>`;
+const cuSay = () => { const t = cuSay0(); const p = cuP().map(x => x.p); return cuOn() && exV() && !cuL().length && Math.max(...p) - Math.min(...p) >= .15 ? '시험이 가까운 과목을 더 하느라 진도가 벌어졌어요. 시험 때문에 생긴 차이라 그대로 둘게요.' : t; }, cuSay0 = () => { const L = cuL(); return !cuOn() ? '따라잡기를 꺼 두었어요. 과목 비율대로만 나눠요.' : L.length ? `<b>${L.map(x => SUBJECTS[x.s].ko).join(', ')}</b> 진도가 처져 있어요. 하루걸러 하루는 그 과목에 집중하고, 다른 날에도 더 자주 넣을게요.` : lpP().some(x => x.n) ? '세 과목이 비슷하게 가고 있어요. 한 과목이 처지면 앱이 알아서 그 과목을 더 넣어요.' : '한 과목이 처지면 앱이 알아서 그 과목을 더 넣어요.'; };
+function lapCard() { // 진도는 맨 위에 있으니, 처진 과목이 있거나 한꺼번에 확인할 단원이 있을 때만 보인다
+  if (lpR() || !cuL().length && !lpFa().length) return ''; const P = lpP(), n = P.reduce((t, x) => t + x.n, 0), m = P.reduce((t, x) => t + x.m, 0);
+  return `<div class="mock gap"><div class="row" style="justify-content:space-between"><h2>지금 ${lpNm()}</h2><button class="b s" data-a="go" data-v="lap">자세히</button></div><p>${m}단원 중 <b>${n}단원</b>을 돌았어요. ${m - n}단원을 더 통과하면 최종 테스트가 열려요.</p><p class="sm">${cuSay()}</p>${lpFa().length ? `<div class="gap" style="gap:8px"><p>확실히 아는 <b>${lpFa().length}단원</b>은 두 문제씩만 풀고 넘길 수 있어요.</p><div><button class="b p" data-a="lpq">한꺼번에 확인하기</button></div></div>` : ''}</div>`;
+}
+const lpSay = u => { const x = lpP().find(y => y.s === u.s), nm = SUBJECTS[u.s].ko; return lpR() ? `<div class="ans r"><p><b>${lpNm()}의 단원을 다 돌았어요!</b> 이제 세 과목 최종 테스트가 열렸어요.</p><div><button class="b p" data-a="go" data-v="lap">최종 테스트 보러 가기</button></div></div>` : x.n >= x.m ? `<div class="ans r"><p><b>${nm} ${lpNm()}을 다 돌았어요!</b> 남은 과목이 끝날 때까지 새 공부는 그 과목들로 나와요.</p></div>` : `<p class="sm mu">${nm} ${lpNm()}, ${x.m}단원 중 ${x.n}단원을 돌았어요.</p>`; };
+function finBox() {
+  const L = lpO(), M = S.mx && S.mx.fin ? S.mx : null, nx = SK.find(s => !L.f[s] && !rtO(s).length);
+  return `<div class="mock gap" id="fin"><div><h2>${lpNm()} 최종 테스트</h2><p>${lpU().length}단원을 다 돌았어요. ${rng() === 'all' ? '세 과목 전 범위' : `세 과목 ${RNM[rng()]} 범위`}에서 나와요.</p></div><p><b>과목마다 50점쯤, 60분</b>씩이에요. 시험지에 따라 몇 점 차이가 나서 결과는 %로 견줘요. 하루에 다 봐도 되고, 한 과목씩 다른 날에 봐도 돼요. 이번 회독에서 안 나온 문제부터 담아요.</p><p>과목마다 <b>${fnP()}% 이상</b>이면 통과고, 세 과목을 모두 통과해야 ${lpNm()}이 끝나요. 못 넘은 과목은 점수를 많이 잃은 단원을 다시 통과한 다음, 새 시험지로 그 과목만 다시 봐요. <span class="sm mu">통과 점수는 ${FNR}예요.</span></p>
+  <div>${SK.map(s => { const f = L.f[s], on = M && M.s === s, T = (L.tr || {})[s] || [], y = f || T[T.length - 1], rt = f ? [] : rtO(s), no = !f && y; return `<div class="un ${s}"><span class="dot ${f ? 'full' : on || no ? 'half' : ''}" role="img" aria-label="${f ? '통과' : on ? '채점하던 중' : no ? '아직 못 넘음' : '아직 안 봄'}"></span><div><h3 class="nm">${nmW(s)}</h3><p class="sm mu">${y ? `${y[0]} / ${y[1]}점, ${pc1(y)}%${no ? ` · 통과까지 ${fnP() - pc1(y)}%포인트` : T.length > 1 ? ` · ${T.length}번 만에` : ''}` : FIND[s]}</p></div>${f ? '<b class="sm">통과</b>' : on ? '<button class="b p" data-a="go" data-v="mx">이어서 채점</button>' : rt.length ? `<span class="sm">${rt.length}단원 남음</span>` : `<button class="b ${s === nx && !M ? 'p' : 's'}" data-a="fngo" data-v="${s}">${no ? '새 시험지로 다시 보기' : '시작'}</button>`}</div>${rt.length ? `<div class="gap ${s}" style="gap:8px;padding:12px 0 16px 36px;border-bottom:1px solid var(--line)"><p class="sm">아래 단원을 다시 통과하면 새 시험지가 열려요. 오늘 계획에도 먼저 나와요.</p><div class="row">${rt.map(u => `<button class="b s" data-a="unit" data-v="${u}">${BY[u].t}</button>`).join('')}</div></div>` : ''}`; }).join('')}</div>
+  ${S.mx && !S.mx.fin ? '<p class="sm">채점하던 모의고사가 있어요. 최종 테스트를 시작하면 그 기록은 사라져요.</p>' : ''}<p class="sm mu">노트, 펜, 계산기를 준비하세요. 시작하면 시계가 멈추지 않아요. 점수와 시간은 이 앱이 정한 연습용이고, 실제 NCUK 시험에는 세 과목을 합친 시험이 없어요.</p></div>`;
+}
+function lpEnd(k) { // 1회독을 끝내고, 최종 테스트 결과로 다음 회독에서 줄일 단원과 먼저 볼 단원을 정한다
+  const L = lpO(k); let t = 0; for (const d in S.log) if (d >= L.d0) t += dayMin(d);
+  const ms = L.ms || {}, wr = u => Object.keys(S.wrong).some(k => k.split(':')[0] === u.id), us = UNITS.filter(u => u.sem && (k === 'all' || u.sem === +k));
+  const wk = us.filter(u => ms[u.id] >= 2).sort((a, b) => ms[b.id] - ms[a.id]).map(u => u.id), fa = us.filter(u => okd(u) && !ms[u.id] && !wr(u) && (S.stat[u.id] || [0])[0] >= 5 && acc(u.id) >= .85).map(u => u.id); // 다섯 문제 넘게 풀어 거의 다 맞혔고, 최종 테스트에서도 안 틀린 단원
+  L.H.push({ n: L.n, d0: L.d0, d1: day(), t: Math.round(t), f: { ...L.f }, tr: Object.fromEntries(Object.entries(L.tr || {}).map(([s, a]) => [s, a.length])), q: L.q });
+  Object.assign(L, { n: L.n + 1, d0: day(), u: {}, q: {}, rdy: '', f: {}, tr: {}, rt: {}, ms: {}, wk, fa }); replan();
+}
+const finPut = M => {
+  const k = M.fin.k === 'all' ? 'all' : +M.fin.k, L = lpO(k), x = [M.res.g, M.res.m], wa = M.res.wa || {}; if (L.n !== M.fin.n || L.f[M.s]) return;
+  M.fin.p = fnP(L.n); M.fin.ok = pc1(x) >= M.fin.p; L.tr = L.tr || {}; (L.tr[M.s] = L.tr[M.s] || []).push([...x, day()]);
+  L.ms = L.ms || {}; for (const u in wa) L.ms[u] = (L.ms[u] || 0) + wa[u];
+  if (!M.fin.ok) { L.rt = L.rt || {}; L.rt[M.s] = Object.keys(wa).filter(u => BY[u] && BY[u].s === M.s && BY[u].sem).sort((a, b) => wa[b] - wa[a]).slice(0, 4); return replan(); }
+  L.f[M.s] = x; if (SK.every(s => L.f[s])) lpEnd(k);
+};
+const finNx = () => {
+  const M = S.mx, L = lpO(M.fin.k === 'all' ? 'all' : +M.fin.k), p = pc1([M.res.g, M.res.m]), b = t => `<div><button class="b p" data-a="mxback">${t}</button></div></div>`;
+  if (!M.fin.ok) return `<div class="ans x"><p><b>${M.fin.p}%까지 ${M.fin.p - p}%포인트 남았어요.</b> 점수를 많이 잃은 단원을 다시 통과하면 새 시험지로 이 과목만 다시 볼 수 있어요.</p>${b('다시 볼 단원 보기')}`;
+  if (L.n > M.fin.n) return `<div class="ans r"><p><b>통과! ${M.fin.n}회독을 끝냈어요.</b> 세 과목 모두 ${M.fin.p}%를 넘었어요.</p>${b('결과 보기')}`;
+  return `<div class="ans r"><p><b>${M.fin.p}%를 넘어서 통과했어요.</b> 세 과목 가운데 ${SK.filter(s => L.f[s]).length}과목을 통과했어요.</p>${b('다음 과목 고르기')}`;
+};
+const pcOf = f => Math.round(Object.values(f).reduce((t, x) => t + x[0], 0) / Object.values(f).reduce((t, x) => t + x[1], 0) * 100);
+function lapView() {
+  const L = lpO(), H = L.H, z = H[H.length - 1], nw = z && !Object.keys(L.u).length, fa = lpFa(), wk = lpWk(), P = lpP(), left = P.reduce((t, x) => t + x.m - x.n, 0), pv = H[H.length - 2], nmL = a => SK.map(s => [s, a.filter(u => BY[u].s === s)]).filter(x => x[1].length).map(([s, a]) => `<p class="${s}"><b class="nm">${nmW(s)}</b> ${a.map(u => BY[u].t).join(', ')}</p>`).join('');
+  const cmp = nw && z.f && pv && pv.f ? pcOf(z.f) - pcOf(pv.f) : null;
+  return `<section class="w gap" style="gap:36px">${backB()}<div class="gap" style="gap:6px"><h1>${lpNm()}</h1><p class="mu">고른 범위의 단원과 세 과목 최종 테스트를 모두 통과하면 1회독이 끝나요. 회독마다 문제가 달라져요.</p></div>
+  ${nw ? `<div class="mock gap" role="status"><div><h2>${lpNm(z.n)}을 끝냈어요</h2><p>${md(z.d0)}부터 ${md(z.d1)}까지${z.t ? `, 모두 ${hm(z.t)}` : ''}</p></div>${z.f ? `<p>최종 테스트 <b>${pcOf(z.f)}%</b>${cmp === null ? '' : cmp > 0 ? `, 지난 회독보다 <b>${cmp}%포인트 올랐어요.</b>` : cmp < 0 ? `, 지난 회독보다 ${-cmp}%포인트 내려갔어요. 아래에서 어느 과목인지 확인하세요.` : ', 지난 회독과 같아요.'}</p><div>${SK.filter(s => z.f[s]).map(s => { const p = pc1(z.f[s]); return `<div class="tr ${s}" style="padding:6px 0"><span class="nm">${nmW(s)}</span><span class="tk"><i style="width:${p}%"></i></span><span class="sm">${z.f[s][0]}/${z.f[s][1]} · ${band(p)}</span></div>`; }).join('')}</div>` : ''}<p class="sm mu">${z.n + 1}회독이 시작됐어요. 단원마다 새 문제가 나오고, ${z.n + 1 > 2 ? '어려운 문제가 더 많아져요.' : '여러 단계 문제가 늘어나요.'}</p></div>` : ''}
+  ${fa.length || wk.length ? `<div class="mock gap" id="lpf"><h2>${fa.length ? '이번 회독은 이만큼 줄어요' : '먼저 다시 볼 단원'}</h2>${fa.length ? `<p><b>확실히 아는 ${fa.length}단원</b>은 25분씩 다시 하지 않고 <b>두 문제씩</b>만 풀어서 넘겨요. 다 맞으면 ${hm(fa.length * BLOCK)}치를 ${hm(fa.length * 3)}쯤에 끝내는 거예요.</p>${nmL(fa)}<div><button class="b p" data-a="lpq">${fa.length > 8 ? '8단원씩 확인하기' : '한꺼번에 확인하기'}</button></div><p class="sm mu">지난 회독의 문제를 거의 다 맞혔고 최종 테스트에서도 안 틀린 단원이에요. 하나라도 틀리면 그 단원은 원래대로 25분 공부로 돌아가요.</p>` : ''}${wk.length ? `<div class="gap" style="gap:8px">${fa.length ? '<h3>먼저 다시 볼 단원</h3>' : ''}<p>최종 테스트에서 점수를 잃은 단원이에요. 오늘 계획의 앞쪽에 나와요.</p>${nmL(wk)}</div>` : ''}</div>` : ''}
+  ${lpR() ? finBox() : `<div class="mock gap"><h2>이번 회독</h2>${lpBar(P)}<p>${left}단원을 더 통과하면 <b>세 과목 최종 테스트</b>가 열려요. 과목마다 <b>${fnP()}% 이상</b>이면 통과예요.</p><p class="sm mu">통과 점수는 ${FNR}예요.</p>${L.n < 2 ? '<p>테스트에서 안 틀린 단원은 다음 회독에서 두 문제로 넘길 수 있어요. 잘할수록 다음 회독이 짧아져요.</p>' : ''}${lapLine()}</div>`}
+  <div class="gap" style="max-width:760px"><h2>처진 과목 따라잡기</h2><p>${cuSay()}</p><div class="row" role="group" aria-label="따라잡기">${[[1, '알아서 맞추기'], [0, '끄기']].map(([v, x]) => `<button class="chip" data-a="cu" data-v="${v}" aria-pressed="${+cuOn() === v}">${x}</button>`).join('')}</div><p class="sm mu">가장 앞선 과목보다 15% 넘게 처지면 켜져요. 이번 회독을 먼저 끝낸 과목은 복습만 하면서 기다려요.</p></div>
+  ${H.length ? `<div class="gap"><h2>지난 회독 견주기</h2><div class="lpx"><table class="tt" style="min-width:560px"><thead><tr><th>회독</th><th>기간</th><th>시간</th><th>단원 문제</th>${SK.map(s => `<th>${nmW(s)}</th>`).join('')}</tr></thead><tbody>${H.map(x => { const a = Object.values(x.q).reduce((t, y) => [t[0] + y[0], t[1] + y[1]], [0, 0]); return `<tr><th scope="row">${x.n}</th><td>${md(x.d0)}–${md(x.d1)}</td><td>${hm(x.t)}</td><td>${a[1] ? Math.round(a[0] / a[1] * 100) + '%' : '–'}</td>${SK.map(s => `<td>${x.f && x.f[s] ? pc1(x.f[s]) + '%' + (x.tr && x.tr[s] > 1 ? `<br><span class="sm mu">${x.tr[s]}번 만에</span>` : '') : '–'}</td>`).join('')}</tr>`; }).join('')}</tbody></table></div><p class="sm mu">‘단원 문제’는 단원 끝에서 푼 문제의 정답률이고, 과목 칸은 최종 테스트를 통과한 점수예요.</p></div>` : ''}</section>`;
+}
+const LPACT = {
+  fngo(v) { const r = String(rng()), L = lpO(); if (!lpR() || L.f[v] || rtO(v).length) return; S.mx = { ...mxMake(v, r, 0, FINX[v]), r: 'fin', fin: { k: r, n: L.n }, t0: Date.now() }; mxUse(); save(); go('mx'); },
+  cu(v) { S.cfg.cu = +v; if (!+v && S.fo && S.fo.a) S.fo = null; replan(); save(); mxY(`[data-a=cu][data-v="${v}"]`); },
+  lpq() { // 확실히 아는 단원 확인: 단원마다 안 본 문제 두 개, 하나는 되도록 어려운 것
+    const us = lpFa().slice(0, 8), qs = us.flatMap(id => { const u = BY[id], H = u.hard || [], h = k => H.includes(k.split(':')[2]), a = newer(keysOf(u)), x = a.filter(h).slice(0, 1); return x.concat(a.filter(k => !x.includes(k))).slice(0, 2).map(make).filter(Boolean); });
+    if (!qs.length) return; ses = { k: 'test', s: 'all', lq: us, idx: -1, from: 'lap', qs, i: 0, n: 0, step: 'quiz', t0: Date.now(), ans: [], lim: Math.max(5, Math.round(qs.length * 1.5)) }; render(); scrollTo(0, 0);
+  }
+};
+const mxY = (q) => { const y = scrollY; render(); scrollTo(0, y); app.querySelector(q)?.focus({ preventScroll: true }); };
+const mxUse = () => { const Q = S.mx.Q, U = S.mxu = S.mxu || {}, G = [...(Q.mc || []).filter(x => x[2]).map(x => x[2].g), ...(Q.sh || []).map(x => x.g)]; for (const id of [...(Q.mc || []).filter(x => !x[2]).map(x => x[0]), ...(Q.hq || []).map(x => x[0]), ...(Q.sw || []), ...(Q.d || []).map(x => x.split('|')[0]), ...(Q.p || []), ...(Q.e || [])]) U[id] = (U[id] || 0) + 1; S.rq = (S.rq || []).filter(x => !G.includes(x)).concat(G).slice(-1500); }; // 나온 문제를 적어 둔다. 다음에는 안 나온 것부터 나온다
+const MACT = {
+  mxs(v) { mxo = { s: v, r: '1', h: mxo.h }; mxY(`[data-a=mxs][data-v=${v}]`); }, mxr(v) { mxo.r = v; mxY(`[data-a=mxr][data-v="${v}"]`); }, mxl(v) { mxo.h = +v; mxY(`[data-a=mxl][data-v="${v}"]`); },
+  mxnew() { S.mx = { ...mxDr(), t0: Date.now() }; mxD = {}; mxUse(); save(); render(); scrollTo(0, 0); }, geo: v => startGeo(v), mxgo() { delete S.mx.off; save(); render(); scrollTo(0, 0); },
+  tqgo() { tqNew(); render(); scrollTo(0, 0); },
+  tqx() { tq = null; render(); scrollTo(0, 0); },
+  tqend() { tq.st = 'mark'; const m = S.tqm = S.tqm || {}; tq.w.forEach((w, i) => { if (tqOk(w, tq.a[i])) delete m[w[0]]; else m[w[0]] = (m[w[0]] || 0) + 1; }); save(); render(); scrollTo(0, 0); },
+  tqck(v) { const [i, x] = v.split('|').map(Number), m = S.tqm = S.tqm || {}, k = tq.d[i][0]; tq.ck[i] = x; if (x) delete m[k]; else m[k] = 1; save(); mxY(`[data-a="tqck"][data-v="${v}"]`); },
+  mxback() { const M = S.mx, f = M && M.fin; if (M && M.st === 'mark') M.off = 1; else S.mx = null; save(); if (f) return go('lap'); render(); scrollTo(0, 0); },
+  mxtab(v) { S.mx.tab = +v; save(); render(); scrollTo(0, 0); },
+  mxa(v) { const [i, j] = v.split('|').map(Number), A = S.mx.a; if (S.mx.st !== 'do') return; if (A[i] === j) delete A[i]; else A[i] = j; save(); app.querySelectorAll(`[data-a=mxa][data-v^="${i}|"]`).forEach(b => b.setAttribute('aria-pressed', A[i] === +b.dataset.v.split('|')[1])); },
+  mxpk(v) { const M = S.mx, i = +v; if (M.pk.includes(i)) M.pk = M.pk.filter(x => x !== i); else M.pk = M.pk.concat(i).slice(-mxPN(M)); save(); mxY(`[data-a=mxpk][data-v="${v}"]`); },
+  mxck(v) { const [k, n] = v.split('|'), c = S.mx.ck; if (c[k] === +n) delete c[k]; else c[k] = +n; save(); app.querySelectorAll(`[data-a=mxck][data-v^="${k}|"]`).forEach(b => b.setAttribute('aria-pressed', c[k] === +b.dataset.v.split('|')[1])); mxSum(); },
+  mxsub() { // 제출 전에 비운 것을 한 번 알려 준다
+    const M = S.mx, e = M.Q.mc ? M.Q.mc.filter((_, i) => M.a[i] === undefined).length : 0, p = mxPN(M) - M.pk.length, f = () => { M.used = Math.max(1, Math.round((Date.now() - M.t0) / 6e4)); M.st = 'mark'; M.tab = 0; save(); render(); scrollTo(0, 0); };
+    mxT = [e ? `객관식 ${e}문제가 비어 있어요.` : '', (n => n ? `답을 적는 칸이 ${n}개 비어 있어요.` : '')((M.Q.sh || []).reduce((n, x, i) => n + x.p.filter((_, j) => !(M.sa[i + '.' + j] || '').trim()).length, 0)), p > 0 ? `에세이를 ${p}개 더 골라야 해요.` : ''].filter(Boolean).join(' '); lvAsk(f, 0, 'mxsub');
+  },
+  mxend() {
+    const M = S.mx; if (M.st !== 'mark') return; const w = {}, add = (u, n) => { if (n > 0) w[u] = (w[u] || 0) + n; };
+    (M.Q.mc || []).forEach((x, i) => { const q = mxQ(x), k = x[0], ok = M.a[i] === q.r, st = S.stat[q.u] = S.stat[q.u] || [0, 0]; st[0]++; if (ok) st[1]++; S.seen[k] = (S.seen[k] || 0) + 1; if (!ok) { S.wrong[k] = { due: day(1), step: 0, n: (S.wrong[k]?.n || 0) + 1 }; add(q.u, 1); } });
+    (M.Q.sh || []).forEach((x, i) => { const u = x.k.split(':')[0], st = S.stat[u] = S.stat[u] || [0, 0], ls = x.p.reduce((n, _, j) => n + 2 - mxShP(M, i, j), 0), ok = x.p.every((_, j) => mxSh(M, i, j)); st[0]++; if (ok) st[1]++; else S.wrong[x.k] = { due: day(1), step: 0, n: (S.wrong[x.k]?.n || 0) + 1 }; add(u, ls); });
+    (M.Q.hq || []).forEach(([id, sd], i) => { const h = hqA(id, sd), o = S.hq[id] || { n: 0, h: [] }; let g = 0; h.p.forEach((p, a) => { const l = []; p.c.forEach((c, j) => { const v = M.ck[`h${i}.${a}.${j}`] || 0; g += v; add(p.u, c[0] - v); if (v < c[0]) l.push(j); }); const k = id + '.' + a; if (l.length) S.hl[k] = { l, due: day(HG[0]), s: 0 }; else delete S.hl[k]; }); S.hq[id] = { n: o.n + 1, d: day(), h: o.h.concat([[day(), g]]).slice(-6) }; });
+    M.res = { g: mxAll(M), m: mxTot(M), p: mxSec(M).map(x => mxGot(M, x.k)), w: Object.entries(w).sort((a, b) => b[1] - a[1]).slice(0, 8) }; M.st = 'end';
+    if (M.fin) { // 에세이, 자료 해석, 쓰기에서 60%를 못 받은 단원도 잃은 것으로 센다
+      const wa = { ...w }, got = (c, i) => Object.entries(M.ck).reduce((n, [k, v]) => n + (k[0] === c && +k.slice(1).split('.')[0] === i ? v : 0), 0), lose = (us, g, m) => { if (g < m * .6) for (const u of us) wa[u] = (wa[u] || 0) + Math.max(2, m - g); };
+      (M.Q.d || []).forEach((x, i) => { const id = x.split('|')[0]; lose(DG[id] ? DG[id][1] : WR[id].u, got('d', i), wM({ kind: 'd', qs: mxD1(x).qs })); });
+      (M.Q.sw || []).forEach((id, i) => lose(WR[id].u, got('s', i), wM(WR[id]))); for (const i of M.pk) lose(WR[(M.Q.e || M.Q.p)[i]].u, got(M.Q.e ? 'e' : 'p', i), M.Q.e ? 20 : 30);
+      M.res.wa = wa;
+    }
+    S.mxh = (S.mxh || []).concat({ d: day(), s: M.s, r: M.r, h: M.h, g: M.res.g, m: M.res.m }).slice(-30); if (M.fin) finPut(M);
+    const L = S.log[day()] = S.log[day()] || {}, u = Math.min(M.used, M.lim + 30); L[M.s] = (L[M.s] || 0) + u; for (let i = 0; i < Math.min(8, Math.round(u / BLOCK)); i++) fmCell(M.s);
+    save(); render(); scrollTo(0, 0);
+  }
+};
+const mxSum = () => { const e = document.getElementById('mxg'); if (e) e.textContent = `${mxAll(S.mx)} / ${mxTot(S.mx)}점`; };
+/* ---------- 이 문제 이상해요 ----------
+   보이는 문제 글과 까닭을 복사하고 제작자의 구글 폼을 연다. 폼의 '내용' 칸에 붙여 넣어 제출한다 */
+const RPW = ['정답이 틀린 것 같아요', '해설이 이해가 안 되거나 틀렸어요', '문제가 말이 안 되거나 답이 여러 개예요', '글자, 식, 그림이 깨져 보여요', '배운 범위가 아니에요', '다른 문제예요'];
+const rpT = r => /^(ls|cd|rc)/.test(r) ? '이 설명 이상해요' : '이 문제 이상해요', rpB = r => `<div class="rpb"><button class="b s" data-a="rp" data-v="${esc(r)}">${rpT(r)}</button></div>`;
+const FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSdzmGWp6oPtYl3FHkjwQIO2HagcDUtghIUiRJ2IpdCWq4xDmQ/viewform'; // 제작자의 구글 폼. index.html 맨 아래 단추와 같은 주소
+const rpU = k => { const u = BY[(String(k).split('|')[1] || '').replace(/^v:/, '').split(/[:~]/)[0]]; return u ? `${SUBJECTS[u.s].ko} · ${u.t}` : ''; };
+const rpTx = o => [`[IEN Mate 문제 신고]`, rpU(o.k) && `단원: ${rpU(o.k)}`, `번호: ${o.k}`, `까닭: ${o.why}`, o.memo && `내용: ${o.memo}`, o.got && `고른 답: ${o.got}`, `문제: ${String(o.q || '').slice(0, 500)}`].filter(Boolean).join('\n');
+const cpy = async (x, el) => { try { await navigator.clipboard.writeText(x); return 1; } catch (e) {} try { el.focus(); el.select(); return document.execCommand('copy') ? 1 : 0; } catch (e) { return 0; } };
+function rpOpen(r, el) {
+  if (document.getElementById('rpp')) return; const box = el.closest('.mxq,.ex,.study') || app, cl = box.cloneNode(true); cl.querySelectorAll('.rpb,.row,textarea,select,[data-why],svg').forEach(e => e.remove()); cl.querySelectorAll('.opt button').forEach(e => e.prepend(' [보기] ')); const q = cl.textContent.replace(/\s+/g, ' ').trim().slice(0, 1500), d = ses && ses.done, pg = ses ? ses.k : view; let w = -1;
+  document.body.insertAdjacentHTML('beforeend', `<div id="rpp" class="lvp" role="dialog" aria-modal="true" aria-labelledby="rph"><div><h2 id="rph">무엇이 이상한가요?</h2><div class="gap" style="gap:8px" role="group" aria-label="까닭">${RPW.map((t, i) => `<button type="button" class="ckb" data-rw="${i}" aria-pressed="false">${t}</button>`).join('')}</div><label class="f">자세히 적기 (안 써도 돼요)<textarea id="rpm" rows="3" maxlength="600"></textarea></label><p class="sm mu">아래 단추를 누르면 문제 글과 적은 내용이 복사되고 구글 폼이 열려요. 폼의 <b>‘내용’ 칸에 붙여 넣고</b> 제출해 주세요.</p><p class="sm" id="rps" role="status"></p><div class="row"><a class="b p" id="rpy" href="${FORM}" target="_blank" rel="noopener">복사하고 구글 폼 열기</a><button class="b" id="rpn">닫기</button></div></div></div>`);
+  app.inert = true; const e = document.getElementById('rpp'), $ = i => document.getElementById(i), end = () => { e.remove(); app.inert = !!document.getElementById('lkp'); if (el.isConnected) el.focus({ preventScroll: true }); };
+  e.onclick = b => { const t = b.target.closest('[data-rw]'); if (!t) return; w = +t.dataset.rw; e.querySelectorAll('[data-rw]').forEach(x => x.setAttribute('aria-pressed', x === t)); $('rps').textContent = ''; };
+  e.onkeydown = k => { if (k.key === 'Escape') { k.preventDefault(); end(); } }; $('rpn').onclick = end; e.querySelector('[data-rw]').focus({ preventScroll: true });
+  $('rpy').onclick = k => { // 새 탭이 열리기 전에 바로 복사해야 한다. 링크는 다 눌린 뒤에 화면을 바꾼다
+    if (w < 0) { k.preventDefault(); $('rps').textContent = '무엇이 이상한지 먼저 골라 주세요.'; return; }
+    const x = rpTx({ k: r, why: RPW[w], memo: $('rpm').value.trim(), q, got: d && d.got != null ? String(d.got) : '' }), t = document.createElement('textarea'); t.value = x; t.readOnly = true; t.style.cssText = 'position:fixed;top:0;opacity:0'; e.append(t); const c = cpy(x, t); // cpy가 끝날 때까지 t를 남겨 둔다
+    setTimeout(async () => {
+      const ok = await c; t.remove(); if (!e.isConnected) return;
+      e.firstElementChild.innerHTML = `<h2>구글 폼에 붙여 넣어 주세요</h2><p role="status" id="rps">${ok ? '문제 내용을 복사했어요. 폼의 ‘내용’ 칸에 붙여 넣고 제출하면 끝이에요.' : '저절로 복사하지 못했어요. 아래 글을 길게 눌러 복사한 다음 폼의 ‘내용’ 칸에 붙여 넣어 주세요.'}</p><textarea id="rpc" rows="6" readonly aria-label="붙여 넣을 글"></textarea><div class="row"><button class="b" id="rpx">다시 복사하기</button><a class="b" href="${FORM}" target="_blank" rel="noopener">구글 폼 다시 열기</a><button class="b" id="rpn">닫기</button></div>`;
+      const T = $('rpc'); T.value = x; $('rpn').onclick = end; $('rpx').onclick = async () => { $('rps').textContent = await cpy(x, T) ? '복사했어요. 폼의 ‘내용’ 칸에 붙여 넣어 주세요.' : '글을 길게 눌러 복사하세요.'; };
+    });
+  };
+}
+MACT.rp = (v, b) => rpOpen(v, b);
+/* ---------- 단원 한 장과 기출 점검 ----------
+   앱에서 예습, 개념, 문제, 복습을 하고 마지막 점검은 Past Papers 점수로 한다.
+   점검 결과는 S.pp에서 그 단원의 최근 점수를 6점 넘게 모아 목표 등급의 기준과 비교한다. k: 'u'는 단원 하나만 점검한 기록 */
+const TG = { U: 35, E: 35, D: 40, C: 50, B: 60, A: 70, 'A*': 80 }, CKM = 6, goalP = s => TG[S.cfg.tar[s]] || 60;
+function upk(u) {
+  let g = 0, m = 0, d = ''; const L = S.pp.map((p, i) => [p, i]).sort((a, b) => b[0].d.localeCompare(a[0].d) || b[1] - a[1]);
+  for (const [p] of L) { if (m >= CKM) break; const q = p.qs.filter(q => q.u === u && full(q)); if (q.length) { d = d || p.d; for (const x of q) { g += x.g; m += x.m; } } }
+  const pc = m ? Math.round(g / m * 100) : 0; return { g, m, pc, d, st: !m ? 'none' : m < CKM ? 'few' : g / m * 100 >= goalP(BY[u].s) ? 'ok' : 'no' };
+}
+const STP = ['예습', '개념', '문제', '복습', '기출 점검'];
+function uSteps(u) { // 끝낸 단계. 기초 단원은 기출에 따로 안 나와서 네 단계
+  const o = S.units[u.id] || {}, a = [S.cl.some(x => x.u === u.id && x.pre) || !!(o.n || o.ez || o.ok), !!(o.n || o.ez || o.ok), !!o.ok, !!(o.ok && (o.rs || 0) >= 2)];
+  return u.sem ? a.concat(upk(u.id).st === 'ok') : a;
+}
+// 다음 할 단계. 문제를 통과했으면 복습을 기다리지 않고 기출로 점검해도 된다
+const stepN = u => { const a = uSteps(u), c = u.sem ? upk(u.id).st : 'ok', o = S.units[u.id]; if (!a[2]) return a.indexOf(false); if (c === 'no') return 1; if (o.rd && o.rd <= day()) return 3; if (c !== 'ok') return 4; return a[3] ? -1 : 3; };
+const strip = u => { const a = uSteps(u), n = stepN(u); return `<span class="st5" role="img" aria-label="${a.map((x, i) => STP[i] + (x ? ' 끝냄' : ' 아직')).join(', ')}">${a.map(x => `<i class="${x ? 'on' : ''}"></i>`).join('')}</span> <span class="sm">${n < 0 ? (u.sem ? '<b>기출로 확인했어요</b>' : '다 했어요') : '다음: ' + (upk(u.id).st === 'no' && n === 1 ? '개념 다시' : STP[n])}</span>`; };
+let hb = '', hbs = '';
+function hubView() {
+  const u = BY[hb]; if (!u || !ACTU.has(hb)) return V.units();
+  const o = S.units[u.id] || {}, a = uSteps(u), n = stepN(u), c = u.sem ? upk(u.id) : null, G = goalP(u.s), H = hOrd(HQK().filter(id => HQ[id].p.some(p => p.u === u.id))), bt = (i, x, v, t) => `<button class="b ${i === n ? 'p' : 's'}" data-a="${x}" data-v="${v}">${t}</button>`;
+  const st = (i, t, x) => `<li class="${a[i] ? 'ok' : ''}${i === n ? ' now' : ''}"><span class="n" aria-hidden="true">${a[i] ? '✓' : i + 1}</span><div class="gap" style="gap:8px"><h2 style="font-size:20px">${STP[i]}${a[i] ? ' <span class="vh0">끝냄</span>' : ''}</h2><p class="mu">${t}</p>${x}</div></li>`;
+  const res = !c ? '' : c.st === 'none' ? '' : `<div class="ans ${c.st === 'ok' ? 'r' : c.st === 'no' ? 'x' : ''}"${c.st === 'few' ? ' style="background:var(--tint)"' : ''}><p><b>${c.g} / ${c.m}점, ${c.pc}%.</b> ${c.st === 'ok' ? `목표 ${esc(S.cfg.tar[u.s])}의 기준(${G}%)을 넘었어요. 이 단원은 기출로 확인했어요.` : c.st === 'no' ? `목표 ${esc(S.cfg.tar[u.s])}의 기준(${G}%)보다 낮아요. 개념을 다시 보고, 일주일 뒤 다른 문제로 다시 점검하세요.` : `아직 ${CKM - c.m}점어치를 더 풀어야 판단할 수 있어요.`}</p></div>`;
+  return `<section class="w gap ${u.s}" style="gap:26px">${backB()}<div><p class="nm">${SUBJECTS[u.s].ko} · ${semN(u.s, u.sem)}</p><h1>${u.t}</h1><p class="mu" lang="en">${u.en}</p></div>
+  <ol class="hub">${st(0, '수업 전에 단어와 첫 부분만 훑어봐요. 약 10분.', `<div>${bt(0, 'pnow', u.id, '예습하기')}</div>`)}
+  ${st(1, '설명을 한 부분씩 읽고 예제를 따라 풀어요.', `<div>${bt(1, 'hlearn', u.id, a[1] ? '개념 다시 보기' : '개념 배우기')}</div>`)}
+  ${st(2, `확인 문제 5개 중 4개를 맞히면 통과예요.${o.n ? ` 지금까지 최고 ${Math.round(o.best * 100)}%.` : ''}${H.length ? ' 그다음 시험형 문제를 손으로 풀어요.' : ''}`, `<div>${bt(2, 'hquiz', u.id, o.ok ? '확인 문제 더 풀기' : '확인 문제 풀기')}</div>${H.map(id => { const h = S.hq[id], M = hsum(HQ[id]); return `<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding-top:8px"><span class="sm">시험형: ${HQ[id].t} · ${h ? `지난번 ${h.h[h.h.length - 1][1]}/${M}점` : `${M}점`}</span><button class="b s" data-a="hopen" data-v="${id}">손으로 풀기</button></div>`; }).join('')}`)}
+  ${st(3, o.ok ? `안 보고 떠올려요. 다음 복습은 <b>${whenT(o.rd || day())}</b>, 기억 단계 ${(o.rs || 0) + 1} / 6.` : '문제를 통과하면 1일, 3일, 7일, 14일 간격으로 다시 나와요.', o.ok ? `<div>${bt(3, 'hrecall', u.id, '지금 떠올리기')}</div>` : '')}
+  ${c ? st(4, `센터에서 받은 Past Papers에서 <b>이 단원 문제만</b> 골라 풀고, 채점 기준(mark scheme)으로 채점해요. 받은 점수를 넣으면 진짜로 아는지 알려 줘요.`, `${res}<form id="ckf" class="gap" style="gap:10px"><div class="row" style="align-items:end;gap:10px"><label class="f sm">받은 점수<input id="cg" type="number" inputmode="decimal" min="0" max="200" step="any" required style="width:6.5em"></label><label class="f sm">배점 합계<input id="cm" type="number" inputmode="decimal" min="0.5" max="200" step="any" required style="width:6.5em"></label><label class="f sm" style="flex:1 1 150px">시험지 이름 (안 써도 돼요)<input id="cn" maxlength="60" placeholder="예: 2024 Paper 1, 3번"></label></div><div><button class="b ${n === 4 ? 'p' : 's'}">점검 결과 넣기</button></div><p class="sm" id="cks" role="status">${hbs}</p></form>`) : ''}</ol></section>`;
+}
+function ckSave() {
+  const u = BY[hb], g = +document.getElementById('cg').value, m = +document.getElementById('cm').value, nm = document.getElementById('cn').value.trim();
+  if (!(m > 0) || !(g >= 0) || g > m) { document.getElementById('cks').textContent = '받은 점수가 배점보다 클 수 없어요. 숫자를 확인해 주세요.'; return; }
+  S.pp = S.pp.concat({ id: 'p' + Date.now().toString(36), s: u.s, k: 'u', n: nm || u.t + ' 점검', d: day(), done: day(), qs: [{ n: '1', m, g, u: u.id, c: '', ...(g < m ? { r: day(7) } : {}) }] }).slice(-200);
+  const c = upk(u.id), it = S.plan.items; hbs = '점검 결과를 넣었어요. 잘못 넣었으면 기출 탭의 ‘푼 시험지’에서 고치거나 지울 수 있어요.';
+  if (c.st === 'no') { if (okd(u)) { S.units[u.id].rd = day(); S.units[u.id].rs = 0; } if (!it.some(i => i.u === u.id && !i.done)) it.push({ k: 'learn', s: u.s, u: u.id }); hbs = '점검 결과를 넣었어요. 이 단원을 오늘 계획에 넣었고, 잃은 문제는 일주일 뒤에 다시 풀어요.'; }
+  save(); const y = scrollY; render(); scrollTo(0, y); document.getElementById('cks').scrollIntoView({ block: 'center' });
+}
+// 과목별 점검표: 확인한 단원, 점검할 단원, 다시 볼 단원
+const ckOf = s => { const A = UNITS.filter(u => u.s === s && u.sem), o = { all: A.length, ok: [], no: [], wait: [] }; for (const u of A) { const c = upk(u.id).st; if (c === 'ok') o.ok.push(u); else if (c === 'no') o.no.push(u); else if (okd(u)) o.wait.push(u); } return o; };
+const ckTab = () => `<div class="gap" id="ckt"><div><h2>기출 점검표</h2><p class="mu">앱에서 통과한 단원을 Past Papers로 확인해요. 목표 등급의 기준을 넘어야 확인된 것으로 세요.</p></div>${SK.map(s => { const c = ckOf(s), L = (h, a) => a.length ? `<div class="gap" style="gap:6px"><p class="sm">${h} ${a.length}개</p><div class="row" style="gap:8px">${a.map(u => `<button class="b s" data-a="hub" data-v="${u.id}">${u.t}</button>`).join('')}</div></div>` : ''; return `<div class="ex gap ${s}" style="gap:12px"><div class="tr" style="grid-template-columns:minmax(4em,auto) minmax(0,1fr) auto"><b class="nm">${nmW(s)}</b><span class="tk"><i style="width:${c.ok.length / c.all * 100}%"></i></span><span class="sm">${c.ok.length} / ${c.all} 확인 · 기준 ${goalP(s)}%</span></div>${L('점검할 단원', c.wait)}${L('기준에 못 미친 단원', c.no)}${c.wait.length || c.no.length ? '' : `<p class="sm mu">${c.ok.length ? '통과한 단원은 모두 확인했어요.' : '아직 점검할 단원이 없어요. 앱에서 단원을 통과하면 여기에 떠요.'}</p>`}</div>`; }).join('')}${SK.some(s => ckOf(s).wait.length + ckOf(s).no.length) ? '<div class="row"><button class="b" data-a="ckcopy">센터에 가져갈 목록 복사</button><span class="sm" id="ckm" role="status"></span></div>' : ''}</div>`;
+// 오늘 탭: 점검 안 한 단원이 세 개 넘게 쌓이면 알려 준다. 일주일 안에 점검한 과목은 뺀다
+const ckNow = () => { const L = SK.map(s => [s, ckOf(s).wait.length]).filter(([s, n]) => n >= 3 && !S.pp.some(p => p.s === s && ppSum(p)[1] && p.d > day(-7))); return L.length ? `<div class="mock row" id="ckn" style="justify-content:space-between;max-width:none"><div style="flex:1 1 260px"><h2 style="font-size:21px">기출로 점검할 때예요</h2><p>${L.map(([s, n]) => `<span class="${s}"><b class="nm">${nmW(s)}</b></span> ${n}단원`).join(', ')}을 통과했지만 아직 Past Papers로 확인하지 않았어요.</p></div><button class="b" data-a="cktab">점검표 보기</button></div>` : ''; };
+const UACT = {
+  hub(v) { hb = v; hbs = ''; go('hub'); }, hlearn(v) { ACT.unit(v); if (ses) ses.hub = 1; }, hquiz(v) { ACT.unit(v); if (ses) { ses.hub = 1; ACT.quiz(); } }, hrecall(v) { startReview(v); if (ses) ses.hub = 1; },
+  cktab() { pv = { id: '', del: 0, said: '' }; go('paper'); document.getElementById('ckt').scrollIntoView({ block: 'start' }); },
+  async ckcopy() {
+    const t = 'Past Papers에서 찾을 단원\n' + SK.map(s => { const c = ckOf(s), L = c.no.concat(c.wait); return L.length ? `\n[${SUBJECTS[s].en}]\n` + L.map(u => `- ${u.en} (${u.t})`).join('\n') : ''; }).filter(Boolean).join('\n') + '\n\n채점 기준(mark scheme)도 함께 받기'; let ok = 1;
+    try { await navigator.clipboard.writeText(t); } catch (e) { ok = 0; const x = document.createElement('textarea'); x.value = t; document.body.append(x); x.select(); try { ok = document.execCommand('copy') ? 1 : 0; } catch (e) {} x.remove(); }
+    document.getElementById('ckm').textContent = ok ? '복사했어요. 메모에 붙여 넣으세요.' : '복사하지 못했어요. 위의 단원 이름을 적어 가세요.';
+  }
+};
+/* ---------- 강제 모드 ----------
+   S.st: on 켠 날, off 꺼지는 날, c 지금 약속 {t 시각, n 최소 칸, r 쉬는 요일들}, p 내일부터 바뀔 약속 {…, from},
+   k[날] 끝낸 칸, h[날] y 지킴 n 못 지킴 r 쉬는 날, e 어디까지 따졌나, w[날] 못 지킨 이유, by[] 잠금을 푼 날, sent 보고를 보낸 주.
+   켜는 것은 바로, 끄거나 바꾸는 것은 다음 날부터 */
+const WD = '일월화수목금토', FC = () => ({ t: '20:00', n: 1, r: [0] }), rsOf = c => Array.isArray(c.r) ? c.r : c.r >= 0 ? [c.r] : [], isRest = (d, c) => rsOf(c).includes(wdOf(d)), WDO = [1, 2, 3, 4, 5, 6, 0]; // r: 쉬는 요일들. 예전 기록은 숫자 하나(-1은 없음)
+const addD = (d, n) => { const x = new Date(d + 'T00:00'); x.setDate(x.getDate() + n); return dstr(x); }, wdOf = d => new Date(d + 'T00:00').getDay();
+const monOf = d => addD(d, -((wdOf(d) + 6) % 7)); // 그 주의 월요일
+const fmOn = () => !!(S.st && S.st.on);
+function fmSync() { // 날이 바뀌면 지난날을 하나씩 따지고, 예약한 변경과 끄기를 적용한다
+  const f = S.st; if (!f || !f.on) return; const T = day(); let d = f.e || f.on, ch = 0;
+  while (d <= T) {
+    if (f.off && f.off <= d) { f.on = ''; f.off = ''; f.p = null; ch = 1; break; }
+    if (f.p && f.p.from <= d) { f.c = { t: f.p.t, n: f.p.n, r: f.p.r }; f.p = null; ch = 1; }
+    if (d === T) break;
+    f.h[d] = isRest(d, f.c) ? 'r' : (f.k[d] || 0) >= f.c.n ? 'y' : 'n'; d = addD(d, 1); ch = 1;
+  }
+  if (f.on && f.e !== d) { f.e = d; ch = 1; } for (const m of ['h', 'k', 'w']) for (const x in f[m]) if (x < day(-120)) delete f[m][x];
+  if (ch) save();
+}
+const fmCell = s => { if (SK.includes(s)) { const D = S.cs && S.cs.d === day() ? S.cs : { d: day() }; D[s] = (D[s] || 0) + 1; S.cs = D; } S.cd = S.cd || {}; S.cd[day()] = (S.cd[day()] || 0) + 1; for (const d in S.cd) if (d < day(-60)) delete S.cd[d]; if (fmOn()) S.st.k[day()] = (S.st.k[day()] || 0) + 1; };
+const fmMiss = () => fmOn() ? Object.keys(S.st.h).filter(d => S.st.h[d] === 'n' && !S.st.w[d]).sort() : [];
+const fmLeft = () => 2 - S.st.by.filter(d => d >= monOf(day())).length;
+const fmLock = u => fmOn() && !okd(u) && total(todo()) > 0 && !S.st.by.includes(day()); // 새 단원만 잠근다
+const fmT = t => { const [h, m] = t.split(':').map(Number); return `${h < 12 ? '오전' : '오후'} ${h % 12 || 12}시${m ? ' ' + m + '분' : ''}`; };
+const rsSay = r => WDO.filter(i => r.includes(i)).map(i => WD[i]).join('·') + '요일', fmSay = c => `${(r => !r.length ? '매일' : r.length === 1 ? rsSay(r) + '만 쉬고 매일' : rsSay(r) + '은 쉬고 나머지 날')(rsOf(c))} ${fmT(c.t)}, ${c.n}칸 이상`;
+const fmKept = () => { let n = 0, d = addD(day(), -1); while (S.st.h[d] && S.st.h[d] !== 'n') { if (S.st.h[d] === 'y') n++; d = addD(d, -1); } return n + ((S.st.k[day()] || 0) >= S.st.c.n ? 1 : 0); };
+let fv = { said: '', cal: '', rs: '' }, lk = null;
+function fmBar() { // 오늘 탭 맨 위
+  if (!fmOn()) return ''; const c = S.st.c, n = S.st.k[day()] || 0, nxt = S.st.e > day(), rest = isRest(day(), c) && !nxt, ok = n >= c.n, late = !ok && !nxt && new Date().toTimeString().slice(0, 5) >= c.t, w = fmDue();
+  return `<div class="fmb gap" id="fmb"><div class="row" style="justify-content:space-between"><div style="flex:1 1 240px"><h2 style="font-size:21px">${rest ? '오늘은 쉬는 날이에요' : ok ? '오늘 약속을 지켰어요' : late ? '약속한 시간이 지났어요' : nxt ? '약속은 내일부터 시작이에요' : `오늘 약속: ${fmT(c.t)}, ${c.n}칸`}</h2><p>${rest ? '쉬어도 약속을 지킨 거예요. 하고 싶으면 해도 돼요.' : ok ? `${fmKept()}일째 지키고 있어요.` : late ? `지금 ${c.n - n}칸만 해도 오늘 약속을 지킨 거예요.` : `${n ? `${n}칸 했어요. ` : ''}${total(todo()) && !S.st.by.includes(day()) ? '복습을 끝내야 새 단원이 열려요.' : '새 단원이 열려 있어요.'}`}</p></div><button class="b s" data-a="go" data-v="fm">지금 잠그기</button></div>${w ? `<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding-top:12px"><p style="flex:1 1 240px"><b>지난주 보고를 보낼 때예요.</b></p><button class="b" data-a="go" data-v="fm">보고 보기</button></div>` : ''}</div>`;
+}
+const fmCard = () => fmOn() ? '' : `<div class="mock gap"><h2 style="font-size:19px">강제 모드</h2><p>혼자서는 자꾸 미루게 된다면 켜 보세요. 정한 시간을 채울 때까지 공부 화면만 열리고, 나가면 시간이 늘어나요.</p><div><button class="b" data-a="go" data-v="fm">잠그러 가기</button></div></div>`;
+// 못 지킨 날이 있으면 다른 화면보다 먼저 묻는다
+function fmGate() {
+  const L = fmMiss(), a = md(L[0]), z = md(L[L.length - 1]);
+  return `<section class="w"><div class="study"><h1>${L.length > 1 ? `${a}부터 ${z}까지, ${L.length}일을 못 지켰어요` : `${a}, 약속을 못 지켰어요`}</h1><p>벌은 없고 밀린 공부도 쌓이지 않아요. 왜 못 했는지 한 줄만 적으면 오늘 공부로 넘어가요.</p><form id="fgf" class="gap"><div class="row" role="group" aria-label="자주 있는 이유" style="gap:8px">${['깜빡했어요', '바빴어요', '하기 싫었어요', '너무 어려웠어요', '아팠어요'].map(x => `<button type="button" class="chip" data-a="fmr" data-v="${x}">${x}</button>`).join('')}</div><label class="f">이유 한 줄<input id="fgr" maxlength="120" required autocomplete="off" placeholder="예: 학원이 늦게 끝나서 잠들었어요"></label><p class="sm" id="fgs" role="status"></p><div><button class="b p">적었어요, 오늘 공부로</button></div></form></div></section>`;
+}
+const fmTip = r => /깜빡|까먹|잊/.test(r) ? '약속 시간을 휴대폰 캘린더에 넣어 두면 덜 잊어요. 강제 모드 화면에 버튼이 있어요.' : /바빴|바빠|시간/.test(r) ? '자주 바쁜 시간이라면 약속 시각을 옮기는 게 나아요.' : /싫|귀찮/.test(r) ? '하기 싫은 날은 5분만 한다고 생각하고 시작해 보세요. 시작하는 게 제일 어려워요.' : /어려/.test(r) ? '어려워서 미뤘다면 그 단원 앞의 단원부터 다시 봐도 돼요.' : /아팠|아파|아프/.test(r) ? '아플 때는 쉬는 게 맞아요. 몸이 나을 때까지 칸을 줄이거나 강제 모드를 꺼도 괜찮아요.' : '';
+function lockView() {
+  const u = lk && BY[lk.u]; if (!u) return V.today(); const t = todo(), n = total(t), L = fmLeft();
+  return `<section class="w"><div class="study ${u.s}"><div><p class="nm">${nmW(u.s)}</p><h1>복습을 끝내면 ‘${u.t}’${JO(u.t)} 열려요</h1></div><p>오늘 복습이 <b>${n}개</b> 남았어요. 약 ${mint(t)}분이에요.</p><div class="row"><button class="b p" data-a="rev" data-v="all">복습 시작하기</button><button class="b" data-a="go" data-v="today">오늘로</button></div><div class="mock gap" style="max-width:none"><h2 style="font-size:19px">수업 때문에 급하다면</h2>${L > 0 ? `<p>일주일에 두 번까지 잠금을 풀 수 있어요. 이번 주에 <b>${L}번</b> 남았어요. 풀면 오늘 하루는 새 단원이 다 열려요.</p><div><button class="b s" data-a="fmopen">오늘만 잠금 풀기</button></div>` : '<p>이번 주에는 두 번을 다 썼어요. 월요일에 다시 생겨요. 예습은 잠겨 있어도 할 수 있어요.</p>'}</div></div></section>`;
+}
+const JO = t => { const c = t.replace(/\([^)]*\)$/, '').trim().slice(-1).charCodeAt(0); return c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 ? '이' : '가'; };
+/* 주간 보고. 월요일부터 일요일까지. 지난주 것이 없으면 이번 주를 보여 준다 */
+const fmDue = () => { if (!fmOn()) return ''; const m = addD(monOf(day()), -7); return Object.keys(S.st.h).some(d => d >= m && d < addD(m, 7)) && (S.st.sent || '') < m ? m : ''; };
+function fmRep(m) {
+  const lh = (S.lh || []).filter(x => x.d >= m && x.d < addD(m, 7));
+  const D = Array.from({ length: 7 }, (_, i) => addD(m, i)), h = S.st.h, hv = d => d === day() ? ((S.st.k[d] || 0) >= S.st.c.n ? 'y' : isRest(d, S.st.c) ? 'r' : '') : h[d], y = D.filter(d => hv(d) === 'y').length, r = D.filter(d => hv(d) === 'r').length, n = D.filter(d => hv(d) === 'n').length, inW = d => d && d >= m && d < addD(m, 7);
+  const min = D.reduce((t, d) => t + dayMin(d), 0), by = TK.map(s => [s, D.reduce((t, d) => t + ((S.log[d] || {})[s] || 0), 0)]).filter(x => x[1] >= 1).map(([s, x]) => `${tn(s)} ${hm(x)}`), P = UNITS.filter(u => inW((S.units[u.id] || {}).pd)).map(u => u.t), C = UNITS.filter(u => u.sem && inW(upk(u.id).d) && upk(u.id).st === 'ok').map(u => u.t);
+  return [`[IEN Mate 주간 보고] ${md(m)} ~ ${md(D[6])}${D[6] >= day() ? ' (아직 진행 중)' : ''}`, `약속 지킨 날: ${y}일 / ${y + n}일${r ? ` (쉬는 날 ${r}일)` : ''}`, `공부한 시간: ${min >= 1 ? hm(min) : '없음'}${by.length ? ` (${by.join(', ')})` : ''}`, ...(lh.length ? [`집중 잠금: ${lh.length}번 가운데 ${lh.filter(x => x.ok).length}번 끝까지, 중간에 포기 ${lh.filter(x => !x.ok).length}번, 나간 횟수 ${lh.reduce((a, x) => a + x.o, 0)}번`] : []), `새로 통과한 단원: ${P.length ? `${P.length}개 (${P.join(', ')})` : '없음'}`, ...(C.length ? [`기출로 확인한 단원: ${C.length}개 (${C.join(', ')})`] : []), ...(fv.why && n ? ['못 지킨 날: ' + D.filter(d => hv(d) === 'n').map(d => `${md(d)} ${S.st.w[d] || ''}`.trim()).join(' / ')] : []), `앞으로의 약속: ${fmSay(S.st.p || S.st.c)}`].join('\n');
+}
+/* 시각 고르는 바퀴. 값은 숨은 칸 #ft에 'HH:MM'으로 들어간다. 줄 높이 TPR은 index.html의 .tw와 같아야 한다 */
+const TPR = 44, t2 = n => String(n).padStart(2, '0'), tpSay = t => { const [h, m] = t.split(':').map(Number); return `${h < 12 ? '오전' : '오후'} ${h % 12 || 12}:${t2(m)}`; };
+const tpM = m => [...new Set([...Array.from({ length: 12 }, (_, i) => i * 5), m])].sort((a, b) => a - b); // 예전에 5분 단위가 아닌 시각을 골랐으면 그 분도 보여 준다
+const tpNote = (t, n) => { const [h, m] = t.split(':').map(Number), e = h * 60 + m + n * BLOCK; return e > 1440 ? `<b>${n}칸을 하면 자정을 넘어요.</b> 그날 약속을 못 지킨 것으로 남을 수 있으니 조금 일찍 잡으세요.` : `<b>${tpSay(t)}</b>에 잠기고, ${n}칸을 하면 <b>${e === 1440 ? '자정' : tpSay(t2(Math.floor(e / 60)) + ':' + t2(e % 60))}</b>쯤 끝나요.`; };
+function tpHtml(t, n) {
+  const [h, m] = t.split(':').map(Number), M = tpM(m), col = (k, lab, L, i) => `<div class="tw" data-tw="${k}" role="spinbutton" tabindex="0" aria-label="${lab}" aria-valuemin="0" aria-valuemax="${L.length - 1}" aria-valuenow="${i}" aria-valuetext="${L[i]}">${L.map((x, j) => `<div data-i="${j}"${j === i ? ' class="on"' : ''}>${x}</div>`).join('')}</div>`;
+  return `<div class="gap" style="gap:12px" role="group" aria-labelledby="tpl"><p id="tpl">공부를 시작할 시각</p><input type="hidden" id="ft" value="${esc(t)}"><div class="tpb" data-m="${M.join()}">${col('a', '오전, 오후', ['오전', '오후'], h < 12 ? 0 : 1)}${col('h', '시', [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], h % 12)}<span aria-hidden="true">:</span>${col('m', '분', M.map(t2), M.indexOf(m))}</div><p class="mu" id="tpn" role="status">${tpNote(t, n)}</p></div>`;
+}
+const tpIx = e => e._t ?? Math.max(0, Math.min(e.children.length - 1, Math.round(e.scrollTop / TPR)));
+function tpRead() { // 바퀴 세 개를 읽어 칸과 안내를 고친다
+  const b = app.querySelector('.tpb'), f = document.getElementById('ft'); if (!b || !f) return;
+  const [a, h, m] = [...b.querySelectorAll('.tw')].map(e => { const i = tpIx(e); if (+e.getAttribute('aria-valuenow') !== i) { e.querySelector('.on')?.classList.remove('on'); e.children[i].classList.add('on'); e.setAttribute('aria-valuenow', i); e.setAttribute('aria-valuetext', e.children[i].textContent); } return i; });
+  const t = t2(a * 12 + h) + ':' + t2(+b.dataset.m.split(',')[m]); if (f.value === t) return; f.value = fv.tt = t; tpDraw();
+}
+function tpDraw() { const t = document.getElementById('ft').value; document.getElementById('tpn').innerHTML = tpNote(t, +document.getElementById('fn').value); }
+function tpTo(e, i, now) { i = Math.max(0, Math.min(e.children.length - 1, i)); e._t = i; e.scrollTo({ top: i * TPR, behavior: now || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' }); tpRead(); }
+const tpInit = () => { const L = [...app.querySelectorAll('.tw')]; L.forEach(e => { e._t = +e.getAttribute('aria-valuenow'); }); L.forEach(e => tpTo(e, e._t, 1)); }; // 셋을 먼저 정해 두어야 0에서 읽지 않는다
+app.addEventListener('scroll', e => { const w = e.target; if (!w.dataset?.tw) return; if (w._t != null && Math.abs(w.scrollTop - w._t * TPR) < 2) w._t = null; tpRead(); }, true);
+for (const k of ['touchstart', 'wheel']) app.addEventListener(k, e => { const w = e.target.closest?.('.tw'); if (w) w._t = null; }, { passive: true }); // 손으로 돌리기 시작하면 저절로 가던 곳은 잊는다
+app.addEventListener('keydown', e => { const w = e.target.closest?.('.tw'), d = { ArrowUp: -1, ArrowDown: 1, Home: -99, End: 99 }[e.key]; if (!w || !d) return; e.preventDefault(); tpTo(w, tpIx(w) + d); });
+app.addEventListener('click', e => { const r = e.target.closest('.tw [data-i]'); if (r) tpTo(r.parentElement, +r.dataset.i); });
+const rsNote = r => r.length ? `${rsSay(r)}에 쉬고, 일주일에 ${7 - r.length}일 공부해요.` : '쉬는 날 없이 매일 공부해요. 하루쯤은 쉬는 편이 오래 가요.';
+function fmView() {
+  const f = S.st, on = fmOn(), c = on ? f.p || f.c : fv.d || (f && f.c) || FC(), opt = (id, v, L) => sel(id, String(v), L.map(([k, t]) => [String(k), t]));
+  const form = `<form id="fmf" class="gap" style="gap:16px;max-width:560px">${tpHtml(fv.tt || c.t, c.n)}<label class="f">하루에 적어도${opt('fn', c.n, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => [n, `${n}칸 (약 ${hm(n * BLOCK)})${n === 1 ? ' · 처음이면 추천' : ''}`]))}</label><div class="gap" style="gap:8px"><p id="frl">쉬는 날 <span class="sm mu">여러 날을 골라도 돼요</span></p><input type="hidden" id="fr" value="${rsOf(c).join()}"><div class="wdp" role="group" aria-labelledby="frl">${WDO.map(i => `<button type="button" class="chip" data-a="fmrd" data-v="${i}" aria-pressed="${rsOf(c).includes(i)}" aria-label="${WD[i]}요일">${WD[i]}</button>`).join('')}</div><p class="sm mu" id="frn" role="status">${rsNote(rsOf(c))}</p></div><div><button class="b p">${on ? '내일부터 이렇게 바꾸기' : '강제 모드 켜기'}</button></div><p class="sm" role="status">${fv.said}</p></form>`;
+  const rules = `<div class="sum sec"><h2>켜면 이렇게 돼요</h2><ul><li><b>약속 시각에 저절로 잠겨요.</b> 그때까지 칸을 못 채웠으면, 앱을 연 순간부터 남은 칸만큼 공부 화면만 열려요. ${lfOn() ? '약속한 칸을 다 끝내면 시간이 남아도 풀려요.' : ''}</li><li><b>복습 잠금.</b> 오늘 복습을 끝내야 새 단원이 열려요. 급할 때는 일주일에 두 번 풀 수 있어요.</li><li><b>매일 약속.</b> 정한 칸을 못 채운 날은 다음에 열 때 이유를 한 줄 적어야 해요. 밀린 공부가 쌓이거나 기록이 깎이지는 않아요.</li><li><b>주간 보고.</b> 일주일 결과를 짧은 글로 만들어 줘요. 믿을 만한 사람에게 보내세요.</li><li><b>끄거나 바꾸는 것은 다음 날부터예요.</b> 하기 싫은 순간에 꺼 버리지 못하게요.</li></ul><p class="sm mu">단원 공부, 시험형 문제, 모의시험, 과제 한 칸이 각각 한 칸이에요. 15분 넘게 한 복습도 한 칸으로 세요. 앱을 아예 안 여는 날은 막지 못하고, 못 지킨 날로 남아요.</p></div>`;
+  if (!on) return `<section class="w gap" style="gap:28px">${backB()}<div class="gap" style="gap:6px"><h1>강제 모드</h1><p>지금 바로 잠그거나, 매일 정한 시각에 저절로 잠기게 할 수 있어요.</p></div>${lkBox()}<div class="gap"><h2>매일 저절로 잠기게 하기</h2><p class="mu">처음에는 꼭 지킬 수 있는 만큼만 약속하세요.</p>${rules}${form}</div></section>`;
+  const due = fmDue(), m = due || monOf(day()), D = Array.from({ length: 28 }, (_, i) => addD(day(), i - 27)).filter(d => d >= addD(monOf(day()), -21)), txt = fmRep(m);
+  return `<section class="w gap" style="gap:34px">${backB()}<div class="gap" style="gap:6px"><h1>강제 모드</h1><p>지금 약속: <b>${fmSay(f.c)}</b></p>${f.p ? `<p>내일부터: <b>${fmSay(f.p)}</b></p>` : ''}${f.off ? '<p><b>내일부터 꺼져요.</b> 오늘까지는 그대로예요.</p>' : ''}</div>${lkBox()}
+  <div class="gap" id="rep"><div><h2>주간 보고${due ? ' <span class="sm" style="font-weight:500">지난주</span>' : ' <span class="sm" style="font-weight:500">이번 주, 진행 중</span>'}</h2><p class="mu">친구나 부모님처럼 기다려 줄 사람을 한 명 정해서 매주 보내세요. 저절로 보내지지는 않아요.</p></div><pre class="rep" id="rpt">${esc(txt)}</pre><div class="row"><button class="b p" data-a="fmsend" data-v="${due}">복사해서 보내기</button><button class="chip" data-a="fmwhy" aria-pressed="${!!fv.why}">못 지킨 이유도 넣기</button></div><p class="sm" role="status">${fv.rs}</p></div>
+  <div class="gap"><h2>약속을 지킨 날</h2><div class="fmd">${D.map(d => { const x = d === day() ? ((f.k[d] || 0) >= f.c.n ? 'y' : 't') : f.h[d] || ''; return `<span class="x${x}" title="${md(d)}"><b>${+d.slice(8)}</b><i role="img" aria-label="${md(d)} ${{ y: '지킴', n: '못 지킴', r: '쉬는 날', t: '오늘' }[x] || '기록 없음'}">${{ y: '✓', n: '×', r: '쉼', t: '오늘' }[x] || ''}</i></span>`; }).join('')}</div></div>
+  <div class="gap"><h2>휴대폰으로 알림 받기</h2><p class="mu">앱이 닫혀 있으면 알림을 못 보내요. 약속 시각을 휴대폰 캘린더에 매주 되풀이되는 일정으로 넣어 두세요.</p>${calB('fmcal', '휴대폰 캘린더에 넣기', fmG())}${calN()}<p class="sm" role="status">${fv.cal}</p><p class="sm mu">휴대폰에서 누르세요. 나중에 시각을 바꾸면 예전 일정을 지우고 다시 넣어야 해요.</p></div>
+  <div class="gap"><h2>약속 바꾸기</h2>${form}</div>${rules}
+  <div class="gap"><h2>강제 모드 끄기</h2><p class="mu">지금 꺼도 오늘까지는 그대로이고 내일부터 꺼져요.</p><div><button class="b s" data-a="fmoff">${f.off ? '끄지 않고 계속하기' : '내일부터 끄기'}</button></div></div></section>`;
+}
+function fmSave() {
+  const g = id => document.getElementById(id).value, c = { t: g('ft'), n: +g('fn'), r: g('fr') ? g('fr').split(',').map(Number).sort() : [] }; if (!/^\d\d:\d\d$/.test(c.t)) return; fv.tt = '';
+  if (!fmOn()) {
+    const T = day(), n = S.plan ? S.plan.items.filter(i => i.done && (i.k === 'learn' || i.k === 'work')).length : 0, o = S.st || {};
+    S.st = { on: T, off: '', c, p: null, k: { ...(o.k || {}), [T]: n }, h: o.h || {}, e: new Date().toTimeString().slice(0, 5) >= c.t ? day(1) : T, w: o.w || {}, by: o.by || [], sent: o.sent || '' }; fv = { said: new Date().toTimeString().slice(0, 5) >= c.t ? '켰어요. 오늘은 약속 시각이 이미 지나서, 약속은 내일부터 세요. 복습 잠금은 바로 시작돼요.' : '켰어요. 오늘부터 시작이에요.', cal: '', rs: '' };
+  } else { const a = S.st.c; if (a.t === c.t && a.n === c.n && rsOf(a).slice().sort().join() === c.r.join()) { S.st.p = null; fv.said = '지금 약속과 같아요.'; } else { S.st.p = { ...c, from: day(1) }; fv.said = '내일부터 바뀌어요. 오늘은 지금 약속 그대로예요.'; } }
+  save(); render(); scrollTo(0, 0);
+}
+function fmWhy() {
+  const r = document.getElementById('fgr').value.trim(); if (r.length < 3) { document.getElementById('fgs').textContent = '조금만 더 적어 주세요.'; return; }
+  for (const d of fmMiss()) S.st.w[d] = r; fv.tip = fmTip(r); save(); go('today');
+}
+const fmG = () => { const x = fmIcs(), g = k => new RegExp('^' + k + ':(.*)$', 'm').exec(x)[1].trim(); return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(g('SUMMARY')) + '&dates=' + g('DTSTART') + '/' + g('DTEND') + '&recur=' + encodeURIComponent('RRULE:' + g('RRULE')) + '&details=' + encodeURIComponent(g('DESCRIPTION') + '\n' + APPU); };
+const fmIcs = () => {
+  const c = S.st.p || S.st.c; let d = day(); if (S.st.p || new Date().toTimeString().slice(0, 5) >= c.t) d = addD(d, 1); while (isRest(d, c)) d = addD(d, 1);
+  const [h, m] = c.t.split(':').map(Number), p2 = n => String(n).padStart(2, '0'), s = new Date(d + 'T' + c.t), e = new Date(+s + Math.min(c.n * BLOCK, 250) * 6e4), f = x => dstr(x).replace(/-/g, '') + 'T' + p2(x.getHours()) + p2(x.getMinutes()) + '00', B = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'].filter((_, i) => !rsOf(c).includes(i));
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//IEN Mate//KO', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT', 'UID:ienmate-promise-' + Date.now() + '@ienmate', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]|\.\d+/g, ''), 'DTSTART:' + f(s), 'DTEND:' + f(e), 'RRULE:FREQ=WEEKLY;BYDAY=' + B.join(','), `SUMMARY:공부 약속 ${c.n}칸 (IEN Mate)`, 'DESCRIPTION:앱을 열고 복습부터 시작하세요.', 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:공부할 시간이에요', 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
+};
+const FACT = {
+  fmr(v) { const e = document.getElementById('fgr'); e.value = v; e.focus({ preventScroll: true }); },
+  fmopen() { if (fmLeft() <= 0 || !lk) return; S.st.by = S.st.by.concat(day()).slice(-40); save(); const x = lk; lk = null; begin({ k: 'learn', u: x.u }, x.idx); },
+  fmwhy() { fv.why = fv.why ? 0 : 1; const y = scrollY; render(); scrollTo(0, y); app.querySelector('[data-a=fmwhy]').focus({ preventScroll: true }); },
+  async fmsend(v) {
+    const t = document.getElementById('rpt').textContent; let ok = 0; try { ok = await Promise.race([navigator.clipboard.writeText(t).then(() => 1), new Promise(r => setTimeout(r, 1500, 0))]); } catch (e) {}
+    if (!ok) { const x = document.createElement('textarea'); x.value = t; document.body.append(x); x.select(); try { ok = document.execCommand('copy') ? 1 : 0; } catch (e) {} x.remove(); }
+    if (ok && v) { S.st.sent = v; save(); } fv.rs = ok ? '복사했어요. 카카오톡이나 문자에 붙여 넣어 보내세요.' : '복사하지 못했어요. 위의 글을 길게 눌러 직접 복사해 주세요.';
+    if (view !== 'fm') return; const p = app.querySelector('#rep [role=status]'); if (p) p.textContent = fv.rs;
+  },
+  async fmcal() {
+    let m = '파일을 넘겼어요. 그 파일을 열고 캘린더 앱에서 ‘추가’를 누르면 끝나요.'; if (DL === undefined) await Promise.race([dlP, new Promise(r => setTimeout(r, 4000))]); const D = DL;
+    if (!D) m = '이 화면에서는 파일을 저장할 수 없어요. 휴대폰 알람 앱에서 같은 시각에 매일 울리게 맞춰도 돼요.'; else try { await D.save({ filename: 'study-promise.ics', data: fmIcs() }); } catch (e) { m = e?.code === 'declined' ? '저장을 취소했어요. 필요하면 다시 눌러 주세요.' : '지금은 저장하지 못했어요. 잠시 뒤에 다시 눌러 주세요.'; }
+    fv.cal = m; if (view !== 'fm') return; const y = scrollY; render(); scrollTo(0, y); app.querySelector('[data-a=fmcal]')?.focus({ preventScroll: true });
+  },
+  fmoff() { S.st.off = S.st.off ? '' : day(1); save(); const y = scrollY; render(); scrollTo(0, y); app.querySelector('[data-a=fmoff]').focus({ preventScroll: true }); }
+};
+/* ---------- 집중 잠금 ----------
+   S.lk: {id, d 날, n 약속한 분, x 나가서 늘어난 분, g 공부한 초, o 나간 횟수, a 마지막으로 화면을 본 때, k 시작할 때 칸 수, au 약속 시각에 저절로, b 안 씀(예전 기록), bu 쉬는 시간이 끝나는 때, p 종이로 공부하는 과목, pg 종이 공부 초}
+   S.lh: 지난 잠금 {d, n, x, g, o, ok}. 진행은 1초마다 이 기기에, 1분마다 S에 저장한다.
+   공부하는 화면이 앞에 있고 손을 움직일 때만 시간이 간다. 웹 화면이라 다른 앱은 못 막는다 */
+const LKV = { hub: 1, prep: 1, hand: 1, mx: 1, work: 1, write: 1, words: 1, graphs: 1, paper: 1, sum: 1, units: 0, lock: 0, lkhome: 0, lkpaper: 1, lkquit: 0 }; // 잠근 동안 열 수 있는 화면. 1이면 시간이 간다
+const LKS = '오늘 공부를 여기서 포기합니다', LKG = 10, LKW = 60;
+let lkPh = 0, lkn = 25, act = Date.now(), lkm = null, lkq = 0, lke = null, wl = null;
+/* 오늘 분량을 끝내면 시간이 남아도 풀린다(S.lf가 0이면 끔). 저절로 잠긴 것은 약속한 칸, 직접 잠근 것은 오늘 순서가 기준이다.
+   대충 눌러서 풀지 못하게 잠근 동안 끝낸 것마다 최소 시간이 있다: 한 칸 10분, 복습 3분. 나가서 늘어난 시간은 그대로 더한다.
+   S.lk.dn: 잠글 때 끝나 있던 최소 시간 합, q: 잠글 때 오늘 순서의 수 */
+const lfOn = () => S.lf !== 0, lkMinOf = L => L.reduce((t, i) => t + (i.done ? i.k === 'review' ? 3 : 10 : 0), 0), lkPlan = () => S.plan && S.plan.date === day() ? S.plan.items : [];
+function lkFin() { // 끝냈으면 채워야 할 최소 분, 아니면 0
+  const L = S.lk; if (!L || !lfOn() || L.d !== day()) return 0;
+  if (L.au) { const k = fmOn() ? S.st.k[L.d] || 0 : 0; return fmOn() && k > L.k && k >= S.st.c.n ? (k - L.k) * 10 : 0; }
+  const it = lkPlan(), m = lkMinOf(it) - L.dn; return L.dn !== undefined && it.length && it.length >= L.q && m > 0 && it.every(i => i.done) ? m : 0;
+}
+const lkLeftM = () => lkPlan().reduce((t, i) => t + (i.done ? 0 : i.k === 'review' ? mint(todo()) : i.k === 'test' ? 15 : BLOCK), 0), lkMin = () => lkn === 'all' ? lkLeftM() || 25 : lkn;
+const lkNeed = () => { const f = lkFin(); return ((f ? Math.min(f, S.lk.n) : S.lk.n) + S.lk.x) * 60; }, lkRest = () => Math.max(0, lkNeed() - S.lk.g), mss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+const lkBrk = () => S.lk && S.lk.bu > Date.now();
+const lkIdle = () => (view === 'lkpaper' || /^(hand|mx)$/.test(view) && !ses ? 15 : view === 'write' && !ses ? 8 : 5) * 6e4;
+const lkOnStudy = () => ses ? ses.step !== 'end' : !!LKV[view];
+const lkKeep = () => { try { S.lk ? localStorage.setItem('ienlock', JSON.stringify({ id: S.lk.id, g: S.lk.g, a: S.lk.a, pg: S.lk.pg })) : localStorage.removeItem('ienlock'); } catch (e) {} };
+const lkWake = async () => { try { if (S.lk && !document.hidden && (!wl || wl.released)) wl = await navigator.wakeLock.request('screen'); } catch (e) {} };
+function lkBegin(n, au) {
+  const T = Date.now(); act = T; lkm = null; lke = null; S.lk = { id: T.toString(36), d: day(), n, x: 0, g: 0, o: 0, a: T, k: fmOn() ? S.st.k[day()] || 0 : 0, au: au ? 1 : 0, b: 0, bu: 0, p: SK[0], pg: {}, dn: lkMinOf(lkPlan()), q: lkPlan().length }; if (pm.bs) poRest(); pm.g = 0; pm.t = T; poKeep(); save(); lkKeep(); lkWake();
+}
+function lkEnd(ok) {
+  const L = S.lk; if (!L) return; const fin = ok && lkFin() && L.g < (L.n + L.x) * 60 ? 1 : 0; for (const s in L.pg) if (L.pg[s] >= 30 && !S.tm) swPut(L.d, s, Math.round(L.pg[s] / 60));
+  if (ok && fmOn()) S.st.k[L.d] = Math.max(S.st.k[L.d] || 0, L.k + Math.floor((fin ? Math.min(L.n, L.g / 60) : L.n) / BLOCK));
+  lke = { d: L.d, n: L.n, x: L.x, g: Math.round(L.g), o: L.o, ok: ok ? 1 : 0, au: L.au, ...(fin ? { fin } : {}) }; S.lh = (S.lh || []).concat(lke).slice(-80); S.lk = null; lkm = null; save(); lkKeep();
+  try { wl && wl.release(); wl = null; if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
+  if (pm.bs) poRest(); pm.t = Date.now(); if (ok && pm.g > 1200) { poDone(); poKeep(); }
+  lkPop(); if (ses) lkBarDraw(); else go('lkend');
+}
+// 약속 시각이 지났는데 칸을 못 채웠으면 저절로 잠근다. 하루에 한 번
+function lkAuto() {
+  if (S.lk || !S.cfg || !fmOn() || fmMiss().length || view === 'setup') return false; const c = S.st.c, T = day(), n = S.st.k[T] || 0;
+  if (S.st.e > T || isRest(T, c) || n >= c.n || new Date().toTimeString().slice(0, 5) < c.t || (S.lh || []).some(x => x.d === T && (x.au || !x.ok))) return false;
+  lkBegin((c.n - n) * BLOCK, 1); lkm = { k: 'auto' }; return true;
+}
+// 화면을 떠났다 온 것을 따진다. 휴대폰 화면을 끈 것과 앱을 닫은 것도 같다
+function lkSeen() {
+  const L = S.lk, T = Date.now(); if (!L || document.hidden) return; let from = L.a; if (L.bu) from = Math.max(from, Math.min(L.bu + 5e4, T)); const gap = (T - from) / 1000; L.a = T;
+  if (gap <= LKG) return; act = T;
+  if (gap > 10800 || L.d !== day() && gap > 600) return lkEnd(0);
+  const add = Math.min(30 - L.x, Math.max(3, Math.min(10, Math.round(gap / 60)))); L.o++; L.x += add; lkm = { k: 'out', gap, add }; save(); lkKeep(); lkPop(); lkBarDraw();
+}
+function lkTick() {
+  if (!S.lk) { poTick(); if (pm.bs || lkm) return; if (!document.hidden && !ses && !document.activeElement?.closest?.('form') && lkAuto()) go('lkhome'); return; }
+  if (document.hidden) return; const L0 = S.lk.a; lkSeen(); const L = S.lk; if (!L) return; const T = Date.now(), dt = Math.min(2, (T - L0) / 1000);
+  if (L.bu && L.bu <= T) { L.bu = 0; act = T; poRest(); lkm = lkm || { k: 'back' }; poBeep(2); save(); lkPop(); }
+  if (!L.bu && !lkm && lkFin() && L.g >= lkNeed()) return lkEnd(1); // 결과 화면에서도 바로 푼다
+  const run = !L.bu && !lkm && lkOnStudy();
+  if (run && T - act > lkIdle()) { lkm = { k: 'idle' }; lkPop(); }
+  else if (run && (document.hasFocus() || view === 'lkpaper')) { const m = Math.floor(L.g / 60); L.g += dt; if (view === 'lkpaper' && !ses) L.pg[L.p] = (L.pg[L.p] || 0) + dt; if (L.g >= lkNeed()) return lkEnd(1); if (Math.floor(L.g / 60) !== m) save(); poTick(dt); }
+  lkKeep(); lkTxt();
+}
+const lkWhy = () => !S.lk ? '' : S.lk.bu ? `쉬는 시간 ${mss((S.lk.bu - Date.now()) / 1000)}` : lkFin() ? '분량 끝! 조금만 더' : !lkOnStudy() ? '공부를 고르세요' : !document.hasFocus() && view !== 'lkpaper' ? '화면을 누르면 다시 가요' : S.lk.o ? `${S.lk.o}번 나갔어요` : '잠금이 풀릴 때까지';
+const lkTxt = () => { document.querySelectorAll('[data-lk=t]').forEach(e => { e.textContent = mss(lkRest()); }); document.querySelectorAll('[data-lk=w]').forEach(e => { const w = lkWhy(); if (e.textContent !== w) e.textContent = w; }); };
+const lkBar = () => S.lk ? `<div class="lkb" id="lkb"><div class="w"><span><b class="tn" data-lk="t">${mss(lkRest())}</b> <span class="sm" data-lk="w">${lkWhy()}</span></span>${!ses && view !== 'lkhome' ? `<button class="b s" data-a="go" data-v="lkhome">공부 고르기</button>` : '<b class="sm">잠금 중</b>'}</div></div>` : ses && lke && lke.ok ? `<div class="lkb ok" id="lkb" role="status"><div class="w"><span><b>${lke.fin ? '오늘 분량을 끝냈어요.' : `${lke.n + lke.x}분을 다 채웠어요.`}</b> <span class="sm">잠금이 풀렸어요.</span></span></div></div>` : '';
+function lkBarDraw() { document.getElementById('lkb')?.remove(); app.insertAdjacentHTML('afterbegin', lkBar()); document.body.classList.toggle('lkd', !!document.getElementById('lkb')); }
+// 화면을 덮는 안내. 누르기 전까지 시간이 안 간다
+function lkPop() {
+  document.getElementById('lkp')?.remove(); const L = S.lk, bu = buOf(); app.inert = !!document.querySelector('#lvp,#ptp,#fop'); if (!lkm && !bu) return;
+  const bk = Math.round((pm.bu - pm.bs) / 6e4) || 5, mu = S.po && S.po.mute, m = bu ? { h: `25분 했어요. ${bk}분 쉬어요`, p: `${bk > 5 ? '네 번을 이어서 했어요. 이번에는 길게 쉬세요. ' : `오늘 ${pm.n}번째예요. `}` + (L ? '이 동안에는 나가도 괜찮아요. 쉬는 시간이 끝나면 1분 안에 돌아오세요. 늦으면 나간 것으로 세요.' : '물을 마시거나 잠깐 걸으세요. 풀던 문제는 그대로 있어요. 다른 앱을 열어 두면 끝나는 소리가 안 날 수 있어요.'), t: 1, b: '그만 쉬고 공부하기' } : lkm.k === 'back' ? { h: '쉬는 시간이 끝났어요', p: '다음 25분을 시작해요.', b: '공부 시작하기' } : lkm.k === 'idle' ? { h: '아직 공부하고 있나요?', p: '한동안 움직임이 없어서 시간을 멈췄어요. 종이로 풀고 있다면 ‘종이로 공부하기’를 쓰세요. 거기서는 15분까지 기다려요.', b: '네, 계속할게요' } : lkm.k === 'auto' ? { h: '약속한 시간이 지나서 잠갔어요', p: `${L.n}분을 채우${lfOn() ? '거나 약속한 칸을 다 끝내' : ''}면 풀려요. 그동안은 공부 화면만 열려요. 다른 앱으로 나가면 시간이 멈추고 더 늘어나요.`, b: '공부 시작하기' } : { h: `${lkm.gap < 90 ? Math.round(lkm.gap) + '초' : Math.round(lkm.gap / 60) + '분'} 동안 나가 있었어요`, p: `${lkm.add > 0 ? `그래서 <b>${lkm.add}분이 늘었어요.</b> ` : '늘어나는 시간은 30분까지라 더 늘리지는 않았어요. '}이번에 ${L.o}번째예요. 이제 ${mss(lkRest())} 남았어요.`, b: '돌아왔어요' };
+  document.body.insertAdjacentHTML('beforeend', `<div id="lkp" class="lkp" role="dialog" aria-modal="true" aria-labelledby="lkh"><div><h1 id="lkh">${m.h}</h1><p>${m.p}</p>${m.t ? `<p class="num" style="font-size:44px" id="lkbt">${mss(Math.max(0, (bu - Date.now()) / 1000))}</p>` : ''}<button class="b p" id="lkok">${m.b}</button>${m.t ? `<p style="margin-top:12px"><button class="b s" id="posn" aria-pressed="${!mu}">알림 소리 ${mu ? '꺼짐' : '켜짐'}</button></p>` : ''}</div></div>`); app.inert = true;
+  const sn = document.getElementById('posn'); if (sn) sn.onclick = () => { ACT.posnd(); const x = S.po.mute; sn.textContent = `알림 소리 ${x ? '꺼짐' : '켜짐'}`; sn.setAttribute('aria-pressed', !x); poBeep(1); };
+  const b = document.getElementById('lkok'); const at = Date.now(); b.onclick = e => { if (!e.detail && Date.now() - at < 1200) return; act = Date.now(); if (pm.bs) poRest(); if (S.lk) { S.lk.bu = 0; S.lk.a = act; save(); } lkm = null; pm.t = act; lkPop(); if (ses) clock(); lkTxt(); lkWake(); }; b.focus({ preventScroll: true });
+}
+const lkPhone = () => `<details class="more"${lkPh ? ' open' : ''}><summary>휴대폰의 다른 앱까지 막기</summary><div class="gap"><p>이 앱은 웹 화면이라 유튜브나 인스타그램이 열리는 것 자체는 못 막아요. 휴대폰에 원래 있는 기능을 같이 켜면 진짜로 못 나가요.</p><div><h3>아이폰: 사용법 유도</h3><ol class="lines" style="font-size:17px"><li>설정, 손쉬운 사용, 사용법 유도에서 켜요.</li><li>같은 화면에서 암호를 정해요. <b>친구나 가족에게 정해 달라고 하고 나는 모르는 게 제일 강해요.</b> Face ID로 끝내기도 꺼 두세요.</li><li>이 앱을 연 채로 측면 버튼을 세 번 누르고 시작을 눌러요. 홈 버튼이 있으면 홈 버튼을 세 번 눌러요.</li><li>세션 설정에서 시간 제한도 정할 수 있어요.</li></ol></div><div><h3>갤럭시: 앱 고정</h3><ol class="lines" style="font-size:17px"><li>설정, 보안 및 개인정보 보호, 기타 보안 설정에서 앱 고정을 켜요.</li><li>최근 앱 화면에서 이 앱의 아이콘을 누르고 ‘이 앱 고정’을 눌러요.</li></ol></div><p class="mis sm" style="padding:14px 16px">아이폰은 사용법 유도 중에 긴급 구조 요청과 충돌 감지가 안 돼요. 혼자 밖에 있을 때는 쓰지 말고, 집에서 급할 때 풀어 줄 사람이 있을 때만 암호를 맡기세요.</p></div></details>`;
+
+const lkBox = () => (lkn === 'all' && !lkLeftM() && (lkn = 25), 0) || `<div class="fmb gap" id="lkx"><div><h2>지금 잠그고 공부하기</h2><p>정한 시간을 채${lfOn() ? '우거나 오늘 순서를 다 끝낼' : '울'} 때까지 공부 화면만 열려요.</p></div><div class="row" role="group" aria-label="잠글 시간">${[25, 50, 75, 100].map(n => `<button class="chip" data-a="lkn" data-v="${n}" aria-pressed="${lkn === n}">${n}분</button>`).join('')}${lfOn() && lkLeftM() ? `<button class="chip" data-a="lkn" data-v="all" aria-pressed="${lkn === 'all'}">오늘 분량 다 할 때까지</button>` : ''}</div><div><button class="b p" data-a="lkgo">${lkn === 'all' ? '오늘 분량만큼 잠그기' : `${lkn}분 잠그기`}</button></div><div class="gap" style="gap:6px">${lkn === 'all' ? `<p>길어도 <b>${hm(lkMin())}</b>이 지나면 풀려요.</p>` : ''}<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b>분량을 끝내면 저절로 풀기</b><button class="b s" style="flex:none" data-a="lkf" aria-pressed="${lfOn()}" aria-label="분량을 끝내면 저절로 풀기">${lfOn() ? '켜짐' : '꺼짐'}</button></div><p class="sm">${lfOn() ? '직접 잠그면 오늘 순서를, 약속 시각에 저절로 잠기면 약속한 칸을 다 끝냈을 때 풀려요. 대충 넘기지 못하게 한 칸에 적어도 10분은 해야 해요.' : '분량을 끝내도 정한 시간을 채워야 풀려요.'}</p></div><ul style="margin:0;padding-left:1.2em;display:grid;gap:6px"><li>공부 화면에 있을 때만 시간이 가요. 가만히 있으면 멈춰요.</li><li>다른 앱으로 10초 넘게 나가면 3분에서 10분씩 늘어나요. 다 합쳐 30분까지예요.</li><li>앱을 껐다 켜도 잠금이 그대로예요.</li><li>뽀모도로가 저절로 켜져요. 25분마다 5분, 네 번째에는 15분 쉬고, 그동안은 나가도 돼요.</li></ul>${lkPhone()}</div>`;
+const LKVIEW = {
+  lkhome() {
+    const it = S.plan.items, t = todo(), n = total(t), row = (h, p, b) => `<div class="un re" style="grid-template-columns:minmax(0,1fr) auto"><div><h3>${h}</h3><p class="sm mu">${p}</p></div>${b}</div>`, L = S.lk, P = it.map((i, k) => [i, k]).filter(([i]) => !i.done);
+    return `<section class="w gap" style="gap:28px"><div class="gap" style="gap:6px"><p class="sm mu">집중 잠금 ${L.n}분${L.x ? ` + 나가서 늘어난 ${L.x}분` : ''}</p><h1>지금은 공부만 할 수 있어요</h1><p>하나를 고르면 시간이 가기 시작해요.${lfOn() && !lkFin() ? (L.au && fmOn() ? ` 약속한 ${S.st.c.n}칸 가운데 <b>${Math.max(0, S.st.c.n - (S.st.k[L.d] || 0))}칸</b>을 더 끝내면 시간이 남아도 풀려요.` : P.length ? ` <b>오늘 순서 ${P.length}개</b>를 다 끝내면 시간이 남아도 풀려요.` : '') : ''}</p></div>
+    ${P.length ? `<div><h2>오늘 순서</h2>${P.map(([i, k], j) => row(itemT(i), i.u ? `<span class="${BY[i.u].s}"><span class="nm">${nmW(BY[i.u].s)}</span></span> · 25분` : i.k === 'review' ? `${n}개 · 약 ${mint(t)}분` : i.k === 'test' ? '섞어서 10문제' : '과제', `<button class="b ${j ? 's' : 'p'}" data-a="start" data-v="${k}">시작</button>`)).join('')}</div>` : `<p class="start">${lkFin() ? `오늘 분량은 다 끝냈어요. 아주 빨리 끝내서 <b class="tn" data-lk="t">${mss(lkRest())}</b>만 더 채우면 풀려요. 틀린 문제를 다시 보세요.` : '오늘 순서는 다 끝냈어요. 남은 시간은 아래에서 골라 채우세요.'}</p>`}
+    <div><h2>다른 공부</h2>${row('종이로 공부하기', 'Past Papers, 노트, 교과서', '<button class="b s" data-a="go" data-v="lkpaper">열기</button>')}${row('손으로 푸는 시험형 문제', '채점 기준으로 직접 채점해요', '<button class="b s" data-a="go" data-v="hand">열기</button>')}${row('모의고사', '시간을 재고 시험지 한 부를 풀어요', '<button class="b s" data-a="go" data-v="mx">열기</button>')}${row('단어 외우기', '카드로 넘겨요', '<button class="b s" data-a="go" data-v="words">열기</button>')}${row('다른 단원', '원하는 단원을 골라요', '<button class="b s" data-a="go" data-v="units">열기</button>')}${ES().length ? row('쓰기', '영어로 답안 쓰기', '<button class="b s" data-a="go" data-v="write">열기</button>') : ''}</div>
+    <p class="sm mu">쉬는 시간까지 <b class="tn" data-po="t">${mss(poLeft())}</b>. 뽀모도로가 켜져 있어서 25분마다 저절로 5분, 네 번째에는 15분 쉬어요.</p>
+    ${lkPhone()}<div><button class="b s" data-a="lkask">급한 일로 그만두기</button></div></section>`;
+  },
+  lkpaper() { const L = S.lk; if (!L) return V.today(); return `<section class="w"><div class="study ${L.p}"><h1>종이로 공부하는 중</h1><p>이 화면을 켜 두고 종이에 푸세요. 15분마다 한 번은 화면을 눌러 주세요. 화면을 끄거나 다른 앱을 열면 나간 것으로 세요.</p><div class="row" role="group" aria-label="과목">${SK.map(s => `<button class="chip" data-a="lkp" data-v="${s}" aria-pressed="${L.p === s}">${nmW(s)}</button>`).join('')}</div><p class="num" style="font-size:clamp(56px,20vw,104px);line-height:1.1" data-lk="t">${mss(lkRest())}</p><p class="mu">끝나면 여기서 보낸 시간이 고른 과목 기록에 저절로 들어가요.</p></div></section>`; },
+  lkquit() { return S.lk ? `<section class="w"><div class="study"><h1>정말 그만둘까요?</h1><p>${mss(lkRest())} 남았어요. 하기 싫은 거라면 5분만 더 해 보세요. 그만두면 기록과 주간 보고에 ‘중간에 포기’로 남아요.</p><form id="lkf" class="gap"><label class="f">아래 문장을 그대로 쓰세요<b style="font-size:20px">${LKS}</b><input id="lki" autocomplete="off" required></label><p class="sm" id="lks" role="status">1분 뒤에 버튼이 눌러져요.</p><div class="row"><button type="button" class="b p" data-a="go" data-v="lkhome">계속 공부하기</button><button class="b s" id="lkq" disabled>그만두기</button></div></form><p class="sm mu">아프거나 위급하면 기다리지 말고 그냥 화면을 닫으세요.</p></div></section>` : V.today(); },
+  lkend() { const e = lke; if (!e) return V.today(); return `<section class="w"><div class="study"><h1>${e.fin ? '오늘 분량 끝! 잠금이 풀렸어요' : e.ok ? '다 채웠어요. 잠금이 풀렸어요' : '잠금이 중간에 끝났어요'}</h1><p>${e.ok ? `공부한 시간 <b>${Math.round(e.g / 60)}분</b>. ${e.o ? `${e.o}번 나가서 ${e.x}분을 더 했어요.` : '한 번도 안 나갔어요.'}` : `${e.n + e.x}분 가운데 <b>${Math.floor(e.g / 60)}분</b>을 했어요. 그만큼은 한 거예요. 다음에는 더 짧게 잡아도 괜찮아요.`}</p><div class="row"><button class="b p" data-a="go" data-v="today">오늘로</button><button class="b" data-a="go" data-v="fm">한 번 더 잠그기</button></div></div></section>`; }
+};
+const LACT = {
+  lkf() { S.lf = lfOn() ? 0 : 1; if (S.lf === 0 && lkn === 'all') lkn = 25; save(); const y = scrollY; render(); scrollTo(0, y); app.querySelector('[data-a=lkf]')?.focus({ preventScroll: true }); },
+  lkn(v) { lkn = v === 'all' ? v : +v; lkPh = app.querySelector('#lkx details')?.open ? 1 : 0; const y = scrollY; render(); scrollTo(0, y); app.querySelector(`[data-a=lkn][data-v="${v}"]`)?.focus({ preventScroll: true }); },
+  lkgo() { if (S.lk) return go('lkhome'); try { if (matchMedia('(min-width:900px)').matches) document.documentElement.requestFullscreen?.().catch(() => {}); } catch (e) {} lkBegin(lkMin()); lkPh = 0; go('lkhome'); },
+  lkp(v) { S.lk.p = v; save(); render(); app.querySelector(`[data-a=lkp][data-v=${v}]`)?.focus({ preventScroll: true }); },
+  lkask() { lkq = Date.now(); go('lkquit'); }
+};
+const lkQuitT = () => { const b = document.getElementById('lkq'); if (!b) return; const l = Math.ceil(LKW - (Date.now() - lkq) / 1000); b.disabled = l > 0; const t = l > 0 ? `${l}초 뒤에 버튼이 눌러져요.` : '이제 누를 수 있어요.', s = document.getElementById('lks'); if (!s.dataset.e && s.textContent !== t) s.textContent = t; };
+function lkGive() { const s = document.getElementById('lks'); if (Date.now() - lkq < LKW * 1000) return; if (document.getElementById('lki').value.trim().replace(/\s+/g, ' ') !== LKS) { s.dataset.e = 1; s.textContent = '문장이 달라요. 그대로 써 주세요.'; return; } lkEnd(0); }
+function lkLoad() { // 껐다 켰을 때. 이 기기에 남은 진행이 더 새것이면 그것을 쓴다
+  lkRdy = 1; if (!S.lk) return lkKeep(); try { const o = JSON.parse(localStorage.getItem('ienlock')); if (o && o.id === S.lk.id) { if (o.g > S.lk.g) { S.lk.g = o.g; S.lk.pg = o.pg || S.lk.pg; } S.lk.a = Math.max(S.lk.a, o.a); } } catch (e) {} lkSeen(); lkWake();
+}
+for (const e of ['pointerdown', 'keydown', 'input', 'wheel', 'touchmove']) addEventListener(e, () => { act = Date.now(); }, { passive: true, capture: true });
+document.addEventListener('paste', e => { if (e.target.id === 'lki') e.preventDefault(); });
+document.addEventListener('visibilitychange', () => { if (!S.lk) return; if (document.hidden) { lkKeep(); save(); } else { lkSeen(); lkWake(); } });
+setInterval(() => { lkTick(); lkQuitT(); const b = document.getElementById('lkbt'); if (b) b.textContent = mss(Math.max(0, (buOf() - Date.now()) / 1000)); poTxt(); }, 1000);
+/* ---------- 뽀모도로 ----------
+   25분 공부하고 5분, 네 번째에는 15분 쉰다. 단원이나 복습에 들어가면 저절로 가고 나오면 멈춘다. 강제 모드에서는 잠근 때부터 저절로 간다. S.po: {mute 소리 끔}
+   pm: 이 기기의 진행 {d 날, g 이번 25분에서 지난 초, n 오늘 끝낸 수, c 이어서 끝낸 수, t 마지막으로 센 때, bs bu 쉬는 시간의 시작과 끝}. 5분 넘게 떠났다 오면 이미 쉰 것이라 25분부터 다시 센다. 잠금 중에는 잠금이 센 시간만 가고 쉬는 시간은 S.lk.bu를 쓴다 */
+const PMW = 1500, PMB = 300, PML = 900, PMI = 6e5; let pm = { d: '', g: 0, n: 0, c: 0, t: 0, bs: 0, bu: 0 }, pmA = null;
+try { pm = { ...pm, ...JSON.parse(localStorage.getItem('ienpo') || '{}') }; } catch (e) {}
+const poOn = () => !!S.lk || !!ses && ses.k !== 'place', poKeep = () => { try { localStorage.setItem('ienpo', JSON.stringify(pm)); } catch (e) {} };
+const poDay = () => { if (pm.d !== day()) { pm.d = day(); pm.n = pm.c = 0; } };
+const poLeft = () => Math.max(0, PMW - (Date.now() - pm.t > PMB * 1000 && !pm.bs ? 0 : pm.g)), buOf = () => S.lk ? S.lk.bu : pm.bu;
+const poHold = () => ses ? ses.k === 'test' && ses.step !== 'end' : mxOn() || view === 'hand' && !!S.hv && S.hv.st === 'do' && !S.hv.off || view === 'write' && wr.t1 > Date.now(); // 시간을 재는 시험 중에는 끊지 않고 끝나면 쉰다
+const poDone = () => { poDay(); pm.n++; pm.c++; pm.g = 0; };
+function poBeep(n) { if (S.po && S.po.mute) return; try { pmA = pmA || new (window.AudioContext || window.webkitAudioContext)(); if (pmA.state === 'suspended') pmA.resume(); for (let i = 0; i < n; i++) { const o = pmA.createOscillator(), g = pmA.createGain(), t = pmA.currentTime + i * .35; o.frequency.value = n > 1 ? 660 : 520; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.18, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .3); o.connect(g).connect(pmA.destination); o.start(t); o.stop(t + .32); } } catch (e) {} }
+function poBreak() { const T = Date.now(); poDone(); pm.bs = T; pm.bu = T + (pm.c % 4 ? PMB : PML) * 1000; if (S.lk) { S.lk.bu = pm.bu; save(); lkKeep(); } poKeep(); poBeep(1); lkPop(); }
+// 쉬는 시간이 끝났다. 쉰 만큼 이번 공부의 시작을 뒤로 민다
+function poRest() { const T = Date.now(), d = pm.bs ? Math.min(T, pm.bu || T) - pm.bs : 0; if (d > 0) { if (ses) ses.t0 += d; if (S.tm) { S.tm.t0 += d; save(); } } pm.bs = pm.bu = 0; pm.t = T; poKeep(); }
+function poTick(dt) { // dt: 잠금이 센 초. 잠금이 없으면 여기서 센다
+  const T = Date.now(); if (pm.bs && !S.lk) { if (pm.bu <= T && !document.hidden) { const old = T - pm.bu > 6e5; poRest(); if (!old) { lkm = { k: 'back' }; poBeep(2); } act = T; lkPop(); } return; }
+  if (document.hidden || lkm || S.lk && S.lk.bu) return; const gap = (T - pm.t) / 1000;
+  if (!poOn()) { if (pm.g >= PMW && gap < PMB && !poHold()) poBreak(); return; } // 시험을 보느라 미룬 쉬는 시간
+  if (dt === undefined && T - act > PMI) return; // 10분 동안 손을 안 대면 멈춘다
+  poDay(); if (gap > PMB) { pm.g = 0; if (gap > 1800) pm.c = 0; } pm.t = T; pm.g = Math.min(PMW, pm.g + (dt === undefined ? Math.min(3, Math.max(0, gap)) : dt)); if (pm.g >= PMW && !poHold()) return poBreak(); poKeep();
+}
+const poTxt = () => { const t = mss(poLeft()); document.querySelectorAll('[data-po=t]').forEach(e => { e.textContent = t; }); };
+const PACT2 = {
+  setgo() { go('ratio'); document.getElementById('sets')?.scrollIntoView(); },
+  posnd() { S.po = { ...S.po, mute: S.po && S.po.mute ? 0 : 1 }; save(); }
+};
+// 만든 사람: 첫 설정 화면과 오늘 화면의 맨 위, 모든 화면의 아래(index.html)에 보인다
+const BYL = '<p class="byl"><img src="icon.svg" alt="" width="46" height="46"><span>IEN 32기 학생들을 위한 비공식 공부 어플입니다.<br><b>제작자: IEN 32기 홍준영</b></span></p>';
+const setBox = () => `<div class="mock gap"><h2 style="font-size:19px">단원 나오는 순서</h2><div class="gap" style="gap:8px"><p class="sm mu">공부 범위</p>${rngB()}${rng() === 'all' ? `<p class="sm mu">단원 순서</p><div class="row" role="group" aria-label="단원 순서">${[[1, '1학기 먼저'], ['mix', '1·2학기 번갈아'], [2, '2학기 먼저']].map(([k, t]) => `<button class="chip" data-a="sem" data-v="${k}" aria-pressed="${(S.cfg.sem || 1) === k}">${t}</button>`).join('')}</div>` : ''}<div class="row">${MS ? `<button class="chip" data-a="base" aria-pressed="${!!S.cfg.base}">수학은 기초부터</button>` : ''}${FE.length ? `<button class="chip" data-a="ebase" aria-pressed="${!!eb()}">경제는 기초부터</button>` : ''}${SK.filter(s => s !== MS && s !== 'econ' && B0(s).length).map(s => `<button class="chip" data-a="gbase" data-v="${s}" aria-pressed="${bOn(s)}">${bName(s)}${/^fm$/.test(s) ? '는' : '은'} 기초부터</button>`).join('')}${SK.some(k => !/^(math|tech|fm)$/.test(k)) ? `<button class="chip" data-a="easy" aria-pressed="${ez()}">단원마다 쉬운 단계 먼저${SK.some(k => /^(math|tech|fm)$/.test(k)) ? ' (수학 과목들 제외)' : ''}</button>` : ''}</div>${MS && S.cfg.base ? `<p class="sm mu">${FB.some(u => !okd(u)) ? `수학 기초 ${FB.filter(okd).length}/${FB.length}. 다 끝내면 본 과정이 이어서 나와요.` : '수학 기초를 모두 끝냈어요. 이제 본 과정이 나와요.'}</p>` : ''}${eb() && FE.some(u => !okd(u)) ? `<p class="sm mu">경제 기초 ${FE.filter(okd).length}/${FE.length}. 다 끝내면 본 과정이 이어서 나와요.</p>` : ''}${SK.filter(s => s !== MS && s !== 'econ' && bOn(s) && B0(s).some(u => !okd(u))).map(s => `<p class="sm mu">${bName(s)} 기초 ${B0(s).filter(okd).length}/${B0(s).length}. 다 끝내면 본 과정이 이어서 나와요.</p>`).join('')}${S.cfg.sem === 2 ? '<p class="sm mu">1학기말 시험이 남아 있다면 시험 전에는 ‘1학기 먼저’로 돌려 두세요.</p>' : ''}</div></div>`;
+const TABS = { today: '오늘', review: '복습', units: '단원', words: '단어', mx: '모의고사', paper: '기출', write: '쓰기', graphs: '자료실', ratio: '목표' };
+const nav = () => `<nav aria-label="메뉴"><div class="w"><b class="brand"><img src="icon.svg" alt="" width="26" height="26">IEN Mate</b>${Object.entries(TABS).filter(([k]) => k !== 'write' || ES().length).map(([k, t]) => `<button data-a="go" data-v="${k}"${(view === k || k === 'today' && /^(work|rec|fm|lock|lap)$/.test(view) || k === 'paper' && view === 'hand' || k === 'today' && /^(prep|how)$/.test(view) || k === 'review' && view === 'sum' || k === 'units' && view === 'hub') ? ' aria-current="page"' : ''}>${t}${k === 'review' && total(todo()) ? ' ' + total(todo()) : k === 'today' && wkRem().length ? '<span class="rdot" role="img" aria-label="과제 알림 있음"></span>' : ''}</button>`).join('')}</div></nav>`;
+const sel = (id, v, a) => `<select id="${id}" name="${id}">${a.map(([k, t]) => `<option value="${esc(k)}"${k === v ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
+// 과목 세 개 고르기. sdr: 고르는 중인 목록. 세 개가 되면 바로 바뀐다
+// 처음에는 아무것도 안 골라진 채로 시작한다
+let sdr = null, smsg = '';
+const pkd = () => sdr || (S.cfg || pick3 ? SK : []);
+function subBox() {
+  const a = pkd(), row = (h, L) => `<div class="gap" style="gap:8px"><p class="sm mu">${h}</p><div class="row" role="group" aria-label="${h}">${L.map(s => `<button type="button" class="chip" data-a="sub3" data-v="${s}" aria-pressed="${a.includes(s)}">${/^(math|tech|fm)$/.test(s) ? SUBJECTS[s].en : `${SUBJECTS[s].ko} <span class="sm" lang="en">${SUBJECTS[s].en}</span>`}</button>`).join('')}</div></div>`;
+  return `<div class="gap" id="sb3"><div><h2>공부할 과목 세 개</h2><p class="mu">IFY에서 듣는 과목을 고르세요. ${a.length === 3 ? '바꾸려면 하나를 눌러서 빼고 다른 과목을 고르세요.' : `<b>${3 - a.length}개를 더 고르세요.</b>`}</p></div>${row('수학', ['math', 'tech', 'fm'])}${row('과학', ['chem', 'bio'])}${row('사회와 경영', ['econ', 'biz'])}<p class="sm" role="status">${smsg}</p>${a.includes('fm') ? '<p class="sm mu">Further Maths는 보통 Technical Maths와 이어져 있어요. 이 조합으로 들을 수 있는지 센터에 확인하세요.</p>' : ''}${a.includes('chem') ? '<p class="sm mu">화학은 센터 실라버스에 주제 목록이 없어서, 보통의 대학 예비 과정에 맞춰 만들었어요. 수업에서 받은 범위와 꼭 비교하세요.</p>' : ''}${S.cfg ? '<p class="sm mu">과목을 바꿔도 공부 기록은 지워지지 않아요. 다시 고르면 그대로 돌아와요.</p>' : ''}</div>`;
+}
+function sub3(v) {
+  const keep = [...document.querySelectorAll('#setup select,#setup input')].map(e => [e.id, e.value]); let a = pkd().slice(); smsg = '';
+  const sw = { math: 'tech', tech: 'math' }[v];
+  if (a.includes(v)) a = a.filter(x => x !== v); else if (sw && a.includes(sw)) { a[a.indexOf(sw)] = v; smsg = 'Integrated Maths와 Technical Maths는 함께 들을 수 없어서 바꿨어요.'; } else if (a.length >= 3) smsg = '세 개까지예요. 먼저 하나를 눌러서 빼세요.'; else a.push(v);
+  if (a.length === 3 && subsOk(a)) { sdr = null; const same = a.every(x => SK.includes(x)); if (S.cfg) { S.cfg.subs = a; } else pick3 = a; useSubs(); if (S.cfg && !same) { tidy(); replan(); save(); smsg = smsg || '과목을 바꿨어요.'; } } else sdr = a;
+  const y = scrollY; render(); for (const [i, x] of keep) { const e = document.getElementById(i); if (e && e.tagName === 'SELECT' ? [...e.options].some(o => o.value === x) : e) { e.value = x; if (/^cur-/.test(i)) tarFit(i.slice(4)); } } const dn = document.getElementById('degn'); if (dn) dn.innerHTML = degNote(DEG[document.getElementById('deg').value] || DEG.none); scrollTo(0, y);
+  document.querySelector(`[data-a=sub3][data-v=${v}]`).focus({ preventScroll: true });
+}
+const V = {
+  setup() {
+    const dd = v => Object.fromEntries(ALLS.map(s => [s, v])), c = S.cfg || { cur: dd('C'), tar: dd('A'), base: 0, deg: 'none', max: 8, ex: {} }, g = GR.map(x => [x, `${x} ${PC[x]}`]), P = S.cfg ? SK : ALLS.filter(x => pkd().includes(x)), ok3 = P.length === 3;
+    return `<div class="hero"><div class="w" style="grid-template-columns:minmax(0,1fr)"><div class="gap">${S.cfg ? backB() : ''}${BYL}<h1>${S.cfg ? '설정 바꾸기' : '지금 위치부터 정해요'}</h1><p>예상 성적은 출발점일 뿐이에요. 여기에 맞춰 과목 비율과 오늘 할 공부를 정해 줄게요.</p></div></div></div>
+    <section class="w">${ppNote(0)}${WEB && IOS && !HOME && !S.cfg ? '<div class="ppn" id="hmn"><div><p><b>먼저 홈 화면에 추가하세요.</b></p><p>사파리의 공유 버튼을 누르고 ‘홈 화면에 추가’를 고른 다음, 홈 화면의 아이콘으로 열어서 시작하세요. 사파리에서만 쓰면 오래 안 열었을 때 기록이 지워질 수 있어요.</p></div></div>' : ''}<form id="setup" class="gap" style="max-width:640px;gap:26px">${S.cfg ? '' : '<div class="row"><button type="button" class="b s" data-a="bkr">백업한 기록 불러오기</button></div>'}${subBox()}<div class="gap"><h2>예상 성적과 목표</h2>${S.cfg || !P.length ? '' : '<p class="mu sm">C와 A는 예시예요. 받은 예상 성적으로 바꿔 주세요.</p>'}
+    ${P.length ? '<div class="set sm mu"><span></span><span>지금 예상</span><span>목표</span></div>' : '<p>위에서 과목을 고르면 여기에 하나씩 나와요.</p>'}${P.map(s => `<div class="set ${s}"><span class="nm">${nmW(s)}</span>${sel('cur-' + s, c.cur[s], g).replace('<select', '<select aria-label="' + SUBJECTS[s].ko + ' 지금 예상 성적"')}${sel('tar-' + s, c.tar[s], tarG(c.cur[s])).replace('<select', '<select aria-label="' + SUBJECTS[s].ko + ' 목표 성적"')}</div>`).join('')}${P.length ? TARN : ''}</div>
+    <div class="gap" style="gap:10px">${degBox('deg', c.deg, '대학에서 전공할 학과')}<div class="maj" id="degn" aria-live="polite">${degNote(DEG[c.deg] || DEG.none)}</div><p class="sm mu">학과마다 원하는 과목이 달라요. 위에서 고른 과목과 맞는지 확인하세요.</p></div>
+    ${(ok3 ? SK : []).map(s => s === MS ? `<label class="f">수학은 어디서부터 할까요?${sel('base', String(+!!c.base), [['0', `바로 ${SUBJECTS[MS].en}부터`], ['1', '기초부터 차근차근 (오랜만이거나 처음이면)']])}</label>` : s === 'econ' ? `<label class="f">경제는 어디서부터 할까요?${sel('eb', S.cfg ? (eb() ? '2' : '1') : '2', [['2', '경제 기초부터 (처음이거나 어려우면)'], ['1', S.cfg && !ez() ? '바로 본 과정부터' : '본 과정부터, 단원마다 쉬운 단계 먼저']])}</label>` : B0(s).length ? `<label class="f">${s === 'fm' ? 'Further Maths는' : bName(s) + '은'} 어디서부터 할까요?${sel('gb-' + s, S.cfg ? String(+bOn(s)) : s === 'fm' ? '0' : '1', s === 'fm' ? [['0', '바로 Further Maths부터'], ['1', '앞의 수학 다지기부터 (행렬, 벡터, 미분이 헷갈리면)']] : [['1', `${bName(s)} 기초부터 (처음이거나 어려우면)`], ['0', S.cfg && !ez() ? '바로 본 과정부터' : '본 과정부터, 단원마다 쉬운 단계 먼저']])}</label>` : '').join('\n    ')}
+    <label class="f">하루에 할 25분 공부${sel('level', String(S.level), Array.from({ length: Math.max(30, S.level) }, (_, i) => i + 1).map(n => [String(n), `${n}칸 (약 ${Math.floor(n * 25 / 60) ? Math.floor(n * 25 / 60) + '시간' + (n * 25 % 60 ? ' ' : '') : ''}${n * 25 % 60 ? n * 25 % 60 + '분' : ''})${n === 3 ? ' · 처음이면 추천' : ''}`]))}<span class="sm mu" style="font-weight:400">1칸부터 30칸까지 고를 수 있어요. 8칸보다 적게 고르면 일주일에 5일을 채울 때마다 한 칸씩, 8칸까지 자동으로 늘어요. 9칸부터는 고른 그대로 있어요.</span></label>
+    ${P.length ? `<div class="gap" style="gap:10px"><h2>가장 가까운 시험 날짜</h2><p class="sm mu">몰라도 돼요. 넣으면 시험이 가까운 과목에 시간을 더 줘요. 나중에 목표 탭에서 바꿀 수 있어요.</p>${exIn('ex', c.ex || {}, P)}</div>` : ''}
+    <div class="row"><button class="b p"${pkd().length !== 3 ? ' disabled' : ''}>${S.cfg ? '다 했어요' : '오늘 할 공부 받기'}</button>${S.cfg || ok3 ? '' : `<span class="sm mu">과목을 ${3 - P.length}개 더 고르면 시작할 수 있어요.</span>`}${S.cfg ? '<span class="sm mu" id="sok" role="status">고르면 바로 저장돼요.</span>' : ''}</div></form>${S.cfg ? resetBox(1) : ''}</section>`;
+  },
+  today() {
+    const it = S.plan.items, left = it.filter(i => !i.done), nx = it.findIndex(i => !i.done), m = left.reduce((t, i) => t + (i.k === 'review' ? mint(todo()) : i.k === 'test' ? 15 : BLOCK), 0);
+    const dd = exS().length ? `<p>시험까지 ${exS().map(s => `<b class="${s}"><span class="nm">${nmW(s)}</span></b> <b>${exL(s) ? exL(s) + '일' : '오늘'}</b>`).join(', ')}</p>` : '';
+    const nu = nx >= 0 && it[nx].u ? BY[it[nx].u] : null;
+    return `${(h => h && `<div class="w" style="padding-block:14px">${h}</div>`)(bkRem())}<div class="hero"><div class="w"><div class="gap">${BYL}<h1>${left.length ? (left.length === it.length ? '오늘은 ' + it.length + '칸' : left.length + '칸 남았어요') : '오늘 공부 끝!'}</h1>${left.length ? `<p>약 ${m}분. ${nu ? `먼저 <span class="nm ${nu.s}">${nmW(nu.s)}</span>, ${nu.t}부터 해요.` : (it[nx].k === 'work' ? `먼저 <span class="nm ${it[nx].s}">${esc(wW(it[nx].w).t)}</span>부터 해요.` : it[nx].k === 'test' ? '먼저 이번 주 모의시험부터 봐요.' : '먼저 지난번에 배운 것부터 복습해요.')}</p>` : '<p>계획한 만큼 다 했어요. 쉬어도 되고, 힘이 남으면 한 칸 더 해도 돼요.</p>'}${(F => F.length ? `<p>오늘은 ${F.map(s => `<b class="${s}"><span class="nm">${nmW(s)}</span></b>`).join(', ')}에 집중하는 날이에요.</p>` : '')(foc())}${dd}<div class="row">${left.length ? `<button class="b p" data-a="start" data-v="${nx}">시작하기</button>` : '<button class="b p" data-a="more">한 칸 더 하기</button>'}<button class="b" data-a="prep">예습</button><button class="b" data-a="go" data-v="how">공부법</button><button class="b" data-a="mock">${S.mx ? '모의고사 이어서' : '모의고사'}</button><button class="b" data-a="go" data-v="paper">기출${ppRedo().length ? ' ' + ppRedo().length : ''}</button></div></div>${track()}</div></div>
+    <section class="w gap" style="gap:36px">${fmBar()}${fv.tip ? `<p class="start" role="status">${fv.tip}</p>` : ''}${rdNote()}${remBox()}${vrNote()}${S.hv && S.hv.st !== 'end' ? handBox() : ''}${lpR() ? finBox() : ''}<div class="home"><div><h2>오늘 순서</h2>${foBox()}<ol class="plan">${it.map((i, n) => { const u = BY[i.u]; return `<li class="${i.s || ''} ${i.done ? 'ok' : n === nx ? 'now' : ''}"><span class="n">${i.done ? '✓' : n + 1}</span><div><h3>${itemT(i)}</h3><p class="sm mu">${u ? `<span class="nm">${nmW(u.s)}</span> · ${semN(u.s, u.sem)}${u.paper ? ' Paper ' + u.paper : u.wk ? ' ' + u.wk : ''} · <span lang="en">${u.en}</span> · 25분` : i.k === 'work' ? `<span class="nm">${nmW(i.s)}</span> · ${S.wk[i.w] && esc(wkLine(i.w)) || '내기'} · 마감 ${isD(S.wk[i.w]?.due) ? wdd(S.wk[i.w].due) : ''} · 25분` : i.k === 'test' ? '배운 단원을 섞어서 10문제 · 15분' : i.done ? '오늘 몫 완료' : (t => `단원 ${t.unit}개, 카드 ${t.card}장, 틀린 문제 ${t.wrong}개${t.core ? `, 핵심 질문 ${t.core}개` : ''} · 약 ${mint(t)}분`)(todo())}</p></div>${i.done ? '<span class="sm mu">완료</span>' : `<div class="row">${u ? `<button class="b s" data-a="swap" data-v="${n}">다른 단원</button>${i.o ? `<button class="b s" data-a="unswap" data-v="${n}">원래대로</button>` : ''}` : ''}<button class="b ${n === nx ? 'p' : 's'}" data-a="start" data-v="${n}">시작</button></div>`}</li>`; }).join('')}</ol>${left.some(i => i.u) ? `<div class="row"><button class="b s" data-a="unswap">오늘 순서 초기화</button><span class="sm mu" role="status">${said || '바꾼 단원을 처음 추천한 순서로 되돌려요. 공부 기록은 지워지지 않아요.'}</span></div>` : ''}${S.plan.less ? '<p class="sm mu">오늘은 복습이 많아서 새 공부를 ' + +S.plan.less + '칸 줄였어요.</p>' : ''}<p class="sm mu">수업에서 배운 단원을 먼저 하고 싶으면 ‘단원’에서 골라 바로 시작해도 돼요.</p>${prepBox()}</div>
+    <div class="side">${doneBox()}<div class="mock gap">${cellBox()}</div><p class="sm mu">단원 순서, 강제 모드, 공부 알림은 목표 탭에 있어요. <button class="b s" data-a="setgo">설정 열기</button></p></div></div>
+    ${exCard()}${lapCard()}${aimCard()}${howBox()}${ckNow()}${wkBox()}${wrWeek()}${ppNote(1)}</section>`;
+  },
+  units() {
+    return `<section class="w gap" style="gap:34px"><div class="gap" style="gap:6px"><h1>단원</h1><p class="mu">단원마다 <b>예습 → 개념 → 문제 → 복습</b>을 앱에서 하고, 마지막 <b>기출 점검</b>은 Past Papers로 해요. 센터 진도에 맞춰 아무 단원이나 먼저 해도 돼요.</p></div><div class="row">${SK.map(s => { const a = UNITS.filter(u => u.s === s && u.sem && inR(u)); return `<button class="b s ${s}" data-a="ujump" data-v="${s}"><span class="nm">${nmW(s)}</span> ${a.filter(ld).length}/${a.length}</button>`; }).join('')}${SK.includes('chem') ? '<button class="b s" data-a="ptab">주기율표</button>' : ''}<button class="b s" data-a="subgo">과목 바꾸기</button></div>${lapBox()}${SK.map(s => { const us = UNITS.filter(u => u.s === s && inR(u)); return `<div class="${s}" id="u-${s}"><h2 class="nm" style="font-size:28px">${/^(math|tech|fm)$/.test(s) ? SUBJECTS[s].ko : `${SUBJECTS[s].ko} <span class="sm" style="font-weight:500" lang="en">${SUBJECTS[s].en}</span>`}</h2>${[0, 1, 2].filter(k => us.some(u => u.sem === k)).map(k => `${k ? '' : s === 'econ' ? startE() : s === MS ? start() : startB(s)}<h3 class="semh">${semN(s, k, 1)}</h3><div class="units">${us.filter(u => u.sem === k).map(u => { const o = S.units[u.id]; return `<div class="un"><span class="dot ${o ? (ld(u) ? 'full' : 'half') : ''}" role="img" aria-label="${o ? (ld(u) ? '통과' : o.ok ? '이번 회독에는 아직' : '공부 중') : '아직 안 함'}"></span><div><h3>${u.t}${deg().u[u.id] ? ' <span class="tag">전공</span>' : ''}</h3><p class="sm mu">${u.paper ? `Paper ${u.paper} · ` : u.wk ? u.wk + ' · ' : ''}<span lang="en">${u.en}</span>${o ? (o.skip ? ' · 이미 아는 내용' : o.ok || o.n ? ` · 최고 ${Math.round(o.best * 100)}%` : o.ez ? ' · 쉬운 단계 통과' : ' · 쉬운 단계 공부 중') : ''}</p><p style="margin-top:4px">${strip(u)}</p></div><button class="b s" data-a="hub" data-v="${u.id}">열기</button></div>`; }).join('')}</div>`).join('')}</div>`; }).join('')}</section>`;
+  },
+  graphs() {
+    const g = gsub(gsel), us = gun(gsel), L = glist(g), at = L.indexOf(gsel), by = new Map(); L.forEach(k => { const u = gun(k)[0], n = u ? u.t : ''; by.set(n, (by.get(n) || []).concat(k)); });
+    if (refT !== 'g') return refHead() + (refT === 'f' ? refFm() : refCmd()) + '</section>';
+    return `${refHead()}<p class="mu">버튼을 누르기 전에 결과를 먼저 말하거나 종이에 그려 보세요. 회색 점선이 원래 위치나 기준선이에요.</p>
+    <div class="gtab" role="group" aria-label="과목">${GSUB.filter(([k]) => glist(k).length).map(([k, t, c]) => `<button class="${c}${/base/.test(k) ? '' : ' gm'}" data-a="gsub" data-v="${k}" aria-pressed="${k === g}">${t}<small>${glist(k).length}개</small></button>`).join('')}</div>
+    <div class="gpick"><label class="f">그래프 고르기<select id="gs">${[...by].map(([n, ks]) => `<optgroup label="${n}">${ks.map(k => `<option value="${k}"${k === gsel ? ' selected' : ''}>${GRAPHS[k].t}</option>`).join('')}</optgroup>`).join('')}</select></label><div class="row"><button class="b s" data-a="graph" data-v="${L[at - 1] || ''}"${at ? '' : ' disabled'}>이전</button><button class="b s" data-a="graph" data-v="${L[at + 1] || ''}"${at < L.length - 1 ? '' : ' disabled'}>다음</button><span class="sm mu">${at + 1} / ${L.length}</span></div></div>
+    <div class="${GSUB.find(x => x[0] === g)[2]}"><h2>${GRAPHS[gsel].t}</h2>${us.length ? `<p class="sm mu"><span class="nm">${GSUB.find(x => x[0] === g)[1]}</span> · 배우는 단원: ${us.map(u => u.t).join(', ')}</p>` : ''}</div><div style="max-width:620px">${gbox(gsel)}</div></section>`;
+  },
+  review() {
+    const t = todo(), n = total(t), U = studied(), all = { unit: dueU().length, card: dueC().length, wrong: due().length, core: dueQ().length }, nw = newC(t.card), over = all.unit + all.card + all.wrong + all.core - n - nw, hd = hdue().length, pd = ppRedo().length, w7 = Array.from({ length: 7 }, (_, i) => day(i - 6)), wk = weak3();
+    const ks = Object.keys(S.wrong).filter(k => BY[k.split(':')[0]]).sort((a, b) => S.wrong[a].due.localeCompare(S.wrong[b].due));
+    if (!U.length && !ks.length && !n && !wrU) return `<section class="w gap"><h1>복습</h1><p>아직 복습할 것이 없어요. 단원 하나를 끝내면 다음 날부터 그 단원의 핵심, 영어 단어, 시험 문장, 그래프, 틀린 문제가 여기로 돌아와요.</p><div><button class="b p" data-a="go" data-v="today">오늘 공부하러 가기</button></div></section>`;
+    const raw = Array.from({ length: 7 }, (_, i) => { const d = day(i), hit = x => i ? x === d : x <= d; return Object.values(S.cards).filter(c => hit(c[0])).length * MIN.card + UNITS.filter(u => okd(u) && hit(S.units[u.id].rd || '9')).length * MIN.unit + Object.values(S.wrong).filter(w => hit(w.due)).length * MIN.wrong + Object.values(S.cq).filter(w => hit(w.due)).length * MIN.core; }), top = tmin; let carry = 0;
+    const F7 = raw.map((v, i) => { const x = v + carry, lim = i ? top(cap()) : n ? mint(t) : 0, y = Math.min(x, lim); carry = x - y; return y; }), mx = Math.max(10, ...F7), wd = i => i === 0 ? '오늘' : i === 1 ? '내일' : '일월화수목금토'[new Date(day(i) + 'T00:00').getDay()];
+    const row = (k, a, b) => `<div class="un"><span class="num">${t[k]}</span><div><h3>${a}</h3><p class="sm mu">${b}</p></div>${t[k] ? `<button class="b s" data-a="rev" data-v="${k}">이것만</button>` : '<span class="sm mu">없음</span>'}</div>`;
+    const mem = U.filter(okd).concat(U.filter(u => !okd(u))).sort((a, b) => ((S.units[a.id].ok ? S.units[a.id].rs || 0 : -1) - (S.units[b.id].ok ? S.units[b.id].rs || 0 : -1)) || acc(a.id) - acc(b.id));
+    return `<div class="hero"><div class="w"><div class="gap"><h1>${n ? `오늘 복습 ${n}개` : U.length ? '오늘 복습 끝' : '복습'}</h1><p>${n ? `약 ${mint(t)}분이에요. 카드로 몸을 풀고, 단원을 떠올리고, 틀렸던 문제로 마무리해요.` : `내일은 약 ${Math.round(F7[1]) || 0}분이 기다리고 있어요.`}</p>${over > 0 ? `<p class="sm">밀린 ${over}개는 며칠에 나눠서 나와요. 한꺼번에 하지 않아도 돼요.</p>` : ''}${nw > 0 ? `<p class="sm">아직 안 본 새 카드 ${nw}장은 매일 조금씩 섞여 나와요.</p>` : ''}${n ? '<div><button class="b p" data-a="rev" data-v="all">복습 시작하기</button></div>' : over > 0 || nw > 0 ? `<div><button class="b" data-a="rev" data-v="more">${over > 0 ? '밀린 것' : '새 카드'} 더 하기</button></div>` : ''}</div>
+    <div class="week" role="img" aria-label="앞으로 7일 복습 시간: ${F7.map((v, i) => wd(i) + ' ' + Math.round(v) + '분').join(', ')}">${F7.map((v, i) => `<div><span class="sm">${Math.round(v)}분</span><i style="height:${Math.max(3, v / mx * 100)}px"></i><span class="sm">${wd(i)}</span></div>`).join('')}</div></div></div>
+    <section class="w gap" style="gap:36px"><div><h2>오늘 다시 볼 것</h2>${row('card', '카드', '영어 단어, 시험 문장 빈칸, 그래프 그려 보기')}${row('core', '막혔던 핵심 질문', '왜 그런지 말로 답하기')}${row('unit', '단원 떠올리기', '안 보고 쓰기, 핵심 질문, 3문제')}${row('wrong', '틀렸던 문제', '숫자를 바꿔서 다시 풀기')}${hd ? `<div class="un"><span class="num">${hd}</span><div><h3>시험형 문제에서 놓친 부분</h3><p class="sm mu">노트에 다시 쓰고 채점 기준과 비교하기</p></div><button class="b s" data-a="hrev">이것만</button></div>` : ''}${pd ? `<div class="un"><span class="num">${pd}</span><div><h3>기출에서 잃은 문제</h3><p class="sm mu">시험지에서 그 문제만 다시 풀기</p></div><button class="b s" data-a="go" data-v="paper">보기</button></div>` : ''}</div>
+    ${odBox(ks)}
+    <div class="duo"><div class="mock gap"><h2>약한 단원 집중 복습</h2>${wk.length ? `<p>${wk.map(u => `<span class="nm ${u.s}">${u.t}</span>`).join(', ')}</p><p class="sm mu">정답률이 가장 낮은 단원이에요. 복습 날짜가 아니어도 할 수 있어요.</p><div><button class="b" data-a="rev" data-v="weak">${wk.length}단원 복습하기</button></div>` : '<p class="mu">단원을 통과하면 약한 단원을 골라 줘요.</p>'}</div>
+    <div class="mock gap"><h2>한 장 총정리</h2><p>배운 단원의 핵심, 공식, 실수만 모았어요. 시험 전에는 내용을 가리고 떠올려 보세요.</p><div><button class="b" data-a="go" data-v="sum">총정리 보기</button></div></div></div>
+    <div class="gap" style="gap:10px"><h2>최근 7일 복습</h2><div class="rv7">${w7.map(d => `<div class="${S.rvd[d] ? 'on' : ''}"><i role="img" aria-label="${md(d)} ${S.rvd[d] ? '복습함' : '안 함'}">${S.rvd[d] ? '✓' : ''}</i><span class="sm">${d === day() ? '오늘' : '일월화수목금토'[new Date(d + 'T00:00').getDay()]}</span></div>`).join('')}</div><p class="sm mu">${(k => k >= 6 ? '아주 좋아요. 이 흐름이면 배운 것이 거의 안 사라져요.' : k >= 3 ? `7일 중 ${k}일 했어요. 짧게라도 매일 하는 쪽이 몰아서 하는 것보다 오래 남아요.` : '하루 10분이라도 매일 하는 게 가장 중요해요.')(w7.filter(d => S.rvd[d]).length)}</p></div>
+    ${handBox()}
+    ${whyView()}
+    <div class="gap"><h2>기억 상태</h2><p class="mu">칸이 찰수록 오래 기억하는 단원이에요. 약한 단원이 위에 있어요.</p><div>${mem.map(u => { const o = S.units[u.id], st = S.stat[u.id]; return `<div class="un ${u.s}" style="grid-template-columns:minmax(0,1fr) auto"><div><h3>${u.t}</h3><p class="sm mu"><span class="nm">${nmW(u.s)}</span> · ${o.ok ? '다음 복습 ' + whenT(o.rd || day()) : '아직 통과 전'}${st ? ` · 정답률 ${Math.round(st[1] / st[0] * 100)}%` : ''}</p><span class="mem" role="img" aria-label="기억 단계 ${o.ok ? (o.rs || 0) + 1 : 0} / 6">${STEP.map((_, i) => `<i class="${o.ok && i <= (o.rs || 0) ? 'on' : ''}"></i>`).join('')}</span></div><button class="b s" data-a="${o.ok ? 'rev' : 'unit'}" data-v="${u.id}">${o.ok ? '지금 떠올리기' : '다시 배우기'}</button></div>`; }).join('')}</div></div>
+    <div class="sum sec"><h2>복습이 돌아오는 규칙</h2><p>기억하면 간격이 1일, 3일, 7일, 14일, 30일, 60일로 늘어나고, 잊으면 내일 다시 나와요. 막힌 핵심 질문은 1일, 3일, 7일 뒤에 다시 물어봐요. 단원 복습에서 두 번 연속 막히면 통과가 풀려서 처음부터 다시 배워요. 목표 탭에 시험 날짜를 넣으면 그 과목의 시험 뒤로 넘어갈 복습을 시험 전 며칠로 당겨 와요.</p></div></section>`;
+  },
+  ...LKVIEW, lap: () => lapView(), aim: () => aimView(), hub: () => hubView(), fm: () => fmView(), lock: () => lockView(), write: () => wrView(), paper: () => ppView(), work: () => wkView(), hand: () => handView(), mx: () => mxView(), prep: () => prepView(), how: () => howView(), sum: () => sumView(), rec: () => recView(),
+  words() {
+    const n = k => wordList(Object.assign({}, wd, { s: k, u: '', q: '' })).length, chip = (a, k, t, on) => `<button class="chip" data-a="${a}" data-v="${k}" aria-pressed="${on}">${t}</button>`;
+    return `<section class="w gap" style="gap:20px"><div class="gap" style="gap:6px"><h1>단어</h1><p class="mu">모든 단원의 영어 용어를 모았어요. 카드를 넘기며 외우고, 아래 목록에서 전체를 볼 수 있어요.</p></div>
+    <div class="gap" style="gap:12px"><h2>어느 단어를 볼까요?</h2>
+    <div class="row" role="group" aria-label="과목">${[['all', '전체']].concat(GSUB).map(([k, t]) => chip('ws', k, `${t} ${n(k)}`, wd.s === k)).join('')}</div>
+    ${wuBox()}
+    </div>${vocBox()}${vrBox()}<h2 id="wls">단어 목록</h2>
+    <label class="f">찾기<input id="wq" type="search" autocomplete="off" placeholder="영어나 한국어로 검색" value="${esc(wd.q)}"></label>
+    <div class="row" style="gap:10px 24px"><div class="row" role="group" aria-label="가리기">${[['', '다 보기'], ['ko', '뜻 가리기'], ['en', '영어 가리기']].map(([k, t]) => chip('wh', k, t, wd.h === k)).join('')}</div><div class="row" role="group" aria-label="순서">${[['unit', '단원 순서'], ['abc', 'ABC 순서']].map(([k, t]) => chip('wo', k, t, wd.o === k)).join('')}</div></div>
+    <div id="wl">${wordsHtml()}</div></section>`;
+  },
+  ratio() {
+    const p = pcts(), c = S.cfg, now = SK.reduce((t, s) => t + PT[c.cur[s]], 0), tar = SK.reduce((t, s) => t + PT[c.tar[s]], 0), T = SK.reduce((t, s) => t + mins(s, 7), 0);
+    return `<section class="w gap" style="gap:34px"><div class="gap"><h1>목표</h1><p>${SK.map(s => `<span class="${s}"><span class="nm">${nmW(s)}</span> ${c.cur[s]} → <b>${c.tar[s]}</b></span>`).join(' · ')}</p><h2>과목 비율</h2><div id="rtb">${rtBar()}</div>
+    <p>세 과목은 대학에 낼 점수에서 <b>무게가 똑같아요.</b> 그래서 목표까지 많이 남은 과목과 시험이 가까운 과목에 시간을 많이 주고, 전공 관련성은 조금만 더했어요. 어느 과목도 20% 아래로는 안 내려가요.</p><div class="row"><button class="b p" data-a="go" data-v="aim">목표까지 하루 공부량</button><button class="b" data-a="subgo">과목 바꾸기</button></div></div>
+    ${exBox()}
+    <div class="two"><div class="gap"><h2>직접 조절하기</h2>${TARN}${degBox('dg', deg().id, '학과')}${SK.map(s => { const g = GR.map(x => [x, `${x} ${PC[x]}`]), n = SUBJECTS[s].ko; return `<div class="gset ${s}"><b class="nm">${n}</b><div class="g2"><label class="sm">지금 예상${sel('gcur-' + s, c.cur[s], g)}</label><label class="sm">목표${sel('gtar-' + s, c.tar[s], tarG(c.cur[s]))}</label></div><label class="sm">공부 비중<input type="range" id="adj-${s}" min="0.5" max="1.5" step="0.1" value="${+c.adj[s] || 1}" aria-label="${n} 비중"><span class="row mu" style="justify-content:space-between" aria-hidden="true"><span>적게</span><span>많이</span></span></label></div>`; }).join('')}<p class="sm mu">성적과 비중은 바꾸는 즉시 저장되고, 위의 비율과 오늘 계획에 반영돼요.</p><p class="sm mu">${(([a, b]) => /^(none|other)$/.test(deg().id) ? '학과를 고르면 그 학과에서 많이 쓰는 과목에 조금 더 줘요.' : a[1] - b[1] < .06 ? '이 학과는 세 과목을 고르게 써서 가중치가 거의 같아요.' : `${SUBJECTS[a[0]].ko}에 가장 많은 가중치를 줬어요.`)(SK.map(s => [s, degW(s)]).sort((x, y) => y[1] - x[1]))} 전공 가중치는 대학 기준이 아니라 이 앱이 정한 값이에요.</p></div>
+    <div class="gap"><h2>최근 7일 실제 공부</h2>${SK.map(s => { const m = Math.round(mins(s, 7)); return `<div class="tr ${s}"><span class="nm">${nmW(s)}</span><span class="tk"><i style="width:${T ? m / T * 100 : 0}%"></i></span><span class="sm">${m}분${T ? ` · ${Math.round(mins(s, 7) / T * 100)}%` : ''}</span></div>`; }).join('')}<p class="sm mu">비율보다 덜 한 과목이 다음 계획에 먼저 들어가요.</p>
+    <h2>NCUK 점수</h2><p>지금 <b>${now}점</b>, 목표는 <b>${tar}점</b>이에요. 등급이 하나 오를 때마다 8점이 올라요(U에서 E만 16점). 96점과 영어 조건을 채우면 NCUK 협력 대학 입학이 보장되지만, 학교와 학과를 고를 수 있다는 뜻은 아니에요.</p></div></div>
+    ${/^(none|other)$/.test(deg().id) ? '' : `<div class="gap"><h2>${deg().t.split(' (')[0]}에서 이렇게 써요</h2><div class="maj">${degNote(deg())}</div><div>${Object.entries(deg().u).filter(([k]) => ACTU.has(k)).map(([k, x]) => `<div class="un ${BY[k].s}"><span class="dot ${okd(BY[k]) ? 'full' : S.units[k] ? 'half' : ''}" role="img" aria-label="${okd(BY[k]) ? '통과' : '아직 통과 전'}"></span><div><h3>${BY[k].t}</h3><p class="sm mu">${x}</p></div><button class="b s" data-a="unit" data-v="${k}">열기</button></div>`).join('') || '<p>이 학과와 바로 이어지는 단원은 지금 고른 세 과목에 없어요. 위에 적힌 확인할 것을 먼저 보세요.</p>'}</div><p class="sm mu">입학 조건은 영국 고등학교 과목 안내를 바탕으로 한 일반적인 설명이에요. 해마다, 대학마다 다르니 지원할 학과의 홈페이지와 센터에 꼭 확인하세요.</p></div>`}
+    <div class="gap"><h2>점수가 나오는 곳</h2><p class="sm mu">${SK.some(s => /econ|biz/.test(s)) ? '경제와 경영은 2025년 9월 NCUK 안내 기준이에요. ' : ''}${SK.includes('biz') ? '경영의 프로젝트와 일지가 각각 몇 %인지는 안내에 없어서 합쳐서 표시했어요. ' : ''}${SK.some(s => /tech|fm|chem|bio/.test(s)) ? 'Technical, Further, 화학, 생물은 IEN 신입생 실라버스 기준이에요.' : ''}</p><div class="gap">${SK.map(s => `<div class="${s}"><p class="nm">${nmW(s)}</p><div class="bar" style="gap:2px;height:34px" aria-hidden="true">${EXAM[s].map(([, n]) => `<div class="sm" style="width:${n}%">${n}%</div>`).join('')}</div><p class="sm mu">${EXAM[s].map(([t, n]) => t + ' ' + n + '%').join(', ')}</p></div>`).join('')}</div></div>
+    <div class="gap" id="sets"><h2>공부 설정</h2><div class="duo">${setBox()}${rdBox()}</div>${fmCard()}</div>
+    <div class="row"><button class="b" data-a="go" data-v="setup">과목, 성적, 공부량 바꾸기</button></div>
+    ${bkBox()}${resetBox()}</section>`;
+  },
+  session() {
+    if (ses.k === 'fc') return fcView(); if (ses.k === 'voc') return vocView();
+    const u = ses.u ? BY[ses.u] : null, cls = u ? u.s : '', top = `<div class="top"><div class="w"><button class="b s" data-a="quit">${ses.step === 'end' ? '닫기' : '그만하기'}</button><span class="clock" id="clock" aria-label="남은 시간"></span></div></div>`;
+    if (ses.step === 'read' && ses.lv === 1) return top + easyRead(u);
+    if (ses.step === 'read') return top + `<section class="w"><div class="study ${cls}"><div><p class="nm">${SUBJECTS[u.s].ko} · <span lang="en">${u.en}</span></p><h1>${u.t}</h1></div>${EASY[u.id] ? '<div><button class="b s" data-a="lv" data-v="1">쉬운 설명 보기</button></div>' : ''}${PRE[u.id] && PRE[u.id].some(i => !okd(BY[i])) ? `<p class="mu">먼저 알면 좋은 단원: ${PRE[u.id].filter(i => !okd(BY[i])).map(i => `<button class="b s" data-a="unit" data-v="${i}">${BY[i].t}</button>`).join(' ')}</p>` : ''}${deg().u[u.id] ? `<div class="maj"><p><b>${deg().t.split(' (')[0]}에서는</b> ${deg().u[u.id]}</p></div>` : ''}${u.sem && okd(u) && lpO().n > 1 ? `<div class="start gap"><p><b>지금은 ${lpNm()}이에요.</b> 설명을 다시 읽기 전에 문제부터 풀어 보세요. 지난 회독과 다른 문제가 나와요. 막히면 그때 아래 설명에서 그 부분만 읽으세요.</p><div><button class="b p" data-a="quiz">문제부터 풀기</button></div></div>` : ''}${lesson(u, `<div class="gap"><h2>시험지에 나오는 단어</h2>${fold(u) ? wordsDl(u.terms.slice(0, 6), u.id) + more(`단어 ${u.terms.length - 6}개 더 보기`, wordsDl(u.terms.slice(6), u.id)) : wordsDl(u.terms, u.id)}</div><div class="gap"><h2>이 문장은 손으로 써 보세요</h2><p class="en" lang="en">${esc(u.sent)}</p></div><div class="sum sec"><h2>한눈에 다시 보기</h2>${u.body.map(b => `<p>${b}</p>`).join('')}</div><div class="row"><button class="b p" data-a="quiz">이해했어요, 문제 풀기</button>${wrFor(u.id).slice(0, 1).map(x => `<button class="b" data-a="wgo" data-v="${x.id}">이 단원으로 글쓰기</button>`).join('')}</div>${rpB('ls|' + u.id)}`)}</div></section>`;
+    if (ses.k === 'place' && ses.step === 'end') return placed();
+    if (ses.k === 'review' && ses.step === 'end') return reviewEnd();
+    if (ses.k === 'test' && ses.step === 'end') return testEnd();
+    if (ses.step === 'end') {
+      const p = Math.round(ses.n / ses.qs.length * 100), nx = S.plan.items.findIndex(i => !i.done);
+      return top + `<section class="w"><div class="study ${cls}"><h1>${ses.qs.length}문제 중 ${ses.n}개</h1><p>${u ? (ses.lv === 1 ? (p >= PASS * 100 ? `‘${u.t}’의 쉬운 단계를 통과했어요. 다음에 이 단원이 나오면 시험 수준으로 이어서 해요. ` : `‘${u.t}’의 쉬운 단계를 한 번 더 해요. 다음 계획에 다시 나와요. `) : p >= PASS * 100 ? `‘${u.t}’ 통과예요. ` : `‘${u.t}’ 단원은 아직이에요. 다음 계획에 다시 나와요. `) : ''}${ses.n < ses.qs.length ? `틀린 문제는 내일 다시 보여 줄게요. ${ses.lv === 1 ? '핵심 단어 다섯 개도' : '이 단원의 단어와 그래프도'} 내일부터 복습에 나와요.` : '전부 맞혔어요.'} ${ses.m}분 공부했어요.</p>${u && u.sem && ses.lv !== 1 && p >= PASS * 100 ? lpSay(u) : ''}${p < PASS * 100 && u && PRE[u.id] ? `<div class="start gap"><p><b>앞 단원이 비어 있어서 막혔을 수도 있어요.</b> 이 단원에 쓰이는 내용을 먼저 보면 훨씬 쉬워져요.</p><div class="row">${PRE[u.id].map(i => `<button class="b s" style="border-color:currentColor" data-a="unit" data-v="${i}">${BY[i].sem ? '' : '기초: '}${BY[i].t}</button>`).join('')}</div></div>` : ''}${nx >= 0 ? `<p>5분 쉬고 다음으로 넘어가요. 다음 차례: <b>${itemT(S.plan.items[nx])}</b></p>` : '<p><b>오늘 계획을 다 끝냈어요.</b></p>'}<div class="row">${nx >= 0 ? `<button class="b p" data-a="start" data-v="${nx}">다음 시작하기</button>` : ''}<button class="b" data-a="quit">${ses.hub ? '단원으로 돌아가기' : '오늘 화면으로'}</button>${u && !ses.hub ? `<button class="b" data-a="hub" data-v="${u.id}">이 단원 다음 단계 보기</button>` : ''}</div></div></section>`;
+    }
+    const q = ses.qs[ses.i], d = ses.done;
+    if (ses.k === 'place') return place(q);
+    if (q.c) return cardView(q);
+    if (q.rc) return recallView(q);
+    if (q.cq) return cqView(q);
+    return top + `<section class="w"><div class="study ${BY[q.u].s}"><p class="sm mu"><span class="nm">${ses.lq ? '아는 단원 확인' : ses.k === 'test' ? '모의시험' : BY[q.u].t}</span>${q.again ? ' · 다시 한 번' : ''} · ${ses.i + 1} / ${ses.qs.length}</p><div class="qq" lang="en">${q.q}</div>${ses.ko || d || !BY[q.u].sem || /:e:/.test(q.key) ? `<p class="mu">${q.ko}</p>` : '<div><button class="b s" data-a="ko">한국어로 보기</button></div>'}
+    ${q.parts ? partsView(q, d, ses.k === 'test') : ''}${q.num || q.parts ? (d ? '' : `<form id="num" class="row"><input id="ans" inputmode="text" autocomplete="off" aria-label="답" placeholder="답" style="width:9em;font-size:20px"><button class="b p">확인</button></form><p class="sm mu" id="hint">음수는 -3, 분수는 3/4처럼 써요. 계산기를 써도 돼요.</p>`) : `<div class="opt">${q.opts.map((o, i) => `<button data-a="pick" data-v="${i}" lang="en"${d ? ' disabled' : ''} class="${d ? (o.r ? 'r' : d.got === i ? 'x' : '') : ''}">${o.t}</button>`).join('')}</div>`}
+    ${d ? `<div class="ans ${d.right ? 'r' : 'x'}" role="status"><p><b>${q.parts ? (d.right ? '모든 단계를 맞혔어요.' : `${q.parts.length}단계 중 ${q.pr.filter(r => r.right).length}단계를 맞혔어요. 모두 맞혀야 맞은 문제로 세요.`) : d.right ? '맞았어요.' : q.num ? `정답은 ${String(+q.a.toFixed(Math.abs(q.a) < .1 ? 5 : 3)).replace('-', '−')}${d.got != null ? ` (내 답 ${esc(d.got)})` : ''}` : '틀렸어요. 색이 칠해진 답을 확인하세요.'}</b></p>${q.how ? `<p>${q.how}</p>` : ''}</div>${d.right || q.again ? '' : whyBox(q)}<div><button class="b p" data-a="next" id="nx">${ses.i + 1 < ses.qs.length ? '다음 문제' : '결과 보기'}</button></div>${rpB('q|' + q.key)}` : '<div><button class="b s" data-a="idk">아직 모르겠어요</button></div>'}</div></section>`;
+  }
+};
+function clock() { const e = document.getElementById('clock'); if (!e || !ses || ses.k === 'place') return; if (poOn() && ses.k !== 'test') { const t = ses.step === 'end' ? '' : mss(poLeft()); e.title = '쉬는 시간까지'; e.setAttribute('aria-label', '쉬는 시간까지 남은 시간'); e.innerHTML = t && `<small>쉬는 시간까지</small> ${t}`; return; } if (ses.k !== 'test') { const t = ses.step === 'end' ? '' : mss(Math.max(0, (Date.now() - ses.t0) / 1000)); e.title = '지난 시간'; e.setAttribute('aria-label', '지난 시간'); e.innerHTML = t && `<small>지난 시간</small> ${t}`; return; } const l = (ses.lim || BLOCK) * 60 - Math.floor((Date.now() - ses.t0) / 1000); e.textContent = ses.step === 'end' ? '' : l > 0 ? Math.floor(l / 60) + ':' + String(l % 60).padStart(2, '0') : '시간 됐어요'; }
+function render() {
+  if (!S.cfg) view = 'setup'; if (S.tm) swStop();
+  if (S.cfg) { fmSync(); plan(); if (!ses && !S.lk && lkAuto()) view = 'lkhome'; }
+  if (S.lk && !ses && !(view in LKV)) view = 'lkhome'; if (!S.lk && /^lk(home|paper|quit)$/.test(view)) view = 'today'; if (!S.lk && !ses && view !== 'lkend') lke = null;
+  if (!ses && S.cfg && view !== 'setup' && fmMiss().length) app.innerHTML = '<main>' + fmGate() + '</main>';
+  else app.innerHTML = ses ? lkBar() + (S.lk ? V.session().replace('>그만하기<', '>다른 공부로<') : V.session()) : (S.lk ? lkBar() : S.cfg ? nav() : '') + '<main>' + V[view]() + '</main>';
+  document.body.classList.toggle('lkd', !!document.getElementById('lkb')); if ((lkm || buOf()) && !document.getElementById('lkp')) lkPop();
+  { // 화학을 공부하는 화면에는 주기율표 단추를 붙인다
+    const c = app.querySelector('.study.chem'); if (c && !app.querySelector('[data-a=ptab]')) { const h = '<button class="b s" data-a="ptab">주기율표</button>', k = c.querySelector(':scope > .row > [data-a=wback], :scope > .row > [data-a=hlist], :scope > .row > [data-a=pquit], :scope > .row > [data-a=mxback]'); // 뒤로 단추가 언제나 왼쪽 위
+      if (k) k.insertAdjacentHTML('afterend', h); else c.insertAdjacentHTML('afterbegin', `<div>${h}</div>`); } }
+  if (ses && ses.step === 'read' && FML[ses.u]) { // 배우는 화면에는 공식 단추를 붙인다. 문제를 풀 때는 스스로 떠올려야 해서 안 붙인다
+    const h = `<button class="b s" data-a="fopen" data-v="${ses.u}">공식</button>`, b = app.querySelector('.study [data-a=ptab]'); if (b) { b.parentElement.classList.add('row'); b.insertAdjacentHTML('afterend', h); } else app.querySelector('.study')?.insertAdjacentHTML('afterbegin', `<div>${h}</div>`); }
+  if (ses && ses.step === 'end') app.querySelector('.study')?.insertAdjacentHTML('beforeend', bkRem(1));
+  tpInit(); clearInterval(tick); if (ses) { clock(); tick = setInterval(clock, 1000); }
+  const a = document.getElementById('ans') || (ses && document.getElementById('nx')); if (a) a.focus({ preventScroll: true });
+}
+// 탭에 없는 화면은 어느 탭에서 왔는지 기억했다가 왼쪽 위의 뒤로 단추로 돌아간다
+const BKD = { hub: 'units', setup: 'ratio', sum: 'review' }, bkv = {}, backB = x => { const b = `<button class="b s" data-a="go" data-v="${bkv[view] || BKD[view] || 'today'}">← 뒤로</button>`; return x ? b : `<div>${b}</div>`; };
+const go = v => { if (!TABS[v] && TABS[view] && !ses) bkv[v] = view; if (v !== 'today') fv.tip = ''; if (v !== 'fm') { fv.said = fv.cal = fv.rs = fv.tt = ''; } if (v === 'write' && !ES().length) v = 'today'; sdr = null; wxA = 0; wxSaid = ''; wxB = null; smsg = ''; view = v; ses = null; ask = wrO = wrA = 0; wrU = null; if (location.hash !== '#' + v) try { history.replaceState(null, '', '#' + v); } catch (e) {} render(); scrollTo(0, 0); };
+const ACT = {
+  ptab() { ptOpen(); },
+  fmrd(v) { // 쉬는 요일을 켜고 끈다. 다 쉬면 약속이 없으니 하루는 남긴다
+    const f = document.getElementById('fr'), i = +v; let r = f.value ? f.value.split(',').map(Number) : []; const n = document.getElementById('frn');
+    if (r.includes(i)) r = r.filter(x => x !== i); else if (r.length > 5) { n.innerHTML = '<b>일주일에 하루는 공부하는 날이어야 해요.</b> 다른 요일을 먼저 빼세요.'; return; } else r.push(i);
+    f.value = r.join(); n.textContent = rsNote(r); app.querySelectorAll('[data-a=fmrd]').forEach(b => b.setAttribute('aria-pressed', r.includes(+b.dataset.v))); },
+  sub3, subgo() { if (S.lk) return go('lkhome'); go('setup'); document.getElementById('sb3').scrollIntoView({ block: 'start' }); },
+  ...WACT, ...PACT, ...KACT, ...RACT, ...HACT, ...YACT, ...UACT, ...FACT, ...LACT, ...PACT2, ...REFACT, ...MACT, ...BKACT, ...LPACT, ...FCACT,
+  go: v => { if (v === 'paper') pv = { id: '', del: 0, said: '' }; go(v); }, start: v => begin(S.plan.items[+v], +v), quit() {
+    if (ses && ses.k === 'review' && ses.step !== 'end' && ses.i && !S.tm) { const L = S.log[day()] = S.log[day()] || {}, s = BY[ses.qs[ses.i].u].s; L[s] = (L[s] || 0) + Math.min(60, Math.max(1, Math.round((Date.now() - ses.t0) / 60000))); save(); }
+    if (ses && ses.k === 'fc' && S.fc && S.fc.i >= S.fc.ks.length && !Object.values(S.fc.r).some(v => v < 2)) { S.fc = null; save(); } if (ses && /^(voc|fc)$/.test(ses.k)) return go('words');
+    if (ses && ses.hub && ses.k !== 'test') return go('hub');
+    go(ses && ses.k === 'test' ? (/^(review|mx|lap)$/.test(ses.from) ? ses.from : 'today') : ses && ses.idx < 0 && ses.k === 'review' ? 'review' : 'today');
+  },
+  rev: v => startReview(v, v === 'all' ? S.plan.items.findIndex(i => i.k === 'review' && !i.done) : -1), rate: v => rate(+v), flip() { ses.open = 1; render(); },
+  test: v => startTest(tsub, +v, S.plan.items.findIndex(i => i.k === 'test' && !i.done)), tsub(v) { tsub = v; render(); app.querySelector(`[data-a=tsub][data-v=${v}]`)?.focus({ preventScroll: true }); }, mock: () => go('mx'),
+  quiz() { ses.step = 'quiz'; render(); scrollTo(0, 0); }, ko() { const v = document.getElementById('ans')?.value; ses.ko = 1; render(); if (v) document.getElementById('ans').value = v; }, idk: () => ses.k === 'place' ? placeNext(false) : answer(false, null),
+  place() { ses = { k: 'place', step: 'quiz', f: 0, i: 0, yes: [], no: [], miss: 0, qs: ask2(0), t0: Date.now() }; render(); scrollTo(0, 0); },
+  base() { S.cfg.base = S.cfg.base ? 0 : 1; replan(); save(); if (view === 'units') go('today'); else render(); },
+  ebase() { S.cfg.ebase = eb() ? 0 : 1; replan(); save(); if (view === 'units') go('today'); else { render(); app.querySelector('[data-a=ebase]')?.focus({ preventScroll: true }); } },
+  gbase(v) { S.cfg.gb = { ...S.cfg.gb, [v]: bOn(v) ? 0 : 1 }; replan(); save(); if (view === 'units') go('today'); else { render(); app.querySelector(`[data-a=gbase][data-v=${v}]`)?.focus({ preventScroll: true }); } },
+  easy() { S.cfg.easy = ez() ? 0 : 1; replan(); save(); render(); app.querySelector('[data-a=easy]')?.focus({ preventScroll: true }); },
+  lv(v) { ses.lv = +v; ses.qs = quiz(BY[ses.u], ses.lv); ses.step = 'read'; render(); scrollTo(0, 0); },
+  pick: v => answer(ses.qs[ses.i].opts[+v].r, +v),
+  next: () => step1(),
+  rnext() { // 다시 그리지 않고 다음 부분만 연다
+    const u = BY[ses.u], T = steps(u); ses.rd = Math.min(T.length, (ses.rd || 1) + 1); const e = app.querySelector(`.stp[data-st="${ses.rd - 1}"]`); e.hidden = false; document.getElementById('rn').innerHTML = rnav(u, T, ses.rd); if (ses.rd >= T.length) document.getElementById('rest').hidden = false; e.focus({ preventScroll: true }); e.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); },
+  rall(v) { S.cfg.all = +v; save(); render(); app.querySelector(`[data-a=rall][data-v="${v}"]`)?.focus({ preventScroll: true }); },
+  exn(v) { const [k, all] = v.split(':'), b = app.querySelector(`.ex[data-x="${k}"]`), L = [...b.querySelectorAll('ol > li')], x = ses.xs = ses.xs || {}; x[k] = all ? L.length : Math.min(L.length, (x[k] || 0) + 1); L.forEach((e, i) => { e.hidden = i >= x[k]; }); const r = b.querySelector('.row'); if (x[k] >= L.length) r.remove(); else r.firstElementChild.textContent = '다음 줄 보기'; const q = L[x[k] - 1]; q.tabIndex = -1; if (x[k] >= L.length) q.focus({ preventScroll: true }); },
+  async askc(v) {
+    const u = BY[ses.u], T = steps(u), d = document.createElement('div'); d.innerHTML = +v < 0 ? '' : T[+v][1]; d.querySelectorAll('svg,button,.chk,[hidden]').forEach(e => e.remove());
+    const m = `NCUK 파운데이션 ${SUBJECTS[u.s].ko}의 "${u.t}" (${u.en})를 공부하다가 이해가 안 되는 데가 있어.${+v < 0 ? '' : `\n\n내가 읽은 부분: ${T[+v][0]}\n---\n${[...d.querySelectorAll('h2,h3,p,li,td,th')].map(e => e.textContent.trim()).filter(Boolean).join('\n').slice(0, 2500)}\n---`}\n\n내가 막힌 곳: (여기에 적기)\n\n1. 어려운 말 없이 일상의 예로 다시 설명해 줘.\n2. 숫자나 상황을 하나 넣어서 한 단계씩 보여 줘.\n3. 끝에 내가 이해했는지 확인할 질문을 하나만 하고, 내 답을 기다려 줘.`;
+    let ok = 0; try { ok = await Promise.race([navigator.clipboard.writeText(m).then(() => 1), new Promise(r => setTimeout(r, 1500, 0))]); } catch (e) {}
+    const o = document.getElementById('askm'); if (o) o.innerHTML = ok ? '<p class="sm" role="status">복사했어요. Claude나 ChatGPT 같은 AI 대화창에 붙여 넣고 막힌 곳을 한 줄 적어 보내세요. AI도 틀릴 수 있어요.</p>' : `<p class="sm" role="status">자동 복사가 안 돼요. 아래 글을 직접 복사하세요.</p><textarea rows="6" readonly style="width:100%" aria-label="물어볼 글">${esc(m)}</textarea>`; },
+  voc: () => vocStart(), vnext: () => vocNext(), vidk: () => vocMark(false, ''), vhint() { const v = document.getElementById('ans').value; ses.hint = 1; render(); document.getElementById('ans').value = v; },
+  vpick(v) { const q = ses.L[ses.n], w = ses.ws[q.w]; vocMark(q.o[+v] === (q.t === 1 ? w.mean : w.full), +v); },
+  vknow() { // 아는 단어는 빼고 다음 단어로 채운다. 일주일 뒤에 한 번만 확인한다
+    const w = ses.ws[ses.L[ses.n].w]; for (const k of w.keys) { const c = S.cards[k]; if (!c || c[1] < 2) S.cards[k] = [later(7, k), 2, c ? c[2] : 0]; } save();
+    const x = ses.rest.shift(), i = ses.L[ses.n].w; if (x) ses.ws[i] = x; else { ses.ws.splice(i, 1); ses.L.splice(ses.n, 1); ses.L.forEach((q, j) => { if (j >= ses.n) q.w--; }); if (!ses.ws.length) return go('words'); if (ses.n >= ses.L.length) { ses.n--; return vocNext(); } }
+    render(); scrollTo(0, 0); },
+  say(v) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(v); u.lang = 'en-GB'; u.rate = .9; speechSynthesis.speak(u); } catch (e) {} },
+  why(v) { const [k, c] = v.split('|'), i = S.why.findIndex(x => x.k === k && x.d === day()), o = i < 0 ? null : S.why.splice(i, 1)[0]; if (!o || o.c !== c) S.why = S.why.concat({ d: day(), k, c }).slice(-300); save(); const q = ses && ses.qs.find(x => x.key === k); if (!q) return; app.querySelectorAll('[data-why]').forEach(e => { if (e.dataset.why === k) e.innerHTML = whyIn(q); }); [...app.querySelectorAll('[data-a=why]')].find(e => e.dataset.v === v)?.focus({ preventScroll: true }); },
+  whyw(v) { wd = { q: '', s: v, u: '', o: 'unit', h: 'ko' }; go('words'); },
+  scene(v) { const [g, i] = v.split(':'); gi[g] = +i; const o = [...app.querySelectorAll('details')].map(d => d.open); render(); app.querySelectorAll('details').forEach((d, n) => { d.open = !!o[n]; }); [...app.querySelectorAll('[data-a=scene]')].find(b => b.dataset.v === v)?.focus({ preventScroll: true }); },
+  graph(v) { const d = glist(gsub(v)).indexOf(v) > glist(gsub(gsel)).indexOf(gsel) ? '다음' : '이전'; gsel = v; render(); [...app.querySelectorAll('.gpick button:not([disabled])')].sort((a, b) => (b.textContent === d) - (a.textContent === d))[0]?.focus({ preventScroll: true }); },
+  ws(v) { wd.s = v; wd.u = []; wxA = 0; wxSaid = ''; wxB = null; wdraw('ws', v); }, wh(v) { wd.h = v; wdraw('wh', v); }, wo(v) { wd.o = v; wdraw('wo', v); }, wf(v) { wd.f = v; wxA = 0; wxSaid = ''; wxB = null; wdraw('wf', v); }, none() {},
+  gsub(v) { gsel = glist(v)[0]; render(); app.querySelector(`[data-a=gsub][data-v=${v}]`)?.focus({ preventScroll: true }); },
+  unit(v) { const n = S.plan.items.findIndex(i => i.u === v && !i.done); begin({ k: 'learn', u: v }, n); },
+  swap(v) { const it = S.plan.items, i = it[+v], us = UNITS.filter(u => u.s === i.s && !u.sem === !BY[i.u].sem), at = us.findIndex(u => u.id === i.u); for (let k = 1; k <= us.length; k++) { const u = us[(at + k) % us.length]; if (!it.some(x => x.u === u.id || (x !== i && x.o === u.id)) && (!ld(u) || us.every(ld))) { i.o = i.o || i.u; i.u = u.id; if (i.u === i.o) delete i.o; break; } } save(); render(); },
+  unswap(v) { // 한 줄만 원래 단원으로, 번호가 없으면 오늘 순서 전체를 추천 순서로
+    const it = S.plan.items.filter(i => !i.done), back = i => { if (i.o) { i.u = i.o; delete i.o; } };
+    if (v !== undefined) back(S.plan.items[+v]); else { it.some(i => i.o) ? it.forEach(back) : replan(); said = '처음 추천한 순서로 되돌렸어요.'; }
+    save(); render(); said = '';
+    if (v === undefined) app.querySelector('[data-a=unswap]:not([data-v])')?.focus({ preventScroll: true });
+  },
+  more() { const n = S.plan.items.filter(i => i.k === 'learn').length; fill(S.plan.items, n + 1); save(); begin(S.plan.items[S.plan.items.length - 1], S.plan.items.length - 1); },
+  sem(v) { S.cfg.sem = v === 'mix' ? v : +v; replan(); save(); render(); },
+  wrx(v) { if (S.wrong[v]) wrDel([v]); }, wrall() { wrDel(Object.keys(S.wrong).filter(k => BY[k.split(':')[0]])); },
+  wrask(v) { wrA = +v; wrO = 1; render(); document.getElementById(wrA ? 'wra' : 'wrb')?.focus({ preventScroll: true }); },
+  wrun() { for (const k in wrU) if (!S.wrong[k]) S.wrong[k] = wrU[k]; wrU = null; wrO = 1; save(); render(); document.getElementById('wrb')?.focus({ preventScroll: true }); },
+  ask(v) { ask = v === '0' ? 0 : v; document.getElementById('rb').outerHTML = resetBox(view === 'setup'); const e = document.getElementById(ask ? 'ask' : 'rb'); e.focus({ preventScroll: !ask }); if (ask) e.scrollIntoView({ block: 'center' }); }, // 고치던 성적이 안 날아가게 이 칸만 다시 그린다
+  reset(v) { const o = S; S = fresh(); S.rev = o.rev; S.rz = Date.now(); wrClear(); if (v === 'log') { S.cfg = o.cfg; S.level = o.level; if (o.st && o.st.on) S.st = { ...o.st, on: day(), e: day(), h: {}, k: {}, w: {}, by: [], sent: '' }; } else pick3 = null; useSubs(); save(); if (v === 'all') { gsel = 'hpow'; gi = {}; tsub = 'all'; wd = { q: '', s: 'all', u: '', o: 'unit', h: '' }; } go(v === 'all' ? 'setup' : 'today'); },
+  deg(v) { S.cfg.deg = v; replan(); save(); render(); document.getElementById('dg')?.focus({ preventScroll: true }); }
+};
+// 풀던 문제를 두고 나갈 때 한 번 물어본다. 답한 것이 하나도 없으면 잃을 것이 없으니 묻지 않는다
+const LVA = { quit: 1, go: 1, subgo: 1, wgo: 1, lkask: 1, pquit: 1, hlist: 1, hquit: 1, mxback: 1 };
+// 손으로 푸는 문제: 풀기, 채점, 놓친 부분 다시 쓰기 중에는 늘 묻고, 나가면 정말 그만둔다
+const hvOn = () => view === 'hand' && !ses && (hr ? hr.i < hr.ks.length : !!S.hv && !S.hv.off && S.hv.st !== 'end');
+const hvEnd = () => { if (view === 'mx') { S.mx = null; save(); } else if (hr) hr = null; else { S.hv = null; save(); } };
+function lvMsg(act) {
+  if (act === 'mxsub') return ['시험지를 제출할까요?', `${mxT ? mxT + ' ' : ''}제출하면 답을 더 고칠 수 없고, 바로 채점으로 넘어가요.`, '', '제출할게요'];
+  if (mxOn()) return act === 'lkask' ? null : ['모의고사를 보던 중이에요', '지금 그만두면 고른 답과 잰 시간이 모두 사라지고, 이어서 볼 수 없어요.', '그래도 그만둘까요?', '그만둘게요'];
+  if (hvOn()) return act === 'lkask' ? null : hr ? ['놓친 부분을 다시 쓰던 중이에요', `${hr.ks.length}개 중 ${hr.i}개를 확인했고, 거기까지는 저장돼 있어요. 남은 것은 다음에 다시 나와요.`, '그래도 그만둘까요?', '그만둘게요']
+    : S.hv.st === 'mark' ? ['채점하던 중이에요', '지금 그만두면 매긴 점수가 남지 않고, 이어서 채점할 수도 없어요.', '그래도 그만둘까요?', '그만둘게요']
+    : ['시험형 문제를 풀던 중이에요', '지금 그만두면 이어서 풀 수 없고, 잰 시간도 사라져요. 다음에는 처음부터 다시 풀어요.', '그래도 그만둘까요?', '그만둘게요'];
+  if (!ses) return pz && !pz.post && view === 'prep' && Object.keys(pz.got).length ? ['예습을 여기서 멈출까요?', '찍어 둔 답은 사라지고 다음에는 처음부터 다시 해요. 적어 둔 질문은 남아 있어요.'] : null;
+  if (ses.step === 'end' || ses.step === 'read') return null;
+  const typed = !!document.getElementById('ans')?.value.trim(), n = ses.i + (ses.done ? 1 : 0);
+  if (ses.k === 'fc') return null; // 누를 때마다 저장된다
+  if (ses.k === 'voc') return ses.n || ses.d || typed ? ['단어를 외우던 중이에요', `지금 나가면 이번에 고른 단어 ${ses.ws.length}개는 외운 것으로 남지 않아요. 다음에 처음부터 다시 해요.`] : null;
+  if (ses.k === 'place') return ses.f || ses.i || typed ? ['시작점을 찾던 중이에요', '지금 나가면 여기까지 답한 것이 사라져서 처음부터 다시 해야 해요.'] : null;
+  if (ses.k === 'test') return ['시험을 보던 중이에요', `${ses.qs.length}문제 중 ${n}문제를 풀었어요. 지금 나가면 이번 점수는 남지 않고, 이어서 볼 수도 없어요.`];
+  if (!n && !typed && !(ses.qs[ses.i]?.pr || []).length && !ses.open) return null;
+  if (ses.k === 'review') return ['복습하던 중이에요', '답한 것까지는 저장돼 있어요. 지금 나가면 남은 것은 다음 복습 때 다시 나와요.'];
+  return ['문제를 풀던 중이에요', `${n ? `${ses.qs.length}문제 중 ${n}문제를 풀었어요. ` : ''}지금 나가면 이어서 풀 수 없고, 다음에는 1번부터 새로 시작해요.${n > ses.n ? ' 틀린 문제는 오답 목록에 남아 있어요.' : ''}`];
+}
+function lvAsk(yes, no, act) { // 물어볼 것이 없으면 바로 나간다
+  if (document.getElementById('lvp')) return; if (ses && ses.k === 'fc' && ses.step === 'fc' && act !== 'lkask') return fcLeave(yes, no); const m = lvMsg(act); if (!m) return yes(); if (hvOn() || mxOn() && act !== 'mxsub' && act !== 'lkask') { const f = yes; yes = () => { hvEnd(); f(); }; }
+  const was = document.activeElement;
+  document.body.insertAdjacentHTML('beforeend', `<div id="lvp" class="lvp" role="alertdialog" aria-modal="true" aria-labelledby="lvh" aria-describedby="lvt"><div><h2 id="lvh">${m[0]}</h2><p id="lvt">${m[1]}</p>${m[2] === '' ? '' : `<p><b>${m[2] || '그래도 나갈까요?'}</b></p>`}<div class="row"><button class="b p" id="lvn">아니요, 계속할게요</button><button class="b" id="lvy">네, ${m[3] || '나갈게요'}</button></div></div></div>`);
+  app.inert = true; const e = document.getElementById('lvp'), end = f => { e.remove(); app.inert = !!document.getElementById('lkp'); f && f(); };
+  const stay = () => end(() => { no && no(); const t = document.getElementById('ans') || (was && was.isConnected ? was : null); if (t) t.focus({ preventScroll: true }); });
+  document.getElementById('lvn').onclick = stay; document.getElementById('lvy').onclick = () => end(yes); e.onkeydown = k => { if (k.key === 'Escape') { k.preventDefault(); stay(); } };
+  document.getElementById('lvn').focus({ preventScroll: true });
+}
+const wdraw = (a, v) => { render(); app.querySelector(`[data-a=${a}][data-v="${v}"]`)?.focus({ preventScroll: true }); };
+let mxI = 0;
+app.addEventListener('focusout', e => { if (e.target.id === 'fcq') e.target.value = document.getElementById('fcm').textContent; });
+app.addEventListener('input', e => { if (e.target.id === 'fcq') { const n = Math.min(Math.floor(+e.target.value), +e.target.max); if (n >= 1) { fp().n = n; document.getElementById('fcm').textContent = n; fcSet(); clearTimeout(mxI); mxI = setTimeout(save, 500); } return; } if (e.target.dataset.ms && S.mx) { (S.mx.sa = S.mx.sa || {})[e.target.dataset.ms] = e.target.value.slice(0, 40); clearTimeout(mxI); mxI = setTimeout(save, 700); return; } if (e.target.dataset.w) return wrType(e.target); if (e.target.id === 'rq') { refQ = e.target.value; document.getElementById('rfl').innerHTML = refFl(); return; } if (e.target.id === 'wq') { wd.q = e.target.value; document.getElementById('wl').innerHTML = wordsHtml(); } });
+app.addEventListener('click', e => {
+  const lb = e.target.closest('label.f'); if (lb && !e.target.closest('input,select,textarea,button')) { e.preventDefault(); return; } // 이름이나 옆의 빈 곳을 누르면 칸이 열리지 않게
+  // 가린 칸을 정확히 눌렀을 때만 보여 준다. 키보드로 누르면 detail이 0이다
+  const pk = e.target.closest('[data-a=peek]'); if (pk) { if (e.detail && !e.target.closest(wd.h === 'ko' ? '.wk' : '.we')) return; pk.setAttribute('aria-expanded', pk.classList.toggle('on')); return; }
+  const b = e.target.closest('[data-a]'); if (b && !b.disabled) { const f = () => ACT[b.dataset.a](b.dataset.v, b); LVA[b.dataset.a] ? lvAsk(f, 0, b.dataset.a) : f(); } });
+app.addEventListener('change', e => {
+  if (e.target.id === 'vrt') { if (/^\d\d:\d\d$/.test(e.target.value)) { vrSet({ t: e.target.value, in: 0 }); document.getElementById('vrt')?.focus({ preventScroll: true }); } return; }
+  if (e.target.id === 'rdt') { if (/^\d\d:\d\d$/.test(e.target.value)) { S.rd = { ...rdO(), t: e.target.value, in: 0 }; save(); const y = scrollY; render(); scrollTo(0, y); document.getElementById('rdt')?.focus({ preventScroll: true }); } return; }
+  if (e.target.dataset.mk) { S.mx.ck[e.target.dataset.mk] = +e.target.value; save(); mxSum(); return; }
+  if (e.target.id === 'lby') { S.cfg.lap = { ...lapO(), by: e.target.value }; save(); const y = scrollY; render(); scrollTo(0, y); document.getElementById('lby')?.focus({ preventScroll: true }); return; }
+  const cr = /^cur-(\w+)$/.exec(e.target.id); if (cr) tarFit(cr[1]);
+  if (S.cfg && e.target.closest('#setup')) { setCfg(); if (e.target.id === 'deg') document.getElementById('degn').innerHTML = degNote(DEG[e.target.value]); document.getElementById('sok').textContent = '저장했어요.'; return; }
+  const xg = /^gex-(\w+)$/.exec(e.target.id); if (xg) { (S.cfg.ex = S.cfg.ex || {})[xg[1]] = e.target.value; replan(); save(); document.getElementById('exr').innerHTML = exRows(); document.getElementById('rtb').innerHTML = rtBar(); return; } // 날짜를 치는 도중에 칸이 다시 그려지지 않게 결과만 고친다
+  const gr = /^g(cur|tar)-(\w+)$/.exec(e.target.id); if (gr) { S.cfg[gr[1]][gr[2]] = e.target.value; S.cfg.tar[gr[2]] = tarOf(S.cfg.cur[gr[2]], S.cfg.tar[gr[2]]); replan(); save(); render(); document.getElementById(e.target.id).focus({ preventScroll: true }); return; }
+  if (e.target.id === 'fn') return tpDraw();
+  if (e.target.dataset.p) return ppInput(e.target); if (e.target.dataset.wk) return wkInput(e.target); if (e.target.id === 'pn') { const p = ppOf(); p.n = e.target.value.trim() || p.n; e.target.value = p.n; save(); return; } if (e.target.id === 'deg') { document.getElementById('degn').innerHTML = degNote(DEG[e.target.value]); return; } if (e.target.id === 'dg') return ACT.deg(e.target.value); if (e.target.id === 'gs') { gsel = e.target.value; render(); document.getElementById('gs').focus({ preventScroll: true }); return; } const m = /^adj-(\w+)$/.exec(e.target.id); if (m) { S.cfg.adj[m[1]] = +e.target.value; replan(); save(); render(); document.getElementById(e.target.id)?.focus({ preventScroll: true }); } });
+// 설정 화면의 값을 읽어 저장한다. 처음이 아니면 고를 때마다 바로 저장한다
+function setCfg() {
+    const g = id => { const e = document.getElementById(id); return e ? e.value : null; }, o = S.cfg || {};
+    const first = !S.cfg, cur = { ...o.cur }, tar = { ...o.tar }; for (const s of SK) { cur[s] = g('cur-' + s); tar[s] = g('tar-' + s); }
+    const ex = { ...o.ex }; for (const s of SK) if (g('ex-' + s) !== null) ex[s] = g('ex-' + s);
+    S.cfg = { ...o, subs: SK.slice(), cur, tar, deg: g('deg'), ex, max: 8, lv0: S.cfg && +g('level') === S.level ? S.cfg.lv0 : +g('level'), fix: +g('level') > 8 || (S.cfg || {}).fix ? 1 : 0, sem: (S.cfg || {}).sem || 1, base: g('base') === null ? o.base || 0 : +g('base'), ebase: g('eb') === null ? o.ebase ?? 1 : g('eb') === '2' ? 1 : 0, easy: g('eb') === '2' && !(S.cfg && eb()) ? 1 : o.easy ?? 1, adj: o.adj || Object.fromEntries(ALLS.map(s => [s, 1])), ...(o.aimd ? { aimd: o.aimd } : {}), ...(o.lap ? { lap: o.lap } : {}), rng: o.rng || 'all', gb: { ...o.gb, ...Object.fromEntries(SK.filter(k => g('gb-' + k) !== null).map(k => [k, +g('gb-' + k)])) } };
+    if (+g('level') !== S.level || first) { S.level = +g('level'); S.levelDay = day(); }
+    useSubs(); replan(); save();
+}
+app.addEventListener('submit', e => {
+  e.preventDefault(); const g = id => document.getElementById(id).value;
+  if (e.target.id === 'wf') return;
+  if (e.target.id === 'lkf') return lkGive(); if (e.target.id === 'fmf') return fmSave(); if (e.target.id === 'fgf') return fmWhy(); if (e.target.id === 'af') return wkSave(); if (e.target.id === 'ckf') return ckSave();
+  if (e.target.id === 'clf') { clNew(document.getElementById('cu').value, document.getElementById('cd').value); render(); return; }
+  if (e.target.id === 'rf') { const m = Math.min(720, Math.max(0, Math.round(+g('rn')) || 0)), s = g('rs'), d = g('rd'), k = e.submitter && e.submitter.value === '-1' ? -1 : 1; if (!m) return; if (k > 0 && dayMin(d) + m > 1440) { rv.said = '하루는 24시간이에요. 숫자를 확인해 주세요.'; } else { const was = (S.log[d] || {})[s] || 0, n = k > 0 ? m : Math.min(m, was); if (n >= .5) swPut(d, s, n * k); rv.said = n >= .5 ? `${tn(s)} ${hm(n)}을 ${k > 0 ? '더했어요' : '뺐어요'}.` : `이날 ${tn(s)} 기록이 없어서 뺄 것이 없어요.`; } rv.d = d; rv.m = d.slice(0, 7); save(); return render(); }
+  if (e.target.id === 'vf') { const t = document.getElementById('ans').value, n = s => s.toLowerCase().replace(/[’‘]/g, "'").replace(/[^a-z']+/g, ' ').trim(), w = ses.ws[ses.L[ses.n].w]; if (n(t)) vocMark(w.all.some(x => n(x) === n(t)), t.trim()); return; }
+  if (e.target.id === 'num') {
+    const t = g('ans').trim(), x = num(t), q = ses.qs[ses.i], w = q.parts ? q.parts[q.pr.length] : q;
+    if (isNaN(x)) { document.getElementById('hint').textContent = '숫자로 써 주세요. 음수는 -3, 분수는 3/4처럼 써요.'; return; }
+    const ok = Math.abs(x - w.a) <= (w.tol || .011);
+    if (q.parts) { q.pr.push({ right: ok, got: t }); return q.pr.length < q.parts.length ? render() : answer(q.pr.every(r => r.right), null); }
+    ses.k === 'place' ? placeNext(ok) : answer(ok, t);
+  } else {
+    if (sdr) return; const first = !S.cfg; setCfg(); go(first ? 'today' : 'ratio');
+  }
+});
+document.addEventListener('keydown', e => {
+  if (ses && ses.k === 'fc' && ses.step === 'fc' && !e.metaKey && !e.ctrlKey && !document.querySelector('#lvp')) { if (ses.open && /^[123]$/.test(e.key)) { e.preventDefault(); fcRate(3 - e.key); } else if (!ses.open && e.key === ' ') { e.preventDefault(); ses.open = 1; render(); } return; }
+  if (!ses || document.querySelector('#lvp,#ptp,#fop') || ses.step === 'end' || !ses.qs[ses.i]?.c || e.metaKey || e.ctrlKey || !ses.open || !/^[123]$/.test(e.key)) return;
+  e.preventDefault(); rate(3 - e.key); // 1 알고 있음, 2 애매함, 3 잘 모르겠음
+});
+addEventListener('hashchange', () => { const h = location.hash.slice(1); if (TABS[h] && S.cfg && h !== view) lvAsk(() => go(h), () => { try { history.replaceState(null, '', '#' + view); } catch (e) {} }); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !ses && S.cfg && S.plan?.date !== day()) render(); });
+
+// 연결이 돌아오거나 화면을 다시 열면 못 올린 기록을 올리고, 화면을 떠날 때는 기다리지 않고 바로 저장한다
+const svBack = () => { if (canCloud && !noW && S.rev > (sy() || 0)) { pushN = 0; push(); } };
+addEventListener('online', svBack); addEventListener('pagehide', () => mirror(1));
+document.addEventListener('visibilitychange', () => { if (document.hidden) { mirror(1); if (canCloud && !noW && S.rev > (sy() || 0)) push(); } else svBack(); });
+addEventListener('storage', e => { // 같은 브라우저의 다른 탭에서 저장했을 때
+  if (e.key !== 'oreumak' || !e.newValue) return; let d; try { d = JSON.parse(e.newValue); } catch (x) { return; }
+  if (d && d.v && d.rev > S.rev) { adopt(mg(d, S)); S.rev = d.rev; if (!ses && !document.activeElement?.closest?.('form,#rpp')) render(); }
+});
+
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => ({ wv, wr, view, ses, gsel, gi, wd, form: ses && document.getElementById('ans')?.value || '', set: document.getElementById('setup') ? [...document.querySelectorAll('#setup select,#setup input')].map(e => [e.id, e.value]) : null }));
+const boot = async d => {
+  useSubs(); await load(); d = d || {};
+  if (TABS[location.hash.slice(1)] && (location.hash !== '#write' || ES().length)) view = location.hash.slice(1);
+  if (S.cfg && d.view && V[d.view]) view = d.view;
+  if (GRAPHS[d.gsel]) gsel = d.gsel; if (d.gi) gi = d.gi; if (d.wd) wd = Object.assign(wd, d.wd); if (S.cfg && d.ses) ses = d.ses; if (d.wr && (!d.wr.id || WR[d.wr.id])) wr = Object.assign(wr, d.wr);
+  if (d.wv) wv = Object.assign(wv, d.wv);
+  if (S.cfg) lkLoad(); render();
+  if (d.form && document.getElementById('ans')) document.getElementById('ans').value = d.form;
+  if (d.set) for (const [i, v] of d.set) { const e = document.getElementById(i); if (e) e.value = v; }
+};
+if (hot?.ready) hot.ready(boot); else boot(hot?.data);
+}
