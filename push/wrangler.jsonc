@@ -1,0 +1,9 @@
+{
+  "name": "ien-mate-push",
+  "main": "worker.js",
+  "compatibility_date": "2026-01-01",
+  "observability": { "enabled": true },
+  "vars": { "ORIGIN": "https://alexhongdev.github.io" },
+  "durable_objects": { "bindings": [{ "name": "CLOCK", "class_name": "Clock" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Clock"] }]
+}
