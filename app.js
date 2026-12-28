@@ -1946,7 +1946,7 @@ function ntList() {
   for (const id in S.wk) { const o = wkOn(id); if (o) for (const r of o.rm || [7, 3, 1, 0]) add(addD(o.due, -r), '09:00', 'work-' + id, wW(id).t, r ? `마감까지 ${r}일 남았어요.` : '오늘이 마감이에요.', 'today'); }
   return L.sort((x, y) => x.a - y.a).filter(x => x.a < n / 6e4 + 60 * 24 * 39).slice(0, 380);
 }
-const ntPost = (p, b) => fetch(PU + p, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b), keepalive: true });
+const ntPost = (p, b) => fetch(PU + p, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b), keepalive: true, signal: AbortSignal.timeout(15000) });
 async function ntSync() { // 시각이 바뀌었을 때만 서버에 알린다. 실패하면 다음에 다시 한다
   clearTimeout(ntT); if (!ntOn() || gone || ntB) return; ntB = 1;
   try {
@@ -1964,11 +1964,11 @@ const ntTick = () => { // 서버가 없을 때: 창이 열려 있는 동안 직�
 const ntDraw = (m, a) => { if (ses) return; ntM = m; const y = scrollY; render(); scrollTo(0, y); ntM = ''; a && app.querySelector(`[data-a=${a}]`)?.focus({ preventScroll: true }); };
 const NTACT = {
   async nton(v, b) {
-    b.disabled = true; let m = '';
+    let m = ''; const say = x => { const e = b.closest('.mock,.gap')?.querySelector('.nts'); if (e) e.textContent = x; };
     try {
-      const q = await Notification.requestPermission(); if (q !== 'granted') return ntDraw(q === 'denied' ? '이 기기에서 알림이 막혀 있어요. 휴대폰이나 브라우저 설정에서 IEN Mate의 알림을 허용한 다음 다시 눌러 주세요.' : '알림을 허용해야 받을 수 있어요. 다시 눌러 주세요.', 'nton');
-      await navigator.serviceWorker.register('sw.js'); const g = await navigator.serviceWorker.ready;
-      if (PU) { const k = (await (await fetch(PU + '/key')).json()).key, mk = () => g.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: k }); let s; try { s = await mk(); } catch (e) { const o = await g.pushManager.getSubscription(); if (!o) throw e; await o.unsubscribe(); s = await mk(); } LS('oreumak-nt', { on: 1, ep: s.endpoint }); }
+      say('휴대폰이나 브라우저가 물어보면 ‘허용’을 누르세요.'); const q = await Notification.requestPermission(); if (q !== 'granted') return ntDraw(q === 'denied' ? '이 기기에서 알림이 막혀 있어요. 휴대폰이나 브라우저 설정에서 IEN Mate의 알림을 허용한 다음 다시 눌러 주세요.' : '알림을 허용해야 받을 수 있어요. 다시 눌러 주세요.', 'nton');
+      b.disabled = true; say('알림을 켜는 중이에요.'); await navigator.serviceWorker.register('sw.js'); const g = await navigator.serviceWorker.ready;
+      if (PU) { const k = (await (await fetch(PU + '/key', { signal: AbortSignal.timeout(10000) })).json()).key, mk = () => g.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: k }); let s; try { s = await mk(); } catch (e) { const o = await g.pushManager.getSubscription(); if (!o) throw e; await o.unsubscribe(); s = await mk(); } LS('oreumak-nt', { on: 1, ep: s.endpoint }); }
       else LS('oreumak-nt', { on: 1 });
       if (v === 'words') { S.vr = { ...vrO(), p: 1 }; save(); }
       await ntSync(); if (PU && !ntL().sig) throw new Error('sync');
@@ -1985,7 +1985,7 @@ const NTACT = {
 };
 // 알림 칸. k 어디에 넣는지, cal 캘린더 단추. 앱을 닫아도 알림이 오면 캘린더는 접어 둔다
 const ntBox = (k, cal) => {
-  const say = ntM ? `<p class="sm" role="status">${ntM}</p>` : '<p class="sm" role="status"></p>', C = `<details class="ntc"${ntO ? ' open' : ''}><summary>휴대폰 캘린더로 받기</summary><div class="gap" style="gap:8px;padding-top:8px">${cal}</div></details>`;
+  const say = ntM ? `<p class="sm nts" role="status">${ntM}</p>` : '<p class="sm nts" role="status"></p>', C = `<details class="ntc"${ntO ? ' open' : ''}><summary>휴대폰 캘린더로 받기</summary><div class="gap" style="gap:8px;padding-top:8px">${cal}</div></details>`;
   if (ntAdd) return `<p><b>아이폰과 아이패드에서는 홈 화면에 추가해야 알림을 받을 수 있어요.</b> 사파리의 공유 버튼에서 ‘홈 화면에 추가’를 고르고, 그 아이콘으로 열어서 알림을 켜세요.</p>${C}`;
   if (!ntCan) return cal;
   const on = ntOn(), W = k === 'words' && on && !vrO().p;
