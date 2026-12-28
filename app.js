@@ -103,8 +103,8 @@ const own = (o, id = DV()) => { if (!isO(o.dl)) { o.dl = {}; if (id !== 'old' &&
 const unDl = o => { const T = sumDl(o.dl); o.log = {}; o.cd = {}; for (const q in T) { const [d, k] = q.split('|'), x = T[q]; if (!x) continue; if (k === '#') o.cd[d] = x; else { const L = o.log[d] = o.log[d] || {}, [a, b] = k.split('.'); if (b) (L[a] = L[a] || {})[b] = x; else L[a] = x; } } return o; };
 /* 무엇을 언제 바꿨는지 적는다. S.mt {항목: 바꾼 때}, S.tb {항목: 지운 때}. 저장할 때마다 지난번(SEEN)과 견주어 저절로 적으므로 고치는 쪽 코드는 신경 쓰지 않아도 된다.
    항목 이름: 설정은 'cfg.ex', 맨 위 값은 'rd', 묶음 안의 것은 'wk|id', 목록은 'cl|id'. 합칠 때 나중에 바꾼 쪽을 쓰고, 지운 뒤에 다시 고치지 않은 것은 되살리지 않는다 */
-const MK = ['wk', 'hq', 'hl', 'wr', 'rvd', 'cards', 'wrong', 'cq'], MA = ['cl', 'pp', 'tests', 'why'], MX = new Set(['v', 'rev', 'rz', 'cfg', 'units', 'stat', 'seen', 'log', 'cd', 'dl', 'vv', 'mt', 'tb', 'lp', 'off', 'tqm', 'rp', 'lh', 'mxh', 'how', 'rq', 'pv', 'pvl', 'mxu', 'sp', 'born', ...MK, ...MA]), aid = x => isO(x) && x.id ? x.id : hsh(JSON.stringify(x));
-const parts = o => { const r = {}, J = x => JSON.stringify(x) ?? ''; for (const k in o) if (!MX.has(k)) r[k] = J(o[k]); for (const k in o.cfg || {}) if (k === 'cur' || k === 'tar' || k === 'ex' || k === 'adj') for (const s in o.cfg[k]) r[`cfg.${k}.${s}`] = J(o.cfg[k][s]); else r['cfg.' + k] = J(o.cfg[k]); for (const k of MK) for (const i in o[k] || {}) r[k + '|' + i] = J(o[k][i]); for (const k of MA) for (const x of o[k] || []) r[k + '|' + aid(x)] = J(x); return r; };
+const MK = ['wk', 'hq', 'hl', 'wr', 'rvd', 'cards', 'wrong', 'cq'], MA = ['cl', 'pp', 'tests', 'why'], MX = new Set(['v', 'rev', 'rz', 'cfg', 'units', 'stat', 'seen', 'log', 'cd', 'dl', 'vv', 'mt', 'tb', 'lp', 'off', 'tqm', 'rp', 'lh', 'mxh', 'how', 'rq', 'pv', 'pvl', 'mxu', 'sp', 'born', 'lk', 'st', ...MK, ...MA]), aid = x => isO(x) && x.id ? x.id : hsh(JSON.stringify(x));
+const parts = o => { const r = {}, J = x => JSON.stringify(x) ?? ''; r.lk = o.lk ? J([o.lk.id, o.lk.bu, o.lk.al, o.lk.p]) : ''; r.st = o.st ? J([o.st.on, o.st.off, o.st.c, o.st.p]) : ''; for (const k in o) if (!MX.has(k)) r[k] = J(o[k]); for (const k in o.cfg || {}) if (k === 'cur' || k === 'tar' || k === 'ex' || k === 'adj') for (const s in o.cfg[k]) r[`cfg.${k}.${s}`] = J(o.cfg[k][s]); else r['cfg.' + k] = J(o.cfg[k]); for (const k of MK) for (const i in o[k] || {}) r[k + '|' + i] = J(o[k][i]); for (const k of MA) for (const x of o[k] || []) r[k + '|' + aid(x)] = J(x); return r; };
 let SEEN = null; const seenNow = () => { SEEN = parts(S); };
 const stamp = () => { const N = parts(S), T = Date.now(), O = SEEN; SEEN = N; if (!O) return; S.mt = S.mt || {}; S.tb = S.tb || {}; for (const k in N) if (N[k] !== O[k]) { S.mt[k] = T; delete S.tb[k]; } for (const k in O) if (!(k in N) && k.includes('|')) { S.tb[k] = T; delete S.mt[k]; } const L = Object.keys(S.tb); if (L.length > 1500) for (const k of L.sort((x, y) => S.tb[x] - S.tb[y]).slice(0, L.length - 1200)) delete S.tb[k]; };
 const joinUp = (d, o) => sy() === null && !(d.vv || {})[DV()] ? mgFirst(o, d) : mg(o, d);
@@ -132,6 +132,17 @@ let BAK = [], bakQ = Promise.resolve(); const bakPut = (o, w) => { if (!o || !o.
 const mgFirst = (o, d) => { const z = d.rz || 0; if (!o.cfg) return cp(d); if (!d.cfg) return { ...cp(o), rz: z }; const [a, b] = wt(o) > wt(d) ? [o, d] : [d, o], n = mg({ ...a, rz: z }, { ...b, rz: z }, 1); n.rz = z; return n; };
 /* 두 기록을 합친다. a가 더 나중 것. 설정은 a를 따르고, 배운 것은 둘 중 더 나아간 쪽을 남긴다. 초기화한 기록(rz)이 있으면 그 전의 기록은 섞지 않는다.
    이 기기의 기록은 부르기 전에 own()을 거쳐야 한다 */
+// 같은 잠금의 두 기록. x가 나중에 바꾼 쪽. 공부한 시간과 나간 것은 줄어들지 않는다. 두 기기가 같은 약속으로 함께 잠갔으면 한쪽을 잠근 기기로 정한다
+const lkMg = (x, y) => { const r = { ...(x.dv !== y.dv && (y.dv || '') < (x.dv || '') ? y : x), bu: x.bu, al: x.al, p: x.p }; for (const k of ['g', 'x', 'o', 'an']) r[k] = Math.max(x[k] || 0, y[k] || 0); if (x.dv === y.dv) r.a = Math.max(x.a, y.a); r.um = { ...y.um, ...x.um }; r.pg = { ...y.pg }; for (const k in x.pg) r.pg[k] = Math.max(x.pg[k], r.pg[k] || 0); return r; };
+// 약속 기록. 칸은 기기마다 센 것(kb)의 합이고, 뒤늦게 온 칸으로 약속을 지킨 날은 지킨 날로 고친다
+const kSum = x => Object.values(x || {}).reduce((t, n) => t + n, 0);
+function stMg(o, x, y) {
+  o.kb = {}; o.k = {}; o.h = {}; o.q = { ...y.q, ...x.q }; o.w = { ...y.w, ...x.w }; o.by = [...new Set([...(x.by || []), ...(y.by || [])])].sort().slice(-40); if ((y.sent || '') > (o.sent || '')) o.sent = y.sent; if ((x.sent || '') > (o.sent || '')) o.sent = x.sent; o.e = (x.e || '') > (y.e || '') ? x.e : y.e;
+  for (const s of [x, y]) for (const d in s.kb || {}) for (const i in s.kb[d]) { const m = o.kb[d] = o.kb[d] || {}; m[i] = Math.max(m[i] || 0, s.kb[d][i]); }
+  for (const s of [x, y]) for (const d in s.k || {}) o.k[d] = Math.max(o.k[d] || 0, s.k[d], kSum(o.kb[d]));
+  for (const s of [x, y]) for (const d in s.h || {}) o.h[d] = o.h[d] === 'y' || s.h[d] === 'y' ? 'y' : o.h[d] || s.h[d];
+  for (const d in o.h) if (o.h[d] === 'n' && (o.k[d] || 0) >= (o.q[d] || o.c.n)) o.h[d] = 'y';
+}
 function mg(a, b, first) { // first: 처음 만난 두 기록. 방금 만든 기본 설정이 오래 쓴 설정을 이기지 않게, 바꾼 때를 보지 않고 a를 따른다
   if ((a.rz || 0) !== (b.rz || 0)) return JSON.parse(JSON.stringify((a.rz || 0) > (b.rz || 0) ? a : b));
   const o = JSON.parse(JSON.stringify(a)), B = JSON.parse(JSON.stringify(b)), obj = x => x && typeof x === 'object' && !Array.isArray(x);
@@ -152,7 +163,10 @@ function mg(a, b, first) { // first: 처음 만난 두 기록. 방금 만든 기
   if (!first) { for (const k in B) if (!MX.has(k) && newer(k)) o[k] = B[k]; if (obj(o.cfg) && obj(B.cfg)) for (const k in B.cfg) if (obj(B.cfg[k]) && ['cur', 'tar', 'ex', 'adj'].includes(k)) { o.cfg[k] = o.cfg[k] || {}; for (const s in B.cfg[k]) if (newer(`cfg.${k}.${s}`)) o.cfg[k][s] = B.cfg[k][s]; } else if (newer('cfg.' + k)) o.cfg[k] = B.cfg[k]; }
   { const P = o.plan, Q = [a.plan, b.plan].find(x => x && P && x.date === P.date && JSON.stringify(x) !== JSON.stringify(P)), eq = (x, y) => x.k === y.k && x.u === y.u && x.w === y.w; if (Q) for (const x of Q.items) if (x.done) { const i = P.items.find(y => eq(x, y)); if (i) i.done = i.done || x.done; else { const j = P.items.map((y, n) => y.k === x.k && !y.done ? n : -1).filter(n => n >= 0), n = j.filter(n => P.items[n].s === x.s).pop() ?? j.pop(); P.items.splice(n ?? P.items.length, n === undefined ? 0 : 1, cp(x)); } } } // 다른 기기에서 끝낸 칸은 이 기기의 계획에도 끝낸 것으로 넣는다
   if (obj(a.did) && obj(b.did) && a.did.d === b.did.d) { o.did = { ...o.did }; for (const k in b.did) if (typeof b.did[k] === 'number') o.did[k] = Math.max(a.did[k] || 0, b.did[k]); }
-  if (obj(o.st) && obj(B.st) && o.st.on === B.st.on) for (const k of ['k', 'h', 'w']) for (const d in B.st[k] || {}) { o.st[k] = o.st[k] || {}; o.st[k][d] = k === 'k' ? max(o.st[k][d] || 0, B.st[k][d]) : o.st[k][d] || B.st[k][d]; }
+  if (!first && newer('st') && B.st !== undefined) o.st = B.st;
+  if (obj(a.st) && obj(b.st) && a.st.on === b.st.on) stMg(o.st, cp(a.st), cp(b.st));
+  { const m = {}; for (const x of o.lh || []) if (x.id) { const y = m[x.id]; if (!y || x.ok > y.ok || x.ok === y.ok && x.g > y.g) m[x.id] = x; } if (Array.isArray(o.lh)) o.lh = o.lh.filter(x => !x.id || m[x.id] === x).sort((x, y) => (x.t || 0) - (y.t || 0)); // 끝난 잠금은 되살리지 않는다
+    const L = [a.lk, b.lk].filter(x => obj(x) && !(x.id in m)).map(cp); o.lk = L.length < 2 ? L[0] || null : L[0].id !== L[1].id ? ((L[1].s || 0) > (L[0].s || 0) ? L[1] : L[0]) : newer('lk') ? lkMg(L[1], L[0]) : lkMg(L[0], L[1]); }
   if ((B.fd || '') > (o.fd || '')) o.fd = B.fd;
   for (const k in B) if (o[k] === undefined || o[k] === null && !['mx', 'lk', 'hv', 'fc', 'tm', 'fo'].includes(k)) o[k] = B[k];
   o.mt = { ...ma }; for (const k in mb) if (mb[k] > (o.mt[k] || 0)) o.mt[k] = mb[k];
@@ -177,7 +191,7 @@ function spMig() {
   for (const k in S.lp || {}) { const L = S.lp[k]; if (L.fa) L.fa = more(L.fa); if (L.wk) L.wk = more(L.wk); }
   if (S.fc) S.fc.ks = S.fc.ks.map(k => SPLIT.v[k] || k); if (S.mx && S.mx.Q.mc) for (const x of S.mx.Q.mc) x[0] = SPLIT.q[x[0]] || SPLIT.g[x[0]] || x[0];
 }
-const adopt = d => { const o = S.lk; S = Object.assign(fresh(), JSON.parse(JSON.stringify(d))); if (!d.sp) spMig(); exMig(); if (S.lk && lkRdy) { S.lk.a = Date.now(); if (o && o.id === S.lk.id) S.lk.g = Math.max(o.g, S.lk.g); } useSubs(); tidy(); seenNow(); };
+const adopt = d => { const o = S.lk; S = Object.assign(fresh(), JSON.parse(JSON.stringify(d))); if (!d.sp) spMig(); exMig(); useSubs(); tidy(); if (lkRdy) lkSync(o); seenNow(); };
 function tidy() { // 단원 구성이 바뀌면 없어진 단원과 문제의 기록을 지운다
   if (S.cfg && S.cfg.deg === 'both') S.cfg.deg = 'ba'; // 없어진 '지리학 고민 중'
   for (const k of ['units', 'stat']) for (const u in S[k]) if (!BY[u]) delete S[k][u];
@@ -209,6 +223,7 @@ async function load() {
   await cloudOn(FBK ? async n => (await fbLoad()).use(n) : n => claude.use(n), only);
 }
 // 온라인 저장에 연결한다. use: 'db'와 'user'를 주는 함수. 클로드의 것이거나 구글 로그인(login.js)의 것
+let syT = 0; const syHold = () => { if (syT && Date.now() < syT) return true; syT = 0; return false; }; // 다른 기기의 새 기록을 받는 중. 그동안은 나간 것과 약속을 따지지 않는다
 let onSnap = null, clT = 0, clN = 0, clBusy = 0, pullAt = 0;
 async function cloudOn(use, only) {
   const cloud = (async () => {
@@ -2015,7 +2030,7 @@ function ntList() {
   if (!S.cfg) return []; const L = [], n = Date.now(), T = day(), w = d => new Date(d + 'T00:00').getDay(), add = (d, t, k, h, b, u) => { const a = +new Date(d + 'T' + t); if (a > n) L.push({ a: Math.round(a / 6e4), k, t: h, b, u }); }, R = rdO(), W = vrO(), did = S.plan?.date === T && S.plan.items.length && S.plan.items.every(i => i.done);
   for (let i = 0; i < 30; i++) {
     const d = day(i), f = fmOn() && !(S.st.off && i) && (i && S.st.p ? S.st.p : S.st.c), F = f && !isRest(d, f) && d >= (S.st.e || '') && (i || (S.st.k[T] || 0) < f.n);
-    if (F && !(!i && (S.lk || (S.lh || []).some(x => x.d === T && (x.au || !x.ok))))) { const [h0, m0] = f.t.split(':').map(Number), at = q => { const z = h0 * 60 + m0 + q; return z < 1435 ? String(Math.floor(z / 60)).padStart(2, '0') + ':' + String(z % 60).padStart(2, '0') : ''; }, P = [['약속한 공부 시간이에요', `오늘 ${f.n}칸을 채울 시간이에요.`], ['지금이 그 시간이에요', `스스로 정한 ${f.n}칸, 시작해요.`], ['약속 시각이 됐어요', '앱을 열면 공부 화면만 열려요.'], [`${f.n}칸 할 시간이에요`, '첫 칸만 시작하면 반은 한 거예요.']], X = [['약속 시각에서 30분이 지났어요', '지금 시작해도 오늘 약속은 지킬 수 있어요.'], ['아직 기다리고 있어요', `30분 늦었어요. ${f.n}칸, 지금 시작해요.`]], c = wdOf(d) + i;
+    if (F && !(!i && (S.lk && (S.lk.au || new Date().toTimeString().slice(0, 5) >= f.t) || lkDid(T, f.t)))) { const [h0, m0] = f.t.split(':').map(Number), at = q => { const z = h0 * 60 + m0 + q; return z < 1435 ? String(Math.floor(z / 60)).padStart(2, '0') + ':' + String(z % 60).padStart(2, '0') : ''; }, P = [['약속한 공부 시간이에요', `오늘 ${f.n}칸을 채울 시간이에요.`], ['지금이 그 시간이에요', `스스로 정한 ${f.n}칸, 시작해요.`], ['약속 시각이 됐어요', '앱을 열면 공부 화면만 열려요.'], [`${f.n}칸 할 시간이에요`, '첫 칸만 시작하면 반은 한 거예요.']], X = [['약속 시각에서 30분이 지났어요', '지금 시작해도 오늘 약속은 지킬 수 있어요.'], ['아직 기다리고 있어요', `30분 늦었어요. ${f.n}칸, 지금 시작해요.`]], c = wdOf(d) + i;
       add(d, f.t, 'promise', ...P[(c + +d.slice(8)) % P.length], 'today'); if (at(30)) add(d, at(30), 'promise', ...X[+d.slice(8) % X.length], 'today'); if (at(90)) add(d, at(90), 'promise', '오늘 약속이 아직 남았어요', `${f.n}칸을 못 채우면 내일 이유를 적어야 해요.`, 'today'); }
     if (!R.r.includes(w(d)) && !(!i && did) && !(F && f.t === R.t)) add(d, R.t, 'study', '공부할 시간이에요', '오늘 첫 칸부터 시작해요.', 'today');
     if (W.p !== 0 && !W.r.includes(w(d)) && !(!i && S.fd === T)) { const n = i ? 0 : vrDue(), c = Math.min(fp().n, 20), P = [['단어 외울 시간이에요', `카드 ${c}장이면 돼요. 5분쯤 걸려요.`], ['오늘 단어, 아직이에요', '지금 외우면 내일 덜 까먹어요.'], ['영어 단어 한 바퀴 돌까요?', '누워서 넘기기만 해도 돼요.'], ['단어 카드가 기다려요', '딱 5장만 봐도 괜찮아요.'], ['시험지에 나올 단어예요', '뜻을 떠올려 보고 넘기세요.']]; add(d, W.t, 'words', ...(n >= 5 ? ['다시 볼 단어가 있어요', `오늘 까먹기 전에 볼 단어가 ${n}개예요.`] : P[+d.slice(8) % P.length]), 'words'); }
@@ -2194,12 +2209,13 @@ function fmSync() { // 날이 바뀌면 지난날을 하나씩 따지고, 예약
     if (f.off && f.off <= d) { f.on = ''; f.off = ''; f.p = null; ch = 1; break; }
     if (f.p && f.p.from <= d) { f.c = { t: f.p.t, n: f.p.n, r: f.p.r }; f.p = null; ch = 1; }
     if (d === T) break;
-    f.h[d] = isRest(d, f.c) ? 'r' : (f.k[d] || 0) >= f.c.n ? 'y' : 'n'; d = addD(d, 1); ch = 1;
+    f.h[d] = isRest(d, f.c) ? 'r' : (f.k[d] || 0) >= f.c.n ? 'y' : 'n'; (f.q = f.q || {})[d] = f.c.n; d = addD(d, 1); ch = 1;
   }
-  if (f.on && f.e !== d) { f.e = d; ch = 1; } for (const m of ['h', 'k', 'w']) for (const x in f[m]) if (x < day(-120)) delete f[m][x];
+  if (f.on && f.e !== d) { f.e = d; ch = 1; } for (const m of ['h', 'k', 'w', 'kb', 'q']) for (const x in f[m]) if (x < day(-120)) delete f[m][x];
   if (ch) save();
 }
-const fmCell = s => { if (SK.includes(s)) { const D = S.cs && S.cs.d === day() ? S.cs : { d: day() }; D[s] = (D[s] || 0) + 1; S.cs = D; } S.cd = S.cd || {}; S.cd[day()] = (S.cd[day()] || 0) + 1; for (const d in S.cd) if (d < day(-60)) delete S.cd[d]; if (fmOn()) S.st.k[day()] = (S.st.k[day()] || 0) + 1; };
+const fmCell = s => { if (SK.includes(s)) { const D = S.cs && S.cs.d === day() ? S.cs : { d: day() }; D[s] = (D[s] || 0) + 1; S.cs = D; } S.cd = S.cd || {}; S.cd[day()] = (S.cd[day()] || 0) + 1; for (const d in S.cd) if (d < day(-60)) delete S.cd[d]; if (fmOn()) fmAdd(day(), 1); };
+const fmAdd = (d, n) => { const f = S.st, B = f.kb = f.kb || {}, m = B[d] = B[d] || {}, z = (f.k[d] || 0) - kSum(m); if (z > 0) m.old = (m.old || 0) + z; m[DV()] = (m[DV()] || 0) + n; f.k[d] = kSum(m); };
 const fmMiss = () => fmOn() ? Object.keys(S.st.h).filter(d => S.st.h[d] === 'n' && !S.st.w[d]).sort() : [];
 const fmLeft = () => 2 - S.st.by.filter(d => d >= monOf(day())).length;
 const fmLock = u => fmOn() && !okd(u) && total(todo()) > 0 && !S.st.by.includes(day()); // 새 단원만 잠근다
@@ -2270,7 +2286,7 @@ function fmSave() {
   const g = id => document.getElementById(id).value, c = { t: g('ft'), n: +g('fn'), r: g('fr') ? g('fr').split(',').map(Number).sort() : [] }; if (!/^\d\d:\d\d$/.test(c.t)) return; fv.tt = '';
   if (!fmOn()) {
     const T = day(), n = S.plan ? S.plan.items.filter(i => i.done && (i.k === 'learn' || i.k === 'work')).length : 0, o = S.st || {};
-    S.st = { on: T, off: '', c, p: null, k: { ...(o.k || {}), [T]: n }, h: o.h || {}, e: new Date().toTimeString().slice(0, 5) >= c.t ? day(1) : T, w: o.w || {}, by: o.by || [], sent: o.sent || '' }; fv = { said: new Date().toTimeString().slice(0, 5) >= c.t ? '켰어요. 오늘은 약속 시각이 이미 지나서, 약속은 내일부터 세요. 복습 잠금은 바로 시작돼요.' : '켰어요. 오늘부터 시작이에요.', cal: '', rs: '' };
+    S.st = { on: T, off: '', c, p: null, k: { ...(o.k || {}), [T]: n }, h: o.h || {}, e: new Date().toTimeString().slice(0, 5) >= c.t ? day(1) : T, w: o.w || {}, by: o.by || [], kb: o.kb || {}, q: o.q || {}, sent: o.sent || '' }; fv = { said: new Date().toTimeString().slice(0, 5) >= c.t ? '켰어요. 오늘은 약속 시각이 이미 지나서, 약속은 내일부터 세요. 복습 잠금은 바로 시작돼요.' : '켰어요. 오늘부터 시작이에요.', cal: '', rs: '' };
   } else { const a = S.st.c; if (a.t === c.t && a.n === c.n && rsOf(a).slice().sort().join() === c.r.join()) { S.st.p = null; fv.said = '지금 약속과 같아요.'; } else { S.st.p = { ...c, from: day(1) }; fv.said = '내일부터 바뀌어요. 오늘은 지금 약속 그대로예요.'; } }
   save(); render(); scrollTo(0, 0);
 }
@@ -2303,7 +2319,8 @@ const FACT = {
 };
 /* ---------- 집중 잠금 ----------
    S.lk: {id, d 날, n 약속한 분, x 나가서 늘어난 분, g 공부한 초, o 나간 횟수, a 마지막으로 화면을 본 때, k 시작할 때 칸 수, au 약속 시각에 저절로, b 안 씀(예전 기록), bu 쉬는 시간이 끝나는 때, al 허용 앱을 써도 되는 시간이 끝나는 때, an 허용 앱을 쓴 횟수, dv 잠근 기기, p 종이로 공부하는 과목, pg 종이 공부 초}
-   S.lh: 지난 잠금 {d, n, x, g, o, ok}. 진행은 1초마다 이 기기에, 1분마다 S에 저장한다.
+   s 시작한 때, ep 잠근 기기의 알림 주소, um{분: 1} 다른 기기에서 공부한 때
+   S.lh: 지난 잠금 {id, t 끝난 때, d, n, x, g, o, ok}. 진행은 1초마다 이 기기에, 1분마다 S에 저장한다.
    공부하는 화면이 앞에 있고 손을 움직일 때만 시간이 간다. 웹 화면이라 다른 앱은 못 막는다 */
 const LKV = { hub: 1, prep: 1, hand: 1, mx: 1, work: 1, write: 1, words: 1, graphs: 1, paper: 1, sum: 1, units: 0, lock: 0, lkhome: 0, lkpaper: 1, lkquit: 0 }; // 잠근 동안 열 수 있는 화면. 1이면 시간이 간다
 const LKS = '오늘 공부를 여기서 포기합니다', LKG = 10, LKW = 60, ALM = 3, ALN = 3; // ALM 허용 앱을 한 번에 쓰는 분, ALN 잠금마다 쓸 수 있는 횟수
@@ -2327,37 +2344,54 @@ const lkOnStudy = () => ses ? ses.step !== 'end' : !!LKV[view];
 const lkKeep = () => { try { S.lk ? localStorage.setItem('ienlock', JSON.stringify({ id: S.lk.id, g: S.lk.g, a: S.lk.a, pg: S.lk.pg })) : localStorage.removeItem('ienlock'); } catch (e) {} };
 const lkWake = async () => { try { if (S.lk && !document.hidden && (!wl || wl.released)) wl = await navigator.wakeLock.request('screen'); } catch (e) {} };
 function lkBegin(n, au) {
-  const T = Date.now(); act = T; lkm = null; lke = null; S.lk = { id: T.toString(36), dv: DV(), d: day(), n, x: 0, g: 0, o: 0, a: T, k: fmOn() ? S.st.k[day()] || 0 : 0, au: au ? 1 : 0, b: 0, bu: 0, p: SK[0], pg: {}, dn: lkMinOf(lkPlan()), q: lkPlan().length }; if (pm.bs) poRest(); pm.g = 0; pm.t = T; poKeep(); save(); lkKeep(); lkWake();
+  const T = Date.now(); act = T; lkm = null; lke = null; S.lk = { id: au ? 'au' + day() : T.toString(36), s: T, dv: DV(), ...(awOn() && ntL().ep ? { ep: ntL().ep } : {}), um: {}, d: day(), n, x: 0, g: 0, o: 0, a: T, k: fmOn() ? S.st.k[day()] || 0 : 0, au: au ? 1 : 0, b: 0, bu: 0, p: SK[0], pg: {}, dn: lkMinOf(lkPlan()), q: lkPlan().length }; if (pm.bs) poRest(); pm.g = 0; pm.t = T; poKeep(); save(); lkKeep(); lkWake();
 }
+let lkA = Date.now(); // 잠그지 않은 기기에서 마지막으로 화면을 본 때
+// 다른 기기의 기록을 받은 뒤. o: 받기 전의 잠금
+function lkSync(o) {
+  const L = S.lk, T = Date.now(); if (!o && !L) return;
+  if (!L) { lke = (S.lh || []).find(x => x.id === o.id) || null; lkm = null; lkKeep(); if (pm.bs) poRest(); pm.t = T; if (!ses && /^lk/.test(view)) view = lke ? 'lkend' : 'today'; try { wl && wl.release(); wl = null; if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {} lkPop(); if (ses) lkBarDraw(); return; }
+  if (o && o.id === L.id) { const a = o.a; S.lk = lkMg(L, o); if (lkMine()) S.lk.a = a; if (o.bu && !S.lk.bu && pm.bs) poRest(); if (lkm && lkm.k === 'al' && !S.lk.al) lkm = null; if (o.bu !== S.lk.bu || o.al !== S.lk.al) lkPop(); }
+  else { lkA = T; if (lkMine()) L.a = T; lkm = null; lkPop(); if (ses) lkBarDraw(); lkWake(); }
+  lkKeep();
+}
+// 나가 있던 시간에서 다른 기기로 공부한 시간을 뺀다. 기기를 바꾸는 데 걸린 두 분 반까지는 봐준다
+const lkOut = (L, a, b) => { let c = 0; for (const m in L.um || {}) c += Math.max(0, Math.min(b, (+m + 1) * 6e4) - Math.max(a, m * 6e4)); const g = (b - a - c) / 1000; return c && g <= 150 ? 0 : g; };
+const lkLast = L => Math.max(L.a, ...Object.keys(L.um || {}).map(m => m * 6e4)); // 어느 기기에서든 마지막으로 공부한 때
 function lkEnd(ok) {
   const L = S.lk; if (!L) return; const fin = ok && lkFin() && L.g < (L.n + L.x) * 60 ? 1 : 0; for (const s in L.pg) if (L.pg[s] >= 30 && !S.tm) swPut(L.d, s, Math.round(L.pg[s] / 60));
-  if (ok && fmOn()) S.st.k[L.d] = Math.max(S.st.k[L.d] || 0, L.k + Math.floor((fin ? Math.min(L.n, L.g / 60) : L.n) / BLOCK));
-  lke = { d: L.d, n: L.n, x: L.x, g: Math.round(L.g), o: L.o, ok: ok ? 1 : 0, au: L.au, ...(fin ? { fin } : {}) }; S.lh = (S.lh || []).concat(lke).slice(-80); S.lk = null; lkm = null; save(); lkKeep();
+  if (ok && fmOn()) { const n = L.k + Math.floor((fin ? Math.min(L.n, L.g / 60) : L.n) / BLOCK) - (S.st.k[L.d] || 0); if (n > 0) fmAdd(L.d, n); }
+  lke = { id: L.id, t: Date.now(), d: L.d, n: L.n, x: L.x, g: Math.round(L.g), o: L.o, ok: ok ? 1 : 0, au: L.au, ...(fin ? { fin } : {}) }; S.lh = (S.lh || []).concat(lke).slice(-80); S.lk = null; lkm = null; save(); lkKeep();
   try { wl && wl.release(); wl = null; if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
   if (pm.bs) poRest(); pm.t = Date.now(); if (ok && pm.g > 1200) { poDone(); poKeep(); }
   lkPop(); if (ses) lkBarDraw(); else go('lkend');
 }
+// 오늘 저절로 잠근 적이 있거나, 약속 시각이 지난 뒤에 잠금을 그만뒀나
+const lkDid = (T, t) => (S.lh || []).some(x => x.d === T && (x.au || !x.ok && (!x.t || new Date(x.t).toTimeString().slice(0, 5) >= t)));
 // 약속 시각이 지났는데 칸을 못 채웠으면 저절로 잠근다. 하루에 한 번
 function lkAuto() {
   if (S.lk || !S.cfg || !fmOn() || fmMiss().length || view === 'setup') return false; const c = S.st.c, T = day(), n = S.st.k[T] || 0;
-  if (S.st.e > T || isRest(T, c) || n >= c.n || new Date().toTimeString().slice(0, 5) < c.t || (S.lh || []).some(x => x.d === T && (x.au || !x.ok))) return false;
+  if (S.st.e > T || isRest(T, c) || n >= c.n || new Date().toTimeString().slice(0, 5) < c.t || lkDid(T, c.t) || syHold()) return false;
   lkBegin((c.n - n) * BLOCK, 1); lkm = { k: 'auto' }; return true;
 }
 // 화면을 떠났다 온 것을 따진다. 휴대폰 화면을 끈 것과 앱을 닫은 것도 같다
 function lkSeen() {
-  const L = S.lk, T = Date.now(); if (!L || document.hidden) return; let from = L.a; if (L.bu) from = Math.max(from, Math.min(L.bu + 5e4, T)); if (L.al) from = Math.max(from, Math.min(L.al, T)); const gap = (T - from) / 1000; L.a = T;
-  if (gap <= LKG) return; act = T; if (!lkMine()) { if (L.d !== day()) lkEnd(0); return; }
+  const L = S.lk, T = Date.now(); if (!L || document.hidden || syHold()) return;
+  if (!lkMine()) { if (T - lkA > LKG * 1000) act = T; lkA = T; if (T - lkLast(L) > 108e5) lkEnd(0); return; }
+  let from = L.a; if (L.bu) from = Math.max(from, Math.min(L.bu + 5e4, T)); if (L.al) from = Math.max(from, Math.min(L.al, T)); L.a = T;
+  if (T - from > LKG * 1000) try { const o = JSON.parse(localStorage.getItem('ienlock')); if (o && o.id === L.id && o.a > from) { from = Math.min(o.a, T); L.g = Math.max(L.g, o.g); } } catch (e) {} // 같은 브라우저의 다른 탭에서 공부했다
+  if (T - from <= LKG * 1000) return; act = T; const gap = lkOut(L, from, T); if (gap <= LKG) return;
   if (gap > 10800 || L.d !== day() && gap > 600) return lkEnd(0);
   const add = Math.min(30 - L.x, Math.max(3, Math.min(10, Math.round(gap / 60)))); L.o++; L.x += add; L.al = 0; lkm = { k: 'out', gap, add }; save(); lkKeep(); lkPop(); lkBarDraw();
 }
 function lkTick() {
   if (!S.lk) { poTick(); if (pm.bs || lkm) return; if (!document.hidden && !ses && !document.activeElement?.closest?.('form') && lkAuto()) go('lkhome'); return; }
-  if (document.hidden) return; const L0 = S.lk.a; lkSeen(); const L = S.lk; if (!L) return; const T = Date.now(), dt = Math.min(2, (T - L0) / 1000);
+  if (document.hidden || syHold()) return; const L0 = lkMine() ? S.lk.a : lkA; lkSeen(); const L = S.lk; if (!L) return; const T = Date.now(), dt = Math.min(2, (T - L0) / 1000);
   if (L.bu && L.bu <= T) { L.bu = 0; act = T; poRest(); lkm = lkm || { k: 'back' }; poBeep(2); save(); lkPop(); }
   if (!L.bu && !lkm && lkFin() && L.g >= lkNeed()) return lkEnd(1); // 결과 화면에서도 바로 푼다
   const run = !L.bu && !lkm && lkOnStudy();
   if (run && T - act > lkIdle()) { lkm = { k: 'idle' }; lkPop(); }
-  else if (run && (document.hasFocus() || view === 'lkpaper')) { const m = Math.floor(L.g / 60); L.g += dt; if (view === 'lkpaper' && !ses) L.pg[L.p] = (L.pg[L.p] || 0) + dt; if (L.g >= lkNeed()) return lkEnd(1); if (Math.floor(L.g / 60) !== m) save(); poTick(dt); }
+  else if (run && (document.hasFocus() || view === 'lkpaper')) { const m = Math.floor(L.g / 60), um = Math.floor(T / 6e4); L.g += dt; if (!lkMine() && !(L.um = L.um || {})[um]) { L.um[um] = 1; save(); if (PU && L.ep) awPost('/back', { ep: L.ep }); } if (view === 'lkpaper' && !ses) L.pg[L.p] = (L.pg[L.p] || 0) + dt; if (L.g >= lkNeed()) return lkEnd(1); if (Math.floor(L.g / 60) !== m) save(); poTick(dt); }
   lkKeep(); lkTxt();
 }
 const lkWhy = () => !S.lk ? '' : S.lk.bu ? `쉬는 시간 ${mss((S.lk.bu - Date.now()) / 1000)}` : lkFin() ? '분량 끝! 조금만 더' : !lkOnStudy() ? '공부를 고르세요' : !document.hasFocus() && view !== 'lkpaper' ? '화면을 누르면 다시 가요' : S.lk.o ? `${S.lk.o}번 나갔어요` : '잠금이 풀릴 때까지';
@@ -2371,7 +2405,7 @@ function lkPop() {
   const bk = Math.round((pm.bu - pm.bs) / 6e4) || 5, mu = S.po && S.po.mute, m = bu ? { h: `25분 했어요. ${bk}분 쉬어요`, p: `${bk > 5 ? '네 번을 이어서 했어요. 이번에는 길게 쉬세요. ' : `오늘 ${pm.n}번째예요. `}` + (L ? '이 동안에는 나가도 괜찮아요. 쉬는 시간이 끝나면 1분 안에 돌아오세요. 늦으면 나간 것으로 세요.' : '물을 마시거나 잠깐 걸으세요. 풀던 문제는 그대로 있어요. 다른 앱을 열어 두면 끝나는 소리가 안 날 수 있어요.'), t: 1, b: '그만 쉬고 공부하기' } : lkm.k === 'al' ? { h: '허용 앱을 써도 돼요', p: `사전이나 계산기만 쓰고 <b>${ALM}분 안에</b> 돌아오세요. 그동안 공부 시간은 멈춰 있어요. ${ALN - L.an ? `이번 잠금에서 ${ALN - L.an}번 더 쓸 수 있어요.` : '이번 잠금에서는 이게 마지막이에요.'}`, t: 2, b: '다 썼어요, 공부하기' } : lkm.k === 'back' ? { h: '쉬는 시간이 끝났어요', p: '다음 25분을 시작해요.', b: '공부 시작하기' } : lkm.k === 'idle' ? { h: '아직 공부하고 있나요?', p: '한동안 움직임이 없어서 시간을 멈췄어요. 종이로 풀고 있다면 ‘종이로 공부하기’를 쓰세요. 거기서는 15분까지 기다려요.', b: '네, 계속할게요' } : lkm.k === 'auto' ? { h: '약속한 시간이 지나서 잠갔어요', p: `${L.n}분을 채우${lfOn() ? '거나 약속한 칸을 다 끝내' : ''}면 풀려요. 그동안은 공부 화면만 열려요. 다른 앱으로 나가면 시간이 멈추고 더 늘어나요.`, b: '공부 시작하기' } : { h: `${lkm.gap < 90 ? Math.round(lkm.gap) + '초' : Math.round(lkm.gap / 60) + '분'} 동안 나가 있었어요`, p: `${lkm.add > 0 ? `그래서 <b>${lkm.add}분이 늘었어요.</b> ` : '늘어나는 시간은 30분까지라 더 늘리지는 않았어요. '}이번에 ${L.o}번째예요. 이제 ${mss(lkRest())} 남았어요.`, b: '돌아왔어요' };
   document.body.insertAdjacentHTML('beforeend', `<div id="lkp" class="lkp" role="dialog" aria-modal="true" aria-labelledby="lkh"><div><h1 id="lkh">${m.h}</h1><p>${m.p}</p>${m.t ? `<p class="num" style="font-size:44px" id="lkbt">${mss(Math.max(0, ((m.t === 2 ? L.al : bu) - Date.now()) / 1000))}</p>` : ''}<button class="b p" id="lkok">${m.b}</button>${m.t === 1 ? `<p style="margin-top:12px"><button class="b s" id="posn" aria-pressed="${!mu}">알림 소리 ${mu ? '꺼짐' : '켜짐'}</button></p>` : ''}</div></div>`); app.inert = true;
   const sn = document.getElementById('posn'); if (sn) sn.onclick = () => { ACT.posnd(); const x = S.po.mute; sn.textContent = `알림 소리 ${x ? '꺼짐' : '켜짐'}`; sn.setAttribute('aria-pressed', !x); poBeep(1); };
-  const b = document.getElementById('lkok'); const at = Date.now(); b.onclick = e => { if (!e.detail && Date.now() - at < 1200) return; act = Date.now(); if (pm.bs) poRest(); if (S.lk) { S.lk.bu = S.lk.al = 0; S.lk.a = act; save(); lkKeep(); } lkm = null; pm.t = act; lkPop(); if (ses) clock(); lkTxt(); lkWake(); }; b.focus({ preventScroll: true });
+  const b = document.getElementById('lkok'); const at = Date.now(); b.onclick = e => { if (!e.detail && Date.now() - at < 1200) return; if (S.lk) { syT = 0; const o = S.lk.o; lkSeen(); if (!S.lk || S.lk.o !== o) return; } act = Date.now(); if (pm.bs) poRest(); if (S.lk) { S.lk.bu = S.lk.al = 0; if (lkMine()) S.lk.a = act; else lkA = act; save(); lkKeep(); } lkm = null; pm.t = act; lkPop(); if (ses) clock(); lkTxt(); lkWake(); }; b.focus({ preventScroll: true });
 }
 const lkPhone = () => {
   const ol = L => `<ol class="lines" style="font-size:17px">${L.map(x => `<li>${x}</li>`).join('')}</ol>`, AND = /Android/.test(navigator.userAgent);
@@ -2406,11 +2440,13 @@ const LACT = {
 const lkQuitT = () => { const b = document.getElementById('lkq'); if (!b) return; const l = Math.ceil(LKW - (Date.now() - lkq) / 1000); b.disabled = l > 0; const t = l > 0 ? `${l}초 뒤에 버튼이 눌러져요.` : '이제 누를 수 있어요.', s = document.getElementById('lks'); if (!s.dataset.e && s.textContent !== t) s.textContent = t; };
 function lkGive() { const s = document.getElementById('lks'); if (Date.now() - lkq < LKW * 1000) return; if (document.getElementById('lki').value.trim().replace(/\s+/g, ' ') !== LKS) { s.dataset.e = 1; s.textContent = '문장이 달라요. 그대로 써 주세요.'; return; } lkEnd(0); }
 function lkLoad() { // 껐다 켰을 때. 이 기기에 남은 진행이 더 새것이면 그것을 쓴다
-  lkRdy = 1; if (!S.lk) return lkKeep(); try { const o = JSON.parse(localStorage.getItem('ienlock')); if (o && o.id === S.lk.id) { if (o.g > S.lk.g) { S.lk.g = o.g; S.lk.pg = o.pg || S.lk.pg; } S.lk.a = Math.max(S.lk.a, o.a); } } catch (e) {} lkSeen(); lkWake();
+  lkRdy = 1; if (!S.lk) return lkKeep(); try { const o = JSON.parse(localStorage.getItem('ienlock')); if (o && o.id === S.lk.id) { if (o.g > S.lk.g) { S.lk.g = o.g; S.lk.pg = o.pg || S.lk.pg; } S.lk.a = Math.max(S.lk.a, o.a); } } catch (e) {} lkA = Date.now(); lkSeen(); lkWake();
 }
 for (const e of ['pointerdown', 'keydown', 'input', 'wheel', 'touchmove']) addEventListener(e, () => { act = Date.now(); }, { passive: true, capture: true });
 document.addEventListener('paste', e => { if (e.target.id === 'lki') e.preventDefault(); });
-document.addEventListener('visibilitychange', () => { if (!document.hidden) awBack(); if (!S.lk) return; if (document.hidden) { awGo(); lkKeep(); save(); } else { lkSeen(); lkWake(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { awBack(); lkCome(); } if (!S.lk) return; if (document.hidden) { awGo(); lkKeep(); save(); } else { lkSeen(); lkWake(); } });
+// 돌아왔다. 같은 계정의 다른 기기가 있으면 그 기기에서 공부한 것을 먼저 받고(많아야 4초) 따진다
+function lkCome() { if (!S.lk && !fmOn() || !canCloud || noW || !dbRef || navigator.onLine === false || Object.keys(S.vv || {}).length < 2) return; const t = syT = Date.now() + 4000; pull(1).finally(() => { if (syT === t) syT = 0; lkSeen(); if (!ses && fmMiss().length) svDraw(); }); }
 setInterval(() => { lkTick(); lkQuitT(); const b = document.getElementById('lkbt'); if (b) b.textContent = mss(Math.max(0, ((lkm && lkm.k === 'al' && S.lk ? S.lk.al : buOf()) - Date.now()) / 1000)); poTxt(); }, 1000);
 /* ---------- 뽀모도로 ----------
    25분 공부하고 5분, 네 번째에는 15분 쉰다. 단원이나 복습에 들어가면 저절로 가고 나오면 멈춘다. 강제 모드에서는 잠근 때부터 저절로 간다. S.po: {mute 소리 끔}
@@ -2565,7 +2601,7 @@ function render() {
   if (!S.cfg) view = 'setup'; if (S.tm) swStop();
   if (S.cfg) { fmSync(); plan(); if (!ses && !S.lk && lkAuto()) view = 'lkhome'; }
   if (S.lk && !ses && !(view in LKV)) view = 'lkhome'; if (!S.lk && /^lk(home|paper|quit)$/.test(view)) view = 'today'; if (!S.lk && !ses && view !== 'lkend') lke = null;
-  if (!ses && S.cfg && view !== 'setup' && fmMiss().length) app.innerHTML = '<main>' + fmGate() + '</main>';
+  if (!ses && S.cfg && view !== 'setup' && fmMiss().length && !syHold()) app.innerHTML = '<main>' + fmGate() + '</main>';
   else app.innerHTML = ses ? lkBar() + (S.lk ? V.session().replace('>그만하기<', '>다른 공부로<') : V.session()) : (S.lk ? lkBar() : S.cfg ? nav() : '') + '<main>' + V[view]() + '</main>';
   document.body.classList.toggle('lkd', !!document.getElementById('lkb')); if ((lkm || buOf()) && !document.getElementById('lkp')) lkPop();
   { // 화학을 공부하는 화면에는 주기율표 단추를 붙인다
@@ -2640,7 +2676,7 @@ const ACT = {
   wrask(v) { wrA = +v; wrO = 1; render(); document.getElementById(wrA ? 'wra' : 'wrb')?.focus({ preventScroll: true }); },
   wrun() { for (const k in wrU) if (!S.wrong[k]) S.wrong[k] = wrU[k]; wrU = null; wrO = 1; save(); render(); document.getElementById('wrb')?.focus({ preventScroll: true }); },
   ask(v) { ask = v === '0' ? 0 : v; document.getElementById('rb').outerHTML = resetBox(view === 'setup'); const e = document.getElementById(ask ? 'ask' : 'rb'); e.focus({ preventScroll: !ask }); if (ask) e.scrollIntoView({ block: 'center' }); }, // 고치던 성적이 안 날아가게 이 칸만 다시 그린다
-  reset(v) { bakPut(S, '초기화하기 전'); const o = S; S = fresh(); S.rev = o.rev; S.rz = Date.now(); SEEN = null; wrClear(); if (v === 'log') { S.cfg = o.cfg; S.level = o.level; if (o.rd) S.rd = o.rd; if (o.vr) S.vr = { ...o.vr, x: '' }; if (o.st && o.st.on) S.st = { ...o.st, on: day(), e: day(), h: {}, k: {}, w: {}, by: [], sent: '' }; } else { pick3 = null; if (ntOn()) ntStop(); } useSubs(); save(); if (v === 'all') { gsel = 'hpow'; gi = {}; tsub = 'all'; wd = { q: '', s: 'all', u: '', o: 'unit', h: '' }; } go(v === 'all' ? 'setup' : 'today'); },
+  reset(v) { bakPut(S, '초기화하기 전'); const o = S; S = fresh(); S.rev = o.rev; S.rz = Date.now(); SEEN = null; wrClear(); if (v === 'log') { S.cfg = o.cfg; S.level = o.level; if (o.rd) S.rd = o.rd; if (o.vr) S.vr = { ...o.vr, x: '' }; if (o.st && o.st.on) S.st = { ...o.st, on: day(), e: day(), h: {}, k: {}, kb: {}, q: {}, w: {}, by: [], sent: '' }; } else { pick3 = null; if (ntOn()) ntStop(); } useSubs(); save(); if (v === 'all') { gsel = 'hpow'; gi = {}; tsub = 'all'; wd = { q: '', s: 'all', u: '', o: 'unit', h: '' }; } go(v === 'all' ? 'setup' : 'today'); },
   deg(v) { S.cfg.deg = v; replan(); save(); render(); document.getElementById('dg')?.focus({ preventScroll: true }); }
 };
 // 풀던 문제를 두고 나갈 때 한 번 물어본다. 답한 것이 하나도 없으면 잃을 것이 없으니 묻지 않는다
