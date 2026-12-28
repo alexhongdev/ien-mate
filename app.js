@@ -923,7 +923,7 @@ function rdBox() {
   const o = rdO(), n = 7 - o.r.length;
   const cal = `${calB('rdcal', `${n === 7 ? '매일' : `일주일에 ${n}일`} ${o.t}에 알림 넣기`, rdG(), 'rdg')}${calN()}<p class="sm" role="status">${RDM[rdM] || ''}</p><p class="sm mu">휴대폰에서 누르세요. 시각을 바꾸면 캘린더에서 예전 일정을 지우고 다시 넣어야 해요. 그날 공부를 이미 끝냈어도 알림은 와요. 구글 캘린더에서는 저장하기 전에 알림이 ‘0분 전’인지 확인하세요.</p>`;
   return `<div class="mock gap" id="rdb"><h2>매일 공부 알림</h2><p>${ntCan || ntAdd ? '정한 시각에 알려 줘요. 그날 공부를 다 했으면 보내지 않아요. 과제 마감도 고른 날 아침 9시에 알려 줘요.' : '앱을 닫아 두어도 정한 시각에 <b>휴대폰 캘린더</b>가 알려 줘요. 한 번만 넣으면 계속 되풀이돼요.'}</p><label class="f">알릴 시각<input id="rdt" type="time" value="${o.t}" style="max-width:180px"></label><div class="gap" style="gap:8px"><p class="sm">알릴 요일</p><div class="row" role="group" aria-label="알릴 요일" style="gap:8px">${WDO.map(i => `<button type="button" class="chip" data-a="rdd" data-v="${i}" aria-pressed="${!o.r.includes(i)}">${WD[i]}</button>`).join('')}</div></div>
-  ${ntBox('study', cal)}<p class="sm mu">단어 외우기 알림은 단어 탭에 따로 있어요.</p></div>`;
+  ${ntBox('study', cal)}${ntOn() ? `<div class="gap" style="gap:8px;border-top:1px solid var(--line);padding-top:14px"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b>단어 외우기 알림</b><button type="button" class="b s" style="flex:none" data-a="ntw" data-v="${vrO().p === 0 ? 1 : 0}" aria-pressed="${vrO().p !== 0}" aria-label="단어 외우기 알림">${vrO().p === 0 ? '꺼짐' : '켜짐'}</button></div><p class="sm">${vrO().p === 0 ? '꺼 두었어요.' : `${vrO().r.length ? `일주일에 ${7 - vrO().r.length}일` : '매일'} ${vrO().t}에 와요. 그날 단어를 외웠으면 안 와요.`} <button type="button" class="b s" data-a="vrset">시각 바꾸기</button></p></div>` : '<p class="sm mu">단어 외우기 알림도 같이 와요. 시각은 단어 탭에서 바꿀 수 있어요.</p>'}</div>`;
 }
 function wkBox() {
   const ids = Object.keys(S.wk).filter(id => isD(S.wk[id].due) || S.wk[id].custom).sort((x, y) => !!S.wk[x].done - !!S.wk[y].done || (S.wk[x].due || '9').localeCompare(S.wk[y].due || '9')), rest = Object.keys(WORK).filter(id => !ids.includes(id) && SK.includes(WORK[id].s));
@@ -1190,7 +1190,7 @@ const vrDue = () => wAll().filter(wDue).length, vrOn = () => { const o = vrO(); 
 const vrNote = () => { if (!vrOn()) return ''; const n = vrDue(), F = S.fc; return `<div class="start gap" role="region" aria-label="단어 알림"><p><b>오늘 단어를 아직 안 외웠어요.</b> ${F && F.i < F.ks.length ? `지난번에 하던 카드가 ${F.ks.length - F.i}장 남았어요.` : n ? `다시 볼 때가 된 단어가 ${n}개 있어요.` : `카드 ${Math.min(fp().n, wAll().length)}장이면 돼요.`}</p><div class="row"><button class="b p" data-a="vrgo">단어 외우기</button><button class="b s" data-a="vrx">오늘은 그만 보기</button></div></div>`; };
 function vrBox() {
   const o = vrO(), n = 7 - o.r.length;
-  return `<div class="mock gap" id="vrb"><h2>단어 외우기 알림</h2><p>단어를 안 외운 날에는 오늘 탭에 알려 줘요. ${ntCan || ntAdd ? '알림을 켜면 정한 시각에도 알려 줘요.' : '앱을 닫아도 알림을 받으려면 <b>휴대폰 캘린더</b>에 한 번 넣으세요.'}</p><div class="row" role="group" aria-label="오늘 탭 알림"><button class="chip" data-a="vroff" data-v="0" aria-pressed="${!o.off}">오늘 탭에 띄우기</button><button class="chip" data-a="vroff" data-v="1" aria-pressed="${!!o.off}">안 띄우기</button></div>
+  return `<div class="mock gap" id="vrb"><h2>단어 외우기 알림</h2><p>단어를 안 외운 날에는 오늘 탭에 알려 줘요. ${ntCan || ntAdd ? '알림을 켜면 정한 시각에 앱이 알려 주고, 이미 외운 날에는 안 보내요.' : '앱을 닫아도 알림을 받으려면 <b>휴대폰 캘린더</b>에 한 번 넣으세요.'}</p><div class="row" role="group" aria-label="오늘 탭 알림"><button class="chip" data-a="vroff" data-v="0" aria-pressed="${!o.off}">오늘 탭에 띄우기</button><button class="chip" data-a="vroff" data-v="1" aria-pressed="${!!o.off}">안 띄우기</button></div>
   <label class="f">알릴 시각<input id="vrt" type="time" value="${o.t}" style="max-width:180px"></label><div class="gap" style="gap:8px"><p class="sm">알릴 요일</p><div class="row" role="group" aria-label="단어를 알릴 요일" style="gap:8px">${WDO.map(i => `<button type="button" class="chip" data-a="vrd" data-v="${i}" aria-pressed="${!o.r.includes(i)}">${WD[i]}</button>`).join('')}</div></div>
   ${ntBox('words', `${calB('vrcal', `${n === 7 ? '매일' : `일주일에 ${n}일`} ${o.t}에 알림 넣기`, rdG(1), 'vrg')}${calN()}<p class="sm" role="status">${RDM[vrM] || (o.in ? '캘린더에 넣었어요.' : '')}</p><p class="sm mu">휴대폰에서 누르세요. 시각이나 요일을 바꾸면 캘린더에서 예전 일정을 지우고 다시 넣어야 해요. 그날 단어를 이미 외웠어도 캘린더 알림은 와요. 구글 캘린더에서는 저장하기 전에 알림이 ‘0분 전’인지 확인하세요.</p>`)}</div>`;
 }
@@ -1982,7 +1982,7 @@ const GACT = {
 /* ---------- 앱 알림 ----------
    자기 주소에서만 쓴다. PU: 정한 시각에 신호를 보내는 서버(push/worker.js, config.js의 IEN_PUSH). 서버가 있으면 앱을 닫아도 오고, 없으면 컴퓨터에서 창을 열어 둔 동안만 온다.
    이 기기에서 켰는지는 oreumak-nt {on, ep 알림 주소, sig 서버에 마지막으로 알린 시각들}에 둔다. 무엇을 알릴지는 IndexedDB의 nt에 적고 sw.js가 읽는다. 서버로는 시각만 간다.
-   30일치만 넣으므로 한 달 넘게 앱을 안 열면 알림도 멈춘다. S.vr.p: 단어 알림 받기 */
+   30일치만 넣으므로 한 달 넘게 앱을 안 열면 알림도 멈춘다. S.vr.p: 단어 알림. 0이면 끔, 알림을 켜면 저절로 같이 온다 */
 const PU = WEB && window.IEN_PUSH || '', ntHas = WEB && !INAPP && 'serviceWorker' in navigator && 'indexedDB' in window, ntAdd = ntHas && PU && IOS && !HOME, ntCan = ntHas && !ntAdd && 'Notification' in window && (PU ? 'PushManager' in window : matchMedia('(hover: hover) and (pointer: fine)').matches);
 const ntL = () => LS('oreumak-nt') || {}, ntOn = () => ntCan && Notification.permission === 'granted' && !!ntL().on; let ntM = '', ntT = 0, ntB = 0, ntO = 0;
 function ntList() {
@@ -1992,7 +1992,7 @@ function ntList() {
     if (F && !(!i && (S.lk || (S.lh || []).some(x => x.d === T && (x.au || !x.ok))))) { const [h0, m0] = f.t.split(':').map(Number), at = q => { const z = h0 * 60 + m0 + q; return z < 1435 ? String(Math.floor(z / 60)).padStart(2, '0') + ':' + String(z % 60).padStart(2, '0') : ''; }, P = [['약속한 공부 시간이에요', `오늘 ${f.n}칸을 채울 시간이에요.`], ['지금이 그 시간이에요', `스스로 정한 ${f.n}칸, 시작해요.`], ['약속 시각이 됐어요', '앱을 열면 공부 화면만 열려요.'], [`${f.n}칸 할 시간이에요`, '첫 칸만 시작하면 반은 한 거예요.']], X = [['약속 시각에서 30분이 지났어요', '지금 시작해도 오늘 약속은 지킬 수 있어요.'], ['아직 기다리고 있어요', `30분 늦었어요. ${f.n}칸, 지금 시작해요.`]], c = wdOf(d) + i;
       add(d, f.t, 'promise', ...P[(c + +d.slice(8)) % P.length], 'today'); if (at(30)) add(d, at(30), 'promise', ...X[+d.slice(8) % X.length], 'today'); if (at(90)) add(d, at(90), 'promise', '오늘 약속이 아직 남았어요', `${f.n}칸을 못 채우면 내일 이유를 적어야 해요.`, 'today'); }
     if (!R.r.includes(w(d)) && !(!i && did) && !(F && f.t === R.t)) add(d, R.t, 'study', '공부할 시간이에요', '오늘 첫 칸부터 시작해요.', 'today');
-    if (W.p && !W.r.includes(w(d)) && !(!i && S.fd === T)) add(d, W.t, 'words', '단어 외울 시간이에요', '카드 몇 장이면 돼요.', 'words');
+    if (W.p !== 0 && !W.r.includes(w(d)) && !(!i && S.fd === T)) { const n = i ? 0 : vrDue(), c = Math.min(fp().n, 20), P = [['단어 외울 시간이에요', `카드 ${c}장이면 돼요. 5분쯤 걸려요.`], ['오늘 단어, 아직이에요', '지금 외우면 내일 덜 까먹어요.'], ['영어 단어 한 바퀴 돌까요?', '누워서 넘기기만 해도 돼요.'], ['단어 카드가 기다려요', '딱 5장만 봐도 괜찮아요.'], ['시험지에 나올 단어예요', '뜻을 떠올려 보고 넘기세요.']]; add(d, W.t, 'words', ...(n >= 5 ? ['다시 볼 단어가 있어요', `오늘 까먹기 전에 볼 단어가 ${n}개예요.`] : P[+d.slice(8) % P.length]), 'words'); }
   }
   for (const id in S.wk) { const o = wkOn(id); if (o) for (const r of o.rm || [7, 3, 1, 0]) add(addD(o.due, -r), '09:00', 'work-' + id, wW(id).t, r ? `마감까지 ${r}일 남았어요.` : '오늘이 마감이에요.', 'today'); }
   return L.sort((x, y) => x.a - y.a).filter(x => x.a < n / 6e4 + 60 * 24 * 39).slice(0, 380);
@@ -2035,6 +2035,7 @@ const NTACT = {
     ntDraw(m, 'nttest');
   },
   awt() { S.aw = S.aw === 0 ? 1 : 0; save(); ntDraw('', 'awt'); },
+  vrset() { go('words'); document.getElementById('vrb')?.scrollIntoView(); },
   ntw(v) { S.vr = { ...vrO(), p: +v }; save(); ntDraw('', 'ntw'); }
 };
 /* ---------- 강제 모드에서 나갔을 때 부르기 ----------
@@ -2073,8 +2074,8 @@ const ntBox = (k, cal) => {
   const say = ntM ? `<p class="sm nts" role="status">${ntM}</p>` : '<p class="sm nts" role="status"></p>', C = `<details class="ntc"${ntO ? ' open' : ''}><summary>휴대폰 캘린더로 받기</summary><div class="gap" style="gap:8px;padding-top:8px">${cal}</div></details>`;
   if (ntAdd) return `<p><b>아이폰과 아이패드에서는 홈 화면에 추가해야 알림을 받을 수 있어요.</b> 사파리의 공유 버튼에서 ‘홈 화면에 추가’를 고르고, 그 아이콘으로 열어서 알림을 켜세요.</p>${C}`;
   if (!ntCan) return cal;
-  const on = ntOn(), W = k === 'words' && on && !vrO().p;
-  return `<div class="row">${!on ? `<button type="button" class="b p" data-a="nton" data-v="${k}">알림 켜기</button>` : W ? '<button type="button" class="b p" data-a="ntw" data-v="1">단어 알림도 켜기</button>' : `<b>${PU ? '알림이 켜져 있어요. 앱을 닫아도 와요.' : '알림이 켜져 있어요. 이 창을 열어 두면 와요.'}</b>`}</div>${on && k === 'study' ? '<div class="row"><button type="button" class="b s" data-a="nttest">시험 알림 보내기</button><button type="button" class="b s" data-a="ntoff">알림 끄기</button></div>' : on && k === 'words' && !W ? '<div class="row"><button type="button" class="b s" data-a="ntw" data-v="0">단어 알림 끄기</button></div>' : ''}${say}${PU ? C : `<p class="sm">창을 닫아 둘 때도 받으려면 휴대폰 캘린더에 넣으세요.</p>${cal}`}`;
+  const on = ntOn(), W = k === 'words' && on && vrO().p === 0;
+  return `<div class="row">${!on ? `<button type="button" class="b p" data-a="nton" data-v="${k}">알림 켜기</button>` : W ? '<button type="button" class="b p" data-a="ntw" data-v="1">단어 알림 켜기</button>' : `<b>${PU ? '알림이 켜져 있어요. 앱을 닫아도 와요.' : '알림이 켜져 있어요. 이 창을 열어 두면 와요.'}</b>`}</div>${on && k === 'study' ? '<div class="row"><button type="button" class="b s" data-a="nttest">시험 알림 보내기</button><button type="button" class="b s" data-a="ntoff">알림 끄기</button></div>' : on && k === 'words' && !W ? '<div class="row"><button type="button" class="b s" data-a="ntw" data-v="0">단어 알림 끄기</button></div>' : ''}${say}${PU ? C : `<p class="sm">창을 닫아 둘 때도 받으려면 휴대폰 캘린더에 넣으세요.</p>${cal}`}`;
 };
 /* ---------- 이 문제 이상해요 ----------
    보이는 문제 글과 까닭을 복사하고 제작자의 구글 폼을 연다. 폼의 '내용' 칸에 붙여 넣어 제출한다 */
