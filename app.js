@@ -2033,7 +2033,7 @@ function awList(T) { // 떠난 때 T부터 부를 때와 말
   const M = new Date(T); M.setHours(24, 0, 0, 0); return R.filter(x => x.a < Math.max(+M, T + 6e5) - 1); // 자정이 지나면 잠금이 끝난다
 }
 const awPost = (p, o) => { const b = JSON.stringify({ ep: ntL().ep, k: Date.now(), ...o }); try { if (navigator.sendBeacon(PU + p, b)) return; } catch (e) {} fetch(PU + p, { method: 'POST', body: b, keepalive: true }).catch(() => {}); };
-let awS = 0; const awGo = () => { if (!S.lk || !awOn() || !ntL().ep) return; const l = awList(Date.now()); awS = 1; LS('oreumak-out', 1); awPost('/away', { t: l.map(x => x.a) }); idPut('aw', { l }); };
+let awS = 0; const awGo = () => { if (!lkMine() || !awOn() || !ntL().ep) return; const l = awList(Date.now()); awS = 1; LS('oreumak-out', 1); awPost('/away', { t: l.map(x => x.a) }); idPut('aw', { l }); };
 const awBack = () => { if (!awS && !LS('oreumak-out')) return; awS = 0; try { localStorage.removeItem('oreumak-out'); } catch (e) {} if (!PU || !ntL().ep) return; awPost('/back', {}); idPut('aw', { l: [], bk: Date.now() }); navigator.serviceWorker.ready.then(g => g.getNotifications({ tag: 'lock' })).then(L => L.forEach(x => x.close())).catch(() => {}); };
 const awRow = () => !(PU && (ntCan || ntAdd)) ? '' : ntAdd ? '<p class="sm">홈 화면에 추가한 앱으로 열면, 다른 앱으로 나갔을 때 알림으로 불러 줘요.</p>' : `<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b>나가면 알림으로 부르기</b>${ntOn() ? `<button type="button" class="b s" style="flex:none" data-a="awt" aria-pressed="${S.aw !== 0}" aria-label="나가면 알림으로 부르기">${S.aw !== 0 ? '켜짐' : '꺼짐'}</button>` : '<button type="button" class="b s" style="flex:none" data-a="nton" data-v="lock">알림 켜기</button>'}</div><p class="sm nts" role="status">${ntM || '다른 앱으로 나가면 바로 부르고, 시간이 얼마나 늘었는지 알려 줘요.'}</p>`;
 // 알림 칸. k 어디에 넣는지, cal 캘린더 단추. 앱을 닫아도 알림이 오면 캘린더는 접어 둔다
@@ -2243,7 +2243,7 @@ const FACT = {
   fmoff() { S.st.off = S.st.off ? '' : day(1); save(); const y = scrollY; render(); scrollTo(0, y); app.querySelector('[data-a=fmoff]').focus({ preventScroll: true }); }
 };
 /* ---------- 집중 잠금 ----------
-   S.lk: {id, d 날, n 약속한 분, x 나가서 늘어난 분, g 공부한 초, o 나간 횟수, a 마지막으로 화면을 본 때, k 시작할 때 칸 수, au 약속 시각에 저절로, b 안 씀(예전 기록), bu 쉬는 시간이 끝나는 때, al 허용 앱을 써도 되는 시간이 끝나는 때, an 허용 앱을 쓴 횟수, p 종이로 공부하는 과목, pg 종이 공부 초}
+   S.lk: {id, d 날, n 약속한 분, x 나가서 늘어난 분, g 공부한 초, o 나간 횟수, a 마지막으로 화면을 본 때, k 시작할 때 칸 수, au 약속 시각에 저절로, b 안 씀(예전 기록), bu 쉬는 시간이 끝나는 때, al 허용 앱을 써도 되는 시간이 끝나는 때, an 허용 앱을 쓴 횟수, dv 잠근 기기, p 종이로 공부하는 과목, pg 종이 공부 초}
    S.lh: 지난 잠금 {d, n, x, g, o, ok}. 진행은 1초마다 이 기기에, 1분마다 S에 저장한다.
    공부하는 화면이 앞에 있고 손을 움직일 때만 시간이 간다. 웹 화면이라 다른 앱은 못 막는다 */
 const LKV = { hub: 1, prep: 1, hand: 1, mx: 1, work: 1, write: 1, words: 1, graphs: 1, paper: 1, sum: 1, units: 0, lock: 0, lkhome: 0, lkpaper: 1, lkquit: 0 }; // 잠근 동안 열 수 있는 화면. 1이면 시간이 간다
@@ -2260,13 +2260,15 @@ function lkFin() { // 끝냈으면 채워야 할 최소 분, 아니면 0
 }
 const lkLeftM = () => lkPlan().reduce((t, i) => t + (i.done ? 0 : i.k === 'review' ? mint(todo()) : i.k === 'test' ? 15 : BLOCK), 0), lkMin = () => lkn === 'all' ? lkLeftM() || 25 : lkn;
 const lkNeed = () => { const f = lkFin(); return ((f ? Math.min(f, S.lk.n) : S.lk.n) + S.lk.x) * 60; }, lkRest = () => Math.max(0, lkNeed() - S.lk.g), mss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+// 나간 것은 잠근 기기에서만 센다. 로그인해서 같이 열린 다른 기기에는 잠금이 보이기만 한다
+const DV = () => { let d = LS('oreumak-dv'); if (!d) LS('oreumak-dv', d = Math.random().toString(36).slice(2, 10)); return d; }, lkMine = () => !!S.lk && (!S.lk.dv || S.lk.dv === DV());
 const lkBrk = () => S.lk && S.lk.bu > Date.now();
 const lkIdle = () => (view === 'lkpaper' || /^(hand|mx)$/.test(view) && !ses ? 15 : view === 'write' && !ses ? 8 : 5) * 6e4;
 const lkOnStudy = () => ses ? ses.step !== 'end' : !!LKV[view];
 const lkKeep = () => { try { S.lk ? localStorage.setItem('ienlock', JSON.stringify({ id: S.lk.id, g: S.lk.g, a: S.lk.a, pg: S.lk.pg })) : localStorage.removeItem('ienlock'); } catch (e) {} };
 const lkWake = async () => { try { if (S.lk && !document.hidden && (!wl || wl.released)) wl = await navigator.wakeLock.request('screen'); } catch (e) {} };
 function lkBegin(n, au) {
-  const T = Date.now(); act = T; lkm = null; lke = null; S.lk = { id: T.toString(36), d: day(), n, x: 0, g: 0, o: 0, a: T, k: fmOn() ? S.st.k[day()] || 0 : 0, au: au ? 1 : 0, b: 0, bu: 0, p: SK[0], pg: {}, dn: lkMinOf(lkPlan()), q: lkPlan().length }; if (pm.bs) poRest(); pm.g = 0; pm.t = T; poKeep(); save(); lkKeep(); lkWake();
+  const T = Date.now(); act = T; lkm = null; lke = null; S.lk = { id: T.toString(36), dv: DV(), d: day(), n, x: 0, g: 0, o: 0, a: T, k: fmOn() ? S.st.k[day()] || 0 : 0, au: au ? 1 : 0, b: 0, bu: 0, p: SK[0], pg: {}, dn: lkMinOf(lkPlan()), q: lkPlan().length }; if (pm.bs) poRest(); pm.g = 0; pm.t = T; poKeep(); save(); lkKeep(); lkWake();
 }
 function lkEnd(ok) {
   const L = S.lk; if (!L) return; const fin = ok && lkFin() && L.g < (L.n + L.x) * 60 ? 1 : 0; for (const s in L.pg) if (L.pg[s] >= 30 && !S.tm) swPut(L.d, s, Math.round(L.pg[s] / 60));
@@ -2285,7 +2287,7 @@ function lkAuto() {
 // 화면을 떠났다 온 것을 따진다. 휴대폰 화면을 끈 것과 앱을 닫은 것도 같다
 function lkSeen() {
   const L = S.lk, T = Date.now(); if (!L || document.hidden) return; let from = L.a; if (L.bu) from = Math.max(from, Math.min(L.bu + 5e4, T)); if (L.al) from = Math.max(from, Math.min(L.al, T)); const gap = (T - from) / 1000; L.a = T;
-  if (gap <= LKG) return; act = T;
+  if (gap <= LKG) return; act = T; if (!lkMine()) { if (L.d !== day()) lkEnd(0); return; }
   if (gap > 10800 || L.d !== day() && gap > 600) return lkEnd(0);
   const add = Math.min(30 - L.x, Math.max(3, Math.min(10, Math.round(gap / 60)))); L.o++; L.x += add; L.al = 0; lkm = { k: 'out', gap, add }; save(); lkKeep(); lkPop(); lkBarDraw();
 }
