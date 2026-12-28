@@ -14,7 +14,9 @@
 <meta property="og:title" content="IEN Mate">
 <meta property="og:description" content="IEN 32기 학생들을 위한 비공식 공부 앱">
 <meta name="description" content="IEN Mate. NCUK 파운데이션 수학(Integrated Maths, Technical Maths, Further Maths), 화학, 생물, 경제, 경영을 공부하는 한국어 학습 앱. 성적과 학과(지리, 경제, 경영, 컴퓨터, 심리, 법 등 공학, 의학, 자연과학, 예술 등 231개)에 맞춰 과목 비율을 정하고, 오늘 할 25분 공부를 순서대로 보여 준다. 단원 설명, 수학을 음수 계산부터 다시 배우는 기초 과정과 시작 위치 찾기, 버튼으로 움직이는 경제 그래프, 영어 문제가 있다. 배운 단원, 단어, 그래프, 틀린 문제가 1일에서 60일 간격으로 돌아오는 복습과 모의시험, 손으로 푸는 시험형 문제, 과제 알림, 공부 시간 기록, 영어 단어장이 있다. 짙은 남색 머리띠에 흰 바탕이다. Study planner, revision app, quiz and spaced repetition.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400;1,500&display=swap">
+<link rel="preload" href="fonts/body-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/title.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,500;1,400;1,500&display=swap">
 <style>
 :root{color-scheme:light dark;--sea:light-dark(#1d2b4f,#18223f);--land:light-dark(#fff,#14161b);--ink:light-dark(#1b1e26,#eceef3);--soft:light-dark(#535968,#b5bac6);--line:light-dark(#d6d9e0,#3a3f4b);--tint:light-dark(#f3f4f7,#1f222b);
 --pri:light-dark(#1d2b4f,#b7c6f0);--prt:light-dark(#fff,#141b30);--fill:light-dark(#fff,#14161b);
@@ -23,9 +25,11 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 .hero,nav,.top{--ink:#fff;--soft:#c9d1e6;--line:#5a6a94;--gk:#8b99bf;--math:#a9ccff;--econ:#ffb3bd;--biz:#f2d27c;--tech:#a9ccff;--fm:#d9c4ff;--chem:#ffc299;--bio:#a5ecba;--pri:#fff;--prt:#1d2b4f;--land:var(--sea);--fill:transparent;color:var(--ink)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--land);color:var(--ink);font:17px/1.7 "IBM Plex Sans KR","Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+/* 제목은 도현체, 본문은 나눔바른고딕. X는 드문 글자만 담아서 필요할 때만 받는다 */
+@font-face{font-family:IENTitle;src:url(fonts/title.woff2) format('woff2');font-weight:100 900;font-display:swap}@font-face{font-family:IENBody;src:url(fonts/body-400.woff2) format('woff2');font-weight:100 599;font-display:swap}@font-face{font-family:IENBody;src:url(fonts/body-700.woff2) format('woff2');font-weight:600 900;font-display:swap}@font-face{font-family:IENBodyX;unicode-range:U+AC00-D7A3;src:url(fonts/body-400x.woff2) format('woff2');font-weight:100 599;font-display:swap}@font-face{font-family:IENBodyX;unicode-range:U+AC00-D7A3;src:url(fonts/body-700x.woff2) format('woff2');font-weight:600 900;font-display:swap}
+body{margin:0;background:var(--land);color:var(--ink);font:17px/1.7 "IENBody","IENBodyX","Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
 .w{max-width:1080px;margin:auto;padding:0 max(4vw,16px)}
-h1,h2,h3,p{margin:0}h1{font-size:clamp(31px,4.6vw,42px);line-height:1.2;font-weight:800;letter-spacing:-.02em}h2{font-size:24px;line-height:1.35;font-weight:700;letter-spacing:-.01em}h3{font-size:18px;line-height:1.45;font-weight:650}
+h1,h2,h3,p{margin:0}h1,h2,.brand{font-family:"IENTitle","IENBody","IENBodyX","Apple SD Gothic Neo",sans-serif}h1{font-size:clamp(31px,4.6vw,42px);line-height:1.32;font-weight:400;letter-spacing:0}h2{font-size:24px;line-height:1.35;font-weight:400;letter-spacing:0}h3{font-size:18px;line-height:1.45;font-weight:650}
 button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:3px solid light-dark(#e08a00,#ffc14d);outline-offset:2px}
 .b{min-height:46px;padding:8px 18px;border:1.5px solid var(--pri);border-radius:8px;background:var(--fill);color:var(--pri);font-weight:650}.b.p{background:var(--pri);color:var(--prt)}.b.s{min-height:44px;padding:6px 13px;font-weight:550;border-color:var(--line);color:var(--ink)}.b:disabled{opacity:.45;cursor:default}
@@ -71,7 +75,7 @@ nav .w,.lpx,.ps,.mx,.en .tt,.hq .tt,.mxq .tt{overflow-y:hidden;overscroll-behavi
 <body>
 <style>
 nav{background:var(--sea);border-bottom:1px solid var(--line)}nav .w{display:flex;gap:2px;padding-top:8px;overflow-x:auto}
-.brand img{vertical-align:-6px;margin-right:9px}.brand{align-self:center;font-size:19px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;margin-right:16px;padding-bottom:3px}@media(max-width:760px){.brand{display:none}}nav button{flex:none;min-height:46px;padding:0 14px;border:0;background:none;color:var(--soft);font-weight:550;border-bottom:4px solid transparent}nav button[aria-current=page]{color:#fff;border-color:#fff}
+.brand img{vertical-align:-6px;margin-right:9px}.brand{align-self:center;font-size:20px;font-weight:400;letter-spacing:0;white-space:nowrap;margin-right:16px;padding-bottom:3px}@media(max-width:760px){.brand{display:none}}nav button{flex:none;min-height:46px;padding:0 14px;border:0;background:none;color:var(--soft);font-weight:550;border-bottom:4px solid transparent}nav button[aria-current=page]{color:#fff;border-color:#fff}
 .hero{background:var(--sea)}.hero .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px;align-items:center;padding-top:20px}
 .hero .gap{padding-block:14px 34px}
 @media(max-width:720px){.hero .w{grid-template-columns:minmax(0,1fr);gap:0}.hero .gap{padding-bottom:6px}.hero .gap:last-child{padding-bottom:28px}}
@@ -89,7 +93,7 @@ main section.w,#app>section.w{padding-block:36px}
 .units{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:0 28px}.un{line-height:1.6;display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
 .dot{--d:var(--c,var(--ink));width:20px;height:20px;border-radius:50%;border:2.5px solid var(--d)}.dot.half{background:linear-gradient(0deg,var(--d) 50%,transparent 50%)}.dot.full{background:var(--d)}
 .graph{display:block;width:100%;height:auto;max-width:620px;background:var(--gb);border:1px solid var(--line);border-radius:3px}
-.graph text{paint-order:stroke;stroke:var(--gb);stroke-width:4px;stroke-linejoin:round;font:500 13.5px "IBM Plex Sans KR","Apple SD Gothic Neo","Noto Sans KR",sans-serif;fill:var(--ink)}
+.graph text{paint-order:stroke;stroke:var(--gb);stroke-width:4px;stroke-linejoin:round;font:500 13.5px "IENBody","IENBodyX","Apple SD Gothic Neo","Noto Sans KR",sans-serif;fill:var(--ink)}
 .graph .sy{font:500 16px "STIX Two Text","STIX Two Math","Cambria Math",Cambria,Georgia,serif}.graph .it{font-style:italic}.graph .sb{font-size:11px;font-style:normal}
 @media(max-width:480px){.graph:not(.nx) text{font-size:15px}.graph:not(.nx) .sy,.graph:not(.nx) .an.sy{font-size:17.5px}.graph:not(.nx) .an{font-size:14.5px}.graph:not(.nx) .sb{font-size:12px}}
 .graph .on-good{stroke:var(--g1)}.graph .on-bad{stroke:var(--g2)}.graph .on-mute{stroke:var(--g0)}.graph .on-deep{stroke:var(--g3)}
