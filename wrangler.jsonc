@@ -1,6 +1,6 @@
 {
-  "name": "ien-mate-push",
-  "main": "worker.js",
+  "name": "ien-mate",
+  "main": "push/worker.js",
   "compatibility_date": "2026-01-01",
   "observability": { "enabled": true },
   "vars": { "ORIGIN": "https://alexhongdev.github.io" },
