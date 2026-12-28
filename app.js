@@ -782,13 +782,14 @@ function cellBox() {
 // 1회독: 고른 범위의 단원을 모두 한 번 통과하는 데 드는 칸과 날짜. 과목 비율대로 나눠서 센다
 let lapN = 0, lapOp = 0, lapMsg = ''; // 0이면 지금 하루 칸 수
 const lapO = () => ({ d: 5, mb: S.cfg.base ? 1 : 0, eb: eb() ? 1 : 0, gb: SK.some(s => s !== MS && s !== 'econ' && bOn(s)) ? 1 : 0, ...(S.cfg.lap || {}), r: String(rng()) });
+const lapUs = o => UNITS.filter(u => u.sem ? o.r === 'all' || u.sem === +o.r : lpO().n < 2 && o.r !== '2' && (u.s === 'econ' ? o.eb : u.s === MS ? o.mb : o.gb));
 function lapCalc(o, n) {
-  const w = shares(), us = UNITS.filter(u => u.sem ? o.r === 'all' || u.sem === +o.r : lpO().n < 2 && o.r !== '2' && (u.s === 'econ' ? o.eb : u.s === MS ? o.mb : o.gb));
+  const w = shares(), us = lapUs(o);
   const by = SK.map(s => { const a = us.filter(u => u.s === s), l = a.filter(u => !ld(u)), c = l.reduce((t, u) => t + (low(u) ? 2 : 1), 0); return { s, all: a.length, left: l.length, c, days: Math.ceil(c / (w[s] * n * o.d / 7) - 1e-9) }; });
   const c = by.reduce((t, x) => t + x.c, 0); return { by, c, left: by.reduce((t, x) => t + x.left, 0), all: us.length, days: Math.max(...by.map(x => x.days)), even: Math.ceil(c / (n * o.d / 7) - 1e-9) };
 }
 const lapD = n => { const d = day(Math.max(0, n - 1)); return d.slice(0, 4) + '년 ' + md(d); }, lapT = n => n < 14 ? n + '일' : n < 70 ? `약 ${Math.round(n / 7)}주` : `약 ${Math.round(n / 30.4)}개월`;
-const lapLine = () => { const L = lapCalc(lapO(), S.level); return `<div class="row" style="justify-content:space-between"><span class="sm">${L.c ? `일주일에 ${lapO().d}일, 하루 ${S.level}칸이면 <b>${lapD(L.days)}쯤</b> ${lpNm()}을 끝내요.` : `${lpNm()}의 단원을 다 돌았어요.`}</span><button class="b s q mr" data-a="lapgo">자세히</button></div>`; };
+const lapLine = () => { const L = lapCalc(lapO(), S.level); return `<div class="row" style="justify-content:space-between"><span class="sm">${L.c ? `일주일에 ${lapO().d}일, 하루 ${S.level}칸이면 <b>${lapD(L.days)}쯤</b> ${lpNm()}을 끝내요.${fp().k === 'lap' ? (V => V.left ? ` 단어도 하루 <b>${V.g}개</b>씩 보면 그때 함께 끝나요.` : '')(vLap()) : ''}` : `${lpNm()}의 단원을 다 돌았어요.`}</span><button class="b s q mr" data-a="lapgo">자세히</button></div>`; };
 // 고른 범위의 끝나는 날. 전체를 골랐으면 1학기가 끝나는 날도 함께 보여 준다
 function lapSay(n) {
   const o = lapO(), L = lapCalc(o, n), one = r => lapCalc({ ...o, r }, n), F = one('1');
@@ -1276,13 +1277,34 @@ const vocPool = () => { const a = wordList({ ...wd, q: '', o: 'unit' }); return 
 /* ---------- 단어 카드 ----------
    앞을 보고 뜻을 떠올린 다음 알고 있음, 애매함, 잘 모르겠음 가운데 하나를 누른다. 끝까지 보면 1회독이고, 2회독부터는 애매하거나 모른 것만 돈다.
    누를 때마다 S.cards에 저장되니 언제 나가도 된다. S.fc: 돌던 카드 {ks 단어의 열쇠, i 자리, rd 회독, r 이번 회독에 누른 것, b 되돌리기용 앞 카드}, S.fp: 고른 설정 {k 종류, n 개수, d 방향} */
-const FK = [['auto', '추천'], ['n', '아직 안 본 단어'], ['w', '애매함과 잘 모르겠음'], ['all', '전체']], fp = () => { const o = S.fp = Object.assign(S.fp || {}, { k: 'auto', n: 20, d: 'en', ...S.fp }); if (!(o.n >= 1)) o.n = 20; return o; };
+const FK = [['lap', '1회독에 맞추기'], ['auto', '추천'], ['n', '아직 안 본 단어'], ['w', '애매함과 잘 모르겠음'], ['all', '전체']], fp = () => { const o = S.fp = Object.assign(S.fp || {}, { k: 'lap', n: 20, d: 'en', ...S.fp }); if (!(o.n >= 1)) o.n = 20; if (!o.v) { if (o.k === 'auto' && o.n === 20) o.k = 'lap'; o.v = 1; } return o; }; // v: 1회독에 맞추기가 생긴 뒤의 설정. 전에 기본값 그대로 쓰던 사람은 여기로 옮긴다
 const wAll = () => wordList({ s: 'all', u: '', q: '', o: 'unit' }), wOf = (k, L) => (L || wAll()).find(x => wKeys(x).includes(k)), wDue = x => wBox(x) >= 0 && wKeys(x).some(k => S.cards[k] && !unseen(S.cards[k]) && S.cards[k][0] <= day());
+/* 1회독에 맞추기. 고른 범위에서 아직 안 본 단어를, 단원 1회독이 끝나는 날까지 남은 공부 날로 나눈다. 못 한 날이 있으면 다음 날 다시 나누므로 저절로 맞는다
+   S.wn: {d 날짜, n 그날 처음 본 단어 수, g 그날 볼 새 단어 수, k g를 정한 조건}. 하루 안에서는 g가 안 바뀌고, 칸 수나 범위를 바꾸면 다시 정한다 */
+const wRv = g => Math.max(40, Math.min(80, g * 2)); // 하루에 섞는 다시 볼 단어의 끝. 넘는 것은 다음 날 먼저 나온다
+function vLap() {
+  const o = lapO(), us = new Set(lapUs(o)), W = wAll().filter(x => x.us.some(u => us.has(u))), nw = W.filter(x => wBox(x) < 0), L = lapCalc(o, S.level), T = S.wn && S.wn.d === day() ? S.wn : S.wn = { d: day(), n: 0 }, k = [o.r, o.d, S.level, o.mb, o.eb, o.gb, SK, lpO().n].join();
+  const sd = Math.max(1, Math.floor((L.c ? L.days : 14) * o.d / 7)); if (T.k !== k) { T.k = k; T.g = Math.max(Math.ceil((nw.length + T.n) / sd), Math.min(L.c ? 5 : 20, nw.length + T.n)); }
+  return { W, nw, L, o, g: T.g, n: T.n, left: nw.length, now: Math.max(0, Math.min(nw.length, T.g - T.n)) };
+}
+function vLapNew(V) { // 새 단어 순서: 배운 단원, 오늘 계획에 있는 단원, 나머지. 나머지는 과목마다 같은 때 끝나게 섞는다
+  const td = new Set(S.plan ? S.plan.items.map(i => i.u) : []), by = {}, sm = x => Math.min(...x.us.filter(u => SK.includes(u.s)).map(u => u.sem), 9);
+  for (const x of V.nw) { const s = (x.us.find(u => SK.includes(u.s)) || x.us[0]).s; (by[s] = by[s] || []).push(x); }
+  const rk = x => x.us.some(u => S.units[u.id]) ? 0 : x.us.some(u => td.has(u.id)) ? 1 : 2;
+  return Object.values(by).flatMap(a => a.sort((x, y) => sm(x) - sm(y)).map((x, i) => [rk(x), (i + .5) / a.length, x])).sort((p, q) => p[0] - q[0] || p[1] - q[1]).map(p => p[2]);
+}
+const wDt = x => wKeys(x).map(k => S.cards[k]).filter(c => c && !unseen(c)).map(c => c[0]).sort()[0];
+function vLapPick(V = vLap()) { // 단어 탭에서 과목이나 단원을 골랐으면 그 안에서 고른다. 오늘 몫을 다 했으면 다음 몫을 미리 준다
+  const on = new Set(wordList({ ...wd, q: '', o: 'unit' }).map(x => wKeys(x)[0])), f = x => on.has(wKeys(x)[0]), all = V.W.filter(x => wDue(x) && f(x)).sort((x, y) => wDt(x).localeCompare(wDt(y))), due = all.slice(0, wRv(V.g)), nw = vLapNew(V).filter(f).slice(0, V.now || (due.length ? 0 : V.g));
+  return { due, nw, more: !V.now && !due.length, over: all.length - due.length };
+}
 function fcPool() { // 추천: 오늘 다시 볼 것, 배운 단원의 새 단어, 나머지 새 단어, 애매하거나 모르는 것
+  if (fp().k === 'lap') { const P = vLapPick(); return P.due.concat(P.nw); }
   const a = wordList({ ...wd, q: '', o: 'unit' }), k = fp().k; if (k === 'all') return mix(a); if (k === 'n') return a.filter(x => wBox(x) < 0); const weak = a.filter(x => wBox(x) === 0).concat(a.filter(x => wBox(x) === 1)); if (k === 'w') return weak;
   const due = a.filter(wDue), nw = a.filter(x => wBox(x) < 0), st = nw.filter(x => x.us.some(u => S.units[u.id])); return [...new Set(due.concat(st, nw, weak))];
 }
 function wRate(ks, v, again) { // v 2 알고 있음, 1 애매함, 0 잘 모르겠음. again: 오늘 이미 틀렸던 단어라 내일 한 번 더 본다
+  const w = wOf(ks[0]); if (w && wBox(w) < 0) { vLap(); S.wn.n++; }
   for (const k of ks) {
     const c = S.cards[k], nw = !c || unseen(c), n = c ? c[2] : 0, due = !nw && c[0] <= day(), s = nw ? 2 : Math.max(2, Math.min(c[1] + 1, 5));
     if (v === 2) { if (again) S.cards[k] = [day(1), 2, n]; else if (nw || due || c[1] < 2) S.cards[k] = [later(STEP[s], k), s, n]; }
@@ -1300,24 +1322,31 @@ function wuBox() { // 단원을 여러 개 고르는 칸. wd.uo: 펼쳤는지
 }
 /* 단어 알림. 오늘 탭에 띄우는 것과, 휴대폰 캘린더에 넣어 앱을 닫아도 울리는 것 두 가지.
    S.vr: {t 시각, r 쉬는 요일들, in 캘린더에 넣었음, off 오늘 탭에 안 띄움, x 오늘은 그만 보기를 누른 날}, S.fd: 마지막으로 단어를 외운 날 */
-const vrDue = () => wAll().filter(wDue).length, vrOn = () => { const o = vrO(); return !o.off && o.x !== day() && S.fd !== day() && !o.r.includes(new Date().getDay()); };
-const vrNote = () => { if (!vrOn()) return ''; const n = vrDue(), F = S.fc; return `<div class="start gap" role="region" aria-label="단어 알림"><p><b>오늘 단어를 아직 안 외웠어요.</b> ${F && F.i < F.ks.length ? `지난번에 하던 카드가 ${F.ks.length - F.i}장 남았어요.` : n ? `다시 볼 때가 된 단어가 ${n}개 있어요.` : `카드 ${Math.min(fp().n, wAll().length)}장이면 돼요.`}</p><div class="row"><button class="b p" data-a="vrgo">단어 외우기</button><button class="b s q" data-a="vrx">오늘은 그만 보기</button></div></div>`; };
+const vrDue = () => wAll().filter(wDue).length, vrOn = () => { const o = vrO(); if (o.off || o.x === day() || o.r.includes(new Date().getDay())) return false; if (fp().k !== 'lap') return S.fd !== day(); const V = vLap(); return S.fd === day() ? V.now > 0 : V.now > 0 || vrDue() > 0; };
+const vrNote = () => { if (!vrOn()) return ''; const n = vrDue(), F = S.fc, V = fp().k === 'lap' ? vLap() : null; return `<div class="start gap" role="region" aria-label="단어 알림"><p><b>${V && V.n && V.now ? `오늘 새 단어가 ${V.now}개 남았어요.` : '오늘 단어를 아직 안 외웠어요.'}</b> ${F && F.i < F.ks.length && !(V && V.n && V.now) ? `지난번에 하던 카드가 ${F.ks.length - F.i}장 남았어요.` : V ? (V.n && V.now ? '마저 보면 1회독에 딱 맞아요.' : [V.now && `새 단어 ${V.now}개`, n && `다시 볼 단어 ${Math.min(n, wRv(V.g))}개`].filter(Boolean).join(', ') + '예요.') : n ? `다시 볼 때가 된 단어가 ${n}개 있어요.` : `카드 ${Math.min(fp().n, wAll().length)}장이면 돼요.`}</p><div class="row"><button class="b p" data-a="vrgo">단어 외우기</button><button class="b s q" data-a="vrx">오늘은 그만 보기</button></div></div>`; };
 function vrBox() {
   const o = vrO(), n = 7 - o.r.length;
   return `<div class="mock gap" id="vrb"><h2>단어 외우기 알림</h2><p>단어를 안 외운 날에는 오늘 탭에 알려 줘요. ${ntCan || ntAdd ? '알림을 켜면 정한 시각에 앱이 알려 주고, 이미 외운 날에는 안 보내요.' : '앱을 닫아도 알림을 받으려면 <b>휴대폰 캘린더</b>에 한 번 넣으세요.'}</p><div class="row" role="group" aria-label="오늘 탭 알림"><button class="chip" data-a="vroff" data-v="0" aria-pressed="${!o.off}">오늘 탭에 띄우기</button><button class="chip" data-a="vroff" data-v="1" aria-pressed="${!!o.off}">안 띄우기</button></div>
   <label class="f">알릴 시각<input id="vrt" type="time" value="${o.t}" style="max-width:180px"></label><div class="gap" style="gap:8px"><p class="sm">알릴 요일</p><div class="row" role="group" aria-label="단어를 알릴 요일" style="gap:8px">${WDO.map(i => `<button type="button" class="chip" data-a="vrd" data-v="${i}" aria-pressed="${!o.r.includes(i)}">${WD[i]}</button>`).join('')}</div></div>
   ${ntBox('words', `${calB('vrcal', `${n === 7 ? '매일' : `일주일에 ${n}일`} ${o.t}에 알림 넣기`, rdG(1), 'vrg')}${calN()}<p class="sm" role="status">${RDM[vrM] || (o.in ? '캘린더에 넣었어요.' : '')}</p><p class="sm mu">휴대폰에서 누르세요. 시각이나 요일을 바꾸면 캘린더에서 예전 일정을 지우고 다시 넣어야 해요. 그날 단어를 이미 외웠어도 캘린더 알림은 와요. 구글 캘린더에서는 저장하기 전에 알림이 ‘0분 전’인지 확인하세요.</p>`)}</div>`;
 }
+function vLapSay(V, P) {
+  const e = V.L.c ? `${lapD(V.L.days)}쯤` : '2주 안에';
+  if (!V.left) return `<div class="vlp"><p><b>고른 범위의 단어를 한 번씩 다 봤어요.</b> ${P.due.length ? `오늘은 다시 볼 단어 <b>${P.due.length}개</b>만 보면 돼요.` : '이제 잊을 때쯤 다시 나와요.'}</p></div>`;
+  return `<div class="vlp"><p class="tn">${P.more ? `<b>오늘 몫을 다 했어요.</b> 힘이 남으면 ${P.nw.length}개를 미리 볼 수 있어요.` : `오늘 <b>새 단어 ${P.nw.length}개</b>${P.due.length ? `, <b>다시 볼 단어 ${P.due.length}개</b>` : ''}`}${V.n && !P.more ? ` <span class="sm">(새 단어 ${V.n}개는 이미 봤어요)</span>` : ''}</p>
+  <p class="sm">${V.L.c ? `하루 ${S.level}칸이면 단원 ${lpNm()}이 <b>${e}</b> 끝나요. 거기에 드는 단원의 안 본 단어 ${V.left}개도 그날까지 끝나게, 일주일에 ${V.o.d}일 <b>하루 ${V.g}개</b>로 나눴어요.` : `단원은 다 돌았고 아직 안 본 단어가 ${V.left}개 있어요. <b>${e}</b> 끝나게 하루 ${V.g}개로 나눴어요.`}</p>
+  <p class="sm mu">${V.g > 60 ? '하루에 외우기에는 많은 양이에요. 오늘 탭에서 하루 칸 수를 줄이면 단어도 줄어요.' : '못 한 날이 있으면 남은 날에 저절로 다시 나눠요. 하루 칸 수나 학기를 바꿔도 따라서 바뀌어요.'}${P.over ? ` 다시 볼 단어 ${P.over}개는 다음 날로 넘겼어요.` : ''}</p></div>`;
+}
 function vocBox() {
-  const a = wordList({ ...wd, q: '' }), N = { k: 0, m: 0, x: 0, n: 0 }; a.forEach(x => N[wSt(x)]++); const o = fp(), p = fcPool(), n = Math.min(o.n, p.length), w = N.m + N.x, chip = (k, v, t, on) => `<button class="chip" data-a="${k}" data-v="${v}" aria-pressed="${on}">${t}</button>`, F = S.fc;
+  const a = wordList({ ...wd, q: '' }), N = { k: 0, m: 0, x: 0, n: 0 }; a.forEach(x => N[wSt(x)]++); const o = fp(), lp = o.k === 'lap', V = lp ? vLap() : null, P = lp ? vLapPick(V) : null, p = lp ? P.due.concat(P.nw) : fcPool(), n = lp ? p.length : Math.min(o.n, p.length), w = N.m + N.x, chip = (k, v, t, on) => `<button class="chip" data-a="${k}" data-v="${v}" aria-pressed="${on}">${t}</button>`, F = S.fc;
   return `<div class="mock gap" id="vb"><h2>단어 카드로 외우기</h2><p>고른 범위: <b>${wUt()}</b></p>
   <div class="gap" style="gap:8px"><div class="fbar" role="img" aria-label="${Object.keys(WT).map(k => `${WT[k]} ${N[k]}개`).join(', ')}">${Object.keys(WT).map(k => N[k] ? `<i class="f${k}" style="flex:${N[k]}"></i>` : '').join('')}</div><p class="sm fleg">${Object.keys(WT).map(k => `<span><i class="f${k}"></i>${WT[k]} <b>${N[k]}</b></span>`).join('')}</p></div>
   ${F ? `<div class="start gap"><p><b>${F.rd}회독을 하던 중이에요.</b> ${F.i >= F.ks.length ? '이번 회독을 끝냈어요.' : `${F.ks.length}장 중 ${F.i}장을 봤어요.`}</p><div class="row"><button class="b p" data-a="fcgo">이어서 하기</button><button class="b s" data-a="fcend">그만두기</button></div></div>` : ''}
   <div class="row" role="group" aria-label="볼 단어">${FK.map(([k, t]) => chip('fck', k, t, o.k === k)).join('')}</div>
-  ${p.length ? `<div class="row fcc"><label for="fcq">카드 수</label><div class="fst"><button class="b s" data-a="fcn" data-v="-5" aria-label="다섯 장 줄이기"${n <= 1 ? ' disabled' : ''}>−</button><input id="fcq" type="number" inputmode="numeric" min="1" max="${p.length}" value="${n}"><button class="b s" data-a="fcn" data-v="5" aria-label="다섯 장 늘리기"${n >= p.length ? ' disabled' : ''}>+</button></div><span class="sm mu">−와 +를 누르고 있으면 빨리 바뀌어요. 숫자를 직접 써도 되고, ${p.length}장까지 고를 수 있어요.</span></div>` : ''}
+  ${lp ? vLapSay(V, P) : ''}${p.length && !lp ? `<div class="row fcc"><label for="fcq">카드 수</label><div class="fst"><button class="b s" data-a="fcn" data-v="-5" aria-label="다섯 장 줄이기"${n <= 1 ? ' disabled' : ''}>−</button><input id="fcq" type="number" inputmode="numeric" min="1" max="${p.length}" value="${n}"><button class="b s" data-a="fcn" data-v="5" aria-label="다섯 장 늘리기"${n >= p.length ? ' disabled' : ''}>+</button></div><span class="sm mu">−와 +를 누르고 있으면 빨리 바뀌어요. 숫자를 직접 써도 되고, ${p.length}장까지 고를 수 있어요.</span></div>` : ''}
   <div class="row" role="group" aria-label="방향">${chip('fcd', 'en', '영어 보고 뜻', o.d === 'en')}${chip('fcd', 'ko', '뜻 보고 영어', o.d === 'ko')}</div>
   ${o.k === 'auto' ? '<p class="sm mu">추천은 오늘 다시 볼 단어, 새 단어, 헷갈리는 단어 순서로 골라요.</p>' : ''}
-  <div class="row">${n ? `<button class="b${F ? '' : ' p'}" data-a="fcnew"><span class="fcx"><span>카드 <span id="fcm">${n}</span>장 ${F ? '새로 ' : ''}시작하기</span><span aria-hidden="true">카드 ${'0'.repeat(String(p.length).length)}장 ${F ? '새로 ' : ''}시작하기</span></span></button>` : `<p>${{ n: '이 범위의 단어를 한 번씩 다 봤어요.', w: '이 범위에는 애매하거나 모르는 단어가 없어요.' }[o.k] || '이 범위에는 단어가 없어요.'}</p>`}${w ? `<button class="b s" data-a="voc">헷갈리는 단어 ${Math.min(5, w)}개 써 보기</button>` : ''}</div></div>`;
+  <div class="row">${n ? `<button class="b${F ? '' : ' p'}" data-a="fcnew"><span class="fcx"><span>카드 <span id="fcm">${n}</span>장 ${F ? '새로 ' : ''}시작하기</span><span aria-hidden="true">카드 ${'0'.repeat(String(p.length).length)}장 ${F ? '새로 ' : ''}시작하기</span></span></button>` : `<p>${{ lap: V && V.left ? '고른 범위에는 오늘 볼 단어가 없어요. 위에서 전체를 고르면 나와요.' : '오늘은 다시 볼 단어가 없어요.', n: '이 범위의 단어를 한 번씩 다 봤어요.', w: '이 범위에는 애매하거나 모르는 단어가 없어요.' }[o.k] || '이 범위에는 단어가 없어요.'}</p>`}${w ? `<button class="b s" data-a="voc">헷갈리는 단어 ${Math.min(5, w)}개 써 보기</button>` : ''}</div></div>`;
 }
 const fcOpen = () => { ses = { k: 'fc', qs: [], i: 0, t0: Date.now(), step: 'fc', open: 0 }; render(); scrollTo(0, 0); };
 function fcRate(v) {
@@ -1390,10 +1419,10 @@ const FCACT = {
     if (!document.getElementById('vrb')) return; vrM = m; if (m === 'ok') { S.vr = { ...vrO(), in: 1 }; save(); } const y = scrollY; render(); scrollTo(0, y); vrM = ''; app.querySelector('[data-a=vrcal]')?.focus({ preventScroll: true });
   },
   fck(v) { fp().k = v; save(); wdraw('fck', v); }, fcn(v) { if (fcH.held) { fcH.held = 0; return; } fcStep(Math.sign(+v), 5); fcSet(); save(); }, fcd(v) { fp().d = v; save(); wdraw('fcd', v); },
-  fcnew() { const o = fp(), p = fcPool(), ks = p.slice(0, o.n).map(x => wKeys(x)[0]); if (!ks.length) return; S.fc = { ks, i: 0, rd: 1, r: {}, d: o.d }; save(); fcOpen(); }, fcgo() { fcOpen(); if (S.fc.i >= S.fc.ks.length) { ses.step = 'end'; render(); } },
+  fcnew() { const o = fp(), p = fcPool(), ks = (o.k === 'lap' ? p : p.slice(0, o.n)).map(x => wKeys(x)[0]); if (!ks.length) return; S.fc = { ks, i: 0, rd: 1, r: {}, d: o.d }; save(); fcOpen(); }, fcgo() { fcOpen(); if (S.fc.i >= S.fc.ks.length) { ses.step = 'end'; render(); } },
   fcopen() { ses.open = 1; render(); }, fcr(v) { fcRate(+v); }, fcmore() { const F = S.fc, L = F.ks.filter((_, i) => F.r[i] === 0).concat(F.ks.filter((_, i) => F.r[i] === 1)); S.fc = { ks: mix(L), i: 0, rd: F.rd + 1, r: {}, d: F.d }; save(); fcOpen(); },
   fcend() { S.fc = null; save(); go('words'); },
-  fcundo() { const F = S.fc; if (!F.b || !F.i) return; for (const [k, c] of F.b[0]) if (c) S.cards[k] = c; else delete S.cards[k]; F.i--; delete F.r[F.i]; F.b = null; ses.step = 'fc'; ses.open = 1; save(); render(); }
+  fcundo() { const F = S.fc; if (!F.b || !F.i) return; for (const [k, c] of F.b[0]) if (c) S.cards[k] = c; else delete S.cards[k]; { const w = wOf(F.b[0][0][0]); if (w && wBox(w) < 0 && S.wn && S.wn.d === day() && S.wn.n) S.wn.n--; } F.i--; delete F.r[F.i]; F.b = null; ses.step = 'fc'; ses.open = 1; save(); render(); }
 };
 const vocT = (ws, t) => mix(ws.map((_, w) => ({ t, w })));
 function vocStart() {
@@ -2121,7 +2150,7 @@ function ntList() {
     if (F && !(!i && (S.lk && (S.lk.au || new Date().toTimeString().slice(0, 5) >= f.t) || lkDid(T, f.t)))) { const [h0, m0] = f.t.split(':').map(Number), at = q => { const z = h0 * 60 + m0 + q; return z < 1435 ? String(Math.floor(z / 60)).padStart(2, '0') + ':' + String(z % 60).padStart(2, '0') : ''; }, P = [['약속한 공부 시간이에요', `오늘 ${f.n}칸을 채울 시간이에요.`], ['지금이 그 시간이에요', `스스로 정한 ${f.n}칸, 시작해요.`], ['약속 시각이 됐어요', '앱을 열면 공부 화면만 열려요.'], [`${f.n}칸 할 시간이에요`, '첫 칸만 시작하면 반은 한 거예요.']], X = [['약속 시각에서 30분이 지났어요', '지금 시작해도 오늘 약속은 지킬 수 있어요.'], ['아직 기다리고 있어요', `30분 늦었어요. ${f.n}칸, 지금 시작해요.`]], c = wdOf(d) + i;
       add(d, f.t, 'promise', ...P[(c + +d.slice(8)) % P.length], 'today'); if (at(30)) add(d, at(30), 'promise', ...X[+d.slice(8) % X.length], 'today'); if (at(90)) add(d, at(90), 'promise', '오늘 약속이 아직 남았어요', `${f.n}칸을 못 채우면 내일 이유를 적어야 해요.`, 'today'); }
     if (!R.r.includes(w(d)) && !(!i && did) && !(F && f.t === R.t)) add(d, R.t, 'study', '공부할 시간이에요', '오늘 첫 칸부터 시작해요.', 'today');
-    if (W.p !== 0 && !W.r.includes(w(d)) && !(!i && S.fd === T)) { const n = i ? 0 : vrDue(), c = Math.min(fp().n, 20), P = [['단어 외울 시간이에요', `카드 ${c}장이면 돼요. 5분쯤 걸려요.`], ['오늘 단어, 아직이에요', '지금 외우면 내일 덜 까먹어요.'], ['영어 단어 한 바퀴 돌까요?', '누워서 넘기기만 해도 돼요.'], ['단어 카드가 기다려요', '딱 5장만 봐도 괜찮아요.'], ['시험지에 나올 단어예요', '뜻을 떠올려 보고 넘기세요.']]; add(d, W.t, 'words', ...(n >= 5 ? ['다시 볼 단어가 있어요', `오늘 까먹기 전에 볼 단어가 ${n}개예요.`] : P[+d.slice(8) % P.length]), 'words'); }
+    if (W.p !== 0 && !W.r.includes(w(d)) && !(!i && S.fd === T)) { const n = i ? 0 : vrDue(), c = Math.min(fp().n, 20), P = [['단어 외울 시간이에요', fp().k === 'lap' ? '오늘 몫의 단어가 기다리고 있어요.' : `카드 ${c}장이면 돼요. 5분쯤 걸려요.`], ['오늘 단어, 아직이에요', '지금 외우면 내일 덜 까먹어요.'], ['영어 단어 한 바퀴 돌까요?', '누워서 넘기기만 해도 돼요.'], ['단어 카드가 기다려요', '딱 5장만 봐도 괜찮아요.'], ['시험지에 나올 단어예요', '뜻을 떠올려 보고 넘기세요.']]; add(d, W.t, 'words', ...(n >= 5 ? ['다시 볼 단어가 있어요', `오늘 까먹기 전에 볼 단어가 ${n}개예요.`] : P[+d.slice(8) % P.length]), 'words'); }
   }
   for (const id in S.wk) { const o = wkOn(id); if (o) for (const r of o.rm || [7, 3, 1, 0]) add(addD(o.due, -r), '09:00', 'work-' + id, wW(id).t, r ? `마감까지 ${r}일 남았어요.` : '오늘이 마감이에요.', 'today');
     const k = o ? wkStep(o) : -1; if (k >= 0 && (o.rm || [1]).length && isD(o.st[k][1])) for (const r of [1, 4, 8, 15]) { const d = addD(o.st[k][1], r); if (d < o.due && !(o.rm || [7, 3, 1, 0]).some(m => addD(o.due, -m) === d)) add(d, '09:00', 'step-' + id, `${wW(id).t}, 할 일이 밀렸어요`, r === 1 ? `어제까지 하기로 한 일이에요. ‘${o.st[k][0]}’, 오늘 25분만 해 봐요.` : `아직 남은 일: ‘${o.st[k][0]}’. 앱에서 남은 날에 맞춰 다시 나눌 수 있어요.`, 'today'); } }
