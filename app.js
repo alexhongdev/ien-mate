@@ -80,17 +80,18 @@ const idb = (m, f) => new Promise(res => { try { const q = indexedDB.open('oreum
 const idGet = k => Promise.race([idb('readonly', s => s.get(k)), new Promise(f => setTimeout(f, 1500, null))]).then(x => x === 1 ? null : x), idPut = (k, v) => idb('readwrite', s => s.put(v, k));
 let gone = 0, mirT = 0; // gone: 로그아웃하면서 이 기기의 기록을 지우는 중
  const mirror = now => { if (gone) return; clearTimeout(mirT); const go = () => { idPut('S', JSON.stringify(S)).then(x => { if (!x && sv.bad) svNote(); }); idPut('txt', JSON.stringify(txt)); }; now ? go() : mirT = setTimeout(go, 600); };
+const svAt = () => sv.at ? `마지막으로 맞춘 때 ${new Date(sv.at).toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' })}` : '';
 function svNote() {
   const hm = d => d.toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' });
   note(sv.st === 'cloud' ? `기록이 온라인에 저장돼 있어요${sv.at ? ` (${hm(new Date(sv.at))})` : ''}.${FBK ? ' 같은 구글 계정이면 다른 기기에서도 이어서 할 수 있어요.' : ''}` : sv.st === 'wait' ? '이 기기에는 저장했어요. 온라인에는 연결되는 대로 저절로 저장할게요.' : sv.bad ? '이 브라우저가 저장을 막고 있어요. 시크릿 창이면 일반 창에서 열어 주세요.' : WEB ? '기록은 이 기기에 저절로 저장돼요.' : '기록은 이 기기의 브라우저에만 저장돼요. 기록을 남기려면 새 주소(alexhongdev.github.io/ien-mate)에서 공부하세요.');
-  const e = document.getElementById('svs'); if (e) e.innerHTML = svSt();
+  const e = document.getElementById('svs'); if (e) e.innerHTML = svSt(); const q = document.getElementById('sva'); if (q) q.textContent = svAt();
 }
 function save() {
   if (gone) return;
-  own(S); S.rev = Math.max(Date.now(), S.rev + 1); sv.bad = LS('oreumak', S) ? 0 : 1; mirror(); ntSoon();
-  if (canCloud && !noW) { clearTimeout(pushT); pushT = setTimeout(push, FBK ? 4000 : 700); } else if (sv.bad) svNote();
+  own(S); stamp(); S.rev = Math.max(Date.now(), S.rev + 1); sv.bad = LS('oreumak', S) ? 0 : 1; mirror(); ntSoon();
+  if (canCloud && !noW) { clearTimeout(pushT); pushT = setTimeout(push, FBK ? 1500 : 700); } else if (sv.bad) svNote();
 }
-const svFit = o => { const n = x => new Blob([JSON.stringify(x)]).size; if (n(o) < 235e3) return o; for (const f of [x => x.rq = (x.rq || []).slice(-300), x => { x.pv = {}; x.pvl = {}; }, x => x.mx = null, x => { for (const d in x.log) if (d < day(-400)) delete x.log[d]; }]) { f(o); if (n(o) < 235e3) break; } return o; }; // 문서 하나는 256KB까지
+const svFit = o => { const n = x => new Blob([JSON.stringify(x)]).size, M = FBK ? 55e4 : 235e3; if (n(o) < M) return o; for (const f of [x => x.rq = (x.rq || []).slice(-300), x => { x.pv = {}; x.pvl = {}; }, x => x.mx = null, x => { for (const d in x.log) if (d < day(-400)) delete x.log[d]; }]) { f(o); if (n(o) < M) break; } return o; }; // 문서 하나는 256KB까지
 /* 올릴 때는 온라인에 지금 있는 것을 먼저 읽고, 내가 아직 못 본 것이면 합쳐서 쓴다(dbRef.swap은 읽고 쓰는 사이에 다른 기기가 끼어들지 못하게 한다). 그냥 덮어쓰면 다른 기기에서 공부한 것이 사라진다.
    S.vv {기기: 그 기기가 마지막으로 올린 rev}: 받은 기록에 내가 올린 것이 들어 있는지 본다.
    S.dl {기기: {v 언제 것, c {'날|과목': 분, '날|w.과목': 직접 넣은 분, '날|#': 칸 수}}}: 공부 시간을 기기마다 따로 적은 것. 합칠 때 기기마다 새것을 고르고, S.log와 S.cd는 그 합이다. 그래서 몇 번을 합쳐도 두 번 세지 않는다. 'old'는 이 방식 전의 기록 */
@@ -100,6 +101,12 @@ const sumDl = dl => { const r = {}; for (const i in dl) for (const k in dl[i].c)
 // 적힌 합과 실제 기록이 다르면 그 차이는 id 기기에서 공부한 것이다
 const own = (o, id = DV()) => { if (!isO(o.dl)) { o.dl = {}; if (id !== 'old' && LS('oreumak-sy')) own(o, 'old'); } const F = flat(o), T = sumDl(o.dl), e = o.dl[id] || { v: 0, c: {} }; let ch = 0; for (const k of new Set([...Object.keys(F), ...Object.keys(T)])) { const x = r3((F[k] || 0) - (T[k] || 0)); if (Math.abs(x) > .002) { e.c[k] = r3((e.c[k] || 0) + x); ch = 1; } } if (ch) { e.v = Math.max(e.v + 1, id === 'old' ? 1 : Date.now()); o.dl[id] = e; } return o; };
 const unDl = o => { const T = sumDl(o.dl); o.log = {}; o.cd = {}; for (const q in T) { const [d, k] = q.split('|'), x = T[q]; if (!x) continue; if (k === '#') o.cd[d] = x; else { const L = o.log[d] = o.log[d] || {}, [a, b] = k.split('.'); if (b) (L[a] = L[a] || {})[b] = x; else L[a] = x; } } return o; };
+/* 무엇을 언제 바꿨는지 적는다. S.mt {항목: 바꾼 때}, S.tb {항목: 지운 때}. 저장할 때마다 지난번(SEEN)과 견주어 저절로 적으므로 고치는 쪽 코드는 신경 쓰지 않아도 된다.
+   항목 이름: 설정은 'cfg.ex', 맨 위 값은 'rd', 묶음 안의 것은 'wk|id', 목록은 'cl|id'. 합칠 때 나중에 바꾼 쪽을 쓰고, 지운 뒤에 다시 고치지 않은 것은 되살리지 않는다 */
+const MK = ['wk', 'hq', 'hl', 'wr', 'rvd', 'cards', 'wrong', 'cq'], MA = ['cl', 'pp', 'tests', 'why'], MX = new Set(['v', 'rev', 'rz', 'cfg', 'units', 'stat', 'seen', 'log', 'cd', 'dl', 'vv', 'mt', 'tb', 'lp', 'off', 'tqm', 'rp', 'lh', 'mxh', 'how', 'rq', 'pv', 'pvl', 'mxu', 'sp', 'born', ...MK, ...MA]), aid = x => isO(x) && x.id ? x.id : hsh(JSON.stringify(x));
+const parts = o => { const r = {}, J = x => JSON.stringify(x) ?? ''; for (const k in o) if (!MX.has(k)) r[k] = J(o[k]); for (const k in o.cfg || {}) if (k === 'cur' || k === 'tar' || k === 'ex' || k === 'adj') for (const s in o.cfg[k]) r[`cfg.${k}.${s}`] = J(o.cfg[k][s]); else r['cfg.' + k] = J(o.cfg[k]); for (const k of MK) for (const i in o[k] || {}) r[k + '|' + i] = J(o[k][i]); for (const k of MA) for (const x of o[k] || []) r[k + '|' + aid(x)] = J(x); return r; };
+let SEEN = null; const seenNow = () => { SEEN = parts(S); };
+const stamp = () => { const N = parts(S), T = Date.now(), O = SEEN; SEEN = N; if (!O) return; S.mt = S.mt || {}; S.tb = S.tb || {}; for (const k in N) if (N[k] !== O[k]) { S.mt[k] = T; delete S.tb[k]; } for (const k in O) if (!(k in N) && k.includes('|')) { S.tb[k] = T; delete S.mt[k]; } const L = Object.keys(S.tb); if (L.length > 1500) for (const k of L.sort((x, y) => S.tb[x] - S.tb[y]).slice(0, L.length - 1200)) delete S.tb[k]; };
 const joinUp = (d, o) => sy() === null && !(d.vv || {})[DV()] ? mgFirst(o, d) : mg(o, d);
 async function push() {
   if (!canCloud || noW || !dbRef) return;
@@ -109,7 +116,7 @@ async function push() {
   try { await Promise.race([dbRef.swap ? dbRef.swap(f) : dbRef.get().then(s => dbRef.set(f(s.exists ? s.data() : null))), new Promise((_, f) => setTimeout(f, 25000, { code: 'timeout' }))]); } catch (e) { x = e && e.code || 'unavailable'; }
   saving = false;
   if (!x) {
-    pushN = 0; pushed = v.rev; if (got) { bakPut(S, '합치기 전'); const more = S.rev > r; const n = more ? mg(own(S), v) : v; n.rev = more ? Math.max(S.rev, v.rev) + 1 : v.rev; n.vv = v.vv; adopt(n); LS('oreumak', S); mirror(); if (!ses && !document.activeElement?.closest?.('form,#rpp')) render(); } else S.vv = v.vv;
+    pushN = 0; pushed = v.rev; if (got) { bakPut(S, '합치기 전'); const more = S.rev > r; const n = more ? mg(own(S), v) : v; n.rev = more ? Math.max(S.rev, v.rev) + 1 : v.rev; n.vv = v.vv; adopt(n); LS('oreumak', S); mirror(); svDraw(); } else S.vv = v.vv;
     sySet(v.rev, r); sv.st = 'cloud'; sv.at = Date.now(); svNote(); if (again || S.rev > v.rev) { again = false; push(); } return;
   }
   again = false;
@@ -122,10 +129,10 @@ const wt = o => o ? Object.keys(o.seen || {}).length + 5 * Object.values(o.units
 let BAK = [], bakQ = Promise.resolve(); const bakPut = (o, w) => { if (!o || !o.cfg || wt(o) < 1) return; const x = { at: Date.now(), w, n: Math.round(wt(o)), s: JSON.stringify(o) }; if (BAK.length && BAK[BAK.length - 1].n === x.n && x.at - BAK[BAK.length - 1].at < 6e5) return; BAK = BAK.concat(x).slice(-6); const L = BAK; bakQ = bakQ.then(() => idPut('bak', L)); };
 // 이 기기의 기록과 온라인 기록이 처음 만날 때. 서로 따로 쌓은 것이므로 초기화한 적이 있어도 양쪽을 다 남기고, 공부 시간은 더한다. 설정은 더 많이 공부한 쪽을 따른다.
 // 로그인하기 전에 이 기기에서 한 초기화(rz)는 버린다. 남기면 같은 계정의 다른 기기들이 초기화하라는 뜻으로 받아들인다
-const mgFirst = (o, d) => { const z = d.rz || 0; if (!o.cfg) return cp(d); if (!d.cfg) return { ...cp(o), rz: z }; const [a, b] = wt(o) > wt(d) ? [o, d] : [d, o], n = mg({ ...a, rz: z }, { ...b, rz: z }); n.rz = z; return n; };
+const mgFirst = (o, d) => { const z = d.rz || 0; if (!o.cfg) return cp(d); if (!d.cfg) return { ...cp(o), rz: z }; const [a, b] = wt(o) > wt(d) ? [o, d] : [d, o], n = mg({ ...a, rz: z }, { ...b, rz: z }, 1); n.rz = z; return n; };
 /* 두 기록을 합친다. a가 더 나중 것. 설정은 a를 따르고, 배운 것은 둘 중 더 나아간 쪽을 남긴다. 초기화한 기록(rz)이 있으면 그 전의 기록은 섞지 않는다.
    이 기기의 기록은 부르기 전에 own()을 거쳐야 한다 */
-function mg(a, b) {
+function mg(a, b, first) { // first: 처음 만난 두 기록. 방금 만든 기본 설정이 오래 쓴 설정을 이기지 않게, 바꾼 때를 보지 않고 a를 따른다
   if ((a.rz || 0) !== (b.rz || 0)) return JSON.parse(JSON.stringify((a.rz || 0) > (b.rz || 0) ? a : b));
   const o = JSON.parse(JSON.stringify(a)), B = JSON.parse(JSON.stringify(b)), obj = x => x && typeof x === 'object' && !Array.isArray(x);
   const each = (k, f) => { if (!obj(B[k])) return; o[k] = obj(o[k]) ? o[k] : {}; for (const i in B[k]) o[k][i] = i in o[k] ? f(o[k][i], B[k][i], i) : B[k][i]; }, sa = a.seen || {}, sb = b.seen || {};
@@ -137,20 +144,30 @@ function mg(a, b) {
   each('stat', (x, y) => y[0] > x[0] ? y : x);
   for (const x of [o, B]) own(x, 'old'); each('dl', (x, y, id) => id === 'old' ? { v: Math.max(x.v, y.v), c: Object.fromEntries([...new Set([...Object.keys(x.c), ...Object.keys(y.c)])].map(k => [k, Math.max(x.c[k] || 0, y.c[k] || 0)])) } : y.v > x.v ? y : x); unDl(o);
   each('cq', (x, y) => y.due > x.due ? y : x); each('lp', (x, y) => { if (x.n !== y.n) return x.n > y.n ? x : y; const z = { ...x, u: { ...y.u, ...x.u }, f: { ...y.f, ...x.f }, q: { ...y.q, ...x.q } }; if ((y.H || []).length > (x.H || []).length) z.H = y.H; return z; });
-  for (const k of ['hq', 'hl', 'wr', 'wk', 'rvd', 'off', 'tqm', 'rp']) each(k, x => x);
-  for (const k of ['tests', 'why', 'pp', 'cl', 'lh', 'mxh', 'how', 'rq']) if (Array.isArray(B[k])) { const A = o[k] || [], id = x => obj(x) && x.id ? x.id : JSON.stringify(x), h = new Set(A.map(id)); o[k] = B[k].filter(x => !h.has(id(x))).concat(A); }
-  if (o.plan && B.plan && o.plan.date === B.plan.date) for (const i of o.plan.items) if (!i.done && B.plan.items.some(x => x.done && x.k === i.k && x.u === i.u && x.w === i.w)) i.done = 1;
+  const ma = a.mt || {}, mb = b.mt || {}, newer = k => !first && (mb[k] || 0) > (ma[k] || 0);
+  for (const k of ['off', 'tqm', 'rp']) each(k, x => x);
+  for (const k of ['hq', 'hl', 'wr', 'wk', 'rvd']) each(k, (x, y, i) => newer(k + '|' + i) ? y : x);
+  for (const i in o.wk || {}) { const x = o.wk[i], y = (newer('wk|' + i) ? a : b).wk?.[i]; if (y && Array.isArray(x.st) && Array.isArray(y.st)) for (const s of x.st) if (!s[2] && y.st.some(q => q[2] && q[0] === s[0]) && !first && Math.abs((ma['wk|' + i] || 0) - (mb['wk|' + i] || 0)) < 864e5) s[2] = 1; } // 서로 다른 단계를 끝냈으면 둘 다 끝낸 것
+  for (const k of ['tests', 'why', 'pp', 'cl', 'lh', 'mxh', 'how', 'rq']) if (Array.isArray(B[k])) { const A = o[k] || [], id = x => obj(x) && x.id ? x.id : JSON.stringify(x), h = new Set(A.map(id)), Y = Object.fromEntries(B[k].filter(x => obj(x) && x.id && newer(k + '|' + x.id)).map(x => [x.id, x])); o[k] = B[k].filter(x => !h.has(id(x))).concat(A.map(x => obj(x) && Y[x.id] || x)); }
+  if (!first) { for (const k in B) if (!MX.has(k) && newer(k)) o[k] = B[k]; if (obj(o.cfg) && obj(B.cfg)) for (const k in B.cfg) if (obj(B.cfg[k]) && ['cur', 'tar', 'ex', 'adj'].includes(k)) { o.cfg[k] = o.cfg[k] || {}; for (const s in B.cfg[k]) if (newer(`cfg.${k}.${s}`)) o.cfg[k][s] = B.cfg[k][s]; } else if (newer('cfg.' + k)) o.cfg[k] = B.cfg[k]; }
+  { const P = o.plan, Q = [a.plan, b.plan].find(x => x && P && x.date === P.date && JSON.stringify(x) !== JSON.stringify(P)), eq = (x, y) => x.k === y.k && x.u === y.u && x.w === y.w; if (Q) for (const x of Q.items) if (x.done) { const i = P.items.find(y => eq(x, y)); if (i) i.done = i.done || x.done; else { const j = P.items.map((y, n) => y.k === x.k && !y.done ? n : -1).filter(n => n >= 0), n = j.filter(n => P.items[n].s === x.s).pop() ?? j.pop(); P.items.splice(n ?? P.items.length, n === undefined ? 0 : 1, cp(x)); } } } // 다른 기기에서 끝낸 칸은 이 기기의 계획에도 끝낸 것으로 넣는다
+  if (obj(a.did) && obj(b.did) && a.did.d === b.did.d) { o.did = { ...o.did }; for (const k in b.did) if (typeof b.did[k] === 'number') o.did[k] = Math.max(a.did[k] || 0, b.did[k]); }
   if (obj(o.st) && obj(B.st) && o.st.on === B.st.on) for (const k of ['k', 'h', 'w']) for (const d in B.st[k] || {}) { o.st[k] = o.st[k] || {}; o.st[k][d] = k === 'k' ? max(o.st[k][d] || 0, B.st[k][d]) : o.st[k][d] || B.st[k][d]; }
   if ((B.fd || '') > (o.fd || '')) o.fd = B.fd;
-  for (const k in B) if (o[k] === undefined || o[k] === null && !['mx', 'lk', 'hv', 'fc', 'tm'].includes(k)) o[k] = B[k];
+  for (const k in B) if (o[k] === undefined || o[k] === null && !['mx', 'lk', 'hv', 'fc', 'tm', 'fo'].includes(k)) o[k] = B[k];
+  o.mt = { ...ma }; for (const k in mb) if (mb[k] > (o.mt[k] || 0)) o.mt[k] = mb[k];
+  o.tb = { ...(a.tb || {}) }; for (const k in b.tb || {}) if (b.tb[k] > (o.tb[k] || 0)) o.tb[k] = b.tb[k];
+  for (const q in o.tb) { const i = q.indexOf('|'), k = q.slice(0, i), id = q.slice(i + 1); if ((o.mt[q] || 0) > o.tb[q]) { delete o.tb[q]; continue; } if (k === 'wrong') { const x = a.tb?.[q] ? b : a, y = x === a ? b : a; if ((x.seen?.[id] || 0) > (y.seen?.[id] || 0)) continue; } // 지운 뒤에 다른 기기에서 또 틀렸으면 남긴다
+    if (MA.includes(k)) { if (Array.isArray(o[k])) o[k] = o[k].filter(x => aid(x) !== id); } else if (o[k]) delete o[k][id]; }
   return o;
 }
 // 밖에서 온 기록을 받는다. how: 'first' 처음 만남, 'join' 이 기기에만 있는 것과 합쳐서 다시 올린다, '' 그대로 받는다
+const svDraw = () => { if (ses || document.activeElement?.closest?.('form,#rpp') || document.querySelector('#lvp,#lkp,#ptp,#fop')) return; const y = scrollY; render(); scrollTo(0, y); };
 function svTake(d, how) {
   own(S);
   if (how || wt(d) < wt(S)) bakPut(S, how === 'first' ? '로그인하기 전' : '다른 기기의 기록을 받기 전');
   if (how) { const n = how === 'first' ? mgFirst(S, d) : d.rev > S.rev ? mg(d, S) : mg(S, d); n.rev = Math.max(d.rev, S.rev); n.vv = d.vv || {}; adopt(n); save(); } else { adopt(d); LS('oreumak', S); mirror(); }
-  if (!ses && !document.activeElement?.closest?.('form,#rpp')) render();
+  svDraw();
 }
 // 시험 날짜가 하나뿐이던 때의 설정: 세 과목에 똑같이 넣는다
 const exMig = () => { const c = S.cfg; if (!c || c.ex) return; c.ex = {}; if (isD(c.exam || '')) for (const s of ALLS) c.ex[s] = c.exam; delete c.exam; };
@@ -160,7 +177,7 @@ function spMig() {
   for (const k in S.lp || {}) { const L = S.lp[k]; if (L.fa) L.fa = more(L.fa); if (L.wk) L.wk = more(L.wk); }
   if (S.fc) S.fc.ks = S.fc.ks.map(k => SPLIT.v[k] || k); if (S.mx && S.mx.Q.mc) for (const x of S.mx.Q.mc) x[0] = SPLIT.q[x[0]] || SPLIT.g[x[0]] || x[0];
 }
-const adopt = d => { const o = S.lk; S = Object.assign(fresh(), JSON.parse(JSON.stringify(d))); if (!d.sp) spMig(); exMig(); if (S.lk && lkRdy) { S.lk.a = Date.now(); if (o && o.id === S.lk.id) S.lk.g = Math.max(o.g, S.lk.g); } useSubs(); tidy(); };
+const adopt = d => { const o = S.lk; S = Object.assign(fresh(), JSON.parse(JSON.stringify(d))); if (!d.sp) spMig(); exMig(); if (S.lk && lkRdy) { S.lk.a = Date.now(); if (o && o.id === S.lk.id) S.lk.g = Math.max(o.g, S.lk.g); } useSubs(); tidy(); seenNow(); };
 function tidy() { // 단원 구성이 바뀌면 없어진 단원과 문제의 기록을 지운다
   if (S.cfg && S.cfg.deg === 'both') S.cfg.deg = 'ba'; // 없어진 '지리학 고민 중'
   for (const k of ['units', 'stat']) for (const u in S[k]) if (!BY[u]) delete S[k][u];
@@ -192,13 +209,14 @@ async function load() {
   await cloudOn(FBK ? async n => (await fbLoad()).use(n) : n => claude.use(n), only);
 }
 // 온라인 저장에 연결한다. use: 'db'와 'user'를 주는 함수. 클로드의 것이거나 구글 로그인(login.js)의 것
+let onSnap = null, clT = 0, clN = 0, clBusy = 0, pullAt = 0;
 async function cloudOn(use, only) {
   const cloud = (async () => {
     const [db, user] = await Promise.all([use('db'), use('user')]);
-    if (!db || !user) return only();
+    if (!db || !user) { if (FBK && LS('oreumak-in')) { try { localStorage.removeItem('oreumak-in'); } catch (e) {} fbM = '로그인이 풀렸어요. 다시 로그인하면 이어서 맞춰요. 기록은 이 기기에 그대로 있어요.'; } return only(); }
     const id = await user.id(); if (!id) return only(); myId = id;
     dbRef = db.collection('data/users/' + id).doc('oreumak'); wrCloud(db.collection('data/users/' + id + '/lists/writing'));
-    dbRef.onSnapshot(s => {
+    dbRef.onSnapshot(onSnap = s => {
       if (s.metadata && (s.metadata.fromCache || s.metadata.hasPendingWrites)) return;
       const d = s.exists ? s.data() : null, first = !canCloud, b = sy(); canCloud = true;
       if (first) { sv.st = d ? 'cloud' : sv.st; svNote(); user.can?.('data.write').then(x => { if (x === false) { noW = 1; sv.st = 'local'; svNote(); } }).catch(() => {}); }
@@ -210,11 +228,18 @@ async function cloudOn(use, only) {
       if (S.rev > b || !mine || !up) svTake(d, 'join'); else svTake(d, '');
       sySet(d.rev);
     }, e => { if (/^(revoked|not_granted|capability)/.test(e && e.code || '')) only(); else { sv.st = 'wait'; svNote(); } });
-  })().catch(only);
+  })().catch(e => { if (!FBK || !LS('oreumak-in')) return only(); sv.st = 'wait'; svNote(); clearTimeout(clT); clT = setTimeout(reCloud, Math.min(12e4, 5000 * 2 ** clN++)); }); // 인터넷 없이 열었으면 연결될 때까지 다시 해 본다
   // 온라인에 저장한 적이 없고 이 기기에 기록이 있으면 오래 기다리지 않는다. 계정 없이 여는 사람은 온라인이 없다는 답이 늦게 온다. 늦게 온 기록은 svTake가 합친다
   await Promise.race([cloud, new Promise(r => setTimeout(r, S.cfg && !LS('oreumak-sy') ? 700 : 6000))]);
   if (!S.cfg && dbRef && !canCloud) await new Promise(r => { let n = 0; const t = setInterval(() => { if (canCloud || ++n > 20) { clearInterval(t); r(); } }, 200); });
 }
+
+const reCloud = async () => { if (!FBK || !LS('oreumak-in') || canCloud || clBusy) return; clBusy = 1; clearTimeout(clT); try { noW = 0; await cloudOn(async n => (await fbLoad()).use(n), () => { noW = 1; sv.st = 'local'; svNote(); if (!ses) render(); }); } finally { clBusy = 0; } };
+/* 지금 바로 맞춘다. 휴대폰은 앱을 뒤로 보내면 연결이 끊기고 돌아와도 한참 뒤에야 새 기록이 오므로, 화면을 다시 볼 때마다 직접 읽어 온다 */
+const pull = async hard => {
+  if (!canCloud) return reCloud(); if (noW || !dbRef || !onSnap || clBusy || !hard && Date.now() - pullAt < 1500) return; clBusy = 1; pullAt = Date.now();
+  try { if (S.rev > (sy() || 0)) { pushN = 0; await push(); } const g = () => Promise.race([dbRef.get(), new Promise((_, f) => setTimeout(f, 7000, { code: 'timeout' }))]); let s; try { s = await g(); } catch (e) { if (!FBK || !IENFB.kick) throw e; await IENFB.kick(); s = await g(); } onSnap(s); if (wrCol) await wrCloud(wrCol); if (sv.st !== 'local') { sv.st = 'cloud'; sv.at = Date.now(); svNote(); } return 1; } catch (e) { if (sv.st === 'cloud') { sv.st = 'wait'; svNote(); } return 0; } finally { clBusy = 0; }
+};
 
 /* ---------- 비율과 계획 ---------- */
 const gap = s => Math.max(0, GR.indexOf(S.cfg.tar[s]) - GR.indexOf(S.cfg.cur[s]));
@@ -1951,12 +1976,12 @@ const INAPP = !window.claude && /KAKAOTALK|Instagram|FBAN|FBAV|NAVER\(|Line\//.t
 const appNote = () => !INAPP ? '' : `<div class="ppn" id="ian"><div><p><b>사파리나 크롬에서 여세요.</b></p><p>지금은 다른 앱 안에서 열렸어요. 여기서 공부하면 기록이 이어지지 않고 구글 로그인도 안 돼요.</p></div><div class="row">${/KAKAOTALK/.test(navigator.userAgent) ? `<a class="b p" href="kakaotalk://web/openExternal?url=${encodeURIComponent(location.href)}">브라우저로 열기</a>` : '<button type="button" class="b p" data-a="gcp">주소 복사하기</button>'}</div><p class="sm" id="iam" role="status"></p></div>`;
 const fbBtn = t => { if (!FBK || INAPP || fbMe()) return ''; fbLoad().catch(() => {}); return `<button type="button" class="b" data-a="gin">${t}</button>`; };
 const fbBox = () => { const m = fbMe(); if (!FBK) return ''; if (!m) return INAPP ? '' : `<div class="gap" style="gap:8px"><p>구글로 로그인하면 휴대폰과 컴퓨터에서 <b>같은 기록으로 이어서</b> 공부할 수 있어요. 안 해도 앱은 그대로 쓸 수 있어요.</p><div class="row">${fbBtn('구글로 로그인하기')}</div><p class="sm mu">이메일은 로그인에만 쓰고, 온라인에는 공부 기록과 앱에 쓴 글이 저장돼요. 언제든 지울 수 있어요.</p><p class="sm" id="gm" role="status">${esc(fbM)}</p></div>`;
-  return `<div class="gap" style="gap:8px"><p><b>${esc(m.e || '구글 계정')}</b>로 로그인했어요.</p>${fbA ? `<div class="mis gap" role="alertdialog" aria-label="확인" tabindex="-1" id="gask"><p>${fbA === 'out' ? '로그아웃하면 <b>이 기기의 기록은 지워지고</b> 온라인에는 남아요. 다시 로그인하면 돌아와요.' : '<b>온라인에 저장한 기록을 모두 지우고</b> 로그아웃해요. 이 기기의 기록은 남아요. 지운 온라인 기록은 되돌릴 수 없어요.'}</p><div class="row"><button type="button" class="b p" data-a="${fbA === 'out' ? 'gout' : 'gwipe'}">${fbA === 'out' ? '로그아웃하기' : '온라인 기록 지우기'}</button><button type="button" class="b" data-a="gask" data-v="">취소</button></div></div>` : '<div class="row"><button type="button" class="b s" data-a="gask" data-v="out">로그아웃</button><button type="button" class="b s" data-a="gask" data-v="wipe">온라인 기록 지우기</button></div>'}<p class="sm" id="gm" role="status">${esc(fbM)}</p></div>`; };
+  return `<div class="gap" style="gap:8px"><p><b>${esc(m.e || '구글 계정')}</b>로 로그인했어요. <span class="sm mu" id="sva">${svAt()}</span></p>${fbA ? `<div class="mis gap" role="alertdialog" aria-label="확인" tabindex="-1" id="gask"><p>${fbA === 'out' ? '로그아웃하면 <b>이 기기의 기록은 지워지고</b> 온라인에는 남아요. 다시 로그인하면 돌아와요.' : '<b>온라인에 저장한 기록을 모두 지우고</b> 로그아웃해요. 이 기기의 기록은 남아요. 지운 온라인 기록은 되돌릴 수 없어요.'}</p><div class="row"><button type="button" class="b p" data-a="${fbA === 'out' ? 'gout' : 'gwipe'}">${fbA === 'out' ? '로그아웃하기' : '온라인 기록 지우기'}</button><button type="button" class="b" data-a="gask" data-v="">취소</button></div></div>` : '<div class="row"><button type="button" class="b s" data-a="gsync">지금 맞추기</button><button type="button" class="b s" data-a="gask" data-v="out">로그아웃</button><button type="button" class="b s" data-a="gask" data-v="wipe">온라인 기록 지우기</button></div>'}<p class="sm" id="gm" role="status">${esc(fbM)}</p></div>`; };
 // 오늘 탭: 로그인 단추가 목표 탭 맨 아래에만 있으면 못 찾는다. 로그인하거나 '안 할래요'를 누를 때까지 보인다(oreumak-gx, 기기마다)
 const fbNote = () => { if (!FBK || INAPP || fbMe() || LS('oreumak-gx')) return ''; return `<div class="ppn" id="gnt"><div><p><b>휴대폰과 컴퓨터에서 이어서 공부하세요.</b></p><p>같은 구글 계정으로 로그인하면 기록이 똑같이 보여요. 안 해도 쓸 수 있어요.</p><p class="sm" id="gm" role="status">${esc(fbM)}</p></div><div class="row">${fbBtn('구글로 로그인하기')}<button type="button" class="b s" data-a="gno">안 할래요</button></div></div>`; };
 const fbSay = t => { fbM = t; const e = document.getElementById('gm'); if (e) e.textContent = t; };
 const GACT = {
-  bkup(v) { const x = BAK[+v]; if (!x) return; let o; try { o = JSON.parse(x.s); } catch (e) { return; } const z = S.rz || 0, r = S.rev, vv = S.vv; bakPut(S, '되살리기 전'); const n = mg({ ...cp(own(S)), rz: 0 }, { ...cp(o), rz: 0 }), A = flat(S), Q = flat(o); for (const k in Q) if (Q[k] > (A[k] || 0)) A[k] = Q[k]; const L = unDl({ dl: { x: { v: 0, c: A } } }); n.log = L.log; n.cd = L.cd; n.rz = z; n.rev = r; n.vv = vv; adopt(n); bakO = 1; bakM = '되살렸어요. 지금 기록에 더했어요.'; save(); const y = scrollY; render(); scrollTo(0, y); bakM = ''; },
+  bkup(v) { const x = BAK[+v]; if (!x) return; let o; try { o = JSON.parse(x.s); } catch (e) { return; } const z = S.rz || 0, r = S.rev, vv = S.vv; bakPut(S, '되살리기 전'); const n = mg({ ...cp(own(S)), rz: 0 }, { ...cp(o), rz: 0 }), A = flat(S), Q = flat(o); for (const k in Q) if (Q[k] > (A[k] || 0)) A[k] = Q[k]; const L = unDl({ dl: { x: { v: 0, c: A } } }); n.log = L.log; n.cd = L.cd; n.rz = z; n.tb = {}; for (const k of [...MK, ...MA]) for (const x of MA.includes(k) ? (o[k] || []).map(aid) : Object.keys(o[k] || {})) if (S.tb?.[k + '|' + x]) { n.mt[k + '|' + x] = Date.now(); if (MA.includes(k)) { if (!n[k].some(y => aid(y) === x)) n[k].push(o[k].find(y => aid(y) === x)); } else n[k][x] = n[k][x] ?? cp(o[k][x]); } n.rev = r; n.vv = vv; adopt(n); bakO = 1; bakM = '되살렸어요. 지금 기록에 더했어요.'; save(); const y = scrollY; render(); scrollTo(0, y); bakM = ''; },
   async gcp() { let c = 0; try { await navigator.clipboard.writeText(location.href); c = 1; } catch (e) {} const e = document.getElementById('iam'); if (e) e.textContent = c ? '복사했어요. 사파리나 크롬 주소창에 붙여 넣으세요.' : location.href; },
   async gin(v, b) {
     b.disabled = true; fbSay('구글 로그인 창을 확인하세요.');
@@ -1966,6 +1991,7 @@ const GACT = {
     for (let i = 0; i < 50 && !canCloud && !bad; i++) await new Promise(f => setTimeout(f, 200));
     fbSay(bad || !canCloud ? '로그인은 했지만 온라인에 연결하지 못했어요. 기록은 이 기기에 저장돼 있어요.' : '이제 다른 기기에서도 같은 계정으로 로그인하면 이어져요.'); if (S.cfg && view === 'setup' && !ses) go('today'); else if (!ses) { const y = scrollY; render(); scrollTo(0, y); }
   },
+  async gsync(v, b) { b.disabled = true; fbSay('맞추는 중이에요.'); const ok = canCloud ? await pull(1) : (await reCloud(), canCloud); fbSay(ok ? '맞췄어요. 다른 기기에서도 앱을 열면 똑같이 보여요.' : '지금은 연결이 안 돼요. 기록은 이 기기에 있고, 연결되면 저절로 맞춰요.'); if (view === 'ratio' && !ses) { const y = scrollY; render(); scrollTo(0, y); app.querySelector('[data-a=gsync]')?.focus({ preventScroll: true }); } },
   gno() { LS('oreumak-gx', 1); const y = scrollY; render(); scrollTo(0, y); },
   gask(v) { fbA = v || 0; const y = scrollY; render(); scrollTo(0, y); document.getElementById('gask')?.focus({ preventScroll: true }); },
   async gout() { // 아직 못 올린 기록이 있으면 먼저 올린다. 못 올리면 지우지 않는다
@@ -2614,7 +2640,7 @@ const ACT = {
   wrask(v) { wrA = +v; wrO = 1; render(); document.getElementById(wrA ? 'wra' : 'wrb')?.focus({ preventScroll: true }); },
   wrun() { for (const k in wrU) if (!S.wrong[k]) S.wrong[k] = wrU[k]; wrU = null; wrO = 1; save(); render(); document.getElementById('wrb')?.focus({ preventScroll: true }); },
   ask(v) { ask = v === '0' ? 0 : v; document.getElementById('rb').outerHTML = resetBox(view === 'setup'); const e = document.getElementById(ask ? 'ask' : 'rb'); e.focus({ preventScroll: !ask }); if (ask) e.scrollIntoView({ block: 'center' }); }, // 고치던 성적이 안 날아가게 이 칸만 다시 그린다
-  reset(v) { bakPut(S, '초기화하기 전'); const o = S; S = fresh(); S.rev = o.rev; S.rz = Date.now(); wrClear(); if (v === 'log') { S.cfg = o.cfg; S.level = o.level; if (o.rd) S.rd = o.rd; if (o.vr) S.vr = { ...o.vr, x: '' }; if (o.st && o.st.on) S.st = { ...o.st, on: day(), e: day(), h: {}, k: {}, w: {}, by: [], sent: '' }; } else { pick3 = null; if (ntOn()) ntStop(); } useSubs(); save(); if (v === 'all') { gsel = 'hpow'; gi = {}; tsub = 'all'; wd = { q: '', s: 'all', u: '', o: 'unit', h: '' }; } go(v === 'all' ? 'setup' : 'today'); },
+  reset(v) { bakPut(S, '초기화하기 전'); const o = S; S = fresh(); S.rev = o.rev; S.rz = Date.now(); SEEN = null; wrClear(); if (v === 'log') { S.cfg = o.cfg; S.level = o.level; if (o.rd) S.rd = o.rd; if (o.vr) S.vr = { ...o.vr, x: '' }; if (o.st && o.st.on) S.st = { ...o.st, on: day(), e: day(), h: {}, k: {}, w: {}, by: [], sent: '' }; } else { pick3 = null; if (ntOn()) ntStop(); } useSubs(); save(); if (v === 'all') { gsel = 'hpow'; gi = {}; tsub = 'all'; wd = { q: '', s: 'all', u: '', o: 'unit', h: '' }; } go(v === 'all' ? 'setup' : 'today'); },
   deg(v) { S.cfg.deg = v; replan(); save(); render(); document.getElementById('dg')?.focus({ preventScroll: true }); }
 };
 // 풀던 문제를 두고 나갈 때 한 번 물어본다. 답한 것이 하나도 없으면 잃을 것이 없으니 묻지 않는다
@@ -2703,7 +2729,7 @@ addEventListener('hashchange', () => { const h = location.hash.slice(1); if (TAB
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !ses && S.cfg && S.plan?.date !== day()) render(); });
 
 // 연결이 돌아오거나 화면을 다시 열면 못 올린 기록을 올리고, 화면을 떠날 때는 기다리지 않고 바로 저장한다
-const svBack = () => { if (canCloud && !noW && S.rev > (sy() || 0)) { pushN = 0; push(); } };
+const svBack = () => { if (FBK) return void pull(); if (canCloud && !noW && S.rev > (sy() || 0)) { pushN = 0; push(); } };
 addEventListener('online', svBack); addEventListener('online', ntSoon); document.addEventListener('visibilitychange', () => { if (document.hidden) { if (ntOn()) ntSync(); } else ntSoon(); });
 app.addEventListener('toggle', e => { if (e.target.matches?.('.ntc')) ntO = e.target.open; }, true);
 if (ntHas) navigator.serviceWorker.addEventListener('message', e => { const v = e.data?.go; if (S.cfg && !S.lk && TABS[v] && v !== view) lvAsk(() => go(v), () => {}); }); addEventListener('pagehide', () => mirror(1));
