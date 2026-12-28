@@ -1,4 +1,4 @@
 head.woff2: BM Dohyeon (배달의민족 도현체), Copyright 2015 Woowa Brothers / Sandoll Communications Inc.
-text-*.woff2: NanumBarunGothic (나눔바른고딕), Copyright 2013 NAVER (NHN) Corporation. Font designed by FONTRIX Inc.
-Both are licensed under the SIL Open Font License 1.1 (https://openfontlicense.org). Subset for this app and renamed.
-sym-*.woff2: Noto Sans, Noto Sans Math, Noto Sans Symbols 2, Copyright The Noto Project Authors (https://github.com/notofonts). SIL Open Font License 1.1.
+read-*.woff2: Pretendard, Copyright 2021 Kil Hyung-jin (https://github.com/orioncactus/pretendard)
+sym-*.woff2: Noto Sans, Noto Sans Math, Noto Sans Symbols 2, Copyright The Noto Project Authors (https://github.com/notofonts)
+All are licensed under the SIL Open Font License 1.1 (https://openfontlicense.org). Subset for this app and renamed.
