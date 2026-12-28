@@ -161,6 +161,7 @@ function mg(a, b, first) { // first: 처음 만난 두 기록. 방금 만든 기
   for (const k of ['off', 'tqm', 'rp']) each(k, x => x);
   for (const k of ['hq', 'hl', 'wr', 'wk', 'rvd']) each(k, (x, y, i) => newer(k + '|' + i) ? y : x);
   for (const i in o.wk || {}) { const x = o.wk[i], y = (newer('wk|' + i) ? a : b).wk?.[i]; if (y && Array.isArray(x.st) && Array.isArray(y.st)) for (const s of x.st) if (!s[2] && y.st.some(q => q[2] && q[0] === s[0]) && !first && Math.abs((ma['wk|' + i] || 0) - (mb['wk|' + i] || 0)) < 864e5) s[2] = 1; } // 서로 다른 단계를 끝냈으면 둘 다 끝낸 것
+  for (const i in o.wk || {}) { const x = a.wk?.[i], y = b.wk?.[i]; if (x && y && (x.ck || y.ck)) { const c = { ...ckO(x) }, d = ckO(y); for (const t in d) if (Math.abs(d[t]) > Math.abs(c[t] || 0)) c[t] = d[t]; o.wk[i].ck = c; } } // 확인표는 줄마다 나중에 누른 쪽
   for (const k of ['tests', 'why', 'pp', 'cl', 'lh', 'mxh', 'how', 'rq']) if (Array.isArray(B[k])) { const A = o[k] || [], id = x => obj(x) && x.id ? x.id : JSON.stringify(x), h = new Set(A.map(id)), Y = Object.fromEntries(B[k].filter(x => obj(x) && x.id && newer(k + '|' + x.id)).map(x => [x.id, x])); o[k] = B[k].filter(x => !h.has(id(x))).concat(A.map(x => obj(x) && Y[x.id] || x)); }
   if (!first) { for (const k in B) if (!MX.has(k) && newer(k)) o[k] = B[k]; if (obj(o.cfg) && obj(B.cfg)) for (const k in B.cfg) if (obj(B.cfg[k]) && ['cur', 'tar', 'ex', 'adj'].includes(k)) { o.cfg[k] = o.cfg[k] || {}; for (const s in B.cfg[k]) if (newer(`cfg.${k}.${s}`)) o.cfg[k][s] = B.cfg[k][s]; } else if (newer('cfg.' + k)) o.cfg[k] = B.cfg[k]; }
   { const P = o.plan, Q = [a.plan, b.plan].find(x => x && P && x.date === P.date && JSON.stringify(x) !== JSON.stringify(P)), eq = (x, y) => x.k === y.k && x.u === y.u && x.w === y.w; if (Q) for (const x of Q.items) if (x.done) { const i = P.items.find(y => eq(x, y)); if (i) i.done = i.done || x.done; else { const j = P.items.map((y, n) => y.k === x.k && !y.done ? n : -1).filter(n => n >= 0), n = j.filter(n => P.items[n].s === x.s).pop() ?? j.pop(); P.items.splice(n ?? P.items.length, n === undefined ? 0 : 1, cp(x)); } } } // 다른 기기에서 끝낸 칸은 이 기기의 계획에도 끝낸 것으로 넣는다
@@ -205,6 +206,7 @@ function tidy() { // 단원 구성이 바뀌면 없어진 단원과 문제의 �
   if (S.fc) { const L = wAll(), n = S.fc.ks.length; if (S.fc.ks.some(k => !wOf(k, L)) || !n) S.fc = null; }
   for (const k in S.wr) if (!WR[k]) delete S.wr[k];
   for (const k in S.wk) if (!WORK[k] && !S.wk[k].custom || !Array.isArray(S.wk[k].st)) delete S.wk[k];
+  { const o = S.wk.biorep; if (o && o.name === '생물 연구 보고서') { o.name = WORK.biorep.t; if (/^1,550~1,900단어 보고서예요/.test(o.memo || '')) o.memo = WORK.biorep.d; if (!o.done && isD(o.due) && o.st.length === 8 && !o.st.some(x => x[2]) && /^질문을 좁혀서/.test(o.st[1][0])) { o.st = WORK.biorep.st.map(x => [x[0], '', 0]); wkSplit('biorep'); } } } // 처음에 과제의 성격을 잘못 안내했던 것
   for (const p of S.pp) for (const q of p.qs) if (q.u && !BY[q.u]) q.u = '';
   for (const k in S.hq) if (!HQ[k]) delete S.hq[k];
   for (const k in S.hl) { const L = hpart(k); if (!L || !S.hl[k].l.every(i => L.c[i])) delete S.hl[k]; }
@@ -995,9 +997,9 @@ function wkSave() {
   for (const i of S.plan.items) if (i.k === 'work' && i.w === id) i.s = S.wk[id].s;
   wv = { id, ed: 0, form: 0, tpl: '', del: 0, said: wgap(due) < 0 ? '저장했어요. 그런데 이미 지난 날짜예요. 마감일을 확인해 주세요.' : '저장했어요. 할 일을 마감일까지 나눴어요.' }; save(); render(); scrollTo(0, 0);
 }
-// 내기 전 확인표. S.wk[id].ck: 확인한 줄들
-const wkCL = id => WCK[id] || WCK.etc, wkCn = id => wkCL(id).filter(t => (S.wk[id].ck || []).includes(t)).length;
-const wkCk = id => { const L = wkCL(id), c = S.wk[id].ck || [], n = wkCn(id); return `<div class="gap" id="wkc" style="gap:8px"><h2>내기 전 확인표 <span class="sm mu" style="font-weight:500">${n}/${L.length}</span></h2><p class="mu">다 쓴 다음 하나씩 보면서 누르세요.${WORK[id] ? ' 선생님의 채점 기준표가 있으면 그것이 먼저예요.' : ''}</p><div class="ckl">${L.map((t, i) => `<label class="ck"><input type="checkbox" data-ck="${i}"${c.includes(t) ? ' checked' : ''}> <span>${t}</span></label>`).join('')}</div></div>`; };
+// 내기 전 확인표. S.wk[id].ck {줄: 누른 때}, 푼 것은 음수. 두 기기에서 따로 눌러도 합칠 수 있게 줄마다 때를 적는다
+const ckO = o => Array.isArray(o.ck) ? Object.fromEntries(o.ck.map(t => [t, 1])) : o.ck || {}, wkCL = id => WCK[id] || WCK.etc, wkCn = id => { const c = ckO(S.wk[id]); return wkCL(id).filter(t => c[t] > 0).length; };
+const wkCk = id => { const L = wkCL(id), c = ckO(S.wk[id]), n = wkCn(id); return `<div class="gap" id="wkc" style="gap:8px"><h2>내기 전 확인표 <span class="sm mu" style="font-weight:500">${n}/${L.length}</span></h2><p class="mu">다 쓴 다음 하나씩 보면서 누르세요.${WORK[id] ? ' 선생님의 채점 기준표가 있으면 그것이 먼저예요.' : ''}</p><div class="ckl">${L.map((t, i) => `<label class="ck"><input type="checkbox" data-ck="${i}"${c[t] > 0 ? ' checked' : ''}> <span>${t}</span></label>`).join('')}</div></div>`; };
 const wkBeh = o => o.st.filter(x => !x[2] && isD(x[1]) && wgap(x[1]) < 0).length; // 날짜가 지난 단계의 수
 let wg = '';
 function wgView() {
@@ -1043,7 +1045,7 @@ const KACT = {
   wkend() { S.wk[wv.id].done = day(); wv.said = ''; save(); render(); },
   wkdel(v) { if (v === '1') { delete S.wk[wv.id]; save(); return go('today'); } wv.del = v === '0' ? 0 : 1; render(); app.querySelector('[data-a=wkdel]').focus({ preventScroll: true }); }
 };
-function ckInput(e) { const o = S.wk[wv.id], t = o && wkCL(wv.id)[+e.dataset.ck]; if (!t) return; o.ck = (o.ck || []).filter(x => x !== t); if (e.checked) o.ck.push(t); save(); const h = document.querySelector('#wkc h2 span'); if (h) h.textContent = wkCn(wv.id) + '/' + wkCL(wv.id).length; }
+function ckInput(e) { const o = S.wk[wv.id], t = o && wkCL(wv.id)[+e.dataset.ck]; if (!t) return; o.ck = { ...ckO(o), [t]: e.checked ? Date.now() : -Date.now() }; save(); const h = document.querySelector('#wkc h2 span'); if (h) h.textContent = wkCn(wv.id) + '/' + wkCL(wv.id).length; }
 function wkInput(e) { if (isD(e.value)) { S.wk[wv.id].st[+e.dataset.wk][1] = e.value; save(); } }
 
 /* ---------- 기출 ----------
