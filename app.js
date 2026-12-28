@@ -1067,7 +1067,7 @@ const WEB = !window.claude, IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || 
 // 초기화. 무엇을 지울지 고르면 한 번 더 확인한다
 const resetBox = only => {
   const all = ask === 'all', n = `통과한 단원 ${UNITS.filter(okd).length}개, 복습 카드 ${Object.keys(S.cards).length}장, 틀린 문제 ${Object.keys(S.wrong).length}개, 쓴 글 ${Object.values(txt).filter(wrAny).length}개, 기출 기록 ${S.pp.length}부, 과제 일정, 공부 시간 기록`;
-  return `<div class="sec gap" id="rb" tabindex="-1" style="max-width:640px;outline-offset:6px"><h2>${only ? '처음부터 다시 시작' : '초기화'}</h2>${ask ? `<div class="mis gap" id="ask" role="alertdialog" aria-label="초기화 확인" tabindex="-1"><h3>${all ? '정말 완전히 초기화할까요?' : '공부 기록만 지울까요?'}</h3><p>${n}이 지워져요. ${all ? '<b>성적과 목표, 과목 비율, 학과, 시험 날짜도 모두 지우고</b> 목표 등급을 정하는 첫 화면으로 돌아가요.' : '성적과 목표, 설정은 그대로 남아요.'} 지운 기록은 되돌릴 수 없어요.</p><div class="row"><button type="button" class="b p" data-a="reset" data-v="${all ? 'all' : 'log'}">${all ? '모두 지우고 처음으로' : '공부 기록만 지우기'}</button><button type="button" class="b" data-a="ask" data-v="0">취소</button></div></div>`
+  return `<div class="sec gap" id="rb" tabindex="-1" style="max-width:640px;outline-offset:6px"><h2>${only ? '처음부터 다시 시작' : '초기화'}</h2>${ask ? `<div class="mis gap" id="ask" role="alertdialog" aria-label="초기화 확인" tabindex="-1"><h3>${all ? '정말 완전히 초기화할까요?' : '공부 기록만 지울까요?'}</h3><p>${n}이 지워져요. ${all ? '<b>성적과 목표, 과목 비율, 학과, 시험 날짜도 모두 지우고</b> 목표 등급을 정하는 첫 화면으로 돌아가요.' + (ntOn() ? ' 이 기기의 알림도 꺼지고 알릴 시각도 처음으로 돌아가요.' : '') : '성적과 목표, 설정은 그대로 남아요.' + (ntOn() ? ' 알림도 정한 시각에 계속 와요.' : '')} 지운 기록은 되돌릴 수 없어요.</p><div class="row"><button type="button" class="b p" data-a="reset" data-v="${all ? 'all' : 'log'}">${all ? '모두 지우고 처음으로' : '공부 기록만 지우기'}</button><button type="button" class="b" data-a="ask" data-v="0">취소</button></div></div>`
     : `<p class="mu">${only ? '' : '공부 기록만 지우거나, '}모두 지우고 목표 등급을 정하는 첫 화면부터 다시 할 수 있어요.</p><div class="row">${only ? '' : '<button type="button" class="b" data-a="ask" data-v="log">공부 기록만 지우기</button>'}<button type="button" class="b" data-a="ask" data-v="all">완전 초기화</button></div>`}</div>`;
 };
 const m1 = a => String(Math.round(a * 1000) / 1000).replace('-', '−');
@@ -1922,7 +1922,7 @@ const GACT = {
     fbSay('기록을 올리는 중이에요.'); clearTimeout(pushT); if (S.rev > (sy() || 0)) await push(); for (let i = 0; i < 50 && S.rev > (sy() || 0); i++) await new Promise(f => setTimeout(f, 200));
     if (S.rev > (sy() || 0) || Object.values(wrBusy).some(Boolean)) return fbSay('아직 온라인에 못 올린 기록이 있어요. 인터넷에 연결된 다음 다시 눌러 주세요.');
     try { await (await fbLoad()).out(); } catch (e) { return fbSay('로그아웃하지 못했어요. 다시 눌러 주세요.'); }
-    gone = 1; for (const k of ['oreumak', 'oreumak-wr', 'oreumak-sy', 'oreumak-in', 'oreumak-ob']) try { localStorage.removeItem(k); } catch (e) {} if (ntOn()) await NTACT.ntoff().catch(() => {}); for (const k of ['S', 'txt', 'prev']) await idb('readwrite', o => o.delete(k)); location.hash = ''; location.reload();
+    gone = 1; for (const k of ['oreumak', 'oreumak-wr', 'oreumak-sy', 'oreumak-in', 'oreumak-ob']) try { localStorage.removeItem(k); } catch (e) {} if (ntOn()) await ntStop().catch(() => {}); for (const k of ['S', 'txt', 'prev']) await idb('readwrite', o => o.delete(k)); location.hash = ''; location.reload();
   },
   async gwipe() {
     fbSay('온라인 기록을 지우는 중이에요.'); clearTimeout(pushT); noW = 1; try { const F = await fbLoad(); await F.wipe(); await F.out(); } catch (e) { noW = 0; return fbSay('지우지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'); }
@@ -1956,6 +1956,8 @@ async function ntSync() { // 시각이 바뀌었을 때만 서버에 알린다. 
     const r = await ntPost('/sub', { ep, t: L.map(x => x.a) }); if (r.ok) LS('oreumak-nt', { on: 1, ep, sig });
   } catch (e) {} finally { ntB = 0; }
 }
+// 이 기기의 알림을 끈다. 서버에서도 지운다
+const ntStop = async () => { clearTimeout(ntT); const ep = ntL().ep; LS('oreumak-nt', { on: 0 }); await idPut('nt', []); try { if (PU) { const s = await (await navigator.serviceWorker.ready).pushManager.getSubscription(); await ntPost('/unsub', { ep: s?.endpoint || ep }); await s?.unsubscribe(); } } catch (e) {} };
 const ntSoon = () => { if (ntOn()) { clearTimeout(ntT); ntT = setTimeout(ntSync, 2500); } };
 const ntTick = () => { // 서버가 없을 때: 창이 열려 있는 동안 직접 띄운다. 공부 화면을 보고 있으면 방해하지 않는다
   if (PU || !ntOn()) return; const n = Date.now() / 6e4, l = LS('oreumak-nf') || 0;
@@ -1975,7 +1977,7 @@ const NTACT = {
     } catch (e) { LS('oreumak-nt', { on: 0 }); m = '알림을 켜지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'; }
     ntDraw(m, m ? 'nton' : 'nttest');
   },
-  async ntoff() { const ep = ntL().ep; LS('oreumak-nt', { on: 0 }); await idPut('nt', []); try { if (PU) { const s = await (await navigator.serviceWorker.ready).pushManager.getSubscription(); await ntPost('/unsub', { ep: s?.endpoint || ep }); await s?.unsubscribe(); } } catch (e) {} ntDraw('이 기기의 알림을 껐어요.', 'nton'); },
+  async ntoff() { await ntStop(); ntDraw('이 기기의 알림을 껐어요.', 'nton'); },
   async nttest(v, b) {
     b.disabled = true; let m = '보냈어요. 곧 알림이 떠요. 1분이 지나도 안 오면 휴대폰의 방해 금지와 알림 설정을 확인하세요.';
     try { if (!PU) (await navigator.serviceWorker.ready).showNotification('IEN Mate', { body: '알림이 잘 와요. 정한 시각에 이렇게 알려 줄게요.', tag: 'test', icon: 'icon-512.png', lang: 'ko' }); else { await idPut('ntt', Date.now()); const r = await ntPost('/test', { ep: ntL().ep }); if (r.status === 429) m = '방금 보냈어요. 1분 뒤에 다시 눌러 주세요.'; else if (!r.ok) { if (r.status === 404 || r.status === 410) LS('oreumak-nt', { on: 0 }); m = '보내지 못했어요. 알림을 껐다가 다시 켜 보세요.'; } } } catch (e) { m = '보내지 못했어요. 인터넷 연결을 확인하세요.'; }
@@ -2518,7 +2520,7 @@ const ACT = {
   wrask(v) { wrA = +v; wrO = 1; render(); document.getElementById(wrA ? 'wra' : 'wrb')?.focus({ preventScroll: true }); },
   wrun() { for (const k in wrU) if (!S.wrong[k]) S.wrong[k] = wrU[k]; wrU = null; wrO = 1; save(); render(); document.getElementById('wrb')?.focus({ preventScroll: true }); },
   ask(v) { ask = v === '0' ? 0 : v; document.getElementById('rb').outerHTML = resetBox(view === 'setup'); const e = document.getElementById(ask ? 'ask' : 'rb'); e.focus({ preventScroll: !ask }); if (ask) e.scrollIntoView({ block: 'center' }); }, // 고치던 성적이 안 날아가게 이 칸만 다시 그린다
-  reset(v) { const o = S; S = fresh(); S.rev = o.rev; S.rz = Date.now(); wrClear(); if (v === 'log') { S.cfg = o.cfg; S.level = o.level; if (o.st && o.st.on) S.st = { ...o.st, on: day(), e: day(), h: {}, k: {}, w: {}, by: [], sent: '' }; } else pick3 = null; useSubs(); save(); if (v === 'all') { gsel = 'hpow'; gi = {}; tsub = 'all'; wd = { q: '', s: 'all', u: '', o: 'unit', h: '' }; } go(v === 'all' ? 'setup' : 'today'); },
+  reset(v) { const o = S; S = fresh(); S.rev = o.rev; S.rz = Date.now(); wrClear(); if (v === 'log') { S.cfg = o.cfg; S.level = o.level; if (o.rd) S.rd = o.rd; if (o.vr) S.vr = { ...o.vr, x: '' }; if (o.st && o.st.on) S.st = { ...o.st, on: day(), e: day(), h: {}, k: {}, w: {}, by: [], sent: '' }; } else { pick3 = null; if (ntOn()) ntStop(); } useSubs(); save(); if (v === 'all') { gsel = 'hpow'; gi = {}; tsub = 'all'; wd = { q: '', s: 'all', u: '', o: 'unit', h: '' }; } go(v === 'all' ? 'setup' : 'today'); },
   deg(v) { S.cfg.deg = v; replan(); save(); render(); document.getElementById('dg')?.focus({ preventScroll: true }); }
 };
 // 풀던 문제를 두고 나갈 때 한 번 물어본다. 답한 것이 하나도 없으면 잃을 것이 없으니 묻지 않는다
