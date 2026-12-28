@@ -645,9 +645,27 @@ const cell0 = () => S.cfg.lv0 || 3; let cmsg = ''; // 처음 설정에서 고른
 let cun = []; const cmark = a => { const b = cst(); if (a === b) return; if (!cun.length || cun[cun.length - 1][1] !== a) cun = []; cun.push([a, b]); cun = cun.slice(-30); }, cst = () => JSON.stringify([S.plan, S.level, S.levelDay, S.cfg.fix]), cback = () => cun.length > 0 && cun[cun.length - 1][1] === cst();
 // 칸 수를 바꾸면 위아래 글과 목록의 높이가 달라진다. 누른 칸이 화면에서 움직이지 않게 자리를 맞춘다
 const cellAt = f => { const q = () => app.querySelector('#clb')?.getBoundingClientRect().top, a = q(); f(); const b = q(); if (a !== undefined && b !== undefined && Math.abs(b - a) > .5) scrollBy({ top: b - a, behavior: 'instant' }); };
+// 오늘 계획은 끝난 칸과 바꾼 단원을 그대로 두고 끝에서 한 칸 더하거나 뺀다. 끝이면 false
+const cellN = () => S.plan.items.filter(i => i.k === 'learn' || i.k === 'work').length;
+function cellDo(d) {
+  const it = S.plan.items, n = cellN(); if (d > 0) { if (n >= 30) return false; fill(it, it.filter(i => i.k === 'learn').length + 1); if (cellN() === n) return false; } else { const j = it.map((i, k) => i.k === 'learn' && !i.done ? k : -1).filter(k => k >= 0).pop(); if (j === undefined || n < 2) return false; it.splice(j, 1); }
+  S.level = Math.max(1, cellN()); S.levelDay = day(); S.cfg.fix = 1; S.plan.less = 0; cmsg = ''; return true;
+}
+const cellEnd = (was, v) => { cmark(was); save(); cellAt(render); const b = app.querySelector(`[data-a=cell][data-v="${v}"]`); if (b) (b.disabled ? app.querySelector('[data-a=cell]:not([disabled])') : b)?.focus({ preventScroll: true }); };
+/* 꾹 누르면 계속 바뀐다. 누르는 동안 화면을 새로 그리면 손가락 밑의 단추가 사라지므로 숫자만 바꾸고, 뗄 때 한 번 그린다. 한 번 누른 것은 '뒤로'도 한 번이다 */
+const clH = { t: 0, on: 0, held: 0 };
+const clEnd = () => { if (!clH.on) return; clH.on = 0; clearTimeout(clH.t); if (!clH.held) return; const { was, v } = clH; setTimeout(() => { cellEnd(was, v); }, 40); setTimeout(() => { if (!clH.on) clH.held = 0; }, 400); };
+app.addEventListener('pointerdown', e => {
+  const b = e.target.closest('[data-a=cell]'); if (!b || b.disabled || e.button || clH.on) return; clH.held = 0; clH.on = 1; clH.v = b.dataset.v; clH.was = cst(); const d = +b.dataset.v, t0 = Date.now() + 400;
+  const go = () => { if (!clH.on || !b.isConnected) return clEnd(); if (!cellDo(d)) return clearTimeout(clH.t); clH.held = 1; const n = cellN(), N = document.getElementById('cln'), M = document.getElementById('clm'); if (N) N.textContent = n + '칸'; if (M) M.textContent = hm(n * BLOCK); clH.t = setTimeout(go, Math.max(60, 190 - (Date.now() - t0) / 12)); };
+  clearTimeout(clH.t); clH.t = setTimeout(go, 400);
+});
+for (const k of ['pointerup', 'pointercancel', 'blur']) addEventListener(k, clEnd); document.addEventListener('visibilitychange', () => { if (document.hidden) clEnd(); });
+app.addEventListener('pointerout', e => { if (clH.on && e.pointerType === 'mouse' && e.target.closest('[data-a=cell]') && !e.relatedTarget?.closest?.('[data-a=cell]')) clEnd(); });
+app.addEventListener('contextmenu', e => { if (e.target.closest('[data-a=cell],[data-a=fcn]')) e.preventDefault(); });
 function cellBox() {
   const it = S.plan.items, n = it.filter(i => i.k === 'learn' || i.k === 'work').length, dn = it.filter(i => (i.k === 'learn' || i.k === 'work') && i.done).length;
-  return `<div class="cel"><span><b>하루 공부 칸</b> <span class="sm mu">한 칸 25분</span></span><div class="row" style="gap:8px;flex-wrap:nowrap"><button class="b s" data-a="cell" data-v="-1" aria-label="한 칸 줄이기"${n <= Math.max(1, dn) ? ' disabled' : ''}>−</button><b class="tn" style="min-width:3.4em;text-align:center" aria-live="polite">${n}칸</b><button class="b s" data-a="cell" data-v="1" aria-label="한 칸 늘리기"${n >= 30 ? ' disabled' : ''}>＋</button></div><span class="sm mu">약 ${hm(n * BLOCK)} · ${S.cfg.fix ? '직접 정한 칸 수예요. 앱이 바꾸지 않아요.' : '앱이 맞춰요. 일주일에 5일을 다 채우면 한 칸씩, 8칸까지 늘어나요.'}${n > 8 ? '<br>많이 하는 날도 복습부터 하고, 두 칸마다 쉬어 주세요.' : ''}</span>${S.cfg.fix || n !== cell0() || cback() ? `<div class="row" style="gap:8px">${cback() ? '<button class="b s" data-a="cellundo">뒤로</button>' : ''}${S.cfg.fix ? '<button class="b s" data-a="cellauto">앱에 맡기기</button>' : ''}${S.cfg.fix || n !== cell0() ? `<button class="b s" data-a="cellreset">${cell0()}칸으로 초기화</button>` : ''}</div>` : ''}<span class="sm" role="status">${cmsg}</span></div>${lapLine()}`;
+  return `<div class="cel"><span><b>하루 공부 칸</b> <span class="sm mu">한 칸 25분</span></span><div class="row" style="gap:8px;flex-wrap:nowrap"><button class="b s" data-a="cell" data-v="-1" aria-label="한 칸 줄이기"${n <= Math.max(1, dn) ? ' disabled' : ''}>−</button><b class="tn" id="cln" style="min-width:3.4em;text-align:center" aria-live="polite">${n}칸</b><button class="b s" data-a="cell" data-v="1" aria-label="한 칸 늘리기"${n >= 30 ? ' disabled' : ''}>＋</button></div><span class="sm mu">약 <span id="clm">${hm(n * BLOCK)}</span> · ${S.cfg.fix ? '직접 정한 칸 수예요. 앱이 바꾸지 않아요.' : '앱이 맞춰요. 일주일에 5일을 다 채우면 한 칸씩, 8칸까지 늘어나요.'}${n > 8 ? '<br>많이 하는 날도 복습부터 하고, 두 칸마다 쉬어 주세요.' : ''}</span>${S.cfg.fix || n !== cell0() || cback() ? `<div class="row" style="gap:8px">${cback() ? '<button class="b s" data-a="cellundo">뒤로</button>' : ''}${S.cfg.fix ? '<button class="b s" data-a="cellauto">앱에 맡기기</button>' : ''}${S.cfg.fix || n !== cell0() ? `<button class="b s" data-a="cellreset">${cell0()}칸으로 초기화</button>` : ''}</div>` : ''}<span class="sm" role="status">${cmsg}</span></div>${lapLine()}`;
 }
 // 1회독: 고른 범위의 단원을 모두 한 번 통과하는 데 드는 칸과 날짜. 과목 비율대로 나눠서 센다
 let lapN = 0, lapOp = 0, lapMsg = ''; // 0이면 지금 하루 칸 수
@@ -774,10 +792,7 @@ const RACT = {
   lapop() { lapOp = lapOp ? 0 : 1; lapN = 0; render(); app.querySelector('[data-a=lapop]')?.focus({ preventScroll: true }); }, ujump(v) { document.getElementById('u-' + v).scrollIntoView(); },
   lapn(v) { lapN = Math.min(30, Math.max(1, (lapN || S.level) + +v)); render(); const b = app.querySelector(`[data-a=lapn][data-v="${v}"]`); (b.disabled ? app.querySelector('[data-a=lapn]:not([disabled])') : b)?.focus({ preventScroll: true }); },
   recm(v) { rv = { m: v, d: '', said: '' }; render(); app.querySelector(`[data-a=recm]:not([disabled])`)?.focus({ preventScroll: true }); }, recd(v) { rv.d = v; rv.said = ''; render(); app.querySelector(`[data-a=recd][data-v="${v}"]`)?.focus({ preventScroll: true }); },
-  cell(v) { // 오늘 계획은 끝난 칸과 바꾼 단원을 그대로 두고 끝에서 더하거나 뺀다
-    const was = cst(), it = S.plan.items, c = i => i.k === 'learn' || i.k === 'work', n = it.filter(c).length;
-    if (+v > 0) fill(it, it.filter(i => i.k === 'learn').length + 1); else { const j = it.map((i, k) => i.k === 'learn' && !i.done ? k : -1).filter(k => k >= 0).pop(); if (j === undefined || n < 2) return; it.splice(j, 1); }
-    S.level = Math.max(1, it.filter(c).length); S.levelDay = day(); S.cfg.fix = 1; S.plan.less = 0; cmsg = ''; cmark(was); save(); cellAt(render); const b = app.querySelector(`[data-a=cell][data-v="${v}"]`); (b.disabled ? app.querySelector('[data-a=cell]:not([disabled])') : b)?.focus({ preventScroll: true }); },
+  cell(v) { if (clH.held) { clH.held = 0; return; } const was = cst(); if (!cellDo(+v)) return; cellEnd(was, v); },
   cellundo() {
     if (!cback()) return render();
     const [p, l, d, f] = JSON.parse(cun.pop()[0]); S.plan = p; S.level = l; S.levelDay = d; S.cfg.fix = f; cmsg = '바꾸기 전으로 돌아갔어요.'; save(); cellAt(render); cmsg = '';
