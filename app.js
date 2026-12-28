@@ -180,9 +180,10 @@ function mg(a, b, first) { // first: 처음 만난 두 기록. 방금 만든 기
 // 밖에서 온 기록을 받는다. how: 'first' 처음 만남, 'join' 이 기기에만 있는 것과 합쳐서 다시 올린다, '' 그대로 받는다
 const svDraw = () => { if (ses || document.activeElement?.closest?.('form,#rpp') || document.querySelector('#lvp,#lkp,#ptp,#fop')) return; const y = scrollY; render(); scrollTo(0, y); };
 function svTake(d, how) {
-  own(S);
+  own(S); const no = !S.cfg;
   if (how || wt(d) < wt(S)) bakPut(S, how === 'first' ? '로그인하기 전' : '다른 기기의 기록을 받기 전');
   if (how) { const n = how === 'first' ? mgFirst(S, d) : d.rev > S.rev ? mg(d, S) : mg(S, d); n.rev = Math.max(d.rev, S.rev); n.vv = d.vv || {}; adopt(n); save(); } else { adopt(d); LS('oreumak', S); mirror(); }
+  if (no && S.cfg && lkRdy && view === 'setup' && !ses) { fbM = ''; view = 'today'; try { history.replaceState(null, '', '#today'); } catch (e) {} render(); scrollTo(0, 0); return; } // 첫 화면을 보는 동안 기록이 왔다
   svDraw();
 }
 // 시험 날짜가 하나뿐이던 때의 설정: 세 과목에 똑같이 넣는다
@@ -230,7 +231,7 @@ let onSnap = null, clT = 0, clN = 0, clBusy = 0, pullAt = 0;
 async function cloudOn(use, only) {
   const cloud = (async () => {
     const [db, user] = await Promise.all([use('db'), use('user')]);
-    if (!db || !user) { if (FBK && LS('oreumak-in')) { try { localStorage.removeItem('oreumak-in'); localStorage.removeItem('oreumak-gx'); } catch (e) {} fbM = '로그인이 풀렸어요. 다시 로그인하면 이어서 맞춰요. 기록은 이 기기에 그대로 있어요.'; } return only(); }
+    if (!db || !user) { if (FBK && LS('oreumak-in')) { try { localStorage.removeItem('oreumak-in'); localStorage.removeItem('oreumak-gx'); } catch (e) {} fbM = S.cfg ? '로그인이 풀렸어요. 다시 로그인하면 이어서 맞춰요. 기록은 이 기기에 그대로 있어요.' : '로그인이 풀렸어요. 다시 로그인하면 이어서 할 수 있어요.'; if (lkRdy && !S.cfg && !ses) render(); } return only(); }
     const id = await user.id(); if (!id) return only(); myId = id;
     dbRef = db.collection('data/users/' + id).doc('oreumak'); wrCloud(db.collection('data/users/' + id + '/lists/writing'));
     dbRef.onSnapshot(onSnap = s => {
@@ -1999,6 +2000,12 @@ const fbNote = () => { if (!FBK || INAPP || fbMe() || LS('oreumak-gx')) return '
 const fbSay = t => { fbM = t; for (const i of ['gm', 'gfm']) { const e = document.getElementById(i); if (e) e.textContent = t; } };
 // 모든 화면의 맨 아래에 로그인 단추를 둔다. 오늘 탭의 안내를 닫아도 언제든 로그인할 수 있게. 공부 중과 잠금 중에는 숨긴다
 const fbFoot = () => { const e = document.getElementById('gf'); if (!e) return; const on = FBK && !INAPP && !fbMe() && !!S.cfg && !ses && !S.lk && !document.getElementById('gm'); if (on === !!e.firstChild) return; e.innerHTML = on ? `${fbBtn('구글로 로그인하기').replace('"b"', '"b s"')}<span id="gfm" role="status">${esc(fbM)}</span>` : ''; const b = e.querySelector('button'); if (b) b.onclick = () => ACT.gin('', b); };
+// 첫 화면의 로그인 칸. 이미 로그인된 기기(초기화했거나 기록이 아직 안 온 때)에서도 비워 두지 않는다
+const fbStart = () => {
+  if (INAPP) return ''; if (!FBK) return WEB ? '' : '<p class="sm">구글로 로그인해서 이어 하려면 <a href="https://alexhongdev.github.io/ien-mate/" target="_blank" rel="noopener">alexhongdev.github.io/ien-mate</a>에서 여세요.</p>';
+  const m = fbMe(), t = `<p class="sm" id="gm" role="status">${esc(fbM)}</p>`; if (!m) return `<div class="row">${fbBtn('구글로 로그인해서 이어 하기')}</div>${t}`;
+  return `<div class="gap" style="gap:10px"><p><b>${esc(m.e || '구글 계정')}</b>로 로그인돼 있어요.</p><div class="row"><button type="button" class="b" data-a="gload">저장된 기록 불러오기</button><button type="button" class="b s" data-a="gout">다른 계정으로 로그인하기</button></div>${t}</div>`;
+};
 let ginN = 0;
 const GACT = {
   bkup(v) { const x = BAK[+v]; if (!x) return; let o; try { o = JSON.parse(x.s); } catch (e) { return; } const z = S.rz || 0, r = S.rev, vv = S.vv; bakPut(S, '되살리기 전'); const n = mg({ ...cp(own(S)), rz: 0 }, { ...cp(o), rz: 0 }), A = flat(S), Q = flat(o); for (const k in Q) if (Q[k] > (A[k] || 0)) A[k] = Q[k]; const L = unDl({ dl: { x: { v: 0, c: A } } }); n.log = L.log; n.cd = L.cd; n.rz = z; n.tb = {}; for (const k of [...MK, ...MA]) for (const x of MA.includes(k) ? (o[k] || []).map(aid) : Object.keys(o[k] || {})) if (S.tb?.[k + '|' + x]) { n.mt[k + '|' + x] = Date.now(); if (MA.includes(k)) { if (!n[k].some(y => aid(y) === x)) n[k].push(o[k].find(y => aid(y) === x)); } else n[k][x] = n[k][x] ?? cp(o[k][x]); } n.rev = r; n.vv = vv; adopt(n); bakO = 1; bakM = '되살렸어요. 지금 기록에 더했어요.'; save(); const y = scrollY; render(); scrollTo(0, y); bakM = ''; },
@@ -2010,6 +2017,11 @@ const GACT = {
     noW = 0; sv.st = 'wait'; fbSay('기록을 맞추는 중이에요.'); let bad = 0; await cloudOn(async n => IENFB.use(n), () => { bad = noW = 1; sv.st = 'local'; svNote(); });
     for (let i = 0; i < 50 && !canCloud && !bad; i++) await new Promise(f => setTimeout(f, 200));
     fbSay(bad || !canCloud ? '로그인은 했지만 온라인에 연결하지 못했어요. 기록은 이 기기에 저장돼 있어요.' : '이제 다른 기기에서도 같은 계정으로 로그인하면 이어져요.'); if (S.cfg && view === 'setup' && !ses) go('today'); else if (!ses) { const y = scrollY; render(); scrollTo(0, y); }
+  },
+  async gload(v, b) {
+    b.disabled = true; fbSay('기록을 찾는 중이에요.'); const w = p => Promise.race([p, new Promise(r => setTimeout(r, 12000))]); try { if (canCloud) await w(pull(1)); else { await w(reCloud()); for (let i = 0; i < 25 && !canCloud && fbMe(); i++) await new Promise(f => setTimeout(f, 200)); } } catch (e) {}
+    if (S.cfg) { fbM = ''; return view === 'setup' && !ses ? go('today') : undefined; } if (!fbMe()) return render();
+    if (b.isConnected) b.disabled = false; fbSay(canCloud && sv.st !== 'wait' ? '이 계정에는 저장된 기록이 없어요. 아래에서 과목을 고르고 새로 시작하세요.' : '지금은 연결이 안 돼요. 인터넷을 확인하고 다시 눌러 주세요.');
   },
   async gsync(v, b) { b.disabled = true; fbSay('맞추는 중이에요.'); const ok = canCloud ? await pull(1) : (await reCloud(), canCloud); fbSay(ok ? '맞췄어요. 다른 기기에서도 앱을 열면 똑같이 보여요.' : '지금은 연결이 안 돼요. 기록은 이 기기에 있고, 연결되면 저절로 맞춰요.'); if (view === 'ratio' && !ses) { const y = scrollY; render(); scrollTo(0, y); app.querySelector('[data-a=gsync]')?.focus({ preventScroll: true }); } },
   gno() { LS('oreumak-gx', 1); const y = scrollY; render(); scrollTo(0, y); },
@@ -2523,7 +2535,7 @@ const V = {
   setup() {
     const dd = v => Object.fromEntries(ALLS.map(s => [s, v])), c = S.cfg || { cur: dd('C'), tar: dd('A'), base: 0, deg: 'none', max: 8, ex: {} }, g = GR.map(x => [x, `${x} ${PC[x]}`]), P = S.cfg ? SK : ALLS.filter(x => pkd().includes(x)), ok3 = P.length === 3;
     return `<div class="hero"><div class="w" style="grid-template-columns:minmax(0,1fr)"><div class="gap">${S.cfg ? backB() : ''}${BYL}<h1>${S.cfg ? '설정 바꾸기' : '지금 위치부터 정해요'}</h1><p>예상 성적은 출발점일 뿐이에요. 여기에 맞춰 과목 비율과 오늘 할 공부를 정해 줄게요.</p></div></div></div>
-    <section class="w">${S.cfg ? '' : appNote()}${ppNote(0)}${WEB && !INAPP && IOS && !HOME && !S.cfg ? '<div class="ppn" id="hmn"><div><p><b>먼저 홈 화면에 추가하세요.</b></p><p>사파리의 공유 버튼을 누르고 ‘홈 화면에 추가’를 고른 다음, 홈 화면의 아이콘으로 열어서 시작하세요. 사파리에서만 쓰면 오래 안 열었을 때 기록이 지워질 수 있어요.</p></div></div>' : ''}<form id="setup" class="gap" style="max-width:640px;gap:26px">${S.cfg ? '' : (b => b && `<div class="row">${b}</div><p class="sm" id="gm" role="status">${esc(fbM)}</p>`)(fbBtn('구글로 로그인해서 이어 하기'))}${subBox()}<div class="gap"><h2>예상 성적과 목표</h2>${S.cfg || !P.length ? '' : '<p class="mu sm">C와 A는 예시예요. 받은 예상 성적으로 바꿔 주세요.</p>'}
+    <section class="w">${S.cfg ? '' : appNote()}${ppNote(0)}${WEB && !INAPP && IOS && !HOME && !S.cfg ? '<div class="ppn" id="hmn"><div><p><b>먼저 홈 화면에 추가하세요.</b></p><p>사파리의 공유 버튼을 누르고 ‘홈 화면에 추가’를 고른 다음, 홈 화면의 아이콘으로 열어서 시작하세요. 사파리에서만 쓰면 오래 안 열었을 때 기록이 지워질 수 있어요.</p></div></div>' : ''}<form id="setup" class="gap" style="max-width:640px;gap:26px">${S.cfg ? '' : fbStart()}${subBox()}<div class="gap"><h2>예상 성적과 목표</h2>${S.cfg || !P.length ? '' : '<p class="mu sm">C와 A는 예시예요. 받은 예상 성적으로 바꿔 주세요.</p>'}
     ${P.length ? '<div class="set sm mu"><span></span><span>지금 예상</span><span>목표</span></div>' : '<p>위에서 과목을 고르면 여기에 하나씩 나와요.</p>'}${P.map(s => `<div class="set ${s}"><span class="nm">${nmW(s)}</span>${sel('cur-' + s, c.cur[s], g).replace('<select', '<select aria-label="' + SUBJECTS[s].ko + ' 지금 예상 성적"')}${sel('tar-' + s, c.tar[s], tarG(c.cur[s])).replace('<select', '<select aria-label="' + SUBJECTS[s].ko + ' 목표 성적"')}</div>`).join('')}${P.length ? TARN : ''}</div>
     <div class="gap" style="gap:10px">${degBox('deg', c.deg, '대학에서 전공할 학과')}<div class="maj" id="degn" aria-live="polite">${degNote(DEG[c.deg] || DEG.none)}</div><p class="sm mu">학과마다 원하는 과목이 달라요. 위에서 고른 과목과 맞는지 확인하세요.</p></div>
     ${(ok3 ? SK : []).map(s => s === MS ? `<label class="f">수학은 어디서부터 할까요?${sel('base', String(+!!c.base), [['0', `바로 ${SUBJECTS[MS].en}부터`], ['1', '기초부터 차근차근 (오랜만이거나 처음이면)']])}</label>` : s === 'econ' ? `<label class="f">경제는 어디서부터 할까요?${sel('eb', S.cfg ? (eb() ? '2' : '1') : '2', [['2', '경제 기초부터 (처음이거나 어려우면)'], ['1', S.cfg && !ez() ? '바로 본 과정부터' : '본 과정부터, 단원마다 쉬운 단계 먼저']])}</label>` : B0(s).length ? `<label class="f">${s === 'fm' ? 'Further Maths는' : bName(s) + '은'} 어디서부터 할까요?${sel('gb-' + s, S.cfg ? String(+bOn(s)) : s === 'fm' ? '0' : '1', s === 'fm' ? [['0', '바로 Further Maths부터'], ['1', '앞의 수학 다지기부터 (행렬, 벡터, 미분이 헷갈리면)']] : [['1', `${bName(s)} 기초부터 (처음이거나 어려우면)`], ['0', S.cfg && !ez() ? '바로 본 과정부터' : '본 과정부터, 단원마다 쉬운 단계 먼저']])}</label>` : '').join('\n    ')}
@@ -2839,7 +2851,7 @@ const boot = async d => {
   if (S.cfg && d.view && V[d.view]) view = d.view;
   if (GRAPHS[d.gsel]) gsel = d.gsel; if (d.gi) gi = d.gi; if (d.wd) wd = Object.assign(wd, d.wd); if (S.cfg && d.ses) ses = d.ses; if (d.wr && (!d.wr.id || WR[d.wr.id])) wr = Object.assign(wr, d.wr);
   if (d.wv) wv = Object.assign(wv, d.wv);
-  if (S.cfg) lkLoad(); render();
+  if (S.cfg) lkLoad(); lkRdy = 1; render();
   if (ntHas && ntOn()) { LS('oreumak-nt', { ...ntL(), sig: '' }); navigator.serviceWorker.register('sw.js').then(ntSync, () => {}); ntTick(); if (!document.hidden) awBack(); } setInterval(ntTick, 20000);
   if (d.form && document.getElementById('ans')) document.getElementById('ans').value = d.form;
   if (d.set) for (const [i, v] of d.set) { const e = document.getElementById(i); if (e) e.value = v; }
