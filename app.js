@@ -2478,7 +2478,8 @@ const PACT2 = {
 const BYL = '<p class="byl"><img src="icon.svg" alt="" width="46" height="46"><span>IEN 32기 학생들을 위한 비공식 공부 어플입니다.<br><b>제작자: IEN 32기 홍준영</b></span></p>';
 const setBox = () => `<div class="mock gap"><h2 style="font-size:19px">단원 나오는 순서</h2><div class="gap" style="gap:8px"><p class="sm mu">공부 범위</p>${rngB()}${rng() === 'all' ? `<p class="sm mu">단원 순서</p><div class="row" role="group" aria-label="단원 순서">${[[1, '1학기 먼저'], ['mix', '1·2학기 번갈아'], [2, '2학기 먼저']].map(([k, t]) => `<button class="chip" data-a="sem" data-v="${k}" aria-pressed="${(S.cfg.sem || 1) === k}">${t}</button>`).join('')}</div>` : ''}<div class="row">${MS ? `<button class="chip" data-a="base" aria-pressed="${!!S.cfg.base}">수학은 기초부터</button>` : ''}${FE.length ? `<button class="chip" data-a="ebase" aria-pressed="${!!eb()}">경제는 기초부터</button>` : ''}${SK.filter(s => s !== MS && s !== 'econ' && B0(s).length).map(s => `<button class="chip" data-a="gbase" data-v="${s}" aria-pressed="${bOn(s)}">${bName(s)}${/^fm$/.test(s) ? '는' : '은'} 기초부터</button>`).join('')}${SK.some(k => !/^(math|tech|fm)$/.test(k)) ? `<button class="chip" data-a="easy" aria-pressed="${ez()}">단원마다 쉬운 단계 먼저${SK.some(k => /^(math|tech|fm)$/.test(k)) ? ' (수학 과목들 제외)' : ''}</button>` : ''}</div>${MS && S.cfg.base ? `<p class="sm mu">${FB.some(u => !okd(u)) ? `수학 기초 ${FB.filter(okd).length}/${FB.length}. 다 끝내면 본 과정이 이어서 나와요.` : '수학 기초를 모두 끝냈어요. 이제 본 과정이 나와요.'}</p>` : ''}${eb() && FE.some(u => !okd(u)) ? `<p class="sm mu">경제 기초 ${FE.filter(okd).length}/${FE.length}. 다 끝내면 본 과정이 이어서 나와요.</p>` : ''}${SK.filter(s => s !== MS && s !== 'econ' && bOn(s) && B0(s).some(u => !okd(u))).map(s => `<p class="sm mu">${bName(s)} 기초 ${B0(s).filter(okd).length}/${B0(s).length}. 다 끝내면 본 과정이 이어서 나와요.</p>`).join('')}${S.cfg.sem === 2 ? '<p class="sm mu">1학기말 시험이 남아 있다면 시험 전에는 ‘1학기 먼저’로 돌려 두세요.</p>' : ''}</div></div>`;
 const TABS = { today: '오늘', review: '복습', units: '단원', words: '단어', mx: '모의고사', paper: '기출', write: '쓰기', graphs: '자료실', ratio: '목표' };
-const nav = () => `<nav aria-label="메뉴"><div class="w"><b class="brand"><img src="icon.svg" alt="" width="26" height="26">IEN Mate</b>${Object.entries(TABS).filter(([k]) => k !== 'write' || ES().length).map(([k, t]) => `<button data-a="go" data-v="${k}"${(view === k || k === 'today' && /^(work|rec|fm|lock|lap)$/.test(view) || k === 'paper' && view === 'hand' || k === 'today' && /^(prep|how)$/.test(view) || k === 'review' && view === 'sum' || k === 'units' && view === 'hub') ? ' aria-current="page"' : ''}>${t}${k === 'review' && total(todo()) ? ' ' + total(todo()) : k === 'today' && wkRem().length ? '<span class="rdot" role="img" aria-label="과제 알림 있음"></span>' : ''}</button>`).join('')}</div></nav>`;
+const nav = () => `<nav aria-label="메뉴"><div class="w"><b class="brand"><img src="icon.svg" alt="" width="26" height="26">IEN Mate</b>${Object.entries(TABS).filter(([k]) => k !== 'write' || ES().length).map(([k, t]) => `<button data-a="go" data-v="${k}"${(view === k || k === 'today' && /^(work|rec|fm|lock|lap)$/.test(view) || k === 'paper' && view === 'hand' || k === 'today' && /^(prep|how)$/.test(view) || k === 'review' && view === 'sum' || k === 'units' && view === 'hub') ? ' aria-current="page"' : ''}>${t}${k === 'review' && total(todo()) ? ' ' + total(todo()) : k === 'today' && wkRem().length ? '<span class="rdot" role="img" aria-label="과제 알림 있음"></span>' : ''}</button>`).join('')}<button class="rfb" data-a="refr" aria-label="새로고침" title="새로고침">${RFI}<span>새로고침</span></button></div></nav>`;
+const RFI = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5A8 8 0 1 0 18 17.3"/><path d="M20.5 5.5v6h-6"/></svg>';
 const sel = (id, v, a) => `<select id="${id}" name="${id}">${a.map(([k, t]) => `<option value="${esc(k)}"${k === v ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
 // 과목 세 개 고르기. sdr: 고르는 중인 목록. 세 개가 되면 바로 바뀐다
 // 처음에는 아무것도 안 골라진 채로 시작한다
@@ -2616,7 +2617,7 @@ function render() {
 const BKD = { hub: 'units', setup: 'ratio', sum: 'review' }, bkv = {}, backB = x => { const b = `<button class="b s" data-a="go" data-v="${bkv[view] || BKD[view] || 'today'}">← 뒤로</button>`; return x ? b : `<div>${b}</div>`; };
 const go = v => { if (!TABS[v] && TABS[view] && !ses) bkv[v] = view; if (v !== 'today') fv.tip = ''; if (v !== 'fm') { fv.said = fv.cal = fv.rs = fv.tt = ''; } if (v === 'write' && !ES().length) v = 'today'; sdr = null; wxA = 0; wxSaid = ''; wxB = null; smsg = ''; view = v; ses = null; ask = wrO = wrA = 0; wrU = null; if (location.hash !== '#' + v) try { history.replaceState(null, '', '#' + v); } catch (e) {} render(); scrollTo(0, 0); };
 const ACT = {
-  ptab() { ptOpen(); },
+  ptab() { ptOpen(); }, refr() { refr(); },
   fmrd(v) { // 쉬는 요일을 켜고 끈다. 다 쉬면 약속이 없으니 하루는 남긴다
     const f = document.getElementById('fr'), i = +v; let r = f.value ? f.value.split(',').map(Number) : []; const n = document.getElementById('frn');
     if (r.includes(i)) r = r.filter(x => x !== i); else if (r.length > 5) { n.innerHTML = '<b>일주일에 하루는 공부하는 날이어야 해요.</b> 다른 요일을 먼저 빼세요.'; return; } else r.push(i);
@@ -2775,9 +2776,42 @@ addEventListener('storage', e => { // 같은 브라우저의 다른 탭에서 �
   if (d && d.v && d.rev > S.rev) { adopt(mg(d, own(S))); S.rev = d.rev; if (!ses && !document.activeElement?.closest?.('form,#rpp')) render(); }
 });
 
+/* ---------- 새로고침 ----------
+   휴대폰과 패드에서는 맨 위에서 화면을 아래로 당기고, 컴퓨터에서는 메뉴 오른쪽 끝의 단추를 누른다. 다른 기기의 기록을 받은 뒤 앱을 다시 연다(새 버전도 이때 온다).
+   문제를 풀거나 창이 떠 있으면 당겨도 아무 일이 없고, 저장하지 않은 입력이 있으면 기록만 받는다 */
+const RFT = 64, rfE = () => { let e = document.getElementById('ptr'); if (!e) { document.body.insertAdjacentHTML('beforeend', `<div id="ptr" role="status"><i>${RFI}</i><span></span></div>`); e = document.getElementById('ptr'); } return e; };
+let rfB = 0, rfT = 0, rfG = null;
+const rfSay = (t, ms) => { const e = rfE(); clearTimeout(rfT); e.className = ms ? 'on msg' : 'on go'; e.style.transform = ''; e.querySelector('i').style.transform = ''; e.querySelector('span').textContent = t; if (ms) rfT = setTimeout(() => { e.className = ''; }, ms); };
+const rfNo = () => !!ses || app.inert || !!lkm || hvOn() || mxOn() || view === 'write' && wr.t1 > Date.now() || !!lvMsg() || !!document.querySelector('#lvp,#lkp,#ptp,#fop,#rpp');
+const rfDirty = () => [...app.querySelectorAll('input,textarea,select')].some(e => !e.dataset.w && !e.dataset.ms && !/^(rq|wq|fcq|gs)$/.test(e.id) && e.type !== 'hidden' && e.offsetParent && (e.tagName === 'SELECT' ? [...e.options].some(o => o.defaultSelected) && !e.selectedOptions[0]?.defaultSelected : /^(checkbox|radio)$/.test(e.type) ? e.checked !== e.defaultChecked : e.value !== e.defaultValue));
+async function refr() {
+  if (rfB || rfNo()) return; rfB = 1; rfSay('새로고침하는 중'); const w = (p, ms) => Promise.race([p, new Promise(r => setTimeout(r, ms))]), t0 = Date.now();
+  try {
+    if (navigator.onLine === false) return rfSay('인터넷이 끊겨 있어요. 기록은 이 기기에 있어요.', 2600);
+    if (canCloud || FBK && LS('oreumak-in')) await w(pull(1).catch(() => {}), 5000);
+    if (rfNo()) return rfSay('', 1); // 기다리는 동안 문제를 풀기 시작했다
+    if (rfDirty()) return rfSay('쓰던 내용은 그대로 두고 기록만 새로 받았어요.', 2600);
+    const ok = WEB && await w(fetch(location.href.split('#')[0], { cache: 'no-store' }).then(r => r.ok, () => false), 5000); if (rfNo() || rfDirty()) return rfSay('', 1);
+    if (WEB && !ok) return rfSay('지금은 연결이 안 돼요. 잠시 뒤에 다시 해 보세요.', 2600);
+    if (!WEB) { await new Promise(r => setTimeout(r, Math.max(0, 500 - (Date.now() - t0)))); render(); scrollTo(0, 0); return rfSay('새로 받았어요', 1400); }
+    wrLocal(); lkKeep(); mirror(1); try { sessionStorage.setItem('oreumak-re', JSON.stringify({ t: Date.now(), view: /^lk/.test(view) ? '' : view, wv, wr, gsel, gi, wd })); } catch (e) {}
+    location.reload();
+  } catch (e) { rfSay('지금은 새로고침하지 못했어요.', 2600); } finally { rfB = 0; }
+}
+document.addEventListener('touchstart', e => { rfG = null; if (rfB || e.touches.length !== 1 || scrollY > 0 || !S.cfg || rfNo() || e.target.closest?.('input,textarea,select,[contenteditable],.tw,#ptr')) return; rfG = { x: e.touches[0].clientX, y: e.touches[0].clientY, on: 0, d: 0 }; }, { passive: true });
+document.addEventListener('touchmove', e => {
+  const g = rfG; if (!g) return; if (e.touches.length !== 1) return rfEnd(1); const x = e.touches[0].clientX - g.x, y = e.touches[0].clientY - g.y;
+  if (!g.on) { if (Math.abs(x) < 10 && Math.abs(y) < 10) return; if (y < 10 || Math.abs(x) > y * .7 || scrollY > 0 || clH.on || fcH.on) { rfG = null; return; } g.on = 1; }
+  if (e.cancelable) e.preventDefault(); const d = g.d = Math.max(0, Math.min(96, (y - 10) * .5)), el = rfE(); clearTimeout(rfT); el.className = 'pull' + (d >= RFT ? ' ok' : '');
+  el.style.transform = `translate(-50%,${d - 60}px)`; el.querySelector('i').style.transform = `rotate(${d * 3.6}deg)`; const t = d >= RFT ? '놓으면 새로고침' : '당겨서 새로고침', q = el.querySelector('span'); if (q.textContent !== t) q.textContent = t;
+}, { passive: false });
+const rfEnd = no => { const g = rfG; rfG = null; if (!g || !g.on) return; if (!no && g.d >= RFT) return refr(); const el = rfE(); el.className = ''; el.style.transform = ''; };
+document.addEventListener('touchend', () => rfEnd()); document.addEventListener('touchcancel', () => rfEnd(1));
+
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => ({ wv, wr, view, ses, gsel, gi, wd, form: ses && document.getElementById('ans')?.value || '', set: document.getElementById('setup') ? [...document.querySelectorAll('#setup select,#setup input')].map(e => [e.id, e.value]) : null }));
 const boot = async d => {
+  try { const r = JSON.parse(sessionStorage.getItem('oreumak-re')); sessionStorage.removeItem('oreumak-re'); if (r && !d && Date.now() - r.t < 6e4) d = r; } catch (e) {} // 새로고침하기 전에 보던 화면으로
   useSubs(); await load(); d = d || {};
   if (TABS[location.hash.slice(1)] && (location.hash !== '#write' || ES().length)) view = location.hash.slice(1);
   if (S.cfg && d.view && V[d.view]) view = d.view;
