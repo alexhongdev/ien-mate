@@ -1939,14 +1939,15 @@ function ntList() {
   if (!S.cfg) return []; const L = [], n = Date.now(), T = day(), w = d => new Date(d + 'T00:00').getDay(), add = (d, t, k, h, b, u) => { const a = +new Date(d + 'T' + t); if (a > n) L.push({ a: Math.round(a / 6e4), k, t: h, b, u }); }, R = rdO(), W = vrO(), did = S.plan?.date === T && S.plan.items.length && S.plan.items.every(i => i.done);
   for (let i = 0; i < 30; i++) {
     const d = day(i), f = fmOn() && !(S.st.off && i) && (i && S.st.p ? S.st.p : S.st.c), F = f && !isRest(d, f) && d >= (S.st.e || '') && (i || (S.st.k[T] || 0) < f.n);
-    if (F) add(d, f.t, 'promise', '약속한 공부 시간이에요', `오늘 ${f.n}칸을 채울 시간이에요.`, 'today');
+    if (F && !(!i && (S.lk || (S.lh || []).some(x => x.d === T && (x.au || !x.ok))))) { const [h0, m0] = f.t.split(':').map(Number), at = q => { const z = h0 * 60 + m0 + q; return z < 1435 ? String(Math.floor(z / 60)).padStart(2, '0') + ':' + String(z % 60).padStart(2, '0') : ''; }, P = [['약속한 공부 시간이에요', `오늘 ${f.n}칸을 채울 시간이에요.`], ['지금이 그 시간이에요', `스스로 정한 ${f.n}칸, 시작해요.`], ['약속 시각이 됐어요', '앱을 열면 공부 화면만 열려요.'], [`${f.n}칸 할 시간이에요`, '첫 칸만 시작하면 반은 한 거예요.']], X = [['약속 시각에서 30분이 지났어요', '지금 시작해도 오늘 약속은 지킬 수 있어요.'], ['아직 기다리고 있어요', `30분 늦었어요. ${f.n}칸, 지금 시작해요.`]], c = wdOf(d) + i;
+      add(d, f.t, 'promise', ...P[(c + +d.slice(8)) % P.length], 'today'); if (at(30)) add(d, at(30), 'promise', ...X[+d.slice(8) % X.length], 'today'); if (at(90)) add(d, at(90), 'promise', '오늘 약속이 아직 남았어요', `${f.n}칸을 못 채우면 내일 이유를 적어야 해요.`, 'today'); }
     if (!R.r.includes(w(d)) && !(!i && did) && !(F && f.t === R.t)) add(d, R.t, 'study', '공부할 시간이에요', '오늘 첫 칸부터 시작해요.', 'today');
     if (W.p && !W.r.includes(w(d)) && !(!i && S.fd === T)) add(d, W.t, 'words', '단어 외울 시간이에요', '카드 몇 장이면 돼요.', 'words');
   }
   for (const id in S.wk) { const o = wkOn(id); if (o) for (const r of o.rm || [7, 3, 1, 0]) add(addD(o.due, -r), '09:00', 'work-' + id, wW(id).t, r ? `마감까지 ${r}일 남았어요.` : '오늘이 마감이에요.', 'today'); }
   return L.sort((x, y) => x.a - y.a).filter(x => x.a < n / 6e4 + 60 * 24 * 39).slice(0, 380);
 }
-const ntPost = (p, b) => fetch(PU + p, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b), keepalive: true, signal: AbortSignal.timeout(15000) });
+const ntPost = (p, b) => fetch(PU + p, { method: 'POST', body: JSON.stringify(b), keepalive: true, signal: AbortSignal.timeout(15000) });
 async function ntSync() { // 시각이 바뀌었을 때만 서버에 알린다. 실패하면 다음에 다시 한다
   clearTimeout(ntT); if (!ntOn() || gone || ntB) return; ntB = 1;
   try {
@@ -1983,8 +1984,38 @@ const NTACT = {
     try { if (!PU) (await navigator.serviceWorker.ready).showNotification('IEN Mate', { body: '알림이 잘 와요. 정한 시각에 이렇게 알려 줄게요.', tag: 'test', icon: 'icon-512.png', lang: 'ko' }); else { await idPut('ntt', Date.now()); const r = await ntPost('/test', { ep: ntL().ep }); if (r.status === 429) m = '방금 보냈어요. 1분 뒤에 다시 눌러 주세요.'; else if (!r.ok) { if (r.status === 404 || r.status === 410) LS('oreumak-nt', { on: 0 }); m = '보내지 못했어요. 알림을 껐다가 다시 켜 보세요.'; } } } catch (e) { m = '보내지 못했어요. 인터넷 연결을 확인하세요.'; }
     ntDraw(m, 'nttest');
   },
+  awt() { S.aw = S.aw === 0 ? 1 : 0; save(); ntDraw('', 'awt'); },
   ntw(v) { S.vr = { ...vrO(), p: +v }; save(); ntDraw('', 'ntw'); }
 };
+/* ---------- 강제 모드에서 나갔을 때 부르기 ----------
+   잠근 동안 앱을 떠나면 lkSeen의 규칙(10초까지 봐줌, 3분에서 10분, 다 합쳐 30분, 3시간이 넘으면 포기)에 맞춰 부를 말과 때를 정한다. 말은 이 기기(aw)에 적고, 서버에는 때만 보낸다. 돌아오면 지운다. S.aw가 0이면 끔 */
+const awOn = () => ntOn() && PU && S.aw !== 0;
+const AWT = { // m 남은 분, a 그때까지 늘어난 분, s 과목
+  go: [['어디 가요?', '10초 안에 돌아오면 시간이 안 늘어나요.'], ['잠깐만요!', '10초 안에 돌아오면 없던 일로 해 줄게요.'], ['실수로 눌렀죠?', '10초 안에 돌아오면 괜찮아요.'], ['아직 잠금 중이에요', '10초가 지나면 공부 시간이 {a}분 늘어나요.'], ['{m}분만 더 하면 되는데요?', '10초 안에 돌아오면 그대로예요.'], ['{s}, 하다 말았어요', '10초 안에 돌아오면 봐줄게요.']],
+  up: [['공부 시간이 {a}분 늘었어요', '지금 돌아오면 여기서 멈춰요.'], ['방금 그거, {a}분짜리였어요', '오래 볼수록 비싸져요. 지금이 제일 싸요.'], ['+{a}분', '더 늘기 전에 돌아오세요.'], ['{s}{j} 기다리고 있어요', '{a}분 늘었어요. 아직 늦지 않았어요.'], ['지금 이거 볼 시간이 아닌데요', '공부 시간이 {a}분 늘었어요.']],
+  last: [['30초 뒤부터 더 늘어나요', '지금 돌아오면 {a}분에서 멈춰요.'], ['{a}분으로 막을 마지막 기회예요', '조금 뒤부터는 1분마다 1분씩 늘어나요.'], ['슬슬 돌아올 때예요', '30초만 더 있으면 {a}분보다 더 늘어나요.']],
+  more: [['벌써 {a}분 늘었어요', '1분 지날 때마다 1분씩 늘고 있어요.'], ['지금도 늘고 있어요', '{a}분째예요. 돌아오면 바로 멈춰요.'], ['쉬고 싶으면 이렇게 해요', '25분을 채우면 5분 쉴 수 있어요. 그때 편하게 보세요. 지금은 {a}분 늘었어요.']],
+  max: [['{a}분 늘었어요', '이번에는 여기까지만 늘어요. 지금부터 다시 하면 돼요.'], ['딱 한 문제만 풀까요?', '시작하면 생각보다 금방이에요. 지금까지 {a}분 늘었어요.'], ['돌아오기 좋은 때예요', '{a}분에서 멈췄어요. 이제 줄어들 일만 남았어요.']],
+  long: [['잠금은 아직 그대로예요', '{m}분 남았어요. 첫 문제만 열어 봐요.'], ['{s}, 아직 그 자리에 있어요', '{m}분만 채우면 풀려요.'], ['오늘 하기로 한 거잖아요', '{m}분 남았어요. 짧게 5분부터 해도 돼요.']],
+  end: [['10분 뒤에 잠금이 끝나요', '안 돌아오면 ‘중간에 포기’로 남아요. 급한 일이면 괜찮아요.']],
+  cap: [['시간이 멈춰 있어요', '더 늘지는 않아요. 그래도 {m}분은 그대로 남아 있어요.'], ['여기 말고 저기요', '{m}분 남았어요. 돌아오면 다시 줄어들어요.'], ['이미 30분을 다 채워서 늘었어요', '이제 할 일은 하나예요. {m}분만 해요.']],
+  soon: [['쉬는 시간이 1분 남았어요', '슬슬 돌아올 준비를 해요.'], ['곧 다시 시작이에요', '1분 뒤에 쉬는 시간이 끝나요.']],
+  brk: [['쉬는 시간이 끝났어요', '1분 안에 돌아오면 시간이 안 늘어나요.'], ['다시 시작할 시간이에요', '1분 안에 돌아오세요. 늦으면 나간 것으로 세요.']]
+};
+const awSay = (k, o) => { const N = LS('oreumak-aw') || {}, L = AWT[k], i = N[k] === undefined ? Math.floor(Math.random() * L.length) : (N[k] + 1) % L.length; N[k] = i; LS('oreumak-aw', N); const f = x => nJ(x.replace(/\{(\w)\}/g, (_, c) => c === 'j' ? (o.s.charCodeAt(o.s.length - 1) - 44032) % 28 ? '이' : '가' : o[c])); return { t: f(L[i][0]), b: f(L[i][1]) }; };
+function awList(T) { // 떠난 때 T부터 부를 때와 말
+  const L = S.lk, R = [], left = 30 - L.x, u = ses && ses.u && BY[ses.u] || null, s = u ? SUBJECTS[u.s].ko.replace(/\(.*/, '') : view === 'lkpaper' ? SUBJECTS[L.p].ko.replace(/\(.*/, '') : '공부', m0 = Math.max(1, Math.ceil(lkRest() / 60));
+  const add = d => Math.min(left, Math.max(3, Math.min(10, Math.round(d / 60)))), put = (at, k, a = 0) => R.push({ a: at, ...awSay(k, { m: m0 + (k === 'go' ? 0 : a), a, s }) }); let b = T;
+  if (L.bu > T) { if (L.bu - T > 9e4) put(L.bu - 6e4, 'soon'); put(L.bu, 'brk'); b = L.bu + 5e4; } else if (left > 0) put(T + 2500, 'go', add(11)); else put(T + 15e3, 'cap');
+  const at = d => b + d * 1000;
+  if (left > 0) { put(at(40), 'up', add(40)); if (left > 3) put(at(180), 'last', add(180)); if (left > 6) { put(at(360), 'more', add(360)); put(at(600), 'max', add(600)); } else put(at(360), 'max', add(360)); } else put(at(300), 'cap');
+  put(at(1800), 'long', add(1800)); put(at(5400), 'long', add(5400)); put(at(10200), 'end', add(10200));
+  const M = new Date(T); M.setHours(24, 0, 0, 0); return R.filter(x => x.a < Math.max(+M, T + 6e5) - 1); // 자정이 지나면 잠금이 끝난다
+}
+const awPost = (p, o) => { const b = JSON.stringify({ ep: ntL().ep, k: Date.now(), ...o }); try { if (navigator.sendBeacon(PU + p, b)) return; } catch (e) {} fetch(PU + p, { method: 'POST', body: b, keepalive: true }).catch(() => {}); };
+let awS = 0; const awGo = () => { if (!S.lk || !awOn() || !ntL().ep) return; const l = awList(Date.now()); awS = 1; LS('oreumak-out', 1); awPost('/away', { t: l.map(x => x.a) }); idPut('aw', { l }); };
+const awBack = () => { if (!awS && !LS('oreumak-out')) return; awS = 0; try { localStorage.removeItem('oreumak-out'); } catch (e) {} if (!PU || !ntL().ep) return; awPost('/back', {}); idPut('aw', { l: [], bk: Date.now() }); navigator.serviceWorker.ready.then(g => g.getNotifications({ tag: 'lock' })).then(L => L.forEach(x => x.close())).catch(() => {}); };
+const awRow = () => !(PU && (ntCan || ntAdd)) ? '' : ntAdd ? '<p class="sm">홈 화면에 추가한 앱으로 열면, 다른 앱으로 나갔을 때 알림으로 불러 줘요.</p>' : `<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b>나가면 알림으로 부르기</b>${ntOn() ? `<button type="button" class="b s" style="flex:none" data-a="awt" aria-pressed="${S.aw !== 0}" aria-label="나가면 알림으로 부르기">${S.aw !== 0 ? '켜짐' : '꺼짐'}</button>` : '<button type="button" class="b s" style="flex:none" data-a="nton" data-v="lock">알림 켜기</button>'}</div><p class="sm nts" role="status">${ntM || '다른 앱으로 나가면 바로 부르고, 시간이 얼마나 늘었는지 알려 줘요.'}</p>`;
 // 알림 칸. k 어디에 넣는지, cal 캘린더 단추. 앱을 닫아도 알림이 오면 캘린더는 접어 둔다
 const ntBox = (k, cal) => {
   const say = ntM ? `<p class="sm nts" role="status">${ntM}</p>` : '<p class="sm nts" role="status"></p>', C = `<details class="ntc"${ntO ? ' open' : ''}><summary>휴대폰 캘린더로 받기</summary><div class="gap" style="gap:8px;padding-top:8px">${cal}</div></details>`;
@@ -2262,7 +2293,7 @@ function lkPop() {
 }
 const lkPhone = () => `<details class="more"${lkPh ? ' open' : ''}><summary>휴대폰의 다른 앱까지 막기</summary><div class="gap"><p>이 앱은 웹 화면이라 유튜브나 인스타그램이 열리는 것 자체는 못 막아요. 휴대폰에 원래 있는 기능을 같이 켜면 진짜로 못 나가요.</p><div><h3>아이폰: 사용법 유도</h3><ol class="lines" style="font-size:17px"><li>설정, 손쉬운 사용, 사용법 유도에서 켜요.</li><li>같은 화면에서 암호를 정해요. <b>친구나 가족에게 정해 달라고 하고 나는 모르는 게 제일 강해요.</b> Face ID로 끝내기도 꺼 두세요.</li><li>이 앱을 연 채로 측면 버튼을 세 번 누르고 시작을 눌러요. 홈 버튼이 있으면 홈 버튼을 세 번 눌러요.</li><li>세션 설정에서 시간 제한도 정할 수 있어요.</li></ol></div><div><h3>갤럭시: 앱 고정</h3><ol class="lines" style="font-size:17px"><li>설정, 보안 및 개인정보 보호, 기타 보안 설정에서 앱 고정을 켜요.</li><li>최근 앱 화면에서 이 앱의 아이콘을 누르고 ‘이 앱 고정’을 눌러요.</li></ol></div><p class="mis sm" style="padding:14px 16px">아이폰은 사용법 유도 중에 긴급 구조 요청과 충돌 감지가 안 돼요. 혼자 밖에 있을 때는 쓰지 말고, 집에서 급할 때 풀어 줄 사람이 있을 때만 암호를 맡기세요.</p></div></details>`;
 
-const lkBox = () => (lkn === 'all' && !lkLeftM() && (lkn = 25), 0) || `<div class="fmb gap" id="lkx"><div><h2>지금 잠그고 공부하기</h2><p>정한 시간을 채${lfOn() ? '우거나 오늘 순서를 다 끝낼' : '울'} 때까지 공부 화면만 열려요.</p></div><div class="row" role="group" aria-label="잠글 시간">${[25, 50, 75, 100].map(n => `<button class="chip" data-a="lkn" data-v="${n}" aria-pressed="${lkn === n}">${n}분</button>`).join('')}${lfOn() && lkLeftM() ? `<button class="chip" data-a="lkn" data-v="all" aria-pressed="${lkn === 'all'}">오늘 분량 다 할 때까지</button>` : ''}</div><div><button class="b p" data-a="lkgo">${lkn === 'all' ? '오늘 분량만큼 잠그기' : `${lkn}분 잠그기`}</button></div><div class="gap" style="gap:6px">${lkn === 'all' ? `<p>길어도 <b>${hm(lkMin())}</b>이 지나면 풀려요.</p>` : ''}<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b>분량을 끝내면 저절로 풀기</b><button class="b s" style="flex:none" data-a="lkf" aria-pressed="${lfOn()}" aria-label="분량을 끝내면 저절로 풀기">${lfOn() ? '켜짐' : '꺼짐'}</button></div><p class="sm">${lfOn() ? '직접 잠그면 오늘 순서를, 약속 시각에 저절로 잠기면 약속한 칸을 다 끝냈을 때 풀려요. 대충 넘기지 못하게 한 칸에 적어도 10분은 해야 해요.' : '분량을 끝내도 정한 시간을 채워야 풀려요.'}</p></div><ul style="margin:0;padding-left:1.2em;display:grid;gap:6px"><li>공부 화면에 있을 때만 시간이 가요. 가만히 있으면 멈춰요.</li><li>다른 앱으로 10초 넘게 나가면 3분에서 10분씩 늘어나요. 다 합쳐 30분까지예요.</li><li>앱을 껐다 켜도 잠금이 그대로예요.</li><li>뽀모도로가 저절로 켜져요. 25분마다 5분, 네 번째에는 15분 쉬고, 그동안은 나가도 돼요.</li></ul>${lkPhone()}</div>`;
+const lkBox = () => (lkn === 'all' && !lkLeftM() && (lkn = 25), 0) || `<div class="fmb gap" id="lkx"><div><h2>지금 잠그고 공부하기</h2><p>정한 시간을 채${lfOn() ? '우거나 오늘 순서를 다 끝낼' : '울'} 때까지 공부 화면만 열려요.</p></div><div class="row" role="group" aria-label="잠글 시간">${[25, 50, 75, 100].map(n => `<button class="chip" data-a="lkn" data-v="${n}" aria-pressed="${lkn === n}">${n}분</button>`).join('')}${lfOn() && lkLeftM() ? `<button class="chip" data-a="lkn" data-v="all" aria-pressed="${lkn === 'all'}">오늘 분량 다 할 때까지</button>` : ''}</div><div><button class="b p" data-a="lkgo">${lkn === 'all' ? '오늘 분량만큼 잠그기' : `${lkn}분 잠그기`}</button></div><div class="gap" style="gap:6px">${lkn === 'all' ? `<p>길어도 <b>${hm(lkMin())}</b>이 지나면 풀려요.</p>` : ''}<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b>분량을 끝내면 저절로 풀기</b><button class="b s" style="flex:none" data-a="lkf" aria-pressed="${lfOn()}" aria-label="분량을 끝내면 저절로 풀기">${lfOn() ? '켜짐' : '꺼짐'}</button></div><p class="sm">${lfOn() ? '직접 잠그면 오늘 순서를, 약속 시각에 저절로 잠기면 약속한 칸을 다 끝냈을 때 풀려요. 대충 넘기지 못하게 한 칸에 적어도 10분은 해야 해요.' : '분량을 끝내도 정한 시간을 채워야 풀려요.'}</p>${awRow()}</div><ul style="margin:0;padding-left:1.2em;display:grid;gap:6px"><li>공부 화면에 있을 때만 시간이 가요. 가만히 있으면 멈춰요.</li><li>다른 앱으로 10초 넘게 나가면 3분에서 10분씩 늘어나요. 다 합쳐 30분까지예요.</li><li>앱을 껐다 켜도 잠금이 그대로예요.</li><li>뽀모도로가 저절로 켜져요. 25분마다 5분, 네 번째에는 15분 쉬고, 그동안은 나가도 돼요.</li></ul>${lkPhone()}</div>`;
 const LKVIEW = {
   lkhome() {
     const it = S.plan.items, t = todo(), n = total(t), row = (h, p, b) => `<div class="un re" style="grid-template-columns:minmax(0,1fr) auto"><div><h3>${h}</h3><p class="sm mu">${p}</p></div>${b}</div>`, L = S.lk, P = it.map((i, k) => [i, k]).filter(([i]) => !i.done);
@@ -2290,7 +2321,7 @@ function lkLoad() { // 껐다 켰을 때. 이 기기에 남은 진행이 더 새
 }
 for (const e of ['pointerdown', 'keydown', 'input', 'wheel', 'touchmove']) addEventListener(e, () => { act = Date.now(); }, { passive: true, capture: true });
 document.addEventListener('paste', e => { if (e.target.id === 'lki') e.preventDefault(); });
-document.addEventListener('visibilitychange', () => { if (!S.lk) return; if (document.hidden) { lkKeep(); save(); } else { lkSeen(); lkWake(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) awBack(); if (!S.lk) return; if (document.hidden) { awGo(); lkKeep(); save(); } else { lkSeen(); lkWake(); } });
 setInterval(() => { lkTick(); lkQuitT(); const b = document.getElementById('lkbt'); if (b) b.textContent = mss(Math.max(0, (buOf() - Date.now()) / 1000)); poTxt(); }, 1000);
 /* ---------- 뽀모도로 ----------
    25분 공부하고 5분, 네 번째에는 15분 쉰다. 단원이나 복습에 들어가면 저절로 가고 나오면 멈춘다. 강제 모드에서는 잠근 때부터 저절로 간다. S.po: {mute 소리 끔}
@@ -2612,7 +2643,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && !s
 const svBack = () => { if (canCloud && !noW && S.rev > (sy() || 0)) { pushN = 0; push(); } };
 addEventListener('online', svBack); addEventListener('online', ntSoon); document.addEventListener('visibilitychange', () => { if (document.hidden) { if (ntOn()) ntSync(); } else ntSoon(); });
 app.addEventListener('toggle', e => { if (e.target.matches?.('.ntc')) ntO = e.target.open; }, true);
-if (ntHas) navigator.serviceWorker.addEventListener('message', e => { const v = e.data?.go; if (S.cfg && TABS[v] && v !== view) lvAsk(() => go(v), () => {}); }); addEventListener('pagehide', () => mirror(1));
+if (ntHas) navigator.serviceWorker.addEventListener('message', e => { const v = e.data?.go; if (S.cfg && !S.lk && TABS[v] && v !== view) lvAsk(() => go(v), () => {}); }); addEventListener('pagehide', () => mirror(1));
 document.addEventListener('visibilitychange', () => { if (document.hidden) { mirror(1); if (canCloud && !noW && S.rev > (sy() || 0)) push(); } else svBack(); });
 addEventListener('storage', e => { // 같은 브라우저의 다른 탭에서 저장했을 때
   if (e.key !== 'oreumak' || !e.newValue) return; let d; try { d = JSON.parse(e.newValue); } catch (x) { return; }
@@ -2628,7 +2659,7 @@ const boot = async d => {
   if (GRAPHS[d.gsel]) gsel = d.gsel; if (d.gi) gi = d.gi; if (d.wd) wd = Object.assign(wd, d.wd); if (S.cfg && d.ses) ses = d.ses; if (d.wr && (!d.wr.id || WR[d.wr.id])) wr = Object.assign(wr, d.wr);
   if (d.wv) wv = Object.assign(wv, d.wv);
   if (S.cfg) lkLoad(); render();
-  if (ntHas && ntOn()) { navigator.serviceWorker.register('sw.js').then(ntSync, () => {}); ntTick(); } setInterval(ntTick, 20000);
+  if (ntHas && ntOn()) { navigator.serviceWorker.register('sw.js').then(ntSync, () => {}); ntTick(); if (!document.hidden) awBack(); } setInterval(ntTick, 20000);
   if (d.form && document.getElementById('ans')) document.getElementById('ans').value = d.form;
   if (d.set) for (const [i, v] of d.set) { const e = document.getElementById(i); if (e) e.value = v; }
 };
