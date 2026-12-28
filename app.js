@@ -79,7 +79,7 @@ const idGet = k => Promise.race([idb('readonly', s => s.get(k)), new Promise(f =
 let mirT = 0; const mirror = now => { clearTimeout(mirT); const go = () => { idPut('S', JSON.stringify(S)).then(x => { if (!x && sv.bad) svNote(); }); idPut('txt', JSON.stringify(txt)); }; now ? go() : mirT = setTimeout(go, 600); };
 function svNote() {
   const hm = d => d.toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' });
-  note(sv.st === 'cloud' ? `기록이 온라인에 저장돼 있어요${sv.at ? ` (${hm(new Date(sv.at))})` : ''}. 같은 Claude 계정이면 다른 기기에서도 이어서 할 수 있어요.` : sv.st === 'wait' ? '이 기기에는 저장했어요. 온라인에는 연결되는 대로 저절로 저장할게요.' : sv.bad ? '이 브라우저가 저장을 막고 있어요. 시크릿 창이면 일반 창에서 열어 주세요.' : APL ? '나가기 전에 목표 탭에서 기록을 백업하세요. 아이폰, 아이패드, 사파리에서는 브라우저를 닫으면 기록이 사라질 수 있어요.' : '기록은 이 기기의 브라우저에만 저장돼요. 브라우저 기록을 지우면 사라지니, ' + (WEB ? '일주일에 한 번은' : '나가기 전에') + ' 목표 탭에서 백업해 두면 안전해요.');
+  note(sv.st === 'cloud' ? `기록이 온라인에 저장돼 있어요${sv.at ? ` (${hm(new Date(sv.at))})` : ''}. 같은 Claude 계정이면 다른 기기에서도 이어서 할 수 있어요.` : sv.st === 'wait' ? '이 기기에는 저장했어요. 온라인에는 연결되는 대로 저절로 저장할게요.' : sv.bad ? '이 브라우저가 저장을 막고 있어요. 시크릿 창이면 일반 창에서 열어 주세요.' : APL ? '나가기 전에 목표 탭에서 기록을 백업하세요. 아이폰, 아이패드, 사파리에서는 브라우저를 닫으면 기록이 사라질 수 있어요.' : WEB ? '기록은 이 기기에 저절로 저장돼요.' : '기록은 이 기기의 브라우저에만 저장돼요. 브라우저 기록을 지우면 사라지니, 나가기 전에 목표 탭에서 백업해 두면 안전해요.');
   const e = document.getElementById('svs'); if (e) e.innerHTML = svSt();
 }
 function save() {
@@ -1059,7 +1059,7 @@ async function bkRead(x) { // 붙여 넣은 글에 다른 말이 섞여 있어�
   const m = /IENM([01])\.([A-Za-z0-9+/=\s]+)/.exec(x); if (!m) return null;
   try { let u = u8(m[2].replace(/\s/g, '')); if (m[1] === '1') u = await pipe(u, new DecompressionStream('gzip')); if (u.length > 5e6) return null; const o = JSON.parse(new TextDecoder().decode(u).replace(/</g, '‹').replace(/>/g, '›')); return o && o.S && o.S.v === 1 && o.S.cfg && typeof o.S.units === 'object' && typeof o.S.cards === 'object' ? o : null; } catch (e) { return null; }
 }
-const svSt = () => sv.st === 'cloud' ? '<b>온라인에 저장되고 있어요.</b> 같은 Claude 계정으로 열면 다른 기기에서도 이어져요.' : sv.st === 'wait' ? '<b>이 기기에는 저장했어요.</b> 온라인에는 연결되는 대로 저절로 저장할게요.' : APL ? '<b>나가기 전에 꼭 백업하세요.</b> 아이폰, 아이패드, 사파리에서는 브라우저를 완전히 닫으면 기록이 사라질 수 있어요.' : '<b>이 기기의 브라우저에만 저장돼요.</b> 브라우저 기록을 지우거나 기기를 바꾸면 사라져요. ' + (WEB ? '일주일에 한 번은' : '나가기 전에') + ' 백업해 두면 안전해요.';
+const svSt = () => sv.st === 'cloud' ? '<b>온라인에 저장되고 있어요.</b> 같은 Claude 계정으로 열면 다른 기기에서도 이어져요.' : sv.st === 'wait' ? '<b>이 기기에는 저장했어요.</b> 온라인에는 연결되는 대로 저절로 저장할게요.' : APL ? '<b>나가기 전에 꼭 백업하세요.</b> 아이폰, 아이패드, 사파리에서는 브라우저를 완전히 닫으면 기록이 사라질 수 있어요.' : WEB ? '<b>이 기기에 저절로 저장돼요.</b> 휴대폰을 바꾸거나 브라우저 기록을 지울 때만 먼저 백업하세요.' : '<b>이 기기의 브라우저에만 저장돼요.</b> 브라우저 기록을 지우거나 기기를 바꾸면 사라져요. 나가기 전에 백업해 두면 안전해요.';
 const bkBox = () => `<div class="sec gap" id="bk" style="max-width:640px"><h2>기록 저장과 백업</h2><p id="svs">${svSt()}</p><p class="sm mu">${S.bk ? `마지막으로 백업한 날은 ${md(S.bk)}이에요.` : '아직 백업한 적이 없어요.'} 풀던 모의고사는 백업에 안 들어가요.</p><div class="row"><button type="button" class="b" data-a="bkm">기록 백업하기</button><button type="button" class="b" data-a="bkr">백업한 기록 불러오기</button></div></div>`;
 /* 나가기 전에 백업하라는 안내. 온라인에 저장할 수 없는 사람(링크로 들어온 사람)에게만, 마지막 백업 뒤에 공부한 것이 있을 때 보인다.
    APL: 아이폰, 아이패드, 사파리. 다른 사이트 안에 든 화면의 저장 공간을 브라우저를 닫을 때 지울 수 있어서 더 강하게 말한다. S.bg: 마지막으로 백업한 기록의 지문 */
@@ -1068,7 +1068,7 @@ const WEB = !window.claude, IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || 
 const APL = !WEB && /iP(hone|ad|od)/.test(navigator.userAgent) || !WEB && /Macintosh/.test(navigator.userAgent) && (navigator.maxTouchPoints > 1 || /Version\/[\d.]+ .*Safari/.test(navigator.userAgent));
 const lone = () => noW || !canCloud && !LS('oreumak-sy'), bkSig = () => hsh(JSON.stringify([S.seen, S.units, S.cards, S.log, S.pp, S.wr, S.wk, txt]));
 const bkNeed = () => S.cfg && lone() && (Object.keys(S.seen || {}).length || Object.keys(S.log || {}).length || UNITS.some(okd)) && S.bg !== bkSig();
-const bkRem = end => !bkNeed() || WEB && (end || S.bk && S.bk > day(-7) || UNITS.filter(okd).length < 3) || !end && !APL && S.bks === day() ? '' : `<div class="ppn bkn" role="status"><p>${APL ? '<b>나가기 전에 꼭 백업하세요.</b> 브라우저를 완전히 닫으면 기록이 사라질 수 있어요. 복사한 코드를 메모 앱에 붙여 두세요.' : WEB ? '<b>일주일에 한 번은 백업해 두세요.</b> 기록은 이 기기에 저절로 저장되지만, 브라우저 기록을 지우면 사라져요.' : '<b>나가기 전에 백업해 두면 안전해요.</b> 기록은 이 기기에 저절로 저장되지만, 브라우저 기록을 지우면 사라져요.'}</p><div class="row"><button class="b${APL ? ' p' : ''}" data-a="bkm">기록 백업하기</button>${end || APL ? '' : '<button class="b" data-a="bkx">오늘은 그만 보기</button>'}</div></div>`;
+const bkRem = end => WEB || !bkNeed() || !end && !APL && S.bks === day() ? '' : `<div class="ppn bkn" role="status"><p>${APL ? '<b>나가기 전에 꼭 백업하세요.</b> 브라우저를 완전히 닫으면 기록이 사라질 수 있어요. 복사한 코드를 메모 앱에 붙여 두세요.' : '<b>나가기 전에 백업해 두면 안전해요.</b> 기록은 이 기기에 저절로 저장되지만, 브라우저 기록을 지우면 사라져요.'}</p><div class="row"><button class="b${APL ? ' p' : ''}" data-a="bkm">기록 백업하기</button>${end || APL ? '' : '<button class="b" data-a="bkx">오늘은 그만 보기</button>'}</div></div>`;
 function bkOpen(el, h, f) { // 백업 창. h 안의 글, f($, end) 단추 잇기
   if (document.getElementById('rpp')) return; document.body.insertAdjacentHTML('beforeend', `<div id="rpp" class="lvp" role="dialog" aria-modal="true" aria-labelledby="rph"><div>${h}</div></div>`);
   app.inert = true; const e = document.getElementById('rpp'), $ = i => document.getElementById(i), end = () => { e.remove(); app.inert = !!document.getElementById('lkp'); if (el && el.isConnected) el.focus({ preventScroll: true }); };
