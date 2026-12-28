@@ -6,7 +6,8 @@
    POST /unsub { ep }   지운다
    POST /test { ep }    지금 한 번 보낸다 (1분에 한 번)
    POST /away { ep, k, t: [밀리초, ...] }  강제 모드 중에 앱을 떠났다. 등록된 기기만, 몇 초 단위로 부른다
-   POST /back { ep, k } 돌아왔다. k는 보낸 때라서 늦게 도착한 옛 소식은 버린다 */
+   POST /back { ep, k } 돌아왔다. k는 보낸 때라서 늦게 도착한 옛 소식은 버린다. 답: { known 등록돼 있나, got 떠난 신호를 받았나, s: [보낸 결과 코드] }
+                        o가 1이면 같은 계정의 다른 기기가 대신 보낸 것. 부르기만 멈춘다 */
 import { DurableObject } from 'cloudflare:workers';
 
 const HOSTS = [/^fcm\.googleapis\.com$/, /^([a-z0-9-]+\.)*push\.apple\.com$/, /^([a-z0-9-]+\.)*push\.services\.mozilla\.com$/, /^([a-z0-9-]+\.)*notify\.windows\.com$/];
@@ -28,7 +29,7 @@ export default {
     const ok = b.ep.length < 1200 && (u.protocol === 'https:' && HOSTS.some(r => r.test(u.hostname)) || env.TEST_HOST && u.host === env.TEST_HOST);
     if (!ok) return say({ error: 'endpoint' }, 400);
     if (p === '/unsub') return say(await C.del(b.ep));
-    if (p === '/away' || p === '/back') { const T = p === '/back' ? [] : b.t; if (!Number.isSafeInteger(b.k) || Math.abs(b.k - Date.now()) > 3e5 || !Array.isArray(T) || T.length > 16) return say({ error: 'bad' }, 400); const r = await C.away(b.ep, b.k, T); return say(r, r.error ? r.status : 200); }
+    if (p === '/away' || p === '/back') { const T = p === '/back' ? [] : b.t; if (!Number.isSafeInteger(b.k) || Math.abs(b.k - Date.now()) > 3e5 || !Array.isArray(T) || T.length > 16) return say({ error: 'bad' }, 400); if (p === '/back') return say(await C.back(b.ep, b.k, b.o)); const r = await C.away(b.ep, b.k, T); return say(r, r.error ? r.status : 200); }
     if (p === '/test') { const r = await C.test(b.ep); return say(r, r.error ? r.status : 200); }
     if (!Array.isArray(b.t) || b.t.length > 400) return say({ error: 'bad' }, 400);
     const r = await C.put(b.ep, b.t); return say(r, r.error ? r.status : 200);
@@ -42,6 +43,7 @@ export class Clock extends DurableObject {
     this.q('CREATE INDEX IF NOT EXISTS subs_nx ON subs (nx)');
     this.q('CREATE TABLE IF NOT EXISTS aw (ep TEXT PRIMARY KEY, t TEXT NOT NULL, nx INTEGER NOT NULL, k INTEGER NOT NULL)');
     this.q('CREATE INDEX IF NOT EXISTS aw_nx ON aw (nx)');
+    if (!this.q('PRAGMA table_info(aw)').some(c => c.name === 'r')) this.q("ALTER TABLE aw ADD COLUMN r TEXT NOT NULL DEFAULT '-'"); // 이번에 떠난 뒤 보낸 결과. '-'는 떠난 적 없음
   }
   // 열쇠는 처음 쓸 때 스스로 만들어 여기에만 둔다
   async keys() {
@@ -58,7 +60,12 @@ export class Clock extends DurableObject {
   async away(ep, k, t) {
     if (!this.q('SELECT 1 FROM subs WHERE ep = ?', ep).length) return { error: 'unknown', status: 404 }; const o = this.q('SELECT k FROM aw WHERE ep = ?', ep)[0]; if (o && o.k >= k) return { ok: 1, old: 1 };
     const n = Date.now(), L = [...new Set(t.filter(x => Number.isSafeInteger(x) && x > n - 5000 && x < n + 4 * 36e5))].sort((a, b) => a - b);
-    this.q('INSERT INTO aw (ep, t, nx, k) VALUES (?, ?, ?, ?) ON CONFLICT(ep) DO UPDATE SET t = excluded.t, nx = excluded.nx, k = excluded.k', ep, L.join(), L[0] ?? 0, k); await this.wind(); return { ok: 1, n: L.length };
+    this.q('INSERT INTO aw (ep, t, nx, k, r) VALUES (?, ?, ?, ?, \'\') ON CONFLICT(ep) DO UPDATE SET t = excluded.t, nx = excluded.nx, k = excluded.k, r = excluded.r', ep, L.join(), L[0] ?? 0, k); await this.wind(); return { ok: 1, n: L.length };
+  }
+  async back(ep, k, other) {
+    const known = this.q('SELECT 1 FROM subs WHERE ep = ?', ep).length, o = this.q('SELECT k, r FROM aw WHERE ep = ?', ep)[0]; if (!o || o.k >= k && !other) return { ok: 1, known, got: 0 };
+    if (other) this.q("UPDATE aw SET t = '', nx = 0 WHERE ep = ?", ep); else this.q("UPDATE aw SET t = '', nx = 0, k = ?, r = '-' WHERE ep = ?", k, ep); await this.wind();
+    return other ? { ok: 1 } : { ok: 1, known, got: o.r === '-' ? 0 : 1, s: o.r === '-' ? [] : o.r.split(',').filter(Boolean).map(Number) };
   }
   async del(ep) { this.q('DELETE FROM subs WHERE ep = ?', ep); this.q('DELETE FROM aw WHERE ep = ?', ep); await this.wind(); return { ok: 1 }; }
   async test(ep) {
@@ -73,7 +80,7 @@ export class Clock extends DurableObject {
     for (const r of A) { const L = r.t.split(',').map(Number).filter(x => x > t0 + 100); this.q('UPDATE aw SET t = ?, nx = ? WHERE ep = ?', L.join(), L[0] ?? 0, r.ep); }
     const n = now(), jw = {}, R = this.q('SELECT ep, t, nx, bad FROM subs WHERE nx > 0 AND nx <= ? ORDER BY nx LIMIT ?', n, BATCH);
     for (const r of R) { const L = r.t.split(',').map(Number).filter(x => x > n); this.q('UPDATE subs SET t = ?, nx = ? WHERE ep = ?', L.join(), L[0] ?? 0, r.ep); } // 먼저 다음 시각으로 넘겨 두 번 가지 않게 한다
-    await Promise.all(A.filter(r => r.nx > t0 - 3e4).map(async r => { const s = await this.send(r.ep, jw, 60); if (s === 404 || s === 410) { this.q('DELETE FROM subs WHERE ep = ?', r.ep); this.q('DELETE FROM aw WHERE ep = ?', r.ep); } }));
+    await Promise.all(A.filter(r => r.nx > t0 - 3e4).map(async r => { const s = await this.send(r.ep, jw, 60); this.q("UPDATE aw SET r = r || ? || ',' WHERE ep = ? AND r <> '-'", String(s), r.ep); if (s === 404 || s === 410) { this.q('DELETE FROM subs WHERE ep = ?', r.ep); this.q("UPDATE aw SET t = '', nx = 0 WHERE ep = ?", r.ep); } }));
     await Promise.all(R.filter(r => r.nx > n - LATE).map(async r => { const s = await this.send(r.ep, jw); if (s === 404 || s === 410 || s >= 400 && s !== 429 && s < 500 && r.bad >= 4) this.q('DELETE FROM subs WHERE ep = ?', r.ep); else if (s >= 400 && s < 500 && s !== 429) this.q('UPDATE subs SET bad = bad + 1 WHERE ep = ?', r.ep); }));
     await this.wind();
   }

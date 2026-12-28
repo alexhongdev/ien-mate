@@ -1,17 +1,23 @@
 /* 알림을 화면에 띄우는 일만 한다. 서버는 빈 신호만 보내고, 무엇을 알릴지는 앱이 이 기기에 적어 둔 목록(nt)에서 고른다
    nt: [{a 알릴 시각(분), k 종류, t 제목, b 내용, u 열 화면}], ntt: 시험 알림을 누른 때
-   aw: 강제 모드 중에 앱을 떠났을 때 부르는 말 {l: [{a 밀리초, t, b}], bk 돌아온 때} */
-const get = k => new Promise(f => { try { const q = indexedDB.open('oreumak', 1); q.onupgradeneeded = () => q.result.createObjectStore('k'); q.onerror = () => f(null); q.onsuccess = () => { const d = q.result, r = d.transaction('k').objectStore('k').get(k); r.onsuccess = () => { d.close(); f(r.result); }; r.onerror = () => { d.close(); f(null); }; }; } catch (e) { f(null); } });
+   arm: 강제 모드로 잠근 동안 미리 적어 둔 부를 말 {id 적은 때, abs, l: [{d 떠난 뒤 밀리초(abs면 정해진 때), t, b}]}, bk 돌아온 때, st 이번에 떠난 때 {id, t0, nt}, awv 마지막으로 부른 때 */
+const db = (k, m, v, n = 'oreumak-n') => Promise.race([new Promise(f => { try { const q = indexedDB.open(n, 1); q.onupgradeneeded = () => q.result.createObjectStore('k'); q.onerror = q.onblocked = () => f(null); q.onsuccess = () => { const d = q.result, x = d.transaction('k', m), r = m === 'readonly' ? x.objectStore('k').get(k) : x.objectStore('k').put(v, k); x.oncomplete = () => { d.close(); f(r.result); }; x.onerror = x.onabort = () => { d.close(); f(null); }; }; } catch (e) { f(null); } }), new Promise(f => setTimeout(f, 1500, null))]);
+const get = (k, n) => db(k, 'readonly', 0, n), put = (k, v) => db(k, 'readwrite', v);
 const show = x => self.registration.showNotification(x.t, { body: x.b, tag: x.k, icon: 'icon-512.png', badge: 'icon-180.png', lang: 'ko', data: { u: x.u || 'today' }, renotify: true });
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('push', e => e.waitUntil((async () => {
-  const [l, tt, aw] = await Promise.all([get('nt'), get('ntt'), get('aw')]), n = Math.floor(Date.now() / 6e4);
-  if (tt && Date.now() - tt < 6e4) return show({ k: 'test', t: 'IEN Mate', b: '알림이 잘 와요. 정한 시각에 이렇게 알려 줄게요.' });
-  const T = Date.now(), W = (aw?.l || []).filter(x => x.a <= T + 2000 && x.a > T - 6e4).pop(); if (W) return show({ k: 'lock', t: W.t, b: W.b, u: '-' });
-  const L = (Array.isArray(l) ? l : []).filter(x => x.a <= n + 1 && x.a > n - 60), m = Math.max(...L.map(x => x.a)), D = L.filter(x => x.a === m);
-  if (!D.length && aw?.bk > T - 6e4) { await show({ k: 'lock', t: '다시 왔네요', b: '이어서 해요.', u: '-' }); for (const x of await self.registration.getNotifications({ tag: 'lock' })) x.close(); return; } // 막 돌아왔는데 늦게 온 신호
-  await Promise.all((D.length ? D : [{ k: 'study', t: 'IEN Mate', b: '오늘 공부를 확인하세요.' }]).map(show));
+  const [l1, tt, arm, bk, st] = await Promise.all(['nt', 'ntt', 'arm', 'bk', 'st'].map(k => get(k))), T = Date.now(), n = Math.floor(T / 6e4), l = l1 || await get('nt', 'oreumak');
+  if (tt && T - tt < 6e4) { await put('ntt', 0); return show({ k: 'test', t: 'IEN Mate', b: '알림이 잘 와요. 정한 시각에 이렇게 알려 줄게요.' }); }
+  const L = (Array.isArray(l) ? l : []).filter(x => x.a <= n + 1 && x.a > n - 60), m = Math.max(...L.map(x => x.a)), D = L.filter(x => x.a === m), due = D.length && m >= n - 1 && st?.nt !== m; // due: 방금 때가 된 정해진 알림
+  if (arm && T - arm.id < 4 * 36e5) {
+    const vis = (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).some(c => c.visibilityState === 'visible');
+    if (due) { await Promise.all(D.map(show)); await put('st', { ...st, nt: m }); if (vis) return; }
+    if (bk > T - 4000) { await show({ k: 'lock', t: '다시 왔네요', b: '이어서 해요.', u: '-' }); for (const x of await self.registration.getNotifications({ tag: 'lock' })) x.close(); return; } // 막 돌아왔는데 늦게 온 신호
+    const t0 = st?.id === arm.id ? st.t0 : T - arm.id > 36e3 ? arm.id + 15e3 : T - Math.max(2500, arm.abs ? 0 : arm.l[0]?.d || 0), w = arm.l.filter(x => (arm.abs ? x.d : t0 + x.d) <= T + 3000).pop() || arm.l[0];
+    if (w) { await show({ k: 'lock', t: w.t, b: w.b, u: '-' }); await Promise.all([put('awv', T), put('st', { ...st, id: arm.id, t0, ...(due ? { nt: m } : {}) })]); return; }
+  }
+  await Promise.all((D.length ? D : [{ k: 'study', t: 'IEN Mate', b: '오늘 공부를 확인하세요.' }]).map(show)); if (D.length) await put('st', { ...st, nt: m });
 })()));
 self.addEventListener('notificationclick', e => { e.notification.close(); e.waitUntil((async () => {
   const u = new URL('./#' + (e.notification.data?.u || 'today'), self.registration.scope).href, c = (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).find(x => x.url.startsWith(self.registration.scope));
