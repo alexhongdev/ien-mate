@@ -74,6 +74,7 @@ const note = t => { document.getElementById('save').textContent = t; };
 const FBK = !window.claude && window.IEN_FB || null; // 자기 주소에서만 쓰는 구글 로그인 설정(config.js). 없으면 로그인 단추가 안 보인다
 let saving = false, again = false, noW = 0, pushT = 0, pushN = 0, pushed = 0, myId = ''; const sv = { st: 'local', at: 0, bad: 0 };
 const LS = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); return 1; } catch (e) { return null; } };
+const devOn = !!LS('oreumak-dev-on'), DEV_S = devOn ? 'oreumak-dev' : 'oreumak', DEV_WR = devOn ? 'oreumak-wr-dev' : 'oreumak-wr', DEV_PO = devOn ? 'ienpo-dev' : 'ienpo', DEV_LK = devOn ? 'ienlock-dev' : 'ienlock';
 const sy = () => { const x = LS('oreumak-sy'); return x && x.id === myId ? x.r : null; }, sySet = (r, p) => LS('oreumak-sy', { id: myId, r, p: p || (sy() !== null && (LS('oreumak-sy') || {}).p) || 0 });
 const DV = () => { let d = LS('oreumak-dv'); if (!d) LS('oreumak-dv', d = Math.random().toString(36).slice(2, 10)); return d; }; // 이 기기의 이름
 const idb = (m, f, db = 'oreumak') => new Promise(res => { try { const q = indexedDB.open(db, 1); q.onupgradeneeded = () => q.result.createObjectStore('k'); q.onerror = q.onblocked = () => res(null); q.onsuccess = () => { const d = q.result; try { const x = d.transaction('k', m), a = f(x.objectStore('k')); x.oncomplete = () => { d.close(); res(a && a.result !== undefined ? a.result : 1); }; x.onerror = x.onabort = () => { d.close(); res(null); }; } catch (e) { d.close(); res(null); } }; } catch (e) { res(null); } });
@@ -81,15 +82,17 @@ const idGet = k => Promise.race([idb('readonly', s => s.get(k)), new Promise(f =
 // 알림에 쓰는 것은 다른 곳에 둔다. 휴대폰이 앱을 멈출 때 기록 저장이 걸려 있어도 알림은 읽을 수 있게
 const NDB = 'oreumak-n', inGet = k => Promise.race([idb('readonly', s => s.get(k), NDB), new Promise(f => setTimeout(f, 1500, null))]).then(x => x === 1 ? null : x), inPut = (k, v) => idb('readwrite', s => s.put(v, k), NDB);
 let gone = 0, mirT = 0; // gone: 로그아웃하면서 이 기기의 기록을 지우는 중
- const mirror = now => { if (gone) return; clearTimeout(mirT); const go = () => { idPut('S', JSON.stringify(S)).then(x => { if (!x && sv.bad) svNote(); }); idPut('txt', JSON.stringify(txt)); }; now ? go() : mirT = setTimeout(go, 600); };
+ const mirror = now => { if (gone || devOn) return; clearTimeout(mirT); const go = () => { idPut('S', JSON.stringify(S)).then(x => { if (!x && sv.bad) svNote(); }); idPut('txt', JSON.stringify(txt)); }; now ? go() : mirT = setTimeout(go, 600); };
 const svAt = () => sv.at ? `마지막으로 맞춘 때 ${new Date(sv.at).toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' })}` : '';
 function svNote() {
+  if (devOn) return note('개발자 모드(테스트용) · 내 공부 기록과 온라인 저장은 보호되고 있어요.');
   const hm = d => d.toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' });
   note(sv.st === 'cloud' ? `기록이 온라인에 저장돼 있어요${sv.at ? ` (${hm(new Date(sv.at))})` : ''}.${FBK ? ' 같은 구글 계정이면 다른 기기에서도 이어서 할 수 있어요.' : ''}` : sv.st === 'wait' ? '이 기기에는 저장했어요. 온라인에는 연결되는 대로 저절로 저장할게요.' : sv.bad ? '이 브라우저가 저장을 막고 있어요. 시크릿 창이면 일반 창에서 열어 주세요.' : WEB ? '기록은 이 기기에 저절로 저장돼요.' : '기록은 이 기기의 브라우저에만 저장돼요. 기록을 남기려면 새 주소(alexhongdev.github.io/ien-mate)에서 공부하세요.');
   const e = document.getElementById('svs'); if (e) e.innerHTML = svSt(); const q = document.getElementById('sva'); if (q) q.textContent = svAt();
 }
 function save() {
   if (gone) return;
+  if (devOn) { S.rev = Math.max(Date.now(), S.rev + 1); sv.bad = LS(DEV_S, S) ? 0 : 1; return; }
   own(S); stamp(); S.rev = Math.max(Date.now(), S.rev + 1); sv.bad = LS('oreumak', S) ? 0 : 1; mirror(); ntSoon();
   if (canCloud && !noW) { clearTimeout(pushT); pushT = setTimeout(push, FBK ? 1500 : 700); } else if (sv.bad) svNote();
 }
@@ -218,6 +221,7 @@ function tidy() { // 단원 구성이 바뀌면 없어진 단원과 문제의 �
   if (S.plan && S.plan.items.some(i => i.u && !BY[i.u])) { S.plan.items = S.plan.items.filter(i => !i.u || BY[i.u]); if (S.cfg && S.plan.date === day()) replan(); }
 }
 async function load() {
+  if (devOn) { let d = LS(DEV_S); if (!d || !d.v) { const r = LS('oreumak'); d = r && r.v ? cp(r) : fresh(); LS(DEV_S, d); } adopt(d); noW = 1; sv.st = 'local'; svNote(); return; }
   idGet('bak').then(L => { if (Array.isArray(L)) BAK = L.concat(BAK).slice(-6); });
   let local = LS('oreumak'); const m = await idGet('S').then(x => { try { return JSON.parse(x); } catch (e) { return null; } });
   if (m && m.v && !(local && local.rev >= m.rev)) local = m;
@@ -1449,10 +1453,10 @@ function vocView() {
    S.wr[id]: a·b 순서 맞추기를 끝낸 문단, p·e 다 쓴 문단과 글, ck 스스로 점검, d 마지막 날 */
 const WR = Object.fromEntries(ESSAYS.map(x => [x.id, x])), KIND = { e: '에세이', t: '10점 설명', d: '자료 해석', j: '성찰 일지', x: '6점 설명', p: '실험 설계', v: '결과 평가' }, wSci = x => !!x.pt, wN = x => wSci(x) ? x.pt.length : 4, wM = x => x.kind === 'e' ? 20 : x.kind === 'd' ? x.qs.reduce((t, q) => t + +(q[0].match(/\((\d+)\)/) || [0, 0])[1], 0) : wSci(x) ? x.pt.length * (x.mk || 1) : 0, wQ = x => x.kind === 'e' ? x.q + ' (20)' : x.q, wMin = x => x.kind === 't' ? 15 : 8;
 let txt = {}, wrCol = null, wr = { id: '', step: 'order', k: 'e', s: 'all', side: 'A', pool: [], pick: [], show: {}, t1: 0, t0: 0, out: '' };
-try { txt = JSON.parse(localStorage.getItem('oreumak-wr')) || {}; } catch (e) {}
+try { txt = JSON.parse(localStorage.getItem(DEV_WR)) || {}; } catch (e) {}
 const wrAny = x => x && [x.p, x.e, ...(x.q || [])].some(t => (t || '').trim()), wc = t => (String(t || '').match(/[A-Za-z0-9£%$][A-Za-z0-9£%$.,’'-]*/g) || []).length;
 const wrT = {}, wrBusy = {};
-const wrLocal = () => { LS('oreumak-wr', txt); mirror(); };
+const wrLocal = () => { LS(DEV_WR, txt); mirror(); };
 async function wrPush(id) {
   if (!wrCol || !txt[id]) return;
   if (wrBusy[id]) { wrBusy[id] = 2; return; }
@@ -3100,7 +3104,7 @@ const lkMine = () => !!S.lk && (!S.lk.dv || S.lk.dv === DV());
 const lkBrk = () => S.lk && S.lk.bu > Date.now();
 const lkIdle = () => (view === 'lkpaper' || /^(hand|mx)$/.test(view) && !ses ? 15 : view === 'write' && !ses ? 8 : 5) * 6e4;
 const lkOnStudy = () => ses ? ses.step !== 'end' : !!LKV[view];
-const lkKeep = () => { try { S.lk ? localStorage.setItem('ienlock', JSON.stringify({ id: S.lk.id, g: S.lk.g, a: S.lk.a, pg: S.lk.pg })) : localStorage.removeItem('ienlock'); } catch (e) {} };
+const lkKeep = () => { try { S.lk ? localStorage.setItem(DEV_LK, JSON.stringify({ id: S.lk.id, g: S.lk.g, a: S.lk.a, pg: S.lk.pg })) : localStorage.removeItem(DEV_LK); } catch (e) {} };
 const lkWake = async () => { try { if (S.lk && !document.hidden && (!wl || wl.released)) wl = await navigator.wakeLock.request('screen'); } catch (e) {} };
 function lkBegin(n, au) {
   const T = Date.now(); act = T; lkm = null; lke = null; S.lk = { id: au ? 'au' + day() : T.toString(36), s: T, dv: DV(), ...(awOn() && ntL().ep ? { ep: ntL().ep } : {}), um: {}, d: day(), n, x: 0, g: 0, o: 0, a: T, k: fmOn() ? S.st.k[day()] || 0 : 0, au: au ? 1 : 0, b: 0, bu: 0, p: SK[0], pg: {}, dn: lkMinOf(lkPlan()), q: lkPlan().length }; if (pm.bs) poRest(); pm.g = 0; pm.t = T; poKeep(); save(); lkKeep(); lkWake(); if (PU && ntOn()) { LS('oreumak-nt', { ...ntL(), sig: '' }); ntSync(); awArm(); }
@@ -3138,7 +3142,7 @@ function lkSeen() {
   const L = S.lk, T = Date.now(); if (!L || document.hidden || syHold()) return;
   if (!lkMine()) { if (T - lkA > LKG * 1000) act = T; lkA = T; if (T - lkLast(L) > 108e5) lkEnd(0); return; }
   let from = L.a; if (L.bu) from = Math.max(from, Math.min(L.bu + 5e4, T)); if (L.al) from = Math.max(from, Math.min(L.al, T)); L.a = T;
-  if (T - from > LKG * 1000) try { const o = JSON.parse(localStorage.getItem('ienlock')); if (o && o.id === L.id && o.a > from) { from = Math.min(o.a, T); L.g = Math.max(L.g, o.g); } } catch (e) {} // 같은 브라우저의 다른 탭에서 공부했다
+  if (T - from > LKG * 1000) try { const o = JSON.parse(localStorage.getItem(DEV_LK)); if (o && o.id === L.id && o.a > from) { from = Math.min(o.a, T); L.g = Math.max(L.g, o.g); } } catch (e) {} // 같은 브라우저의 다른 탭에서 공부했다
   if (T - from <= LKG * 1000) return; act = T; const gap = lkOut(L, from, T); if (gap <= LKG) return;
   if (gap > 10800 || L.d !== day() && gap > 600) return lkEnd(0);
   const add = Math.min(30 - L.x, Math.max(3, Math.min(10, Math.round(gap / 60)))); L.o++; L.x += add; L.al = 0; lkm = { k: 'out', gap, add }; save(); lkKeep(); lkPop(); lkBarDraw();
@@ -3199,7 +3203,7 @@ const LACT = {
 const lkQuitT = () => { const b = document.getElementById('lkq'); if (!b) return; const l = Math.ceil(LKW - (Date.now() - lkq) / 1000); b.disabled = l > 0; const t = l > 0 ? `${l}초 뒤에 버튼이 눌러져요.` : '이제 누를 수 있어요.', s = document.getElementById('lks'); if (!s.dataset.e && s.textContent !== t) s.textContent = t; };
 function lkGive() { const s = document.getElementById('lks'); if (Date.now() - lkq < LKW * 1000) return; if (document.getElementById('lki').value.trim().replace(/\s+/g, ' ') !== LKS) { s.dataset.e = 1; s.textContent = '문장이 달라요. 그대로 써 주세요.'; return; } lkEnd(0); }
 function lkLoad() { // 껐다 켰을 때. 이 기기에 남은 진행이 더 새것이면 그것을 쓴다
-  lkRdy = 1; if (!S.lk) return lkKeep(); try { const o = JSON.parse(localStorage.getItem('ienlock')); if (o && o.id === S.lk.id) { if (o.g > S.lk.g) { S.lk.g = o.g; S.lk.pg = o.pg || S.lk.pg; } S.lk.a = Math.max(S.lk.a, o.a); } } catch (e) {} lkA = Date.now(); lkSeen(); lkWake();
+  lkRdy = 1; if (!S.lk) return lkKeep(); try { const o = JSON.parse(localStorage.getItem(DEV_LK)); if (o && o.id === S.lk.id) { if (o.g > S.lk.g) { S.lk.g = o.g; S.lk.pg = o.pg || S.lk.pg; } S.lk.a = Math.max(S.lk.a, o.a); } } catch (e) {} lkA = Date.now(); lkSeen(); lkWake();
 }
 for (const e of ['pointerdown', 'keydown', 'input', 'wheel', 'touchmove']) addEventListener(e, () => { act = Date.now(); }, { passive: true, capture: true });
 document.addEventListener('paste', e => { if (e.target.id === 'lki') e.preventDefault(); });
@@ -3224,8 +3228,8 @@ document.addEventListener('visibilitychange', () => { btR = 0; btH = 0; });
    pm: 이 기기의 진행 {d 날, g 이번 25분에서 지난 초, n 오늘 끝낸 수, c 이어서 끝낸 수, k 지금 하는 공부, w 쉰 뒤로 공부한 초, t 마지막으로 센 때, bs bu 쉬는 시간의 시작과 끝}. 5분 넘게 떠났다 오면 이미 쉰 것이라 25분부터 다시 센다. 잠금 중에는 잠금이 센 시간만 가고 쉬는 시간은 S.lk.bu를 쓴다.
    새 공부(k가 바뀜)를 시작하면 25분부터 센다. 하던 것을 이어 하면 이어서 센다. 짧은 단원을 여러 개 이어 해도 쉴 수 있게, w가 25분을 넘은 채로 하나를 끝내면 그때 쉰다 */
 const PMW = 1500, PMB = 300, PML = 900, PMI = 6e5; let pm = { d: '', g: 0, w: 0, k: '', n: 0, c: 0, t: 0, bs: 0, bu: 0 }, pmA = null;
-try { pm = { ...pm, ...JSON.parse(localStorage.getItem('ienpo') || '{}') }; } catch (e) {}
-const poOn = () => !!S.lk || !!ses && ses.k !== 'place', poKeep = () => { try { localStorage.setItem('ienpo', JSON.stringify(pm)); } catch (e) {} };
+try { pm = { ...pm, ...JSON.parse(localStorage.getItem(DEV_PO) || '{}') }; } catch (e) {}
+const poOn = () => !!S.lk || !!ses && ses.k !== 'place', poKeep = () => { try { localStorage.setItem(DEV_PO, JSON.stringify(pm)); } catch (e) {} };
 const poDay = () => { if (pm.d !== day()) { pm.d = day(); pm.n = pm.c = 0; } };
 const poSet = () => { const k = ses ? ses.step === 'end' ? 'end' : ses.k + ':' + (ses.u || ses.s || '') : S.lk && view !== 'lkhome' ? view : ''; if (k && k !== pm.k) { pm.k = k; pm.g = 0; } };
 const poLeft = () => (poSet(), Math.max(0, PMW - (Date.now() - pm.t > PMB * 1000 && !pm.bs ? 0 : pm.g))), buOf = () => S.lk ? S.lk.bu : pm.bu;
@@ -3300,6 +3304,43 @@ const PACT2 = {
 };
 // 만든 사람: 첫 설정 화면과 오늘 화면의 맨 위, 모든 화면의 아래(index.html)에 보인다
 const BYL = '<p class="byl"><img src="icon.svg" alt="" width="46" height="46"><span>IEN 32기 학생들을 위한 비공식 공부 어플입니다.<br><b>제작자: IEN 32기 홍준영</b></span></p>';
+let devTap = 0, devTapT = 0, devOpen = 0;
+document.addEventListener('click', e => {
+  if (!e.target.closest?.('.brand,.byl')) return;
+  const T = Date.now(); if (T - devTapT > 2500) devTap = 0; devTapT = T;
+  if (++devTap < 5) return; devTap = 0;
+  if (devOn) { devOpen = devOpen ? 0 : 1; render(); return; }
+  try { const r = LS('oreumak'); LS('oreumak-dev', r && r.v ? cp(r) : cp(S)); LS('oreumak-dev-on', 1); } catch (e) {}
+  location.reload();
+});
+const DEV_PRE = [['Math·경제·경영', ['math', 'econ', 'biz']], ['Tech·FM·화학', ['tech', 'fm', 'chem']], ['Tech·화학·생물', ['tech', 'chem', 'bio']], ['Math·화학·생물', ['math', 'chem', 'bio']]];
+const devBar = () => !devOn ? '' : `<div id="devbar" style="background:#1d2b4f;color:#fff;padding:8px 12px;font-size:13px;position:sticky;top:0;z-index:999;border-bottom:2px solid #f59e0b"><div class="w" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>DEV 모드 · 내 공부 기록 보호 중</b><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="b s" style="padding:4px 10px;font-size:12px" data-a="devtog">${devOpen ? '도구 닫기' : '도구 열기'}</button><button type="button" class="b s" style="padding:4px 10px;font-size:12px;background:#ef4444;color:#fff;border:0" data-a="devoff">내 공부로 돌아가기</button></div></div>${!devOpen ? '' : `<div class="w" style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.2);display:grid;gap:8px"><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span style="opacity:.8">과목 프리셋:</span>${DEV_PRE.map(([t, a]) => `<button type="button" class="b s" style="padding:4px 8px;font-size:12px" data-a="devsub" data-v="${a.join(',')}">${t}</button>`).join('')}</div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span style="opacity:.8">개별 과목(3개):</span>${ALLS.map(s => `<button type="button" class="b s" style="padding:4px 8px;font-size:12px;${SK.includes(s) ? 'background:#f59e0b;color:#111;border-color:#f59e0b' : ''}" data-a="devpick" data-v="${s}">${SUBJECTS[s].ko.replace(/\(.*/, '')}</button>`).join('')}</div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span style="opacity:.8">빠른 테스트:</span><button type="button" class="b s" style="padding:4px 8px;font-size:12px" data-a="devbrk" data-v="0">쉬는 시간 10초(팝업)</button><button type="button" class="b s" style="padding:4px 8px;font-size:12px" data-a="devbrk" data-v="1">단원 휴식 10초</button><button type="button" class="b s" style="padding:4px 8px;font-size:12px" data-a="devbrk" data-v="off">쉬는 시간 끄기</button><button type="button" class="b s" style="padding:4px 8px;font-size:12px" data-a="devrst">테스트 기록 초기화</button></div><div style="font-size:12px;opacity:.85">화면: ${esc(view)} · 과목: ${SK.join(', ')} · 알림: ${ntOn() ? '켜짐' : '꺼짐'} · 푸시서버: ${PU ? '연결됨' : '없음'}</div></div>`}</div>`;
+const DEVACT = {
+  devtog() { devOpen = devOpen ? 0 : 1; render(); },
+  devoff() { for (const k of ['oreumak-dev-on', 'oreumak-dev', 'oreumak-wr-dev', 'ienpo-dev', 'ienlock-dev']) try { localStorage.removeItem(k); } catch (e) {} brkClear(); location.reload(); },
+  devsub(v) { const a = v.split(','); if (!subsOk(a)) return; if (!S.cfg) S.cfg = { subs: a, cur: {}, tar: {}, adj: {}, ex: {}, deg: 'none', sem: 1 }; else S.cfg.subs = a; useSubs(); replan(); save(); ses = null; render(); },
+  devpick(v) {
+    if (!SUBJECTS[v]) return;
+    let a = (S.cfg && subsOk(S.cfg.subs) ? S.cfg.subs : SK).slice();
+    if (a.includes(v)) return;
+    if (v === 'math' && a.includes('tech')) a[a.indexOf('tech')] = 'math';
+    else if (v === 'tech' && a.includes('math')) a[a.indexOf('math')] = 'tech';
+    else a = [v, a[0], a[1]];
+    if (!subsOk(a)) return;
+    if (!S.cfg) S.cfg = { subs: a, cur: {}, tar: {}, adj: {}, ex: {}, deg: 'none', sem: 1 }; else S.cfg.subs = a;
+    useSubs(); replan(); save(); ses = null; render();
+  },
+  devbrk(v) {
+    if (v === 'off') { if (pm.bs) poRest(); lkm = null; lkPop(); render(); return; }
+    const T = Date.now(), unit = v === '1';
+    if (pm.bs) poRest();
+    pm.unit = unit ? 1 : 0; pm.shortUnit = 0; pm.bs = T; pm.bu = T + 10000; pm.ntSent = 0;
+    if (S.lk) { S.lk.bu = pm.bu; save(); lkKeep(); }
+    poKeep(); if (!S.lk) brkArm();
+    if (!unit || S.lk) lkPop(); else { if (!ses) { const u = UNITS[0]; if (u) ses = { k: 'learn', u: u.id, step: 'end', t0: T }; } render(); }
+  },
+  devrst() { for (const k of ['oreumak-dev', 'oreumak-wr-dev', 'ienpo-dev', 'ienlock-dev']) try { localStorage.removeItem(k); } catch (e) {} location.reload(); }
+};
 const setBox = () => `<div class="mock gap"><h2 style="font-size:19px">단원 나오는 순서</h2><div class="gap" style="gap:8px"><p class="sm mu">공부 범위</p>${rngB()}${rng() === 'all' ? `<p class="sm mu">단원 순서</p><div class="row" role="group" aria-label="단원 순서">${[[1, '1학기 먼저'], ['mix', '1·2학기 번갈아'], [2, '2학기 먼저']].map(([k, t]) => `<button class="chip" data-a="sem" data-v="${k}" aria-pressed="${(S.cfg.sem || 1) === k}">${t}</button>`).join('')}</div>` : ''}<div class="row">${MS ? `<button class="chip" data-a="base" aria-pressed="${!!S.cfg.base}">수학은 기초부터</button>` : ''}${FE.length ? `<button class="chip" data-a="ebase" aria-pressed="${!!eb()}">경제는 기초부터</button>` : ''}${SK.filter(s => s !== MS && s !== 'econ' && B0(s).length).map(s => `<button class="chip" data-a="gbase" data-v="${s}" aria-pressed="${bOn(s)}">${bName(s)}${/^fm$/.test(s) ? '는' : '은'} 기초부터</button>`).join('')}${SK.some(k => !/^(math|tech|fm)$/.test(k)) ? `<button class="chip" data-a="easy" aria-pressed="${ez()}">단원마다 쉬운 단계 먼저${SK.some(k => /^(math|tech|fm)$/.test(k)) ? ' (수학 과목들 제외)' : ''}</button>` : ''}</div>${MS && S.cfg.base ? `<p class="sm mu">${FB.some(u => !okd(u)) ? `수학 기초 ${FB.filter(okd).length}/${FB.length}. 다 끝내면 본 과정이 이어서 나와요.` : '수학 기초를 모두 끝냈어요. 이제 본 과정이 나와요.'}</p>` : ''}${eb() && FE.some(u => !okd(u)) ? `<p class="sm mu">경제 기초 ${FE.filter(okd).length}/${FE.length}. 다 끝내면 본 과정이 이어서 나와요.</p>` : ''}${SK.filter(s => s !== MS && s !== 'econ' && bOn(s) && B0(s).some(u => !okd(u))).map(s => `<p class="sm mu">${bName(s)} 기초 ${B0(s).filter(okd).length}/${B0(s).length}. 다 끝내면 본 과정이 이어서 나와요.</p>`).join('')}${S.cfg.sem === 2 ? '<p class="sm mu">1학기말 시험이 남아 있다면 시험 전에는 ‘1학기 먼저’로 돌려 두세요.</p>' : ''}</div></div>`;
 const TABS = { today: '오늘', review: '복습', units: '단원', words: '단어', mx: '모의고사', paper: '기출', write: '쓰기', graphs: '자료실', ratio: '목표' };
 const nav = () => `<nav aria-label="메뉴"><div class="w"><b class="brand"><img src="icon.svg" alt="" width="26" height="26">IEN Mate</b>${Object.entries(TABS).filter(([k]) => k !== 'write' || ES().length).map(([k, t]) => `<button data-a="go" data-v="${k}"${(view === k || k === 'today' && /^(work|wguide|rec|fm|lock|lap)$/.test(view) || k === 'paper' && view === 'hand' || k === 'today' && /^(prep|how)$/.test(view) || k === 'review' && view === 'sum' || k === 'units' && view === 'hub') ? ' aria-current="page"' : ''}>${t}${k === 'review' && total(todo()) ? ' ' + total(todo()) : k === 'today' && wkRem().length ? '<span class="rdot" role="img" aria-label="과제 알림 있음"></span>' : ''}</button>`).join('')}<button class="rfb" data-a="refr" aria-label="새로고침" title="새로고침">${RFI}<span>새로고침</span></button></div></nav>`;
@@ -3446,8 +3487,8 @@ function render() {
   if (!S.cfg) view = 'setup'; if (S.tm) swStop();
   if (S.cfg) { fmSync(); plan(); if (!ses && !S.lk && lkAuto()) view = 'lkhome'; }
   if (S.lk && !ses && !(view in LKV)) view = 'lkhome'; if (!S.lk && /^lk(home|paper|quit)$/.test(view)) view = 'today'; if (!S.lk && !ses && view !== 'lkend') lke = null;
-  if (!ses && S.cfg && view !== 'setup' && fmMiss().length && !syHold()) app.innerHTML = '<main>' + fmGate() + '</main>';
-  else app.innerHTML = ses ? lkBar() + (S.lk ? V.session().replace('>그만하기<', '>다른 공부로<') : V.session()) : (S.lk ? lkBar() : S.cfg ? nav() : '') + '<main>' + V[view]() + '</main>';
+  if (!ses && S.cfg && view !== 'setup' && fmMiss().length && !syHold()) app.innerHTML = devBar() + '<main>' + fmGate() + '</main>';
+  else app.innerHTML = devBar() + (ses ? lkBar() + (S.lk ? V.session().replace('>그만하기<', '>다른 공부로<') : V.session()) : (S.lk ? lkBar() : S.cfg ? nav() : '') + '<main>' + V[view]() + '</main>');
   if(inlineRest()){
     if(ses?.k==='learn'&&ses.step==='end')restBar();
     else poRest();
@@ -3475,7 +3516,7 @@ const ACT = {
     if (r.includes(i)) r = r.filter(x => x !== i); else if (r.length > 5) { n.innerHTML = '<b>일주일에 하루는 공부하는 날이어야 해요.</b> 다른 요일을 먼저 빼세요.'; return; } else r.push(i);
     f.value = r.join(); n.textContent = rsNote(r); app.querySelectorAll('[data-a=fmrd]').forEach(b => b.setAttribute('aria-pressed', r.includes(+b.dataset.v))); },
   sub3, subgo() { if (S.lk) return go('lkhome'); go('setup'); document.getElementById('sb3').scrollIntoView({ block: 'start' }); },
-  ...WACT, ...PACT, ...KACT, ...RACT, ...HACT, ...YACT, ...UACT, ...FACT, ...LACT, ...PACT2, ...REFACT, ...MACT, ...KNACT, ...GACT, ...NTACT, ...LPACT, ...FCACT,
+  ...WACT, ...PACT, ...KACT, ...RACT, ...HACT, ...YACT, ...UACT, ...FACT, ...LACT, ...PACT2, ...REFACT, ...MACT, ...KNACT, ...GACT, ...NTACT, ...LPACT, ...FCACT, ...DEVACT,
   go: v => { if (v === 'paper') pv = { id: '', del: 0, said: '' }; go(v); }, start: v => begin(S.plan.items[+v], +v), quit() {
     if (ses && ses.kn && ses.step !== 'end' && !ses.i && knT(ses.kn)) { S.knt.c[ses.kn]--; save(); } // 한 문제도 안 풀고 나가면 본 것으로 세지 않는다
     if (ses && ses.k === 'review' && ses.step !== 'end' && ses.i && !S.tm) { const L = S.log[day()] = S.log[day()] || {}, s = BY[ses.qs[ses.i].u].s; L[s] = (L[s] || 0) + Math.min(60, Math.max(1, Math.round((Date.now() - ses.t0) / 60000))); save(); }
@@ -3680,7 +3721,7 @@ const boot = async d => {
   if (d.wv) wv = Object.assign(wv, d.wv);
   if (S.cfg) lkLoad(); lkRdy = 1; render(); document.body.classList.add('rdy'); setTimeout(() => document.getElementById('ld')?.remove(), 400);
   if (LS('oreumak-ng')) LS('oreumak-ng', { ...LS('oreumak-ng'), sig: '' }); if (ntHas && !ntOn()) ntSoon();
-  if (ntHas && ntOn()) { LS('oreumak-nt', { ...ntL(), sig: '' }); navigator.serviceWorker.register('sw.js').then(ntSync, () => {}); ntTick(); if (!document.hidden) { awBack(); brkBack(); } if (!S.lk && pm.bs && pm.bu > Date.now()) brkArm(); } setInterval(ntTick, 20000);
+  if (ntHas && ntOn()) { if (!devOn) LS('oreumak-nt', { ...ntL(), sig: '' }); navigator.serviceWorker.register('sw.js').then(devOn ? () => {} : ntSync, () => {}); if (!devOn) ntTick(); if (!document.hidden) { awBack(); brkBack(); } if (!S.lk && pm.bs && pm.bu > Date.now()) brkArm(); } setInterval(() => { if (!devOn) ntTick(); }, 20000);
   if (d.form && document.getElementById('ans')) document.getElementById('ans').value = d.form;
   if (d.set) for (const [i, v] of d.set) { const e = document.getElementById(i); if (e) e.value = v; }
 };
