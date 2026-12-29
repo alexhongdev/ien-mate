@@ -2355,6 +2355,7 @@ if (typeof document !== 'undefined' && !document.getElementById('mx-css')) {
     .tf-btn.r{background:color-mix(in srgb,#16a34a 18%,var(--land));border-color:#16a34a;color:var(--ink)}
     .tf-btn.x{background:color-mix(in srgb,#dc2626 16%,var(--land));border-color:#dc2626;color:var(--ink)}
     .tf-claim{padding:10px 14px;border-radius:10px;border-left:3px solid var(--pri);background:var(--tint);color:var(--ink);margin-top:8px;font-size:16px}
+    .mx-nb:hover:not(.done),.tf-btn:hover:not(:disabled):not([aria-pressed="true"]){background:var(--b2h);border-color:var(--pri)}
   `;
   document.head.appendChild(st);
 }
@@ -3714,7 +3715,7 @@ let hidT = 0; document.addEventListener('visibilitychange', () => { const T = Da
 const PACT2 = {
   restSkip(){if(inlineRest()){poRest();act=Date.now();render();}},
   restSound(){ACT.posnd();if(!S.po.mute)poBeep(2);render();},
-  setgo() { go('ratio'); document.getElementById('sets')?.scrollIntoView(); },
+  setgo() { go('ratio'); document.getElementById('sets')?.scrollIntoView(); }, thtog() { thApply(thIsDark() ? 'light' : 'dark'); const y = scrollY; render(); scrollTo(0, y); }, thset(v) { thApply(v); const y = scrollY; render(); scrollTo(0, y); app.querySelector(`[data-a=thset][data-v="${v}"]`)?.focus({ preventScroll: true }); },
   posnd() { S.po = { ...S.po, mute: S.po && S.po.mute ? 0 : 1 }; save(); }
 };
 // 만든 사람: 첫 설정 화면과 오늘 화면의 맨 위, 모든 화면의 아래(index.html)에 보인다
@@ -3757,7 +3758,17 @@ const DEVACT = {
   },
   devrst() { for (const k of ['oreumak-dev', 'oreumak-wr-dev', 'ienpo-dev', 'ienlock-dev']) try { localStorage.removeItem(k); } catch (e) {} location.reload(); }
 };
-const setBox = () => `<div class="mock gap"><h2 style="font-size:19px">단원 나오는 순서</h2><div class="gap" style="gap:8px"><p class="sm mu">한 과목 집중 모드 (다 끝낼 때까지 유지)</p>${soloChips()}<p class="sm mu">공부 범위</p>${rngB()}${rng() === 'all' ? `<p class="sm mu">단원 순서</p><div class="row" role="group" aria-label="단원 순서">${[[1, '1학기 먼저'], ['mix', '1·2학기 번갈아'], [2, '2학기 먼저']].map(([k, t]) => `<button class="chip" data-a="sem" data-v="${k}" aria-pressed="${(S.cfg.sem || 1) === k}">${t}</button>`).join('')}</div>` : ''}<div class="row">${MS ? `<button class="chip" data-a="base" aria-pressed="${!!S.cfg.base}">수학은 기초부터</button>` : ''}${FE.length ? `<button class="chip" data-a="ebase" aria-pressed="${!!eb()}">경제는 기초부터</button>` : ''}${SK.filter(s => s !== MS && s !== 'econ' && B0(s).length).map(s => `<button class="chip" data-a="gbase" data-v="${s}" aria-pressed="${bOn(s)}">${bName(s)}${/^fm$/.test(s) ? '는' : '은'} 기초부터</button>`).join('')}${SK.some(k => !/^(math|tech|fm)$/.test(k)) ? `<button class="chip" data-a="easy" aria-pressed="${ez()}">단원마다 쉬운 단계 먼저${SK.some(k => /^(math|tech|fm)$/.test(k)) ? ' (수학 과목들 제외)' : ''}</button>` : ''}</div>${MS && S.cfg.base ? `<p class="sm mu">${FB.some(u => !okd(u)) ? `수학 기초 ${FB.filter(okd).length}/${FB.length}. 다 끝내면 본 과정이 이어서 나와요.` : '수학 기초를 모두 끝냈어요. 이제 본 과정이 나와요.'}</p>` : ''}${eb() && FE.some(u => !okd(u)) ? `<p class="sm mu">경제 기초 ${FE.filter(okd).length}/${FE.length}. 다 끝내면 본 과정이 이어서 나와요.</p>` : ''}${SK.filter(s => s !== MS && s !== 'econ' && bOn(s) && B0(s).some(u => !okd(u))).map(s => `<p class="sm mu">${bName(s)} 기초 ${B0(s).filter(okd).length}/${B0(s).length}. 다 끝내면 본 과정이 이어서 나와요.</p>`).join('')}${S.cfg.sem === 2 ? '<p class="sm mu">1학기말 시험이 남아 있다면 시험 전에는 ‘1학기 먼저’로 돌려 두세요.</p>' : ''}</div></div>`;
+const thGet = () => { try { const t = localStorage.getItem('oreumak-th'); return t === 'light' || t === 'dark' ? t : 'auto'; } catch (e) { return 'auto'; } };
+const thIsDark = () => { const t = thGet(); return t === 'dark' || (t === 'auto' && typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches); };
+const thApply = t => {
+  const v = t === 'light' || t === 'dark' ? t : 'auto';
+  try { if (v === 'auto') localStorage.removeItem('oreumak-th'); else localStorage.setItem('oreumak-th', v); } catch (e) {}
+  if (v === 'auto') delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme = v;
+};
+thApply(thGet());
+const thChips = () => { const t = thGet(); return `<div class="row" role="group" aria-label="화면 테마">${[['auto', '기기 설정'], ['light', '☀️ 라이트 모드'], ['dark', '🌙 다크 모드']].map(([k, l]) => `<button class="chip" data-a="thset" data-v="${k}" aria-pressed="${t === k}">${l}</button>`).join('')}</div>`; };
+const setBox = () => `<div class="mock gap"><h2 style="font-size:19px">화면·단원 설정</h2><div class="gap" style="gap:8px"><p class="sm mu">화면 테마 (다크 모드 켜기·끄기)</p>${thChips()}<p class="sm mu">한 과목 집중 모드 (다 끝낼 때까지 유지)</p>${soloChips()}<p class="sm mu">공부 범위</p>${rngB()}${rng() === 'all' ? `<p class="sm mu">단원 순서</p><div class="row" role="group" aria-label="단원 순서">${[[1, '1학기 먼저'], ['mix', '1·2학기 번갈아'], [2, '2학기 먼저']].map(([k, t]) => `<button class="chip" data-a="sem" data-v="${k}" aria-pressed="${(S.cfg.sem || 1) === k}">${t}</button>`).join('')}</div>` : ''}<div class="row">${MS ? `<button class="chip" data-a="base" aria-pressed="${!!S.cfg.base}">수학은 기초부터</button>` : ''}${FE.length ? `<button class="chip" data-a="ebase" aria-pressed="${!!eb()}">경제는 기초부터</button>` : ''}${SK.filter(s => s !== MS && s !== 'econ' && B0(s).length).map(s => `<button class="chip" data-a="gbase" data-v="${s}" aria-pressed="${bOn(s)}">${bName(s)}${/^fm$/.test(s) ? '는' : '은'} 기초부터</button>`).join('')}${SK.some(k => !/^(math|tech|fm)$/.test(k)) ? `<button class="chip" data-a="easy" aria-pressed="${ez()}">단원마다 쉬운 단계 먼저${SK.some(k => /^(math|tech|fm)$/.test(k)) ? ' (수학 과목들 제외)' : ''}</button>` : ''}</div>${MS && S.cfg.base ? `<p class="sm mu">${FB.some(u => !okd(u)) ? `수학 기초 ${FB.filter(okd).length}/${FB.length}. 다 끝내면 본 과정이 이어서 나와요.` : '수학 기초를 모두 끝냈어요. 이제 본 과정이 나와요.'}</p>` : ''}${eb() && FE.some(u => !okd(u)) ? `<p class="sm mu">경제 기초 ${FE.filter(okd).length}/${FE.length}. 다 끝내면 본 과정이 이어서 나와요.</p>` : ''}${SK.filter(s => s !== MS && s !== 'econ' && bOn(s) && B0(s).some(u => !okd(u))).map(s => `<p class="sm mu">${bName(s)} 기초 ${B0(s).filter(okd).length}/${B0(s).length}. 다 끝내면 본 과정이 이어서 나와요.</p>`).join('')}${S.cfg.sem === 2 ? '<p class="sm mu">1학기말 시험이 남아 있다면 시험 전에는 ‘1학기 먼저’로 돌려 두세요.</p>' : ''}</div></div>`;
 const revSplit = (t = todo()) => { const c = t.card || 0, e = (t.unit || 0) + (t.wrong || 0) + (t.core || 0); return { c, e, n: c + e, txt: c && e ? `카드 복습 ${c}개, 그 외 ${e}개` : c ? `카드 복습 ${c}개` : e ? `그 외 복습 ${e}개` : '', s: c && e ? `${e}+${c}` : String(e || c || '') }; };
 const revTxt = (t = todo()) => revSplit(t).txt;
 if (!document.getElementById('rv-nav-css')) { const st = document.createElement('style'); st.id = 'rv-nav-css'; st.textContent = '.rv-pc{display:inline}.rv-mo{display:none}@media(max-width:900px){.rv-pc{display:none}.rv-mo{display:inline-block}}'; document.head.appendChild(st); }
@@ -3778,13 +3789,17 @@ if (!document.getElementById('anki-css')) {
 .ank-b1{background:light-dark(#fef3c7,#3d2e0f);border-color:light-dark(#d97706,#fbbf24);color:light-dark(#92400e,#fde68a)}
 .ank-b2{background:light-dark(#dcfce7,#153724);border-color:light-dark(#16a34a,#4ade80);color:light-dark(#166534,#bbf7d0)}
 .ank-b3{background:light-dark(#dbeafe,#172d4d);border-color:light-dark(#2563eb,#60a5fa);color:light-dark(#1e40af,#bfdbfe)}
+.ank-rates .ank-b0:hover:not(:disabled){background:light-dark(#fecaca,#522026);border-color:light-dark(#dc2626,#f87171)}
+.ank-rates .ank-b1:hover:not(:disabled){background:light-dark(#fde68a,#543f14);border-color:light-dark(#d97706,#fbbf24)}
+.ank-rates .ank-b2:hover:not(:disabled){background:light-dark(#bbf7d0,#1c4a30);border-color:light-dark(#16a34a,#4ade80)}
+.ank-rates .ank-b3:hover:not(:disabled){background:light-dark(#bfdbfe,#1e3c66);border-color:light-dark(#2563eb,#60a5fa)}
 .ank-kbd{display:none}@media(min-width:760px){.ank-kbd{display:block}}
 @media(max-width:520px){.ank-row{grid-template-columns:minmax(0,1fr) auto}.ank-row .ank-go{grid-column:1/-1;width:100%}.ank-rates{grid-template-columns:repeat(2,minmax(0,1fr))}}
 `;
   document.head.appendChild(st);
 }
 const TABS = { today: '오늘', review: '복습', units: '단원', words: '단어', mx: '모의고사', paper: '기출', write: '쓰기', graphs: '자료실', ratio: '목표' };
-const nav = () => { const rv = revSplit(); return `<nav aria-label="메뉴"><div class="w"><b class="brand"><img src="icon.svg" alt="" width="26" height="26">IEN Mate</b>${Object.entries(TABS).filter(([k]) => k !== 'write' || ES().length).map(([k, t]) => `<button data-a="go" data-v="${k}"${(view === k || k === 'today' && /^(work|wguide|rec|fm|lock|lap)$/.test(view) || k === 'paper' && view === 'hand' || k === 'today' && /^(prep|how)$/.test(view) || k === 'review' && view === 'sum' || k === 'units' && view === 'hub') ? ' aria-current="page"' : ''}${k === 'review' && rv.n ? ` aria-label="복습 ${esc(rv.txt)}" title="${esc(rv.txt)}"` : ''}>${t}${k === 'review' && rv.n ? `<span class="rv-pc"> ${rv.s}</span><span class="rdot rv-mo" aria-hidden="true"></span>` : k === 'today' && wkRem().length ? '<span class="rdot" role="img" aria-label="과제 알림 있음"></span>' : ''}</button>`).join('')}<button class="rfb" data-a="refr" aria-label="새로고침" title="새로고침">${RFI}<span>새로고침</span></button></div></nav>`; };
+const nav = () => { const rv = revSplit(); return `<nav aria-label="메뉴"><div class="w"><b class="brand"><img src="icon.svg" alt="" width="26" height="26">IEN Mate</b>${Object.entries(TABS).filter(([k]) => k !== 'write' || ES().length).map(([k, t]) => `<button data-a="go" data-v="${k}"${(view === k || k === 'today' && /^(work|wguide|rec|fm|lock|lap)$/.test(view) || k === 'paper' && view === 'hand' || k === 'today' && /^(prep|how)$/.test(view) || k === 'review' && view === 'sum' || k === 'units' && view === 'hub') ? ' aria-current="page"' : ''}${k === 'review' && rv.n ? ` aria-label="복습 ${esc(rv.txt)}" title="${esc(rv.txt)}"` : ''}>${t}${k === 'review' && rv.n ? `<span class="rv-pc"> ${rv.s}</span><span class="rdot rv-mo" aria-hidden="true"></span>` : k === 'today' && wkRem().length ? '<span class="rdot" role="img" aria-label="과제 알림 있음"></span>' : ''}</button>`).join('')}<button class="thb" data-a="thtog" aria-label="${thIsDark() ? '라이트 모드로 바꾸기' : '다크 모드로 바꾸기'}" title="${thIsDark() ? '라이트 모드로 바꾸기' : '다크 모드로 바꾸기'}">${thIsDark() ? '☀️' : '🌙'}<span>${thIsDark() ? '라이트' : '다크'}</span></button><button class="rfb" data-a="refr" aria-label="새로고침" title="새로고침">${RFI}<span>새로고침</span></button></div></nav>`; };
 const RFI = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5A8 8 0 1 0 18 17.3"/><path d="M20.5 5.5v6h-6"/></svg>';
 const sel = (id, v, a) => `<select id="${id}" name="${id}">${a.map(([k, t]) => `<option value="${esc(k)}"${k === v ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
 // 과목 세 개 고르기. sdr: 고르는 중인 목록. 세 개가 되면 바로 바뀐다
