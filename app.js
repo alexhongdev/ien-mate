@@ -736,19 +736,50 @@ function unitDone(u, r, a) {
 }
 function step1() { ses.ko = 0; ses.open = 0; ses.done = null; if (ses.i + 1 < ses.qs.length) { ses.i++; render(); scrollTo(0, 0); } else finish(); }
 
+/* ---------- 시험 시작 전 5초 준비 카운트다운 ---------- */
+let p5T = null;
+function prep5(title, sub, goFn) {
+  if (p5T) { clearInterval(p5T); p5T = null; }
+  document.getElementById('p5p')?.remove();
+  let left = 5;
+  const el = document.createElement('div');
+  el.id = 'p5p'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', title + ' 준비 시간');
+  el.style.cssText = 'position:fixed;inset:0;z-index:1005;background:rgba(15,23,42,.82);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:20px';
+  el.innerHTML = `<div style="background:var(--bg,#fff);color:var(--ink,#111);border:1px solid var(--line,#ddd);border-radius:18px;max-width:400px;width:100%;padding:28px 24px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35)"><p class="sm mu" style="margin:0 0 6px">${esc(title)}</p><h2 style="margin:0 0 10px;font-size:22px">잠시 후 시험이 시작돼요</h2><p class="sm mu" style="margin:0 0 18px">${esc(sub || '노트, 펜, 계산기를 준비하세요. 카운트다운이 끝나면 타이머가 바로 시작돼요.')}</p><div id="p5n" class="tn" style="font-size:64px;font-weight:800;line-height:1;margin:8px 0 14px;color:var(--acc,#1d2b4f)">5</div><div style="height:6px;background:var(--line,#e5e7eb);border-radius:99px;overflow:hidden;margin:0 0 22px"><div id="p5b" style="height:100%;width:100%;background:var(--acc,#1d2b4f);transition:width .95s linear"></div></div><div class="row" style="justify-content:center;gap:10px"><button type="button" class="b p" id="p5go">바로 시작</button><button type="button" class="b s" id="p5no">취소</button></div></div>`;
+  document.body.appendChild(el);
+  const bar = el.querySelector('#p5b'), num = el.querySelector('#p5n');
+  const close = () => { if (p5T) { clearInterval(p5T); p5T = null; } document.removeEventListener('keydown', onK); el.remove(); };
+  const fire = () => { close(); goFn(); };
+  const onK = e => { if (e.key === 'Escape') { e.preventDefault(); close(); } };
+  document.addEventListener('keydown', onK);
+  el.querySelector('#p5go').onclick = fire;
+  el.querySelector('#p5no').onclick = close;
+  el.querySelector('#p5go').focus({ preventScroll: true });
+  requestAnimationFrame(() => { if (bar) bar.style.width = '80%'; });
+  p5T = setInterval(() => {
+    left--;
+    if (left <= 0) return fire();
+    if (num) num.textContent = String(left);
+    if (bar) bar.style.width = `${Math.max(0, (left - 1) * 20)}%`;
+  }, 1000);
+}
 function startTest(s, n, idx = -1) { // 여러 단원을 섞어 푸는 점검. 채점은 끝에 한 번에
   const us = studied().filter(u => s === 'all' || u.s === s).map(u => [acc(u.id) + Math.random() * .5, newer(keysOf(u)).reverse()]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
   const ks = []; while (ks.length < n && us.some(k => k.length)) for (const k of us) if (k.length && ks.length < n) ks.push(k.pop());
   const qs = mix(ks).map(make).filter(Boolean); if (!qs.length) return go('review');
-  ses = { k: 'test', s, idx, from: view, qs, i: 0, n: 0, step: 'quiz', t0: Date.now(), ans: [], lim: Math.round(qs.length * 1.5) };
-  render(); scrollTo(0, 0);
+  const lim = Math.round(qs.length * 1.5), from = view;
+  prep5('짧은 모의시험', `${qs.length}문제 · ${lim}분 · 노트와 펜을 준비하세요.`, () => {
+    ses = { k: 'test', s, idx, from, qs, i: 0, n: 0, step: 'quiz', t0: Date.now(), ans: [], lim };
+    render(); scrollTo(0, 0);
+  });
 }
 // 도형과 그래프 문제만 모아서 8개. 고른 수학 과목과 기초에서 덜 푼 단원부터 섞는다
 const geoU = () => Object.keys(GEO).filter(u => ACTU.has(u) && inR({ sem: BY[u].sem || 1 })).sort((a, b) => BY[a].sem - BY[b].sem || UNITS.indexOf(BY[a]) - UNITS.indexOf(BY[b])); // 배우는 순서대로. 기초가 먼저
 const geoK = k => GKD[k] ? Object.keys(GKD[k]).filter(u => ACTU.has(u) && inR({ sem: BY[u].sem || 1 })) : [];
 function startGeo(k) {
   const M = GKD[k] || GEO, by = mix(GKD[k] ? geoK(k) : geoU()).map(u => mix(M[u]).map(g => u + ':g:' + g)), ks = []; while (ks.length < 8 && by.some(k => k.length)) for (const k of by) if (k.length && ks.length < 8) ks.push(k.pop());
-  const qs = mix(ks).map(make).filter(Boolean); if (!qs.length) return; ses = { k: 'test', s: MS || 'fm', idx: -1, from: view, geo: 1, qs, i: 0, n: 0, step: 'quiz', t0: Date.now(), ans: [], lim: 30 }; render(); scrollTo(0, 0);
+  const qs = mix(ks).map(make).filter(Boolean); if (!qs.length) return; const from = view;
+  prep5('도형·그래프 문제 모아 풀기', `${qs.length}문제 · 30분 · 노트와 펜을 준비하세요.`, () => { ses = { k: 'test', s: MS || 'fm', idx: -1, from, geo: 1, qs, i: 0, n: 0, step: 'quiz', t0: Date.now(), ans: [], lim: 30 }; render(); scrollTo(0, 0); });
 }
 const geoBox = () => { const L = [['plane', '평면도형'], ['solid', '입체도형'], ['graph', '그래프']].filter(([k]) => geoK(k).length); return L.length ? `<div class="mock gap"><h2>도형과 그래프 문제 모아 풀기</h2><p>그림을 보고 푸는 수학 문제예요. 숫자와 그림이 매번 바뀌어요.</p><p class="sm mu">${geoU().map(u => BY[u].t).join(', ')} 단원에서 나와요.</p><div class="row"><button class="b" data-a="geo">섞어서 8문제</button>${L.map(([k, n]) => `<button class="b s" data-a="geo" data-v="${k}">${n}만</button>`).join('')}</div></div>` : ''; };
 /* 용어 시험: 반 시험의 '용어를 영어로 쓰기'와 '정의 쓰기'를 닮았다. tq = {w 용어 열, d 정의 넷, a 쓴 답, st do|mark, ck 정의에서 맞은 것} */
@@ -2755,20 +2786,20 @@ function lapView() {
   ${H.length ? `<div class="gap"><h2>지난 회독 견주기</h2><div class="lpx"><table class="tt" style="min-width:560px"><thead><tr><th>회독</th><th>기간</th><th>시간</th><th>단원 문제</th>${SK.map(s => `<th>${nmW(s)}</th>`).join('')}</tr></thead><tbody>${H.map(x => { const a = Object.values(x.q).reduce((t, y) => [t[0] + y[0], t[1] + y[1]], [0, 0]); return `<tr><th scope="row">${x.n}</th><td>${md(x.d0)}–${md(x.d1)}</td><td>${hm(x.t)}</td><td>${a[1] ? Math.round(a[0] / a[1] * 100) + '%' : '–'}</td>${SK.map(s => `<td>${x.f && x.f[s] ? pc1(x.f[s]) + '%' + (x.tr && x.tr[s] > 1 ? `<br><span class="sm mu">${x.tr[s]}번 만에</span>` : '') : '–'}</td>`).join('')}</tr>`; }).join('')}</tbody></table></div><p class="sm mu">‘단원 문제’는 단원 끝에서 푼 문제의 정답률이고, 과목 칸은 최종 테스트를 통과한 점수예요.</p></div>` : ''}</section>`;
 }
 const LPACT = {
-  fngo(v) { const r = String(rng()), L = lpO(); if (!lpR() || L.f[v] || rtO(v).length) return; S.mx = { ...mxMake(v, r, 0, FINX[v]), r: 'fin', fin: { k: r, n: L.n }, t0: Date.now() }; mxUse(); save(); go('mx'); },
+  fngo(v) { const r = String(rng()), L = lpO(); if (!lpR() || L.f[v] || rtO(v).length) return; prep5(`${SUBJECTS[v].ko} ${L.n}회독 최종 테스트`, '60분 · 노트, 펜, 계산기를 준비하세요. 카운트다운이 끝나면 타이머가 바로 시작돼요.', () => { S.mx = { ...mxMake(v, r, 0, FINX[v]), r: 'fin', fin: { k: r, n: L.n }, t0: Date.now() }; mxUse(); save(); go('mx'); }); },
   cu(v) { S.cfg.cu = +v; if (!+v && S.fo && S.fo.a) S.fo = null; replan(); save(); mxY(`[data-a=cu][data-v="${v}"]`); },
   lpq() { // 확실히 아는 단원 확인: 단원마다 안 본 문제 두 개, 하나는 되도록 어려운 것
     const us = lpFa().slice(0, 8), blocked = us.find(id => needsReview(BY[id]));
     if (blocked) return reviewFirst(blocked, 'lpq');
     const qs = us.flatMap(id => { const u = BY[id], H = u.hard || [], h = k => H.includes(k.split(':')[2]), a = newer(keysOf(u)), x = a.filter(h).slice(0, 1); return x.concat(a.filter(k => !x.includes(k))).slice(0, 2).map(make).filter(Boolean); });
-    if (!qs.length) return; ses = { k: 'test', s: 'all', lq: us, idx: -1, from: 'lap', qs, i: 0, n: 0, step: 'quiz', t0: Date.now(), ans: [], lim: Math.max(5, Math.round(qs.length * 1.5)) }; render(); scrollTo(0, 0);
+    if (!qs.length) return; const lim = Math.max(5, Math.round(qs.length * 1.5)); prep5('확실히 아는 단원 확인', `${qs.length}문제 · ${lim}분 · 카운트다운이 끝나면 타이머가 시작돼요.`, () => { ses = { k: 'test', s: 'all', lq: us, idx: -1, from: 'lap', qs, i: 0, n: 0, step: 'quiz', t0: Date.now(), ans: [], lim }; render(); scrollTo(0, 0); });
   }
 };
 const mxY = (q) => { const y = scrollY; render(); scrollTo(0, y); app.querySelector(q)?.focus({ preventScroll: true }); };
 const mxUse = () => { const Q = S.mx.Q, U = S.mxu = S.mxu || {}, G = [...(Q.mc || []).filter(x => x[2]).map(x => x[2].g), ...(Q.sh || []).map(x => x.g)]; for (const id of [...(Q.mc || []).filter(x => !x[2]).map(x => x[0]), ...(Q.hq || []).map(x => x[0]), ...(Q.sw || []), ...(Q.d || []).map(x => x.split('|')[0]), ...(Q.p || []), ...(Q.e || [])]) U[id] = (U[id] || 0) + 1; S.rq = (S.rq || []).filter(x => !G.includes(x)).concat(G).slice(-1500); }; // 나온 문제를 적어 둔다. 다음에는 안 나온 것부터 나온다
 const MACT = {
   mxs(v) { mxo = { s: v, r: '1', h: mxo.h }; mxY(`[data-a=mxs][data-v=${v}]`); }, mxr(v) { mxo.r = v; mxY(`[data-a=mxr][data-v="${v}"]`); }, mxl(v) { mxo.h = +v; mxY(`[data-a=mxl][data-v="${v}"]`); },
-  mxnew() { S.mx = { ...mxDr(), t0: Date.now() }; mxD = {}; mxUse(); save(); render(); scrollTo(0, 0); }, geo: v => startGeo(v), mxgo() { delete S.mx.off; save(); render(); scrollTo(0, 0); },
+  mxnew() { const d = mxDr(); prep5(`${SUBJECTS[d.s].ko} 가상 모의고사`, `${mxTot(d)}점 · ${hm(d.lim)} · 노트, 펜, 계산기를 준비하세요.`, () => { S.mx = { ...mxDr(), t0: Date.now() }; mxD = {}; mxUse(); save(); render(); scrollTo(0, 0); }); }, geo: v => startGeo(v), mxgo() { delete S.mx.off; save(); render(); scrollTo(0, 0); },
   tqgo() { tqNew(); render(); scrollTo(0, 0); },
   tqx() { tq = null; render(); scrollTo(0, 0); },
   tqend() { tq.st = 'mark'; const m = S.tqm = S.tqm || {}; tq.w.forEach((w, i) => { if (tqOk(w, tq.a[i])) delete m[w[0]]; else m[w[0]] = (m[w[0]] || 0) + 1; }); save(); render(); scrollTo(0, 0); },
@@ -3813,7 +3844,7 @@ addEventListener('storage', e => { // 같은 브라우저의 다른 탭에서 �
 const RFT = 64, rfE = () => { let e = document.getElementById('ptr'); if (!e) { document.body.insertAdjacentHTML('beforeend', `<div id="ptr" role="status"><i>${RFI}</i><span></span></div>`); e = document.getElementById('ptr'); } return e; };
 let rfB = 0, rfT = 0, rfG = null;
 const rfSay = (t, ms) => { const e = rfE(); clearTimeout(rfT); e.className = ms ? 'on msg' : 'on go'; e.style.transform = ''; e.querySelector('i').style.transform = ''; e.querySelector('span').textContent = t; if (ms) rfT = setTimeout(() => { e.className = ''; }, ms); };
-const rfNo = () => !!ses || app.inert || !!lkm || hvOn() || mxOn() || view === 'write' && wr.t1 > Date.now() || !!lvMsg() || !!document.querySelector('#lvp,#lkp,#ptp,#fop,#rpp');
+const rfNo = () => !!ses || app.inert || !!lkm || hvOn() || mxOn() || view === 'write' && wr.t1 > Date.now() || !!lvMsg() || !!document.querySelector('#lvp,#lkp,#ptp,#fop,#rpp,#p5p');
 const rfDirty = () => [...app.querySelectorAll('input,textarea,select')].some(e => !e.dataset.w && !e.dataset.ms && !/^(rq|wq|fcq|gs)$/.test(e.id) && e.type !== 'hidden' && e.offsetParent && (e.tagName === 'SELECT' ? [...e.options].some(o => o.defaultSelected) && !e.selectedOptions[0]?.defaultSelected : /^(checkbox|radio)$/.test(e.type) ? e.checked !== e.defaultChecked : e.value !== e.defaultValue));
 async function refr() {
   if (rfB || rfNo()) return; rfB = 1; rfSay('새로고침하는 중'); const w = (p, ms) => Promise.race([p, new Promise(r => setTimeout(r, ms))]), t0 = Date.now();
