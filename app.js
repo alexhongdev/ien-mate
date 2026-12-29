@@ -973,45 +973,14 @@ const wkRem = () => Object.keys(S.wk).filter(id => { const o = wkOn(id), r = o &
 function remBox() {
   const R = wkRem(); return R.length ? `<div class="rem gap" role="region" aria-label="과제 알림"><h2>과제 알림</h2>${R.map(id => { const o = S.wk[id], n = wgap(o.due), W = wW(id); return `<div class="rmi"><p><b>${esc(W.t)}</b> ${n < 0 ? `마감이 ${-n}일 지났어요. 냈으면 열어서 표시해 주세요.` : n === 0 ? '오늘이 마감이에요.' : n === 1 ? '내일이 마감이에요.' : `마감까지 ${n}일 남았어요.`}${n >= 0 && wkLine(id) ? `<br><span class="sm">다음 할 일: ${esc(wkLine(id))}</span>` : ''}</p><div class="row"><button class="b s" data-a="wkopen" data-v="${id}">열기</button><button class="b s" data-a="wkseen" data-v="${id}">확인했어요</button></div></div>`; }).join('')}</div>` : '';
 }
-const gcal = id => { const o = S.wk[id], d = x => x.replace(/-/g, ''), e = new Date(o.due + 'T00:00'); e.setDate(e.getDate() + 1); return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('[마감] ' + wW(id).t) + '&dates=' + d(o.due) + '/' + d(dstr(+e)); };
-// 휴대폰 캘린더용 파일(.ics). 알림 시각은 고른 날 아침 9시
-let DL; // undefined 확인 중, null 저장할 수 없는 화면
-const dlP = window.claude && claude.use ? claude.use('downloads').then(x => { DL = x; if (x && !ses && document.querySelector('[data-cal]') && !document.activeElement?.closest?.('form,#rpp')) { const y = scrollY; render(); scrollTo(0, y); } }, () => DL = null) : Promise.resolve(DL = { save({ filename, data }) { // 자기 주소에서 열 때는 브라우저의 내려받기를 쓴다
-  const u = URL.createObjectURL(new Blob([data], { type: /\.ics$/.test(filename) ? 'text/calendar;charset=utf-8' : 'text/plain;charset=utf-8' })), a = document.createElement('a'); a.href = u; a.download = filename; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 6e4); return Promise.resolve(); } });
-// 캘린더 단추. 링크로 들어온 사람은 파일을 저장할 수 없으므로(DL 없음) 구글 캘린더만 보인다. a 파일 단추, t 파일 단추 글, u 구글 주소, g 구글 단추의 동작
-const calB = (a, t, u, g = '') => `<div class="row" data-cal>${DL ? `<button class="b p" data-a="${a}">${t}</button>` : ''}<a class="b${DL ? '' : ' p'}"${g ? ` data-a="${g}"` : ''} href="${esc(u)}" target="_blank" rel="noopener">구글 캘린더에 넣기</a></div>`, calN = () => DL ? '' : '<p class="sm">구글 캘린더를 안 쓰면 휴대폰 시계 앱에서 같은 시각에 알람을 맞춰도 돼요.</p>';
-const icsText = id => {
-  const o = S.wk[id], W = wW(id), d = x => x.replace(/-/g, ''), e = new Date(o.due + 'T00:00'); e.setDate(e.getDate() + 1);
-  const q = t => t.replace(/\r/g, '').replace(/[\\;,]/g, '\\$&').replace(/\n/g, '\\n'), enc = new TextEncoder();
-  const fold = l => { let out = '', n = 0; for (const c of l) { const k = enc.encode(c).length; if (n + k > 73) { out += '\r\n '; n = 1; } out += c; n += k; } return out; };
-  const T = q('[마감] ' + W.t), note = [o.memo, o.st.filter(x => !x[2]).map(x => `- ${x[0]} (${md(x[1])}까지)`).join('\n')].filter(Boolean).join('\n\n');
-  const al = (o.rm || [7, 3, 1, 0]).flatMap(n => ['BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + T, 'TRIGGER:' + (n ? `-P${n > 1 ? n - 1 + 'D' : ''}T15H` : 'PT9H'), 'END:VALARM']);
-  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Oreumak//Study//KO', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT', `UID:${id}@oreumak`, 'DTSTAMP:' + new Date().toISOString().replace(/[-:]|\.\d+/g, ''), 'SEQUENCE:' + Math.floor(Date.now() / 6e4), 'DTSTART;VALUE=DATE:' + d(o.due), 'DTEND;VALUE=DATE:' + d(dstr(+e)), 'SUMMARY:' + T, ...(note ? ['DESCRIPTION:' + q(note)] : []), 'TRANSP:TRANSPARENT', ...al, 'END:VEVENT', 'END:VCALENDAR', ''].map(fold).join('\r\n');
-};
-const CALM = {
-  ok: '<b>캘린더 파일을 넘겼어요.</b> 그 파일을 열고 캘린더 앱에서 ‘추가’를 누르면 끝나요.',
-  no: '저장을 취소했어요. 필요하면 다시 눌러 주세요.', wait: '저장 창이 이미 열려 있거나 너무 자주 눌렀어요. 잠시 뒤에 다시 눌러 주세요.',
-  off: '이 화면에서는 파일을 저장할 수 없어요. 휴대폰 브라우저에서 이 앱을 열어 다시 해 보거나, 아래 구글 캘린더를 쓰세요.' };
-const calBox = id => { const cal = `<p class="mu">마감일을 휴대폰 캘린더에 넣어 두면 앱을 닫아도 캘린더 앱이 알려 줘요.</p>${calB('wkcal', '휴대폰 캘린더에 넣기', gcal(id))}${DL ? '' : '<p class="sm">저장하기 전에 알림을 며칠 전에 받을지 정하세요.</p>'}<p class="sm" role="status">${CALM[wv.cal] || ''}</p><p class="sm mu">이 버튼은 휴대폰에서 누르세요. 나중에 마감일을 바꾸면 캘린더는 저절로 바뀌지 않으니, 예전 일정을 지우고 다시 넣어 주세요.</p>`; return `<div class="gap" style="gap:8px"><h2>마감 알림 받기</h2>${ntCan ? '<p class="mu">알림을 켜 두면 고른 날 아침 9시에 알려 줘요.</p>' : ''}${ntBox('work', cal)}</div>`; };
-/* 매일 공부 알림. 앱은 닫혀 있으면 알림을 못 보내서, 되풀이되는 일정을 휴대폰 캘린더에 넣어 캘린더가 알리게 한다.
-   S.rd: {t 시각, r 쉬는 요일들} */
-const APPU = window.claude ? 'https://claude.ai/artifact/6o4y1WU56kXyStQWasXkgv' : location.origin + location.pathname, BYD = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'], rdO = () => ({ t: '20:00', r: [], ...(S.rd || {}) }), vrO = () => ({ t: '21:00', r: [], ...(S.vr || {}) }); let rdM = '', vrM = '';
-const rdK = w => w ? { o: vrO(), id: 'daily-words', T: 'IEN Mate 단어 외울 시간', D: '단어 탭에서 카드를 펼쳐요.', n: 10 } : { o: rdO(), id: 'daily-study', T: 'IEN Mate 공부할 시간', D: '오늘 첫 칸부터 시작해요.', n: BLOCK };
-function rdEv(w) { // 다음 공부하는 날부터 시작하고, 고른 요일마다 되풀이한다
-  const { o: { t, r }, n } = rdK(w), on = [0, 1, 2, 3, 4, 5, 6].filter(i => !r.includes(i)), d = new Date(), [h, m] = t.split(':').map(Number); d.setHours(h, m, 0, 0); if (d <= new Date()) d.setDate(d.getDate() + 1);
-  while (!on.includes(d.getDay())) d.setDate(d.getDate() + 1); const f = x => dstr(+x).replace(/-/g, '') + 'T' + String(x.getHours()).padStart(2, '0') + String(x.getMinutes()).padStart(2, '0') + '00', e = new Date(+d + n * 6e4);
-  return { a: f(d), b: f(e), rule: on.length === 7 ? 'RRULE:FREQ=DAILY' : 'RRULE:FREQ=WEEKLY;BYDAY=' + on.map(i => BYD[i]).join(',') };
-}
-const rdIcs = w => { const v = rdEv(w), K = rdK(w); return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Oreumak//Study//KO', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT', 'UID:' + K.id + '@oreumak', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]|\.\d+/g, ''), 'SEQUENCE:' + Math.floor(Date.now() / 6e4), 'DTSTART:' + v.a, 'DTEND:' + v.b, v.rule, 'SUMMARY:' + K.T, 'DESCRIPTION:' + K.D, 'URL:' + APPU, 'TRANSP:TRANSPARENT', 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + K.T, 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n'); };
-const rdG = w => { const v = rdEv(w), K = rdK(w); return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(K.T) + '&dates=' + v.a + '/' + v.b + '&recur=' + encodeURIComponent(v.rule) + '&details=' + encodeURIComponent(K.D + '\n' + APPU); };
-const RDM = { ok: '<b>캘린더 파일을 넘겼어요.</b> 파일을 열고 ‘추가’를 누르면 그때부터 캘린더가 알려 줘요.', no: CALM.no, wait: CALM.wait, off: '이 화면에서는 파일을 저장할 수 없어요. 휴대폰 브라우저에서 다시 해 보거나 아래 구글 캘린더를 쓰세요.' };
-// 알림은 캘린더에 넣어야만 온다는 당부. 오늘 화면에 넣을 때까지 단추와 함께 보인다. S.rd.in: 넣었음
-const rdNote = () => rdO().in || PU && ntOn() ? '' : PU && (ntCan || ntAdd) ? `<div class="ppn" id="rdn"><div><p><b>공부할 시간에 알림을 받으세요.</b></p><p>한 번만 켜면 앱을 닫아 두어도 정한 시각에 알려 줘요.</p></div><div class="row"><button class="b p" data-a="rdgo">알림 켜러 가기</button><button class="b s q" data-a="rdin">안 받을래요</button></div></div>` : `<div class="ppn" id="rdn"><div><p><b>알림을 받으려면 꼭 캘린더에 넣어야 해요.</b></p><p>이 앱은 닫혀 있으면 알림을 못 보내요. 공부 알림과 과제 마감일을 휴대폰 캘린더에 넣어 두면 캘린더가 대신 알려 줘요.</p></div><div class="row"><button class="b p" data-a="rdgo">공부 알림 넣기</button><button class="b s q" data-a="rdin">이미 넣었어요</button></div></div>`;
+const wkNt = () => `<div class="gap" style="gap:8px"><h2>마감 알림 받기</h2>${ntCan || ntAdd ? '<p class="mu">알림을 켜 두면 고른 날 아침 9시에 알려 줘요.</p>' : ''}${ntBox('work')}</div>`;
+/* 매일 공부 알림. S.rd: {t 시각, r 쉬는 요일들, in 오늘 탭의 안내를 안 봄} */
+const rdO = () => ({ t: '20:00', r: [], ...(S.rd || {}) }), vrO = () => ({ t: '21:00', r: [], ...(S.vr || {}) });
+const rdNote = () => rdO().in || PU && ntOn() ? '' : PU && (ntCan || ntAdd) ? `<div class="ppn" id="rdn"><div><p><b>공부할 시간에 알림을 받으세요.</b></p><p>한 번만 켜면 앱을 닫아 두어도 정한 시각에 알려 줘요.</p></div><div class="row"><button class="b p" data-a="rdgo">알림 켜러 가기</button><button class="b s q" data-a="rdin">안 받을래요</button></div></div>` : '';
 function rdBox() {
-  const o = rdO(), n = 7 - o.r.length;
-  const cal = `${calB('rdcal', `${n === 7 ? '매일' : `일주일에 ${n}일`} ${o.t}에 알림 넣기`, rdG(), 'rdg')}${calN()}<p class="sm" role="status">${RDM[rdM] || ''}</p><p class="sm mu">휴대폰에서 누르세요. 시각을 바꾸면 캘린더에서 예전 일정을 지우고 다시 넣어야 해요. 그날 공부를 이미 끝냈어도 알림은 와요. 구글 캘린더에서는 저장하기 전에 알림이 ‘0분 전’인지 확인하세요.</p>`;
-  return `<div class="mock gap" id="rdb"><h2>매일 공부 알림</h2><p>${ntCan || ntAdd ? '정한 시각에 알려 줘요. 그날 공부를 다 했으면 보내지 않아요. 과제 마감도 고른 날 아침 9시에 알려 줘요.' : '앱을 닫아 두어도 정한 시각에 <b>휴대폰 캘린더</b>가 알려 줘요. 한 번만 넣으면 계속 되풀이돼요.'}</p><label class="f">알릴 시각<input id="rdt" type="time" value="${o.t}" style="max-width:180px"></label><div class="gap" style="gap:8px"><p class="sm">알릴 요일</p><div class="row" role="group" aria-label="알릴 요일" style="gap:8px">${WDO.map(i => `<button type="button" class="chip" data-a="rdd" data-v="${i}" aria-pressed="${!o.r.includes(i)}">${WD[i]}</button>`).join('')}</div></div>
-  ${ntBox('study', cal)}${ntOn() ? `<div class="gap" style="gap:8px;border-top:1px solid var(--line);padding-top:14px"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b>단어 외우기 알림</b><button type="button" class="b s sw" style="flex:none" data-a="ntw" data-v="${vrO().p === 0 ? 1 : 0}" aria-pressed="${vrO().p !== 0}" aria-label="단어 외우기 알림">${vrO().p === 0 ? '꺼짐' : '켜짐'}</button></div><p class="sm">${vrO().p === 0 ? '꺼 두었어요.' : `${vrO().r.length ? `일주일에 ${7 - vrO().r.length}일` : '매일'} ${vrO().t}에 와요. 그날 단어를 외웠으면 안 와요.`} <button type="button" class="b s" data-a="vrset">시각 바꾸기</button></p></div>` : '<p class="sm mu">단어 외우기 알림도 같이 와요. 시각은 단어 탭에서 바꿀 수 있어요.</p>'}</div>`;
+  const o = rdO();
+  return `<div class="mock gap" id="rdb"><h2>매일 공부 알림</h2><p>정한 시각에 알려 줘요. 그날 공부를 다 했으면 보내지 않아요. 과제 마감도 고른 날 아침 9시에 알려 줘요.</p><label class="f">알릴 시각<input id="rdt" type="time" value="${o.t}" style="max-width:180px"></label><div class="gap" style="gap:8px"><p class="sm">알릴 요일</p><div class="row" role="group" aria-label="알릴 요일" style="gap:8px">${WDO.map(i => `<button type="button" class="chip" data-a="rdd" data-v="${i}" aria-pressed="${!o.r.includes(i)}">${WD[i]}</button>`).join('')}</div></div>
+  ${ntBox('study')}${ntOn() ? `<div class="gap" style="gap:8px;border-top:1px solid var(--line);padding-top:14px"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b>단어 외우기 알림</b><button type="button" class="b s sw" style="flex:none" data-a="ntw" data-v="${vrO().p === 0 ? 1 : 0}" aria-pressed="${vrO().p !== 0}" aria-label="단어 외우기 알림">${vrO().p === 0 ? '꺼짐' : '켜짐'}</button></div><p class="sm">${vrO().p === 0 ? '꺼 두었어요.' : `${vrO().r.length ? `일주일에 ${7 - vrO().r.length}일` : '매일'} ${vrO().t}에 와요. 그날 단어를 외웠으면 안 와요.`} <button type="button" class="b s" data-a="vrset">시각 바꾸기</button></p></div>` : '<p class="sm mu">단어 외우기 알림도 같이 와요. 시각은 단어 탭에서 바꿀 수 있어요.</p>'}</div>`;
 }
 function wkBox() {
   const ids = Object.keys(S.wk).filter(id => isD(S.wk[id].due) || S.wk[id].custom).sort((x, y) => !!S.wk[x].done - !!S.wk[y].done || (S.wk[x].due || '9').localeCompare(S.wk[y].due || '9')), rest = Object.keys(WORK).filter(id => !ids.includes(id) && TC().includes(WORK[id].s));
@@ -1053,7 +1022,7 @@ function wkView() {
   ${!on ? '<div><button class="b p" data-a="wkedit">마감일 넣기</button></div>' : `${o.done ? `<div class="sum"><h2>냈어요</h2><p>${md(o.done)}에 끝냈어요. 수고했어요.</p></div>` : `<div class="mock gap">${k < 0 ? '<h2>모든 단계를 끝냈어요</h2><p>내고 나서 눌러 주세요.</p>' + (wkCn(id) < wkCL(id).length ? `<p class="sm">확인표가 ${wkCL(id).length - wkCn(id)}개 남았어요. 내기 전에 아래에서 한 번 보세요.</p>` : '') + '<div><button class="b p" data-a="wkend">냈어요</button></div>' : `<h2>지금 할 일</h2><p style="font-size:19px"><b>${esc(o.st[k][0])}</b></p><p class="sm mu">${md(o.st[k][1])}까지</p><div class="row"><button class="b p" data-a="wktick" data-v="${k}">이 단계 끝냈어요</button><button class="b" data-a="wkday"${did ? ' disabled' : ''}>${did ? '오늘 몫은 했어요' : '오늘 25분 했어요'}</button></div>`}</div>`}
   <div class="gap" style="gap:8px"><h2>하는 법</h2><div class="row">${W.go ? `<button class="b" data-a="${W.go[0]}" data-v="${W.go[1]}">${W.go[2]}</button>` : ''}<button class="b" data-a="wkgd" data-v="cite">출처 쓰는 법</button></div></div>
   ${late ? '<div class="start gap"><p><b>밀린 단계가 있어요.</b> 괜찮아요. 남은 날에 맞춰 다시 나누면 돼요.</p><div><button class="b" data-a="wkre">남은 일정 다시 나누기</button></div></div>' : ''}
-  ${o.done ? '' : calBox(id)}
+  ${o.done ? '' : wkNt()}
   <div class="gap" style="gap:8px"><div class="row" style="gap:10px 18px"><h2>할 일</h2><button class="b s" data-a="wked">${wv.ed ? '다 고쳤어요' : '날짜 고치기'}</button></div><div>${o.st.map(([t, d, ok], i) => `<div class="un re"><span class="dot ${ok ? 'full' : i === k ? 'half' : ''}" role="img" aria-label="${ok ? '끝냄' : i === k ? '지금 할 일' : '아직'}"></span><div><h3 style="overflow-wrap:anywhere">${i + 1}. ${esc(t)}</h3>${wv.ed && !ok ? '' : `<p class="sm mu">${ok ? '끝냄' : md(d) + '까지' + (wgap(d) < 0 ? ` · <b>${wdd(d)}</b>` : '')}</p>`}</div>${wv.ed && !ok ? `<div class="row"><input type="date" data-wk="${i}" value="${d}" max="${o.due}" aria-label="${i + 1}단계 날짜"></div>` : `<div class="row"><button class="b s" data-a="wktick" data-v="${i}">${ok ? '되돌리기' : '끝냈어요'}</button></div>`}</div>`).join('')}</div></div>`}
   ${on ? wkCk(id) : ''}
   ${WORK[id] ? `<div class="sum sec"><h2>꼭 지킬 것</h2><p><b>센터 안내가 먼저예요.</b> 처음에 들어 있던 단계는 일반적인 순서예요. 안내와 다르면 ‘과제 고치기’에서 바꾸세요.</p><p><b>글은 직접 써야 해요.</b> 쓰기 탭의 본보기나 AI가 쓴 문장을 그대로 넣으면 표절이 될 수 있어요.</p></div>` : ''}
@@ -1063,20 +1032,8 @@ const wkGo = o => { wv = { id: '', ed: 0, form: 0, tpl: '', del: 0, said: '', ..
 const KACT = {
   wkgd(v) { const k = view === 'today' ? { ...wv, id: '' } : wv; wg = v; wv = k; go('wguide'); }, wkln(v) { ACT.unit(v); if (ses && EASY[v]) ACT.lv(2); }, // 보고서 쓰는 법은 시험 수준 설명에 있다
   wknew(v) { wkGo({ form: 1, tpl: v || '' }); document.getElementById(v ? 'ad' : 'an')?.focus({ preventScroll: true }); }, wkopen(v) { wkGo({ id: v }); }, wkedit() { wkGo({ id: wv.id, form: 1 }); }, wkcancel() { wkGo({ id: wv.id }); },
-  rdgo() { go('ratio'); document.getElementById('rdb')?.scrollIntoView(); }, rdin() { S.rd = { ...rdO(), in: 1 }; save(); const y = scrollY; render(); scrollTo(0, y); }, rdg() { S.rd = { ...rdO(), in: 1 }; save(); },
-  rdd(v) { const o = rdO(), i = +v, r = o.r.includes(i) ? o.r.filter(x => x !== i) : o.r.concat(i); if (r.length < 7) S.rd = { ...o, r, in: 0 }; rdM = ''; save(); const y = scrollY; render(); scrollTo(0, y); app.querySelector(`[data-a=rdd][data-v="${v}"]`)?.focus({ preventScroll: true }); },
-  async rdcal() {
-    let m = 'ok'; if (DL === undefined) await Promise.race([dlP, new Promise(r => setTimeout(r, 4000))]);
-    if (!DL) m = 'off'; else try { await DL.save({ filename: 'study-reminder.ics', data: rdIcs() }); } catch (e) { m = e?.code === 'declined' ? 'no' : e?.code === 'rate_limited' ? 'wait' : 'off'; }
-    if (!document.getElementById('rdb')) return; rdM = m; if (m === 'ok') { S.rd = { ...rdO(), in: 1 }; save(); } const y = scrollY; render(); scrollTo(0, y); rdM = ''; app.querySelector('[data-a=rdcal]')?.focus({ preventScroll: true });
-  },
-  async wkcal() {
-    const id = wv.id; let m = 'ok';
-    if (DL === undefined) await Promise.race([dlP, new Promise(r => setTimeout(r, 4000))]);
-    if (!DL) m = 'off'; else try { await DL.save({ filename: 'deadline.ics', data: icsText(id) }); } catch (e) { m = e?.code === 'declined' ? 'no' : e?.code === 'rate_limited' ? 'wait' : 'off'; }
-    if (wv.id !== id || wv.form || !app.querySelector('[data-a=wkcal]')) return;
-    wv.cal = m; render(); app.querySelector('[data-a=wkcal]')?.focus({ preventScroll: true });
-  },
+  rdgo() { go('ratio'); document.getElementById('rdb')?.scrollIntoView(); }, rdin() { S.rd = { ...rdO(), in: 1 }; save(); const y = scrollY; render(); scrollTo(0, y); },
+  rdd(v) { const o = rdO(), i = +v, r = o.r.includes(i) ? o.r.filter(x => x !== i) : o.r.concat(i); if (r.length < 7) S.rd = { ...o, r }; save(); const y = scrollY; render(); scrollTo(0, y); app.querySelector(`[data-a=rdd][data-v="${v}"]`)?.focus({ preventScroll: true }); },
   wkseen(v) { S.wk[v].seen = wkTrig(S.wk[v]); save(); render(); app.querySelector('[data-a=wkseen],[data-a=start]')?.focus({ preventScroll: true }); },
   wktick(v) { const o = S.wk[wv.id], x = o.st[+v]; x[2] = x[2] ? 0 : 1; if (x[2]) wkLog(wv.id); else o.done = ''; wv.said = x[2] ? '끝낸 단계로 표시했어요.' : ''; save(); render(); },
   wkday() { wkLog(wv.id); wv.said = '오늘 몫을 기록했어요. 이 단계는 내일 또 나와요.'; save(); render(); },
@@ -1320,15 +1277,15 @@ function wuBox() { // 단원을 여러 개 고르는 칸. wd.uo: 펼쳤는지
   return `<div class="gap" style="gap:12px" id="wub"><div class="row" style="gap:10px"><button class="b s" data-a="wuo" aria-expanded="${!!wd.uo}">${wd.uo ? '단원 접기' : '단원 고르기'}</button>${a.length ? `<span><b>${a.length}단원</b>을 골랐어요.</span><button class="b s" data-a="wuc">고른 단원 비우기</button>` : '<span class="sm mu">여러 개를 함께 고를 수 있어요. 안 고르면 전체예요.</span>'}</div>
   ${wd.uo ? wuG().map(([k, t, us]) => { const m = us.filter(u => a.includes(u.id)).length; return `<div class="gap ${us[0].s}" style="gap:8px"><div class="row" style="gap:10px"><h3>${t}</h3><button class="b s" data-a="wug" data-v="${k}"${m === us.length ? ' disabled' : ''} aria-label="${t} 모두 고르기">모두 고르기</button><button class="b s" data-a="wur" data-v="${k}"${m ? '' : ' disabled'} aria-label="${t} 전체 제거">전체 제거</button></div><div class="row" role="group" aria-label="${t} 단원" style="gap:8px">${us.map(u => `<button class="chip" data-a="wu" data-v="${u.id}" aria-pressed="${a.includes(u.id)}">${u.t}</button>`).join('')}</div></div>`; }).join('') : ''}</div>`;
 }
-/* 단어 알림. 오늘 탭에 띄우는 것과, 휴대폰 캘린더에 넣어 앱을 닫아도 울리는 것 두 가지.
-   S.vr: {t 시각, r 쉬는 요일들, in 캘린더에 넣었음, off 오늘 탭에 안 띄움, x 오늘은 그만 보기를 누른 날}, S.fd: 마지막으로 단어를 외운 날 */
+/* 단어 알림. 오늘 탭에 띄우는 것과, 정한 시각에 앱이 알리는 것 두 가지.
+   S.vr: {t 시각, r 쉬는 요일들, off 오늘 탭에 안 띄움, x 오늘은 그만 보기를 누른 날}, S.fd: 마지막으로 단어를 외운 날 */
 const vrDue = () => wAll().filter(wDue).length, vrOn = () => { const o = vrO(); if (o.off || o.x === day() || o.r.includes(new Date().getDay())) return false; if (fp().k !== 'lap') return S.fd !== day(); const V = vLap(); return S.fd === day() ? V.now > 0 : V.now > 0 || vrDue() > 0; };
 const vrNote = () => { if (!vrOn()) return ''; const n = vrDue(), F = S.fc, V = fp().k === 'lap' ? vLap() : null; return `<div class="start gap" role="region" aria-label="단어 알림"><p><b>${V && V.n && V.now ? `오늘 새 단어가 ${V.now}개 남았어요.` : '오늘 단어를 아직 안 외웠어요.'}</b> ${F && F.i < F.ks.length && !(V && V.n && V.now) ? `지난번에 하던 카드가 ${F.ks.length - F.i}장 남았어요.` : V ? (V.n && V.now ? '마저 보면 1회독에 딱 맞아요.' : [V.now && `새 단어 ${V.now}개`, n && `다시 볼 단어 ${Math.min(n, wRv(V.g))}개`].filter(Boolean).join(', ') + '예요.') : n ? `다시 볼 때가 된 단어가 ${n}개 있어요.` : `카드 ${Math.min(fp().n, wAll().length)}장이면 돼요.`}</p><div class="row"><button class="b p" data-a="vrgo">단어 외우기</button><button class="b s q" data-a="vrx">오늘은 그만 보기</button></div></div>`; };
 function vrBox() {
-  const o = vrO(), n = 7 - o.r.length;
-  return `<div class="mock gap" id="vrb"><h2>단어 외우기 알림</h2><p>단어를 안 외운 날에는 오늘 탭에 알려 줘요. ${ntCan || ntAdd ? '알림을 켜면 정한 시각에 앱이 알려 주고, 이미 외운 날에는 안 보내요.' : '앱을 닫아도 알림을 받으려면 <b>휴대폰 캘린더</b>에 한 번 넣으세요.'}</p><div class="row" role="group" aria-label="오늘 탭 알림"><button class="chip" data-a="vroff" data-v="0" aria-pressed="${!o.off}">오늘 탭에 띄우기</button><button class="chip" data-a="vroff" data-v="1" aria-pressed="${!!o.off}">안 띄우기</button></div>
+  const o = vrO();
+  return `<div class="mock gap" id="vrb"><h2>단어 외우기 알림</h2><p>단어를 안 외운 날에는 오늘 탭에 알려 줘요. 알림을 켜면 정한 시각에 앱이 알려 주고, 이미 외운 날에는 안 보내요.</p><div class="row" role="group" aria-label="오늘 탭 알림"><button class="chip" data-a="vroff" data-v="0" aria-pressed="${!o.off}">오늘 탭에 띄우기</button><button class="chip" data-a="vroff" data-v="1" aria-pressed="${!!o.off}">안 띄우기</button></div>
   <label class="f">알릴 시각<input id="vrt" type="time" value="${o.t}" style="max-width:180px"></label><div class="gap" style="gap:8px"><p class="sm">알릴 요일</p><div class="row" role="group" aria-label="단어를 알릴 요일" style="gap:8px">${WDO.map(i => `<button type="button" class="chip" data-a="vrd" data-v="${i}" aria-pressed="${!o.r.includes(i)}">${WD[i]}</button>`).join('')}</div></div>
-  ${ntBox('words', `${calB('vrcal', `${n === 7 ? '매일' : `일주일에 ${n}일`} ${o.t}에 알림 넣기`, rdG(1), 'vrg')}${calN()}<p class="sm" role="status">${RDM[vrM] || (o.in ? '캘린더에 넣었어요.' : '')}</p><p class="sm mu">휴대폰에서 누르세요. 시각이나 요일을 바꾸면 캘린더에서 예전 일정을 지우고 다시 넣어야 해요. 그날 단어를 이미 외웠어도 캘린더 알림은 와요. 구글 캘린더에서는 저장하기 전에 알림이 ‘0분 전’인지 확인하세요.</p>`)}</div>`;
+  ${ntBox('words')}</div>`;
 }
 function vLapSay(V, P) {
   const e = V.L.c ? `${lapD(V.L.days)}쯤` : '2주 안에';
@@ -1387,7 +1344,7 @@ function wxReset(xs) {
   if (F) { const o = F.ks.map((k, i) => [k, F.r[i], i < F.i]).filter(([k, , seen]) => !seen || !ks.has(k)); F.ks = o.map(x => x[0]); F.r = Object.fromEntries(o.flatMap((x, i) => x[1] === undefined ? [] : [[i, x[1]]])); F.i = o.filter(x => x[2]).length; F.b = null; }
 }
 const wxDraw = t => { wxA = 0; wxSaid = t; save(); const y = scrollY; render(); scrollTo(0, y); (app.querySelector('[data-a=wxnew]') || app.querySelector(`[data-a=wf][data-v="${wd.f}"]`))?.focus({ preventScroll: true }); };
-const vrSet = (x, a, v) => { S.vr = { ...vrO(), ...x }; vrM = ''; save(); const y = scrollY; render(); scrollTo(0, y); a && app.querySelector(`[data-a=${a}][data-v="${v}"]`)?.focus({ preventScroll: true }); };
+const vrSet = (x, a, v) => { S.vr = { ...vrO(), ...x }; save(); const y = scrollY; render(); scrollTo(0, y); a && app.querySelector(`[data-a=${a}][data-v="${v}"]`)?.focus({ preventScroll: true }); };
 /* 카드 수의 −와 +. 한 번 누르면 다섯 장, 누르고 있으면 계속 바뀌고 오래 누를수록 빨라진다. 누르는 동안 화면을 다시 그리면 손가락 밑의 단추가 바뀌므로 숫자만 고친다 */
 const fcH = { t: 0, held: 0, on: 0 };
 function fcStep(d, k) { // k의 배수로 맞춰 한 칸. 끝이면 false
@@ -1411,13 +1368,8 @@ const FCACT = {
   wxnew(v) { const x = wOf(v); if (!x) return; wxReset([x]); if (S.fc && !S.fc.ks.length) { S.fc = null; if (ses && ses.k === 'fc') go('words'); } wxDraw(`<b lang="en">${x.en}</b> 단어를 처음 상태로 되돌렸어요.`); },
   wxundo() { if (!wxB) return; for (const k in wxB.c) S.cards[k] = wxB.c[k]; S.fc = wxB.fc && JSON.parse(wxB.fc); wxB = null; wxDraw('기록을 다시 살렸어요.'); },
   wxall(v) { if (v === undefined || v === '0') { wxA = v === undefined ? 1 : 0; wxSaid = ''; wxB = null; const y = scrollY; render(); scrollTo(0, y); app.querySelector('[data-a=wxall]')?.focus({ preventScroll: true }); return; } const a = wordList(wd).filter(x => wSt(x) === wd.f); wxReset(a); if (S.fc && !S.fc.ks.length) S.fc = null; wxDraw(`${a.length}개를 처음 상태로 되돌렸어요.`); },
-  vrgo() { if (S.fc && S.fc.i < S.fc.ks.length) return ACT.fcgo(); go('words'); document.getElementById('vb')?.scrollIntoView(); }, vrx() { vrSet({ x: day() }); }, vroff(v) { vrSet({ off: +v }, 'vroff', v); }, vrg() { S.vr = { ...vrO(), in: 1 }; save(); },
-  vrd(v) { const o = vrO(), i = +v, r = o.r.includes(i) ? o.r.filter(x => x !== i) : o.r.concat(i); vrSet(r.length < 7 ? { r, in: 0 } : {}, 'vrd', v); },
-  async vrcal() {
-    let m = 'ok'; if (DL === undefined) await Promise.race([dlP, new Promise(r => setTimeout(r, 4000))]);
-    if (!DL) m = 'off'; else try { await DL.save({ filename: 'word-reminder.ics', data: rdIcs(1) }); } catch (e) { m = e?.code === 'declined' ? 'no' : e?.code === 'rate_limited' ? 'wait' : 'off'; }
-    if (!document.getElementById('vrb')) return; vrM = m; if (m === 'ok') { S.vr = { ...vrO(), in: 1 }; save(); } const y = scrollY; render(); scrollTo(0, y); vrM = ''; app.querySelector('[data-a=vrcal]')?.focus({ preventScroll: true });
-  },
+  vrgo() { if (S.fc && S.fc.i < S.fc.ks.length) return ACT.fcgo(); go('words'); document.getElementById('vb')?.scrollIntoView(); }, vrx() { vrSet({ x: day() }); }, vroff(v) { vrSet({ off: +v }, 'vroff', v); },
+  vrd(v) { const o = vrO(), i = +v, r = o.r.includes(i) ? o.r.filter(x => x !== i) : o.r.concat(i); vrSet(r.length < 7 ? { r } : {}, 'vrd', v); },
   fck(v) { fp().k = v; save(); wdraw('fck', v); }, fcn(v) { if (fcH.held) { fcH.held = 0; return; } fcStep(Math.sign(+v), 5); fcSet(); save(); }, fcd(v) { fp().d = v; save(); wdraw('fcd', v); },
   fcnew() { const o = fp(), p = fcPool(), ks = (o.k === 'lap' ? p : p.slice(0, o.n)).map(x => wKeys(x)[0]); if (!ks.length) return; S.fc = { ks, i: 0, rd: 1, r: {}, d: o.d }; save(); fcOpen(); }, fcgo() { fcOpen(); if (S.fc.i >= S.fc.ks.length) { ses.step = 'end'; render(); } },
   fcopen() { ses.open = 1; render(); }, fcr(v) { fcRate(+v); }, fcmore() { const F = S.fc, L = F.ks.filter((_, i) => F.r[i] === 0).concat(F.ks.filter((_, i) => F.r[i] === 1)); S.fc = { ks: mix(L), i: 0, rd: F.rd + 1, r: {}, d: F.d }; save(); fcOpen(); },
@@ -2142,7 +2094,7 @@ const GACT = {
    이 기기에서 켰는지는 oreumak-nt {on, ep 알림 주소, sig 서버에 마지막으로 알린 시각들}에 둔다. 무엇을 알릴지는 IndexedDB의 nt에 적고 sw.js가 읽는다. 서버로는 시각만 간다.
    30일치만 넣으므로 한 달 넘게 앱을 안 열면 알림도 멈춘다. S.vr.p: 단어 알림. 0이면 끔, 알림을 켜면 저절로 같이 온다 */
 const PU = WEB && window.IEN_PUSH || '', ntHas = WEB && !INAPP && 'serviceWorker' in navigator && 'indexedDB' in window, ntAdd = ntHas && PU && IOS && !HOME, ntCan = ntHas && !ntAdd && 'Notification' in window && (PU ? 'PushManager' in window : matchMedia('(hover: hover) and (pointer: fine)').matches);
-const ntL = () => LS('oreumak-nt') || {}, ntOn = () => ntCan && Notification.permission === 'granted' && !!ntL().on; let ntM = '', ntT = 0, ntB = 0, ntO = 0;
+const ntL = () => LS('oreumak-nt') || {}, ntOn = () => ntCan && Notification.permission === 'granted' && !!ntL().on; let ntM = '', ntT = 0, ntB = 0;
 function ntList() {
   if (!S.cfg) return []; const L = [], n = Date.now(), T = day(), w = d => new Date(d + 'T00:00').getDay(), add = (d, t, k, h, b, u) => { const a = +new Date(d + 'T' + t); if (a > n) L.push({ a: Math.round(a / 6e4), k, t: h, b, u }); }, R = rdO(), W = vrO(), did = S.plan?.date === T && S.plan.items.length && S.plan.items.every(i => i.done);
   for (let i = 0; i < 30; i++) {
@@ -2245,13 +2197,14 @@ async function awBack() {
   if (ok && seen) LS('oreumak-awn', n + 1); const e = document.getElementById('awd'); if (e) e.textContent = awD;
 }
 const awRow = () => !(PU && (ntCan || ntAdd)) ? '' : ntAdd ? '<p class="sm">홈 화면에 추가한 앱으로 열면, 다른 앱으로 나갔을 때 알림으로 불러 줘요.</p>' : `<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b>나가면 알림으로 부르기</b>${ntOn() ? `<button type="button" class="b s sw" style="flex:none" data-a="awt" aria-pressed="${S.aw !== 0}" aria-label="나가면 알림으로 부르기">${S.aw !== 0 ? '켜짐' : '꺼짐'}</button>` : '<button type="button" class="b s" style="flex:none" data-a="nton" data-v="lock">알림 켜기</button>'}</div><p class="sm nts" role="status">${ntM || '다른 앱으로 나가면 바로 부르고, 시간이 얼마나 늘었는지 알려 줘요.'}</p>`;
-// 알림 칸. k 어디에 넣는지, cal 캘린더 단추. 앱을 닫아도 알림이 오면 캘린더는 접어 둔다
-const ntBox = (k, cal) => {
-  const say = ntM ? `<p class="sm nts" role="status">${ntM}</p>` : '<p class="sm nts" role="status"></p>', C = `<details class="ntc"${ntO ? ' open' : ''}><summary>휴대폰 캘린더로 받기</summary><div class="gap" style="gap:8px;padding-top:8px">${cal}</div></details>`;
-  if (ntAdd) return `<p><b>아이폰과 아이패드에서는 홈 화면에 추가해야 알림을 받을 수 있어요.</b> 사파리의 공유 버튼에서 ‘홈 화면에 추가’를 고르고, 그 아이콘으로 열어서 알림을 켜세요.</p>${C}`;
-  if (!ntCan) return cal;
+// 알림 칸. k 어디에 넣는지. 알림을 못 보내는 화면이면 어디에서 열어야 하는지 알려 준다
+const ntNo = () => !WEB ? '알림은 앱의 웹 주소에서 받을 수 있어요. <a href="https://alexhongdev.github.io/ien-mate/" target="_blank" rel="noopener">alexhongdev.github.io/ien-mate</a>에서 여세요.' : INAPP ? '지금은 다른 앱 안에서 열려서 알림을 받을 수 없어요. 사파리나 크롬에서 여세요.' : IOS ? '이 기기에서는 알림을 받을 수 없어요. 설정에서 iOS를 최신으로 업데이트한 다음 다시 여세요.' : '이 브라우저에서는 알림을 받을 수 없어요. 크롬에서 여세요.';
+const ntBox = k => {
+  const say = ntM ? `<p class="sm nts" role="status">${ntM}</p>` : '<p class="sm nts" role="status"></p>';
+  if (ntAdd) return `<p><b>아이폰과 아이패드에서는 홈 화면에 추가해야 알림을 받을 수 있어요.</b> 사파리의 공유 버튼에서 ‘홈 화면에 추가’를 고르고, 그 아이콘으로 열어서 알림을 켜세요.</p>`;
+  if (!ntCan) return `<p class="sm">${ntNo()}</p>`;
   const on = ntOn(), W = k === 'words' && on && vrO().p === 0;
-  return `<div class="row">${!on ? `<button type="button" class="b p" data-a="nton" data-v="${k}">알림 켜기</button>` : W ? '<button type="button" class="b p" data-a="ntw" data-v="1">단어 알림 켜기</button>' : `<b>${PU ? '알림이 켜져 있어요. 앱을 닫아도 와요.' : '알림이 켜져 있어요. 이 창을 열어 두면 와요.'}</b>`}</div>${on && k === 'study' ? '<div class="row"><button type="button" class="b s" data-a="nttest">시험 알림 보내기</button><button type="button" class="b s" data-a="ntoff">알림 끄기</button></div>' : on && k === 'words' && !W ? '<div class="row"><button type="button" class="b s" data-a="ntw" data-v="0">단어 알림 끄기</button></div>' : ''}${say}${PU ? C : `<p class="sm">창을 닫아 둘 때도 받으려면 휴대폰 캘린더에 넣으세요.</p>${cal}`}`;
+  return `<div class="row">${!on ? `<button type="button" class="b p" data-a="nton" data-v="${k}">알림 켜기</button>` : W ? '<button type="button" class="b p" data-a="ntw" data-v="1">단어 알림 켜기</button>' : `<b>${PU ? '알림이 켜져 있어요. 앱을 닫아도 와요.' : '알림이 켜져 있어요. 이 창을 열어 두면 와요.'}</b>`}</div>${on && k === 'study' ? '<div class="row"><button type="button" class="b s" data-a="nttest">시험 알림 보내기</button><button type="button" class="b s" data-a="ntoff">알림 끄기</button></div>' : on && k === 'words' && !W ? '<div class="row"><button type="button" class="b s" data-a="ntw" data-v="0">단어 알림 끄기</button></div>' : ''}${say}`;
 };
 /* ---------- 이 문제 이상해요 ----------
    보이는 문제 글과 까닭을 복사하고 제작자의 구글 폼을 연다. 폼의 '내용' 칸에 붙여 넣어 제출한다 */
@@ -2357,7 +2310,7 @@ const fmLock = u => fmOn() && !okd(u) && total(todo()) > 0 && !S.st.by.includes(
 const fmT = t => { const [h, m] = t.split(':').map(Number); return `${h < 12 ? '오전' : '오후'} ${h % 12 || 12}시${m ? ' ' + m + '분' : ''}`; };
 const rsSay = r => WDO.filter(i => r.includes(i)).map(i => WD[i]).join('·') + '요일', fmSay = c => `${(r => !r.length ? '매일' : r.length === 1 ? rsSay(r) + '만 쉬고 매일' : rsSay(r) + '은 쉬고 나머지 날')(rsOf(c))} ${fmT(c.t)}, ${c.n}칸 이상`;
 const fmKept = () => { let n = 0, d = addD(day(), -1); while (S.st.h[d] && S.st.h[d] !== 'n') { if (S.st.h[d] === 'y') n++; d = addD(d, -1); } return n + ((S.st.k[day()] || 0) >= S.st.c.n ? 1 : 0); };
-let fv = { said: '', cal: '', rs: '' }, lk = null;
+let fv = { said: '', rs: '' }, lk = null;
 function fmBar() { // 오늘 탭 맨 위
   if (!fmOn()) return ''; const c = S.st.c, n = S.st.k[day()] || 0, nxt = S.st.e > day(), rest = isRest(day(), c) && !nxt, ok = n >= c.n, late = !ok && !nxt && new Date().toTimeString().slice(0, 5) >= c.t, w = fmDue();
   return `<div class="fmb gap" id="fmb"><div class="row" style="justify-content:space-between"><div style="flex:1 1 240px"><h2 style="font-size:21px">${rest ? '오늘은 쉬는 날이에요' : ok ? '오늘 약속을 지켰어요' : late ? '약속한 시간이 지났어요' : nxt ? '약속은 내일부터 시작이에요' : `오늘 약속: ${fmT(c.t)}, ${c.n}칸`}</h2><p>${rest ? '쉬어도 약속을 지킨 거예요. 하고 싶으면 해도 돼요.' : ok ? `${fmKept()}일째 지키고 있어요.` : late ? `지금 ${c.n - n}칸만 해도 오늘 약속을 지킨 거예요.` : `${n ? `${n}칸 했어요. ` : ''}${total(todo()) && !S.st.by.includes(day()) ? '복습을 끝내야 새 단원이 열려요.' : '새 단원이 열려 있어요.'}`}</p></div><button class="b s" data-a="go" data-v="fm">지금 잠그기</button></div>${w ? `<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding-top:12px"><p style="flex:1 1 240px"><b>지난주 보고를 보낼 때예요.</b></p><button class="b" data-a="go" data-v="fm">보고 보기</button></div>` : ''}</div>`;
@@ -2368,7 +2321,7 @@ function fmGate() {
   const L = fmMiss(), a = md(L[0]), z = md(L[L.length - 1]);
   return `<section class="w"><div class="study"><h1>${L.length > 1 ? `${a}부터 ${z}까지, ${L.length}일을 못 지켰어요` : `${a}, 약속을 못 지켰어요`}</h1><p>벌은 없고 밀린 공부도 쌓이지 않아요. 왜 못 했는지 한 줄만 적으면 오늘 공부로 넘어가요.</p><form id="fgf" class="gap"><div class="row" role="group" aria-label="자주 있는 이유" style="gap:8px">${['깜빡했어요', '바빴어요', '하기 싫었어요', '너무 어려웠어요', '아팠어요'].map(x => `<button type="button" class="chip" data-a="fmr" data-v="${x}">${x}</button>`).join('')}</div><label class="f">이유 한 줄<input id="fgr" maxlength="120" required autocomplete="off" placeholder="예: 학원이 늦게 끝나서 잠들었어요"></label><p class="sm" id="fgs" role="status"></p><div><button class="b p">적었어요, 오늘 공부로</button></div></form></div></section>`;
 }
-const fmTip = r => /깜빡|까먹|잊/.test(r) ? '약속 시간을 휴대폰 캘린더에 넣어 두면 덜 잊어요. 강제 모드 화면에 버튼이 있어요.' : /바빴|바빠|시간/.test(r) ? '자주 바쁜 시간이라면 약속 시각을 옮기는 게 나아요.' : /싫|귀찮/.test(r) ? '하기 싫은 날은 5분만 한다고 생각하고 시작해 보세요. 시작하는 게 제일 어려워요.' : /어려/.test(r) ? '어려워서 미뤘다면 그 단원 앞의 단원부터 다시 봐도 돼요.' : /아팠|아파|아프/.test(r) ? '아플 때는 쉬는 게 맞아요. 몸이 나을 때까지 칸을 줄이거나 강제 모드를 꺼도 괜찮아요.' : '';
+const fmTip = r => /깜빡|까먹|잊/.test(r) ? '약속 시각 알림을 켜 두면 덜 잊어요. 강제 모드 화면에 버튼이 있어요.' : /바빴|바빠|시간/.test(r) ? '자주 바쁜 시간이라면 약속 시각을 옮기는 게 나아요.' : /싫|귀찮/.test(r) ? '하기 싫은 날은 5분만 한다고 생각하고 시작해 보세요. 시작하는 게 제일 어려워요.' : /어려/.test(r) ? '어려워서 미뤘다면 그 단원 앞의 단원부터 다시 봐도 돼요.' : /아팠|아파|아프/.test(r) ? '아플 때는 쉬는 게 맞아요. 몸이 나을 때까지 칸을 줄이거나 강제 모드를 꺼도 괜찮아요.' : '';
 function lockView() {
   const u = lk && BY[lk.u]; if (!u) return V.today(); const t = todo(), n = total(t), L = fmLeft();
   return `<section class="w"><div class="study ${u.s}"><div><p class="nm">${nmW(u.s)}</p><h1>복습을 끝내면 ‘${u.t}’${JO(u.t)} 열려요</h1></div><p>오늘 복습이 <b>${n}개</b> 남았어요. 약 ${mint(t)}분이에요.</p><div class="row"><button class="b p" data-a="rev" data-v="all">복습 시작하기</button><button class="b" data-a="go" data-v="today">오늘로</button></div><div class="mock gap" style="max-width:none"><h2 style="font-size:19px">수업 때문에 급하다면</h2>${L > 0 ? `<p>일주일에 두 번까지 잠금을 풀 수 있어요. 이번 주에 <b>${L}번</b> 남았어요. 풀면 오늘 하루는 새 단원이 다 열려요.</p><div><button class="b s" data-a="fmopen">오늘만 잠금 풀기</button></div>` : '<p>이번 주에는 두 번을 다 썼어요. 월요일에 다시 생겨요. 예습은 잠겨 있어도 할 수 있어요.</p>'}</div></div></section>`;
@@ -2413,7 +2366,7 @@ function fmView() {
   return `<section class="w gap" style="gap:34px">${backB()}<div class="gap" style="gap:6px"><h1>강제 모드</h1><p>지금 약속: <b>${fmSay(f.c)}</b></p>${f.p ? `<p>내일부터: <b>${fmSay(f.p)}</b></p>` : ''}${f.off ? '<p><b>내일부터 꺼져요.</b> 오늘까지는 그대로예요.</p>' : ''}</div>${lkBox()}
   <div class="gap" id="rep"><div><h2>주간 보고${due ? ' <span class="sm" style="font-weight:500">지난주</span>' : ' <span class="sm" style="font-weight:500">이번 주, 진행 중</span>'}</h2><p class="mu">친구나 부모님처럼 기다려 줄 사람을 한 명 정해서 매주 보내세요. 저절로 보내지지는 않아요.</p></div><pre class="rep" id="rpt">${esc(txt)}</pre><div class="row"><button class="b p" data-a="fmsend" data-v="${due}">복사해서 보내기</button><button class="chip" data-a="fmwhy" aria-pressed="${!!fv.why}">못 지킨 이유도 넣기</button></div><p class="sm" role="status">${fv.rs}</p></div>
   <div class="gap"><h2>약속을 지킨 날</h2><div class="fmd">${D.map(d => { const x = d === day() ? ((f.k[d] || 0) >= f.c.n ? 'y' : 't') : f.h[d] || ''; return `<span class="x${x}" title="${md(d)}"><b>${+d.slice(8)}</b><i role="img" aria-label="${md(d)} ${{ y: '지킴', n: '못 지킴', r: '쉬는 날', t: '오늘' }[x] || '기록 없음'}">${{ y: '✓', n: '×', r: '쉼', t: '오늘' }[x] || ''}</i></span>`; }).join('')}</div></div>
-  <div class="gap"><h2>약속 시각 알림 받기</h2>${ntCan ? '<p class="mu">알림을 켜 두면 약속 시각에 알려 줘요. 그날 약속을 이미 지켰으면 보내지 않아요.</p>' : ''}${ntBox('promise', `<p class="mu">약속 시각을 휴대폰 캘린더에 매주 되풀이되는 일정으로 넣어 두면 앱을 닫아도 알려 줘요.</p>${calB('fmcal', '휴대폰 캘린더에 넣기', fmG())}${calN()}<p class="sm" role="status">${fv.cal}</p><p class="sm mu">휴대폰에서 누르세요. 나중에 시각을 바꾸면 예전 일정을 지우고 다시 넣어야 해요.</p>`)}</div>
+  <div class="gap"><h2>약속 시각 알림 받기</h2>${ntCan || ntAdd ? '<p class="mu">알림을 켜 두면 약속 시각에 알려 줘요. 그날 약속을 이미 지켰으면 보내지 않아요.</p>' : ''}${ntBox('promise')}</div>
   <div class="gap"><h2>약속 바꾸기</h2>${form}</div>${rules}
   <div class="gap"><h2>강제 모드 끄기</h2><p class="mu">지금 꺼도 오늘까지는 그대로이고 내일부터 꺼져요.</p><div><button class="b s" data-a="fmoff">${f.off ? '끄지 않고 계속하기' : '내일부터 끄기'}</button></div></div></section>`;
 }
@@ -2429,12 +2382,6 @@ function fmWhy() {
   const r = document.getElementById('fgr').value.trim(); if (r.length < 3) { document.getElementById('fgs').textContent = '조금만 더 적어 주세요.'; return; }
   for (const d of fmMiss()) S.st.w[d] = r; fv.tip = fmTip(r); save(); go('today');
 }
-const fmG = () => { const x = fmIcs(), g = k => new RegExp('^' + k + ':(.*)$', 'm').exec(x)[1].trim(); return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(g('SUMMARY')) + '&dates=' + g('DTSTART') + '/' + g('DTEND') + '&recur=' + encodeURIComponent('RRULE:' + g('RRULE')) + '&details=' + encodeURIComponent(g('DESCRIPTION') + '\n' + APPU); };
-const fmIcs = () => {
-  const c = S.st.p || S.st.c; let d = day(); if (S.st.p || new Date().toTimeString().slice(0, 5) >= c.t) d = addD(d, 1); while (isRest(d, c)) d = addD(d, 1);
-  const [h, m] = c.t.split(':').map(Number), p2 = n => String(n).padStart(2, '0'), s = new Date(d + 'T' + c.t), e = new Date(+s + Math.min(c.n * BLOCK, 250) * 6e4), f = x => dstr(x).replace(/-/g, '') + 'T' + p2(x.getHours()) + p2(x.getMinutes()) + '00', B = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'].filter((_, i) => !rsOf(c).includes(i));
-  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//IEN Mate//KO', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT', 'UID:ienmate-promise-' + Date.now() + '@ienmate', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]|\.\d+/g, ''), 'DTSTART:' + f(s), 'DTEND:' + f(e), 'RRULE:FREQ=WEEKLY;BYDAY=' + B.join(','), `SUMMARY:공부 약속 ${c.n}칸 (IEN Mate)`, 'DESCRIPTION:앱을 열고 복습부터 시작하세요.', 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:공부할 시간이에요', 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
-};
 const FACT = {
   fmr(v) { const e = document.getElementById('fgr'); e.value = v; e.focus({ preventScroll: true }); },
   fmopen() { if (fmLeft() <= 0 || !lk) return; S.st.by = S.st.by.concat(day()).slice(-40); save(); const x = lk; lk = null; begin({ k: 'learn', u: x.u }, x.idx); },
@@ -2444,11 +2391,6 @@ const FACT = {
     if (!ok) { const x = document.createElement('textarea'); x.value = t; document.body.append(x); x.select(); try { ok = document.execCommand('copy') ? 1 : 0; } catch (e) {} x.remove(); }
     if (ok && v) { S.st.sent = v; save(); } fv.rs = ok ? '복사했어요. 카카오톡이나 문자에 붙여 넣어 보내세요.' : '복사하지 못했어요. 위의 글을 길게 눌러 직접 복사해 주세요.';
     if (view !== 'fm') return; const p = app.querySelector('#rep [role=status]'); if (p) p.textContent = fv.rs;
-  },
-  async fmcal() {
-    let m = '파일을 넘겼어요. 그 파일을 열고 캘린더 앱에서 ‘추가’를 누르면 끝나요.'; if (DL === undefined) await Promise.race([dlP, new Promise(r => setTimeout(r, 4000))]); const D = DL;
-    if (!D) m = '이 화면에서는 파일을 저장할 수 없어요. 휴대폰 알람 앱에서 같은 시각에 매일 울리게 맞춰도 돼요.'; else try { await D.save({ filename: 'study-promise.ics', data: fmIcs() }); } catch (e) { m = e?.code === 'declined' ? '저장을 취소했어요. 필요하면 다시 눌러 주세요.' : '지금은 저장하지 못했어요. 잠시 뒤에 다시 눌러 주세요.'; }
-    fv.cal = m; if (view !== 'fm') return; const y = scrollY; render(); scrollTo(0, y); app.querySelector('[data-a=fmcal]')?.focus({ preventScroll: true });
   },
   fmoff() { S.st.off = S.st.off ? '' : day(1); save(); const y = scrollY; render(); scrollTo(0, y); app.querySelector('[data-a=fmoff]').focus({ preventScroll: true }); }
 };
@@ -2750,7 +2692,7 @@ function render() {
 }
 // 탭에 없는 화면은 어느 탭에서 왔는지 기억했다가 왼쪽 위의 뒤로 단추로 돌아간다
 const BKD = { hub: 'units', setup: 'ratio', sum: 'review' }, bkv = {}, backB = x => { const b = `<button class="b s q bk" data-a="go" data-v="${bkv[view] || BKD[view] || 'today'}">뒤로</button>`; return x ? b : `<div>${b}</div>`; };
-const go = v => { knS = null; if (!TABS[v] && TABS[view] && !ses) bkv[v] = view; if (v !== 'today') fv.tip = ''; if (v !== 'fm') { fv.said = fv.cal = fv.rs = fv.tt = ''; } if (v === 'write' && !ES().length) v = 'today'; sdr = null; wxA = 0; wxSaid = ''; wxB = null; smsg = ''; view = v; ses = null; ask = wrO = wrA = 0; wrU = null; if (location.hash !== '#' + v) try { history.replaceState(null, '', '#' + v); } catch (e) {} render(); scrollTo(0, 0); };
+const go = v => { knS = null; if (!TABS[v] && TABS[view] && !ses) bkv[v] = view; if (v !== 'today') fv.tip = ''; if (v !== 'fm') { fv.said = fv.rs = fv.tt = ''; } if (v === 'write' && !ES().length) v = 'today'; sdr = null; wxA = 0; wxSaid = ''; wxB = null; smsg = ''; view = v; ses = null; ask = wrO = wrA = 0; wrU = null; if (location.hash !== '#' + v) try { history.replaceState(null, '', '#' + v); } catch (e) {} render(); scrollTo(0, 0); };
 const ACT = {
   ptab() { ptOpen(); }, refr() { refr(); },
   fmrd(v) { // 쉬는 요일을 켜고 끈다. 다 쉬면 약속이 없으니 하루는 남긴다
@@ -2859,8 +2801,8 @@ app.addEventListener('click', e => {
   if (!e.target.closest('button,a,input,label')) { const r = e.target.closest('.un.tap'), t = r && r.querySelector('button,input'); if (t) return t.click(); } // 단원은 줄 어디를 눌러도 열린다
   const b = e.target.closest('[data-a]'); if (b && !b.disabled) { const f = () => ACT[b.dataset.a](b.dataset.v, b); LVA[b.dataset.a] ? lvAsk(f, 0, b.dataset.a) : f(); } });
 app.addEventListener('change', e => {
-  if (e.target.id === 'vrt') { if (/^\d\d:\d\d$/.test(e.target.value)) { vrSet({ t: e.target.value, in: 0 }); document.getElementById('vrt')?.focus({ preventScroll: true }); } return; }
-  if (e.target.id === 'rdt') { if (/^\d\d:\d\d$/.test(e.target.value)) { S.rd = { ...rdO(), t: e.target.value, in: 0 }; save(); const y = scrollY; render(); scrollTo(0, y); document.getElementById('rdt')?.focus({ preventScroll: true }); } return; }
+  if (e.target.id === 'vrt') { if (/^\d\d:\d\d$/.test(e.target.value)) { vrSet({ t: e.target.value }); document.getElementById('vrt')?.focus({ preventScroll: true }); } return; }
+  if (e.target.id === 'rdt') { if (/^\d\d:\d\d$/.test(e.target.value)) { S.rd = { ...rdO(), t: e.target.value }; save(); const y = scrollY; render(); scrollTo(0, y); document.getElementById('rdt')?.focus({ preventScroll: true }); } return; }
   if (e.target.dataset.kn) { if (!knS) return; e.target.checked ? knS.add(e.target.dataset.kn) : knS.delete(e.target.dataset.kn); document.getElementById('knq').innerHTML = knBar(); return; }
   if (e.target.dataset.mk) { S.mx.ck[e.target.dataset.mk] = +e.target.value; save(); mxSum(); return; }
   if (e.target.id === 'lby') { S.cfg.lap = { ...lapO(), by: e.target.value }; save(); const y = scrollY; render(); scrollTo(0, y); document.getElementById('lby')?.focus({ preventScroll: true }); return; }
@@ -2907,7 +2849,6 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && !s
 // 연결이 돌아오거나 화면을 다시 열면 못 올린 기록을 올리고, 화면을 떠날 때는 기다리지 않고 바로 저장한다
 const svBack = () => { if (FBK) return void pull(); if (canCloud && !noW && S.rev > (sy() || 0)) { pushN = 0; push(); } };
 addEventListener('online', svBack); addEventListener('online', ntSoon); document.addEventListener('visibilitychange', () => { if (document.hidden) { if (ntOn()) ntSync(); } else ntSoon(); });
-app.addEventListener('toggle', e => { if (e.target.matches?.('.ntc')) ntO = e.target.open; }, true);
 if (ntHas) navigator.serviceWorker.addEventListener('message', e => { const v = e.data?.go; if (S.cfg && !S.lk && TABS[v] && v !== view) lvAsk(() => go(v), () => {}); }); addEventListener('pagehide', () => mirror(1));
 document.addEventListener('visibilitychange', () => { if (document.hidden) { mirror(1); if (canCloud && !noW && S.rev > (sy() || 0)) push(); } else svBack(); });
 addEventListener('storage', e => { // 같은 브라우저의 다른 탭에서 저장했을 때
