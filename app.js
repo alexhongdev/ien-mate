@@ -1358,16 +1358,51 @@ function fcPool() { // 추천: 오늘 다시 볼 것, 배운 단원의 새 단�
   const a = wordList({ ...wd, q: '', o: 'unit' }), k = fp().k; if (k === 'all') return mix(a); if (k === 'n') return a.filter(x => wBox(x) < 0); const weak = a.filter(x => wBox(x) === 0).concat(a.filter(x => wBox(x) === 1)); if (k === 'w') return weak;
   const due = a.filter(wDue), nw = a.filter(x => wBox(x) < 0), st = nw.filter(x => x.us.some(u => S.units[u.id])); return [...new Set(due.concat(st, nw, weak))];
 }
-function wRate(ks, v, again) { // v 2 알고 있음, 1 애매함, 0 잘 모르겠음. again: 오늘 이미 틀렸던 단어라 내일 한 번 더 본다
+function wRate(ks, v, again) { // v: 3 쉬움(Easy), 2 알맞음(Good), 1 어려움(Hard), 0 다시(Again)
   const w = wOf(ks[0]); if (w && wBox(w) < 0) { vLap(); S.wn.n++; }
   for (const k of ks) {
-    const c = S.cards[k], nw = !c || unseen(c), n = c ? c[2] : 0, due = !nw && c[0] <= day(), s = nw ? 2 : Math.max(2, Math.min(c[1] + 1, 5));
-    if (v === 2) { if (again) S.cards[k] = [day(1), 2, n]; else if (nw || due || c[1] < 2) S.cards[k] = [later(STEP[s], k), s, n]; }
+    const c = S.cards[k], nw = !c || unseen(c), n = c ? c[2] : 0, due = !nw && c[0] <= day();
+    const sGood = nw ? 2 : Math.max(2, Math.min(c[1] + 1, 5));
+    const sEasy = nw ? 3 : Math.max(3, Math.min(c[1] + 2, 5));
+    if (v === 3) { S.cards[k] = [later(STEP[sEasy], k), sEasy, n]; }
+    else if (v === 2) { if (again) S.cards[k] = [day(1), 2, n]; else if (nw || due || c[1] < 2) S.cards[k] = [later(STEP[sGood], k), sGood, n]; }
     else if (v === 1) S.cards[k] = [later(again ? 1 : 2, k), 1, Math.max(n, 1)];
     else S.cards[k] = [day(1), 0, n + (again ? 0 : 1) || 1];
   }
 }
-const fcWhen = (x, v, again) => { if (again || !v) return '내일'; if (v === 1) return '2일쯤 뒤'; const c = wKeys(x).map(k => S.cards[k]).filter(y => y && !unseen(y)).sort((p, q) => q[1] - p[1])[0]; if (c && c[0] > day() && c[1] >= 2) return '예정대로'; return STEP[c ? Math.max(2, Math.min(c[1] + 1, 5)) : 2] + '일쯤 뒤'; };
+const fcWhen = (x, v, again, canRe) => {
+  if (v === 0) return canRe ? '< 1분 (다시)' : '내일';
+  if (v === 1) return again ? '내일' : '2일 뒤';
+  const c = wKeys(x).map(k => S.cards[k]).filter(y => y && !unseen(y)).sort((p, q) => q[1] - p[1])[0];
+  if (v === 3) return STEP[c ? Math.max(3, Math.min(c[1] + 2, 5)) : 3] + '일 뒤';
+  if (again) return '내일';
+  if (c && c[0] > day() && c[1] >= 2) return '예정대로';
+  return STEP[c ? Math.max(2, Math.min(c[1] + 1, 5)) : 2] + '일 뒤';
+};
+function ankiDecks() {
+  const rows = [['all', '전체 과목']].concat(SK.map(s => [s, SUBJECTS[s].ko]));
+  const stat = k => {
+    const a = wordList({ s: k, u: [], q: '', o: 'unit' });
+    let nw = 0, lrn = 0, rev = 0;
+    for (const x of a) {
+      const b = wBox(x);
+      if (b < 0) nw++;
+      else if (b <= 1) lrn++;
+      else if (wDue(x)) rev++;
+    }
+    return { total: a.length, nw, lrn, rev };
+  };
+  const F = S.fc;
+  return `<div class="ank-decks">
+  ${F && F.i < F.ks.length ? `<div class="start gap" style="margin-bottom:4px"><p><b>외우던 덱이 남아 있어요</b> (${F.i} / ${F.ks.length}장 진행 중)</p><div class="row"><button class="b p" data-a="fcgo">이어서 외우기</button><button class="b s" data-a="fcend">그만두기</button></div></div>` : ''}
+  <div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="margin:0">Anki 단어 덱</h2><span class="ank-cnt"><span class="ank-n">새 카드</span><span class="ank-l">학습·헷갈림</span><span class="ank-r">복습 대기</span></span></div>
+  ${rows.map(([k, t]) => {
+    const st = stat(k), cls = k === 'all' ? '' : k;
+    return `<div class="ank-row ${cls}"><div><b class="${cls ? 'nm' : ''}">${t}</b> <span class="sm mu">총 ${st.total}개</span></div><div class="ank-cnt" aria-label="새 카드 ${st.nw}, 학습 ${st.lrn}, 복습 ${st.rev}"><span class="ank-n">${st.nw}</span><span class="ank-l">${st.lrn}</span><span class="ank-r">${st.rev}</span></div><button class="b ${k === 'all' ? 'p' : 's'} ank-go" data-a="fcdeck" data-v="${k}"${st.total ? '' : ' disabled'}>바로 외우기</button></div>`;
+  }).join('')}
+  <div class="row" style="gap:8px;margin-top:4px"><button class="chip" data-a="fcd" data-v="en" aria-pressed="${fp().d === 'en'}">영어 → 뜻</button><button class="chip" data-a="fcd" data-v="ko" aria-pressed="${fp().d === 'ko'}">뜻 → 영어</button>${canSay ? `<button class="chip" data-a="fcau" aria-pressed="${fp().au !== 0}">🔊 자동 발음 ${fp().au !== 0 ? '켜짐' : '꺼짐'}</button>` : ''}</div>
+  </div>`;
+}
 const wUt = () => { const a = wU(wd), g = wd.s === 'all' ? '전체' : GSUB.find(g => g[0] === wd.s)[1] + ' 전체'; return !a.length ? g : a.length < 4 ? a.map(i => `‘${BY[i].t}’`).join(', ') : `‘${BY[a[0]].t}’ 외 ${a.length - 1}단원`; };
 const wuG = () => GSUB.flatMap(([k, t]) => (/base/.test(k) ? [0] : [1, 2]).map(m => [k + ':' + m, /base/.test(k) ? t : `${t} ${semN(k, m)}`, UNITS.filter(u => u.sem === m && inSub(u, k) && inSub(u, wd.s))])).filter(x => x[2].length);
 function wuBox() { // 단원을 여러 개 고르는 칸. wd.uo: 펼쳤는지
@@ -1403,28 +1438,42 @@ function vocBox() {
   ${o.k === 'auto' ? '<p class="sm mu">추천은 오늘 다시 볼 단어, 새 단어, 헷갈리는 단어 순서로 골라요.</p>' : ''}
   <div class="row">${n ? `<button class="b${F ? '' : ' p'}" data-a="fcnew"><span class="fcx"><span>카드 <span id="fcm">${n}</span>장 ${F ? '새로 ' : ''}시작하기</span><span aria-hidden="true">카드 ${'0'.repeat(String(p.length).length)}장 ${F ? '새로 ' : ''}시작하기</span></span></button>` : `<p>${{ lap: V && V.left ? '고른 범위에는 오늘 볼 단어가 없어요. 위에서 전체를 고르면 나와요.' : '오늘은 다시 볼 단어가 없어요.', n: '이 범위의 단어를 한 번씩 다 봤어요.', w: '이 범위에는 애매하거나 모르는 단어가 없어요.' }[o.k] || '이 범위에는 단어가 없어요.'}</p>`}${w ? `<button class="b s" data-a="voc">헷갈리는 단어 ${Math.min(5, w)}개 써 보기</button>` : ''}</div></div>`;
 }
-const fcOpen = () => { ses = { k: 'fc', qs: [], i: 0, t0: Date.now(), step: 'fc', open: 0 }; render(); scrollTo(0, 0); };
+const fcAutoSay = () => {
+  if (!canSay || fp().au === 0 || !ses || ses.k !== 'fc' || !S.fc || S.fc.i >= S.fc.ks.length) return;
+  const x = wOf(S.fc.ks[S.fc.i]); if (!x) return;
+  if (S.fc.d === 'en' && !ses.open || S.fc.d === 'ko' && ses.open) sayGo(x.en);
+};
+const fcOpen = () => { ses = { k: 'fc', qs: [], i: 0, t0: Date.now(), step: 'fc', open: 0, hint: 0 }; render(); scrollTo(0, 0); fcAutoSay(); };
 function fcRate(v) {
-  const F = S.fc, L = wAll(), x = wOf(F.ks[F.i], L); if (!x || !ses.open) return; const ks = wKeys(x), s = x.us[0].s;
-  F.b = [ks.map(k => [k, S.cards[k] || null])]; wRate(ks, v, F.rd > 1); F.r[F.i] = v; F.i++; S.fd = day(); ses.open = 0;
+  const F = S.fc, L = wAll(), k0 = F.ks[F.i], x = wOf(k0, L); if (!x || !ses.open) return; const ks = wKeys(x), s = x.us[0].s;
+  F.ag = F.ag || {};
+  const canRe = v === 0 && (F.ag[k0] || 0) < 2;
+  let insAt = -1;
+  if (canRe) { F.ag[k0] = (F.ag[k0] || 0) + 1; insAt = Math.min(F.i + 4, F.ks.length); F.ks.splice(insAt, 0, k0); }
+  F.b = [ks.map(k => [k, S.cards[k] || null]), insAt, k0];
+  wRate(ks, v, F.rd > 1 || (F.ag[k0] || 0) > 0); F.r[F.i] = v; F.i++; S.fd = day(); ses.open = 0; ses.hint = 0;
   if (!S.tm) { const G = S.log[day()] = S.log[day()] || {}; G[s] = Math.round(((G[s] || 0) + .15) * 100) / 100; }
-  if (F.i >= F.ks.length) ses.step = 'end'; save(); render(); scrollTo(0, 0);
+  if (F.i >= F.ks.length) ses.step = 'end'; save(); render(); scrollTo(0, 0); fcAutoSay();
 }
 function fcView() {
-  const F = S.fc, L = wAll(), top = `<div class="top"><div class="w"><button class="b s q bk" data-a="quit">뒤로</button><span class="sm">${F.rd}회독 · ${Math.min(F.i + 1, F.ks.length)} / ${F.ks.length}</span></div></div>`;
+  const F = S.fc, L = wAll();
+  const rem = F.ks.slice(F.i), cN = rem.filter(k => { const x = wOf(k, L); return x && wBox(x) < 0; }).length, cL = rem.filter(k => { const x = wOf(k, L); return x && (wBox(x) === 0 || wBox(x) === 1); }).length, cR = Math.max(0, rem.length - cN - cL);
+  const top = `<div class="top"><div class="w"><button class="b s q bk" data-a="quit">뒤로</button><div class="row" style="gap:10px;align-items:center"><span class="ank-cnt" aria-label="남은 카드"><span class="ank-n">${cN}</span><span class="ank-l">${cL}</span><span class="ank-r">${cR}</span></span><span class="sm">${Math.min(F.i + 1, F.ks.length)} / ${F.ks.length}</span>${canSay ? `<button class="b s" style="min-height:34px;padding:4px 10px;font-size:13px" data-a="fcau">${fp().au !== 0 ? '🔊 자동' : '🔇 끔'}</button>` : ''}</div></div></div>`;
   if (F.i >= F.ks.length) {
-    const G = [2, 1, 0].map(v => F.ks.filter((_, i) => F.r[i] === v)), left = G[2].concat(G[1]);
-    return top + `<section class="w"><div class="study"><h1>${F.rd}회독 끝</h1><div class="fcs">${[['k', 0], ['m', 1], ['x', 2]].map(([k, i]) => `<div class="f${k}"><b>${G[i].length}</b><span>${WT[k]}</span></div>`).join('')}</div>${left.length ? `<p>지금 ${left.length}개만 한 번 더 보면 훨씬 오래 남아요.</p>` : `<p><b>모두 알고 있어요.</b> ${F.rd > 1 ? '오늘 헷갈렸던 단어는 내일 한 번 더 나와요.' : '잊을 때쯤 다시 나와요.'}</p>`}
-    <div class="row">${left.length ? `<button class="b p" data-a="fcmore" id="nx">${left.length}개로 ${F.rd + 1}회독</button>` : ''}<button class="b${left.length ? '' : ' p'}" data-a="fcend">${left.length ? '여기까지 하기' : '단어 탭으로'}</button></div>
+    const uniq = [...new Set(F.ks)], lastOf = k => { let lv = 2; F.ks.forEach((id, i) => { if (id === k && F.r[i] !== undefined) lv = F.r[i]; }); return lv; };
+    const G = [uniq.filter(k => lastOf(k) >= 2), uniq.filter(k => lastOf(k) === 1), uniq.filter(k => lastOf(k) === 0)], left = G[2].concat(G[1]);
+    return top + `<section class="w"><div class="study"><h1>${F.rd}회독 완료!</h1><div class="fcs">${[['k', 0], ['m', 1], ['x', 2]].map(([k, i]) => `<div class="f${k}"><b>${G[i].length}</b><span>${WT[k]}</span></div>`).join('')}</div>${left.length ? `<p>헷갈린 ${left.length}개만 한 번 더 돌리면 기억이 확 잡혀요.</p>` : `<p><b>이번 덱을 모두 마쳤어요!</b> 망각곡선에 맞춰 잊을 때쯤 다시 나와요.</p>`}
+    <div class="row">${left.length ? `<button class="b p" data-a="fcmore" id="nx">${left.length}개 한 번 더 복습</button>` : ''}<button class="b${left.length ? '' : ' p'}" data-a="fcend">${left.length ? '여기까지 하기' : '단어 덱으로'}</button></div>
     ${left.length ? `<div>${left.map(k => { const x = wOf(k, L); return x ? `<div class="un ${x.us[0].s}"><span class="dot ${wSt(x) === 'm' ? 'half' : ''}"></span><div><h3 lang="en">${x.en}</h3><p class="sm mu">${x.ko} · ${WT[wSt(x)]}</p></div><button class="b s" data-a="wxnew" data-v="${esc(wKeys(x)[0])}" aria-label="${esc(x.en)} 처음 상태로">처음 상태로</button></div>` : ''; }).join('')}</div>` : ''}</div></section>`;
   }
-  const x = wOf(F.ks[F.i], L); if (!x) { F.ks.splice(F.i, 1); return fcView(); }
-  const u = x.us[0], en = `<p class="big" lang="en">${x.en}</p>`, ko = `<p class="big">${x.ko}</p>`, d = F.d === 'en', o = ses.open, one = wOne(x), ex = o && wEx(one.en), Q = o ? wParts(x.en) : [];
-  return top + `<section class="w"><div class="study ${u.s}"><p class="sm mu"><span class="nm">${nmW(u.s)}</span> · ${u.t}</p><div class="fbar thin" aria-hidden="true"><i class="fk" style="flex:${F.i}"></i><i class="fn" style="flex:${F.ks.length - F.i}"></i></div>
-  <div class="flip fcf">${d ? en : ko}${o ? `<hr>${d ? ko : en}` : ''}</div>
-  ${o ? `<div class="rates">${[[2, '알고 있음', 'k'], [1, '애매함', 'm'], [0, '잘 모르겠음', 'x']].map(([v, t, k]) => `<button class="b f${k}" data-a="fcr" data-v="${v}">${t}<small>${fcWhen(x, v, F.rd > 1)}</small></button>`).join('')}</div>` : `<button class="b p fcb" data-a="fcopen" id="nx">${d ? '뜻 보기' : '영어 보기'}</button><p class="mu sm">${d ? '뜻을 떠올린 다음에 누르세요.' : '영어로 말해 본 다음에 누르세요.'}</p>`}
-  <div class="row">${o || d ? sayB(x.en) : ''}${F.b && F.i ? '<button class="b s" data-a="fcundo">방금 누른 것 바꾸기</button>' : ''}</div>
-  ${o && whyX(x) ? `<div class="sec"><h2>무슨 뜻일까</h2><p>${whyX(x)}</p></div>` : ''}${Q.length ? `<div class="sec"><h2>쪼개 보기</h2><p>${Q.map(p => `<b lang="en">${p[0]}</b> ${p[1]}`).join(' + ')}</p></div>` : ''}${ex ? `<div class="sec"><h2>문장으로 보기</h2><p lang="en">${ex[0]}</p>${ex[1] ? `<p class="mu">${ex[1]}</p>` : ''}</div>` : ''}</div></section>`;
+  const k0 = F.ks[F.i], x = wOf(k0, L); if (!x) { F.ks.splice(F.i, 1); return fcView(); }
+  const u = x.us[0], en = `<p class="big" lang="en" style="margin:0">${x.en}</p>`, ko = `<p class="big" style="margin:0">${x.ko}</p>`, d = F.d === 'en', o = ses.open, one = wOne(x), ex = o && wEx(one.en), Q = wParts(x.en), canRe = ((F.ag || {})[k0] || 0) < 2;
+  return top + `<section class="w"><div class="study ${u.s}"><div class="row" style="justify-content:space-between;align-items:center"><p class="sm mu" style="margin:0"><span class="nm">${nmW(u.s)}</span> · ${u.t}${(F.ag || {})[k0] ? ' · <b class="ank-l">다시 나온 카드</b>' : ''}</p>${!o && (Q.length || whyX(x)) ? `<button class="b s" style="min-height:34px;padding:4px 10px;font-size:13px" data-a="fchint">${ses.hint ? '힌트 숨기기' : '💡 힌트'}</button>` : ''}</div>
+  <div class="fbar thin" aria-hidden="true"><i class="fk" style="flex:${F.i}"></i><i class="fn" style="flex:${F.ks.length - F.i}"></i></div>
+  <div class="ank-card" data-a="${o ? 'say' : 'fcopen'}" data-v="${esc(x.en)}" role="button" tabindex="0" aria-label="${o ? '발음 듣기' : '정답 보기'}">${d ? en : ko}${!o && ses.hint ? `<p class="sm mu" style="margin:12px 0 0">${Q.length ? Q.map(p => `<b lang="en">${p[0]}</b>(${p[1]})`).join(' + ') : whyX(x)}</p>` : ''}${o ? `<hr>${d ? ko : en}` : `<span class="sm mu" style="margin-top:16px">카드를 눌러 정답 보기</span>`}</div>
+  ${o ? `<div class="ank-rates">${[[0, '다시', 'ank-b0'], [1, '어려움', 'ank-b1'], [2, '알맞음', 'ank-b2'], [3, '쉬움', 'ank-b3']].map(([v, t, cl]) => `<button class="b ${cl}" data-a="fcr" data-v="${v}"><span>${t}</span><small>${fcWhen(x, v, F.rd > 1 || ((F.ag || {})[k0] || 0) > 0, canRe)}</small></button>`).join('')}</div>` : `<button class="b p fcb" data-a="fcopen" id="nx">${d ? '뜻 보기' : '영어 보기'}</button>`}
+  <div class="row" style="justify-content:space-between;align-items:center"><div class="row" style="gap:8px">${o || d ? sayB(x.en, '🔊 발음') : ''}${F.b && F.i ? '<button class="b s" data-a="fcundo">↩ 되돌리기</button>' : ''}</div><span class="sm mu ank-kbd">${o ? '1 다시 · 2 어려움 · 3/Space 알맞음 · 4 쉬움 · R 발음 · Z 되돌리기' : 'Space 정답 보기 · R 발음 · Z 되돌리기'}</span></div>
+  ${o && whyX(x) ? `<div class="sec"><h2>무슨 뜻일까</h2><p>${whyX(x)}</p></div>` : ''}${o && Q.length ? `<div class="sec"><h2>쪼개 보기</h2><p>${Q.map(p => `<b lang="en">${p[0]}</b> ${p[1]}`).join(' + ')}</p></div>` : ''}${ex ? `<div class="sec"><h2>문장으로 보기</h2><p lang="en">${ex[0]}</p>${ex[1] ? `<p class="mu">${ex[1]}</p>` : ''}</div>` : ''}</div></section>`;
 }
 function fcLeave(yes, no) { // 외우던 중에 나갈 때: 계속하기, 저장하고 나가기, 그만두기
   const F = S.fc; if (!F || !F.i && F.rd === 1 && !ses.open) { S.fc = null; save(); return yes(); }
@@ -1469,10 +1518,29 @@ const FCACT = {
   vrgo() { if (S.fc && S.fc.i < S.fc.ks.length) return ACT.fcgo(); go('words'); document.getElementById('vb')?.scrollIntoView(); }, vrx() { vrSet({ x: day() }); }, vroff(v) { vrSet({ off: +v }, 'vroff', v); },
   vrd(v) { const o = vrO(), i = +v, r = o.r.includes(i) ? o.r.filter(x => x !== i) : o.r.concat(i); vrSet(r.length < 7 ? { r, v: 1 } : {}, 'vrd', v); },
   fck(v) { fp().k = v; save(); wdraw('fck', v); }, fcn(v) { if (fcH.held) { fcH.held = 0; return; } fcStep(Math.sign(+v), 5); fcSet(); save(); }, fcd(v) { fp().d = v; save(); wdraw('fcd', v); },
-  fcnew() { const o = fp(), p = fcPool(), ks = (o.k === 'lap' ? p : p.slice(0, o.n)).map(x => wKeys(x)[0]); if (!ks.length) return; S.fc = { ks, i: 0, rd: 1, r: {}, d: o.d }; save(); fcOpen(); }, fcgo() { fcOpen(); if (S.fc.i >= S.fc.ks.length) { ses.step = 'end'; render(); } },
-  fcopen() { ses.open = 1; render(); }, fcr(v) { fcRate(+v); }, fcmore() { const F = S.fc, L = F.ks.filter((_, i) => F.r[i] === 0).concat(F.ks.filter((_, i) => F.r[i] === 1)); S.fc = { ks: mix(L), i: 0, rd: F.rd + 1, r: {}, d: F.d }; save(); fcOpen(); },
+  fcdeck(v) {
+    wd.s = v; wd.u = [];
+    const a = wordList({ s: v, u: [], q: '', o: 'unit' }), o = fp();
+    const due = a.filter(wDue), lrn = a.filter(x => wBox(x) === 0 || wBox(x) === 1), nw = a.filter(x => wBox(x) < 0);
+    let p = [...new Set(lrn.concat(due, nw))];
+    if (!p.length) p = mix(a);
+    const ks = p.slice(0, Math.max(10, o.n || 20)).map(x => wKeys(x)[0]);
+    if (!ks.length) return;
+    S.fc = { ks, i: 0, rd: 1, r: {}, ag: {}, d: o.d }; save(); fcOpen();
+  },
+  fcau() { fp().au = fp().au === 0 ? 1 : 0; save(); render(); },
+  fchint() { if (!ses || ses.k !== 'fc') return; ses.hint = ses.hint ? 0 : 1; render(); },
+  fcnew() { const o = fp(), p = fcPool(), ks = (o.k === 'lap' ? p : p.slice(0, o.n)).map(x => wKeys(x)[0]); if (!ks.length) return; S.fc = { ks, i: 0, rd: 1, r: {}, ag: {}, d: o.d }; save(); fcOpen(); }, fcgo() { fcOpen(); if (S.fc.i >= S.fc.ks.length) { ses.step = 'end'; render(); } },
+  fcopen() { ses.open = 1; render(); fcAutoSay(); }, fcr(v) { fcRate(+v); }, fcmore() { const F = S.fc, uniq = [...new Set(F.ks)], lastOf = k => { let lv = 2; F.ks.forEach((id, i) => { if (id === k && F.r[i] !== undefined) lv = F.r[i]; }); return lv; }, L = uniq.filter(k => lastOf(k) <= 1); S.fc = { ks: mix(L), i: 0, rd: F.rd + 1, r: {}, ag: {}, d: F.d }; save(); fcOpen(); },
   fcend() { S.fc = null; save(); go('words'); },
-  fcundo() { const F = S.fc; if (!F.b || !F.i) return; for (const [k, c] of F.b[0]) if (c) S.cards[k] = c; else delete S.cards[k]; { const w = wOf(F.b[0][0][0]); if (w && wBox(w) < 0 && S.wn && S.wn.d === day() && S.wn.n) S.wn.n--; } F.i--; delete F.r[F.i]; F.b = null; ses.step = 'fc'; ses.open = 1; save(); render(); }
+  fcundo() {
+    const F = S.fc; if (!F.b || !F.i) return;
+    const [prev, insAt, k0] = F.b;
+    if (insAt >= 0 && F.ks[insAt] === k0) { F.ks.splice(insAt, 1); if (F.ag && F.ag[k0]) F.ag[k0]--; }
+    for (const [k, c] of prev) if (c) S.cards[k] = c; else delete S.cards[k];
+    { const w = wOf(prev[0][0]); if (w && wBox(w) < 0 && S.wn && S.wn.d === day() && S.wn.n) S.wn.n--; }
+    F.i--; delete F.r[F.i]; F.b = null; ses.step = 'fc'; ses.open = 1; save(); render();
+  }
 };
 const vocT = (ws, t) => mix(ws.map((_, w) => ({ t, w })));
 function vocStart() {
@@ -3499,6 +3567,28 @@ const setBox = () => `<div class="mock gap"><h2 style="font-size:19px">단원 �
 const revSplit = (t = todo()) => { const c = t.card || 0, e = (t.unit || 0) + (t.wrong || 0) + (t.core || 0); return { c, e, n: c + e, txt: c && e ? `카드 복습 ${c}개, 그 외 ${e}개` : c ? `카드 복습 ${c}개` : e ? `그 외 복습 ${e}개` : '', s: c && e ? `${e}+${c}` : String(e || c || '') }; };
 const revTxt = (t = todo()) => revSplit(t).txt;
 if (!document.getElementById('rv-nav-css')) { const st = document.createElement('style'); st.id = 'rv-nav-css'; st.textContent = '.rv-pc{display:inline}.rv-mo{display:none}@media(max-width:900px){.rv-pc{display:none}.rv-mo{display:inline-block}}'; document.head.appendChild(st); }
+if (!document.getElementById('anki-css')) {
+  const st = document.createElement('style'); st.id = 'anki-css';
+  st.textContent = `
+.ank-decks{display:grid;gap:8px;max-width:760px}
+.ank-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px 14px;align-items:center;padding:13px 16px;border-radius:12px;background:var(--tint);border:1px solid var(--line)}
+.ank-cnt{display:flex;gap:10px;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.ank-n{color:light-dark(#2563eb,#60a5fa)}.ank-l{color:light-dark(#dc2626,#f87171)}.ank-r{color:light-dark(#16a34a,#4ade80)}
+.ank-card{min-height:210px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:28px 22px;border-radius:16px;background:var(--tint);border:1.5px solid var(--line);cursor:pointer;user-select:none;transition:transform .12s,border-color .15s}
+.ank-card:active{transform:scale(.99)}
+.ank-card hr{width:100%;border:0;border-top:1px dashed var(--line);margin:18px 0}
+.ank-rates{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.ank-rates .b{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:10px 6px;min-height:58px;line-height:1.25}
+.ank-rates .b small{font-size:12px;font-weight:500;opacity:.82}
+.ank-b0{background:light-dark(#fee2e2,#3f181c);border-color:light-dark(#dc2626,#f87171);color:light-dark(#991b1b,#fecaca)}
+.ank-b1{background:light-dark(#fef3c7,#3d2e0f);border-color:light-dark(#d97706,#fbbf24);color:light-dark(#92400e,#fde68a)}
+.ank-b2{background:light-dark(#dcfce7,#153724);border-color:light-dark(#16a34a,#4ade80);color:light-dark(#166534,#bbf7d0)}
+.ank-b3{background:light-dark(#dbeafe,#172d4d);border-color:light-dark(#2563eb,#60a5fa);color:light-dark(#1e40af,#bfdbfe)}
+.ank-kbd{display:none}@media(min-width:760px){.ank-kbd{display:block}}
+@media(max-width:520px){.ank-row{grid-template-columns:minmax(0,1fr) auto}.ank-row .ank-go{grid-column:1/-1;width:100%}.ank-rates{grid-template-columns:repeat(2,minmax(0,1fr))}}
+`;
+  document.head.appendChild(st);
+}
 const TABS = { today: '오늘', review: '복습', units: '단원', words: '단어', mx: '모의고사', paper: '기출', write: '쓰기', graphs: '자료실', ratio: '목표' };
 const nav = () => { const rv = revSplit(); return `<nav aria-label="메뉴"><div class="w"><b class="brand"><img src="icon.svg" alt="" width="26" height="26">IEN Mate</b>${Object.entries(TABS).filter(([k]) => k !== 'write' || ES().length).map(([k, t]) => `<button data-a="go" data-v="${k}"${(view === k || k === 'today' && /^(work|wguide|rec|fm|lock|lap)$/.test(view) || k === 'paper' && view === 'hand' || k === 'today' && /^(prep|how)$/.test(view) || k === 'review' && view === 'sum' || k === 'units' && view === 'hub') ? ' aria-current="page"' : ''}${k === 'review' && rv.n ? ` aria-label="복습 ${esc(rv.txt)}" title="${esc(rv.txt)}"` : ''}>${t}${k === 'review' && rv.n ? `<span class="rv-pc"> ${rv.s}</span><span class="rdot rv-mo" aria-hidden="true"></span>` : k === 'today' && wkRem().length ? '<span class="rdot" role="img" aria-label="과제 알림 있음"></span>' : ''}</button>`).join('')}<button class="rfb" data-a="refr" aria-label="새로고침" title="새로고침">${RFI}<span>새로고침</span></button></div></nav>`; };
 const RFI = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5A8 8 0 1 0 18 17.3"/><path d="M20.5 5.5v6h-6"/></svg>';
@@ -3593,11 +3683,14 @@ const V = {
   ...LKVIEW, lap: () => lapView(), aim: () => aimView(), hub: () => hubView(), fm: () => fmView(), lock: () => lockView(), write: () => wrView(), wguide: () => wgView(), paper: () => ppView(), work: () => wkView(), hand: () => handView(), mx: () => mxView(), prep: () => prepView(), how: () => howView(), sum: () => sumView(), rec: () => recView(),
   words() {
     const n = k => wordList(Object.assign({}, wd, { s: k, u: '', q: '' })).length, chip = (a, k, t, on) => `<button class="chip" data-a="${a}" data-v="${k}" aria-pressed="${on}">${t}</button>`;
-    return `<section class="w gap" style="gap:20px"><div class="gap" style="gap:6px"><h1>단어</h1><p class="mu">모든 단원의 영어 용어를 모았어요. 카드를 넘기며 외우고, 아래 목록에서 전체를 볼 수 있어요.</p></div>
+    return `<section class="w gap" style="gap:24px"><div class="gap" style="gap:6px"><h1>단어</h1><p class="mu">Anki처럼 망각곡선에 맞춰 외워요. ‘다시’를 누르면 같은 세션에서 몇 장 뒤에 바로 다시 나와요.</p></div>
+    ${ankiDecks()}
+    <details class="more"><summary>세부 설정 · 단원 골라 외우기 · 알림</summary><div class="gap" style="gap:16px;margin-top:14px">
     <div class="gap" style="gap:12px"><h2>어느 단어를 볼까요?</h2>
     <div class="row" role="group" aria-label="과목">${[['all', '전체']].concat(GSUB).map(([k, t]) => chip('ws', k, `${t} ${n(k)}`, wd.s === k)).join('')}</div>
     ${wuBox()}
-    </div>${vocBox()}${vrBox()}<h2 id="wls">단어 목록</h2>
+    </div>${vocBox()}${vrBox()}</div></details>
+    <h2 id="wls">단어 목록</h2>
     <label class="f">찾기<input id="wq" type="search" autocomplete="off" placeholder="영어나 한국어로 검색" value="${esc(wd.q)}"></label>
     <div class="row" style="gap:10px 24px"><div class="row" role="group" aria-label="가리기">${[['', '다 보기'], ['ko', '뜻 가리기'], ['en', '영어 가리기']].map(([k, t]) => chip('wh', k, t, wd.h === k)).join('')}</div><div class="row" role="group" aria-label="순서">${[['unit', '단원 순서'], ['abc', 'ABC 순서']].map(([k, t]) => chip('wo', k, t, wd.o === k)).join('')}</div></div>
     <div id="wl">${wordsHtml()}</div></section>`;
@@ -3835,7 +3928,14 @@ app.addEventListener('submit', e => {
   }
 });
 document.addEventListener('keydown', e => {
-  if (ses && ses.k === 'fc' && ses.step === 'fc' && !e.metaKey && !e.ctrlKey && !document.querySelector('#lvp')) { if (ses.open && /^[123]$/.test(e.key)) { e.preventDefault(); fcRate(3 - e.key); } else if (!ses.open && e.key === ' ') { e.preventDefault(); ses.open = 1; render(); } return; }
+  if (ses && ses.k === 'fc' && ses.step === 'fc' && !document.querySelector('#lvp,#p5p')) {
+    if ((e.key === 'z' || e.key === 'Z') && !e.altKey) { e.preventDefault(); ACT.fcundo(); return; }
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === 'r' || e.key === 'R') { const x = S.fc && wOf(S.fc.ks[S.fc.i]); if (x && canSay) { e.preventDefault(); sayGo(x.en); } return; }
+    if (!ses.open && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); ACT.fcopen(); return; }
+    if (ses.open && /^[1234]$/.test(e.key)) { e.preventDefault(); fcRate(+e.key - 1); return; }
+    if (ses.open && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); fcRate(2); return; }
+  }
   if (!ses || document.querySelector('#lvp,#ptp,#fop') || ses.step === 'end' || !ses.qs[ses.i]?.c || e.metaKey || e.ctrlKey || !ses.open || !/^[123]$/.test(e.key)) return;
   e.preventDefault(); rate(3 - e.key); // 1 알고 있음, 2 애매함, 3 잘 모르겠음
 });
