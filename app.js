@@ -64,7 +64,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'
 const day = (n = 0) => { const d = new Date(); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const mix = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const fresh = () => ({ v: 1, rev: 0, cfg: null, units: {}, wrong: {}, log: {}, cards: {}, stat: {}, seen: {}, tests: [], why: [], pp: [], hq: {}, hl: {}, hv: null, how: [], cq: {}, cl: [], off: {}, st: null, lk: null, lh: [], po: null, rq: [], dr: '', rvd: {}, wk: {}, tm: null, wr: {}, lp: {}, sp: 1, born: '', plan: null, level: 3, levelDay: day() });
-let lkRdy = 0, S = fresh(), view = 'today', ses = null, gsel = 'hpow', gi = {}, ask = 0, said = '', wd = { q: '', s: 'all', u: '', o: 'unit', h: '' }, tsub = 'all', dbRef = null, canCloud = false, tick = 0;
+let lkRdy = 0, S = fresh(), view = 'today', ses = null, gsel = 'hpow', gi = {}, ask = 0, said = '', wd = { q: '', s: 'all', u: '', o: 'unit', h: '' }, tsub = 'all', dbRef = null, canCloud = false;
 
 /* ---------- 저장 ---------- */
 const note = t => { document.getElementById('save').textContent = t; };
@@ -1506,8 +1506,7 @@ const ideas = L => `<ul>${L.map(s => { const [a, b] = s.split('|'); return `<li>
 const table = tb => `<div style="overflow-x:auto"><table class="tt dt"><thead><tr>${tb[0].map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${tb.slice(1).map(r => `<tr>${r.map((c, i) => i ? `<td>${c}</td>` : `<th scope="row">${c}</th>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 const phrases = s => phr(s === undefined ? [...(wrSubs().some(k => /econ|biz/.test(k)) ? PHRASES : []), ...(wrSubs().some(k => /chem|bio/.test(k)) ? PHRASES2 : [])] : /chem|bio/.test(s) ? PHRASES2 : PHRASES);
 const phr = P => `<details class="more"><summary>바로 쓰는 표현</summary><div class="gap">${P.map(([t, L]) => `<div><h3>${t}</h3>${`<dl class="terms">${L.map(([a, b]) => `<div><dt lang="en">${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`}</div>`).join('')}</div></details>`;
-const clock2 = () => { const e = document.getElementById('wclk'); if (!e) return; const l = Math.round((wr.t1 - Date.now()) / 1000); e.textContent = !wr.t1 ? '' : l > 0 ? `${Math.floor(l / 60)}:${String(l % 60).padStart(2, '0')} 남았어요` : '시간이 됐어요. 쓰던 문장만 마무리해요.'; };
-setInterval(clock2, 1000);
+const clock2 = () => { const e = document.getElementById('wclk'); if (!e) return; const l = Math.round((wr.t1 - Date.now()) / 1000); const t = !wr.t1 ? '' : l > 0 ? `${Math.floor(l / 60)}:${String(l % 60).padStart(2, '0')} 남았어요` : '시간이 됐어요. 쓰던 문장만 마무리해요.'; if (e.textContent !== t) e.textContent = t; };
 const lookBox = (x, f) => `<div class="row"><button type="button" class="b" data-a="wlook" data-v="${f}">글 살펴보기</button><button type="button" class="b p" data-a="wdone" data-v="${f}">다 썼어요</button><button type="button" class="b" data-a="wrcopy" data-v="${f}">첨삭용으로 복사하기</button></div><div id="wout" class="gap" tabindex="-1" aria-live="polite">${wr.out}</div>`;
 // 에세이의 사례. cv: 몇 번째 사례인지(글과 함께 저장)
 const wCase = x => caseAt(x.id, +((txt[x.id] || {}).cv || 0)), csBox = c => c ? `<div class="gap" style="gap:8px"><div class="en" lang="en"><p>${esc(c.t)}</p></div>${hko(c.ko)}</div>` : '', csUse = c => c ? `<div class="sum sec"><h3>사례는 이렇게 써요</h3><ul>${c.u.map(u => `<li>${u}</li>`).join('')}</ul></div>` : '';
@@ -1798,7 +1797,6 @@ function hrView() {
   ${hr.open ? `<div><h2>지난번에 놓친 줄</h2>${L.map(([m, ko, en]) => `<div class="hl"><span class="hm">${m}점</span><div><p>${ko}</p>${en ? `<p class="mu" lang="en">${en}</p>` : ''}</div></div>`).join('')}</div>${p.g ? drawGraph(GRAPHS[p.g[0]], p.g[1]) : ''}<div class="row"><button class="b p" data-a="hrate" data-v="1">이번에는 썼어요</button><button class="b" data-a="hrate" data-v="0">또 놓쳤어요</button></div>` : `<p>이 부분에서 점수를 놓쳤어요. 노트에 답을 처음부터 다시 쓴 다음 확인하세요.</p><div><button class="b p" data-a="hflip">다 썼어요, 확인하기</button></div>`}</div></section>`;
 }
 const hclk = () => { const n = Math.max(0, Math.floor((Date.now() - S.hv.t0) / 1000)); return Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0'); };
-setInterval(() => { const e = document.querySelector('[data-hc]'); if (e && S.hv) e.textContent = hclk(); }, 1000);
 const HACT = {
   hopen(id) { hr = null; S.hv = { id, v: hseed(), t0: Date.now(), st: 'do', used: 0, ck: {} }; save(); go('hand'); },
   hback() { hr = null; delete S.hv.off; save(); go('hand'); },
@@ -1896,7 +1894,6 @@ const mxQ = ([key, o, G]) => { if (G) return { u: key.split(':')[0], ...G }; con
 const mxGot = (M, k) => k === 'mc' ? M.Q.mc.filter((x, i) => M.a[i] === mxQ(x).r).length : k === 'sh' ? M.Q.sh.reduce((n, x, i) => n + x.p.reduce((a, _, j) => a + mxShP(M, i, j), 0), 0) : Object.entries(M.ck).reduce((n, [c, v]) => n + (c[0] === { hq: 'h', sw: 's', d: 'd', p: 'p', e: 'e' }[k] && (!/[pe]/.test(c[0]) || M.pk.includes(+c.slice(1).split('.')[0])) ? v : 0), 0);
 const mxAll = M => mxSec(M).reduce((n, x) => n + mxGot(M, x.k), 0), mxTot = M => mxSec(M).reduce((n, x) => n + x.m, 0);
 const mxClk = () => { const l = S.mx.lim * 60 - Math.floor((Date.now() - S.mx.t0) / 1000), a = Math.abs(l), t = (a >= 3600 ? Math.floor(a / 3600) + ':' + String(Math.floor(a / 60) % 60).padStart(2, '0') : Math.floor(a / 60)) + ':' + String(a % 60).padStart(2, '0'); return l >= 0 ? t + ' 남음' : t + ' 넘김'; };
-setInterval(() => { const e = document.querySelector('[data-mc]'); if (e && S.mx) e.textContent = mxClk(); }, 1000);
 const mxPts = (k, m, v) => `<label class="f mxp">받은 점수<span class="row" style="gap:8px"><select data-mk="${k}">${Array.from({ length: m + 1 }, (_, i) => `<option${(v || 0) === i ? ' selected' : ''}>${i}</option>`).join('')}</select><span>/ ${m}점</span></span></label>`;
 const mxBtn = (k, m, v) => `<div class="row" role="group" aria-label="${m}점짜리 채점 줄">${Array.from({ length: m }, (_, x) => `<button class="b s" data-a="mxck" data-v="${k}|${x + 1}" aria-pressed="${v === x + 1}">+${x + 1}</button>`).join('')}</div>`;
 const mxLn = (M, k, m, ko, en) => `<div class="hl">${mxBtn(k, m, M.ck[k])}<div><p>${ko}</p>${en ? `<p class="mu" lang="en">${en}</p>` : ''}</div></div>`;
@@ -2485,7 +2482,7 @@ function lkSeen() {
 }
 function lkTick() {
   if (!S.lk) { awTick(); poTick(); if (pm.bs || lkm) return; if (!document.hidden && !ses && !document.activeElement?.closest?.('form') && lkAuto()) go('lkhome'); return; }
-  if (document.hidden || syHold()) return; const L0 = lkMine() ? S.lk.a : lkA; lkSeen(); const L = S.lk; if (!L) return; const T = Date.now(), dt = Math.min(2, (T - L0) / 1000);
+  if (document.hidden || syHold()) return; const L0 = lkMine() ? S.lk.a : lkA; lkSeen(); const L = S.lk; if (!L) return; const T = Date.now(), dt = Math.max(0, Math.min(LKG, (T - L0) / 1000));
   if (L.bu && L.bu <= T) { L.bu = 0; act = T; poRest(); lkm = lkm || { k: 'back' }; poBeep(2); save(); lkPop(); }
   if (!L.bu && !lkm && lkFin() && L.g >= lkNeed()) return lkEnd(1); // 결과 화면에서도 바로 푼다
   const run = !L.bu && !lkm && lkOnStudy();
@@ -2546,7 +2543,18 @@ document.addEventListener('paste', e => { if (e.target.id === 'lki') e.preventDe
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { awBack(); lkCome(); } if (!S.lk) return; if (document.hidden) { awGo(); lkKeep(); save(); } else { lkSeen(); lkWake(); } });
 // 돌아왔다. 같은 계정의 다른 기기가 있으면 그 기기에서 공부한 것을 먼저 받고(많아야 4초) 따진다
 function lkCome() { if (!S.lk && !fmOn() || !canCloud || noW || !dbRef || navigator.onLine === false || Object.keys(S.vv || {}).length < 2) return; const t = syT = Date.now() + 4000; pull(1).finally(() => { if (syT === t) syT = 0; lkSeen(); if (!ses && fmMiss().length) svDraw(); }); }
-setInterval(() => { lkTick(); lkQuitT(); const b = document.getElementById('lkbt'); if (b) b.textContent = mss(Math.max(0, ((lkm && lkm.k === 'al' && S.lk ? S.lk.al : buOf()) - Date.now()) / 1000)); poTxt(); }, 1000);
+// 화면의 시계는 모두 여기서 그린다. 손을 대고 있거나 스크롤하는 동안에는 브라우저가 타이머를 미루기도 해서, 그때는 화면을 그리는 순서(requestAnimationFrame)와 손의 움직임으로도 돌린다
+let btT = 0, btH = 0, btA = 0, btR = 0;
+const tx = (e, t) => { if (e && e.textContent !== t) e.textContent = t; };
+function beat() {
+  const T = Date.now(); if (T - btT < 200 && T >= btT) return; btT = T;
+  lkTick(); lkQuitT(); tx(document.getElementById('lkbt'), mss(Math.max(0, ((lkm && lkm.k === 'al' && S.lk ? S.lk.al : buOf()) - Date.now()) / 1000))); poTxt(); clock(); clock2();
+  if (S.hv) tx(document.querySelector('[data-hc]'), hclk()); if (S.mx) tx(document.querySelector('[data-mc]'), mxClk());
+}
+setInterval(beat, 250);
+const btGo = () => { if (Date.now() - btA > (btH ? 6e4 : 1500)) { btR = 0; return; } btR = requestAnimationFrame(btGo); beat(); };
+for (const k of ['pointerdown', 'touchstart', 'touchmove', 'pointerup', 'pointercancel', 'touchend', 'touchcancel', 'scroll', 'wheel', 'click']) addEventListener(k, e => { btA = Date.now(); if (/down|start/.test(k)) btH = 1; else if (/^touch(end|cancel)|pointerup/.test(k) || k === 'pointercancel' && e.pointerType === 'mouse') btH = 0; if (!btR) btR = requestAnimationFrame(btGo); if (/move|scroll|wheel/.test(k)) beat(); }, { passive: true, capture: true });
+document.addEventListener('visibilitychange', () => { btR = 0; btH = 0; });
 /* ---------- 뽀모도로 ----------
    25분 공부하고 5분, 네 번째에는 15분 쉰다. 단원이나 복습에 들어가면 저절로 가고 나오면 멈춘다. 강제 모드에서는 잠근 때부터 저절로 간다. S.po: {mute 소리 끔}
    pm: 이 기기의 진행 {d 날, g 이번 25분에서 지난 초, n 오늘 끝낸 수, c 이어서 끝낸 수, k 지금 하는 공부, w 쉰 뒤로 공부한 초, t 마지막으로 센 때, bs bu 쉬는 시간의 시작과 끝}. 5분 넘게 떠났다 오면 이미 쉰 것이라 25분부터 다시 센다. 잠금 중에는 잠금이 센 시간만 가고 쉬는 시간은 S.lk.bu를 쓴다.
@@ -2563,12 +2571,13 @@ function poBeep(n) { if (S.po && S.po.mute) return; try { pmA = pmA || new (wind
 function poBreak() { const T = Date.now(); poDone(); pm.bs = T; pm.bu = T + (pm.c % 4 ? PMB : PML) * 1000; if (S.lk) { S.lk.bu = pm.bu; save(); lkKeep(); } poKeep(); poBeep(1); lkPop(); }
 // 쉬는 시간이 끝났다. 쉰 만큼 이번 공부의 시작을 뒤로 민다
 function poRest() { const T = Date.now(), d = pm.bs ? Math.min(T, pm.bu || T) - pm.bs : 0; if (d > 0) { if (ses) ses.t0 += d; if (S.tm) { S.tm.t0 += d; save(); } } pm.bs = pm.bu = 0; pm.t = T; poKeep(); }
-function poTick(dt) { // dt: 잠금이 센 초. 잠금이 없으면 여기서 센다
-  const T = Date.now(); if (pm.bs && !S.lk) { if (pm.bu <= T && !document.hidden) { const old = T - pm.bu > 6e5; poRest(); if (!old) { lkm = { k: 'back' }; poBeep(2); } act = T; lkPop(); } return; }
+let poT = Date.now(); document.addEventListener('visibilitychange', () => { poT = Date.now(); }); // 마지막으로 본 시각. 화면을 떠나 있던 시간은 안 센다
+function poTick(dt) { // dt: 잠금이 센 초. 잠금이 없으면 여기서 센다. 타이머가 밀렸어도 1분까지는 지난 만큼 다 센다
+  const T = Date.now(), pt = Math.min(60, Math.max(0, (T - poT) / 1000)); poT = T; if (pm.bs && !S.lk) { if (pm.bu <= T && !document.hidden) { const old = T - pm.bu > 6e5; poRest(); if (!old) { lkm = { k: 'back' }; poBeep(2); } act = T; lkPop(); } return; }
   if (document.hidden || lkm || S.lk && S.lk.bu) return; const gap = (T - pm.t) / 1000;
   if (!poOn()) { if (pm.g >= PMW && gap < PMB && !poHold()) poBreak(); return; } // 시험을 보느라 미룬 쉬는 시간
   if (dt === undefined && T - act > PMI) return; // 10분 동안 손을 안 대면 멈춘다
-  poDay(); poSet(); if (gap > PMB) { pm.g = pm.w = 0; if (gap > 1800) pm.c = 0; } const q = dt === undefined ? Math.min(3, Math.max(0, gap)) : dt; pm.t = T; pm.g = Math.min(PMW, pm.g + q); pm.w += q; if ((pm.g >= PMW || pm.w >= PMW && ses && ses.step === 'end' || pm.w >= PMW * 2) && !poHold()) return poBreak(); poKeep();
+  poDay(); poSet(); if (gap > PMB) { pm.g = pm.w = 0; if (gap > 1800) pm.c = 0; } const q = dt === undefined ? pt : dt; pm.t = T; pm.g = Math.min(PMW, pm.g + q); pm.w += q; if ((pm.g >= PMW || pm.w >= PMW && ses && ses.step === 'end' || pm.w >= PMW * 2) && !poHold()) return poBreak(); poKeep();
 }
 const poTxt = () => { const t = mss(poLeft()); document.querySelectorAll('[data-po=t]').forEach(e => { e.textContent = t; }); };
 let hidT = 0; document.addEventListener('visibilitychange', () => { const T = Date.now(); if (document.hidden) { hidT = T; return; } const d = hidT ? T - hidT : 0; hidT = 0; if (d > PMB * 1000 && ses && ses.k !== 'test' && !pm.bs && !(S.lk && S.lk.bu)) ses.t0 += d; }); // 공부 화면을 켠 채 5분 넘게 떠났다 오면 그 시간은 공부한 시간에서 뺀다
@@ -2699,7 +2708,8 @@ const V = {
     ${d ? `<div class="ans ${d.right ? 'r' : 'x'}" role="status"><p><b>${q.parts ? (d.right ? '모든 단계를 맞혔어요.' : `${q.parts.length}단계 중 ${q.pr.filter(r => r.right).length}단계를 맞혔어요. 모두 맞혀야 맞은 문제로 세요.`) : d.right ? '맞았어요.' : q.num ? `정답은 ${String(+q.a.toFixed(Math.abs(q.a) < .1 ? 5 : 3)).replace('-', '−')}${d.got != null ? ` (내 답 ${esc(d.got)})` : ''}` : '틀렸어요. 색이 칠해진 답을 확인하세요.'}</b></p>${q.how ? `<p>${q.how}</p>` : ''}</div>${d.right || q.again ? '' : whyBox(q)}<div><button class="b p" data-a="next" id="nx">${ses.i + 1 < ses.qs.length ? '다음 문제' : '결과 보기'}</button></div>${rpB('q|' + q.key)}` : '<div><button class="b s" data-a="idk">아직 모르겠어요</button></div>'}</div></section>`;
   }
 };
-function clock() { const e = document.getElementById('clock'); if (ses) poSet(); if (!e || !ses || ses.k === 'place') return; if (poOn() && ses.k !== 'test') { const t = ses.step === 'end' ? '' : mss(poLeft()); e.title = '쉬는 시간까지'; e.setAttribute('aria-label', '쉬는 시간까지 남은 시간'); e.innerHTML = t && `<small>쉬는 시간까지</small> ${t}`; return; } if (ses.k !== 'test') { const t = ses.step === 'end' ? '' : mss(Math.max(0, (Date.now() - ses.t0) / 1000)); e.title = '지난 시간'; e.setAttribute('aria-label', '지난 시간'); e.innerHTML = t && `<small>지난 시간</small> ${t}`; return; } const l = (ses.lim || BLOCK) * 60 - Math.floor((Date.now() - ses.t0) / 1000); e.textContent = ses.step === 'end' ? '' : l > 0 ? Math.floor(l / 60) + ':' + String(l % 60).padStart(2, '0') : '시간 됐어요'; }
+const clkP = (e, h) => { if (e._h !== h) { e._h = h; e.innerHTML = h; } }; // 글자가 바뀔 때만 다시 그린다
+function clock() { const e = document.getElementById('clock'); if (ses) poSet(); if (!e || !ses || ses.k === 'place') return; if (poOn() && ses.k !== 'test') { const t = ses.step === 'end' ? '' : mss(poLeft()); e.title = '쉬는 시간까지'; e.setAttribute('aria-label', '쉬는 시간까지 남은 시간'); clkP(e, t && `<small>쉬는 시간까지</small> ${t}`); return; } if (ses.k !== 'test') { const t = ses.step === 'end' ? '' : mss(Math.max(0, (Date.now() - ses.t0) / 1000)); e.title = '지난 시간'; e.setAttribute('aria-label', '지난 시간'); clkP(e, t && `<small>지난 시간</small> ${t}`); return; } const l = (ses.lim || BLOCK) * 60 - Math.floor((Date.now() - ses.t0) / 1000); clkP(e, ses.step === 'end' ? '' : l > 0 ? Math.floor(l / 60) + ':' + String(l % 60).padStart(2, '0') : '시간 됐어요'); }
 function render() {
   if (!S.cfg) view = 'setup'; if (S.tm) swStop();
   if (S.cfg) { fmSync(); plan(); if (!ses && !S.lk && lkAuto()) view = 'lkhome'; }
@@ -2712,7 +2722,7 @@ function render() {
       if (k) k.insertAdjacentHTML('afterend', h); else c.insertAdjacentHTML('afterbegin', `<div>${h}</div>`); } }
   if (ses && ses.step === 'read' && FML[ses.u]) { // 배우는 화면에는 공식 단추를 붙인다. 문제를 풀 때는 스스로 떠올려야 해서 안 붙인다
     const h = `<button class="b s" data-a="fopen" data-v="${ses.u}">공식</button>`, b = app.querySelector('.study [data-a=ptab]'); if (b) { b.parentElement.classList.add('row'); b.insertAdjacentHTML('afterend', h); } else app.querySelector('.study')?.insertAdjacentHTML('afterbegin', `<div>${h}</div>`); }
-  fbFoot(); tpInit(); clearInterval(tick); if (ses) { clock(); tick = setInterval(clock, 1000); }
+  fbFoot(); tpInit(); clock();
   const a = document.getElementById('ans') || (ses && document.getElementById('nx')); if (a) a.focus({ preventScroll: true });
 }
 // 탭에 없는 화면은 어느 탭에서 왔는지 기억했다가 왼쪽 위의 뒤로 단추로 돌아간다
