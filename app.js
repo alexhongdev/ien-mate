@@ -1019,7 +1019,7 @@ function wkForm() { // 추가와 고치기가 같은 칸을 쓴다
   <div class="row" style="align-items:end;gap:14px"><label class="f">과목<select id="as">${TK.filter(s => s === W.s || TC().includes(s)).map(s => `<option value="${s}"${s === W.s ? ' selected' : ''}>${tn(s)}</option>`).join('')}</select></label><label class="f">마감일<input id="ad" type="date" required value="${o && isD(o.due) ? o.due : ''}"></label></div>
   <label class="f">할 일 <span class="sm mu" style="font-weight:400">한 줄에 하나씩 적어요. 비워 두면 네 단계로 나눠 줘요.</span><textarea id="at" rows="${Math.max(4, Math.min(10, st.length + 1))}" placeholder="${STD.join('\n')}">${esc(st.join('\n'))}</textarea></label>
   <label class="f">메모 <span class="sm mu" style="font-weight:400">안 적어도 돼요. 분량, 제출 방법, 선생님이 한 말 등</span><textarea id="am" rows="3" maxlength="1000">${esc(W.d)}</textarea></label>
-  <fieldset class="rmf"><legend>언제 알려 줄까요?</legend><div class="row">${RMS.map(([n, t]) => `<label class="ck"><input type="checkbox" name="rm" value="${n}"${rm.includes(n) ? ' checked' : ''}> ${t}</label>`).join('')}</div><p class="sm mu">앱을 열었을 때 오늘 탭 맨 위에 보여 줘요.${ntCan ? ' 알림을 켜 두면 그날 오전 7시에도 알려 주고, 할 일이 밀리면 다음 날 아침에 알려 줘요.' : ''}</p></fieldset>
+  <fieldset class="rmf"><legend>언제 알려 줄까요?</legend><div class="row">${RMS.map(([n, t]) => `<label class="ck"><input type="checkbox" name="rm" value="${n}"${rm.includes(n) ? ' checked' : ''}> ${t}</label>`).join('')}</div><p class="sm mu">앱을 열었을 때 오늘 탭 맨 위에 보여 줘요.${ntCan ? ' 알림을 켜 두면 그날 오전 7시에도 알려 주고, 밀린 할 일은 오후 6시에 알려 줘요. 마감 알림이 있는 날은 제외해요.' : ''}</p></fieldset>
   <div class="row"><button class="b p">저장하기</button></div></form></section>`;
 }
 function wkSave() {
@@ -2131,7 +2131,7 @@ function ntList() {
     if (W.p !== 0 && !W.r.includes(w(d)) && !(!i && S.fd === T)) { const n = i ? 0 : vrDue(), c = Math.min(fp().n, 20), P = [['단어 외울 시간이에요', fp().k === 'lap' ? '오늘 몫의 단어가 기다리고 있어요.' : `카드 ${c}장이면 돼요. 5분쯤 걸려요.`], ['오늘 단어, 아직이에요', '지금 외우면 내일 덜 까먹어요.'], ['영어 단어 한 바퀴 돌까요?', '누워서 넘기기만 해도 돼요.'], ['단어 카드가 기다려요', '딱 5장만 봐도 괜찮아요.'], ['시험지에 나올 단어예요', '뜻을 떠올려 보고 넘기세요.']]; add(d, W.t, 'words', ...(n >= 5 ? ['다시 볼 단어가 있어요', `오늘 까먹기 전에 볼 단어가 ${n}개예요.`] : P[+d.slice(8) % P.length]), 'words'); }
   }
   for (const id in S.wk) { const o = wkOn(id); if (o) for (const r of o.rm || [7, 3, 1, 0]) add(addD(o.due, -r), '07:00', 'work-' + id, wW(id).t, r ? `마감까지 ${r}일 남았어요.` : '오늘이 마감이에요.', 'today');
-    const k = o ? wkStep(o) : -1; if (k >= 0 && (o.rm || [1]).length && isD(o.st[k][1])) for (const r of [1, 4, 8, 15]) { const d = addD(o.st[k][1], r); if (d < o.due && !(o.rm || [7, 3, 1, 0]).some(m => addD(o.due, -m) === d)) add(d, '09:00', 'step-' + id, `${wW(id).t}, 할 일이 밀렸어요`, r === 1 ? `어제까지 하기로 한 일이에요. ‘${o.st[k][0]}’, 오늘 25분만 해 봐요.` : `아직 남은 일: ‘${o.st[k][0]}’. 앱에서 남은 날에 맞춰 다시 나눌 수 있어요.`, 'today'); } }
+    const k = o ? wkStep(o) : -1; if (k >= 0 && (o.rm || [1]).length && isD(o.st[k][1])) for (const r of [1, 4, 8, 15]) { const d = addD(o.st[k][1], r); if (d < o.due && !(o.rm || [7, 3, 1, 0]).some(m => addD(o.due, -m) === d)) add(d, '18:00', 'step-' + id, `${wW(id).t}, 할 일이 밀렸어요`, r === 1 ? `어제까지 하기로 한 일이에요. ‘${o.st[k][0]}’, 오늘 25분만 해 봐요.` : `아직 남은 일: ‘${o.st[k][0]}’. 앱에서 남은 날에 맞춰 다시 나눌 수 있어요.`, 'today'); } }
   return L.sort((x, y) => x.a - y.a).filter(x => x.a < n / 6e4 + 60 * 24 * 39).slice(0, 380);
 }
 const ntPost = (p, b) => fetch(PU + p, { method: 'POST', body: JSON.stringify(b), keepalive: JSON.stringify(b).length < 6e4, signal: AbortSignal.timeout(15000) }); // 큰 것은 keepalive로 못 보낸다
