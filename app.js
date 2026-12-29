@@ -958,7 +958,7 @@ function recView() {
   ${by.length ? `<div class="gap" style="max-width:640px"><h2>${mo}월 과목별 시간</h2><div>${by.map(([s, m]) => `<div class="tr ${s}" style="${s === 'etc' ? '--c:var(--soft);' : ''}padding:5px 0;grid-template-columns:6em minmax(0,1fr) auto"><span class="nm">${nmW(s)}</span><span class="tk"><i style="width:${m / mx * 100}%"></i></span><span class="sm">${hm(m)}</span></div>`).join('')}</div></div>` : ''}
   <p class="sm mu">앱에서 단원, 복습, 단어를 끝내면 걸린 시간이 저절로 들어가요.</p></section>`;
 }
-const soloChips = () => { const so = soloOn(); return `<div class="row" role="group" aria-label="한 과목 집중 모드"><button class="chip" data-a="solo" data-v="" aria-pressed="${!so}">꺼짐</button>${SK.map(s => `<button class="chip" data-a="solo" data-v="${s}" aria-pressed="${so === s}">${SUBJECTS[s].ko} <span class="sm mu">${soloRem(s)}</span></button>`).join('')}</div>`; };
+const soloChips = () => { const so = soloOn(); return `<div class="row" role="group" aria-label="한 과목 집중 모드"><button class="chip" data-a="solo" data-v="" aria-pressed="${!so}">꺼짐</button>${SK.map(s => `<button class="chip" data-a="solo" data-v="${s}" aria-pressed="${so === s}">${SUBJECTS[s].ko} <span class="sm" style="opacity:.82;margin-left:3px;font-weight:600">${soloRem(s)}</span></button>`).join('')}</div>`; };
 function foBox() {
   const so = soloOn(), F = foc(), chip = (v, t, on) => `<button class="chip" data-a="focus" data-v="${v}" aria-pressed="${on}">${t}</button>`, N = s => SUBJECTS[s].ko;
   const L = (S.plan ? S.plan.items : []).filter(i => i.k === 'learn' && F.includes(i.s)), dn = s => L.filter(i => i.done && i.s === s).length, n = L.length, hi = Math.ceil(n / 2), odd = !so && F.length === 2 && n % 2 && F.every(s => dn(s) < hi), x = odd && foX();
