@@ -2157,17 +2157,35 @@ function handBox() {
   const d = hdue().length, v = S.hv && S.hv.st !== 'end' ? S.hv : null, nx = v ? null : hnext();
   return `<div class="mock gap"><h2>손으로 푸는 시험형 문제</h2><p>${v ? `‘${HQ[v.id].t}’ 문제를 풀고 있었어요.` : nx ? `<span class="nm ${HQ[nx].s}">${nmW(HQ[nx].s)}</span> ${HQ[nx].t}, ${hsum(HQ[nx])}점, 약 ${hmin(HQ[nx])}분` : '노트에 직접 풀고, 채점 기준을 보며 점수를 매겨요.'}</p>${d ? `<p class="sm"><b>지난번에 놓친 부분 ${d}개</b>를 다시 써 볼 때예요.</p>` : ''}<div class="row">${v ? '<button class="b p" data-a="hback">이어서 풀기</button>' : nx ? `<button class="b" data-a="hopen" data-v="${nx}">이 문제 풀기</button>` : ''}${d ? '<button class="b" data-a="hrev">놓친 부분 다시 쓰기</button>' : ''}<button class="b s" data-a="hlist">문제 ${HQK().length}개 보기</button></div></div>`;
 }
+if (typeof document !== 'undefined' && !document.getElementById('hand-css')) {
+  const st = document.createElement('style');
+  st.id = 'hand-css';
+  st.textContent = `
+    .hd-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+    .hd-stat{padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--tint);display:grid;gap:2px}
+    .hd-stat b{font-size:22px;color:var(--ink)}
+    .hd-stat span{font-size:13px;color:var(--soft)}
+    .hd-tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:650;background:color-mix(in srgb,var(--pri) 16%,var(--land));color:var(--pri);margin-right:6px;vertical-align:middle}
+    .hd-memo{width:100%;min-height:84px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--land);color:var(--ink);font:inherit;font-size:15px;resize:vertical}
+    .hd-hint{padding:8px 12px;border-radius:10px;background:var(--tint);border:1px solid var(--line);margin-top:6px}
+  `;
+  document.head.appendChild(st);
+}
+const hTag = t => { const m = /^\[([^\]]+)\]\s*(.*)$/.exec(t || ''); return m ? [`<span class="hd-tag">${esc(m[1])}</span>`, m[2]] : ['', t || '']; };
 const hq1 = (h, p, i) => `<div class="row" style="justify-content:space-between;align-items:baseline;flex-wrap:nowrap"><div class="qq" style="font-size:18px" lang="en">${h.p.length > 1 ? `(${'abcdef'[i]}) ` : ''}${p.q}</div><b class="hm" aria-label="${p.c.reduce((a, x) => a + x[0], 0)}점">[${p.c.reduce((a, x) => a + x[0], 0)}]</b></div>`;
 const hko = t => t ? `<details class="sm"><summary>한국어 뜻 보기</summary><p style="padding-top:6px">${t}</p></details>` : '';
+const hSumTxt = (M) => { const g = hgot(), pc = Math.round(g / Math.max(1, M) * 100); return `${g} / ${M}점 · ${pc}% (${band(pc)})`; };
 function handView() {
   if (hr) return hrView(); const v = S.hv; if (!v || v.off) return hlView();
-  const h = hnow(), M = hsum(h), top = `<div class="row mxh" style="justify-content:space-between"><button class="b s q bk" data-a="hlist">뒤로</button>${v.st === 'do' ? `<span class="tn"><b class="clock" data-hc role="timer">${hclk()}</b> <span class="sm mu">/ ${hmin(h)}분</span></span>` : v.st === 'mark' ? `<b class="tn" id="hsum" role="status">${hgot()} / ${M}점</b>` : ''}</div>`;
+  const h = hnow(), M = hsum(h), [tg, ttl] = hTag(h.t);
+  const top = `<div class="row mxh" style="justify-content:space-between"><button class="b s q bk" data-a="hlist">뒤로</button>${v.st === 'do' ? `<div class="row" style="gap:8px"><span class="tn"><b class="clock" data-hc role="timer">${hclk()}</b> <span class="sm mu">/ ${hmin(h)}분</span></span><button class="b s" data-a="hpause">${v.pAt ? '▶ 계속' : '⏸ 일시정지'}</button></div>` : v.st === 'mark' ? `<b class="tn" id="hsum" role="status">${hSumTxt(M)}</b>` : ''}</div>`;
   const wrap = x => `<section class="w"><div class="study ${h.s}">${top}${x}</div></section>`;
-  const head = `<div class="gap" style="gap:6px"><p class="sm"><span class="nm">${nmW(h.s)}</span> · ${M}점${v.group?` · 집중 연습 ${v.st==="end"?v.group.scores.length:v.group.scores.length+1}/${v.group.ids.length}`:""}</p><h1 style="font-size:30px">${h.t}</h1></div>`, sit = h.q ? `<div class="gap" style="gap:8px"><div class="en" lang="en">${h.q}</div>${hko(h.ko)}</div>` : '';
-  if (v.st === 'do') return wrap(`${head}<p class="mu">노트를 펴고 풀이와 그림을 모두 손으로 쓰세요. 막히면 비워 두고 다음으로 가요. 시간이 지나도 계속 풀 수 있어요.</p>${padSteps(h,v)}${S.padErrors?.[v.id]!=null&&hrate(v.id)<1?`<p class="sm mu">지난번 주의할 점 · ${padReasons[S.padErrors[v.id]]}</p>`:''}${sit}${h.p.map((p, i) => `<div class="hq">${hq1(h, p, i)}${hko(p.ko)}<div class="row">${[['done','풀이 완료'],['later','다시 보기']].map(([k,t])=>`<button class="chip" data-a="padstep" data-v="${i}|${k}" aria-pressed="${v.steps?.[i]===k}">${t}</button>`).join('')}</div></div>`).join('')}<div><button class="b p" data-a="hmark">다 풀었어요, 채점하기</button></div>`);
-  if (v.st === 'mark') return wrap(`${head}<div class="sum sec"><h2>이렇게 채점해요</h2><ul><li><b>노트에 실제로 쓴 것만</b> 점수를 줘요. 머릿속에 있던 것은 안 돼요.</li><li>영어 문장은 예시예요. 표현이 달라도 뜻이 같으면 점수를 줘요.</li><li>앞에서 계산을 틀렸어도, 그 숫자로 방법을 바르게 썼으면 방법 점수는 줘요.</li></ul></div>${sit}${h.p.map((p, i) => `<div class="hq">${v.steps?.[i]==='later'?'<b class="sm">★ 다시 보기로 표시한 부분</b>':''}${hq1(h, p, i)}${p.g ? `<details open><summary class="sm">그림 비교하기</summary><div style="padding-top:8px">${drawGraph(GRAPHS[p.g[0]], p.g[1])}<p class="sm mu" style="padding-top:6px">모양과 이동 방향을 비교하세요. 이름이나 숫자는 문제와 다를 수 있어요.</p></div></details>` : ''}<div>${p.c.map(([m, ko, en], j) => { const k = i + '.' + j, g = v.ck[k] || 0; return `<div class="hl"><div class="row" role="group" aria-label="${m}점짜리 채점 줄">${Array.from({ length: m }, (_, x) => `<button class="b s" data-a="hck" data-v="${k}|${x + 1}" aria-pressed="${g === x + 1}">+${x + 1}</button>`).join('')}</div><div><p>${ko}</p>${en ? `<p class="mu" lang="en">${en}</p>` : ''}</div></div>`; }).join('')}</div></div>`).join('')}<p class="sm mu">안 누른 줄은 0점이에요.</p><div class="row"><button class="b p" data-a="hend">채점 끝내기</button><button class="b s" data-a="hcopy">채점이 헷갈려요, 물어볼 글 복사</button></div><div id="hout" role="status"></div>${rpB('hq|' + v.id + '|' + v.v)}`);
-  const g = hgot(), miss = h.p.flatMap((p, i) => p.c.map((c, j) => [p, i, j, c, v.ck[i + '.' + j] || 0]).filter(x => x[4] < x[3][0])), us = [...new Set(miss.map(x => x[0].u))], old = S.hq[v.id].h.slice(0, -1).pop();
-  return wrap(`${head}<div class="gap" style="gap:6px"><p style="font-size:40px;font-weight:700;line-height:1.1" class="tn">${g} / ${M}점</p><p>${Math.round(g / M * 100)}%${v.used <= 180 ? ` · ${v.used}분 걸림, 기준은 ${hmin(h)}분` : ''}${old ? ` · 지난번 ${old[1]}점` : ''}</p></div>${padSummary(v)}${miss.length?padAdvice(v):''}${miss.length ? `<div><h2>놓친 점수</h2>${miss.map(([p, i, , [m, ko, en], x]) => `<div class="hl"><span class="hm">(${'abcdef'[i]}) ${m - x}점</span><div><p>${ko}</p>${en ? `<p class="mu" lang="en">${en}</p>` : ''}</div></div>`).join('')}</div><div class="sum sec"><h2>이제 할 일</h2><p>놓친 부분을 <b>지금 노트에 다른 색으로</b> 써 넣으세요. 3일 뒤에 그 부분만 다시 물어볼게요.</p><div class="row">${us.map(u => `<button class="b s" data-a="unit" data-v="${u}">${BY[u].t} 다시 보기</button>`).join('')}</div></div>` : '<div class="ans r"><p><b>모든 점수를 받았어요.</b></p><p>시간이 오래 걸렸다면 며칠 뒤에 기준 시간 안에 다시 풀어 보세요.</p></div>'}<div class="row">${!v.group||v.group.scores.length===v.group.ids.length?'<button class="b s" data-a="padagain">같은 수치로 다시 풀기</button>':''}${padStar(v.id)}<button class="b p" data-a="hlist">문제 목록으로</button><button class="b" data-a="go" data-v="today">오늘로</button></div>`);
+  const head = `<div class="gap" style="gap:6px"><p class="sm"><span class="nm">${nmW(h.s)}</span> · ${M}점 · 권장 ${hmin(h)}분${v.group?` · 집중 연습 ${v.st==="end"?v.group.scores.length:v.group.scores.length+1}/${v.group.ids.length}`:""}</p><h1 style="font-size:28px">${tg}${esc(ttl)}</h1></div>`, sit = h.q ? `<div class="gap" style="gap:8px"><div class="en" lang="en">${h.q}</div>${hko(h.ko)}</div>` : '';
+  if (v.st === 'do') return wrap(`${head}<div class="row" style="gap:8px">${HV[v.id] ? '<button class="chip" data-a="hregen">🎲 숫자 새로 바꾸기</button>' : ''}${padStar(v.id)}</div><p class="mu">노트를 펴고 풀이와 그림을 모두 손으로 쓰세요. 막히면 💡 첫 줄 힌트만 살짝 보고 이어가도 돼요.</p>${padSteps(h,v)}${S.padErrors?.[v.id]!=null&&hrate(v.id)<1?`<p class="sm mu">지난번 주의할 점 · ${padReasons[S.padErrors[v.id]]}</p>`:''}${sit}${h.p.map((p, i) => `<div class="hq">${hq1(h, p, i)}${hko(p.ko)}${p.c?.[0]?.[1] ? `<details class="sm hd-hint"><summary>💡 첫 줄 풀이 힌트</summary><p style="padding-top:6px">${p.c[0][1]}</p></details>` : ''}<div class="row">${[['done','풀이 완료'],['later','다시 보기']].map(([k,t])=>`<button class="chip" data-a="padstep" data-v="${i}|${k}" aria-pressed="${v.steps?.[i]===k}">${t}</button>`).join('')}</div></div>`).join('')}<details class="more"><summary>📝 내 핵심 답·키워드 메모 (선택)</summary><div style="padding-top:8px"><textarea class="hd-memo" data-hmemo placeholder="채점할 때 비교할 최종 숫자나 핵심 키워드를 적어 둘 수 있어요.">${esc(v.memo || '')}</textarea></div></details><div><button class="b p" data-a="hmark">다 풀었어요, 채점하기</button></div>`);
+  if (v.st === 'mark') return wrap(`${head}<div class="sum sec"><h2>이렇게 채점해요</h2><ul><li><b>노트에 실제로 쓴 것만</b> 점수를 줘요. 머릿속에 있던 것은 안 돼요.</li><li>영어 문장은 예시예요. 표현이 달라도 뜻이 같으면 점수를 줘요.</li><li>앞에서 계산을 틀렸어도, 그 숫자로 방법을 바르게 썼으면 방법 점수는 줘요.</li></ul><div class="row" style="margin-top:8px"><button class="b s" data-a="hall" data-v="all">✓ 전체 만점 체크</button><button class="b s" data-a="hall" data-v="clr">체크 모두 지우기</button></div></div>${v.memo ? `<div class="ex"><p class="sm mu"><b>내가 적어 둔 메모</b></p><p style="white-space:pre-wrap">${esc(v.memo)}</p></div>` : ''}${sit}${h.p.map((p, i) => `<div class="hq"><div class="row" style="justify-content:space-between">${v.steps?.[i]==='later'?'<b class="sm">★ 다시 보기로 표시한 부분</b>':'<span></span>'}<button class="b s" data-a="hall" data-v="${i}">✓ (${'abcdef'[i]}) 부분 만점</button></div>${hq1(h, p, i)}${p.g ? `<details open><summary class="sm">그림 비교하기</summary><div style="padding-top:8px">${drawGraph(GRAPHS[p.g[0]], p.g[1])}<p class="sm mu" style="padding-top:6px">모양과 이동 방향을 비교하세요. 이름이나 숫자는 문제와 다를 수 있어요.</p></div></details>` : ''}<div>${p.c.map(([m, ko, en], j) => { const k = i + '.' + j, g = v.ck[k] || 0; return `<div class="hl"><div class="row" role="group" aria-label="${m}점짜리 채점 줄">${Array.from({ length: m }, (_, x) => `<button class="b s" data-a="hck" data-v="${k}|${x + 1}" aria-pressed="${g === x + 1}">+${x + 1}</button>`).join('')}</div><div><p>${ko}</p>${en ? `<p class="mu" lang="en">${en}</p>` : ''}</div></div>`; }).join('')}</div></div>`).join('')}<p class="sm mu">안 누른 줄은 0점이에요.</p><div class="row"><button class="b p" data-a="hend">채점 끝내기</button><button class="b s" data-a="hcopy">채점이 헷갈려요, 물어볼 글 복사</button></div><div id="hout" role="status"></div>${rpB('hq|' + v.id + '|' + v.v)}`);
+  const g = hgot(), pc = Math.round(g / Math.max(1, M) * 100), bd = band(pc), miss = h.p.flatMap((p, i) => p.c.map((c, j) => [p, i, j, c, v.ck[i + '.' + j] || 0]).filter(x => x[4] < x[3][0])), us = [...new Set(miss.map(x => x[0].u))], old = S.hq[v.id].h.slice(0, -1).pop();
+  const bands = [['U', '<35%'], ['E', '35%+'], ['D', '40%+'], ['C', '50%+'], ['B', '60%+'], ['A', '70%+'], ['A*', '80%+']];
+  return wrap(`${head}<div class="gap" style="gap:6px"><p style="font-size:40px;font-weight:700;line-height:1.1" class="tn">${g} / ${M}점</p><p>${pc}% · NCUK 등급 구간 <b>${bd}</b>${v.used <= 180 ? ` · ${v.used}분 걸림 (기준 ${hmin(h)}분)` : ''}${old ? ` · 직전 ${old[1]}점` : ''}</p><div class="mx-bands" aria-label="NCUK 등급 구간">${bands.map(([gr, cut]) => `<div class="mx-bd${bd === gr ? ' on' : ''}">${gr}<small>${cut}</small></div>`).join('')}</div></div>${padSummary(v)}${miss.length?padAdvice(v):''}${miss.length ? `<div><h2>놓친 점수</h2>${miss.map(([p, i, , [m, ko, en], x]) => `<div class="hl"><span class="hm">(${'abcdef'[i]}) ${m - x}점</span><div><p>${ko}</p>${en ? `<p class="mu" lang="en">${en}</p>` : ''}</div></div>`).join('')}</div><div class="sum sec"><h2>이제 할 일</h2><p>놓친 부분을 <b>지금 노트에 다른 색으로</b> 써 넣으세요. 3일 뒤에 그 부분만 다시 물어볼게요.</p><div class="row">${us.map(u => `<button class="b s" data-a="unit" data-v="${u}">${BY[u].t} 다시 보기</button>`).join('')}</div></div>` : '<div class="ans r"><p><b>모든 점수를 받았어요!</b></p><p>시간이 오래 걸렸다면 며칠 뒤에 새 숫자로 기준 시간 안에 다시 풀어 보세요.</p></div>'}<div class="row">${!v.group||v.group.scores.length===v.group.ids.length?`${HV[v.id] ? '<button class="b s" data-a="padnewv">🎲 새 숫자로 다시 풀기</button>' : ''}<button class="b s" data-a="padagain">같은 수치로 다시 풀기</button>`:''}${padStar(v.id)}<button class="b p" data-a="hlist">문제 목록으로</button><button class="b" data-a="go" data-v="today">오늘로</button></div>`);
 }
 // 시험형 문제의 자리: 필요한 단원 가운데 가장 나중에 배우는 단원. 그 단원까지 배우면 풀 수 있다
 const hSide = ['m8', 'x16', 'c6', 'c13', 'bi21', 'bi14', 'e17', 'b34', 'b35']; // 곁들여 쓰는 단원: 다른 단원이 있으면 그쪽에 둔다
@@ -2175,11 +2193,14 @@ const hAt = id => { const a = hun(HQ[id]), m = a.filter(u => !hSide.includes(u))
 let hrO = false; // 배운 단원의 문제만 보기
 function hlView() {
   const ids = hOrd(HQK().filter(id => (!hs || HQ[id].s === hs) && inR({ sem: Math.max(...hun(HQ[id]).map(u => BY[u].sem)) }))), a = ids.filter(id => hready(HQ[id])), rO = hrO && a.length > 0, L = padList(rO ? a : ids), d = hdue().length, nx = hnext(hs), v = S.hv && S.hv.st !== 'end' ? S.hv : null;
-  const row = (id, at) => { const h = HQ[id], o = S.hq[id], M = hsum(h), g = o && o.h[o.h.length - 1][1], no = hun(h).filter(u => BY[u] !== at && !okd(BY[u])); return `<div class="un ${h.s}"><span class="dot ${o ? (g / M >= .8 ? 'full' : 'half') : ''}" role="img" aria-label="${o ? '풀어 봄' : '아직 안 풂'}"></span><div><h4>${h.t}</h4>${padStar(id)}<p class="sm mu">${M}점 · 약 ${hmin(h)}분${HV[id] && HV[id].length ? ' · <b>숫자 바뀜</b>' : ''}${o ? ` · 지난번 ${g}점` : ''}${no.length ? ` · 이 단원도 필요해요: ${no.map(u => BY[u].t).join(', ')}` : ''}</p></div><button class="b s" data-pad-id="${id}" data-a="hopen" data-v="${id}">${o ? '다시 풀기' : '풀기'}</button></div>`; };
+  const allDone = ids.filter(id => S.hq[id]), avgPc = allDone.length ? Math.round(allDone.reduce((s, id) => s + Math.max(0, hrate(id)), 0) / allDone.length * 100) : null;
+  const hdDash = `<div class="hd-stats"><div class="hd-stat"><span>완료한 문제</span><b>${allDone.length} / ${ids.length}</b></div><div class="hd-stat"><span>평균 득점률</span><b>${avgPc === null ? '–' : `${avgPc}% (${band(avgPc)})`}</b></div><div class="hd-stat"><span>3일 뒤 다시 쓰기</span><b>${d}개</b></div></div>`;
+  const row = (id, at) => { const h = HQ[id], o = S.hq[id], M = hsum(h), g = o && o.h[o.h.length - 1][1], no = hun(h).filter(u => BY[u] !== at && !okd(BY[u])), [tg, ttl] = hTag(h.t); return `<div class="un ${h.s}"><span class="dot ${o ? (g / M >= .8 ? 'full' : 'half') : ''}" role="img" aria-label="${o ? '풀어 봄' : '아직 안 풂'}"></span><div><h4>${tg}${esc(ttl)}</h4>${padStar(id)}<p class="sm mu">${M}점 · 약 ${hmin(h)}분${HV[id] ? ' · <b>숫자 바뀜</b>' : ''}${o ? ` · 지난번 ${g}/${M}점` : ''}${no.length ? ` · 이 단원도 필요해요: ${no.map(u => BY[u].t).join(', ')}` : ''}</p></div><button class="b s" data-pad-id="${id}" data-a="hopen" data-v="${id}">${o ? '다시 풀기' : '풀기'}</button></div>`; };
   // 단원을 하나도 빼지 않고 차례로 보여 준다. 제자리 문제가 없는 단원에는 그 단원을 함께 쓰는 문제를 한 번 더 놓는다
   const at = {}; for (const id of L) { const u = UNITS[hAt(id)] || BY[hun(HQ[id])[0]]; (at[u.id] = at[u.id] || []).push(id); }
   const G = []; for (const s of SK) if (!hs || s === hs) for (const m of [0, 1, 2]) { const U = UNITS.filter(u => u.s === s && u.sem === m && (m || at[u.id]) && inR(u)).map(u => [u, at[u.id] || L.filter(id => hun(HQ[id]).includes(u.id)), !at[u.id]]).filter(x => x[1].length || (!rO && padFilter==='all')); if (U.length) G.push({ u: U[0][0], U }); }
   return `<section class="w gap" style="gap:28px">${backB()}<div class="gap" style="gap:8px"><h1>손으로 푸는 시험형 문제</h1><p>시험처럼 풀이와 설명을 노트에 직접 쓰고, 채점 기준을 한 줄씩 보며 점수를 매겨요. 놓친 부분은 3일 뒤에 다시 물어봐요. <b>‘숫자 바뀜’</b>이 붙은 문제는 열 때마다 숫자나 상황이 달라져요.</p><p class="sm mu">문제와 배점은 이 앱이 만든 연습용이에요. 실제 NCUK 시험과 형식이 다를 수 있으니, 기출을 구하면 꼭 비교하세요.</p>${rngN()}</div>
+  ${hdDash}
   ${v || d ? `<div class="mock gap">${v ? `<p>‘${HQ[v.id].t}’ 문제를 풀고 있었어요.</p><div class="row"><button class="b p" data-a="hback">이어서 풀기</button><button class="b s" data-a="hquit">그만두기</button></div>` : ''}${d ? `<p><b>놓친 부분 ${d}개</b>를 다시 써 볼 때예요.</p><div><button class="b${v ? '' : ' p'}" data-a="hrev">다시 쓰기</button></div>` : ''}</div>` : ''}
   <div class="row" role="group" aria-label="과목">${[['', '전체']].concat(SK.map(s => [s, SUBJECTS[s].ko])).map(([k, t]) => `<button class="chip" data-a="hsub" data-v="${k}" aria-pressed="${hs === k}">${t}</button>`).join('')}</div>
   ${nx && L.includes(nx) && !v ? `<div><button class="b p" data-a="hopen" data-v="${nx}">추천 문제 풀기: ${HQ[nx].t}</button></div>` : ''}
@@ -2195,22 +2216,23 @@ function hrView() {
   return `<section class="w"><div class="study ${h.s}"><div class="row mxh" style="justify-content:space-between"><button class="b s q bk" data-a="hlist">뒤로</button><span class="sm mu">${hr.i + 1} / ${n}</span></div><div class="gap" style="gap:6px"><p class="sm nm">${nmW(h.s)}</p><h1 style="font-size:28px">${h.t}</h1></div>${h.q ? `<div class="gap" style="gap:8px"><div class="en" lang="en">${h.q}</div>${hko(h.ko)}</div>` : ''}<div class="hq">${hq1(h, p, +i)}${hko(p.ko)}</div>
   ${hr.open ? `<div><h2>지난번에 놓친 줄</h2>${L.map(([m, ko, en]) => `<div class="hl"><span class="hm">${m}점</span><div><p>${ko}</p>${en ? `<p class="mu" lang="en">${en}</p>` : ''}</div></div>`).join('')}</div>${p.g ? drawGraph(GRAPHS[p.g[0]], p.g[1]) : ''}<div class="row"><button class="b p" data-a="hrate" data-v="1">이번에는 썼어요</button><button class="b" data-a="hrate" data-v="0">또 놓쳤어요</button></div>` : `<p>이 부분에서 점수를 놓쳤어요. 노트에 답을 처음부터 다시 쓴 다음 확인하세요.</p><div><button class="b p" data-a="hflip">다 썼어요, 확인하기</button></div>`}</div></section>`;
 }
-const hclk = () => penFmt(Math.max(0,Date.now()-S.hv.t0));
+const hElap = () => !S.hv ? 0 : Math.max(0, (S.hv.pAt || Date.now()) - S.hv.t0 - (S.hv.pMs || 0));
+const hclk = () => penFmt(hElap());
 function updateExamClock(){
   const h=document.querySelector('[data-hc]'),m=document.querySelector('[data-mc]');
-  if(h&&S.hv)showTime(h,hclk(),Date.now()-S.hv.t0-hmin(HQ[S.hv.id])*60000);
+  if(h&&S.hv)showTime(h,hclk(),hElap()-hmin(HQ[S.hv.id])*60000);
   if(m&&S.mx)showTime(m,mxClk(),Date.now()-S.mx.t0-S.mx.lim*60000);
 }
 let padFilter='all';
-const padOptions=[['all','전체'],['plus','새 유형'],['new','안 푼 문제'],['retry','점수 놓친 문제'],['quick','10분 이내'],['star','저장한 문제']];
+const padOptions=[['all','전체'],['plus','✨ 새 유형'],['new','안 푼 문제'],['retry','점수 놓친 문제'],['quick','10분 이내'],['high','고배점 10점+'],['star','★ 저장한 문제']];
 function padList(ids){
-  return ids.filter(id=>padFilter==='all'||(padFilter==='plus'?id.startsWith('pad'):padFilter==='new'?!S.hq[id]:padFilter==='retry'?hrate(id)>=0&&hrate(id)<1:padFilter==='quick'?hmin(HQ[id])<=10:S.padStars?.[id]));
+  return ids.filter(id=>padFilter==='all'||(padFilter==='plus'?(id.startsWith('pad')||id.startsWith('mxv')):padFilter==='new'?!S.hq[id]:padFilter==='retry'?hrate(id)>=0&&hrate(id)<1:padFilter==='quick'?hmin(HQ[id])<=10:padFilter==='high'?hsum(HQ[id])>=10:S.padStars?.[id]));
 }
 function padStart(ids,v){
   const done=ids.filter(id=>S.hq[id]), weak=done.filter(id=>hrate(id)<1);
-  return `<div class="mock gap"><div class="row"><h2>집중 연습</h2><span class="sm mu">${ids.length}문제 · 풀어 봄 ${done.length} · 다시 도전 ${weak.length}</span></div>
+  return `<div class="mock gap"><div class="row"><h2>집중 연습 & 필터</h2><span class="sm mu">${ids.length}문제 · 풀어 봄 ${done.length} · 다시 도전 ${weak.length}</span></div>
     <div class="row">${padOptions.map(([k,t])=>`<button class="chip" data-a="padfilter" data-v="${k}" aria-pressed="${padFilter===k}">${t}</button>`).join('')}</div>
-    ${!ids.length?'<p>이 조건에 맞는 문제가 없어요. 다른 과목이나 전체를 골라 보세요.</p>':v?'<p>풀던 문제를 마치거나 그만두면 묶음 연습을 시작할 수 있어요.</p>':`<p class="sm">점수를 놓친 문제부터 고르고, 남는 자리는 안 푼 문제로 먼저 채워요. 한 문제씩 풀고 채점해요.</p><div><button class="b p" data-a="padset">집중 연습 시작 · ${Math.min(3,ids.length)}문제</button></div>`}</div>`;
+    ${!ids.length?'<p>이 조건에 맞는 문제가 없어요. 다른 과목이나 전체를 골라 보세요.</p>':v?'<p>풀던 문제를 마치거나 그만두면 묶음 연습을 시작할 수 있어요.</p>':`<p class="sm">점수를 놓친 문제와 안 푼 문제를 우선으로 골라요. 한 문제씩 손으로 풀고 바로 채점해요.</p><div class="row"><button class="b p" data-a="padset" data-v="3">집중 연습 · ${Math.min(3,ids.length)}문제</button>${ids.length>=5?'<button class="b s" data-a="padset" data-v="5">긴 집중 연습 · 5문제</button>':''}<button class="b s" data-a="padrand">🎲 랜덤 1문제</button></div>`}</div>`;
 }
 function padOpen(id,group){
   hr=null;S.hv={id,v:hseed(),t0:Date.now(),st:'do',used:0,ck:{},...(group?{group}:{})};save();go('hand');
@@ -2241,12 +2263,17 @@ function padAdvice(v){
 const padActions={
   padwhy(v){const id=S.hv.id,o=S.padErrors||(S.padErrors={});if(o[id]===+v)delete o[id];else o[id]=+v;save();const y=scrollY;render();scrollTo(0,y);},
   padfilter(k){padFilter=k;render();app.querySelector('[data-a=padfilter][aria-pressed=true]')?.focus({preventScroll:true});},
-  padset(){
+  padset(v){
+    if(S.hv && S.hv.st!=='end')return;
+    const n=+v||3, ids=Array.from(new Set([...app.querySelectorAll('[data-pad-id]')].map(b=>b.dataset.padId)));
+    const rank=id=>!S.hq[id]?1:hrate(id)<1?hrate(id):2;
+    const picks=mix(ids).sort((a,b)=>rank(a)-rank(b)).slice(0,n);
+    if(picks.length)padOpen(picks[0],{ids:picks,scores:[]});
+  },
+  padrand(){
     if(S.hv && S.hv.st!=='end')return;
     const ids=Array.from(new Set([...app.querySelectorAll('[data-pad-id]')].map(b=>b.dataset.padId)));
-    const rank=id=>!S.hq[id]?1:hrate(id)<1?hrate(id):2;
-    const picks=mix(ids).sort((a,b)=>rank(a)-rank(b)).slice(0,3);
-    if(picks.length)padOpen(picks[0],{ids:picks,scores:[]});
+    if(ids.length)padOpen(mix(ids)[0]);
   },
   padnext(){
     const g=S.hv?.group;
@@ -2264,7 +2291,9 @@ const padActions={
     save();const y=scrollY;render();scrollTo(0,y);
   },
   padagain(){const v=S.hv;if(v?.st!=='end')return;
-    S.hv={id:v.id,v:v.v,t0:Date.now(),st:'do',used:0,ck:{}};save();render();scrollTo(0,0);}
+    S.hv={id:v.id,v:v.v,t0:Date.now(),st:'do',used:0,ck:{}};save();render();scrollTo(0,0);},
+  padnewv(){const v=S.hv;if(v?.st!=='end')return;
+    S.hv={id:v.id,v:hseed(),t0:Date.now(),st:'do',used:0,ck:{}};save();render();scrollTo(0,0);}
 };
 const HACT = {
   ...padActions,
@@ -2272,8 +2301,11 @@ const HACT = {
   hback() { hr = null; delete S.hv.off; save(); go('hand'); },
   hlist() { hr = null; if (S.hv) { if (S.hv.st === 'end') S.hv = null; else S.hv.off = 1; save(); } go('hand'); },
   hquit() { S.hv = null; save(); go('hand'); }, hsub(v) { hs = v; render(); app.querySelector(`[data-a=hsub][data-v="${v}"]`)?.focus({ preventScroll: true }); }, hrdy(v) { hrO = !!v; render(); app.querySelector(`[data-a=hrdy][data-v="${v}"]`)?.focus({ preventScroll: true }); },
-  hmark() { S.hv.used = Math.max(1, Math.round((Date.now() - S.hv.t0) / 6e4)); S.hv.st = 'mark'; save(); render(); scrollTo(0, 0); },
-  hck(v) { const [k, n] = v.split('|'), c = S.hv.ck; if (c[k] === +n) delete c[k]; else c[k] = +n; save(); app.querySelectorAll(`[data-a=hck][data-v^="${k}|"]`).forEach(b => b.setAttribute('aria-pressed', c[k] === +b.dataset.v.split('|')[1])); document.getElementById('hsum').textContent = `${hgot()} / ${hsum(HQ[S.hv.id])}점`; },
+  hpause() { const v = S.hv; if (!v || v.st !== 'do') return; if (v.pAt) { v.pMs = (v.pMs || 0) + (Date.now() - v.pAt); delete v.pAt; } else v.pAt = Date.now(); save(); const y = scrollY; render(); scrollTo(0, y); },
+  hregen() { const v = S.hv; if (!v || v.st !== 'do' || !HV[v.id]) return; v.v = hseed(); v.t0 = Date.now(); delete v.pAt; v.pMs = 0; v.steps = {}; save(); render(); scrollTo(0, 0); },
+  hall(mode) { const v = S.hv, h = hnow(); if (!v || v.st !== 'mark') return; if (mode === 'clr') v.ck = {}; else if (mode === 'all') h.p.forEach((p, i) => p.c.forEach((c, j) => { v.ck[i + '.' + j] = c[0]; })); else { const i = +mode, p = h.p[i]; if (p) { const full = p.c.every((c, j) => (v.ck[i + '.' + j] || 0) === c[0]); p.c.forEach((c, j) => { if (full) delete v.ck[i + '.' + j]; else v.ck[i + '.' + j] = c[0]; }); } } save(); const y = scrollY; render(); scrollTo(0, y); },
+  hmark() { const m = app.querySelector('[data-hmemo]'); if (m) S.hv.memo = m.value; S.hv.used = Math.max(1, Math.round(hElap() / 6e4)); delete S.hv.pAt; S.hv.st = 'mark'; save(); render(); scrollTo(0, 0); },
+  hck(v) { const [k, n] = v.split('|'), c = S.hv.ck; if (c[k] === +n) delete c[k]; else c[k] = +n; save(); app.querySelectorAll(`[data-a=hck][data-v^="${k}|"]`).forEach(b => b.setAttribute('aria-pressed', c[k] === +b.dataset.v.split('|')[1])); const e = document.getElementById('hsum'); if (e) e.textContent = hSumTxt(hsum(HQ[S.hv.id])); },
   hend() {
     const v = S.hv, h = hnow(), o = S.hq[v.id] || { n: 0, h: [] }; if (v.st !== 'mark') return;
     if(v.group)v.group.scores.push([v.id,hgot(),hsum(h)]); fmCell(h.s); S.hq[v.id] = { n: o.n + 1, d: day(), h: o.h.concat([[day(), hgot()]]).slice(-6) };
@@ -4043,7 +4075,7 @@ function lvAsk(yes, no, act) { // 물어볼 것이 없으면 바로 나간다
 const wdraw = (a, v) => { render(); app.querySelector(`[data-a=${a}][data-v="${v}"]`)?.focus({ preventScroll: true }); };
 let mxI = 0;
 app.addEventListener('focusout', e => { if (e.target.id === 'fcq') e.target.value = document.getElementById('fcm').textContent; });
-app.addEventListener('input', e => { if (e.target.id === 'fcq') { const n = Math.min(Math.floor(+e.target.value), +e.target.max); if (n >= 1) { fp().n = n; document.getElementById('fcm').textContent = n; fcSet(); clearTimeout(mxI); mxI = setTimeout(save, 500); } return; } if (e.target.dataset.ms && S.mx) { (S.mx.sa = S.mx.sa || {})[e.target.dataset.ms] = e.target.value.slice(0, 40); clearTimeout(mxI); mxI = setTimeout(save, 700); return; } if (e.target.dataset.w) return wrType(e.target); if (e.target.id === 'rq') { refQ = e.target.value; document.getElementById('rfl').innerHTML = refFl(); return; } if (e.target.id === 'wq') { wd.q = e.target.value; document.getElementById('wl').innerHTML = wordsHtml(); } });
+app.addEventListener('input', e => { if (e.target.id === 'fcq') { const n = Math.min(Math.floor(+e.target.value), +e.target.max); if (n >= 1) { fp().n = n; document.getElementById('fcm').textContent = n; fcSet(); clearTimeout(mxI); mxI = setTimeout(save, 500); } return; } if (e.target.hasAttribute('data-hmemo') && S.hv) { S.hv.memo = e.target.value.slice(0, 1500); clearTimeout(mxI); mxI = setTimeout(save, 600); return; } if (e.target.dataset.ms && S.mx) { (S.mx.sa = S.mx.sa || {})[e.target.dataset.ms] = e.target.value.slice(0, 40); clearTimeout(mxI); mxI = setTimeout(save, 700); return; } if (e.target.dataset.w) return wrType(e.target); if (e.target.id === 'rq') { refQ = e.target.value; document.getElementById('rfl').innerHTML = refFl(); return; } if (e.target.id === 'wq') { wd.q = e.target.value; document.getElementById('wl').innerHTML = wordsHtml(); } });
 app.addEventListener('click', e => {
   if((ses||S.lk||buOf())&&pmA?.state!=='running')prepareRestSound();
   const lb = e.target.closest('label.f'); if (lb && !e.target.closest('input,select,textarea,button')) { e.preventDefault(); return; } // 이름이나 옆의 빈 곳을 누르면 칸이 열리지 않게

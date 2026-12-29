@@ -22344,3 +22344,403 @@ Object.assign(HV, added);
 for (const id of Object.keys(added)) HQ[id] = hqAt(id, 1);
 
 })();
+;
+/* 7과목 전체 손으로 푸는 시험형 문제 대개편 신유형 은행 (handextra.js)
+   과목당 3가지 핵심 시험 유형 × 7과목 = 21개 랜덤 생성 문제 (pad_* 접두사)
+   - Integrated Maths (math): pad_m1 (증명·유도), pad_m2 (그래프·해석), pad_m3 (최적화·응용)
+   - Technical Maths (tech): pad_t1 (벡터·기하), pad_t2 (역학·운동), pad_t3 (회로·미방)
+   - Further Maths (fm): pad_f1 (증명·귀납), pad_f2 (복소수·자취), pad_f3 (급수·근사)
+   - Economics (econ): pad_e1 (탄력성·계산), pad_e2 (그래프·전가), pad_e3 (거시·정책)
+   - Business Studies (biz): pad_b1 (손익·재무), pad_b2 (투자·평가), pad_b3 (운영·전략)
+   - Chemistry (chem): pad_c1 (적정·화학량론), pad_c2 (평형·반응속도), pad_c3 (열화학·엔탈피)
+   - Biology (bio): pad_bi1 (유전·통계), pad_bi2 (세포·수송), pad_bi3 (생태·호흡) */
+(function () {
+'use strict';
+
+if (typeof HV === 'undefined' || typeof HQ === 'undefined' || typeof hqAt !== 'function') return;
+
+const P = (u, q, ko, ...c) => ({ u, q, ko, c: c.map(([m, a, b]) => [m, a, b]) });
+const H = (s, t, q, ko, ...p) => ({ s, t, q, ko, p });
+const hasU = u => typeof UNITS !== 'undefined' && UNITS.some(x => x.id === u);
+const pickU = (a, fb) => hasU(a) ? a : fb;
+
+const added = {
+  /* ===== 1. Integrated Maths ===== */
+  pad_m1: r => {
+    const k = r.p([2, 3, 4]);
+    return H(
+      'math', '[증명·유도] 삼각함수 항등식 증명 & 방정식 풀이',
+      `Show that $\\frac{\\sin 2\\theta}{1 + \\cos 2\\theta} \\equiv \\tan\\theta$, and use this identity to solve $\\frac{\\sin 2\\theta}{1 + \\cos 2\\theta} = \\frac{1}{${k}}$ for $0^\\circ \\le \\theta \\le 360^\\circ$.`,
+      '배각 공식을 이용해 삼각함수 항등식을 증명하고, 그 결과를 써서 주어진 범위의 모든 해를 구하는 Show-That 문제예요.',
+      P(pickU('m10', 'm1'), 'Prove the identity $\\frac{\\sin 2\\theta}{1 + \\cos 2\\theta} \\equiv \\tan\\theta$ clearly showing each step.', '배각 공식을 써서 항등식을 단계별로 증명하세요.',
+        [1, '분자 배각 공식', '$\\sin 2\\theta = 2\\sin\\theta\\cos\\theta$.'],
+        [1, '분모 배각 공식 선택', 'Use $\\cos 2\\theta = 2\\cos^2\\theta - 1$ so $1 + \\cos 2\\theta = 2\\cos^2\\theta$.'],
+        [1, '약분 및 결론', '$\\frac{2\\sin\\theta\\cos\\theta}{2\\cos^2\\theta} = \\frac{\\sin\\theta}{\\cos\\theta} = \\tan\\theta$ (for $\\cos\\theta \\ne 0$).']),
+      P(pickU('m10', 'm1'), `Hence solve $\\frac{\\sin 2\\theta}{1 + \\cos 2\\theta} = \\frac{1}{${k}}$ for $0^\\circ \\le \\theta \\le 360^\\circ$, giving answers to 1 decimal place.`, '앞의 결과를 이용해 $0^\\circ \\le \\theta \\le 360^\\circ$ 범위의 해를 소수 첫째 자리까지 모두 구하세요.',
+        [1, '치환 적용', `Replace LHS with $\\tan\\theta = \\frac{1}{${k}}$.`],
+        [2, '주값과 3사분면 해', `Principal value $\\theta_1 = \\arctan(1/${k}) = ${(Math.atan(1 / k) * 180 / Math.PI).toFixed(1)}^\\circ$, second solution $\\theta_2 = \\theta_1 + 180^\\circ = ${(Math.atan(1 / k) * 180 / Math.PI + 180).toFixed(1)}^\\circ$.`]),
+      P(pickU('m10', 'm1'), 'State one value of $\\theta$ in $0^\\circ \\le \\theta \\le 360^\\circ$ for which the original LHS is undefined.', '원래 식의 좌변이 정의되지 않는 $\\theta$ 값 1개를 쓰세요.',
+        [1, '분모가 0인 지점', '$1 + \\cos 2\\theta = 0 \\Rightarrow \\theta = 90^\\circ$ (or $270^\\circ$).'])
+    );
+  },
+
+  pad_m2: r => {
+    const a = r.p([1, 2, 3]);
+    const y0 = 2 * a * a * a;
+    return H(
+      'math', '[그래프·해석] 3차함수 극값·변곡점 & 개형 분석',
+      `A curve has equation $y = x^3 - ${3 * a}x^2 + ${y0}$.`,
+      '1계·2계 도함수를 이용해 정류점의 성질, 변곡점, 접선의 방정식을 모두 구하는 종합 미적분 문제예요.',
+      P(pickU('m11', 'm1'), 'Find the coordinates of both stationary points and determine the nature of each using $\\frac{d^2y}{dx^2}$.', '두 정류점의 좌표를 구하고 이계도함수로 극대·극소를 판정하세요.',
+        [2, '1계 도함수 = 0', `$\\frac{dy}{dx} = 3x^2 - ${6 * a}x = 3x(x - ${2 * a}) = 0 \\Rightarrow x = 0$ or $x = ${2 * a}$.`],
+        [2, '좌표 구하기', `At $x = 0$, $y = ${y0}$ (point $(0, ${y0})$); at $x = ${2 * a}$, $y = ${8 * a * a * a - 12 * a * a * a + y0}$ (point $(${2 * a}, ${y0 - 4 * a * a * a})$).`],
+        [2, '2계 도함수 판정', `$\\frac{d^2y}{dx^2} = 6x - ${6 * a}$: at $x = 0$ it is $-${6 * a} < 0$ (local maximum); at $x = ${2 * a}$ it is $+${6 * a} > 0$ (local minimum).`]),
+      P(pickU('m11', 'm1'), 'Find the coordinates of the point of inflection and the gradient of the tangent at that point.', '변곡점의 좌표와 그 점에서의 접선 기울기를 구하세요.',
+        [1, '변곡점 x좌표', `$\\frac{d^2y}{dx^2} = 0 \\Rightarrow x = ${a}$.`],
+        [2, '좌표와 기울기', `$y = ${a * a * a - 3 * a * a * a + y0}$, gradient $= 3(${a})^2 - ${6 * a}(${a}) = -${3 * a * a}$.`])
+    );
+  },
+
+  pad_m3: r => {
+    const V = r.p([32, 108, 256]);
+    const xOpt = Math.cbrt(2 * V);
+    const Smin = (3 * xOpt * xOpt).toFixed(1).replace(/\.0$/, '');
+    return H(
+      'math', '[최적화·응용] 열린 상자 표면적 최소화 & 검증',
+      `An open-top rectangular box with a square base of side $x\\text{ cm}$ and height $h\\text{ cm}$ must hold a fixed volume of $${V}\\text{ cm}^3$.`,
+      '제약 조건(부피)을 이용해 변수를 소거한 뒤 표면적의 최솟값을 미분으로 구하고 2계 도함수로 검증하는 문제예요.',
+      P(pickU('m12', 'm1'), `Show that the total external surface area $S$ is given by $S = x^2 + \\frac{${4 * V}}{x}$.`, '겉넓이 $S$ 식을 유도해 보이세요.',
+        [1, '부피에서 h 표현', `$x^2 h = ${V} \\Rightarrow h = \\frac{${V}}{x^2}$.`],
+        [1, '겉넓이 대입', `$S = x^2 + 4xh = x^2 + 4x\\left(\\frac{${V}}{x^2}\\right) = x^2 + \\frac{${4 * V}}{x}$.`]),
+      P(pickU('m12', 'm1'), 'Use differentiation to find the value of $x$ that minimises $S$, and calculate the minimum surface area.', '미분으로 $S$가 최소가 되는 $x$와 최소 겉넓이를 구하세요.',
+        [2, '도함수 = 0', `$\\frac{dS}{dx} = 2x - \\frac{${4 * V}}{x^2} = 0 \\Rightarrow 2x^3 = ${4 * V} \\Rightarrow x^3 = ${2 * V} \\Rightarrow x = ${xOpt.toFixed(2).replace(/\.00$/, '')}\\text{ cm}$.`],
+        [1, '최소 겉넓이', `$S_{\\min} = ${Smin}\\text{ cm}^2$.`]),
+      P(pickU('m12', 'm1'), 'Verify that your value of $x$ gives a minimum, and explain why $x > 0$ is required.', '구한 $x$가 최솟값임을 검증하고 $x > 0$ 조건의 의미를 쓰세요.',
+        [2, '2계 도함수 검증', `$\\frac{d^2S}{dx^2} = 2 + \\frac{${8 * V}}{x^3} > 0$ for all $x > 0$, confirming a minimum; side length must be positive.`])
+    );
+  },
+
+  /* ===== 2. Technical Maths ===== */
+  pad_t1: r => {
+    const k = r.p([2, 3, 4]);
+    return H(
+      'tech', '[벡터·기하] 3차원 벡터 내적·사잇각 & 수직 조건',
+      `Two structural struts in 3D space are represented by vectors $\\mathbf{a} = \\begin{pmatrix} ${k} \\\\ -1 \\\\ 2 \\end{pmatrix}$ and $\\mathbf{b} = \\begin{pmatrix} 1 \\\\ ${k} \\\\ -2 \\end{pmatrix}$.`,
+      '3차원 벡터의 크기, 내적, 사잇각을 구하고 수직 조건을 만족하는 미지수를 결정하는 공학 벡터 문제예요.',
+      P(pickU('t10', 't1'), 'Calculate $\\mathbf{a} \\cdot \\mathbf{b}$, $|\\mathbf{a}|$, and $|\\mathbf{b}|$ in exact surd form.', '내적 $\\mathbf{a} \\cdot \\mathbf{b}$와 두 벡터의 크기를 정확한 근호 형태로 구하세요.',
+        [1, '내적 계산', `$\\mathbf{a}\\cdot\\mathbf{b} = (${k})(1) + (-1)(${k}) + (2)(-2) = -4$.`],
+        [2, '크기 계산', `$|\\mathbf{a}| = \\sqrt{${k * k} + 1 + 4} = \\sqrt{${k * k + 5}}$, $|\\mathbf{b}| = \\sqrt{1 + ${k * k} + 4} = \\sqrt{${k * k + 5}}$.`]),
+      P(pickU('t10', 't1'), 'Find the acute angle between the lines along $\\mathbf{a}$ and $\\mathbf{b}$ to 1 decimal place.', '두 직선이 이루는 예각을 소수 첫째 자리까지 구하세요.',
+        [2, '코사인 공식 적용', `$\\cos\\theta = \\frac{|-4|}{${k * k + 5}} \\Rightarrow \\theta = ${(Math.acos(4 / (k * k + 5)) * 180 / Math.PI).toFixed(1)}^\\circ$.`]),
+      P(pickU('t10', 't1'), `A third vector is $\\mathbf{c} = \\begin{pmatrix} 2 \\\\ m \\\\ ${k} \\end{pmatrix}$. Find $m$ such that $\\mathbf{c}$ is perpendicular to $\\mathbf{a}$.`, '$\\mathbf{c}$가 $\\mathbf{a}$와 수직이 되도록 하는 $m$ 값을 구하세요.',
+        [2, '수직 조건 a·c = 0', `$2(${k}) + (-1)m + 2(${k}) = 0 \\Rightarrow m = ${4 * k}$.`])
+    );
+  },
+
+  pad_t2: r => {
+    const a0 = r.p([6, 8, 10]);
+    const tStop = a0 / 2;
+    return H(
+      'tech', '[역학·운동] 가변 가속도 적분 & 방향 전환 변위',
+      `A robotic arm moves along a straight track with acceleration $a(t) = ${a0} - 4t\\text{ m s}^{-2}$ for $t \\ge 0$. It starts from rest at the origin ($v = 0$, $s = 0$ at $t = 0$).`,
+      '가속도를 두 번 적분해 속도·변위 식을 구하고, 최고 속도와 정지 시점의 이동 거리를 계산하는 역학 미적분 문제예요.',
+      P(pickU('t8', 't1'), 'Find expressions for velocity $v(t)$ and displacement $s(t)$.', '속도 $v(t)$와 변위 $s(t)$의 식을 구하세요.',
+        [2, '속도 적분', `$v(t) = \\int (${a0} - 4t)\\,dt = ${a0}t - 2t^2$ (since $v(0) = 0$).`],
+        [2, '변위 적분', `$s(t) = \\int (${a0}t - 2t^2)\\,dt = ${a0 / 2}t^2 - \\frac{2}{3}t^3$ (since $s(0) = 0$).`]),
+      P(pickU('t8', 't1'), 'Find the maximum velocity and the time at which it occurs.', '최고 속도와 그 시각을 구하세요.',
+        [2, 'a(t) = 0 시점', `$a(t) = 0 \\Rightarrow t = ${a0 / 4}\\text{ s}$; $v_{\\max} = ${(a0 * a0 / 8).toFixed(2).replace(/\.00$/, '')}\\text{ m s}^{-1}$.`]),
+      P(pickU('t8', 't1'), 'Find the non-zero time when the arm momentarily comes to rest, and its displacement at that instant.', '로봇 팔이 다시 순간 정지하는 시각($t > 0$)과 그때의 변위를 구하세요.',
+        [2, 'v(t) = 0 및 변위 대입', `$v(t) = t(${a0} - 2t) = 0 \\Rightarrow t = ${tStop}\\text{ s}$; $s(${tStop}) = ${((a0 / 2) * tStop * tStop - (2 / 3) * tStop * tStop * tStop).toFixed(2)}\\text{ m}$.`])
+    );
+  },
+
+  pad_t3: r => {
+    const V0 = r.p([12, 24, 36]);
+    const tau = r.p([4, 5, 8]);
+    const t90 = (tau * Math.log(10)).toFixed(2);
+    return H(
+      'tech', '[회로·미방] RC 회로 방전 모델 & 시정수 해석',
+      `The voltage $V(t)$ (in volts) across a discharging capacitor satisfies $\\frac{dV}{dt} = -\\frac{1}{${tau}}V$ with initial voltage $V(0) = ${V0}\\text{ V}$.`,
+      'RC 방전 미분방정식을 풀고 초기 변화율과 전압이 10% 이하로 떨어지는 시간을 구하는 공학 미방 문제예요.',
+      P(pickU('t12', 't6'), 'Solve the differential equation to show $V(t) = ' + V0 + 'e^{-t/' + tau + '}$.', '미분방정식을 풀어 $V(t)$ 식을 유도하세요.',
+        [2, '변수분리·적분', `$\\int \\frac{1}{V}\\,dV = -\\frac{1}{${tau}}\\int dt \\Rightarrow \\ln V = -\\frac{t}{${tau}} + C$.`],
+        [1, '초기조건 적용', `$V(0) = ${V0} \\Rightarrow e^C = ${V0} \\Rightarrow V(t) = ${V0}e^{-t/${tau}}$.`]),
+      P(pickU('t12', 't6'), 'Calculate the initial rate of voltage decay and the voltage after one time constant ($t = ' + tau + '\\text{ s}$).', '초기 전압 감소율과 1 시정수($t = ' + tau + '\\text{ s}$) 후 전압을 구하세요.',
+        [1, '초기 변화율', `$\\left.\\frac{dV}{dt}\\right|_{t=0} = -\\frac{${V0}}{${tau}} = -${(V0 / tau).toFixed(2).replace(/\.00$/, '')}\\text{ V s}^{-1}$.`],
+        [1, '1 시정수 후 전압', `$V(${tau}) = ${V0}e^{-1} \\approx ${(V0 / Math.E).toFixed(2)}\\text{ V}$ (36.8% of initial).`]),
+      P(pickU('t12', 't6'), 'Find the time $t$ (to 2 d.p.) for the voltage to drop to 10% of its initial value.', '전압이 초기값의 10%로 떨어지는 시간 $t$를 구하세요.',
+        [2, '지수방정식 풀이', `$e^{-t/${tau}} = 0.1 \\Rightarrow t = ${tau}\\ln 10 \\approx ${t90}\\text{ s}$.`])
+    );
+  },
+
+  /* ===== 3. Further Maths ===== */
+  pad_f1: r => {
+    const mode = r.p([0, 1]);
+    return H(
+      'fm', '[증명·귀납] 수학적 귀납법 4단계 완전 증명',
+      mode === 0
+        ? 'Prove by mathematical induction that for all positive integers $n \\ge 1$, $\\sum_{r=1}^{n} r(r+1) = \\frac{1}{3}n(n+1)(n+2)$.'
+        : 'Prove by mathematical induction that $f(n) = 5^n - 1$ is divisible by $4$ for all positive integers $n \\ge 1$.',
+      '기저 단계(Base case) → 귀납 가정(Assumption) → 귀납 단계(Inductive step) → 결론 문장까지 NCUK 채점 기준 4단계를 완벽히 쓰는 증명 문제예요.',
+      P(pickU('x4', 'x1'), 'Verify the base case $n = 1$.', '$n = 1$일 때 성립함을 보이세요.',
+        [1, '기저 단계', mode === 0 ? 'LHS $= 1(2) = 2$; RHS $= \\frac{1}{3}(1)(2)(3) = 2$. True for $n = 1$.' : '$f(1) = 5^1 - 1 = 4$, which is divisible by $4$. True for $n = 1$.']),
+      P(pickU('x4', 'x1'), 'State the inductive hypothesis and complete the inductive step for $n = k + 1$.', '귀납 가정을 명시하고 $n = k + 1$일 때 성립함을 대수적으로 증명하세요.',
+        [1, '귀납 가정', mode === 0 ? 'Assume true for $n = k$: $\\sum_{r=1}^{k} r(r+1) = \\frac{1}{3}k(k+1)(k+2)$.' : 'Assume $5^k - 1 = 4m$ for some integer $m$.'],
+        [3, '귀납 단계 전개', mode === 0
+          ? 'Add $(k+1)(k+2)$: $\\frac{1}{3}k(k+1)(k+2) + (k+1)(k+2) = \\frac{1}{3}(k+1)(k+2)(k+3)$.'
+          : '$f(k+1) - f(k) = 5^{k+1} - 5^k = 4 \\cdot 5^k$ (or $5(4m+1) - 1 = 20m + 4 = 4(5m+1)$), which is a multiple of $4$.']),
+      P(pickU('x4', 'x1'), 'Write a rigorous concluding statement for the proof by induction.', '수학적 귀납법의 결론 문장을 정확히 쓰세요.',
+        [1, '결론 문장', 'Since the result holds for $n = 1$ and true for $n = k \\Rightarrow$ true for $n = k+1$, by mathematical induction it holds for all integers $n \\ge 1$.'])
+    );
+  },
+
+  pad_f2: r => {
+    const c = r.p([4, 6, 8]);
+    const rad = c / 2;
+    return H(
+      'fm', '[복소수·자취] 아르강 평면 원과 수직이등분선 자취',
+      `On an Argand diagram, the locus $C_1$ is defined by $|z - ${c}| = ${rad}$ and the locus $C_2$ is defined by $|z| = |z - ${c}|$.`,
+      '복소수 방정식을 아르강 평면 위의 기하학적 도형으로 해석하고, 교점과 최대·최소 편각을 구하는 문제예요.',
+      P(pickU('x2', 'x1'), 'Describe the geometric shapes of $C_1$ and $C_2$ clearly (centre/radius or line equation).', '$C_1$과 $C_2$가 나타내는 도형을 중심·반지름 또는 직선 방정식으로 설명하세요.',
+        [2, 'C1 원 설명', `$C_1$ is a circle with centre $(${c}, 0)$ and radius $${rad}$.`],
+        [2, 'C2 수직이등분선', `$C_2$ is the perpendicular bisector of $(0,0)$ and $(${c},0)$, i.e. the vertical line $x = ${rad}$.`]),
+      P(pickU('x2', 'x1'), 'Find the exact Cartesian form of the point(s) of intersection of $C_1$ and $C_2$.', '$C_1$과 $C_2$의 교점을 직교좌표(복소수 $x + iy$)로 구하세요.',
+        [2, '교점 대입', `Substitute $x = ${rad}$ into $(x - ${c})^2 + y^2 = ${rad * rad} \\Rightarrow (-${rad})^2 + y^2 = ${rad * rad} \\Rightarrow y = 0$. Tangent point $z = ${rad}$ (single point of contact).`]),
+      P(pickU('x2', 'x1'), 'For points $z$ on $C_1$, find the maximum possible value of $\\arg(z)$ in exact radians.', '$C_1$ 위의 점 $z$에 대해 $\\arg(z)$의 최댓값을 정확한 라디안으로 구하세요.',
+        [2, '접선 직각삼각형', `Right triangle with hypotenuse ${c} and opposite radius ${rad}: $\\sin\\theta = \\frac{${rad}}{${c}} = \\frac{1}{2} \\Rightarrow \\max\\arg(z) = \\frac{\\pi}{6}$.`])
+    );
+  },
+
+  pad_f3: r => {
+    const a = r.p([2, 3]);
+    return H(
+      'fm', '[급수·근사] 매클로린 급수 유도 & 근사 오차 평가',
+      `Consider the function $f(x) = \\ln(1 + ${a}x)$ for $|x| < \\frac{1}{${a}}$.`,
+      '고계도함수를 계산해 매클로린 급수를 직접 유도하고, 주어진 $x$에서의 근사값과 수렴 반경을 판단하는 문제예요.',
+      P(pickU('x7', 'x1'), 'Find $f(0)$, $f\'(0)$, $f\'\'(0)$, and $f\'\'\'(0)$, and hence write the Maclaurin expansion up to the $x^3$ term.', '3계 도함수까지 구해 $x^3$ 항까지 매클로린 전개를 쓰세요.',
+        [2, '도함수 계산', `$f(0)=0$, $f'(x)=\\frac{${a}}{1+${a}x} \\Rightarrow f'(0)=${a}$, $f''(x)=-\\frac{${a * a}}{(1+${a}x)^2} \\Rightarrow f''(0)=-${a * a}$, $f'''(0)=${2 * a * a * a}$.`],
+        [2, '급수 대입', `$\\ln(1+${a}x) \\approx ${a}x - \\frac{${a * a}}{2}x^2 + \\frac{${a * a * a}}{3}x^3$.`]),
+      P(pickU('x7', 'x1'), 'Use your expansion to approximate $\\ln(1.' + a + ')$ to 4 decimal places.', '구한 전개식으로 $\\ln(1.' + a + ')$을 소수 넷째 자리까지 근사하세요.',
+        [2, 'x = 0.1 대입', `Put $x = 0.1$: $${(a * 0.1 - (a * a / 2) * 0.01 + (a * a * a / 3) * 0.001).toFixed(4)}$.`]),
+      P(pickU('x7', 'x1'), `Explain why this series cannot be used to approximate $\\ln(${a + 2})$ by setting $x = 1$.`, '$x = 1$을 대입해 $\\ln(' + (a + 2) + ')$을 근사할 수 없는 이유를 설명하세요.',
+        [1, '수렴 범위 초과', `$x = 1$ lies outside the interval of convergence $-\\frac{1}{${a}} < x \\le \\frac{1}{${a}}$, so the series diverges.`])
+    );
+  },
+
+  /* ===== 4. Economics ===== */
+  pad_e1: r => {
+    const p1 = r.p([10, 20]), p2 = p1 * 1.2, q1 = 1000, q2 = r.p([920, 720]);
+    const ped = (((q2 - q1) / q1) / ((p2 - p1) / p1)).toFixed(2);
+    const inel = Math.abs(+ped) < 1;
+    return H(
+      'econ', '[탄력성·계산] PED 다단계 계산 & 기업 매출 전략 평가',
+      `A café raises the price of its signature coffee from £${p1} to £${p2}. Weekly quantity demanded falls from ${q1} cups to ${q2} cups.`,
+      '가격탄력성(PED)과 총수입(TR) 변화를 정확히 계산하고, 기업의 가격 전략을 탄력성 이론과 현실적 한계로 평가하는 문제예요.',
+      P(pickU('e3', 'e1'), 'Calculate the Price Elasticity of Demand (PED) and state whether demand is price elastic or inelastic.', '수요의 가격탄력성(PED)을 계산하고 탄력적/비탄력적 여부를 판정하세요.',
+        [2, '% 변화율 계산', `$\\Delta Q\\% = ${((q2 - q1) / q1 * 100).toFixed(0)}\\%$, $\\Delta P\\% = +20\\%$.`],
+        [2, 'PED 값과 해석', `$\\text{PED} = ${ped}$ (${inel ? 'price inelastic, |PED| < 1' : 'price elastic, |PED| > 1'}).`]),
+      P(pickU('e3', 'e1'), 'Calculate the change in weekly Total Revenue (TR) and explain how this links to your PED value.', '주간 총수입(TR) 변화액을 구하고 PED와 연결해 설명하세요.',
+        [2, 'TR 비교', `Old TR = £${p1 * q1}, New TR = £${p2 * q2}, change = ${p2 * q2 - p1 * q1 >= 0 ? '+£' + (p2 * q2 - p1 * q1) : '-£' + (p1 * q1 - p2 * q2)}.`],
+        [1, '탄력성 연결', inel ? 'Because demand is inelastic, the % fall in quantity is smaller than the % rise in price, so TR rises.' : 'Because demand is elastic, the % fall in quantity exceeds the % rise in price, so TR falls.']),
+      P(pickU('e3', 'e1'), 'Evaluate two limitations of relying solely on PED estimates when setting prices.', '가격 결정 시 PED 추정치에만 의존할 때의 한계 2가지를 평가하세요.',
+        [3, '현실적 한계 2가지', 'Ceteris paribus rarely holds (competitors may cut prices, incomes/tastes shift); PED changes over time (more elastic in the long run as substitutes appear).'])
+    );
+  },
+
+  pad_e2: r => {
+    const tax = r.p([2, 3, 4]);
+    const dp = tax * 0.75;
+    return H(
+      'econ', '[그래프·전가] 간접세 조세부담 귀착 & 후생손실 분석',
+      `The government imposes a specific indirect tax of £${tax} per unit on sugary drinks. The market price rises by £${dp.toFixed(2)} and equilibrium quantity falls from 500k to 440k units.`,
+      '간접세 부과 시 공급곡선 이동, 소비자·생산자 조세부담(Tax Incidence), 정부 세수, 사중손실(DWL)을 분석하는 문제예요.',
+      P(pickU('e4', 'e1'), 'Calculate the consumer tax burden per unit, producer tax burden per unit, and total government tax revenue.', '단위당 소비자·생산자 조세부담과 총 정부 세수를 계산하세요.',
+        [2, '단위당 귀착', `Consumer pays £${dp.toFixed(2)}/unit (75%); producer absorbs £${(tax - dp).toFixed(2)}/unit (25%).`],
+        [1, '총 세수', `Tax revenue = £${tax} × 440,000 = £${(tax * 440000).toLocaleString()}.`]),
+      P(pickU('e4', 'e1'), 'Explain what the 75% consumer burden implies about the relative price elasticities of demand and supply.', '소비자가 세금의 75%를 부담한다는 사실이 수요·공급 탄력성에 대해 무엇을 뜻하는지 설명하세요.',
+        [2, '탄력성 비교', 'Demand is relatively more price inelastic than supply, allowing producers to pass most of the tax onto consumers via higher prices.']),
+      P(pickU('e6', 'e5'), 'Discuss one equity concern (regressive impact) and one way the government could mitigate it.', '간접세의 역진성(형평성) 문제와 이를 완화할 정부 대책 1가지를 논하세요.',
+        [3, '역진성 & 완화책', 'A specific tax takes a higher % of income from low-income households (regressive); government can earmark revenue to subsidise healthy alternatives or expand targeted welfare transfers.'])
+    );
+  },
+
+  pad_e3: r => {
+    const shock = r.p(['a sharp 40% surge in global energy prices', 'severe supply-chain disruptions raising raw material costs']);
+    return H(
+      'econ', '[거시·정책] 공급충격(AD-AS) & 통화·재정정책 한계 평가',
+      `An economy near full employment experiences ${shock}. Inflation rises to 7.2% while real GDP growth slows to 0.3%.`,
+      '비용인상형 인플레이션(스태그플레이션) 상황에서 AD-AS 변화와 통화정책·공급측 정책의 상충 관계를 평가하는 문제예요.',
+      P(pickU('e11', 'e9'), 'Using AD-AS analysis, explain how this shock causes both higher inflation and lower real GDP (stagflation).', 'AD-AS 모형으로 물가 상승과 성장 둔화(스태그플레이션)가 동시에 발생하는 과정을 설명하세요.',
+        [3, 'SRAS 좌측 이동', 'Higher production costs shift SRAS left (SRAS₁ → SRAS₂), raising the general price level (cost-push inflation) while reducing real output and raising cyclical unemployment.']),
+      P(pickU('e14', 'e9'), 'Explain the policy dilemma facing the central bank if it tries to control inflation using interest rates.', '중앙은행이 금리 인상으로 물가를 잡으려 할 때 겪는 정책 딜레마를 설명하세요.',
+        [3, '수요억제 딜레마', 'Raising interest rates shifts AD left, curbing inflation but deepening the recession and increasing unemployment further; cutting rates aids growth but worsens inflation.']),
+      P(pickU('e14', 'e9'), 'Evaluate the effectiveness of supply-side policies in resolving this shock in the short run vs long run.', '공급측 정책이 단기 및 장기에서 이 충격을 해결하는 데 얼마나 효과적인지 평가하세요.',
+        [4, '단기 vs 장기 평가', 'Supply-side policies (energy diversification, training, deregulation) shift LRAS right, lowering inflation and boosting growth simultaneously in the long run, but suffer from long time lags and high fiscal cost in the short run.'])
+    );
+  },
+
+  /* ===== 5. Business Studies ===== */
+  pad_b1: r => {
+    const fc = r.p([24000, 36000, 48000]), p = 40, vc = 24, sales = fc / 16 + 500;
+    const be = fc / (p - vc), mos = sales - be;
+    return H(
+      'biz', '[손익·재무] 손익분기점(BEP)·안전한계 & 고정비 상승 대응',
+      `A sportswear start-up has fixed costs of £${fc.toLocaleString()}/month, selling price £${p}/unit, and variable cost £${vc}/unit. Current monthly sales are ${sales.toLocaleString()} units.`,
+      '단위당 공헌이익, 손익분기점, 안전한계(Margin of Safety)를 계산하고 고정비 상승 시 목표이익 달성을 위한 전략을 평가하는 문제예요.',
+      P(pickU('b16', 'b4'), 'Calculate the contribution per unit, the break-even output, and the current Margin of Safety.', '단위당 공헌이익, 손익분기점, 현재 안전한계를 계산하세요.',
+        [1, '공헌이익', `Contribution = £${p} − £${vc} = £${p - vc}/unit.`],
+        [1, '손익분기점', `BEP = £${fc.toLocaleString()} ÷ £${p - vc} = ${be.toLocaleString()} units.`],
+        [1, '안전한계', `Margin of Safety = ${sales.toLocaleString()} − ${be.toLocaleString()} = ${mos.toLocaleString()} units.`]),
+      P(pickU('b16', 'b4'), 'Warehouse rent rises by £6,400/month. Calculate the new sales volume required to earn a monthly profit of £9,600.', '창고 임대료가 월 £6,400 오를 때 월 이익 £9,600을 내기 위한 목표 판매량을 구하세요.',
+        [2, '목표이익 판매량', `Target output = (£${(fc + 6400).toLocaleString()} + £9,600) ÷ £${p - vc} = ${((fc + 16000) / (p - vc)).toLocaleString()} units.`]),
+      P(pickU('b16', 'b4'), 'Evaluate two limitations of break-even analysis for a fast-growing start-up.', '빠르게 성장하는 스타트업에게 손익분기점 분석이 갖는 한계 2가지를 평가하세요.',
+        [3, 'BEP 한계', 'Assumes all output is sold (ignores unsold inventory), assumes constant selling price and linear costs (ignores bulk discounts/stepped fixed costs), and struggles with multi-product firms.'])
+    );
+  },
+
+  pad_b2: r => {
+    const cost = r.p([100, 120]), cf1 = 45, cf2 = 55, cf3 = 50;
+    const tot = cf1 + cf2 + cf3, profit = tot - cost;
+    const arr = ((profit / 3) / cost * 100).toFixed(1);
+    const npv = (cf1 * 0.91 + cf2 * 0.83 + cf3 * 0.75 - cost).toFixed(1);
+    return H(
+      'biz', '[투자·평가] 회수기간·ARR·NPV 비교 & 투자 의사결정',
+      `A manufacturer considers buying an automated machine costing £${cost}k. Forecast net cash inflows: Year 1 £${cf1}k, Year 2 £${cf2}k, Year 3 £${cf3}k. Discount factors at 10%: Y1 = 0.91, Y2 = 0.83, Y3 = 0.75.`,
+      '회수기간(Payback), 평균회계수익률(ARR), 순현재가치(NPV)를 모두 계산하고 재무·비재무 요인을 종합해 투자 여부를 추천하는 문제예요.',
+      P(pickU('b24', 'b4'), 'Calculate the Payback Period (in years and months) and the Accounting Rate of Return (ARR).', '회수기간(년·개월)과 평균회계수익률(ARR)을 계산하세요.',
+        [2, '회수기간', `After Y2 cumulative = £${cf1 + cf2}k; remaining £${cost - (cf1 + cf2)}k in Y3 → 2 years ${Math.round((cost - (cf1 + cf2)) / cf3 * 12)} months.`],
+        [2, 'ARR 계산', `Total profit = £${profit}k, avg annual profit = £${(profit / 3).toFixed(1)}k → ARR = ${arr}%.`]),
+      P(pickU('b24', 'b4'), 'Calculate the Net Present Value (NPV) at the 10% discount rate.', '할인율 10% 기준 순현재가치(NPV)를 계산하세요.',
+        [2, 'NPV 계산', `PV = (${cf1}×0.91) + (${cf2}×0.83) + (${cf3}×0.75) = £${(cf1 * 0.91 + cf2 * 0.83 + cf3 * 0.75).toFixed(1)}k → NPV = £${npv}k.`]),
+      P(pickU('b24', 'b4'), 'Recommend whether to proceed, weighing NPV against two qualitative risks.', 'NPV 결과와 비재무적 위험 2가지를 비교해 투자 여부를 추천하세요.',
+        [3, '종합 추천', `Positive NPV (£${npv}k) supports investment as it accounts for time value of money, but management must weigh cash-flow forecast uncertainty, staff retraining/redundancy morale, and risk of technological obsolescence.`])
+    );
+  },
+
+  pad_b3: r => {
+    const cap = r.p([8000, 10000]), out = Math.round(cap * 0.96);
+    return H(
+      'biz', '[운영·전략] 가동률 96% 병목·JIT 전환 & 외주 전략 평가',
+      `An electronics factory has maximum monthly capacity of ${cap.toLocaleString()} units and currently produces ${out.toLocaleString()} units/month. Defect rates have risen from 1.2% to 4.5%, and management is considering switching to Just-in-Time (JIT) or outsourcing 20% of output.`,
+      '가동률 계산, 과부하(Over-utilisation)가 품질에 미치는 영향, JIT 전환과 외주(Outsourcing)의 트레이드오프를 평가하는 문제예요.',
+      P(pickU('b28', 'b4'), 'Calculate current capacity utilisation and explain two reasons why operating near 100% can increase defects.', '현재 가동률을 구하고 100%에 가까운 가동이 불량률을 높이는 이유 2가지를 쓰세요.',
+        [1, '가동률 계산', `Capacity utilisation = (${out.toLocaleString()} ÷ ${cap.toLocaleString()}) × 100 = 96%.`],
+        [2, '과부하 부작용', 'No downtime for preventative machine maintenance; worker fatigue and rushed quality checks increase human error.']),
+      P(pickU('b28', 'b4'), 'Evaluate whether switching to JIT inventory management is suitable right now.', '지금 시점에서 JIT 재고관리로 전환하는 것이 적절한지 평가하세요.',
+        [3, 'JIT 적합성 평가', 'JIT cuts holding/storage costs and waste, but requires highly reliable suppliers and low defect rates; with defects at 4.5% and zero buffer stock, any breakdown halts production completely.']),
+      P(pickU('b28', 'b4'), 'Recommend whether the firm should outsource 20% of production in the short term.', '단기적으로 생산의 20%를 외주(Outsourcing)하는 전략을 추천할지 판단하세요.',
+        [3, '외주 전략 판단', 'Outsourcing relieves immediate capacity pressure without heavy capital outlay, allowing maintenance and quality recovery—provided strict quality SLAs and IP protection are enforced.'])
+    );
+  },
+
+  /* ===== 6. Chemistry ===== */
+  pad_c1: r => {
+    const mSample = r.p([1.20, 1.50]), cHCl = 1.00, vHCl = 50.0, vNaOH = r.p([26.0, 28.0]);
+    const nInit = (cHCl * vHCl) / 1000, nExc = (1.00 * vNaOH) / 1000, nReact = nInit - nExc, nCaCO3 = nReact / 2;
+    const purity = ((nCaCO3 * 100.1) / mSample * 100).toFixed(1);
+    return H(
+      'chem', '[적정·화학량론] 역적정(Back-Titration) 순도 계산 & 오차 추론',
+      `A ${mSample.toFixed(2)} g sample of impure limestone ($\\text{CaCO}_3$, $M_r = 100.1$) is reacted with $${vHCl.toFixed(1)}\\text{ cm}^3$ of $1.00\\text{ mol dm}^{-3}$ $\\text{HCl}$ (excess). The unreacted acid requires $${vNaOH.toFixed(1)}\\text{ cm}^3$ of $1.00\\text{ mol dm}^{-3}$ $\\text{NaOH}$ for neutralisation.`,
+      '역적정 몰수 단계별 계산으로 탄산칼슘 순도(%)를 구하고, 실험 실수가 결과에 미치는 방향을 추론하는 문제예요.',
+      P(pickU('c3', 'c1'), 'Write the balanced equation for $\\text{CaCO}_3$ reacting with $\\text{HCl}$, and calculate moles of initial $\\text{HCl}$ and excess $\\text{HCl}$.', '균형 반응식을 쓰고 초기 HCl 몰수와 남은 과량 HCl 몰수를 구하세요.',
+        [1, '반응식', '$\\text{CaCO}_3(s) + 2\\text{HCl}(aq) \\rightarrow \\text{CaCl}_2(aq) + \\text{H}_2\\text{O}(l) + \\text{CO}_2(g)$.'],
+        [2, '몰수 계산', `Initial $n(\\text{HCl}) = ${nInit.toFixed(4)}\\text{ mol}$; excess $n(\\text{HCl}) = n(\\text{NaOH}) = ${nExc.toFixed(4)}\\text{ mol}$.`]),
+      P(pickU('c3', 'c1'), 'Calculate the percentage purity of $\\text{CaCO}_3$ in the limestone sample to 3 significant figures.', '석회석 시료 중 $\\text{CaCO}_3$의 순도(%)를 유효숫자 3자리로 구하세요.',
+        [2, '반응 HCl 및 CaCO3 몰수', `Reacted $n(\\text{HCl}) = ${nReact.toFixed(4)}\\text{ mol} \\Rightarrow n(\\text{CaCO}_3) = ${nCaCO3.toFixed(4)}\\text{ mol}$.`],
+        [2, '질량 및 순도 %', `Mass $= ${(nCaCO3 * 100.1).toFixed(3)}\\text{ g} \\Rightarrow \\text{Purity} = ${purity}\\%$.`]),
+      P(pickU('c6', 'c3'), 'A student forgets to remove the funnel from the burette and a few drops of $\\text{NaOH}$ fall in during titration. State and explain the effect on the calculated % purity.', '적정 중 뷰렛 깔때기에서 NaOH가 몇 방울 더 떨어졌다면 계산된 순도가 커질지 작아질지 설명하세요.',
+        [2, '오차 방향 추론', 'Recorded NaOH titre looks smaller → calculated excess HCl is smaller → calculated reacted HCl is larger → calculated % purity is artificially TOO HIGH.'])
+    );
+  },
+
+  pad_c2: r => {
+    const nA = r.p([2.0, 3.0]), x = 0.6, V = 2.0;
+    const eqA = (nA - 2 * x) / V, eqB = x / V, kc = (eqB / (eqA * eqA)).toFixed(2);
+    return H(
+      'chem', '[평형·반응속도] ICE 표 Kc 계산 & 공업적 조건 타협',
+      `For the reversible exothermic reaction $2\\text{A}(g) \\rightleftharpoons \\text{B}(g)$ ($\\Delta H = -92\\text{ kJ mol}^{-1}$), $${nA.toFixed(1)}\\text{ mol}$ of $\\text{A}$ is placed in a $${V.toFixed(1)}\\text{ dm}^3$ vessel. At equilibrium, $${x.toFixed(1)}\\text{ mol}$ of $\\text{B}$ is present.`,
+      'ICE 표로 평형 농도와 $K_c$ 및 단위를 구하고, 발열 기체 반응의 공업적 온도·압력 타협 조건을 설명하는 문제예요.',
+      P(pickU('c9', 'c3'), 'Use an ICE table to find equilibrium concentrations of $\\text{A}$ and $\\text{B}$, then calculate $K_c$ with units.', 'ICE 표로 평형 농도를 구하고 $K_c$ 값과 단위를 계산하세요.',
+        [2, '평형 몰수 및 농도', `$n(\\text{A})_{\\text{eq}} = ${(nA - 2 * x).toFixed(1)}\\text{ mol} \\Rightarrow [\\text{A}] = ${eqA.toFixed(2)}\\text{ mol dm}^{-3}$; $[\\text{B}] = ${eqB.toFixed(2)}\\text{ mol dm}^{-3}$.`],
+        [2, 'Kc 계산 및 단위', `$K_c = \\frac{[\\text{B}]}{[\\text{A}]^2} = \\frac{${eqB.toFixed(2)}}{(${eqA.toFixed(2)})^2} = ${kc}\\text{ mol}^{-1}\\text{ dm}^3$.`]),
+      P(pickU('c9', 'c3'), 'Predict and explain the effect on $K_c$ and yield of $\\text{B}$ if temperature is increased.', '온도를 높였을 때 $K_c$와 생성물 B의 수율 변화를 설명하세요.',
+        [2, '르샤틀리에 & Kc 변화', 'Forward reaction is exothermic, so higher temperature shifts equilibrium left (endothermic direction) → yield of B decreases and $K_c$ decreases.']),
+      P(pickU('c9', 'c3'), 'Explain why industrial plants use a compromise moderate temperature and a catalyst.', '공장에서 중간 타협 온도와 촉매를 쓰는 이유를 설명하세요.',
+        [2, '속도-수율 타협 & 촉매', 'Low temperature gives high yield but too slow a rate; moderate temperature balances rate and yield. A catalyst speeds up both forward and reverse rates equally (reaching equilibrium faster) without changing $K_c$.'])
+    );
+  },
+
+  pad_c3: r => {
+    const dHcC = -394, dHcH = -286, dHcEt = r.p([-1367, -1370]);
+    const dHf = (2 * dHcC + 3 * dHcH - dHcEt);
+    return H(
+      'chem', '[열화학·엔탈피] 헤스 법칙 사이클 & 평균 결합엔탈피 오차',
+      `Given standard enthalpies of combustion ($\\text{kJ mol}^{-1}$): $\\Delta H_c^\\ominus(\\text{C}) = -394$, $\\Delta H_c^\\ominus(\\text{H}_2) = -286$, $\\Delta H_c^\\ominus(\\text{C}_2\\text{H}_5\\text{OH}) = ${dHcEt}$.`,
+      '연소 엔탈피를 이용한 헤스 법칙 사이클로 표준 생성 엔탈피를 구하고, 평균 결합엔탈피 계산값과 차이가 나는 원인을 설명하는 문제예요.',
+      P(pickU('c7', 'c3'), 'Define standard enthalpy of formation ($\\Delta H_f^\\ominus$) and write the formation equation for liquid ethanol.', '표준 생성 엔탈피를 정의하고 액체 에탄올의 생성 반응식을 쓰세요.',
+        [1, '정의', 'Enthalpy change when 1 mole of a compound is formed from its constituent elements in their standard states under standard conditions (298 K, 100 kPa).'],
+        [1, '생성 반응식', '$2\\text{C}(s) + 3\\text{H}_2(g) + \\frac{1}{2}\\text{O}_2(g) \\rightarrow \\text{C}_2\\text{H}_5\\text{OH}(l)$.']),
+      P(pickU('c7', 'c3'), 'Construct a Hess’s Law cycle via combustion products and calculate $\\Delta H_f^\\ominus(\\text{C}_2\\text{H}_5\\text{OH})$.', '연소 생성물($\\text{CO}_2, \\text{H}_2\\text{O}$)을 경유하는 헤스 사이클로 $\\Delta H_f^\\ominus$를 계산하세요.',
+        [3, '헤스 법칙 계산', `$\\Delta H_f^\\ominus = 2(-394) + 3(-286) - (${dHcEt}) = -788 - 858 + ${-dHcEt} = ${dHf}\\text{ kJ mol}^{-1}$.`]),
+      P(pickU('c7', 'c3'), 'Explain two reasons why an enthalpy value calculated using mean bond enthalpies differs from the Hess’s Law value.', '평균 결합엔탈피로 구한 값이 헤스 법칙 값과 다른 이유 2가지를 쓰세요.',
+        [2, '차이 원인 2가지', 'Mean bond enthalpies are averages across many different compounds (not specific to ethanol) and apply only to gaseous species (ignoring enthalpy of vaporisation of liquid ethanol/water).'])
+    );
+  },
+
+  /* ===== 7. Biology ===== */
+  pad_bi1: r => {
+    const N = r.p([160, 320]), mult = N / 16;
+    const obs = [Math.round(9.3 * mult), Math.round(2.8 * mult), Math.round(2.7 * mult), N - Math.round(9.3 * mult) - Math.round(2.8 * mult) - Math.round(2.7 * mult)];
+    const exp = [9 * mult, 3 * mult, 3 * mult, 1 * mult];
+    const chi2 = obs.reduce((s, o, i) => s + ((o - exp[i]) ** 2) / exp[i], 0).toFixed(2);
+    return H(
+      'bio', '[유전·통계] 양성잡종 교배 & 카이제곱(χ²) 적합도 검정',
+      `A dihybrid cross between two heterozygous pea plants ($RrYy \\times RrYy$) produces ${N} offspring with observed phenotypes: Round Yellow = ${obs[0]}, Round Green = ${obs[1]}, Wrinkled Yellow = ${obs[2]}, Wrinkled Green = ${obs[3]}. Critical $\\chi^2$ value at $p = 0.05$ (df = 3) is $7.81$.`,
+      '멘델 9:3:3:1 기대빈도, $\\chi^2$ 통계량 계산, 자유도와 임계값 비교를 통한 귀무가설 판단을 완성하는 유전통계 문제예요.',
+      P(pickU('bi16', 'bi1'), 'State the null hypothesis ($H_0$) and calculate the expected frequencies for a 9:3:3:1 ratio.', '귀무가설($H_0$)을 쓰고 9:3:3:1 비율의 기대빈도를 구하세요.',
+        [1, '귀무가설', 'There is no significant difference between the observed and expected 9:3:3:1 Mendelian frequencies (any difference is due to chance).'],
+        [1, '기대빈도', `Expected: ${exp.join(', ')}.`]),
+      P(pickU('bi16', 'bi1'), 'Calculate $\\chi^2 = \\sum \\frac{(O - E)^2}{E}$ to 2 decimal places and explain why df = 3.', '$\\chi^2$ 값을 소수 둘째 자리까지 계산하고 자유도가 3인 이유를 쓰세요.',
+        [3, 'χ² 계산 및 자유도', `$\\chi^2 = ${chi2}$; degrees of freedom $\\text{df} = n - 1 = 4 - 1 = 3$ (four phenotype classes).`]),
+      P(pickU('bi16', 'bi1'), 'Compare your $\\chi^2$ with the critical value ($7.81$) and state your biological conclusion.', '임계값(7.81)과 비교해 통계적·생물학적 결론을 쓰세요.',
+        [2, '가설 판단', `Since $\\chi^2 = ${chi2} < 7.81$ ($p > 0.05$), we fail to reject $H_0$: deviations are due to chance and the genes assort independently (unlinked).`])
+    );
+  },
+
+  pad_bi2: r => {
+    const iso = r.p(['0.28', '0.32', '0.35']);
+    return H(
+      'bio', '[세포·수송] 수분퍼텐셜(Ψ)·삼투 & 원형질분리 자료 해석',
+      `Potato cylinders of equal mass were placed in sucrose solutions (0.0 to 0.6 $\\text{mol dm}^{-3}$) for 2 hours. A graph of % change in mass against sucrose concentration crosses the x-axis (0% change) at $${iso}\\text{ mol dm}^{-3}$.`,
+      '감자 삼투 실험에서 질량 변화율(%) 사용 이유, 등삼투 농도 해석, 고장액에서의 원형질분리 메커니즘을 설명하는 문제예요.',
+      P(pickU('bi4', 'bi1'), 'Explain why percentage change in mass is calculated rather than absolute change in mass, and state what the x-intercept ($' + iso + '\\text{ mol dm}^{-3}$) represents.', '절대 질량 변화 대신 질량 변화율(%)을 쓰는 이유와 x절편의 의미를 쓰세요.',
+        [1, '% 변화율 이유', 'Initial masses of potato cylinders vary slightly; % change allows a fair comparison.'],
+        [2, 'x절편 해석', `At ${iso} mol dm⁻³, there is no net movement of water by osmosis, so the sucrose solution is isotonic to (has the same water potential as) the potato cell sap.`]),
+      P(pickU('bi4', 'bi1'), 'Explain in terms of water potential ($\\Psi$) what happens to potato cells placed in $0.6\\text{ mol dm}^{-3}$ sucrose.', '$0.6\\text{ mol dm}^{-3}$ 설탕 용액에 넣은 감자 세포의 변화를 수분퍼텐셜($\\Psi$)로 설명하세요.',
+        [3, '삼투 및 원형질분리', 'External solution has a more negative (lower) water potential than cell sap → water leaves cells down a water potential gradient by osmosis across the partially permeable membrane → protoplast shrinks and pulls away from the cell wall (plasmolysis), decreasing mass.']),
+      P(pickU('bi4', 'bi1'), 'Suggest two precautions to improve the accuracy of the mass measurements.', '질량 측정의 정확도를 높이기 위한 실험 주의사항 2가지를 쓰세요.',
+        [2, '실험 정밀도 개선', 'Blot cylinders gently and consistently with paper towel to remove surface water before weighing; use a thermostatically controlled water bath and keep cylinder surface area/length identical.'])
+    );
+  },
+
+  pad_bi3: r => {
+    const rq = r.p(['0.70', '1.00']);
+    const sub = rq === '0.70' ? 'lipids (fatty acids)' : 'carbohydrates (glucose)';
+    return H(
+      'bio', '[생태·호흡] 광합성 제한요인 곡선 & 호흡률(RQ) 해석',
+      `In an investigation of aquatic plant photosynthesis, the rate of $\\text{O}_2$ release rises linearly with light intensity up to 400 lux, then plateaus at 25 °C unless $\\text{CO}_2$ concentration is increased. In darkness, respirometer measurements give a Respiratory Quotient ($\\text{RQ}$) of $${rq}$.`,
+      '광합성 제한요인(빛·CO₂·온도)의 전환점과 광보상점, 그리고 호흡률(RQ)로 호흡 기질을 판별하는 통합 문제예요.',
+      P(pickU('bi10', 'bi1'), 'Identify the limiting factor below 400 lux and above 400 lux, justifying each from the data.', '400 lux 이하와 이상에서의 제한요인을 자료를 근거로 각각 쓰세요.',
+        [2, '제한요인 판별', 'Below 400 lux: light intensity is limiting (increasing light increases rate). Above 400 lux: CO₂ concentration is limiting (rate plateaus despite more light, and rises when CO₂ is added).']),
+      P(pickU('bi10', 'bi1'), 'Define the light compensation point and explain why net $\\text{O}_2$ exchange is zero at this point.', '광보상점(light compensation point)을 정의하고 순 산소 교환이 0인 이유를 설명하세요.',
+        [2, '광보상점', 'Light intensity at which the rate of photosynthesis equals the rate of aerobic respiration, so all O₂ produced in photosynthesis is consumed in respiration (net O₂ release = 0).']),
+      P(pickU('bi11', 'bi1'), `Define RQ, identify the main respiratory substrate for $\\text{RQ} = ${rq}$, and explain what an RQ > 1.0 would indicate.`, 'RQ를 정의하고 주어진 값의 주 호흡 기질과 RQ > 1.0이 뜻하는 바를 쓰세요.',
+        [3, 'RQ 정의·기질·무산소', `$\\text{RQ} = \\frac{\\text{CO}_2\\text{ produced}}{\\text{O}_2\\text{ consumed}}$; $\\text{RQ} = ${rq}$ indicates aerobic respiration of ${sub}; $\\text{RQ} > 1.0$ indicates anaerobic respiration is occurring alongside aerobic respiration (extra CO₂ released without O₂ uptake).`])
+    );
+  }
+};
+
+Object.assign(HV, added);
+for (const id of Object.keys(added)) HQ[id] = hqAt(id, 1);
+
+})();
