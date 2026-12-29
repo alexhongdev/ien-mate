@@ -29,7 +29,30 @@
           if (/[aAI]/.test(t)) return up || FN.test(nx(i, -1) || '') || num || OP.test(nx(i, 1) || '') || OP.test(nx(i, -1) || '') || /^[가-힣(]/.test(n || '') && n !== undefined ? 2 : 0;
           return 2;
         }
-        return WORD.test(t) && (t[0] !== 'm' || num) || t.length < 4 && (up || num) && !/^(cm|mm|km|kg|st|nd|rd|th|s|m)$/.test(t) ? 2 : 0;
+        // 붙여 쓴 인수도 한 덩어리의 수식으로 조판한다.
+        // 흔한 단어, 단위, 약어와 함수 이름은 변수로 바꾸지 않는다.
+        const unit = /^(?:mm|cm|km|mg|kg|ml|mL|kPa|MPa|Hz|kHz|mph|kmh|kph|rpm|ms|kW|kWh|mol|min|sec|hr|hrs|ft|yd|in|lb|oz|st|nd|rd|th)$/;
+        const prose = /^(?:a[nst]|ah|al|aw|axle|axial|de|ed|el|en|et|explain|hi|ho|la|lo|mr|mrs|oh|ok|pa|re|vs|via|iii|ii|iv|vi|vii|viii|ix|xi|xii|add|air|all|am|and|any|are|arm|ask|be|bed|big|bin|bit|box|bus|but|buy|by|can|car|cat|cost|cos|day|did|do|does|dog|dry|due|each|end|even|far|few|fig|find|first|fit|five|for|four|from|get|give|go|got|had|has|have|he|her|here|him|his|how|if|in|into|is|it|its|key|last|law|left|leg|less|let|line|log|lot|low|man|many|map|may|me|mean|more|much|my|net|new|no|not|now|of|off|on|one|only|or|our|out|over|pay|per|pi|point|put|rate|red|run|same|say|see|set|she|show|side|six|size|so|sum|take|ten|test|than|that|the|then|this|time|to|top|two|up|us|use|value|was|way|we|what|when|where|which|who|why|will|with|yes|you|your|eg|ie|etc|sin|tan|cot|csc|ln|sec|exp|abs|avg|lim|mod|det|arg|max|min|sqrt|diff|int|var|cov|deg|rad|ans|true|false)$/i;
+        const shortName = /^(?:NCUK|IFY|IEN|EAP|IELTS|UK|US|USA|GDP|VAT|USD|GBP|EUR|MCQ|LHS|RHS|HCF|LCM|IQR|PDF|CDF|PMF|SD|CI|CF|PI|ODE|DE|SOH|CAH|TOA|SAS|SSS|ASA|AAS|AAA|RMS|BODMAS|BIDMAS|PEMDAS|ID|OK|AM|PM|HP|MPH|GCSE|HTML|STEM|DNA|ATP|pH)$/;
+        if (shortName.test(t) || unit.test(t)) return 0;
+        const left = nx(i,-1) || '', right = nx(i,1) || '';
+        const edge = v => OP.test(v) || /^[-*/^·÷×]$/.test(v);
+        const pair = p === '(' && n === ')';
+        const formula = inside || up || num || edge(left) || edge(right) || FN.test(left) || pair;
+        // ax + by와 divided by x를 구분한다.
+        if (/^(?:by|at|as|am|be|it|us|do|de|hi|lo|me|my|we|re|pi)$/.test(t) &&
+            (num || up || edge(left) || /^[=+−×÷<>≤≥≈≠±*/-]$/.test(right) || pair ||
+            (T.length === 1 && /[xyz]/.test(t)))) return 2;
+        if (WORD.test(t) && t !== 'do') return 2;
+        if (prose.test(t)) return 0;
+        if (/^[a-z]{2}$/.test(t)) return 2;
+        if (t.length > 10) return 0;
+        const group = /^(?:[a-d]+|abcde[fgh]?|[k-n]+|[p-t]+|[u-z]+|[a-dk-np-z]*[xyz][a-dk-np-z]*|[bcdfghjklmnpqrstvwxyz]+|[A-F]+|[P-T]+|[U-Z]+)$/;
+        if (group.test(t)) return 2;
+        const standalone = T.length === 1 || /^[가-힣]/.test(n || '');
+        if ((formula || standalone) && (/^[A-Z]+$/.test(t) ||
+            /^[a-z]{2,3}$/.test(t) || /^[a-zA-Z]{0,2}[xyzXYZ][a-zA-Z]{0,2}$/.test(t) && !/^[A-Z][a-z]+$/.test(t))) return 2;
+        return 0;
       }
       if (/^\d/.test(t)) return inside || i === T.length - 1 && /SU[PB]|FR/.test(after) || i === 0 && tag(before) ? 2 : 1;
       if (OP.test(t) || SUP[t[0]] || SUB[t[0]] || /[α-ωΣΔΦ]/.test(t)) return 2;
