@@ -1470,7 +1470,8 @@ async function wrCloud(col) { // 기기마다 더 나중에 쓴 글을 남긴다
 }
 function wrClear() { const ids = Object.keys(txt); txt = {}; wrLocal(); wr = { ...wr, id: '', show: {}, t1: 0, out: '' }; if (wrCol) ids.forEach(id => wrCol.doc(id).delete().catch(() => {})); }
 window.addEventListener('pagehide',()=>{ if(wr.id&&txt[wr.id])wrLocal(); });
-function wrType(el) { // 칸에 쓰는 동안에는 화면을 다시 그리지 않는다
+function wrType(el) {
+  penStart(); // 칸에 쓰는 동안에는 화면을 다시 그리지 않는다
   const id = wr.id, t = txt[id] = txt[id] || {}, [f, i] = el.dataset.w.split(':');
   if (i !== undefined) (t[f] = t[f] || [])[+i] = el.value; else t[f] = el.value;
   for (const k of ['q', 'pl']) if (t[k]) t[k] = Array.from(t[k], x => x || '');
@@ -1525,7 +1526,67 @@ const ideas = L => `<ul>${L.map(s => { const [a, b] = s.split('|'); return `<li>
 const table = tb => `<div style="overflow-x:auto"><table class="tt dt"><thead><tr>${tb[0].map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${tb.slice(1).map(r => `<tr>${r.map((c, i) => i ? `<td>${c}</td>` : `<th scope="row">${c}</th>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 const phrases = s => phr(s === undefined ? [...(wrSubs().some(k => /econ|biz/.test(k)) ? PHRASES : []), ...(wrSubs().some(k => /chem|bio/.test(k)) ? PHRASES2 : [])] : /chem|bio/.test(s) ? PHRASES2 : PHRASES);
 const phr = P => `<details class="more"><summary>바로 쓰는 표현</summary><div class="gap">${P.map(([t, L]) => `<div><h3>${t}</h3>${`<dl class="terms">${L.map(([a, b]) => `<div><dt lang="en">${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`}</div>`).join('')}</div></details>`;
-const clock2 = () => { const e = document.getElementById('wclk'); if (!e) return; const l = Math.round((wr.t1 - Date.now()) / 1000); const t = !wr.t1 ? '' : l > 0 ? `${Math.floor(l / 60)}:${String(l % 60).padStart(2, '0')} 남았어요` : '시간이 됐어요. 쓰던 문장만 마무리해요.'; if (e.textContent !== t) e.textContent = t; };
+// 글감과 작성 단계별로 누적 시간만 보관한다. 페이지를 닫아 둔 시간은 더하지 않는다.
+let penRun=null;
+const penFmt=ms=>{
+  const n=Math.max(0,Math.floor(ms/1000));
+  return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+};
+function penStop(){
+  if(!penRun)return;
+  const {id,field,start}=penRun;
+  penRun=null; wr.t1=0;
+  const t=txt[id];
+  if(!t)return;
+  const a=t.writeMs||(t.writeMs={});
+  a[field]=(a[field]||0)+Math.max(0,Date.now()-start);
+  wrLocal();
+}
+function penMs(){
+  const e=document.getElementById('wclk');
+  return e?((txt[wr.id]?.writeMs?.[e.dataset.field]||0)+(penRun?Math.max(0,Date.now()-penRun.start):0)):0;
+}
+function penStart(){
+  const e=document.getElementById('wclk');
+  if(!e||penRun||!wr.id||document.hidden)return;
+  const t=txt[wr.id]||(txt[wr.id]={}),field=e.dataset.field;
+  if(t.lastWrite?.[field]!=null)delete t.lastWrite[field];
+  penRun={id:wr.id,field,start:Date.now()};
+  const limit=+e.dataset.limit;
+  wr.t1=limit?Date.now()+limit-penMs():0;
+  clock2();
+}
+function clock2(){
+  const e=document.getElementById('wclk');
+  if(!e)return;
+  const field=e.dataset.field, last=txt[wr.id]?.lastWrite?.[field];
+  const ms=penMs(),limit=+e.dataset.limit;
+  const msg=last!=null?'완료 '+penFmt(last):'쓴 시간 '+penFmt(ms)+(limit?' · '+(ms>=limit?'목표 초과 '+penFmt(ms-limit):'남은 시간 '+penFmt(Math.ceil((limit-ms)/1000)*1000)):'');
+  if(e.textContent!==msg)e.textContent=msg;
+  const b=document.getElementById('penButton'),label=penRun?'일시정지':ms?'이어서 재기':'시작';
+  if(b&&b.textContent!==label)b.textContent=label;
+}
+function penMount(){
+  const form=app.querySelector('#wf'),x=WR[wr.id];
+  const field=form?.querySelector('[data-a=wdone]')?.dataset.v;
+  if(penRun&&(!form||penRun.id!==wr.id||penRun.field!==field))penStop();
+  if(!form||!x||!field)return;
+  const minutes=field==='p'||x.kind==='j'?0:x.kind==='e'?30:wSci(x)?wMin(x):x.kind==='d'?Math.round(wM(x)*1.5):0;
+  form.insertAdjacentHTML('afterbegin',`<div class="row mxh" style="gap:6px"><b class="tn sm" id="wclk" role="timer" data-field="${field}" data-limit="${minutes*60000}"></b><button class="b s" type="button" data-a="wtime" id="penButton">시작</button></div><p class="sm mu">입력하면 시간이 자동으로 시작돼요. 멈춘 뒤에도 다시 쓰면 이어서 재요.${minutes?' 목표는 '+minutes+'분이에요. 시간이 지나도 계속 쓸 수 있어요.':''}</p>`);
+  clock2();
+}
+function penFinish(f){
+  penStop();
+  const t=txt[wr.id],a=t.writeMs||(t.writeMs={}),ms=a[f]||0;
+  if(ms>0){
+    (t.lastWrite||(t.lastWrite={}))[f]=ms;
+    delete a[f];t.at=Date.now();
+  }
+  clock2();return ms;
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){penStop();clock2();}});
+window.addEventListener('pagehide',penStop);
+window.addEventListener('pageshow',clock2);
 const lookBox = (x, f) => `${labTools(x,f)}<div class="row"><button type="button" class="b" data-a="wlook" data-v="${f}">글 살펴보기</button><button type="button" class="b p" data-a="wdone" data-v="${f}">다 썼어요</button><button type="button" class="b" data-a="wrcopy" data-v="${f}">첨삭용으로 복사하기</button></div><div id="wout" class="gap" tabindex="-1" aria-live="polite">${wr.out}</div>`;
 // 에세이의 사례. cv: 몇 번째 사례인지(글과 함께 저장)
 const wCase = x => caseAt(x.id, +((txt[x.id] || {}).cv || 0)), csBox = c => c ? `<div class="gap" style="gap:8px"><div class="en" lang="en"><p>${esc(c.t)}</p></div>${hko(c.ko)}</div>` : '', csUse = c => c ? `<div class="sum sec"><h3>사례는 이렇게 써요</h3><ul>${c.u.map(u => `<li>${u}</li>`).join('')}</ul></div>` : '';
@@ -1544,7 +1605,7 @@ function wrView() {
     ${full ? `<div class="ans ${ok ? 'r' : 'x'}" role="status"><p><b>${ok ? '맞았어요. 문단이 자연스럽게 이어져요.' : `${first + 1}번째 문장부터 다시 볼까요?`}</b></p><p>${ok ? '소리 내어 한 번 읽어 보세요. 다음 단계에서 이런 문단을 직접 써요.' : ['첫 문장은 이 문단의 주장이에요. 앞에 다른 문장이 없어도 뜻이 통해야 해요.', '두 번째는 왜 그런지 설명을 시작하는 문장이에요.', '세 번째는 앞 문장 때문에 생기는 결과예요.', '마지막은 그래서 누구에게 어떤 뜻인지예요.'][first]}</p></div><div class="row">${ok ? (wr.side === 'A' ? '<button class="b p" data-a="wside" data-v="B" id="nx">반대 문단 하기</button>' : '<button class="b p" data-a="wstep" data-v="para" id="nx">한 문단 써 보기</button>') : `<button class="b p" data-a="wundo" data-v="${first}" id="nx">${first + 1}번째부터 다시</button>`}</div>` : `<div class="opt">${wr.pool.filter(v => !wr.pick.includes(v)).map(v => `<button data-a="wpick" data-v="${v}" lang="en">${esc(P[v][0])}</button>`).join('')}</div>${wr.pick.length ? '<div><button class="b s" data-a="wundo" data-v="-1">하나 되돌리기</button></div>' : ''}`}</div>` + foot;
   }
   if (step === 'para') return top + `<div class="gap"><h2>한 문단 쓰기</h2><p>찬성이든 반대든 <b>한쪽을 골라 네 문장</b>으로 써 보세요. 완벽하지 않아도 돼요. 막히면 아래 시작말을 이어서 쓰세요.</p><div class="sum sec"><h3>시작말</h3><p lang="en">1. One argument is that …<br>2. This is because …<br>3. As a result, …<br>4. Therefore, …</p><h3>쓰면 좋은 용어</h3><p lang="en">${x.k.join(', ')}</p></div>${more('무엇을 쓸지 모르겠으면', `${csUse(cs)}<h3>찬성 쪽</h3>${ideas(x.f)}<h3>반대 쪽</h3>${ideas(x.g)}`)}<form id="wf" class="gap">${wrBox(x, 'p', t.p, 7, 'One argument is that…', '내 문단 (40~80단어)')}${lookBox(x, 'p')}</form></div>` + foot;
-  if (step === 'essay') return top + `<div class="gap"><h2>한 편 쓰기</h2><p>계획 4분, 쓰기 22분, 다시 읽기 4분이에요. 처음에는 시간을 재지 말고 <b>150단어</b>부터, 익숙해지면 시간 안에 <b>250단어 이상</b>을 목표로 하세요.</p><div class="row"><button class="b s" data-a="wtime">${wr.t1 ? '시계 끄기' : '30분 재기'}</button><span id="wclk" class="sm" role="timer"></span></div>
+  if (step === 'essay') return top + `<div class="gap"><h2>한 편 쓰기</h2><p>계획 4분, 쓰기 22분, 다시 읽기 4분이에요. 처음에는 시간에 얽매이지 않고 <b>150단어</b>부터, 익숙해지면 시간 안에 <b>250단어 이상</b>을 목표로 하세요.</p><p class="sm mu">글을 쓰는 칸 위에서 시간을 확인하세요.</p>
     <form id="wf" class="gap"><div class="gap" style="gap:10px"><h3>계획 (한국어로 써도 돼요)</h3>${['찬성 1', '찬성 2', '반대 1', '반대 2', '결론'].map((n, i) => `<label class="f pl"><span class="sm">${n}</span><input data-w="pl:${i}" id="w-pl-${i}" value="${esc((t.pl || [])[i] || '')}" autocomplete="off"></label>`).join('')}</div>${more('생각이 안 나면', `${csUse(cs)}<h3>찬성 쪽</h3>${ideas(x.f)}<h3>반대 쪽</h3>${ideas(x.g)}`)}${wrBox(x, 'e', t.e, 18, 'Introduction: define the key term…', '내 에세이')}${lookBox(x, 'e')}</form>${wrCk(x, 'e')}${wrBand(x)}</div>` + foot;
   const wrote = wc(t.p) + wc(t.e) >= 30;
   if (!wrote && !wr.show.m) return top + `<div class="start gap"><h3>먼저 써 보고 비교하면 훨씬 많이 남아요</h3><p>한 문단만 써도 괜찮아요. 급하게 확인해야 하면 바로 봐도 돼요.</p><div class="row"><button class="b p" data-a="wstep" data-v="para">한 문단 써 보기</button><button class="b" data-a="wshow" data-v="m">그래도 볼래요</button></div></div>` + foot;
@@ -1572,7 +1633,7 @@ function wrSci(x, o, t, head, foot) {
     return top + `<div class="gap"><h2>${n < N ? `${n + 1} / ${N}` : '문장 완성'}</h2><p>한국어 요점에 맞는 영어 문장을 고르세요. 다 이으면 ${wM(x)}점짜리 답안이 돼요.</p>${n ? `<ol class="wp">${wr.pick.map(v => `<li><span lang="en">${esc(x.pt[v][0])}</span><small>${x.pt[v][1]}</small></li>`).join('')}</ol>` : ''}
     ${n < N ? `<div class="start"><p><b>${x.pt[n][1]}</b></p></div>${wr.bad >= 0 ? '<div class="ans x" role="status"><p><b>그 문장은 다른 자리예요.</b> 요점의 단어가 영어 문장에 있는지 찾아보세요.</p></div>' : ''}<div class="opt">${wr.pool.filter(v => !wr.pick.includes(v)).map(v => `<button data-a="wpick" data-v="${v}" lang="en">${esc(x.pt[v][0])}</button>`).join('')}</div>` : '<div class="ans r" role="status"><p><b>다 이었어요.</b></p><p>처음부터 소리 내어 한 번 읽고, 이제 안 보고 써 보세요.</p></div><div class="row"><button class="b p" data-a="wstep" data-v="essay" id="nx">직접 써 보기</button></div>'}</div>` + foot;
   }
-  if (step === 'essay') return top + `<div class="gap"><h2>직접 쓰기</h2><p>${{ t: '10점이면 <b>내용 다섯 개를 까닭까지</b> 써야 해요. 뜻 → 그래프의 움직임 → 까닭 → 결과 순서예요. 판단은 (b)에서 하니까 여기서는 안 써도 돼요. 그래프가 필요한 문제는 노트에 먼저 그리세요.', x: '6점이면 <b>내용 여섯 개</b>가 필요해요. 순서대로, because와 so로 이어 쓰세요.', p: '다른 사람이 <b>그대로 따라 할 수 있게</b> 쓰세요. 바꾸는 것, 재는 것, 똑같이 둘 것, 절차, 되풀이, 안전 순서예요.', v: '표의 <b>숫자</b>를 넣어 흐름을 쓰고, 까닭을 설명하고, 한계나 개선점까지 가세요.' }[x.kind]}</p><div class="row"><button class="b s" data-a="wtime">${wr.t1 ? '시계 끄기' : wMin(x) + '분 재기'}</button><span id="wclk" class="sm" role="timer"></span></div>${more('쓰면 좋은 용어 보기', `<p lang="en">${x.k.join(', ')}</p>`)}<form id="wf" class="gap">${wrBox(x, 'e', t.e, 11, 'Write in full sentences…', x.kind === 't' ? '내 답안 (80~150단어)' : '내 답안 (80~130단어)')}${lookBox(x, 'e')}</form>${wr.show.k ? wrCk(x, 'e') : '<div><button type="button" class="b" data-a="wshow" data-v="k">채점 기준으로 점수 매기기</button></div>'}</div>` + foot;
+  if (step === 'essay') return top + `<div class="gap"><h2>직접 쓰기</h2><p>${{ t: '10점이면 <b>내용 다섯 개를 까닭까지</b> 써야 해요. 뜻 → 그래프의 움직임 → 까닭 → 결과 순서예요. 판단은 (b)에서 하니까 여기서는 안 써도 돼요. 그래프가 필요한 문제는 노트에 먼저 그리세요.', x: '6점이면 <b>내용 여섯 개</b>가 필요해요. 순서대로, because와 so로 이어 쓰세요.', p: '다른 사람이 <b>그대로 따라 할 수 있게</b> 쓰세요. 바꾸는 것, 재는 것, 똑같이 둘 것, 절차, 되풀이, 안전 순서예요.', v: '표의 <b>숫자</b>를 넣어 흐름을 쓰고, 까닭을 설명하고, 한계나 개선점까지 가세요.' }[x.kind]}</p><p class="sm mu">글을 쓰는 칸 위에서 시간을 확인하세요.</p>${more('쓰면 좋은 용어 보기', `<p lang="en">${x.k.join(', ')}</p>`)}<form id="wf" class="gap">${wrBox(x, 'e', t.e, 11, 'Write in full sentences…', x.kind === 't' ? '내 답안 (80~150단어)' : '내 답안 (80~130단어)')}${lookBox(x, 'e')}</form>${wr.show.k ? wrCk(x, 'e') : '<div><button type="button" class="b" data-a="wshow" data-v="k">채점 기준으로 점수 매기기</button></div>'}</div>` + foot;
   const wrote = wc(t.e) >= 20, mine = wrote ? `<div class="ex"><h3>내가 쓴 글</h3><p lang="en" style="white-space:pre-wrap">${esc(t.e)}</p></div>` : '';
   if (!wrote && !wr.show.m) return top + `<div class="start gap"><h3>먼저 써 보고 비교하면 훨씬 많이 남아요</h3><p>세 문장만 써도 괜찮아요. 급하면 바로 봐도 돼요.</p><div class="row"><button class="b p" data-a="wstep" data-v="essay">직접 써 보기</button><button class="b" data-a="wshow" data-v="m">그래도 볼래요</button></div></div>` + foot;
   if (step === 'cmp') return top + `<div class="gap" style="gap:26px"><div class="gap" style="gap:8px"><h2>같은 문제, 다른 점수</h2><p>문장마다 왜 점수를 잃는지 먼저 생각해 보고 열어 보세요.</p></div>${wrC(x.C)}<div class="gap"><h2>A 답안은 이렇게 달라요</h2><p class="mu">줄마다 ${x.mk || 1}점이 되는 내용이 하나씩 있고, 앞뒤가 까닭으로 이어져요.</p><ol class="wp">${x.pt.map(p => `<li><span lang="en">${esc(p[0])}</span><small>${p[1]}</small></li>`).join('')}</ol></div>${mine}${GNOTE}</div>` + foot;
@@ -1659,7 +1720,7 @@ const WACT = {
     if (wSci(WR[wr.id])) { if (+v === wr.pick.length) { wr.pick.push(+v); wr.bad = -1; if (wr.pick.length === wN(WR[wr.id])) wrMeta({ a: 1 }); } else wr.bad = +v; const y = scrollY; render(); scrollTo(0, y); (document.getElementById('nx') || app.querySelector('[data-a=wpick]'))?.focus({ preventScroll: true }); return; }
     wr.pick.push(+v); if (wr.pick.length === 4 && wr.pick.every((x, i) => x === i)) wrMeta({ [wr.side.toLowerCase()]: 1 }); render(); (document.getElementById('nx') || app.querySelector('[data-a=wpick]'))?.focus({ preventScroll: true }); },
   wundo(v) { wr.pick = wr.pick.slice(0, +v < 0 ? -1 : +v); render(); app.querySelector('[data-a=wpick]')?.focus({ preventScroll: true }); },
-  wshow(v) { wr.show[v] = 1; render(); }, wtime() { wr.t1 = wr.t1 ? 0 : Date.now() + (wSci(WR[wr.id]) ? wMin(WR[wr.id]) : 30) * 6e4; render(); clock2(); },
+  wshow(v) { wr.show[v] = 1; render(); }, wtime() { if(penRun)penStop();else penStart(); clock2(); },
   wck(v) { const c = ((S.wr[wr.id] || {}).ck || []).slice(), i = c.indexOf(+v); i < 0 ? c.push(+v) : c.splice(i, 1); wrMeta({ ck: c }); render(); app.querySelector(`[data-a=wck][data-v="${v}"]`)?.focus({ preventScroll: true }); },
   wcase() { const t = txt[wr.id] = txt[wr.id] || {}; t.cv = +(t.cv || 0) + 1; t.at = Date.now(); wrLocal(); wrPush(wr.id); const y = scrollY; render(); scrollTo(0, y); app.querySelector('[data-a=wcase]')?.focus({ preventScroll: true }); },
   wband(v) { wrMeta({ bd: (S.wr[wr.id] || {}).bd === +v ? null : +v }); const y = scrollY; render(); scrollTo(0, y); app.querySelector(`[data-a=wband][data-v="${v}"]`)?.focus({ preventScroll: true }); },
@@ -1674,9 +1735,10 @@ const WACT = {
       const missing=x.qs.map((q,i)=>wrVal('q:'+i).trim()?0:i+1).filter(Boolean);
       if(missing.length)return wrOut(`<p>아직 비어 있는 답이 있어요. ${missing.join(', ')}번을 작성해 주세요.</p>`);
     } else if (wc(t) < 20) return wrOut('<p class="mu">20단어 이상 쓰면 끝낸 것으로 표시할게요. 조금만 더 써 보세요.</p>');
-    const L = S.log[day()] = S.log[day()] || {}, m = Math.min(60, Math.max(1, Math.round((Date.now() - wr.t0) / 6e4))); if (!S.tm) L[x.s] = (L[x.s] || 0) + m; wr.t0 = Date.now(); wr.t1 = 0;
+    const spent=penFinish(f),m=spent?Math.min(60,Math.max(1,Math.round(spent/60000))):0;
+    if(m&&!S.tm){const L=S.log[day()]||(S.log[day()]={});L[x.s]=(L[x.s]||0)+m;}
     wrLocal(); wrPush(x.id); wrMeta({ [f === 'p' ? 'p' : 'e']: 1 });
-    wrOut(`<div class="ans r"><p><b>${m}분 동안 ${wc(t)}단어를 썼어요.</b></p><p>${x.kind === 'j' ? '하루 뒤에 다시 읽고 한 문장만 고쳐 보세요.' : x.kind === 'd' ? '본보기와 비교해서 빠뜨린 숫자가 있는지 보세요.' : wSci(x) ? '이제 채점 기준을 열고 한 줄씩 점수를 매겨 보세요.' : f === 'p' ? '이제 본보기와 비교해 보고, 다음에는 반대쪽 문단도 써 보세요.' : '본보기와 비교해서 빠진 것 하나만 골라 고쳐 보세요.'}</p>${x.kind === 'e' ? `<div class="row"><button type="button" class="b" data-a="wstep" data-v="model">본보기와 비교하기</button>${f === 'p' ? '<button type="button" class="b" data-a="wstep" data-v="essay">한 편 쓰러 가기</button>' : ''}</div>` : ''}</div>`);
+    wrOut(`<div class="ans r"><p><b>${spent?penFmt(spent)+' 동안 ':''}${wc(t)}단어를 썼어요.</b></p><p>${x.kind === 'j' ? '하루 뒤에 다시 읽고 한 문장만 고쳐 보세요.' : x.kind === 'd' ? '본보기와 비교해서 빠뜨린 숫자가 있는지 보세요.' : wSci(x) ? '이제 채점 기준을 열고 한 줄씩 점수를 매겨 보세요.' : f === 'p' ? '이제 본보기와 비교해 보고, 다음에는 반대쪽 문단도 써 보세요.' : '본보기와 비교해서 빠진 것 하나만 골라 고쳐 보세요.'}</p>${x.kind === 'e' ? `<div class="row"><button type="button" class="b" data-a="wstep" data-v="model">본보기와 비교하기</button>${f === 'p' ? '<button type="button" class="b" data-a="wstep" data-v="essay">한 편 쓰러 가기</button>' : ''}</div>` : ''}</div>`);
     document.querySelectorAll('[data-a=wstep]').forEach(b => { if (b.dataset.v === (f === 'p' ? 'para' : 'essay') && b.classList.contains('chip') && !b.textContent.includes('✓')) b.textContent += ' ✓'; });
   },
   async wrcopy(f) {
@@ -3308,7 +3370,7 @@ function render() {
       if (k) k.insertAdjacentHTML('afterend', h); else c.insertAdjacentHTML('afterbegin', `<div>${h}</div>`); } }
   if (ses && ses.step === 'read' && FML[ses.u]) { // 배우는 화면에는 공식 단추를 붙인다. 문제를 풀 때는 스스로 떠올려야 해서 안 붙인다
     const h = `<button class="b s" data-a="fopen" data-v="${ses.u}">공식</button>`, b = app.querySelector('.study [data-a=ptab]'); if (b) { b.parentElement.classList.add('row'); b.insertAdjacentHTML('afterend', h); } else app.querySelector('.study')?.insertAdjacentHTML('afterbegin', `<div>${h}</div>`); }
-  fbFoot(); tpInit(); clock();
+  fbFoot(); tpInit(); penMount(); clock();
   const a = document.getElementById('ans') || (ses && document.getElementById('nx')); if (a) a.focus({ preventScroll: true });
 }
 // 탭에 없는 화면은 어느 탭에서 왔는지 기억했다가 왼쪽 위의 뒤로 단추로 돌아간다
