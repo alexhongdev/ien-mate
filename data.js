@@ -21441,3 +21441,617 @@ if (typeof CMD !== 'undefined' && Array.isArray(CMD)) {
   addCmd(['Justify', '근거를 들어 타당함을 보이다', 3, 'm s h', '단순히 "맞다/크다"만 쓰지 말고, 계산 수치나 이론적 이유를 반드시 함께 제시하세요.', 'Justify whether the linear model is suitable for predicting at x = 50.', '결론만 한 줄 쓰고 근거(예: extrapolation, 부호, 판별식 값)를 빠뜨리면 점수가 깎여요.']);
 }
 }
+;
+/* IM 제외 과목(경제·화학) NCUK IFY 2025-26 공식 실라버스 누락 단원 보강
+   - e27: 독점적 경쟁과 경합시장 (Monopolistic competition & contestable markets, 경제 1학기 Topic O)
+   - c24: 벤젠, 고분자, 아미노산 (Aromatic chemistry, polymers & amino acids, 화학 2학기 Topic 10.6-10.8)
+   - c25: 전이금속과 착이온 (Transition metals & coordination chemistry, 화학 2학기 Topic 12)
+   - c26: 녹색 화학과 환경 화학 (Green & environmental chemistry, 화학 2학기 Topic 13)
+   기존 split*.js / sciunits.js / econplus.js 와 ID가 겹치지 않게 안전한 번호(e27, c24~c26, he40, hc60~hc62) 사용 */
+(function () {
+'use strict';
+
+if (typeof UNITS === 'undefined') return;
+
+const insertAfter = (afterId, unit) => {
+  if (UNITS.some(u => u.id === unit.id)) return;
+  const i = UNITS.findIndex(u => u.id === afterId);
+  if (i >= 0) UNITS.splice(i + 1, 0, unit);
+  else UNITS.push(unit);
+};
+
+/* =====================================================================
+   1. 경제(Economics) 1학기: e27 독점적 경쟁과 경합시장 (Topic O)
+   ===================================================================== */
+insertAfter('e8', {
+  id: 'e27', s: 'econ', sem: 1,
+  t: '독점적 경쟁과 경합시장', en: 'Monopolistic competition & contestable markets',
+  graph: 'monoComp',
+  body: [
+    '<b>독점적 경쟁(monopolistic competition)</b>은 기업 수가 많고 진입·퇴출 장벽이 낮지만, 제품이 서로 조금씩 다른(<b>제품 차별화, product differentiation</b>) 시장이에요. 카페, 미용실, 동네 식당이 대표적이에요. 제품이 다르기 때문에 각 기업은 우하향하는 수요곡선(AR)을 가지며 약간의 가격 결정력을 가져요.',
+    '<b>단기(short run)</b>에는 MC = MR에서 이윤을 극대화하며 <b>초과이윤(abnormal profit)</b>을 얻을 수 있어요. 하지만 진입 장벽이 낮아 새 기업들이 들어오면서 기존 기업의 수요(AR, MR)가 왼쪽으로 이동하고, <b>장기(long run)</b>에는 AR이 AC에 접하는 점(P = AC)에서 <b>정상이윤(normal profit)</b>만 남아요.',
+    '독점적 경쟁의 장기 균형은 P > MC이므로 <b>배분적 비효율</b>이고, AC의 최저점보다 왼쪽에서 생산하므로 <b>생산적 비효율(잉여 생산능력, excess capacity)</b>이 생겨요. 대신 소비자에게 다양한 선택지와 비가격 경쟁(품질, 브랜딩, 서비스)을 제공해요.',
+    '<b>경합시장(contestable market)</b>은 현재 기업 수가 적어도 <b>진입 장벽과 매몰비용(sunk costs)이 매우 낮아</b> 언제든 새 기업이 들어왔다가 빠져나갈 수 있는 시장이에요(<b>치고 빠지기 진입, hit-and-run entry</b>). 잠재적 경쟁의 위협만으로도 기존 기업은 가격을 낮추고 정상이윤 수준에 가깝게 행동하게 돼요.'
+  ],
+  terms: [
+    ['monopolistic competition', '독점적 경쟁'],
+    ['product differentiation', '제품 차별화'],
+    ['non-price competition', '비가격 경쟁'],
+    ['excess capacity', '잉여 생산능력'],
+    ['normal profit', '정상이윤 (AR = AC)'],
+    ['contestable market', '경합시장'],
+    ['sunk costs', '매몰비용'],
+    ['hit-and-run entry', '치고 빠지기 진입']
+  ],
+  sent: 'In the long run, low barriers to entry erode abnormal profit so each firm in monopolistic competition earns only normal profit where AR equals AC.',
+  q: [
+    [
+      'In the long run, why can a firm in monopolistic competition earn only normal profit?',
+      '독점적 경쟁 시장에서 기업이 장기적으로 정상이윤만 얻는 까닭은?',
+      [
+        'Low barriers to entry attract new firms, shifting each firm’s AR curve left until AR = AC',
+        'The government sets a maximum price equal to average cost',
+        'All firms sell identical products and become price takers',
+        'Marginal cost always rises above average revenue'
+      ],
+      '단기 초과이윤을 보고 새 기업이 쉽게 진입하므로 개별 기업의 수요(AR)가 왼쪽으로 밀려 AR = AC인 정상이윤에 도달해요.'
+    ],
+    [
+      'At long-run equilibrium in monopolistic competition, which statement about efficiency is correct?',
+      '독점적 경쟁의 장기 균형에서 효율성에 대한 옳은 설명은?',
+      [
+        'It is neither allocatively efficient (P > MC) nor productively efficient (producing below minimum AC)',
+        'It is both allocatively and productively efficient',
+        'It is productively efficient because AR = AC, but not allocatively efficient',
+        'It is allocatively efficient because P = MC, but has excess capacity'
+      ],
+      '우하향하는 AR이 AC의 하락 구간에 접하므로 P = AC > MC이고 AC 최저점 왼쪽에서 생산해요. 따라서 배분적·생산적 효율 모두 달성하지 못해요.'
+    ],
+    [
+      'What is the key condition required for a market to be highly contestable?',
+      '시장이 높은 경합성(contestability)을 갖기 위한 핵심 조건은?',
+      [
+        'Very low barriers to entry and exit, especially minimal sunk costs',
+        'A large number of small firms selling homogeneous goods',
+        'Strong brand loyalty and heavy advertising spending',
+        'Strict government price controls on incumbent firms'
+      ],
+      '경합시장은 기업 수가 아니라 “진입·퇴출 장벽과 매몰비용이 얼마나 낮은가”가 핵심이에요.'
+    ],
+    [
+      'Why might a monopolist in a highly contestable market choose limit pricing and earn close to normal profit?',
+      '경합성이 높은 시장의 독점 기업이 한계가격 책정(limit pricing)으로 정상이윤에 가깝게 행동하는 이유는?',
+      [
+        'To deter potential rivals from making hit-and-run entry',
+        'Because its demand curve is perfectly elastic',
+        'Because sunk costs prevent it from raising prices',
+        'Because marginal revenue is always greater than average revenue'
+      ],
+      '초과이윤을 남기면 잠재 경쟁자가 치고 빠지기(hit-and-run) 진입을 할 수 있으므로, 진입을 막기 위해 가격을 낮춰 유지해요.'
+    ],
+    [
+      'Which of the following is an example of non-price competition in monopolistic competition?',
+      '독점적 경쟁 시장의 비가격 경쟁(non-price competition)에 해당하는 것은?',
+      [
+        'Improving store ambience, branding, loyalty cards and after-sales service',
+        'Cutting prices below marginal cost to drive out rivals',
+        'Forming a cartel to fix market output',
+        'Standardising products so consumers cannot tell firms apart'
+      ],
+      '독점적 경쟁 기업은 제품 차별화를 유지해 수요를 비탄력적으로 만들려고 품질·디자인·브랜딩·서비스 등 비가격 경쟁을 활발히 써요.'
+    ]
+  ]
+});
+
+/* =====================================================================
+   2. 화학(Chemistry) 2학기: c24 벤젠, 고분자, 아미노산 (Topic 10.6-10.8)
+   ===================================================================== */
+insertAfter('c18', {
+  id: 'c24', s: 'chem', sem: 2,
+  t: '벤젠, 고분자, 아미노산', en: 'Aromatic chemistry, polymers & amino acids',
+  body: [
+    '<b>벤젠(C₆H₆)</b>은 정육각형 평면 고리 구조이며, 6개의 탄소 원자의 p 오비탈이 겹쳐 고리 위아래에 <b>비편재화된 π 전자 구름(delocalised π-electron ring)</b>을 만들어요. 케쿨레 구조(교대하는 단일·이중결합)와 달리 모든 C–C 결합 길이가 같고, 수소화 엔탈피가 예상치(−360 kJ mol⁻¹)보다 <b>152 kJ mol⁻¹ 더 안정한 −208 kJ mol⁻¹</b>이에요.',
+    '벤젠은 안정한 π 전자 고리를 유지하려고 첨가 반응 대신 <b>친전자성 치환 반응(electrophilic substitution)</b>을 해요. 대표적으로 <b>나이트로화(nitration)</b>에서는 진한 HNO₃ + 진한 H₂SO₄가 친전자체 <b>NO₂⁺</b>를 만들고, <b>프리델-크래프츠 아실화(Friedel-Crafts acylation)</b>에서는 RCOCl + AlCl₃가 친전자체 <b>RCO⁺</b>를 만들어 벤젠 고리에 결합시켜요.',
+    '<b>고분자(polymers)</b>는 이중결합이 열리며 이어지는 <b>첨가 중합(addition polymerisation, 예: 폴리에텐)</b>과 H₂O·HCl 같은 작은 분자가 빠지며 이어지는 <b>축합 중합(condensation polymerisation, 예: 나일론 폴리아마이드, 폴리에스터)</b>으로 나뉘어요. 첨가 고분자는 비극성 C–C 결합이라 생분해가 어렵지만, 축합 고분자는 에스터/아마이드 결합이 <b>가수분해(hydrolysis)</b>될 수 있어요.',
+    '<b>아미노산(amino acids)</b>은 한 분자에 염기성 −NH₂기와 산성 −COOH기를 모두 가진 양쪽성 분자예요. 등전점에서는 양성자가 이동한 <b>양쪽성 이온(zwitterion, H₃N⁺−CHR−COO⁻)</b>으로 존재해 녹는점이 높아요. 아미노산들이 축합해 <b>펩타이드 결합(−CONH−)</b>을 이루면 단백질이 되고, 산·알칼리 조건에서 가수분해하면 다시 아미노산으로 돌아가요.'
+  ],
+  terms: [
+    ['delocalised π-electrons', '비편재화 π 전자'],
+    ['electrophilic substitution', '친전자성 치환 반응'],
+    ['nitration', '나이트로화 (NO₂⁺)'],
+    ['Friedel-Crafts acylation', '프리델-크래프츠 아실화 (RCO⁺)'],
+    ['addition polymerisation', '첨가 중합'],
+    ['condensation polymerisation', '축합 중합'],
+    ['zwitterion', '양쪽성 이온'],
+    ['peptide bond', '펩타이드 결합 (−CONH−)']
+  ],
+  sent: 'Benzene undergoes electrophilic substitution rather than addition because preserving the delocalised π-electron ring is energetically favourable.',
+  q: [
+    [
+      'The enthalpy of hydrogenation of cyclohexene is −120 kJ mol⁻¹, whereas for benzene it is −208 kJ mol⁻¹. What does this evidence show?',
+      '사이클로헥센의 수소화 엔탈피는 −120 kJ mol⁻¹인데 벤젠은 −208 kJ mol⁻¹이에요. 이 자료가 보여 주는 것은?',
+      [
+        'Benzene is 152 kJ mol⁻¹ more stable than the theoretical Kekulé structure due to π-electron delocalisation',
+        'Benzene contains three localised C=C double bonds that react rapidly with bromine',
+        'Benzene is 88 kJ mol⁻¹ less stable than cyclohexene',
+        'All carbon–carbon bonds in benzene alternate between single and double lengths'
+      ],
+      '케쿨레 구조(이중결합 3개)라면 −360 kJ mol⁻¹이어야 하지만 실제는 −208 kJ mol⁻¹로 152 kJ mol⁻¹만큼 덜 방출해요. 그만큼 벤젠이 더 안정하다는 뜻이에요.'
+    ],
+    [
+      'Which electrophile is generated when concentrated HNO₃ reacts with concentrated H₂SO₄ in the nitration of benzene?',
+      '벤젠의 나이트로화에서 진한 HNO₃와 진한 H₂SO₄가 반응해 만드는 친전자체는?',
+      [
+        'NO₂⁺ (nitronium ion)',
+        'NO₃⁻ (nitrate ion)',
+        'HSO₄⁻ (hydrogensulfate ion)',
+        'NO₂⁻ (nitrite ion)'
+      ],
+      'HNO₃ + 2H₂SO₄ → NO₂⁺ + 2HSO₄⁻ + H₃O⁺ 반응으로 강한 친전자체 NO₂⁺가 만들어져요.'
+    ],
+    [
+      'Which catalyst and reagent are used in Friedel-Crafts acylation of benzene to form phenylethanone?',
+      '벤젠의 프리델-크래프츠 아실화로 페닐에탄온을 만들 때 쓰는 시약과 촉매는?',
+      [
+        'Ethanoyl chloride (CH₃COCl) and anhydrous AlCl₃',
+        'Ethanoic acid and dilute NaOH',
+        'Chloroethane and aqueous H₂SO₄',
+        'Ethanol and acidified K₂Cr₂O₇'
+      ],
+      '무수 AlCl₃가 CH₃COCl에서 Cl⁻를 떼어 내 CH₃CO⁺(아실륨 이온) 친전자체를 만들고 AlCl₄⁻가 돼요.'
+    ],
+    [
+      'Why are condensation polymers such as nylon and polyesters generally easier to break down chemically than poly(ethene)?',
+      '나일론이나 폴리에스터 같은 축합 고분자가 폴리에텐보다 화학적으로 분해하기 쉬운 까닭은?',
+      [
+        'They contain polar amide or ester linkages that can be hydrolysed',
+        'They contain only strong non-polar C–C and C–H bonds',
+        'They are formed without eliminating any small molecules',
+        'They always dissolve immediately in cold water'
+      ],
+      '폴리에텐은 비극성 C–C 결합뿐이라 가수분해되지 않지만, 축합 고분자는 극성 에스터/아마이드 결합이 있어 산·염기·효소로 가수분해돼요.'
+    ],
+    [
+      'Why do amino acids have unexpectedly high melting points and dissolve well in water?',
+      '아미노산이 예상보다 녹는점이 높고 물에 잘 녹는 까닭은?',
+      [
+        'They exist as zwitterions with strong electrostatic ionic attractions between oppositely charged groups',
+        'They have only weak van der Waals forces between neutral molecules',
+        'They form giant covalent lattices like diamond',
+        'They contain delocalised metallic electrons'
+      ],
+      '아미노산은 고체 상태에서 양쪽성 이온(H₃N⁺−CHR−COO⁻)으로 존재하므로 분자 사이에 강한 이온 결합력이 작용해요.'
+    ]
+  ]
+});
+
+/* =====================================================================
+   3. 화학(Chemistry) 2학기: c25 전이금속과 착이온 (Topic 12)
+   ===================================================================== */
+insertAfter('c24', {
+  id: 'c25', s: 'chem', sem: 2,
+  t: '전이금속과 착이온', en: 'Transition metals & coordination chemistry',
+  body: [
+    '<b>전이금속(transition metal)</b>은 <b>부분적으로 채워진 d 부껍질(partially filled d-subshell)을 가진 이온을 하나 이상 형성하는 d-블록 원소</b>예요. 그래서 아연(Zn → Zn²⁺: 3d¹⁰)과 스칸듐(Sc → Sc³⁺: 3d⁰)은 d-블록 원소이지만 전이금속이 아니에요.',
+    '전이금속은 3d와 4s 오비탈의 에너지가 비슷해서 <b>다양한 산화수(variable oxidation states)</b>를 가져요(예: Fe²⁺/Fe³⁺, Mn²⁺/Mn⁴⁺/Mn⁷⁺). 덕분에 전자를 주고받거나 표면에 반응물을 흡착시켜 활성화 에너지를 낮추는 뛰어난 <b>촉매(catalyst)</b>로 쓰여요(하버 공정 Fe, 접촉 공정 V₂O₅, H₂O₂ 분해 MnO₂).',
+    '<b>착이온(coordination complex)</b>은 중심 금속 이온에 <b>리간드(ligand)</b>가 비공유 전자쌍을 제공해 <b>배위 공유결합(coordinate / dative covalent bond)</b>으로 붙어 만들어져요. 배위수(coordination number)가 6이면 <b>팔면체(octahedral, 예: [Fe(CN)₆]³⁻)</b>, 4이면 <b>사면체(tetrahedral, 예: [CuCl₄]²⁻)</b> 또는 <b>평면 사각형(square planar, 예: 시스플라틴 [Pt(NH₃)₂Cl₂])</b> 구조를 가져요.',
+    '전이금속 착이온이 <b>색을 띠는 이유</b>는 리간드가 다가오면 5개의 d 오비탈 에너지가 둘로 갈라지고(<b>리간드장 갈라짐, d-orbital splitting</b>), 가시광선 빛 에너지(<b>ΔE = hν</b>)를 흡수해 낮은 d 오비탈의 전자가 높은 d 오비탈로 이동하는 <b>d–d 전이(d–d electron transition)</b>가 일어나기 때문이에요. 흡수되지 않고 투과·반사된 보색이 우리 눈에 보여요.'
+  ],
+  terms: [
+    ['transition metal', '전이금속'],
+    ['variable oxidation states', '다양한 산화수'],
+    ['ligand', '리간드 (전자쌍 주개)'],
+    ['coordinate bond', '배위 공유결합'],
+    ['coordination number', '배위수'],
+    ['octahedral / tetrahedral / square planar', '팔면체 / 사면체 / 평면 사각형'],
+    ['d-d electron transition', 'd-d 전자 전이'],
+    ['cisplatin', '시스플라틴 (항암제 백금 착물)']
+  ],
+  sent: 'Transition metal complexes are coloured because ligands split the d-orbitals, allowing electrons to absorb visible light in d-d transitions.',
+  q: [
+    [
+      'Why is zinc (Zn, [Ar]3d¹⁰4s²) NOT classified as a transition metal?',
+      '아연(Zn)이 d-블록 원소인데도 전이금속으로 분류되지 않는 까닭은?',
+      [
+        'Its only common ion, Zn²⁺ ([Ar]3d¹⁰), has a completely full d-subshell rather than a partially filled one',
+        'It cannot form ionic compounds with non-metals',
+        'It has no electrons in its 3d subshell',
+        'It does not conduct electricity in the solid state'
+      ],
+      '전이금속의 정의는 “부분적으로 채워진 d 오비탈을 가진 이온을 형성하는 원소”예요. Zn²⁺는 3d¹⁰으로 가득 차 있어 전이금속이 아니에요.'
+    ],
+    [
+      'What is the oxidation state of iron and the coordination number in the octahedral complex ion [Fe(CN)₆]³⁻?',
+      '팔면체 착이온 [Fe(CN)₆]³⁻에서 철(Fe)의 산화수와 배위수는?',
+      [
+        'Oxidation state +3, coordination number 6',
+        'Oxidation state −3, coordination number 6',
+        'Oxidation state +3, coordination number 3',
+        'Oxidation state +6, coordination number 6'
+      ],
+      'CN⁻ 리간드 6개가 각각 −1 전하를 가지므로 Fe + 6(−1) = −3 → Fe는 +3이고, 배위결합 6개이므로 배위수는 6이에요.'
+    ],
+    [
+      'Why are aqueous solutions of Zn²⁺ and Sc³⁺ colourless while Cu²⁺(aq) is blue?',
+      'Zn²⁺와 Sc³⁺ 수용액은 무색인데 Cu²⁺ 수용액은 파란색인 까닭은?',
+      [
+        'Zn²⁺ (3d¹⁰) and Sc³⁺ (3d⁰) cannot undergo d–d transitions, whereas Cu²⁺ (3d⁹) absorbs visible light via d–d transitions',
+        'Zn²⁺ and Sc³⁺ do not dissolve in water',
+        'Cu²⁺ emits blue light by nuclear decay',
+        'Water ligands cannot form coordinate bonds with Zn²⁺'
+      ],
+      'd–d 전이가 일어나려면 낮은 d 오비탈에 전자가 있고 높은 d 오비탈에 빈자리가 있어야 해요. 3d⁰나 3d¹⁰은 전이가 불가능해 무색이에요.'
+    ],
+    [
+      'Which industrial process uses vanadium(V) oxide (V₂O₅) as a heterogeneous catalyst?',
+      '산화바나듐(V)(V₂O₅)을 불균일 촉매로 쓰는 산업 공정은?',
+      [
+        'The Contact process (oxidising SO₂ to SO₃ to make H₂SO₄)',
+        'The Haber process (synthesising NH₃ from N₂ and H₂)',
+        'Electrolysis of molten aluminium oxide',
+        'Cracking of long-chain alkanes'
+      ],
+      '하버 공정(암모니아)은 철(Fe), 접촉 공정(황산)은 V₂O₅가 촉매예요. V₂O₅는 V(+5) ↔ V(+4)로 산화수가 바뀌며 반응을 도와요.'
+    ],
+    [
+      'Which geometry is adopted by the anticancer platinum complex cisplatin, [Pt(NH₃)₂Cl₂]?',
+      '항암제 백금 착물 시스플라틴 [Pt(NH₃)₂Cl₂]의 분자 기하 구조는?',
+      [
+        'Square planar (coordination number 4)',
+        'Octahedral (coordination number 6)',
+        'Linear (coordination number 2)',
+        'Trigonal planar (coordination number 3)'
+      ],
+      '배위수 4인 백금(II) 착물 시스플라틴은 평면 사각형(square planar)이며, 두 Cl 리간드가 같은 쪽(cis)에 있어 DNA에 결합해 암세포 분열을 막아요.'
+    ]
+  ]
+});
+
+/* =====================================================================
+   4. 화학(Chemistry) 2학기: c26 녹색 화학과 환경 화학 (Topic 13)
+   ===================================================================== */
+insertAfter('c25', {
+  id: 'c26', s: 'chem', sem: 2,
+  t: '녹색 화학과 환경 화학', en: 'Green & environmental chemistry',
+  body: [
+    '<b>녹색 화학(Green Chemistry)</b>은 유해 물질을 나중에 처리하기보다 아예 <b>처음부터 만들지 않도록 설계하는 12원칙</b>에 바탕을 둬요. 폐기물 예방, <b>높은 원자 경제성(atom economy)</b>, 재생 가능 원료(renewable feedstocks), 안전한 용매(예: 물·초임계 CO₂), 촉매 사용, 생분해성 제품 설계가 핵심이에요.',
+    '<b>원자 경제성(atom economy)</b>은 반응물 원자 중 원하는 생성물에 들어가는 질량 비율(%)로, <b>이론적 효율</b>을 뜻해요(첨가 반응은 부산물이 없어 100%). 반면 <b>수득률(percentage yield)</b>은 실제 실험에서 얻은 양의 비율이에요. 수득률이 95%라도 부산물이 많은 반응은 원자 경제성이 낮아 폐기물이 많이 나와요.',
+    '<b>기후 변화와 화학</b>: CO₂, CH₄, H₂O 같은 온실기체는 지구가 내보내는 <b>적외선(IR)</b>을 흡수해 결합 진동 에너지로 바꾼 뒤 다시 방출해 지구를 데워요. 이를 줄이기 위해 배출가스의 CO₂를 포집해 지하 지층에 저장하는 <b>탄소 포집·저장(CCS, Carbon Capture and Storage)</b>과 광촉매 CO₂ 환원 기술이 연구되고 있어요.',
+    '<b>재생 에너지 기술</b>: <b>수소 연료전지(hydrogen fuel cell)</b>는 2H₂ + O₂ → 2H₂O 반응으로 물만 배출하며 전기를 만들지만, 수소를 화석연료 개질로 얻으면 간접 CO₂가 나오고 저장·운송이 까다로워요. 태양전지(solar cells)와 충전식 리튬이온 배터리도 친환경 전환의 핵심이지만 희소금속 채굴과 재활용 과제가 남아 있어요.'
+  ],
+  terms: [
+    ['12 Principles of Green Chemistry', '녹색 화학 12원칙'],
+    ['atom economy', '원자 경제성'],
+    ['renewable feedstock', '재생 가능 원료'],
+    ['biodegradable polymer', '생분해성 고분자'],
+    ['greenhouse gas', '온실기체 (IR 흡수)'],
+    ['carbon capture and storage (CCS)', '탄소 포집 및 저장'],
+    ['hydrogen fuel cell', '수소 연료전지'],
+    ['sustainable development', '지속 가능한 발전']
+  ],
+  sent: 'High atom economy reduces waste at source because a greater proportion of reactant atoms is incorporated into the desired product.',
+  q: [
+    [
+      'What is the main difference between percentage yield and atom economy?',
+      '수득률(percentage yield)과 원자 경제성(atom economy)의 핵심 차이는?',
+      [
+        'Percentage yield measures practical experimental efficiency, whereas atom economy measures theoretical efficiency from the balanced equation',
+        'Atom economy depends on experimental losses during filtration, while percentage yield does not',
+        'They always have the exact same numerical value for a given reaction',
+        'Atom economy only applies to endothermic reactions'
+      ],
+      '원자 경제성은 균형 화학반응식만으로 정해지는 이론적 비율이고, 수득률은 실제 실험에서 얼마나 덜 잃고 얻었는지를 재요.'
+    ],
+    [
+      'Which type of organic reaction always has an atom economy of 100%?',
+      '항상 원자 경제성이 100%가 되는 반응 유형은?',
+      [
+        'An addition reaction (only one product is formed)',
+        'A substitution reaction (always forms a by-product)',
+        'An elimination reaction (releases a small molecule)',
+        'Complete combustion of an alkane'
+      ],
+      '생성물이 딱 하나뿐인 첨가 반응(예: 에텐 + Br₂ → 1,2-다이브로모에탄)은 부산물이 없으므로 원자 경제성이 100%예요.'
+    ],
+    [
+      'How do greenhouse gases such as CO₂ and CH₄ cause global warming at the molecular level?',
+      'CO₂와 CH₄ 같은 온실기체가 분자 수준에서 지구 온난화를 일으키는 원리는?',
+      [
+        'Their polar/asymmetric bonds absorb infrared (IR) radiation emitted by Earth, increasing bond vibration and re-radiating heat',
+        'They absorb incoming ultraviolet radiation and split into free radicals in the troposphere',
+        'They react exothermically with nitrogen gas in the atmosphere',
+        'They reflect all visible sunlight back into space'
+      ],
+      '온실기체는 지구가 방출하는 적외선(IR)을 흡수해 결합의 신축·굽힘 진동이 커지고, 이 에너지를 사방으로 다시 방출해 대기를 데워요.'
+    ],
+    [
+      'Why is a hydrogen fuel cell not automatically “carbon neutral” even though its exhaust is only water?',
+      '수소 연료전지는 배출물이 물뿐인데도 자동으로 “탄소 중립”이 아닌 까닭은?',
+      [
+        'Producing hydrogen from fossil fuels (steam reforming) or non-renewable electricity still emits CO₂',
+        'Hydrogen fuel cells release CO₂ directly from the cathode',
+        'Water vapour cannot condense back into liquid water',
+        'Fuel cells burn hydrogen in a combustion engine at 2000 °C'
+      ],
+      '수소 자체는 연소·전기화학 반응에서 물만 나오지만, 그 수소를 천연가스 개질이나 화력발전 전기분해로 만들면 생산 과정에서 CO₂가 배출돼요.'
+    ],
+    [
+      'Which strategy best reflects the Green Chemistry principle of “waste prevention”?',
+      '녹색 화학의 “폐기물 예방(waste prevention)” 원칙을 가장 잘 구현한 방법은?',
+      [
+        'Redesigning the synthesis route to use a catalyst and higher atom economy so fewer by-products form',
+        'Incinerating toxic by-products after the reaction finishes',
+        'Diluting liquid chemical waste with large volumes of water before disposal',
+        'Using excess toxic organic solvents to speed up filtration'
+      ],
+      '생긴 폐기물을 나중에 처리·희석하는 것보다, 촉매와 높은 원자 경제성 경로로 설계해 애초에 부산물을 줄이는 것이 핵심이에요.'
+    ]
+  ]
+});
+
+/* =====================================================================
+   5. LESSONS (개념 해설, 단계, 자주 하는 실수, 긴 답안 팁)
+   ===================================================================== */
+if (typeof LESSONS !== 'undefined') {
+  LESSONS.e27 = {
+    why: 'NCUK 경제 1학기 Topic O 단원이에요. 완전경쟁(e7)·독점·과점(e8)과 나란히 비교하는 10점·20점 에세이에 자주 나와요.',
+    steps: [
+      '독점적 경쟁의 4가지 조건을 먼저 잡아요: 많은 기업, 낮은 진입·퇴출 장벽, 제품 차별화(비가격 경쟁), 약간의 가격 결정력(우하향 AR).',
+      '단기 그래프: MC = MR에서 생산량 Q를 정하고, AR > AC이므로 초과이윤 직사각형을 표시해요.',
+      '장기 조정: 초과이윤 → 새 기업 진입 → 기존 기업 수요(AR, MR)가 왼쪽으로 이동 → MC = MR인 생산량에서 딱 AR = AC(접선)가 되어 정상이윤만 남아요.',
+      '효율성 판정: P > MC(배분적 비효율), AC 최저점 왼쪽 생산(생산적 비효율 = 잉여 생산능력). 하지만 다양성·혁신이라는 장점이 있어요.',
+      '경합시장: 기업 수보다 “매몰비용(sunk costs)과 진입·퇴출 장벽이 낮은가”를 봐요. 치고 빠지기(hit-and-run) 위협이 독점 기업의 가격을 눌러요.'
+    ],
+    miss: [
+      '장기 균형 그래프에서 AR을 AC의 최저점에 접하게 그리면 틀려요! AR이 우하향하므로 반드시 AC가 내려가는 구간(최저점 왼쪽)에서 접해야 해요.',
+      '경합시장을 “기업이 많은 시장”으로 착각하면 안 돼요. 기업이 1~2개뿐이어도 진입·퇴출 장벽과 매몰비용이 낮으면 경합시장이에요.'
+    ],
+    essay: '독점적 경쟁과 완전경쟁을 비교할 때는 “효율성(P > MC, 잉여 생산능력) vs 소비자 선택의 다양성(제품 차별화)”의 트레이드오프로 평가(evaluation)를 쓰세요. 경합시장 문제에서는 매몰비용의 크기(예: 항공기 리스 vs 철도 선로)를 현실 사례로 들면 점수가 확 올라가요.'
+  };
+
+  LESSONS.c24 = {
+    why: '2025–26 NCUK 화학(IFYCH004) 2학기 핵심 유기화학 단원(Topic 10.6–10.8)이에요. 벤젠 메커니즘과 고분자·아미노산 가수분해가 기말고사에 꼭 나와요.',
+    steps: [
+      '벤젠 안정성 근거 3가지 외우기: ① 모든 C–C 결합 길이가 같음(단일·이중 중간) ② 수소화 엔탈피가 −360이 아닌 −208 kJ mol⁻¹(152 kJ mol⁻¹ 안정화) ③ 브로민수와 첨가 반응 안 함.',
+      '친전자성 치환 메커니즘 3단계: ① 친전자체 생성(NO₂⁺ 또는 RCO⁺) ② 벤젠 π 고리에서 친전자체로 굽은 화살표(말굽형 중간체 형성) ③ C–H 결합 전자가 고리로 돌아오며 H⁺ 방출(방향족성 회복) + 촉매 재생.',
+      '고분자 구분: C=C 이중결합 모노머 → 첨가 중합(생분해 어려움). −COOH/−OH 또는 −COOH/−NH₂(이작용기) → 축합 중합(H₂O 빠짐, 가수분해 가능).',
+      '아미노산 성질: 산성 조건(−NH₃⁺), 중성/등전점(양쪽성 이온 −NH₃⁺ / −COO⁻), 염기성 조건(−COO⁻)으로 구조가 바뀌어요.'
+    ],
+    miss: [
+      '벤젠 치환 중간체(말굽형 고리)를 그릴 때 열린 쪽이 새로 결합한 탄소를 향해야 하고, + 전하를 고리 안에 꼭 표시해야 해요.',
+      '나이트로화에서 H₂SO₄는 반응물이 아니라 촉매예요(마지막에 H⁺ + HSO₄⁻ → H₂SO₄로 재생).'
+    ],
+    essay: '벤젠이 왜 첨가 반응 대신 치환 반응을 하는지 묻는 3~4점 서술형에서는 “delocalised π-electron system”, “thermodynamic stability (152 kJ mol⁻¹)”, “addition would disrupt delocalisation” 세 핵심어를 반드시 넣으세요.'
+  };
+
+  LESSONS.c25 = {
+    why: '2025–26 NCUK 화학(IFYCH004) Topic 12(26~27주차) 전이금속 단원이에요. 착이온 색깔의 원리(d–d 전이)와 기하 구조, 촉매 작용이 단골 문제예요.',
+    steps: [
+      '전자배치 주의: Cr([Ar]3d⁵4s¹), Cu([Ar]3d¹⁰4s¹) 예외 기억하고, 이온이 될 때는 항상 4s 전자를 먼저 빼요!',
+      '전이금속 판별: 안정한 이온 중 하나라도 3d¹~3d⁹이면 전이금속. Sc³⁺(3d⁰)과 Zn²⁺(3d¹⁰)은 제외돼요.',
+      '착이온 해석: 중심 금속 산화수 = (전체 전하) − (리간드 전하 합). 배위수 = 배위 공유결합 총 개수(두자리 리간드는 1개당 결합 2개!).',
+      '색깔 설명 4단계: ① 리간드가 d 오비탈 에너지를 갈라놓음(ΔE) ② 전자가 가시광선 빛(ΔE = hν)을 흡수해 높은 d 오비탈로 전이(d–d transition) ③ 흡수되지 않은 보색이 투과·반사되어 눈에 보임 ④ 리간드·산화수·배위수가 바뀌면 ΔE가 바뀌어 색이 달라짐.'
+    ],
+    miss: [
+      '“전이금속이 색을 띠는 이유는 빛을 방출해서”라고 쓰면 감점이에요! 가시광선의 특정 파장을 “흡수(absorb)”하고 나머지 보색이 “투과/반사(transmitted/reflected)”되는 거예요.',
+      '착이온 배위수를 리간드 개수로만 세면 틀려요. 에틸렌다이아민(en)이나 옥살레이트(C₂O₄²⁻) 같은 두자리 리간드는 1개당 배위결합 2개를 만들어요.'
+    ],
+    essay: '촉매 작용을 설명할 때는 “불균일 촉매(흡착 → 결합 약화 → 반응 → 탈착, 예: Fe, V₂O₅)”와 “균일 촉매(다양한 산화수를 이용해 중간체 형성으로 낮은 활성화 에너지 경로 제공, 예: Fe²⁺/Fe³⁺)”를 구분해 쓰세요.'
+  };
+
+  LESSONS.c26 = {
+    why: '2025–26 NCUK 화학(IFYCH004) 마지막 단원(Topic 13, 28~29주차)이에요. 원자 경제성 계산과 기후 변화·수소 연료전지 평가 문제가 시험 후반부에 잘 나와요.',
+    steps: [
+      '원자 경제성 = (원하는 생성물 Mr ÷ 모든 반응물 Mr 합) × 100%. 계수(몰비)를 반드시 곱해야 해요!',
+      '원자 경제성 vs 수득률 비교: 원자 경제성은 반응식 자체의 설계 효율(부산물 최소화), 수득률은 실험 과정의 손실 최소화예요.',
+      '온실효과 메커니즘: 태양 단파(가시광선/UV) 통과 → 지표면 가열 후 장파 적외선(IR) 방출 → 온실기체(CO₂, CH₄, H₂O)가 IR 흡수해 진동 → 재방출로 대기 온도 상승.',
+      '에너지 기술 장단점 평가: 수소 연료전지(물만 배출 vs 수소 생산 시 CO₂·고압 저장 위험), CCS(기존 발전소 적용 가능 vs 높은 비용·장기 누출 우려).'
+    ],
+    miss: [
+      '원자 경제성 계산에서 반응식 계수(예: 2NH₃의 2)를 빼먹고 Mr만 넣는 실수가 가장 많아요.',
+      '온실기체가 “태양에서 오는 자외선을 막는다(오존층)”와 “지구가 내보내는 적외선을 흡수한다(온실효과)”를 헷갈리면 안 돼요.'
+    ],
+    essay: '녹색 화학 평가 문제에서는 단순히 “환경에 좋다”라고 쓰지 말고, 12원칙 용어(atom economy, renewable feedstocks, catalysis, energy efficiency, biodegradable)를 2~3개 직접 짚어 비교하세요.'
+  };
+}
+
+/* =====================================================================
+   6. CORE (핵심 떠올리기 질문) & PRE (선수 단원)
+   ===================================================================== */
+if (typeof CORE !== 'undefined') {
+  CORE.e27 = [
+    ['독점적 경쟁 시장의 장기 균형에서 기업이 정상이윤만 얻는 이유를 한 문장으로 설명하세요.', '진입 장벽이 낮아 단기 초과이윤을 보고 새 기업이 진입하면서 기존 기업의 AR 곡선이 왼쪽으로 이동해 AR = AC에 접하기 때문이에요.'],
+    ['독점적 경쟁의 장기 균형이 생산적·배분적으로 비효율적인 이유를 수식으로 말하세요.', 'P > MC이므로 배분적 비효율이고, AC 최저점의 왼쪽에서 생산하므로 잉여 생산능력(생산적 비효율)이 생겨요.'],
+    ['경합시장(contestable market)을 결정짓는 가장 중요한 조건은 무엇인가요?', '기업 수가 아니라 진입·퇴출 장벽과 매몰비용(sunk costs)이 매우 낮아 치고 빠지기(hit-and-run) 진입이 가능하다는 점이에요.'],
+    ['독점적 경쟁 기업이 비가격 경쟁(non-price competition)에 집중하는 이유는?', '제품 차별화를 강화해 수요를 더 비탄력적으로 만들고, 가격 인하 경쟁 없이 매출과 브랜드 충성도를 높이기 위해서예요.']
+  ];
+  CORE.c24 = [
+    ['벤젠이 케쿨레 구조보다 152 kJ mol⁻¹ 더 안정한 이유를 설명하세요.', '6개 탄소의 p 오비탈이 겹쳐 고리 위아래에 비편재화된 π 전자 구름을 형성하기 때문이에요.'],
+    ['벤젠의 나이트로화와 프리델-크래프츠 아실화에서 만들어지는 친전자체를 각각 쓰세요.', '나이트로화는 NO₂⁺ (HNO₃ + H₂SO₄), 아실화는 RCO⁺ (RCOCl + 무수 AlCl₃)예요.'],
+    ['첨가 고분자(폴리에텐)와 축합 고분자(나일론)의 분해성 차이는 왜 생기나요?', '폴리에텐은 비극성 C–C 결합뿐이라 가수분해가 안 되지만, 나일론은 극성 아마이드 결합이 있어 산·염기·효소로 가수분해돼요.'],
+    ['아미노산이 상온에서 고체이고 녹는점이 높은 이유는?', '양쪽성 이온(zwitterion, H₃N⁺−CHR−COO⁻)으로 존재해 분자 사이에 강한 정전기적 이온 결합력이 작용하기 때문이에요.']
+  ];
+  CORE.c25 = [
+    ['Zn(아연)이 d-블록 원소인데도 전이금속이 아닌 이유를 전자배치로 말하세요.', '유일한 안정 이온인 Zn²⁺의 전자배치가 [Ar]3d¹⁰으로 d 부껍질이 가득 차 있어 부분적으로 채워진 d 오비탈이 없기 때문이에요.'],
+    ['전이금속 착이온이 색을 띠는 원리를 핵심 용어 3개로 설명하세요.', '리간드에 의한 d 오비탈 갈라짐(splitting) → 가시광선 흡수(ΔE = hν)에 의한 d–d 전이 → 흡수되지 않은 보색이 투과·반사되어 보임.'],
+    ['배위수가 6일 때와 4일 때 나타나는 착이온 기하 구조를 말하세요.', '배위수 6은 팔면체(octahedral), 배위수 4는 사면체(tetrahedral) 또는 평면 사각형(square planar, 예: 시스플라틴)이에요.'],
+    ['하버 공정과 접촉 공정에서 쓰이는 전이금속 촉매를 각각 말하세요.', '하버 공정(암모니아 합성)은 철(Fe), 접촉 공정(황산 제조)은 산화바나듐(V)(V₂O₅)이에요.']
+  ];
+  CORE.c26 = [
+    ['원자 경제성(atom economy) 공식과 100%가 되는 반응 유형을 말하세요.', '(원하는 생성물 Mr 합 ÷ 모든 반응물 Mr 합) × 100%이며, 생성물이 하나뿐인 첨가 반응은 항상 100%예요.'],
+    ['온실기체가 지구를 데우는 분자 수준의 원리는 무엇인가요?', '지구가 방출하는 적외선(IR)을 CO₂·CH₄·H₂O의 결합이 흡수해 진동 에너지가 커진 뒤 사방으로 열을 재방출하기 때문이에요.'],
+    ['수소 연료전지의 장점 하나와 한계 하나를 말하세요.', '장점은 반응 생성물이 물(H₂O)뿐이라는 점이고, 한계는 수소를 화석연료로 생산하면 CO₂가 나오며 저장·운송이 까다롭다는 점이에요.'],
+    ['녹색 화학에서 “폐기물 처리”보다 “폐기물 예방”을 중시하는 이유는?', '부산물이 생긴 뒤 처리하는 비용과 환경 위험을 줄이려면 촉매와 높은 원자 경제성으로 애초에 부산물을 만들지 않는 게 가장 효율적이기 때문이에요.']
+  ];
+}
+
+if (typeof PRE !== 'undefined') {
+  PRE.e27 = ['e7', 'e8'];
+  PRE.c24 = ['c11', 'c12'];
+  PRE.c25 = ['c1', 'c5'];
+  PRE.c26 = ['c3', 'c7'];
+}
+
+/* =====================================================================
+   7. FML (공식 탭에 추가)
+   ===================================================================== */
+if (typeof FML !== 'undefined') {
+  const addFml = (uid, title, expr, note) => {
+    if (!FML[uid]) FML[uid] = [];
+    if (!FML[uid].some(r => r[0] === title)) FML[uid].push([title, expr, note]);
+  };
+  addFml('e27', '독점적 경쟁 이윤 극대화', 'MC = MR', '단기·장기 모두 MC = MR에서 생산량 Q 결정');
+  addFml('e27', '독점적 경쟁 장기 균형', 'P = AR = AC  (단, P > MC)', '진입으로 초과이윤 소멸 → 정상이윤, 잉여 생산능력 존재');
+
+  addFml('c24', '벤젠의 비편재화 안정화 에너지', 'ΔH(실제 −208) − ΔH(케쿨레 −360) = +152 kJ mol⁻¹', '실제 벤젠이 이론적 케쿨레 구조보다 152 kJ mol⁻¹ 더 안정');
+  addFml('c24', '나이트로늄 친전자체 생성', 'HNO₃ + 2H₂SO₄ → NO₂⁺ + 2HSO₄⁻ + H₃O⁺', '진한 질산 + 진한 황산(촉매), 약 55 °C');
+  addFml('c24', '아실륨 친전자체 생성', 'RCOCl + AlCl₃ → RCO⁺ + AlCl₄⁻', '프리델-크래프츠 아실화(무수 AlCl₃ 촉매)');
+
+  addFml('c25', 'd–d 전이 흡수 에너지', 'ΔE = hν = hc ÷ λ', '리간드장 갈라짐 에너지 ΔE가 가시광선 영역일 때 색을 띰');
+  addFml('c25', '착이온 산화수 계산', '중심 금속 산화수 = 전체 전하 − Σ(리간드 전하)', '배위수 6: 팔면체 / 배위수 4: 사면체 또는 평면 사각형');
+
+  addFml('c26', '원자 경제성 (Atom economy)', '(원하는 생성물 Mr 합 ÷ 모든 반응물 Mr 합) × 100%', '반응식 계수 포함 · 첨가 반응은 항상 100%');
+  addFml('c26', '수소 연료전지 전체 반응', '2H₂(g) + O₂(g) → 2H₂O(l)', '배출물은 물뿐이나 수소 생산·저장 방식에 따라 탄소발자국 달라짐');
+}
+
+/* =====================================================================
+   8. GRAPHS (독점적 경쟁 장단기 균형 인터랙티브 그래프 monoComp)
+   ===================================================================== */
+if (typeof GRAPHS !== 'undefined' && !GRAPHS.monoComp) {
+  const gl = (pts, c, name = '') => ({ k: 'l', pts, c, name });
+  const gd = (x, y, X, Y, old) => ({ k: 'd', x, y, X, Y, old });
+  const gr = (x1, y1, x2, y2) => ({ k: 'r', x1, y1, x2, y2 });
+  const gt = (x, y, s, c) => ({ k: 't', x, y, s, ...(c ? { c } : {}) });
+  GRAPHS.monoComp = {
+    s: 'econ',
+    t: '독점적 경쟁의 단기 → 장기 균형',
+    en: 'Monopolistic competition: short run to long run',
+    xl: 'Quantity (Q)', yl: 'Price, Cost, Revenue',
+    sc: [
+      {
+        n: '단기 (초과이윤)',
+        cap: '단기에는 MC = MR인 Q₁에서 P₁ > AC₁이므로 색칠된 만큼 초과이윤(abnormal profit)이 생겨요.',
+        items: [
+          gr(0, 44, 42, 66),
+          gl([[6, 86], [88, 22]], 'p', 'AR = D'),
+          gl([[6, 86], [52, 10]], 'b', 'MR'),
+          gl([[12, 66], [36, 46], [58, 42], [86, 62]], 'a', 'AC'),
+          gl([[14, 52], [38, 30], [54, 42], [78, 86]], 'd', 'MC'),
+          gd(42, 66, 0, 66), gd(42, 66, 42, 0), gd(42, 44, 0, 44),
+          gt(42, 2, 'Q₁'), gt(2, 68, 'P₁'), gt(2, 45, 'AC₁'),
+          gt(14, 55, '초과이윤', 'p')
+        ]
+      },
+      {
+        n: '장기 (정상이윤)',
+        cap: '초과이윤을 보고 새 기업이 진입하면 AR·MR이 왼쪽으로 이동해 Q₂에서 AR = AC(접선)가 돼요. P₂ > MC이고 AC 최저점 왼쪽이라 잉여 생산능력이 남아요.',
+        items: [
+          gl([[6, 86], [88, 22]], 'g', 'AR₁'),
+          gl([[4, 72], [72, 12]], 'p', 'AR₂ = D₂'),
+          gl([[4, 72], [40, 8]], 'b', 'MR₂'),
+          gl([[12, 66], [36, 46], [58, 42], [86, 62]], 'a', 'AC'),
+          gl([[14, 52], [38, 30], [54, 42], [78, 86]], 'd', 'MC'),
+          gd(31, 49, 0, 49), gd(31, 49, 31, 0),
+          gt(31, 2, 'Q₂'), gt(2, 51, 'P₂=AC'),
+          gt(56, 36, 'AC 최저점', 'a')
+        ]
+      }
+    ]
+  };
+}
+
+/* =====================================================================
+   9. HV / HQ (시험형 서술·계산 문제 4개: he40, hc60, hc61, hc62)
+   ===================================================================== */
+if (typeof HV !== 'undefined' && typeof HQ !== 'undefined' && typeof hqAt === 'function') {
+  const P = (u, q, ko, ...c) => ({ u, q, ko, c: c.map(([a, b]) => [1, a, b]) });
+  const H = (s, t, q, ko, ...p) => ({ s, t, q, ko, p });
+  const added = {
+    he40: r => {
+      const [mkt, ko] = r.p([
+        ['independent coffee shops in a city centre', '도심의 독립 카페 시장'],
+        ['local hairdressers in a large town', '동네 미용실 시장'],
+        ['artisan bakeries in a suburb', '교외의 수제 빵집 시장']
+      ]);
+      return H(
+        'econ', '독점적 경쟁의 장기 조정과 경합시장',
+        `Consider the market for ${mkt}, which has many small firms selling differentiated products and low barriers to entry.`,
+        `${ko}은 제품 차별화와 낮은 진입 장벽을 가진 독점적 경쟁 시장이에요.`,
+        P('e27', 'Explain how the market adjusts from short-run abnormal profit to long-run equilibrium.', '단기 초과이윤에서 장기 균형으로 바뀌는 과정을 설명하세요.',
+          ['진입 유인', 'Short-run abnormal profit (AR > AC at MC = MR) attracts new firms because barriers to entry are low.'],
+          ['수요 이동', 'Existing firms lose market share, so each firm’s AR and MR curves shift to the left.'],
+          ['장기 균형', 'Entry stops when AR is tangent to AC at the MC = MR output, leaving only normal profit (P = AC).']),
+        P('e27', 'Explain why the long-run equilibrium is neither allocatively nor productively efficient.', '장기 균형이 배분적·생산적 효율을 모두 못 이루는 까닭은?',
+          ['배분적 비효율', 'Price exceeds marginal cost (P > MC), so society values extra output more than its marginal cost.'],
+          ['생산적 비효율', 'The downward-sloping AR curve is tangent to AC to the left of minimum AC, leaving excess capacity.']),
+        P('e27', 'Explain how low sunk costs make a market more contestable, even with few incumbent firms.', '기존 기업이 적어도 매몰비용이 낮으면 왜 경합시장이 되나요?',
+          ['치고 빠지기', 'Low sunk costs allow potential rivals to enter and exit without large unrecoverable losses (hit-and-run entry).'],
+          ['가격 억제', 'The threat of entry forces incumbents to keep prices closer to AC (normal profit) and improve efficiency.'])
+      );
+    },
+    hc60: r => {
+      const [prod, reag, elec] = r.p([
+        ['nitrobenzene', 'concentrated HNO₃ and concentrated H₂SO₄', 'NO₂⁺'],
+        ['phenylethanone', 'ethanoyl chloride (CH₃COCl) and anhydrous AlCl₃', 'CH₃CO⁺']
+      ]);
+      return H(
+        'chem', '벤젠의 안정성과 친전자성 치환',
+        `The enthalpy of hydrogenation of cyclohexene is −120 kJ mol⁻¹, while that of benzene is −208 kJ mol⁻¹. Benzene is reacted with ${reag} to form ${prod}.`,
+        '벤젠의 수소화 엔탈피 자료와 친전자성 치환 반응 문제예요.',
+        P('c24', 'Use the enthalpy data to explain why benzene is more stable than the Kekulé structure.', '엔탈피 자료로 벤젠이 케쿨레 구조보다 안정한 까닭을 설명하세요.',
+          ['예상값', 'Three localised C=C bonds would give 3 × (−120) = −360 kJ mol⁻¹.'],
+          ['차이 계산', 'Actual value is −208 kJ mol⁻¹, so benzene is 152 kJ mol⁻¹ more stable (delocalisation energy).'],
+          ['원인', 'Six p-orbitals overlap to form a delocalised π-electron ring above and below the planar ring.']),
+        P('c24', `Identify the electrophile formed from ${reag} and explain why benzene undergoes substitution rather than addition.`, '생성되는 친전자체를 쓰고, 첨가 대신 치환 반응을 하는 까닭을 설명하세요.',
+          ['친전자체', `The electrophile is ${elec}.`],
+          ['치환 선호', 'Substitution restores the stable delocalised π-ring, whereas addition would disrupt delocalisation and require more energy.']),
+        P('c24', 'Explain why polyamides (such as nylon) are more biodegradable than poly(ethene).', '폴리아마이드(나일론)가 폴리에텐보다 생분해되기 쉬운 까닭은?',
+          ['폴리에텐', 'Poly(ethene) has only strong, non-polar C–C and C–H bonds that resist hydrolysis.'],
+          ['폴리아마이드', 'Polyamides contain polar amide (−CONH−) linkages that can be hydrolysed by acids, alkalis or enzymes.'])
+      );
+    },
+    hc61: r => {
+      const [ion, ox, cn, shape, dcnt] = r.p([
+        ['[Fe(CN)₆]³⁻', '+3', 6, 'octahedral', '3d⁵'],
+        ['[Cu(H₂O)₆]²⁺', '+2', 6, 'octahedral', '3d⁹'],
+        ['[CuCl₄]²⁻', '+2', 4, 'tetrahedral', '3d⁹']
+      ]);
+      return H(
+        'chem', '전이금속 착이온의 구조와 색깔',
+        `Transition metals form coloured coordination complexes such as ${ion}. In contrast, aqueous Zn²⁺ solutions are colourless.`,
+        `착이온 ${ion}의 구조·산화수와 전이금속 착이온이 색을 띠는 원리 문제예요.`,
+        P('c25', `State the oxidation state of the metal, the coordination number, and the shape of ${ion}.`, `${ion}에서 금속의 산화수, 배위수, 기하 구조를 쓰세요.`,
+          ['산화수', `Metal oxidation state = ${ox}.`],
+          ['배위수와 구조', `Coordination number = ${cn}, shape = ${shape}.`]),
+        P('c25', `Explain why ${ion} (with a ${dcnt} metal ion) is coloured, whereas Zn²⁺(aq) is colourless.`, `${ion}은 색이 있고 Zn²⁺ 수용액은 무색인 까닭을 설명하세요.`,
+          ['d 오비탈 갈라짐', 'Ligands split the 3d orbitals into two energy levels separated by ΔE.'],
+          ['d–d 전이', `In ${ion}, an electron absorbs visible light (ΔE = hν) to move from a lower to a higher d orbital; the complementary colour is transmitted.`],
+          ['Zn²⁺ 무색', 'Zn²⁺ has a full 3d¹⁰ subshell, so no d–d electron transition can occur.'])
+      );
+    },
+    hc62: r => {
+      const [rxn, desMr, totMr, name] = r.p([
+        ['Fe₂O₃ + 3CO → 2Fe + 3CO₂', 111.6, 243.6, 'iron (2Fe)'],
+        ['C₆H₁₂O₆ → 2C₂H₅OH + 2CO₂', 92.0, 180.0, 'ethanol (2C₂H₅OH)']
+      ]);
+      const ae = (desMr / totMr * 100).toFixed(1);
+      return H(
+        'chem', '원자 경제성과 지속 가능한 화학',
+        `Consider the industrial reaction: ${rxn}.`,
+        '원자 경제성 계산과 녹색 화학·수소 연료전지 평가 문제예요.',
+        P('c26', `Calculate the atom economy for producing ${name}.`, `${name} 생산의 원자 경제성을 계산하세요.`,
+          ['공식', 'Atom economy = (Mr of desired product ÷ total Mr of reactants) × 100%'],
+          ['계산', `(${desMr} ÷ ${totMr}) × 100% = ${ae}%`]),
+        P('c26', 'Suggest one way to improve the sustainability of this process using Green Chemistry principles.', '녹색 화학 원칙으로 이 공정의 지속 가능성을 높이는 방법을 제안하세요.',
+          ['활용/포집', 'Capture and sell or reuse the CO₂ by-product (e.g. CCS or chemical feedstock), or switch to a higher-atom-economy / renewable route.']),
+        P('c26', 'Give one environmental advantage and one limitation of hydrogen fuel cells compared with petrol engines.', '휘발유 엔진과 비교한 수소 연료전지의 환경적 장점 1가지와 한계 1가지를 쓰세요.',
+          ['장점', 'Only water (H₂O) is produced at the point of use, with zero tailpipe CO₂ or NOₓ emissions.'],
+          ['한계', 'Hydrogen is often produced from fossil fuels (emitting CO₂) and requires high-pressure or cryogenic storage infrastructure.'])
+      );
+    }
+  };
+  Object.assign(HV, added);
+  for (const id of Object.keys(added)) HQ[id] = hqAt(id, 1);
+}
+
+})();
