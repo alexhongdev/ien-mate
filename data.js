@@ -21282,4 +21282,149 @@ if (typeof GRAPHS !== 'undefined') {
     ]
   };
 }
+
+/* ---------- 9. 자료실 보강 (공식 · 그래프 · 시험 지시어) ---------- */
+// 9-1. 핵심 공식 추가 (이미 같은 제목이 있으면 중복 추가하지 않음)
+const addFml = (uid, title, expr, note) => {
+  if (typeof FML === 'undefined') return;
+  if (!FML[uid]) FML[uid] = [];
+  if (FML[uid].some(r => r[0] === title)) return;
+  FML[uid].push([title, expr, note]);
+};
+
+addFml('m1', '짝수 근의 공식', `ax² + 2b′x + c = 0 &nbsp;→&nbsp; x = ${F('−b′ ± √(b′² − ac)', 'a')}`, 'x의 계수가 짝수(b = 2b′)일 때 약분 실수 없이 빠르게 풀어요');
+addFml('m1', '축의 방정식과 꼭짓점', `축: x = −${F('b', '2a')}, &nbsp; 꼭짓점: (−${F('b', '2a')}, f(−${F('b', '2a')}))`, 'y = ax² + bx + c의 대칭축. 완전제곱식 없이도 최댓값·최솟값 위치를 바로 찾아요');
+addFml('m1', '근과 계수의 관계', `α + β = −${F('b', 'a')}, &nbsp; αβ = ${F('c', 'a')}`, '이차방정식 ax² + bx + c = 0의 두 근의 합과 곱 (검산에도 아주 유용해요)');
+
+addFml('m2', '분모에 x가 있는 부등식', `${F('k', 'x')} ≥ 1 &nbsp;→&nbsp; kx ≥ x² (x ≠ 0)`, 'x의 부호를 모르므로 양변에 언제나 양수인 x²을 곱해요');
+
+addFml('m3', '밑 변환 공식', `log<sub>a</sub> b = ${F('ln b', 'ln a')} = ${F('log₁₀ b', 'log₁₀ a')}`, '로그의 밑이 서로 다르거나 계산기로 값을 구할 때 밑을 통일해요');
+addFml('m3', '분모의 유리화', `${F('1', 'a − √b')} = ${F('a + √b', 'a² − b')}`, '분모의 부호만 바꾼 짝(a + √b)을 위아래에 곱해 √를 없애요');
+
+addFml('m4', '나머지정리 (ax − b)', `f(x) ÷ (ax − b)의 나머지 = f(${F('b', 'a')})`, '나누는 식이 0이 되는 x = b/a를 f(x)에 그대로 넣어요');
+addFml('m4', '인수정리', `f(${F('b', 'a')}) = 0 &nbsp;⇔&nbsp; (ax − b)가 f(x)의 인수`, '삼차식을 인수분해할 때 첫 번째 인수를 찾는 출발점이에요');
+
+addFml('m5', '그래프 이동과 확대', 'f(x − a) + b: 오른쪽 a, 위 b &nbsp;|&nbsp; f(kx): x축 1/k배 &nbsp;|&nbsp; kf(x): y축 k배', '괄호 안(x쪽)의 평행이동과 확대·축소는 늘 거꾸로 작용해요');
+
+addFml('m9', '삼각함수 기본 항등식', `sin²θ + cos²θ ≡ 1, &nbsp; tan θ ≡ ${F('sin θ', 'cos θ')}`, '삼각방정식에서 sin과 cos이 섞여 있을 때 하나로 통일해요');
+addFml('m9', '활꼴(Segment)의 넓이', `Area = ${F('1', '2')}r²(θ − sin θ)`, '부채꼴 넓이 − 삼각형 넓이. 각 θ는 반드시 라디안으로 넣어요');
+
+addFml('m10', '법선(Normal)의 기울기와 식', `m<sub>normal</sub> = −${F('1', 'f′(a)')}, &nbsp; y − y₁ = m<sub>normal</sub>(x − x₁)`, '접선에 수직인 직선. 접선 기울기와 곱하면 −1이에요');
+addFml('m10', '증가·감소 함수 조건', '증가: f′(x) > 0, &nbsp; 감소: f′(x) < 0', '미분한 식의 부등식을 풀어 증가·감소 구간을 찾아요');
+
+addFml('m11', '정류점 판별 (2계 도함수)', 'f′(a) = 0일 때: f″(a) < 0 → 극대(max), &nbsp; f″(a) > 0 → 극소(min)', 'f″(a) = 0이면 좌우에서 f′(x)의 부호 변화를 확인해요');
+
+addFml('m12', '두 곡선 사이의 넓이', 'Area = ∫<sub>a</sub><sup>b</sup> (위 식 − 아래 식) dx', '먼저 두 식을 연립해 교점 a, b를 구한 뒤 적분해요');
+
+addFml('m13', '두 점 사이 거리와 중점', `d = √((x₂ − x₁)² + (y₂ − y₁)²), &nbsp; M = (${F('x₁ + x₂', '2')}, ${F('y₁ + y₂', '2')})`, '좌표기하의 기본 공식. 수직이등분선 구할 때 중점을 먼저 찾아요');
+addFml('m13', '원의 방정식 (표준형)', '(x − a)² + (y − b)² = r²', '중심 (a, b), 반지름 r. 전개된 식은 완전제곱식으로 묶어요');
+
+// 9-2. 핵심 수학 그래프 2개 추가 (m1 축의 방정식·꼭짓점, m5 그래프 이동·확대)
+if (typeof GRAPHS !== 'undefined') {
+  const gf2 = (fn, a, b, cnt = 70) => Array.from({ length: cnt + 1 }, (_, i) => {
+    const x = a + (b - a) * i / cnt;
+    return [x, fn(x)];
+  });
+  const cut2 = pts => pts.filter(p => Number.isFinite(p[1]) && p[0] >= 0 && p[0] <= 99 && p[1] >= 1 && p[1] <= 96);
+  const gl2 = (pts, c, name = '') => ({ k: 'l', pts: cut2(pts), c, name });
+  const gd2 = (x, y, X, Y, old) => ({ k: 'd', x, y, X, Y, old });
+  const gr2 = (x1, y1, x2, y2) => ({ k: 'r', x1, y1, x2, y2 });
+  const gt2 = (x, y, text, c) => ({ k: 't', x, y, s: text, ...(c ? { c } : {}) });
+
+  GRAPHS.quadAxis = {
+    t: '축의 방정식과 꼭짓점', x: 'x', y: 'y',
+    s: [
+      {
+        b: '대칭축 x = −b/(2a)',
+        p: [
+          gl2([[0, 32], [97, 32]], 'axl'),
+          gl2([[52, 4], [52, 92]], 'old', 'x = −b/(2a)'),
+          gl2(gf2(x => 16 + ((x - 52) ** 2) / 18, 12, 92), 'dem', 'y = ax² + bx + c'),
+          gd2(52, 16, '축', ''),
+          gd2(52 - Math.sqrt(288), 32, 'x₁', ''),
+          gd2(52 + Math.sqrt(288), 32, 'x₂', ''),
+          gt2(52, 8, '꼭짓점')
+        ],
+        ko: '이차함수는 축 x = −b/(2a)를 기준으로 완벽한 좌우 대칭이에요. 두 근 x₁, x₂의 딱 한가운데가 축이에요.',
+        en: 'A parabola is symmetric about x = −b/(2a), which lies halfway between the two roots.'
+      },
+      {
+        b: 'a > 0 vs a < 0',
+        p: [
+          gl2([[0, 48], [97, 48]], 'axl'),
+          gl2(gf2(x => 24 + ((x - 50) ** 2) / 22, 14, 86), 'dem', 'a > 0 (최소)'),
+          gl2(gf2(x => 74 - ((x - 50) ** 2) / 22, 14, 86), 'sup', 'a < 0 (최대)'),
+          gd2(50, 24, '', ''),
+          gd2(50, 74, '', '')
+        ],
+        ko: 'x² 계수 a가 양수면 아래로 볼록(최솟값 존재), 음수면 위로 볼록(최댓값 존재)이에요.',
+        en: 'If a > 0 the curve opens upwards with a minimum; if a < 0 it opens downwards with a maximum.'
+      }
+    ]
+  };
+
+  GRAPHS.fTrans = {
+    t: '그래프의 이동과 확대', x: 'x', y: 'y',
+    s: [
+      {
+        b: '평행이동 f(x − a) + b',
+        p: [
+          gl2([[0, 28], [97, 28]], 'axl'),
+          gl2([[36, 0], [36, 96]], 'axl'),
+          gl2(gf2(x => 28 + ((x - 36) ** 2) / 14, 8, 64), 'old', 'f(x)'),
+          gl2(gf2(x => 46 + ((x - 62) ** 2) / 14, 34, 90), 'dem', 'f(x − a) + b'),
+          gr2(38, 30, 60, 44),
+          gd2(36, 28, '', '', 1),
+          gd2(62, 46, 'a', 'b')
+        ],
+        ko: 'f(x − a) + b는 오른쪽으로 a, 위로 b만큼 옮겨요. 괄호 안 부호는 반대(−a가 오른쪽!)인 걸 꼭 기억하세요.',
+        en: 'y = f(x − a) + b translates the graph by a units right and b units up.'
+      },
+      {
+        b: 'x축 대칭 −f(x)',
+        p: [
+          gl2([[0, 48], [97, 48]], 'axl'),
+          gl2([[44, 0], [44, 96]], 'axl'),
+          gl2(gf2(x => 48 + 30 * Math.sin((x - 10) / 80 * Math.PI), 10, 90), 'old', 'f(x)'),
+          gl2(gf2(x => 48 - 30 * Math.sin((x - 10) / 80 * Math.PI), 10, 90), 'sup', '−f(x)')
+        ],
+        ko: '식 전체에 마이너스를 붙인 y = −f(x)는 y 부호가 뒤집혀서 x축을 거울 삼아 위아래가 바뀌어요.',
+        en: 'y = −f(x) reflects the graph of y = f(x) in the x-axis.'
+      },
+      {
+        b: '가로 압축 f(2x)',
+        p: [
+          gl2([[0, 24], [97, 24]], 'axl'),
+          gl2([[50, 0], [50, 96]], 'axl'),
+          gl2(gf2(x => 24 + ((x - 50) ** 2) / 24, 12, 88), 'old', 'f(x)'),
+          gl2(gf2(x => 24 + ((x - 50) ** 2) / 6, 31, 69), 'dem', 'f(2x)')
+        ],
+        ko: 'f(2x)는 가로로 2배 늘어나는 게 아니라 1/2배로 좁아져요! x쪽 확대·축소는 늘 거꾸로 작용해요.',
+        en: 'y = f(2x) stretches the graph parallel to the x-axis by scale factor 1/2.'
+      }
+    ]
+  };
+
+  const linkGx = (uid, key) => {
+    const u = UNITS.find(x => x.id === uid);
+    if (u && u.graph !== key && !(u.gx || []).includes(key)) u.gx = (u.gx || []).concat([key]);
+  };
+  linkGx('m1', 'quadAxis');
+  linkGx('m5', 'fTrans');
+}
+
+// 9-3. 시험 지시어 보강 (CMD에 같은 영문 지시어가 없을 때만 추가)
+if (typeof CMD !== 'undefined' && Array.isArray(CMD)) {
+  const addCmd = item => {
+    const k = item[0].toLowerCase();
+    if (!CMD.some(c => String(c[0]).toLowerCase() === k)) CMD.push(item);
+  };
+  addCmd(['Write down', '풀이 없이 바로 답을 쓰다', 0, 'm s', '보통 1점짜리 문제예요. 앞에서 구한 결과나 대칭성을 보고 길게 계산하지 말고 바로 답을 적으세요.', 'Write down the coordinates of the vertex of y = (x − 3)² + 5.', '길게 전개해서 다시 미분하느라 시간을 낭비하는 경우가 많아요.']);
+  addCmd(['State', '짧고 분명하게 진술하다', 0, 'm s h', '긴 설명 없이 핵심 사실, 조건, 범위, 단위만 정확하게 한 문장이나 수식으로 써요.', 'State the domain of f⁻¹(x).', '조건 부등호(≥ vs >)나 단위를 빼먹으면 바로 감점돼요.']);
+  addCmd(['Verify', '대입해서 맞는지 확인하다', 2, 'm', '"Show that"과 달리 주어진 값을 식에 직접 넣어 양변이 같음을 보이면 끝나요.', 'Verify that x = 2 is a root of f(x) = x³ − 3x − 2.', '근을 새로 구하려 들거나 마지막에 "= 0, so x = 2 is a root" 결론을 안 쓰면 아쉬워요.']);
+  addCmd(['Deduce', '앞의 결과로 바로 이끌어 내다', 1, 'm s h', '방금 앞 소문항에서 구한 식이나 성질을 그대로 이어받아 논리적으로 결론을 내려요.', 'Hence deduce the minimum value of g(x).', '앞의 결과를 무시하고 처음부터 다시 풀면 방법 점수를 못 받을 수 있어요.']);
+  addCmd(['Find the exact value', '반올림 없는 정확한 값을 구하다', 2, 'm', '계산기 소수로 바꾸지 말고 π, √, ln, 기약분수 꼴을 그대로 남겨 답해요.', 'Find the exact value of ∫₁² (1/x) dx.', 'ln 2 대신 0.693처럼 반올림한 소수로 쓰면 exact 조건 위반으로 감점돼요.']);
+  addCmd(['Resolve into partial fractions', '부분분수로 분해하다', 2, 'm', '분모의 인수별로 간단한 분수의 합으로 떼어 놓아요. 중근과 가분수식인지 먼저 확인하세요.', 'Resolve (5x + 1) / ((x − 1)(x + 2)) into partial fractions.', 'A = 2, B = 3만 적고 최종 분수 합 식을 안 쓰거나, 다시 통분해 합치면 감점돼요.']);
+  addCmd(['Justify', '근거를 들어 타당함을 보이다', 3, 'm s h', '단순히 "맞다/크다"만 쓰지 말고, 계산 수치나 이론적 이유를 반드시 함께 제시하세요.', 'Justify whether the linear model is suitable for predicting at x = 50.', '결론만 한 줄 쓰고 근거(예: extrapolation, 부호, 판별식 값)를 빠뜨리면 점수가 깎여요.']);
+}
 }
