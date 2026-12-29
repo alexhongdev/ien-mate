@@ -471,7 +471,7 @@ function finish() {
   if (x && x.k === ses.k && (ses.k !== 'review' || !total(todo()))) x.done = 1;
   if (it.length && it.every(i => i.done)) L.full = 1;
   if (!ses.kn && (ses.k !== 'review' || m >= 15)) fmCell(ses.k === 'learn' ? BY[ses.u].s : ses.s);
-  ses.step = 'end'; ses.m = m; save(); render(); scrollTo(0, 0);
+  ses.step = 'end'; ses.m = m; save(); if(ses.k==='learn')poBreak(true); render(); scrollTo(0, 0);
 }
 
 /* ---------- 그림 ---------- */
@@ -1586,7 +1586,7 @@ function penMount(){
   if(!form||!x||!field)return;
   const minutes=field==='p'?10:x.kind==='j'?40:x.kind==='e'?30:wSci(x)?wMin(x):x.kind==='d'?Math.round(wM(x)*1.5):0;
   const panel=form.closest('.study');
-  panel.firstElementChild.insertAdjacentHTML('afterend',`<div class="row mxh" style="gap:6px;border-bottom:1px solid currentColor"><div><b class="clock" id="wclk" role="timer" data-field="${field}" data-limit="${minutes*60000}"></b><div class="sm mu" id="wdetail"></div></div><button class="b s" type="button" data-a="wtime" id="penButton">시작</button></div>`);
+  panel.firstElementChild.insertAdjacentHTML('afterend',`<div class="row mxh" style="gap:6px;border-bottom:1px solid currentColor"><div><b class="clock" id="wclk" role="timer" data-field="${field}" data-limit="${minutes*60000}"></b><div class="sm mu" id="wdetail"></div></div><div class="row" style="gap:6px"><button class="b s" type="button" data-a="wtime" id="penButton">시작</button><button class="b s" type="button" data-a="penReset">시간 초기화</button></div></div>`);
   form.insertAdjacentHTML('afterbegin','<p class="sm mu">입력하면 시간이 자동으로 시작돼요. 목표 시간이 지나도 계속 쓸 수 있어요.</p>');
   clock2();
 }
@@ -1728,6 +1728,20 @@ function labFeedback(x){
 }
 const WACT = {
   ...labActs,
+  penReset(){
+    const id=wr.id;
+    if(!WR[id]||!document.getElementById('wclk'))return;
+    lvAsk(()=>{
+      if(wr.id!==id)return;
+      clearTimeout(wrT[id]);delete wrT[id];
+      penRun=null;
+      const old=txt[id]||{};
+      txt[id]={at:Math.max(Date.now(),(Number(old.at)||0)+1),cv:old.cv||0};
+      delete S.wr[id];
+      wrOpen(id,wr.step);wrLocal();save();wrPush(id);
+      render();document.getElementById('penButton')?.focus({preventScroll:true});
+    },null,'penReset');
+  },
   wgo(v) { ses = null; wrOpen(v); go('write'); scrollTo(0, 0); }, wback() { wr.id = ''; render(); scrollTo(0, 0); }, wkind(v) { labFilter='all'; wr.k = v; render(); }, wsub(v) { wr.s = v; render(); },
   wstep(v) { wr.step = v; wr.out = ''; if (v === 'order') { wr.side = 'A'; wr.pick = []; wr.bad = -1; wr.pool = mix([...Array(wN(WR[wr.id])).keys()]); } render(); const c = app.querySelector(`.chip[data-a=wstep][data-v=${v}]`); c?.focus({ preventScroll: true }); if (c && c.getBoundingClientRect().top < 0) c.scrollIntoView({ block: 'start' }); },
   wside(v) { wr.side = v; wr.pick = []; wr.pool = mix([0, 1, 2, 3]); render(); },
@@ -3146,9 +3160,9 @@ const lkBar = () => S.lk ? `<div class="lkb" id="lkb"><div class="w"><span><b cl
 function lkBarDraw() { document.getElementById('lkb')?.remove(); app.insertAdjacentHTML('afterbegin', lkBar()); document.body.classList.toggle('lkd', !!document.getElementById('lkb')); }
 // 화면을 덮는 안내. 누르기 전까지 시간이 안 간다
 function lkPop() {
-  document.getElementById('lkp')?.remove(); const L = S.lk, bu = buOf(); app.inert = !!document.querySelector('#lvp,#ptp,#fop'); if (!lkm && !bu) return;
-  const bk = Math.round((pm.bu - pm.bs) / 6e4) || 5, mu = S.po && S.po.mute, m = bu ? { h: `25분 했어요. ${bk}분 쉬어요`, p: `${bk > 5 ? '네 번을 이어서 했어요. 이번에는 길게 쉬세요. ' : `오늘 ${pm.n}번째예요. `}` + (L ? '이 동안에는 나가도 괜찮아요. 쉬는 시간이 끝나면 1분 안에 돌아오세요. 늦으면 나간 것으로 세요.' : '물을 마시거나 잠깐 걸으세요. 풀던 문제는 그대로 있어요. 다른 앱을 열어 두면 끝나는 소리가 안 날 수 있어요.'), t: 1, b: '그만 쉬고 공부하기' } : lkm.k === 'al' ? { h: '허용 앱을 써도 돼요', p: `사전이나 계산기만 쓰고 <b>${ALM}분 안에</b> 돌아오세요. 그동안 공부 시간은 멈춰 있어요. ${ALN - L.an ? `이번 잠금에서 ${ALN - L.an}번 더 쓸 수 있어요.` : '이번 잠금에서는 이게 마지막이에요.'}`, t: 2, b: '다 썼어요, 공부하기' } : lkm.k === 'back' ? { h: '쉬는 시간이 끝났어요', p: '다음 25분을 시작해요.', b: '공부 시작하기' } : lkm.k === 'idle' ? { h: '아직 공부하고 있나요?', p: '한동안 움직임이 없어서 시간을 멈췄어요. 종이로 풀고 있다면 ‘종이로 공부하기’를 쓰세요. 거기서는 15분까지 기다려요.', b: '네, 계속할게요' } : lkm.k === 'auto' ? { h: '약속한 시간이 지나서 잠갔어요', p: `${L.n}분을 채우${lfOn() ? '거나 약속한 칸을 다 끝내' : ''}면 풀려요. 그동안은 공부 화면만 열려요. 다른 앱으로 나가면 시간이 멈추고 더 늘어나요.`, b: '공부 시작하기' } : { h: `${lkm.gap < 90 ? Math.round(lkm.gap) + '초' : Math.round(lkm.gap / 60) + '분'} 동안 나가 있었어요`, p: `${lkm.add > 0 ? `그래서 <b>${lkm.add}분이 늘었어요.</b> ` : '늘어나는 시간은 30분까지라 더 늘리지는 않았어요. '}이번에 ${L.o}번째예요. 이제 ${mss(lkRest())} 남았어요.`, b: '돌아왔어요' };
-  document.body.insertAdjacentHTML('beforeend', `<div id="lkp" class="lkp" role="dialog" aria-modal="true" aria-labelledby="lkh"><div><h1 id="lkh">${m.h}</h1><p>${m.p}</p>${m.t ? `<p class="num" style="font-size:44px" id="lkbt">${mss(Math.max(0, ((m.t === 2 ? L.al : bu) - Date.now()) / 1000))}</p>` : ''}${!bu && lkm.k === 'out' && PU ? `<p class="sm" id="awd" role="status">${awOn() ? awD : ntOn() ? '‘나가면 알림으로 부르기’가 꺼져 있어서 알림을 안 보냈어요.' : ntAdd ? '사파리에서는 알림이 안 와요. 홈 화면에 추가한 앱으로 열어야 와요.' : ntCan ? '이 기기는 알림이 꺼져 있어서 부르지 못했어요. 아래 ‘나가면 알림으로 부르기’에서 켜세요.' : ''}</p>` : ''}<button class="b p" id="lkok">${m.b}</button>${m.t === 1 ? `<p style="margin-top:12px"><button class="b s" id="posn" aria-pressed="${!mu}">알림 소리 ${mu ? '꺼짐' : '켜짐'}</button></p>` : ''}</div></div>`); app.inert = true;
+  document.getElementById('lkp')?.remove(); const L = S.lk, bu = buOf(); app.inert = !!document.querySelector('#lvp,#ptp,#fop'); if (!lkm && (!bu||inlineRest())) return;
+  const bk = Math.round((pm.bu - pm.bs) / 6e4) || 5, mu = S.po && S.po.mute, m = bu ? { h: pm.unit?`단원을 마쳤어요. ${bk}분 쉬어요`:`25분 했어요. ${bk}분 쉬어요`, p: `${bk > 5 ? '네 번을 이어서 했어요. 이번에는 길게 쉬세요. ' : pm.unit ? '' : `오늘 ${pm.n}번째예요. `}` + (L ? '이 동안에는 나가도 괜찮아요. 쉬는 시간이 끝나면 1분 안에 돌아오세요. 늦으면 나간 것으로 세요.' : '물을 마시거나 잠깐 걸으세요. 풀던 문제는 그대로 있어요. 다른 앱을 열어 두면 끝나는 소리가 안 날 수 있어요.'), t: 1, b: '그만 쉬고 공부하기' } : lkm.k === 'al' ? { h: '허용 앱을 써도 돼요', p: `사전이나 계산기만 쓰고 <b>${ALM}분 안에</b> 돌아오세요. 그동안 공부 시간은 멈춰 있어요. ${ALN - L.an ? `이번 잠금에서 ${ALN - L.an}번 더 쓸 수 있어요.` : '이번 잠금에서는 이게 마지막이에요.'}`, t: 2, b: '다 썼어요, 공부하기' } : lkm.k === 'back' ? { h: '쉬는 시간이 끝났어요', p: '다음 25분을 시작해요.', b: '공부 시작하기' } : lkm.k === 'idle' ? { h: '아직 공부하고 있나요?', p: '한동안 움직임이 없어서 시간을 멈췄어요. 종이로 풀고 있다면 ‘종이로 공부하기’를 쓰세요. 거기서는 15분까지 기다려요.', b: '네, 계속할게요' } : lkm.k === 'auto' ? { h: '약속한 시간이 지나서 잠갔어요', p: `${L.n}분을 채우${lfOn() ? '거나 약속한 칸을 다 끝내' : ''}면 풀려요. 그동안은 공부 화면만 열려요. 다른 앱으로 나가면 시간이 멈추고 더 늘어나요.`, b: '공부 시작하기' } : { h: `${lkm.gap < 90 ? Math.round(lkm.gap) + '초' : Math.round(lkm.gap / 60) + '분'} 동안 나가 있었어요`, p: `${lkm.add > 0 ? `그래서 <b>${lkm.add}분이 늘었어요.</b> ` : '늘어나는 시간은 30분까지라 더 늘리지는 않았어요. '}이번에 ${L.o}번째예요. 이제 ${mss(lkRest())} 남았어요.`, b: '돌아왔어요' };
+  document.body.insertAdjacentHTML('beforeend', `<div id="lkp" class="lkp" style="align-items:${bu?"start":"center"}" role="dialog" aria-modal="true" aria-labelledby="lkh"><div>${bu?`<p style="position:sticky;top:0;background:#1d2b4f;padding:10px 0">남은 쉬는 시간 <b class="clock" id="restTop" role="timer">${restText()}</b></p>`:''}<h1 id="lkh">${m.h}</h1><p>${m.p}</p>${m.t===2 ? `<p class="num" style="font-size:44px" id="lkbt">${mss(Math.max(0, ((m.t === 2 ? L.al : bu) - Date.now()) / 1000))}</p>` : ''}${!bu && lkm.k === 'out' && PU ? `<p class="sm" id="awd" role="status">${awOn() ? awD : ntOn() ? '‘나가면 알림으로 부르기’가 꺼져 있어서 알림을 안 보냈어요.' : ntAdd ? '사파리에서는 알림이 안 와요. 홈 화면에 추가한 앱으로 열어야 와요.' : ntCan ? '이 기기는 알림이 꺼져 있어서 부르지 못했어요. 아래 ‘나가면 알림으로 부르기’에서 켜세요.' : ''}</p>` : ''}<button class="b p" id="lkok">${m.b}</button>${m.t === 1 ? `<p style="margin-top:12px"><button class="b s" id="posn" aria-pressed="${!mu}">알림 소리 ${mu ? '꺼짐' : '켜짐'}</button></p>` : ''}</div></div>`); app.inert = true;
   const sn = document.getElementById('posn'); if (sn) sn.onclick = () => { ACT.posnd(); const x = S.po.mute; sn.textContent = `알림 소리 ${x ? '꺼짐' : '켜짐'}`; sn.setAttribute('aria-pressed', !x); poBeep(1); };
   const b = document.getElementById('lkok'); const at = Date.now(); b.onclick = e => { if (!e.detail && Date.now() - at < 1200) return; if (S.lk) { syT = 0; const o = S.lk.o; lkSeen(); if (!S.lk || S.lk.o !== o) return; } act = Date.now(); if (pm.bs) poRest(); if (S.lk) { S.lk.bu = S.lk.al = 0; if (lkMine()) S.lk.a = act; else lkA = act; save(); lkKeep(); } lkm = null; pm.t = act; lkPop(); if (ses) clock(); lkTxt(); lkWake(); }; b.focus({ preventScroll: true });
 }
@@ -3197,7 +3211,7 @@ let btT = 0, btH = 0, btA = 0, btR = 0;
 const tx = (e, t) => { if (e && e.textContent !== t) e.textContent = t; };
 function beat() {
   const T = Date.now(); if (T - btT < 200 && T >= btT) return; btT = T;
-  lkTick(); lkQuitT(); tx(document.getElementById('lkbt'), mss(Math.max(0, ((lkm && lkm.k === 'al' && S.lk ? S.lk.al : buOf()) - Date.now()) / 1000))); poTxt(); clock(); clock2();
+  lkTick(); lkQuitT(); tx(document.getElementById('lkbt'), mss(Math.max(0, ((lkm && lkm.k === 'al' && S.lk ? S.lk.al : buOf()) - Date.now()) / 1000))); if(buOf())tx(document.getElementById('unitRest')||document.getElementById('restTop'),restText()); poTxt(); clock(); clock2();
   updateExamClock();
 }
 setInterval(beat, 250);
@@ -3216,13 +3230,55 @@ const poSet = () => { const k = ses ? ses.step === 'end' ? 'end' : ses.k + ':' +
 const poLeft = () => (poSet(), Math.max(0, PMW - (Date.now() - pm.t > PMB * 1000 && !pm.bs ? 0 : pm.g))), buOf = () => S.lk ? S.lk.bu : pm.bu;
 const poHold = () => ses ? ses.k === 'test' && ses.step !== 'end' : mxOn() || view === 'hand' && !!S.hv && S.hv.st === 'do' && !S.hv.off || view === 'write' && wr.t1 > Date.now(); // 시간을 재는 시험 중에는 끊지 않고 끝나면 쉰다
 const poDone = () => { poDay(); pm.n++; pm.c++; pm.g = pm.w = 0; };
-function poBeep(n) { if (S.po && S.po.mute) return; try { pmA = pmA || new (window.AudioContext || window.webkitAudioContext)(); if (pmA.state === 'suspended') pmA.resume(); for (let i = 0; i < n; i++) { const o = pmA.createOscillator(), g = pmA.createGain(), t = pmA.currentTime + i * .35; o.frequency.value = n > 1 ? 660 : 520; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.18, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .3); o.connect(g).connect(pmA.destination); o.start(t); o.stop(t + .32); } } catch (e) {} }
-function poBreak() { const T = Date.now(); poDone(); pm.bs = T; pm.bu = T + (pm.c % 4 ? PMB : PML) * 1000; if (S.lk) { S.lk.bu = pm.bu; save(); lkKeep(); } poKeep(); poBeep(1); lkPop(); }
+// 브라우저가 소리를 허용할 수 있게 사용자 동작 중 오디오를 준비한다.
+function prepareRestSound(){
+  if(S.po?.mute)return;
+  try{
+    pmA=pmA||new (window.AudioContext||window.webkitAudioContext)();
+    if(pmA.state==='suspended'||pmA.state==='interrupted')pmA.resume().catch(()=>{});
+  }catch(e){}
+}
+function poBeep(n){
+  if(S.po?.mute)return;
+  prepareRestSound();
+  if(!pmA)return;
+  try{
+    const t=pmA.currentTime, o=pmA.createOscillator(), g=pmA.createGain();
+    o.type='sine';o.frequency.value=n===2?784:520;
+    g.gain.setValueAtTime(.0001,t);
+    g.gain.exponentialRampToValueAtTime(n===2?.075:.04,t+.025);
+    g.gain.exponentialRampToValueAtTime(.0001,t+(n===2?.78:.25));
+    o.connect(g).connect(pmA.destination);o.start(t);o.stop(t+.82);
+    o.onended=()=>{o.disconnect();g.disconnect();};
+  }catch(e){}
+}
+function poBreak(unit=false){
+  if(pm.bs||buOf()||lkm)return;
+  const T=Date.now(),cycle=!unit||pm.w>=PMW||pm.g>=PMW;
+  if(cycle)poDone();else poDay();
+  pm.unit=unit?1:0;pm.shortUnit=cycle?0:1;
+  pm.bs=T;pm.bu=T+(cycle&&pm.c%4===0?PML:PMB)*1000;
+  if(S.lk){S.lk.bu=pm.bu;save();lkKeep();}
+  poKeep();
+  if(!unit)poBeep(1);
+  if(!unit||S.lk)lkPop();
+}
+const inlineRest=()=>!!(pm.unit&&pm.bs&&!S.lk);
+function restBar(){
+  if(!inlineRest())return;
+  const top=app.querySelector('.top .w');
+  if(!top)return;
+  top.style.flexWrap='wrap';
+  const e=top.querySelector('#clock');
+  if(e)e.remove();
+  top.insertAdjacentHTML('beforeend',`<div class="row" style="gap:8px;padding:6px 0"><span class="sm">남은 쉬는 시간</span><b class="clock" role="timer" id="unitRest">${restText()}</b><button type="button" class="b s" data-a="restSkip">그만 쉬기</button><button type="button" class="b s" data-a="restSound" aria-pressed="${!S.po?.mute}">소리 ${S.po?.mute?'꺼짐':'켜짐'}</button></div>`);
+}
+const restText=()=>penFmt(1000*Math.ceil(Math.max(0,buOf()-Date.now())/1000));
 // 쉬는 시간이 끝났다. 쉰 만큼 이번 공부의 시작을 뒤로 민다
-function poRest() { const T = Date.now(), d = pm.bs ? Math.min(T, pm.bu || T) - pm.bs : 0; if (d > 0) { if (ses) ses.t0 += d; if (S.tm) { S.tm.t0 += d; save(); } } pm.bs = pm.bu = 0; pm.t = T; poKeep(); }
+function poRest() { const T = Date.now(), d = pm.bs ? Math.min(T, pm.bu || T) - pm.bs : 0; if (d > 0) { if (ses&&!pm.unit) ses.t0 += d; if (S.tm) { S.tm.t0 += d; save(); } } if(pm.shortUnit && d>=PMB*1000)pm.g=pm.w=0; pm.unit=pm.shortUnit=0; pm.bs = pm.bu = 0; pm.t = T; poKeep(); }
 let poT = Date.now(); document.addEventListener('visibilitychange', () => { poT = Date.now(); }); // 마지막으로 본 시각. 화면을 떠나 있던 시간은 안 센다
 function poTick(dt) { // dt: 잠금이 센 초. 잠금이 없으면 여기서 센다. 타이머가 밀렸어도 1분까지는 지난 만큼 다 센다
-  const T = Date.now(), pt = Math.min(60, Math.max(0, (T - poT) / 1000)); poT = T; if (pm.bs && !S.lk) { if (pm.bu <= T && !document.hidden) { const old = T - pm.bu > 6e5; poRest(); if (!old) { lkm = { k: 'back' }; poBeep(2); } act = T; lkPop(); } return; }
+  const T = Date.now(), pt = Math.min(60, Math.max(0, (T - poT) / 1000)); poT = T; if (pm.bs && !S.lk) { if (pm.bu <= T && !document.hidden) { const old = T - pm.bu > 6e5, unit=inlineRest(); poRest(); if(unit){ if(!old)poBeep(2); act=T; if(ses?.step==="end"){ses.restEnded=true;render();} return; } if (!old) { lkm = { k: 'back' }; poBeep(2); } act = T; lkPop(); } return; }
   if (document.hidden || lkm || S.lk && S.lk.bu) return; const gap = (T - pm.t) / 1000;
   if (!poOn()) { if (pm.g >= PMW && gap < PMB && !poHold()) poBreak(); return; } // 시험을 보느라 미룬 쉬는 시간
   if (dt === undefined && T - act > PMI) return; // 10분 동안 손을 안 대면 멈춘다
@@ -3231,6 +3287,8 @@ function poTick(dt) { // dt: 잠금이 센 초. 잠금이 없으면 여기서 �
 const poTxt = () => { const t = mss(poLeft()); document.querySelectorAll('[data-po=t]').forEach(e => { e.textContent = t; }); };
 let hidT = 0; document.addEventListener('visibilitychange', () => { const T = Date.now(); if (document.hidden) { hidT = T; return; } const d = hidT ? T - hidT : 0; hidT = 0; if (d > PMB * 1000 && ses && ses.k !== 'test' && !pm.bs && !(S.lk && S.lk.bu)) ses.t0 += d; }); // 공부 화면을 켠 채 5분 넘게 떠났다 오면 그 시간은 공부한 시간에서 뺀다
 const PACT2 = {
+  restSkip(){if(inlineRest()){poRest();act=Date.now();render();}},
+  restSound(){ACT.posnd();if(!S.po.mute)poBeep(2);render();},
   setgo() { go('ratio'); document.getElementById('sets')?.scrollIntoView(); },
   posnd() { S.po = { ...S.po, mute: S.po && S.po.mute ? 0 : 1 }; save(); }
 };
@@ -3384,6 +3442,14 @@ function render() {
   if (S.lk && !ses && !(view in LKV)) view = 'lkhome'; if (!S.lk && /^lk(home|paper|quit)$/.test(view)) view = 'today'; if (!S.lk && !ses && view !== 'lkend') lke = null;
   if (!ses && S.cfg && view !== 'setup' && fmMiss().length && !syHold()) app.innerHTML = '<main>' + fmGate() + '</main>';
   else app.innerHTML = ses ? lkBar() + (S.lk ? V.session().replace('>그만하기<', '>다른 공부로<') : V.session()) : (S.lk ? lkBar() : S.cfg ? nav() : '') + '<main>' + V[view]() + '</main>';
+  if(inlineRest()){
+    if(ses?.k==='learn'&&ses.step==='end')restBar();
+    else poRest();
+  }
+  if(ses?.restEnded){
+    const e=app.querySelector('#clock');
+    if(e){e.removeAttribute('id');e.className='sm';e.setAttribute('role','status');e.removeAttribute('aria-label');e.textContent='쉬는 시간이 끝났어요';}
+  }
   document.body.classList.toggle('lkd', !!document.getElementById('lkb')); if ((lkm || buOf()) && !document.getElementById('lkp')) lkPop();
   { // 화학을 공부하는 화면에는 주기율표 단추를 붙인다
     const c = app.querySelector('.study.chem'); if (c && !app.querySelector('[data-a=ptab]')) { const h = '<button class="b s" data-a="ptab">주기율표</button>', k = c.querySelector(':scope > .row > [data-a=wback], :scope > .row > [data-a=hlist], :scope > .row > [data-a=pquit], :scope > .row > [data-a=mxback]'); // 뒤로 단추가 언제나 왼쪽 위
@@ -3471,6 +3537,7 @@ const LVA = { quit: 1, go: 1, subgo: 1, wgo: 1, lkask: 1, pquit: 1, hlist: 1, hq
 const hvOn = () => view === 'hand' && !ses && (hr ? hr.i < hr.ks.length : !!S.hv && !S.hv.off && S.hv.st !== 'end');
 const hvEnd = () => { if (view === 'mx') { S.mx = null; save(); } else if (hr) hr = null; else { S.hv = null; save(); } };
 function lvMsg(act) {
+  if(act==='penReset')return ['시간과 작성 내용을 초기화할까요?', '지금 연 글감의 모든 답안과 계획, 보관한 초안, 채점 기록이 지워지고 타이머가 0으로 돌아가요. 다른 글감은 그대로 남아요.', '한 번 지우면 되돌릴 수 없어요.', '초기화할게요'];
   if (act === 'mxsub') return ['시험지를 제출할까요?', `${mxT ? mxT + ' ' : ''}제출하면 답을 더 고칠 수 없고, 바로 채점으로 넘어가요.`, '', '제출할게요'];
   if (mxOn()) return act === 'lkask' ? null : ['지금 나가면 시험이 끝나요', '이번 시험의 답안과 점수는 저장되지 않아요. 나중에 이어서 풀 수 없어요.', '그래도 나갈까요?', '나갈게요'];
   if (hvOn()) return act === 'lkask' ? null : hr ? ['놓친 부분을 다시 쓰던 중이에요', `${hr.ks.length}개 중 ${hr.i}개를 확인했고, 거기까지는 저장돼 있어요. 남은 것은 다음에 다시 나와요.`, '그래도 그만둘까요?', '그만둘게요']
@@ -3502,6 +3569,7 @@ let mxI = 0;
 app.addEventListener('focusout', e => { if (e.target.id === 'fcq') e.target.value = document.getElementById('fcm').textContent; });
 app.addEventListener('input', e => { if (e.target.id === 'fcq') { const n = Math.min(Math.floor(+e.target.value), +e.target.max); if (n >= 1) { fp().n = n; document.getElementById('fcm').textContent = n; fcSet(); clearTimeout(mxI); mxI = setTimeout(save, 500); } return; } if (e.target.dataset.ms && S.mx) { (S.mx.sa = S.mx.sa || {})[e.target.dataset.ms] = e.target.value.slice(0, 40); clearTimeout(mxI); mxI = setTimeout(save, 700); return; } if (e.target.dataset.w) return wrType(e.target); if (e.target.id === 'rq') { refQ = e.target.value; document.getElementById('rfl').innerHTML = refFl(); return; } if (e.target.id === 'wq') { wd.q = e.target.value; document.getElementById('wl').innerHTML = wordsHtml(); } });
 app.addEventListener('click', e => {
+  if((ses||S.lk||buOf())&&pmA?.state!=='running')prepareRestSound();
   const lb = e.target.closest('label.f'); if (lb && !e.target.closest('input,select,textarea,button')) { e.preventDefault(); return; } // 이름이나 옆의 빈 곳을 누르면 칸이 열리지 않게
   // 가린 칸을 정확히 눌렀을 때만 보여 준다. 키보드로 누르면 detail이 0이다
   const pk = e.target.closest('[data-a=peek]'); if (pk) { if (e.detail && !e.target.closest(wd.h === 'ko' ? '.wk' : '.we')) return; pk.setAttribute('aria-expanded', pk.classList.toggle('on')); return; }
