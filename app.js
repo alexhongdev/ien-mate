@@ -2549,14 +2549,16 @@ function lkCome() { if (!S.lk && !fmOn() || !canCloud || noW || !dbRef || naviga
 setInterval(() => { lkTick(); lkQuitT(); const b = document.getElementById('lkbt'); if (b) b.textContent = mss(Math.max(0, ((lkm && lkm.k === 'al' && S.lk ? S.lk.al : buOf()) - Date.now()) / 1000)); poTxt(); }, 1000);
 /* ---------- 뽀모도로 ----------
    25분 공부하고 5분, 네 번째에는 15분 쉰다. 단원이나 복습에 들어가면 저절로 가고 나오면 멈춘다. 강제 모드에서는 잠근 때부터 저절로 간다. S.po: {mute 소리 끔}
-   pm: 이 기기의 진행 {d 날, g 이번 25분에서 지난 초, n 오늘 끝낸 수, c 이어서 끝낸 수, t 마지막으로 센 때, bs bu 쉬는 시간의 시작과 끝}. 5분 넘게 떠났다 오면 이미 쉰 것이라 25분부터 다시 센다. 잠금 중에는 잠금이 센 시간만 가고 쉬는 시간은 S.lk.bu를 쓴다 */
-const PMW = 1500, PMB = 300, PML = 900, PMI = 6e5; let pm = { d: '', g: 0, n: 0, c: 0, t: 0, bs: 0, bu: 0 }, pmA = null;
+   pm: 이 기기의 진행 {d 날, g 이번 25분에서 지난 초, n 오늘 끝낸 수, c 이어서 끝낸 수, k 지금 하는 공부, w 쉰 뒤로 공부한 초, t 마지막으로 센 때, bs bu 쉬는 시간의 시작과 끝}. 5분 넘게 떠났다 오면 이미 쉰 것이라 25분부터 다시 센다. 잠금 중에는 잠금이 센 시간만 가고 쉬는 시간은 S.lk.bu를 쓴다.
+   새 공부(k가 바뀜)를 시작하면 25분부터 센다. 하던 것을 이어 하면 이어서 센다. 짧은 단원을 여러 개 이어 해도 쉴 수 있게, w가 25분을 넘은 채로 하나를 끝내면 그때 쉰다 */
+const PMW = 1500, PMB = 300, PML = 900, PMI = 6e5; let pm = { d: '', g: 0, w: 0, k: '', n: 0, c: 0, t: 0, bs: 0, bu: 0 }, pmA = null;
 try { pm = { ...pm, ...JSON.parse(localStorage.getItem('ienpo') || '{}') }; } catch (e) {}
 const poOn = () => !!S.lk || !!ses && ses.k !== 'place', poKeep = () => { try { localStorage.setItem('ienpo', JSON.stringify(pm)); } catch (e) {} };
 const poDay = () => { if (pm.d !== day()) { pm.d = day(); pm.n = pm.c = 0; } };
-const poLeft = () => Math.max(0, PMW - (Date.now() - pm.t > PMB * 1000 && !pm.bs ? 0 : pm.g)), buOf = () => S.lk ? S.lk.bu : pm.bu;
+const poSet = () => { const k = ses ? ses.step === 'end' ? 'end' : ses.k + ':' + (ses.u || ses.s || '') : S.lk && view !== 'lkhome' ? view : ''; if (k && k !== pm.k) { pm.k = k; pm.g = 0; } };
+const poLeft = () => (poSet(), Math.max(0, PMW - (Date.now() - pm.t > PMB * 1000 && !pm.bs ? 0 : pm.g))), buOf = () => S.lk ? S.lk.bu : pm.bu;
 const poHold = () => ses ? ses.k === 'test' && ses.step !== 'end' : mxOn() || view === 'hand' && !!S.hv && S.hv.st === 'do' && !S.hv.off || view === 'write' && wr.t1 > Date.now(); // 시간을 재는 시험 중에는 끊지 않고 끝나면 쉰다
-const poDone = () => { poDay(); pm.n++; pm.c++; pm.g = 0; };
+const poDone = () => { poDay(); pm.n++; pm.c++; pm.g = pm.w = 0; };
 function poBeep(n) { if (S.po && S.po.mute) return; try { pmA = pmA || new (window.AudioContext || window.webkitAudioContext)(); if (pmA.state === 'suspended') pmA.resume(); for (let i = 0; i < n; i++) { const o = pmA.createOscillator(), g = pmA.createGain(), t = pmA.currentTime + i * .35; o.frequency.value = n > 1 ? 660 : 520; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.18, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .3); o.connect(g).connect(pmA.destination); o.start(t); o.stop(t + .32); } } catch (e) {} }
 function poBreak() { const T = Date.now(); poDone(); pm.bs = T; pm.bu = T + (pm.c % 4 ? PMB : PML) * 1000; if (S.lk) { S.lk.bu = pm.bu; save(); lkKeep(); } poKeep(); poBeep(1); lkPop(); }
 // 쉬는 시간이 끝났다. 쉰 만큼 이번 공부의 시작을 뒤로 민다
@@ -2566,9 +2568,10 @@ function poTick(dt) { // dt: 잠금이 센 초. 잠금이 없으면 여기서 �
   if (document.hidden || lkm || S.lk && S.lk.bu) return; const gap = (T - pm.t) / 1000;
   if (!poOn()) { if (pm.g >= PMW && gap < PMB && !poHold()) poBreak(); return; } // 시험을 보느라 미룬 쉬는 시간
   if (dt === undefined && T - act > PMI) return; // 10분 동안 손을 안 대면 멈춘다
-  poDay(); if (gap > PMB) { pm.g = 0; if (gap > 1800) pm.c = 0; } pm.t = T; pm.g = Math.min(PMW, pm.g + (dt === undefined ? Math.min(3, Math.max(0, gap)) : dt)); if (pm.g >= PMW && !poHold()) return poBreak(); poKeep();
+  poDay(); poSet(); if (gap > PMB) { pm.g = pm.w = 0; if (gap > 1800) pm.c = 0; } const q = dt === undefined ? Math.min(3, Math.max(0, gap)) : dt; pm.t = T; pm.g = Math.min(PMW, pm.g + q); pm.w += q; if ((pm.g >= PMW || pm.w >= PMW && ses && ses.step === 'end' || pm.w >= PMW * 2) && !poHold()) return poBreak(); poKeep();
 }
 const poTxt = () => { const t = mss(poLeft()); document.querySelectorAll('[data-po=t]').forEach(e => { e.textContent = t; }); };
+let hidT = 0; document.addEventListener('visibilitychange', () => { const T = Date.now(); if (document.hidden) { hidT = T; return; } const d = hidT ? T - hidT : 0; hidT = 0; if (d > PMB * 1000 && ses && ses.k !== 'test' && !pm.bs && !(S.lk && S.lk.bu)) ses.t0 += d; }); // 공부 화면을 켠 채 5분 넘게 떠났다 오면 그 시간은 공부한 시간에서 뺀다
 const PACT2 = {
   setgo() { go('ratio'); document.getElementById('sets')?.scrollIntoView(); },
   posnd() { S.po = { ...S.po, mute: S.po && S.po.mute ? 0 : 1 }; save(); }
@@ -2696,7 +2699,7 @@ const V = {
     ${d ? `<div class="ans ${d.right ? 'r' : 'x'}" role="status"><p><b>${q.parts ? (d.right ? '모든 단계를 맞혔어요.' : `${q.parts.length}단계 중 ${q.pr.filter(r => r.right).length}단계를 맞혔어요. 모두 맞혀야 맞은 문제로 세요.`) : d.right ? '맞았어요.' : q.num ? `정답은 ${String(+q.a.toFixed(Math.abs(q.a) < .1 ? 5 : 3)).replace('-', '−')}${d.got != null ? ` (내 답 ${esc(d.got)})` : ''}` : '틀렸어요. 색이 칠해진 답을 확인하세요.'}</b></p>${q.how ? `<p>${q.how}</p>` : ''}</div>${d.right || q.again ? '' : whyBox(q)}<div><button class="b p" data-a="next" id="nx">${ses.i + 1 < ses.qs.length ? '다음 문제' : '결과 보기'}</button></div>${rpB('q|' + q.key)}` : '<div><button class="b s" data-a="idk">아직 모르겠어요</button></div>'}</div></section>`;
   }
 };
-function clock() { const e = document.getElementById('clock'); if (!e || !ses || ses.k === 'place') return; if (poOn() && ses.k !== 'test') { const t = ses.step === 'end' ? '' : mss(poLeft()); e.title = '쉬는 시간까지'; e.setAttribute('aria-label', '쉬는 시간까지 남은 시간'); e.innerHTML = t && `<small>쉬는 시간까지</small> ${t}`; return; } if (ses.k !== 'test') { const t = ses.step === 'end' ? '' : mss(Math.max(0, (Date.now() - ses.t0) / 1000)); e.title = '지난 시간'; e.setAttribute('aria-label', '지난 시간'); e.innerHTML = t && `<small>지난 시간</small> ${t}`; return; } const l = (ses.lim || BLOCK) * 60 - Math.floor((Date.now() - ses.t0) / 1000); e.textContent = ses.step === 'end' ? '' : l > 0 ? Math.floor(l / 60) + ':' + String(l % 60).padStart(2, '0') : '시간 됐어요'; }
+function clock() { const e = document.getElementById('clock'); if (ses) poSet(); if (!e || !ses || ses.k === 'place') return; if (poOn() && ses.k !== 'test') { const t = ses.step === 'end' ? '' : mss(poLeft()); e.title = '쉬는 시간까지'; e.setAttribute('aria-label', '쉬는 시간까지 남은 시간'); e.innerHTML = t && `<small>쉬는 시간까지</small> ${t}`; return; } if (ses.k !== 'test') { const t = ses.step === 'end' ? '' : mss(Math.max(0, (Date.now() - ses.t0) / 1000)); e.title = '지난 시간'; e.setAttribute('aria-label', '지난 시간'); e.innerHTML = t && `<small>지난 시간</small> ${t}`; return; } const l = (ses.lim || BLOCK) * 60 - Math.floor((Date.now() - ses.t0) / 1000); e.textContent = ses.step === 'end' ? '' : l > 0 ? Math.floor(l / 60) + ':' + String(l % 60).padStart(2, '0') : '시간 됐어요'; }
 function render() {
   if (!S.cfg) view = 'setup'; if (S.tm) swStop();
   if (S.cfg) { fmSync(); plan(); if (!ses && !S.lk && lkAuto()) view = 'lkhome'; }
@@ -2726,6 +2729,7 @@ const ACT = {
   go: v => { if (v === 'paper') pv = { id: '', del: 0, said: '' }; go(v); }, start: v => begin(S.plan.items[+v], +v), quit() {
     if (ses && ses.kn && ses.step !== 'end' && !ses.i && knT(ses.kn)) { S.knt.c[ses.kn]--; save(); } // 한 문제도 안 풀고 나가면 본 것으로 세지 않는다
     if (ses && ses.k === 'review' && ses.step !== 'end' && ses.i && !S.tm) { const L = S.log[day()] = S.log[day()] || {}, s = BY[ses.qs[ses.i].u].s; L[s] = (L[s] || 0) + Math.min(60, Math.max(1, Math.round((Date.now() - ses.t0) / 60000))); save(); }
+    if (ses && ses.k === 'learn' && ses.step !== 'end' && !S.tm) { const m = Math.min(60, Math.floor((Date.now() - ses.t0) / 6e4)), s = BY[ses.u].s, L = S.log[day()] = S.log[day()] || {}; if (m) { L[s] = (L[s] || 0) + m; save(); } } // 단원을 하다가 나와도 공부한 시간은 남긴다
     if (ses && ses.k === 'fc' && S.fc && S.fc.i >= S.fc.ks.length && !Object.values(S.fc.r).some(v => v < 2)) { S.fc = null; save(); } if (ses && /^(voc|fc)$/.test(ses.k)) return go('words');
     if (ses && ses.hub && ses.k !== 'test') return go('hub');
     go(ses && ses.k === 'test' ? (/^(review|mx|lap|units)$/.test(ses.from) ? ses.from : 'today') : ses && ses.idx < 0 && ses.k === 'review' ? 'review' : 'today');
