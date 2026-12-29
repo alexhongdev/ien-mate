@@ -363,7 +363,7 @@ function plan() {
     autoFo();
     // 최근 7일 중 5일을 채웠으면 하루 한 칸 늘린다
     let full = 0; for (let i = 1; i <= 7; i++) if ((S.log[day(-i)] || {}).full) full++;
-    if (!S.cfg.fix && full >= 5 && S.levelDay <= day(-7) && S.level < S.cfg.max) { S.level++; S.levelDay = day(); }
+    if (!S.cfg.fix && full >= upD() && S.levelDay <= day(-7) && S.level < S.cfg.max) { S.level++; S.levelDay = day(); }
     const t = todo(); S.plan = { date: day(), less: S.cfg.fix || !total(t) || mint(t) < 20 ? 0 : mint(t) < 45 ? 1 : mint(t) < 70 ? 2 : 3, items: [] };
     S.plan.items = fill((total(t) ? [{ k: 'review' }] : []).concat(testDue() ? [{ k: 'test' }] : []), goal()); S.plan.items = ordP(S.plan.items); S.plan.ord = 2;
     save();
@@ -777,7 +777,7 @@ app.addEventListener('pointerout', e => { if (clH.on && e.pointerType === 'mouse
 app.addEventListener('contextmenu', e => { if (e.target.closest('[data-a=cell],[data-a=fcn]')) e.preventDefault(); });
 function cellBox() {
   const it = S.plan.items, n = it.filter(i => i.k === 'learn' || i.k === 'work').length, dn = it.filter(i => (i.k === 'learn' || i.k === 'work') && i.done).length;
-  return `<div class="cel"><span><b>하루 공부 칸</b> <span class="sm mu">한 칸 25분</span></span><div class="row" style="gap:8px;flex-wrap:nowrap"><button class="b s" data-a="cell" data-v="-1" aria-label="한 칸 줄이기"${n <= Math.max(1, dn) ? ' disabled' : ''}>−</button><b class="tn" id="cln" style="min-width:3.4em;text-align:center" aria-live="polite">${n}칸</b><button class="b s" data-a="cell" data-v="1" aria-label="한 칸 늘리기"${n >= 30 ? ' disabled' : ''}>＋</button></div><span class="sm mu">약 <span id="clm">${hm(n * BLOCK)}</span> · ${S.cfg.fix ? '직접 정한 칸 수예요. 앱이 바꾸지 않아요.' : '앱이 맞춰요. 일주일에 5일을 다 채우면 한 칸씩, 8칸까지 늘어나요.'}${n > 8 ? '<br>많이 하는 날도 복습부터 하고, 두 칸마다 쉬어 주세요.' : ''}</span>${S.cfg.fix || n !== cell0() || cback() ? `<div class="row" style="gap:8px">${cback() ? '<button class="b s" data-a="cellundo">뒤로</button>' : ''}${S.cfg.fix ? '<button class="b s" data-a="cellauto">앱에 맡기기</button>' : ''}${S.cfg.fix || n !== cell0() ? `<button class="b s" data-a="cellreset">${cell0()}칸으로 초기화</button>` : ''}</div>` : ''}<span class="sm" role="status">${cmsg}</span></div>${lapLine()}`;
+  return `<div class="cel"><span><b>하루 공부 칸</b> <span class="sm mu">한 칸 25분</span></span><div class="row" style="gap:8px;flex-wrap:nowrap"><button class="b s" data-a="cell" data-v="-1" aria-label="한 칸 줄이기"${n <= Math.max(1, dn) ? ' disabled' : ''}>−</button><b class="tn" id="cln" style="min-width:3.4em;text-align:center" aria-live="polite">${n}칸</b><button class="b s" data-a="cell" data-v="1" aria-label="한 칸 늘리기"${n >= 30 ? ' disabled' : ''}>＋</button></div><span class="sm mu">약 <span id="clm">${hm(n * BLOCK)}</span> · ${S.cfg.fix ? '직접 정한 칸 수예요. 앱이 바꾸지 않아요.' : `앱이 맞춰요. 일주일에 ${upD()}일을 다 채우면 한 칸씩, 8칸까지 늘어나요.`}${n > 8 ? '<br>많이 하는 날도 복습부터 하고, 두 칸마다 쉬어 주세요.' : ''}</span>${S.cfg.fix || n !== cell0() || cback() ? `<div class="row" style="gap:8px">${cback() ? '<button class="b s" data-a="cellundo">뒤로</button>' : ''}${S.cfg.fix ? '<button class="b s" data-a="cellauto">앱에 맡기기</button>' : ''}${S.cfg.fix || n !== cell0() ? `<button class="b s" data-a="cellreset">${cell0()}칸으로 초기화</button>` : ''}</div>` : ''}<span class="sm" role="status">${cmsg}</span></div>${lapLine()}`;
 }
 // 1회독: 고른 범위의 단원을 모두 한 번 통과하는 데 드는 칸과 날짜. 과목 비율대로 나눠서 센다
 let lapN = 0, lapOp = 0, lapMsg = ''; // 0이면 지금 하루 칸 수
@@ -824,7 +824,7 @@ function lapBox() {
    근거: NCUK 안내(30주에 자율 학습 660시간, 수업 18시간 중 과목 12시간 → 과목마다 약 5시간), 영국 고등학교 안내(과목마다 5시간, 가장 높은 성적은 세 과목 20–25시간). B 아래는 거기서 낮춰 잡은 어림 */
 const AIMH = { 'A*': [20 / 3, 25 / 3], A: [5, 20 / 3], B: [4, 5], C: [3, 4], D: [2.5, 3], E: [2, 2.5], U: [2, 2.5] }, r5 = m => Math.round(m / 5) * 5;
 const khf = m => Math.max(.5, Math.round(m / BLOCK * 2) / 2), kn1 = n => +n.toFixed(1) + '칸', cdn = s => Math.max((S.cs && S.cs.d === day() && S.cs[s]) || 0, S.plan ? S.plan.items.filter(i => i.s === s && i.done && /^(learn|work)$/.test(i.k)).length : 0); // 공부량은 반 칸까지 센다
-const AIMW = { 'A*': [30, 45, 25], A: [40, 35, 25], B: [45, 30, 25] }, aimD = () => S.cfg.aimd || 6;
+const AIMW = { 'A*': [30, 45, 25], A: [40, 35, 25], B: [45, 30, 25] }, aimD = () => 7 - rdR().length; // 공부하는 날은 알림의 요일 하나로 정한다
 // 과목마다 그 과목의 목표로 센다. 두 등급 이상 올려야 하거나 시험이 8주 안이면 권장, 아니면 평균에 맞춘다
 /* 시험 날짜 칸과, 날짜로 정한 집중할 과목. 기준은 실제로 오늘 계획을 짜는 비율이다 */
 const exIn = (id, ex, L) => `<div class="exi">${L.map(s => `<label class="${s}"><b class="nm">${nmW(s)}</b><input type="date" id="${id}-${s}" value="${esc(ex[s] || '')}" aria-label="${SUBJECTS[s].ko} 시험 날짜"></label>`).join('')}</div>`;
@@ -859,11 +859,11 @@ function aimCard() {
 }
 function aimView() {
   const a = aimOf(), c = S.cfg, day1 = h => kn1(khf(h * 60 / a.d) * 3), hq2 = n => `<span class="sm mu">${hm(r5(n * BLOCK))}</span>`, av = Math.round(a.a * 2) / 2, m = a.m, nx = Math.min(m, Math.max(1, av + 1)), wks = Math.ceil(m - Math.max(1, av)), all = SK.every(s => c.tar[s] === c.tar[SK[0]]) ? c.tar[SK[0]] : '';
-  const mix = a.near ? [15, 60, 25] : AIMW[a.top] || AIMW.B, hw = a.hw, us = UNITS.filter(u => u.sem), ok = us.filter(okd).length, chip = n => `<button class="chip" data-a="aimd" data-v="${n}" aria-pressed="${n === a.d}">주 ${n}일</button>`;
+  const mix = a.near ? [15, 60, 25] : AIMW[a.top] || AIMW.B, hw = a.hw, us = UNITS.filter(u => u.sem), ok = us.filter(okd).length;
   const row = (t, x) => `<li><b>${t}</b> ${x}</li>`;
   const need = { 'A*': ['80% 이상', '열 문제에서 둘까지만 틀릴 수 있어요.', '85%'], A: ['70% 이상', '열 문제에서 셋까지 틀려도 돼요.', '75%'], B: ['60% 이상', '열 문제에서 넷까지 틀려도 돼요.', '65%'] }[a.top];
   return `<section class="w gap" style="gap:36px">${backB()}<div class="gap" style="gap:6px"><h1>목표까지 공부량</h1><p class="mu">수업 말고 혼자 공부하는 양이에요. 한 칸은 25분이에요. 과제와 이 앱에서 하는 공부는 들어가고, 수업과 영어 과목은 빠져요.</p></div>
-  <div class="mock gap" style="gap:18px"><h2>내 목표로 계산하면</h2><p>${SK.map(s => `<span class="${s}"><span class="nm">${nmW(s)}</span> ${c.cur[s]} → <b>${c.tar[s]}</b></span>`).join(' · ')}</p><div class="row" role="group" aria-label="일주일에 공부할 날">${[5, 6, 7].map(chip).join('')}</div>
+  <div class="mock gap" style="gap:18px"><h2>내 목표로 계산하면</h2><p>${SK.map(s => `<span class="${s}"><span class="nm">${nmW(s)}</span> ${c.cur[s]} → <b>${c.tar[s]}</b></span>`).join(' · ')}</p><div class="gap" style="gap:8px"><p class="sm">공부하는 날</p>${rdChips()}</div>
   <div class="aim2"><div${a.avg ? ' class="on"' : ''}><span class="sm">하루 평균</span><b>${kn1(a.lo)}</b>${hq2(a.lo)}<span class="sm mu">학기 내내 꾸준히 지킬 양</span></div><div${a.rec ? ' class="on"' : ''}><span class="sm">권장</span><b>${kn1(a.hi)}</b>${hq2(a.hi)}<span class="sm mu">올릴 등급이 많거나 시험이 가까울 때</span></div></div>
   <p>${a.near ? '<b>세 과목 시험이 모두 8주 안이라 권장 쪽에 맞추세요.</b>' : a.rec && !a.nr.length ? '<b>세 과목 모두 두 등급 이상 올려야 해서 권장 쪽에 맞추세요.</b>' : a.avg ? '<b>지금은 하루 평균만 지켜도 돼요.</b> 시험이 8주 안으로 들어오면 권장으로 올리세요.' : `<b>${a.R.map(x => SUBJECTS[x.s].ko).join(', ')}${a.rec ? '은 모두 권장 쪽에 맞추세요.' : '만 권장, 나머지는 평균에 맞추세요.'}</b> ${a.nr.length ? '시험이 8주 안이거나 ' : ''}두 등급 이상 올려야 하는 과목이라 그래요. 합치면 하루 <b>${kn1(m)}</b>이에요.`}${a.left > 0 ? ` 가장 가까운 시험까지 ${a.left}일 동안 모두 약 ${Math.round(m * a.left * a.d / 7)}칸이 돼요.` : ''}</p>
   <div class="gap"><h3>과목별 하루 공부량</h3>${aimRows(a)}<p class="sm mu">과목마다 그 과목의 목표 등급으로 계산했어요. 굵은 숫자가 지금 맞출 양이고, 막대는 오늘 끝낸 칸이에요. 목표 탭의 과목 비율은 오늘 순서를 짤 때 쓰는 것이라 이 양과 조금 다를 수 있어요.</p></div><div class="row"><button class="b s" data-a="go" data-v="ratio">목표 등급 바꾸기</button></div></div>
@@ -900,7 +900,6 @@ const RACT = {
     if (F.length >= SK.length) { F = []; foSaid = '세 과목을 다 골라서 골고루로 돌아왔어요.'; }
     S.fo = F.length ? { d: day(), s: F } : null; replan(); save(); const y = scrollY; render(); scrollTo(0, y); foSaid = ''; app.querySelector(`[data-a=focus][data-v="${v}"]`)?.focus({ preventScroll: true }); },
   focx(v) { S.fo.x = v; replan(); save(); const y = scrollY; render(); scrollTo(0, y); app.querySelector(`[data-a=focx][data-v="${v}"]`)?.focus({ preventScroll: true }); },
-  aimd(v) { S.cfg.aimd = +v; save(); render(); app.querySelector(`[data-a=aimd][data-v="${v}"]`)?.focus({ preventScroll: true }); },
   rng(v) { S.cfg.rng = v === 'all' ? v : +v; replan(); save(); const y = scrollY; render(); scrollTo(0, y); app.querySelector(`[data-a=rng][data-v="${v}"]`)?.focus({ preventScroll: true }); },
   lapset(v) { // 끝낸 칸은 그대로 두고 하루 칸 수를 바꾼다
     const was = cst(), it = S.plan.items, c = i => i.k === 'learn' || i.k === 'work', N = +v;
@@ -986,6 +985,7 @@ const wkNt = () => `<div class="gap" style="gap:8px"><h2>마감 알림 받기</h
    아직 안 골랐으면 전에 1회독 계산에서 고른 일수(기본 5일)에 맞춰 짐작하고, 알림을 이미 받는 사람은 받던 대로 매일로 본다 */
 const rdR = () => { const o = S.rd || {}, r = Array.isArray(o.r) ? o.r : []; return o.v || r.length || ntOn() ? r : { 3: [0, 2, 4, 6], 6: [0], 7: [] }[S.cfg?.lap?.d] || [0, 6]; };
 const rdO = () => ({ t: '20:00', ...(S.rd || {}), r: rdR() }), vrO = () => { const o = S.vr || {}; return { t: '21:00', ...o, r: o.v || o.r?.length ? o.r : rdR() }; };
+const upD = () => Math.min(5, 7 - rdR().length); // 일주일에 이만큼 채우면 칸이 하나 는다. 공부하는 날이 적으면 그날들을 다 채우면 된다
 const dRest = () => rdR().includes(new Date().getDay());
 const dSay = (n = '') => { const r = rdR(), c = n ? ` 하루 ${n}칸씩` : ''; return !r.length ? n ? `쉬는 날 없이 매일 ${n}칸씩` : '매일' : r.length === 1 ? `${rsSay(r)}만 쉬고${c}` : r.length === 2 ? `${rsSay(r)}은 쉬고${c}` : `${WDO.filter(i => !r.includes(i)).map(i => WD[i]).join('·')}요일에만${c}`; };
 const rdChips = () => `<div class="row" role="group" aria-label="공부하는 날" style="gap:8px">${WDO.map(i => `<button type="button" class="chip" data-a="rdd" data-v="${i}" aria-pressed="${!rdR().includes(i)}">${WD[i]}</button>`).join('')}</div>`;
@@ -2604,7 +2604,7 @@ const V = {
     ${P.length ? '<div class="set sm mu"><span></span><span>지금 예상</span><span>목표</span></div>' : '<p>위에서 과목을 고르면 여기에 하나씩 나와요.</p>'}${P.map(s => `<div class="set ${s}"><span class="nm">${nmW(s)}</span>${sel('cur-' + s, c.cur[s], g).replace('<select', '<select aria-label="' + SUBJECTS[s].ko + ' 지금 예상 성적"')}${sel('tar-' + s, c.tar[s], tarG(c.cur[s])).replace('<select', '<select aria-label="' + SUBJECTS[s].ko + ' 목표 성적"')}</div>`).join('')}${P.length ? TARN : ''}</div>
     <div class="gap" style="gap:10px">${degBox('deg', c.deg, '대학에서 전공할 학과')}<div class="maj" id="degn" aria-live="polite">${degNote(DEG[c.deg] || DEG.none)}</div><p class="sm mu">학과마다 원하는 과목이 달라요. 위에서 고른 과목과 맞는지 확인하세요.</p></div>
     ${(ok3 ? SK : []).map(s => s === MS ? `<label class="f">수학은 어디서부터 할까요?${sel('base', String(+!!c.base), [['0', `바로 ${SUBJECTS[MS].en}부터`], ['1', '기초부터 차근차근 (오랜만이거나 처음이면)']])}</label>` : s === 'econ' ? `<label class="f">경제는 어디서부터 할까요?${sel('eb', S.cfg ? (eb() ? '2' : '1') : '2', [['2', '경제 기초부터 (처음이거나 어려우면)'], ['1', S.cfg && !ez() ? '바로 본 과정부터' : '본 과정부터, 단원마다 쉬운 단계 먼저']])}</label>` : B0(s).length ? `<label class="f">${s === 'fm' ? 'Further Maths는' : bName(s) + '은'} 어디서부터 할까요?${sel('gb-' + s, S.cfg ? String(+bOn(s)) : s === 'fm' ? '0' : '1', s === 'fm' ? [['0', '바로 Further Maths부터'], ['1', '앞의 수학 다지기부터 (행렬, 벡터, 미분이 헷갈리면)']] : [['1', `${bName(s)} 기초부터 (처음이거나 어려우면)`], ['0', S.cfg && !ez() ? '바로 본 과정부터' : '본 과정부터, 단원마다 쉬운 단계 먼저']])}</label>` : '').join('\n    ')}
-    <label class="f">하루에 할 25분 공부${sel('level', String(S.level), Array.from({ length: Math.max(30, S.level) }, (_, i) => i + 1).map(n => [String(n), `${n}칸 (약 ${Math.floor(n * 25 / 60) ? Math.floor(n * 25 / 60) + '시간' + (n * 25 % 60 ? ' ' : '') : ''}${n * 25 % 60 ? n * 25 % 60 + '분' : ''})${n === 3 ? ' · 처음이면 추천' : ''}`]))}<span class="sm mu" style="font-weight:400">1칸부터 30칸까지 고를 수 있어요. 8칸보다 적게 고르면 일주일에 5일을 채울 때마다 한 칸씩, 8칸까지 자동으로 늘어요. 9칸부터는 고른 그대로 있어요.</span></label>
+    <label class="f">하루에 할 25분 공부${sel('level', String(S.level), Array.from({ length: Math.max(30, S.level) }, (_, i) => i + 1).map(n => [String(n), `${n}칸 (약 ${Math.floor(n * 25 / 60) ? Math.floor(n * 25 / 60) + '시간' + (n * 25 % 60 ? ' ' : '') : ''}${n * 25 % 60 ? n * 25 % 60 + '분' : ''})${n === 3 ? ' · 처음이면 추천' : ''}`]))}<span class="sm mu" style="font-weight:400">1칸부터 30칸까지 고를 수 있어요. 8칸보다 적게 고르면 일주일에 ${S.cfg ? upD() : 5}일을 채울 때마다 한 칸씩, 8칸까지 자동으로 늘어요. 9칸부터는 고른 그대로 있어요.</span></label>
     ${P.length ? `<div class="gap" style="gap:10px"><h2>가장 가까운 시험 날짜</h2><p class="sm mu">몰라도 돼요. 넣으면 시험이 가까운 과목에 시간을 더 줘요. 나중에 목표 탭에서 바꿀 수 있어요.</p>${exIn('ex', c.ex || {}, P)}</div>` : ''}
     <div class="row"><button class="b p"${pkd().length !== 3 ? ' disabled' : ''}>${S.cfg ? '다 했어요' : '오늘 할 공부 받기'}</button>${S.cfg || ok3 ? '' : `<span class="sm mu">과목을 ${3 - P.length}개 더 고르면 시작할 수 있어요.</span>`}${S.cfg ? '<span class="sm mu" id="sok" role="status">고르면 바로 저장돼요.</span>' : ''}</div></form>${S.cfg ? resetBox(1) : ''}</section>`;
   },
