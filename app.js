@@ -8,7 +8,7 @@ const COURSE = { econ: ['사례 보고서', 40], biz: ['창업 프로젝트와 �
 /* 과목은 일곱 개 중 세 개를 고른다(S.cfg.subs). UNITS에는 고른 과목의 단원만 남고, 안 고른 과목의 기록은 S.off에 보관했다가 다시 고르면 돌아온다.
    Integrated와 Technical은 함께 들을 수 없어서, 겹치는 단원은 하나를 같이 쓰고 고른 쪽의 이름을 단다. TS: Technical에도 있는 수학 단원의 순서와 학기 */
 const DSUB = ['math', 'econ', 'biz'], ALLS = Object.keys(SUBJECTS), U0 = ALLU.map(u => [u, u.s, u.sem, u.paper]), HK = Object.keys(HQ);
-const TS = [['m1', 'm2', 'm4', 'm13', 'm5', 'm15', 't14', 'm3', 't15', 't1', 't2', 'm9', 'm14', 't3', 'm10', 'm16', 't16', 'm11', 'm12', 'm17'], ['t4', 't5', 'n1', 'n5', 't6', 'n2', 't7', 't8', 'n3', 'n4', 't9', 't10', 't11', 'm6', 'm7', 't12', 't17', 't13']];
+const TS = [['m1', 'm2', 'm4', 'm18', 'm13', 'm5', 'm15', 't14', 'm3', 't15', 't1', 't2', 'm9', 'm14', 't3', 'm10', 'm16', 't16', 'm11', 'm12', 'm17'], ['t4', 't5', 'n1', 'n5', 't6', 'n2', 't7', 't8', 'n3', 'n4', 't9', 't10', 't11', 'm6', 'm7', 't12', 't17', 't13']];
 let SK = DSUB, MS = 'math', GSUB = [], FB = [], FE = [], ACTU = new Set(), pick3 = null;
 const subsOk = a => Array.isArray(a) && a.length === 3 && new Set(a).size === 3 && a.every(x => SUBJECTS[x]) && !(a.includes('math') && a.includes('tech'));
 const HQK = () => HK.filter(id => HQ[id].p.every(p => ACTU.has(p.u))), ES = () => ESSAYS.filter(x => SK.includes(x.s));

@@ -20615,3 +20615,671 @@ const WCK = {
   etc: ['안내에 나온 것을 모두 했어요', '분량이나 단어 수를 지켰어요', '남의 자료에 출처를 적었어요', '맞춤법과 숫자를 다시 봤어요', '내는 방법과 시각을 확인했어요']
 };
 
+;
+/* Integrated Maths 1학기 추가 단원:
+   m18 부분분수와 미정계수법 (Partial fractions & undetermined coefficients)
+   m19 속도와 가속도 (Velocity and acceleration)
+   기존 단원 ID(m1~m17)와 학습 기록을 건드리지 않고 1학기에 자연스럽게 끼워 넣는다. */
+{
+const F = (a, b) => `<span class="fr"><i>${a}</i><i>${b}</i></span>`;
+const n = (x, d = 2) => String(+(+x).toFixed(d)).replace('-', '−');
+const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = a => a[R(0, a.length - 1)];
+const poly = (c, v = 'x') => {
+  const N = c.length - 1, S = ['', '', '²', '³', '⁴'];
+  let o = '';
+  c.forEach((k, i) => {
+    const p = N - i;
+    if (!k) return;
+    const a = Math.abs(k);
+    const t = (a === 1 && p ? '' : n(a, 3)) + (p ? v + S[p] : '');
+    o += o ? (k < 0 ? ' − ' : ' + ') + t : (k < 0 ? '−' : '') + t;
+  });
+  return o || '0';
+};
+const br = r => r === 0 ? 'x' : `(x ${r > 0 ? '−' : '+'} ${Math.abs(r)})`;
+const lin = r => r === 0 ? 'x' : `x ${r > 0 ? '−' : '+'} ${Math.abs(r)}`;
+const J = t => (typeof hvJ === 'function' ? hvJ(t) : t);
+const Y = (q, ko, ...p) => ({
+  q, ko,
+  parts: p.map(([pq, pko, a, how, tol]) => ({ q: pq, ko: J(pko), a, how: J(how), ...(tol ? { tol } : {}) }))
+});
+const insertAfter = (afterId, unit) => {
+  const i = UNITS.findIndex(u => u.id === afterId);
+  if (i >= 0) UNITS.splice(i + 1, 0, unit);
+  else UNITS.push(unit);
+};
+
+/* ---------- 1. 단원 등록 (UNITS) ---------- */
+insertAfter('m4', {
+  id: 'm18', s: 'math', sem: 1, paper: 0,
+  t: '부분분수와 미정계수법', en: 'Partial fractions & undetermined coefficients', graph: 'pfSplit',
+  body: [
+    '<b>미정계수법(method of undetermined coefficients)</b>은 항등식(≡)에서 아직 모르는 계수 A, B, C를 <b>수치 대입법</b>이나 <b>계수 비교법</b>으로 구하는 방법이에요.',
+    '<b>부분분수(partial fractions)</b>는 분모가 곱으로 된 분수식을 간단한 분수들의 합으로 떼어 놓는 기술이에요. 중근 (x − a)²이 있으면 <b>(x − a)와 (x − a)² 항을 둘 다</b> 써야 해요.',
+    '분자의 차수가 분모의 차수보다 크거나 같으면(<b>가분수식</b>) 먼저 <b>다항식 긴 나눗셈</b>으로 몫을 꺼낸 뒤, 남은 진분수식만 부분분수로 나눠요.'
+  ],
+  terms: [
+    ['partial fractions', '부분분수'],
+    ['method of undetermined coefficients', '미정계수법'],
+    ['identity', '항등식 (≡)'],
+    ['equating coefficients', '계수 비교법'],
+    ['substitution method', '수치 대입법'],
+    ['repeated linear factor', '중근인 일차인수 (x − a)²'],
+    ['proper algebraic fraction', '진분수식 (분자 차수 < 분모 차수)'],
+    ['improper algebraic fraction', '가분수식 (분자 차수 ≥ 분모 차수)']
+  ],
+  sent: 'Multiply through by the denominator, then substitute convenient values of x or equate coefficients.',
+  gen: ['imUcPoly', 'imPf2', 'imPfRep', 'imPfImp'],
+  hard: ['imPfRep', 'imPfImp'],
+  q: [
+    [
+      `Which is the correct partial fraction form for ${F('3x + 2', '(x − 1)(x + 2)²')}?`,
+      `${F('3x + 2', '(x − 1)(x + 2)²')}의 알맞은 부분분수 꼴은?`,
+      [
+        `${F('A', 'x − 1')} + ${F('B', 'x + 2')} + ${F('C', '(x + 2)²')}`,
+        `${F('A', 'x − 1')} + ${F('B', '(x + 2)²')}`,
+        `${F('A', 'x − 1')} + ${F('Bx + C', 'x + 2')}`,
+        `${F('A', 'x − 1')} + ${F('B', 'x + 2')}`
+      ],
+      '중근 (x + 2)²이 있으면 1제곱 분모 (x + 2)와 2제곱 분모 (x + 2)²을 둘 다 써야 해요.'
+    ],
+    [
+      `What should you do FIRST to write ${F('x² + 4x + 5', '(x + 1)(x + 2)')} in partial fractions?`,
+      `${F('x² + 4x + 5', '(x + 1)(x + 2)')}을 부분분수로 바꿀 때 가장 먼저 할 일은?`,
+      [
+        'Divide the numerator by the denominator (it is improper)',
+        'Set it equal to A/(x + 1) + B/(x + 2) directly',
+        'Differentiate the numerator and denominator',
+        'Substitute x = 0 immediately'
+      ],
+      '분자와 분모가 둘 다 이차식(가분수식)이라 먼저 긴 나눗셈으로 몫 1을 꺼내야 해요.'
+    ],
+    [
+      'If 2x² + 5x − 3 ≡ A(x + 1)² + B(x + 1) + C for all x, what is A?',
+      '모든 x에 대해 2x² + 5x − 3 ≡ A(x + 1)² + B(x + 1) + C일 때 A는?',
+      ['2', '5', '−3', '1'],
+      '양변의 x² 계수를 비교(equating coefficients)하면 바로 A = 2예요.'
+    ],
+    [
+      `In 5x + 1 ≡ A(x + 2) + B(x − 1), which value of x removes B immediately?`,
+      '5x + 1 ≡ A(x + 2) + B(x − 1)에서 B를 바로 없애는 x 값은?',
+      ['x = 1', 'x = −2', 'x = 0', 'x = −1'],
+      'x = 1을 넣으면 (x − 1) = 0이 되어 B 항이 사라지고 6 = 3A, A = 2가 바로 나와요.'
+    ],
+    [
+      `After finding A = 2 and B = 3 for ${F('5x + 1', '(x − 1)(x + 2)')}, how should you leave the final answer?`,
+      `A = 2, B = 3을 구한 뒤 최종 답은 어떻게 남겨야 할까요?`,
+      [
+        `${F('2', 'x − 1')} + ${F('3', 'x + 2')}`,
+        `${F('5x + 1', '(x − 1)(x + 2)')}`,
+        'A = 2, B = 3 only',
+        `${F('5', '(x − 1)(x + 2)')}`
+      ],
+      '부분분수는 떼어 놓은 식 자체가 답이에요. 다시 통분해서 합치지 마세요.'
+    ]
+  ]
+});
+
+insertAfter('m12', {
+  id: 'm19', s: 'math', sem: 1, paper: 0,
+  t: '속도와 가속도', en: 'Velocity and acceleration', graph: 'kinVA',
+  body: [
+    '시간 t에 따른 변위 s(t)를 미분하면 <b>속도 v = ds/dt</b>, 속도를 한 번 더 미분하면 <b>가속도 a = dv/dt = d²s/dt²</b>예요.',
+    '반대로 가속도를 적분하면 속도(v = ∫ a dt), 속도를 적분하면 변위(s = ∫ v dt)가 돼요. 이때 꼭 <b>적분상수 + C</b>를 붙이고 초기 조건(t = 0)으로 C를 구해요.',
+    '<b>순간 정지(instantaneously at rest)</b>는 v = 0, <b>최대·최소 속도</b>는 a = dv/dt = 0이에요. <b>이동 거리(distance travelled)</b>는 v = 0인 순간을 기준으로 구간을 나눠 각각 절댓값을 더해요.'
+  ],
+  terms: [
+    ['displacement', '변위 (s, 방향이 있는 위치 변화)'],
+    ['velocity', '속도 (v = ds/dt, 방향이 있는 빠르기)'],
+    ['acceleration', '가속도 (a = dv/dt = d²s/dt²)'],
+    ['speed', '속력 (|v|, 방향 없는 크기)'],
+    ['instantaneously at rest', '순간 정지 상태 (v = 0)'],
+    ['initial velocity', '처음 속도 (t = 0일 때의 v)'],
+    ['distance travelled', '실제 이동 거리'],
+    ['deceleration', '감속 (속도와 반대 방향의 가속도)']
+  ],
+  sent: 'The particle is instantaneously at rest when v = ds/dt = 0.',
+  gen: ['imKinDiff', 'imKinInt', 'imKinDist', 'imKinMaxV'],
+  hard: ['imKinInt', 'imKinDist'],
+  q: [
+    [
+      'A particle has displacement s = t³ − 6t² + 5t. What condition finds when it is instantaneously at rest?',
+      '변위가 s = t³ − 6t² + 5t일 때, 순간 정지하는 시각을 찾는 조건은?',
+      ['v = ds/dt = 0', 's = 0', 'a = dv/dt = 0', 't = 0'],
+      '순간 정지(instantaneously at rest)는 속도가 0인 순간이므로 v = ds/dt = 0을 풀어야 해요.'
+    ],
+    [
+      'To find the time when the velocity v(t) of a particle is at its maximum, which equation do you solve?',
+      '속도 v(t)가 최대가 되는 시각을 찾으려면 어떤 식을 풀어야 할까요?',
+      ['a = dv/dt = 0', 'v = 0', 's = 0', '∫ v dt = 0'],
+      '속도의 최댓값·최솟값은 속도의 변화율인 가속도 a = dv/dt = 0일 때 나와요.'
+    ],
+    [
+      'A particle starts from rest at the origin O. What are its initial values at t = 0?',
+      '물체가 원점 O에서 정지 상태로 출발했다면 t = 0일 때의 값은?',
+      ['s = 0 and v = 0', 's = 0 and a = 0', 'v = 0 and a = 0', 's = 1 and v = 0'],
+      '"starts from rest"는 v(0) = 0, "at the origin O"는 s(0) = 0이라는 뜻이에요.'
+    ],
+    [
+      'A particle moves with v = 2t − 4 from t = 0 to t = 3. Why is the total distance NOT equal to ∫₀³ v dt?',
+      'v = 2t − 4로 t = 0부터 t = 3까지 움직일 때, 이동 거리가 ∫₀³ v dt와 다른 까닭은?',
+      [
+        'The particle reverses direction at t = 2 where v = 0',
+        'Acceleration is not constant',
+        'Velocity is always positive',
+        'Integration cannot find distance'
+      ],
+      't = 2에서 v = 0이 되어 방향이 바뀌어요. 0~2초와 2~3초로 나눠서 각각의 거리를 더해야 해요.'
+    ],
+    [
+      'If a = 6t − 2 and v = 5 when t = 0, what is v(t)?',
+      'a = 6t − 2이고 t = 0일 때 v = 5라면 v(t)는?',
+      ['3t² − 2t + 5', '3t² − 2t', '6t² − 2t + 5', '6'],
+      'v = ∫ (6t − 2) dt = 3t² − 2t + C. t = 0일 때 v = 5이므로 C = 5예요.'
+    ]
+  ]
+});
+
+/* ---------- 2. 단원 설명 (LESSONS) ---------- */
+LESSONS.m18 = {
+  secs: [
+    ['미정계수법: 계수 비교법과 수치 대입법', [
+      '<b>항등식(identity, ≡)</b>은 어떤 x를 넣어도 양변이 항상 같은 식이에요. 아직 모르는 계수 A, B, C를 정하는 방법이 <b>미정계수법(method of undetermined coefficients)</b>이에요.',
+      '도구는 딱 두 가지예요. ① <b>수치 대입법(substitution)</b>: 괄호가 0이 되는 x 값을 넣어 한 문자를 바로 구해요. ② <b>계수 비교법(equating coefficients)</b>: 양변의 x², x, 상수항의 계수를 각각 같게 놓아요.',
+      '실전에서는 둘을 섞어 쓰면 가장 빨라요. 먼저 수치 대입법으로 쉽게 구할 수 있는 문자를 찾고, 남은 문자는 최고차항(x²) 계수 비교로 마무리하세요.'
+    ]],
+    ['서로 다른 일차인수 (2개·3개)', [
+      `${F('px + q', '(x − a)(x − b)')} ≡ ${F('A', 'x − a')} + ${F('B', 'x − b')}처럼 분모가 서로 다른 일차식의 곱이면 각 인수마다 상수 분자를 하나씩 올려요.`,
+      '양변에 분모 (x − a)(x − b)를 곱하면 px + q ≡ A(x − b) + B(x − a)가 돼요. x = a를 넣으면 B가 사라져 A가, x = b를 넣으면 A가 사라져 B가 바로 나와요.',
+      `분모가 일차인수 3개의 곱이면 ${F('A', 'x − a')} + ${F('B', 'x − b')} + ${F('C', 'x − c')}로 놓고 세 근을 차례로 대입하면 돼요.`
+    ]],
+    ['중근이 있는 분모 (x − a)²', [
+      `분모에 (x − a)²처럼 거듭제곱된 일차인수(repeated linear factor)가 있으면 <b>1제곱과 2제곱 항을 둘 다</b> 써야 해요.`,
+      `<span class="mx">${F('px² + qx + r', '(x − a)(x − b)²')} ≡ ${F('A', 'x − a')} + ${F('B', 'x − b')} + ${F('C', '(x − b)²')}</span>`,
+      '분모를 곱한 뒤 x = a를 넣으면 A, x = b를 넣으면 C가 바로 나와요. 마지막 B는 양변의 <b>x² 계수를 비교</b>(p = A + B)하거나 x = 0 같은 쉬운 수를 넣어 구해요.'
+    ]],
+    ['가분수식: 긴 나눗셈부터', [
+      '분자의 차수가 분모의 차수보다 크거나 같으면 <b>가분수식(improper algebraic fraction)</b>이에요. 이 상태로 바로 부분분수를 놓으면 식이 맞지 않아요.',
+      `예를 들어 ${F('2x² + 5x + 1', '(x + 1)(x + 2)')}은 분자·분모가 모두 2차식이에요. 먼저 분모를 x² + 3x + 2로 전개해 <b>긴 나눗셈</b>을 하면 몫이 2, 나머지가 −x − 3이에요.`,
+      `그다음 몫을 앞에 쓰고, 남은 진분수식만 부분분수로 나눠요: 2 + ${F('A', 'x + 1')} + ${F('B', 'x + 2')}. (최고차항 계수를 바로 보고 몫 k를 잡는 미정계수법도 가능해요.)`
+    ]]
+  ],
+  ex: [
+    [
+      `Express ${F('7x − 1', '(x − 1)(x + 2)')} in partial fractions.`,
+      '서로 다른 일차인수 2개인 경우예요.',
+      [
+        [`${F('7x − 1', '(x − 1)(x + 2)')} ≡ ${F('A', 'x − 1')} + ${F('B', 'x + 2')}`, '분모 인수마다 상수 분자 하나씩 놓아요.'],
+        ['7x − 1 ≡ A(x + 2) + B(x − 1)', '양변에 (x − 1)(x + 2)를 곱해요.'],
+        ['x = 1 → 6 = 3A → A = 2', 'x = 1을 넣어 B를 없애요.'],
+        ['x = −2 → −15 = −3B → B = 5', 'x = −2를 넣어 A를 없애요.'],
+        [`${F('2', 'x − 1')} + ${F('5', 'x + 2')}`, '떼어 놓은 꼴 그대로가 답이에요.']
+      ]
+    ],
+    [
+      `Express ${F('5x + 1', '(x − 1)(x + 1)²')} in partial fractions.`,
+      '중근 (x + 1)²이 있는 경우예요.',
+      [
+        [`${F('A', 'x − 1')} + ${F('B', 'x + 1')} + ${F('C', '(x + 1)²')}`, '(x + 1)과 (x + 1)² 항을 둘 다 써요.'],
+        ['5x + 1 ≡ A(x + 1)² + B(x − 1)(x + 1) + C(x − 1)', '양변에 (x − 1)(x + 1)²을 곱해요.'],
+        ['x = 1 → 6 = 4A → A = 3/2', 'x = 1을 넣어 A를 구해요.'],
+        ['x = −1 → −4 = −2C → C = 2', 'x = −1을 넣어 C를 구해요.'],
+        ['x² 계수 비교: 0 = A + B → B = −3/2', '남은 B는 x² 계수 비교로 바로 구해요.'],
+        [`${F('3', '2(x − 1)')} − ${F('3', '2(x + 1)')} + ${F('2', '(x + 1)²')}`, '분수 계수는 분모로 내려 깔끔하게 써요.']
+      ]
+    ],
+    [
+      `Express ${F('x² + 3x + 5', '(x + 1)(x + 2)')} in partial fractions.`,
+      '분자·분모가 모두 이차식인 가분수식이에요.',
+      [
+        ['분모 전개: x² + 3x + 2', '분자(x² + 3x + 5)와 차수가 같아요.'],
+        [`${F('x² + 3x + 5', 'x² + 3x + 2')} = 1 + ${F('3', '(x + 1)(x + 2)')}`, '긴 나눗셈으로 몫 1, 나머지 3을 꺼내요.'],
+        ['3 ≡ A(x + 2) + B(x + 1)', '나머지 진분수식만 부분분수로 나눠요.'],
+        ['x = −1 → A = 3,  x = −2 → B = −3', '수치 대입법으로 A, B를 구해요.'],
+        [`1 + ${F('3', 'x + 1')} − ${F('3', 'x + 2')}`, '앞의 몫 1을 꼭 함께 써야 끝나요.']
+      ]
+    ]
+  ],
+  miss: [
+    '중근 (x − a)²이 있을 때 A/(x − a) 항을 빼먹고 B/(x − a)²만 쓰면 답이 나오지 않아요.',
+    '분자 차수 ≥ 분모 차수인 가분수식을 긴 나눗셈 없이 바로 진분수식처럼 놓는 실수가 아주 많아요.',
+    'A, B를 구한 뒤 다시 통분해 하나로 합치지 마세요. 떼어 놓은 식이 정답이에요.',
+    '수치 대입 후 계수 비교를 할 때 부호(−)나 상수항을 빠뜨리지 않았는지 x = 0 등으로 꼭 검산하세요.'
+  ]
+};
+
+LESSONS.m19 = {
+  secs: [
+    ['변위 → 속도 → 가속도 (미분)', [
+      '직선 위를 움직이는 물체의 위치 변화를 <b>변위(displacement, s)</b>라고 해요. 시간에 따른 변위의 변화율이 <b>속도(velocity, v)</b>, 속도의 변화율이 <b>가속도(acceleration, a)</b>예요.',
+      `<span class="mx">v = ${F('ds', 'dt')}, &nbsp;&nbsp; a = ${F('dv', 'dt')} = ${F('d²s', 'dt²')}</span>`,
+      '변위, 속도, 가속도는 모두 <b>방향(부호)</b>이 있어요. v > 0이면 양의 방향, v < 0이면 반대 방향으로 움직여요. 단위는 보통 m, m s⁻¹, m s⁻²를 써요.'
+    ]],
+    ['순간 정지(v = 0)와 최대·최소 속도(a = 0)', [
+      '문제에 <b>"instantaneously at rest(순간적으로 정지)"</b> 또는 "changes direction(방향을 바꾼다)"가 나오면 <b>v = 0</b>을 풀어요. 시간은 보통 t ≥ 0이므로 음수 t는 버려요.',
+      '<b>"maximum/minimum velocity(최대·최소 속도)"</b>를 물으면 속도의 미분인 <b>a = dv/dt = 0</b>을 풀어요. (변위의 최대·최소는 v = 0!)',
+      '속력(speed)은 방향을 뗀 크기 |v|예요. 예를 들어 v = −5 m s⁻¹이면 속력은 5 m s⁻¹예요.'
+    ]],
+    ['가속도 → 속도 → 변위 (적분과 초기 조건)', [
+      '가속도에서 속도로, 속도에서 변위로 거꾸로 올라갈 때는 <b>적분</b>을 써요.',
+      '<span class="mx">v = ∫ a dt + C₁, &nbsp;&nbsp; s = ∫ v dt + C₂</span>',
+      '적분상수 C를 구하려면 문제 속 <b>초기 조건(initial conditions)</b>을 읽어야 해요. "initially"는 t = 0, "starts from rest"는 v(0) = 0, "at the origin O"는 s(0) = 0이에요.'
+    ]],
+    ['변위(displacement) vs 이동 거리(distance travelled)', [
+      't = t₁부터 t = t₂까지의 <b>변위 변화</b>는 그냥 s(t₂) − s(t₁) = ∫ v dt예요. 앞으로 갔다가 되돌아오면 서로 상쇄돼요.',
+      '하지만 <b>실제 이동 거리(total distance travelled)</b>는 되돌아온 거리도 양수로 더해야 해요. ① 구간 안에서 <b>v = 0이 되는 시각 t₀</b>를 찾고, ② 구간을 t₁~t₀, t₀~t₂로 나눈 뒤, ③ 각 구간 변위의 <b>절댓값</b>을 더하세요.'
+    ]]
+  ],
+  ex: [
+    [
+      'A particle moves so that s = t³ − 6t² + 9t (t ≥ 0). Find when it is instantaneously at rest, and its acceleration at t = 2.',
+      '변위 식을 미분해 속도, 가속도, 정지 시각을 구해요.',
+      [
+        ['v = ds/dt = 3t² − 12t + 9', 's를 t에 대해 한 번 미분해요.'],
+        ['3(t − 1)(t − 3) = 0 → t = 1 s, t = 3 s', '순간 정지는 v = 0을 풀어요.'],
+        ['a = dv/dt = 6t − 12', 'v를 한 번 더 미분해 가속도를 구해요.'],
+        ['t = 2일 때 a = 6(2) − 12 = 0 m s⁻²', 't = 2를 대입하고 단위까지 써요.']
+      ]
+    ],
+    [
+      'A particle has acceleration a = 6t − 4. Initially it is at O with velocity 3 m s⁻¹. Find v(t) and s(t).',
+      '가속도를 적분하고 초기 조건으로 +C를 구해요.',
+      [
+        ['v = ∫ (6t − 4) dt = 3t² − 4t + C₁', '적분상수 C₁을 꼭 붙여요.'],
+        ['t = 0, v = 3 → C₁ = 3, so v = 3t² − 4t + 3', '초기 속도 조건을 대입해요.'],
+        ['s = ∫ (3t² − 4t + 3) dt = t³ − 2t² + 3t + C₂', '한 번 더 적분해요.'],
+        ['t = 0, s = 0 → C₂ = 0, so s = t³ − 2t² + 3t', '"at O"이므로 s(0) = 0이에요.']
+      ]
+    ],
+    [
+      'A particle has velocity v = 2t − 4. Find the total distance travelled between t = 0 and t = 3.',
+      '방향이 바뀌는 구간에서 실제 이동 거리를 구해요.',
+      [
+        ['v = 0 → 2t − 4 = 0 → t = 2', '0 < t < 3 안에서 방향이 바뀌는 시각을 찾아요.'],
+        ['s(t) = t² − 4t (C = 0으로 두어도 차이는 같아요)', 'v를 적분해 위치 함수를 구해요.'],
+        ['s(0) = 0, s(2) = −4, s(3) = −3', '양 끝과 t = 2에서의 위치를 계산해요.'],
+        ['거리 = |−4 − 0| + |−3 − (−4)| = 4 + 1 = 5 m', '각 구간의 이동 크기를 절댓값으로 더해요.']
+      ]
+    ]
+  ],
+  miss: [
+    '"distance travelled(이동 거리)"를 물었는데 v = 0에서 나누지 않고 s(t₂) − s(t₁)(변위)만 구하는 실수가 가장 많아요.',
+    '적분할 때 + C를 빼먹거나, 문제에 나온 초기 조건(initially, from rest, at O)을 대입하지 않는 실수.',
+    '"at rest(정지)"는 v = 0인데 s = 0으로 잘못 놓고 푸는 실수.',
+    '최대·최소 속도를 물었는데 a = dv/dt = 0 대신 v = 0을 푸는 실수.'
+  ]
+};
+
+/* ---------- 3. 핵심 한마디 & 멈춰서 답해 보기 (CORE) ---------- */
+CORE.m18 = [
+  '분모를 곱해 항등식을 만들고, 수치 대입법과 계수 비교법으로 A, B, C를 찾아요.',
+  [0, '미정계수법에서 계수를 구하는 두 가지 도구는 무엇인가요?', '괄호가 0이 되는 x를 넣는 수치 대입법과, x², x, 상수항의 계수를 맞추는 계수 비교법이에요.'],
+  [2, '분모에 (x − 3)²이 들어 있을 때 부분분수에 어떤 분모들을 써야 하나요?', '(x − 3)과 (x − 3)²을 둘 다 써야 해요.'],
+  [3, '분자의 차수가 분모의 차수보다 크거나 같으면 무엇부터 해야 하나요?', '먼저 다항식 긴 나눗셈으로 몫을 꺼내고, 남은 진분수식만 부분분수로 나눠요.']
+];
+
+CORE.m19 = [
+  '미분하면 s → v → a로 내려가고, 적분하면 a → v → s로 올라가요.',
+  [0, '변위 s(t)에서 속도 v(t)와 가속도 a(t)는 각각 어떻게 구하나요?', 'v = ds/dt(한 번 미분), a = dv/dt = d²s/dt²(두 번 미분)이에요.'],
+  [1, '"instantaneously at rest"와 "maximum velocity"는 각각 무엇을 0으로 놓나요?', '순간 정지는 v = 0, 최대 속도는 a = dv/dt = 0이에요.'],
+  [3, '구간 안에서 v = 0이 되는 순간이 있을 때, 이동 거리(distance travelled)는 어떻게 구하나요?', 'v = 0인 시각에서 구간을 나눈 뒤, 각 구간 변위의 절댓값을 모두 더해요.']
+];
+
+/* ---------- 4. 공식 모음 (FML) ---------- */
+FML.m18 = [
+  ['서로 다른 일차인수', `${F('px + q', '(x − a)(x − b)')} ≡ ${F('A', 'x − a')} + ${F('B', 'x − b')}`, '양변에 분모를 곱한 뒤 x = a, x = b를 대입해요'],
+  ['중근인 일차인수', `${F('px² + qx + r', '(x − a)(x − b)²')} ≡ ${F('A', 'x − a')} + ${F('B', 'x − b')} + ${F('C', '(x − b)²')}`, '1제곱과 2제곱 항을 둘 다 써야 해요'],
+  ['가분수식 (차수 같을 때)', `${F('kx² + px + q', '(x − a)(x − b)')} ≡ k + ${F('A', 'x − a')} + ${F('B', 'x − b')}`, '분자 차수 ≥ 분모 차수면 나눗셈(몫)부터'],
+  ['미정계수법 두 도구', '수치 대입법 + 계수 비교법', '근을 대입하고 남은 문자는 x²·상수항 계수로 비교']
+];
+
+FML.m19 = [
+  ['속도와 가속도 (미분)', `v = ${F('ds', 'dt')}, &nbsp; a = ${F('dv', 'dt')} = ${F('d²s', 'dt²')}`, 's → v → a 방향으로 미분'],
+  ['속도와 변위 (적분)', 'v = ∫ a dt + C₁, &nbsp; s = ∫ v dt + C₂', 'a → v → s 방향으로 적분, 초기 조건으로 C 구하기'],
+  ['순간 정지 / 최대·최소 속도', '정지: v = 0, &nbsp; 속도 최대·최소: a = 0', 't ≥ 0 조건 확인'],
+  ['이동 거리 (방향 전환 시)', '거리 = |s(t₀) − s(t₁)| + |s(t₂) − s(t₀)|', '구간 안의 v = 0 시각 t₀에서 나눠서 절댓값 합']
+];
+
+/* ---------- 5. 선수 단원 (PRE) ---------- */
+PRE.m18 = ['m4'];
+PRE.m19 = ['m10', 'm12'];
+
+/* ---------- 6. 숫자 문제 생성기 (GEN) ---------- */
+Object.assign(GEN, {
+  imUcPoly() {
+    const a = R(1, 5) * pick([1, -1]);
+    const A = R(1, 4), B = R(-5, 5) || 2, C = R(-6, 6) || -1;
+    // A(x + a)² + B(x + a) + C = A x² + (2Aa + B) x + (Aa² + Ba + C)
+    const c1 = 2 * A * a + B, c0 = A * a * a + B * a + C;
+    const term = a > 0 ? `(x + ${a})` : `(x − ${Math.abs(a)})`;
+    return Y(
+      `${poly([A, c1, c0])} ≡ A${term}² + B${term} + C for all x.`,
+      '미정계수법(계수 비교법·수치 대입법)으로 A와 C를 구해요.',
+      ['Find A.', 'A는?', A, `양변의 x² 계수를 비교하면 A = ${n(A)}이에요.`],
+      ['Find C.', 'C는?', C, `x = ${n(-a)}을 대입하면 ${term} = 0이 되어 C = ${n(C)}예요.`]
+    );
+  },
+  imPf2() {
+    let a, b, A, B;
+    do {
+      a = R(-4, 4); b = R(-4, 4);
+      A = R(-5, 5); B = R(-5, 5);
+    } while (a >= b || !A || !B || A + B === 0);
+    const p = A + B, q = -A * b - B * a;
+    return Y(
+      `${F(poly([p, q]), br(a) + br(b))} ≡ ${F('A', lin(a))} + ${F('B', lin(b))}`,
+      '서로 다른 일차인수의 부분분수예요.',
+      ['Find A.', 'A는?', A, `분모를 곱하고 x = ${n(a)}을 넣으면 ${n(p * a + q)} = ${n(a - b)}A, A = ${n(A)}.`],
+      ['Find B.', 'B는?', B, `x = ${n(b)}을 넣으면 ${n(p * b + q)} = ${n(b - a)}B, B = ${n(B)}.`]
+    );
+  },
+  imPfRep() {
+    let a, b, A, B, C;
+    do {
+      a = R(-3, 3); b = R(-3, 3);
+      A = R(-4, 4); B = R(-4, 4); C = R(-5, 5);
+    } while (a === b || !A || !B || !C || Math.abs(a - b) > 5);
+    // N(x) = A(x - b)² + B(x - a)(x - b) + C(x - a)
+    const c2 = A + B;
+    const c1 = -2 * A * b - B * (a + b) + C;
+    const c0 = A * b * b + B * a * b - C * a;
+    return Y(
+      `${F(poly([c2, c1, c0]), `${br(a)}${br(b)}²`)} ≡ ${F('A', lin(a))} + ${F('B', lin(b))} + ${F('C', `${br(b)}²`)}`,
+      '중근이 있는 부분분수예요. 수치 대입법과 계수 비교법을 같이 써요.',
+      ['Find A.', 'A는?', A, `x = ${n(a)}을 넣으면 ${n(A * (a - b) ** 2)} = ${n((a - b) ** 2)}A, A = ${n(A)}.`],
+      ['Find C.', 'C는?', C, `x = ${n(b)}을 넣으면 ${n(C * (b - a))} = ${n(b - a)}C, C = ${n(C)}.`],
+      ['Find B.', 'B는?', B, `x² 계수 비교: ${n(c2)} = A + B = ${n(A)} + B, B = ${n(B)}.`]
+    );
+  },
+  imPfImp() {
+    let a, b, k, A, B;
+    do {
+      a = R(-3, 3); b = R(-3, 3);
+      k = R(1, 3); A = R(-4, 4); B = R(-4, 4);
+    } while (a >= b || !A || !B);
+    // N(x) = k(x - a)(x - b) + A(x - b) + B(x - a)
+    const c2 = k;
+    const c1 = -k * (a + b) + A + B;
+    const c0 = k * a * b - A * b - B * a;
+    return Y(
+      `${F(poly([c2, c1, c0]), br(a) + br(b))} ≡ k + ${F('A', lin(a))} + ${F('B', lin(b))}`,
+      '분자·분모가 모두 2차인 가분수식이에요.',
+      ['Find k.', '몫 k는?', k, `x² 계수를 비교하면 k = ${n(k)}이에요.`],
+      ['Find A.', 'A는?', A, `분모를 곱하고 x = ${n(a)}을 넣으면 ${n(A * (a - b))} = ${n(a - b)}A, A = ${n(A)}.`],
+      ['Find B.', 'B는?', B, `x = ${n(b)}을 넣으면 ${n(B * (b - a))} = ${n(b - a)}B, B = ${n(B)}.`]
+    );
+  },
+  imKinDiff() {
+    // s(t) = t³ - 3m t² + 3 r1 r2 t, where r1 + r2 = 2m (even), so v = 3(t - r1)(t - r2)
+    const r1 = R(1, 3), r2 = r1 + 2 * R(1, 2);
+    const m = (r1 + r2) / 2;
+    const b2 = -3 * m, b1 = 3 * r1 * r2;
+    const T = R(1, 5);
+    const vT = 3 * T * T + 2 * b2 * T + b1;
+    const aT = 6 * T + 2 * b2;
+    return Y(
+      `A particle moves in a straight line with displacement s = ${poly([1, b2, b1, 0], 't')} metres at time t seconds (t ≥ 0).`,
+      '변위 식을 미분해서 속도와 가속도를 구해요.',
+      [`Find the velocity at t = ${T} s (in m s⁻¹).`, `t = ${T}일 때 속도는?`, vT, `v = ds/dt = ${poly([3, 2 * b2, b1], 't')}. t = ${T}을 넣으면 ${n(vT)}.`],
+      [`Find the acceleration at t = ${T} s (in m s⁻²).`, `t = ${T}일 때 가속도는?`, aT, `a = dv/dt = ${poly([6, 2 * b2], 't')}. t = ${T}을 넣으면 ${n(aT)}.`],
+      ['Find the larger value of t when the particle is instantaneously at rest.', '순간 정지하는 두 시각 중 더 큰 t는?', r2, `v = 3(t − ${r1})(t − ${r2}) = 0이므로 t = ${r1} 또는 ${r2}. 큰 값은 ${r2}예요.`]
+    );
+  },
+  imKinInt() {
+    const p = R(1, 5), v0 = R(1, 8), s0 = R(-4, 6), T = R(2, 4);
+    // a = 6t - 2p -> v = 3t² - 2pt + v0 -> s = t³ - pt² + v0 t + s0
+    const vT = 3 * T * T - 2 * p * T + v0;
+    const sT = T ** 3 - p * T * T + v0 * T + s0;
+    return Y(
+      `A particle has acceleration a = ${poly([6, -2 * p], 't')} m s⁻². At t = 0, its velocity is ${v0} m s⁻¹ and its displacement from O is ${n(s0)} m.`,
+      '가속도를 적분하고 t = 0 조건으로 적분상수를 찾아요.',
+      [`Find the velocity at t = ${T} s.`, `t = ${T}일 때 속도는?`, vT, `v = ${poly([3, -2 * p, v0], 't')}. t = ${T}을 넣으면 ${n(vT)}.`],
+      [`Find the displacement from O at t = ${T} s.`, `t = ${T}일 때 변위는?`, sT, `s = ${poly([1, -p, v0, s0], 't')}. t = ${T}을 넣으면 ${n(sT)}.`]
+    );
+  },
+  imKinDist() {
+    // v(t) = 2(t - r), 0 < r < T. s(t) = t² - 2rt
+    const r = R(1, 4), T = r + R(1, 3);
+    const disp = T * T - 2 * r * T;
+    const dist = r * r + (T - r) * (T - r);
+    return Y(
+      `A particle moves with velocity v = ${poly([2, -2 * r], 't')} m s⁻¹ for 0 ≤ t ≤ ${T}.`,
+      '변위와 실제 이동 거리의 차이를 확인해요.',
+      ['Find the time t when the particle is instantaneously at rest.', '순간 정지하는 시각 t는?', r, `2t − ${2 * r} = 0이므로 t = ${r}이에요.`],
+      [`Find the displacement between t = 0 and t = ${T} (in m).`, `t = 0부터 t = ${T}까지의 변위는?`, disp, `s(t) = t² − ${2 * r}t. s(${T}) − s(0) = ${n(disp)}.`],
+      [`Find the total distance travelled between t = 0 and t = ${T} (in m).`, `t = 0부터 t = ${T}까지의 실제 이동 거리는?`, dist, `t = ${r}에서 나눠요: |s(${r}) − s(0)| + |s(${T}) − s(${r})| = ${r * r} + ${(T - r) ** 2} = ${dist}.`]
+    );
+  },
+  imKinMaxV() {
+    // v(t) = -a t² + 2ab t + c (a > 0, b > 0) -> a(t) = -2at + 2ab = 0 at t = b, v_max = a b² + c
+    const a = pick([1, 2, 3]), b = R(2, 5), c = R(1, 9);
+    const vmax = a * b * b + c;
+    return Y(
+      `The velocity of a particle is v = ${poly([-a, 2 * a * b, c], 't')} m s⁻¹ for t ≥ 0.`,
+      '속도의 최댓값은 가속도가 0일 때 나와요.',
+      ['Find the time t when the velocity is at its maximum.', '속도가 최대인 시각 t는?', b, `a = dv/dt = ${poly([-2 * a, 2 * a * b], 't')} = 0 → t = ${b}.`],
+      ['Find the maximum velocity (in m s⁻¹).', '최대 속도는?', vmax, `t = ${b}을 v에 넣으면 ${n(-a * b * b)} + ${2 * a * b * b} + ${c} = ${vmax}.`]
+    );
+  }
+});
+
+/* ---------- 7. 손으로 푸는 시험형 문제 (HV / HQ) ---------- */
+if (typeof HV !== 'undefined' && typeof HQ !== 'undefined' && typeof hqAt === 'function') {
+  const P = (u, q, ko, ...c) => ({ u, q, ko, c: c.map(([a, b]) => [1, a, b]) });
+  const H = (t, q, ko, ...p) => ({ s: 'math', t, q, ko, p });
+  const added = {
+    hm80: r => {
+      let a, b, A, B, C;
+      do {
+        a = r(-2, 3); b = r(-2, 3);
+        A = r.p([-3, -2, -1, 1, 2, 3]);
+        B = r.p([-3, -2, -1, 1, 2, 3]);
+        C = r.p([-4, -3, -2, -1, 1, 2, 3, 4]);
+      } while (a === b || Math.abs(a - b) > 4);
+      const c2 = A + B, c1 = -2 * A * b - B * (a + b) + C, c0 = A * b * b + B * a * b - C * a;
+      const sg = (k, first) => first ? (k < 0 ? '−' : '') : (k < 0 ? ' − ' : ' + ');
+      const ans = `${sg(A, 1)}${F(Math.abs(A), lin(a))}${sg(B, 0)}${F(Math.abs(B), lin(b))}${sg(C, 0)}${F(Math.abs(C), `${br(b)}²`)}`;
+      return H(
+        '중근이 있는 부분분수',
+        '', '',
+        P('m18',
+          `Express ${F(poly([c2, c1, c0]), `${br(a)}${br(b)}²`)} in partial fractions.`,
+          '중근이 있는 분수식을 부분분수로 나타내세요.',
+          ['알맞은 꼴', `${F('A', lin(a))} + ${F('B', lin(b))} + ${F('C', `${br(b)}²`)}`],
+          ['분모를 곱한 항등식', `${poly([c2, c1, c0])} ≡ A${br(b)}² + B${br(a)}${br(b)} + C${br(a)}`],
+          ['x 값 대입으로 A, C 구함', `x = ${n(a)} → A = ${n(A)},  x = ${n(b)} → C = ${n(C)}`],
+          ['x² 계수 비교로 B 구함', `${n(c2)} = A + B → B = ${n(B)}`],
+          ['최종 식', ans]
+        )
+      );
+    },
+    hm81: r => {
+      let a, b, k, A, B;
+      do {
+        a = r(-3, 2); b = r(-2, 3);
+        k = r(1, 3);
+        A = r.p([-3, -2, -1, 1, 2, 3]);
+        B = r.p([-3, -2, -1, 1, 2, 3]);
+      } while (a >= b);
+      const c2 = k, c1 = -k * (a + b) + A + B, c0 = k * a * b - A * b - B * a;
+      const sg = k0 => k0 < 0 ? ' − ' : ' + ';
+      return H(
+        '가분수식의 부분분수',
+        '', '',
+        P('m18',
+          `Express ${F(poly([c2, c1, c0]), br(a) + br(b))} in the form k + ${F('A', lin(a))} + ${F('B', lin(b))}, stating the values of k, A and B.`,
+          '가분수식을 몫과 부분분수의 합으로 나타내세요.',
+          ['가분수식임을 파악하고 몫 k 구함', `k = ${n(k)} (from x² coefficients or algebraic division)`],
+          ['분모를 곱한 항등식', `${poly([c2, c1, c0])} ≡ ${k}${br(a)}${br(b)} + A${br(b)} + B${br(a)}`],
+          ['A 구함', `x = ${n(a)} → A = ${n(A)}`],
+          ['B 구함', `x = ${n(b)} → B = ${n(B)}`],
+          ['완성된 식', `${k}${sg(A)}${F(Math.abs(A), lin(a))}${sg(B)}${F(Math.abs(B), lin(b))}`]
+        )
+      );
+    },
+    hm82: r => {
+      const r1 = r(1, 2), r2 = r1 + 2 * r(1, 2), m = (r1 + r2) / 2;
+      const b2 = -3 * m, b1 = 3 * r1 * r2;
+      const a1 = 6 * r1 + 2 * b2, a2 = 6 * r2 + 2 * b2;
+      return H(
+        '변위에서 속도와 가속도 구하기',
+        `A particle moves in a straight line so that its displacement from O at time t seconds (t ≥ 0) is s = ${poly([1, b2, b1, 0], 't')} metres.`,
+        '변위 s(t)가 주어졌을 때 속도, 정지 시각, 가속도를 구해요.',
+        P('m19', 'Find expressions for the velocity v and the acceleration a in terms of t.', '속도 v와 가속도 a를 t로 나타내세요.',
+          ['속도 (한 번 미분)', `v = ds/dt = ${poly([3, 2 * b2, b1], 't')}`],
+          ['가속도 (두 번 미분)', `a = dv/dt = ${poly([6, 2 * b2], 't')}`]
+        ),
+        P('m19', 'Find the times when the particle is instantaneously at rest, and the acceleration at each of these times.', '순간 정지하는 시각과 각 시각에서의 가속도를 구하세요.',
+          ['v = 0 식', `3(t − ${r1})(t − ${r2}) = 0`],
+          ['정지 시각', `t = ${r1} s and t = ${r2} s`],
+          ['각 시각의 가속도', `At t = ${r1}, a = ${n(a1)} m s⁻²; at t = ${r2}, a = ${n(a2)} m s⁻²`]
+        )
+      );
+    },
+    hm83: r => {
+      const p = r(2, 4), T = p + r(1, 2);
+      // a = 2 (constant) or a = 2t? Keep clean linear v: a = 2, v(0) = -2p -> v = 2t - 2p, s(0) = 0 -> s = t² - 2pt
+      const v0 = -2 * p;
+      const disp = T * T - 2 * p * T;
+      const dist = p * p + (T - p) * (T - p);
+      return H(
+        '가속도 적분과 실제 이동 거리',
+        `A particle moves in a straight line with acceleration a = 2 m s⁻². Initially it is at the origin O with velocity ${n(v0)} m s⁻¹.`,
+        '가속도를 적분하고 방향이 바뀔 때 실제 이동 거리를 구해요.',
+        P('m19', 'Find expressions for v and s in terms of t.', 'v와 s를 t에 대한 식으로 구하세요.',
+          ['v 적분과 C₁', `v = 2t + C₁; t = 0, v = ${n(v0)} → v = ${poly([2, v0], 't')}`],
+          ['s 적분과 C₂', `s = t² − ${2 * p}t + C₂; t = 0, s = 0 → s = t² − ${2 * p}t`]
+        ),
+        P('m19', `Find the displacement and the total distance travelled between t = 0 and t = ${T}.`, `t = 0부터 t = ${T}까지의 변위와 실제 이동 거리를 구하세요.`,
+          ['방향 바뀌는 시각 (v = 0)', `2t − ${2 * p} = 0 → t = ${p} s`],
+          ['변위', `s(${T}) − s(0) = ${n(disp)} m`],
+          ['구간별 이동 크기', `|s(${p}) − s(0)| = ${p * p} m,  |s(${T}) − s(${p})| = ${(T - p) ** 2} m`],
+          ['총 이동 거리', `${p * p} + ${(T - p) ** 2} = ${dist} m`]
+        )
+      );
+    }
+  };
+  Object.assign(HV, added);
+  for (const id in added) HQ[id] = hqAt(id, 1);
+}
+
+/* ---------- 8. 전용 그래프 (GRAPHS) ---------- */
+if (typeof GRAPHS !== 'undefined') {
+  const gf = (fn, a, b, cnt = 80) => Array.from({ length: cnt + 1 }, (_, i) => {
+    const x = a + (b - a) * i / cnt;
+    return [x, fn(x)];
+  });
+  const cut = pts => pts.filter(p => Number.isFinite(p[1]) && p[0] >= 0 && p[0] <= 99 && p[1] >= 1 && p[1] <= 96);
+  const gl = (pts, c, name = '') => ({ k: 'l', pts: cut(pts), c, name });
+  const ga = (pts, c, name = '') => ({ k: 'a', pts, c, name });
+  const gd = (x, y, X, Y, old) => ({ k: 'd', x, y, X, Y, old });
+  const gt = (x, y, text, c) => ({ k: 't', x, y, s: text, ...(c ? { c } : {}) });
+
+  // 부분분수 좌표계: 원점 (42, 45), 1칸 = 11
+  const pfAx = [gl([[0, 45], [98, 45]], 'axl'), gl([[42, 0], [42, 97]], 'axl')];
+  const pfC = (fn, x1, x2) => gf(X => 45 + 11 * fn((X - 42) / 11), 42 + x1 * 11, 42 + x2 * 11, 90);
+
+  GRAPHS.pfSplit = {
+    t: '부분분수와 점근선', x: 'x', y: 'y',
+    s: [
+      {
+        b: '서로 다른 두 점근선',
+        p: [
+          ...pfAx,
+          gl([[20, 2], [20, 95]], 'old', 'x = −2'),
+          gl([[53, 2], [53, 95]], 'old', 'x = 1'),
+          gl(pfC(x => 2 / (x - 1) + 3 / (x + 2), -3.7, -2.28), 'dem'),
+          gl(pfC(x => 2 / (x - 1) + 3 / (x + 2), -1.72, 0.72), 'dem'),
+          gl(pfC(x => 2 / (x - 1) + 3 / (x + 2), 1.28, 5.0), 'dem', '2/(x−1) + 3/(x+2)')
+        ],
+        ko: '분모를 0으로 만드는 x = −2와 x = 1에 세로 점근선이 하나씩 생겨요. 부분분수로 나누면 두 분수의 합으로 각 점근선 근처 모양이 바로 보여요.',
+        en: 'Each distinct linear factor in the denominator gives a vertical asymptote, at x = −2 and x = 1.'
+      },
+      {
+        b: '중근 (x + 1)²',
+        p: [
+          ...pfAx,
+          gl([[31, 2], [31, 95]], 'old', 'x = −1'),
+          gl([[53, 2], [53, 95]], 'old', 'x = 1'),
+          gl(pfC(x => 1 / (x - 1) + 1.4 / ((x + 1) ** 2), -3.7, -1.48), 'dem'),
+          gl(pfC(x => 1 / (x - 1) + 1.4 / ((x + 1) ** 2), -0.52, 0.72), 'dem'),
+          gl(pfC(x => 1 / (x - 1) + 1.4 / ((x + 1) ** 2), 1.22, 5.0), 'dem'),
+          gt(20, 88, '양쪽 +∞')
+        ],
+        ko: '중근 (x + 1)² 근처에서는 제곱이라 부호가 같아서 양쪽이 같은 방향(+∞)으로 치솟아요. 그래서 (x + 1)과 (x + 1)² 항을 둘 다 써야 해요.',
+        en: 'Near a repeated linear factor (x + 1)², the curve rises to +∞ on both sides, so both linear and squared terms are needed.'
+      },
+      {
+        b: '가분수식과 몫',
+        p: [
+          ...pfAx,
+          gl([[20, 2], [20, 95]], 'old', 'x = −2'),
+          gl([[31, 2], [31, 95]], 'old', 'x = −1'),
+          gl([[2, 56], [96, 56]], 'third', 'y = 1'),
+          gl(pfC(x => 1 + 1.2 / ((x + 1) * (x + 2)), -3.7, -2.25), 'dem'),
+          gl(pfC(x => 1 + 1.2 / ((x + 1) * (x + 2)), -1.82, -1.18), 'dem'),
+          gl(pfC(x => 1 + 1.2 / ((x + 1) * (x + 2)), -0.75, 5.0), 'dem')
+        ],
+        ko: '분자와 분모 차수가 같은 가분수식은 긴 나눗셈의 몫(y = 1)이 가로 점근선이 돼요. x가 커지면 부분분수 쪽은 0으로 사라지고 몫만 남아요.',
+        en: 'For an improper fraction of equal degree, the quotient y = 1 is the horizontal asymptote.'
+      }
+    ]
+  };
+
+  // 속도와 가속도 좌표계: t ∈ [0, 4] → X ∈ [6, 90] (X = 6 + 21t)
+  const tx = t => 6 + 21 * t;
+  const sFn = t => t ** 3 - 6 * t * t + 9 * t;      // [0, 4] 범위 값: 0 ~ 4
+  const vFn = t => 3 * t * t - 12 * t + 9;          // [0, 4] 범위 값: -3 ~ 9
+  const sY = y => 18 + 16 * y;                      // y=0 → 18, y=4 → 82
+  const vY = y => 40 + 5.5 * y;                     // v=0 → 40, v=-3 → 23.5, v=9 → 89.5
+
+  GRAPHS.kinVA = {
+    t: '속도와 가속도', x: 't', y: 's',
+    s: [
+      {
+        b: '변위–시간 (s–t)', x: 't', y: 's',
+        p: [
+          gl([[0, 18], [97, 18]], 'axl'),
+          gl(gf(X => sY(sFn((X - 6) / 21)), 6, 90, 90), 'dem', 's(t)'),
+          gl([[tx(0.35), sY(4)], [tx(1.65), sY(4)]], 'sup'),
+          gl([[tx(2.35), sY(0)], [tx(3.65), sY(0)]], 'sup'),
+          gd(tx(1), sY(4), 't = 1', ''),
+          gd(tx(3), sY(0), 't = 3', ''),
+          gt(tx(1), sY(4) + 7, 'v = 0', 'sup'),
+          gt(tx(3), sY(0) + 9, 'v = 0', 'sup')
+        ],
+        ko: 's–t 그래프의 기울기가 속도 v = ds/dt예요. 꼭대기(t = 1)와 바닥(t = 3)에서 접선이 수평이므로 순간 정지(v = 0)하고 방향을 바꿔요.',
+        en: 'The gradient of the s–t graph is velocity. At t = 1 and t = 3 the tangent is horizontal, so v = 0.'
+      },
+      {
+        b: '속도–시간 (v–t)', x: 't', y: 'v',
+        p: [
+          gl([[0, 40], [97, 40]], 'axl'),
+          gl(gf(X => vY(vFn((X - 6) / 21)), 6, 90, 90), 'dem', 'v(t)'),
+          gl([[tx(1.35), vY(-3)], [tx(2.65), vY(-3)]], 'sup'),
+          gd(tx(1), vY(0), '1', ''),
+          gd(tx(2), vY(-3), '2', ''),
+          gd(tx(3), vY(0), '3', ''),
+          gt(tx(2), vY(-3) - 9, 'a = 0', 'sup')
+        ],
+        ko: 'v–t 그래프의 기울기가 가속도 a = dv/dt예요. t = 1, 3에서 축을 지나며(v = 0) 방향이 바뀌고, 바닥(t = 2)에서 a = 0(최소 속도)이에요.',
+        en: 'The gradient of the v–t graph is acceleration. Acceleration is zero at the minimum velocity t = 2.'
+      },
+      {
+        b: '변위 vs 이동 거리', x: 't', y: 'v',
+        p: [
+          gl([[0, 52], [97, 52]], 'axl'),
+          ga([[6, 52], [6, 16], [62, 52]], 'bad', '−4 m'),
+          ga([[62, 52], [90, 52], [90, 70]], 'good', '+1 m'),
+          gl([[6, 16], [90, 70]], 'dem', 'v = 2t − 4'),
+          gd(62, 52, 't = 2', ''),
+          gd(90, 70, 't = 3', '')
+        ],
+        ko: 'v–t 그래프 아래 넓이가 이동한 거리예요. 변위는 −4 + 1 = −3 m이지만, 실제 이동 거리는 v = 0(t = 2)에서 나눠서 |−4| + |+1| = 5 m로 더해요.',
+        en: 'Displacement is −4 + 1 = −3 m, whereas total distance travelled splits at v = 0 (t = 2) to give 4 + 1 = 5 m.'
+      }
+    ]
+  };
+}
+}
