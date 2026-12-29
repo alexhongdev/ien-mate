@@ -22065,3 +22065,282 @@ if (typeof HV !== 'undefined' && typeof HQ !== 'undefined' && typeof hqAt === 'f
 }
 
 })();
+;
+/* 7과목 전체 모의고사 신유형 문제 은행 (mockextra.js)
+   - Integrated Maths (math): mxv_m1 (오류 찾기·교정), mxv_m2 (정규·이항분포 통합 모델링)
+   - Technical Maths (tech): mxv_t1 (수치해석·오차 분석), mxv_t2 (공학 1계 미분방정식 모델링)
+   - Further Maths (fm): mxv_f1 (행렬 변환·행렬식 진단), mxv_f2 (복소수 드 무아브르·아르강 평면)
+   - Economics (econ): mxv_e1 (거시지표·정책 트레이드오프), mxv_e2 (시장실패·정부개입 비교평가)
+   - Business Studies (biz): mxv_b1 (재무비율·현금흐름 위기대응), mxv_b2 (의사결정 트리·투자안 평가)
+   - Chemistry (chem): mxv_c1 (유기합성·분광학 구조추론), mxv_c2 (실험 오차·적정/엔탈피 보정)
+   - Biology (bio): mxv_bi1 (실험설계·오차막대 통계해석), mxv_bi2 (유전·항상성 통합 사례추론)
+   mxv 접두사를 사용해 mxMake()의 신유형 우선 출제 엔진에 자동 연동된다. */
+(function () {
+'use strict';
+
+if (typeof HV === 'undefined' || typeof HQ === 'undefined' || typeof hqAt !== 'function') return;
+
+const P = (u, q, ko, ...c) => ({ u, q, ko, c: c.map(([m, a, b]) => [m, a, b]) });
+const H = (s, t, q, ko, ...p) => ({ s, t, q, ko, p });
+const hasU = u => typeof UNITS !== 'undefined' && UNITS.some(x => x.id === u);
+const pickU = (a, fb) => hasU(a) ? a : fb;
+
+const added = {
+  /* ===== 1. Integrated Maths ===== */
+  mxv_m1: r => {
+    const [a, b] = r.p([[2, 6], [3, 9], [4, 8]]);
+    const sol = (b / a).toFixed(2).replace(/\.00$/, '');
+    return H(
+      'math', '[신유형] 오류 찾기 & 교정 풀이 (로그·미적분)',
+      `A student attempts to solve $\\ln(${a}x) - \\ln(x - 1) = \\ln(${b})$ as follows:<br>Line 1: $\\ln(${a}x - x + 1) = \\ln(${b})$<br>Line 2: $${a - 1}x + 1 = ${b}$<br>Line 3: $x = \\frac{${b - 1}}{${a - 1}}$`,
+      '학생의 로그 방정식 풀이에서 틀린 단계를 찾아 고치고, 올바른 해와 정의역 조건을 검증하는 오류 찾기 문제예요.',
+      P(pickU('m3', 'm1'), 'Identify the error in Line 1 and state the correct logarithm law that should be used.', '1행의 오류를 짚고 올바른 로그 법칙을 쓰세요.',
+        [1, '오류 지적', 'The student subtracted inside the logarithm instead of dividing.'],
+        [1, '올바른 법칙', 'Use $\\ln A - \\ln B = \\ln\\left(\\frac{A}{B}\\right)$, giving $\\ln\\left(\\frac{' + a + 'x}{x-1}\\right) = \\ln(' + b + ')$.']),
+      P(pickU('m3', 'm1'), `Solve the equation correctly for $x$ and verify that your solution satisfies the domain of the original equation.`, '방정식을 바르게 풀고 원래 로그의 정의역 조건을 만족하는지 확인하세요.',
+        [1, '식 세우기', `$\\frac{${a}x}{x-1} = ${b} \\Rightarrow ${a}x = ${b}(x - 1)$.`],
+        [2, '해 구하기', `$(${b} - ${a})x = ${b} \\Rightarrow x = \\frac{${b}}{${b - a}}$.`],
+        [1, '정의역 검증', `Check $x - 1 > 0$ and $${a}x > 0$; since $\\frac{${b}}{${b - a}} > 1$, the solution is valid.`]),
+      P(pickU('m10', 'm1'), `Briefly explain why a student must always check candidate solutions when solving logarithmic equations.`, '로그 방정식에서 구한 해를 반드시 검산해야 하는 이유를 설명하세요.',
+        [2, '무연근 배제', 'Algebraic rearrangement can introduce extraneous roots where the argument of a logarithm is zero or negative, which is undefined in $\\mathbb{R}$.'])
+    );
+  },
+
+  mxv_m2: r => {
+    const [mu, sd, lim] = r.p([[500, 12, 482], [250, 8, 238], [100, 5, 92]]);
+    const z = ((lim - mu) / sd).toFixed(2);
+    return H(
+      'math', '[신유형] 정규·이항분포 통합 품질관리 모델링',
+      `A factory fills bottles with volume $X \\sim N(${mu}, ${sd}^2)$ mL. A bottle is rejected if $X < ${lim}$ mL.`,
+      '정규분포로 불량률을 구한 뒤, 이항분포로 표본 검사 확률을 연결하고 모델 가정을 비판하는 실전형 문제예요.',
+      P(pickU('m16', 'm14'), `Calculate the standardised score $z$ for $X = ${lim}$ and find $P(X < ${lim})$ to 3 significant figures.`, `$X = ${lim}$의 표준화 값 $z$와 불량 확률 $P(X < ${lim})$을 구하세요.`,
+        [1, '표준화 식', `$z = \\frac{${lim} - ${mu}}{${sd}} = ${z}$.`],
+        [2, '확률 계산', `Use normal tables/calculator for $\\Phi(${z})$ (approx. $0.0668$ for $z=-1.50$, $0.0548$ for $z=-1.60$).`]),
+      P(pickU('m15', 'm14'), 'A quality inspector randomly selects 10 bottles. State the distribution of $Y$, the number of rejected bottles, and write the expression for $P(Y \\ge 2)$.', '10병을 무작위 추출할 때 불량 개수 $Y$의 분포와 $P(Y \\ge 2)$ 식을 쓰세요.',
+        [1, '분포 명시', '$Y \\sim B(10, p)$ where $p = P(X < ' + lim + ')$.'],
+        [2, '여사건 활용', '$P(Y \\ge 2) = 1 - P(Y = 0) - P(Y = 1) = 1 - (1-p)^{10} - 10p(1-p)^9$.']),
+      P(pickU('m15', 'm14'), 'State two assumptions required for the binomial model in part (b) and suggest one real-world reason why an assumption might fail.', '이항분포 모델의 가정 2가지와 현장에서 깨질 수 있는 이유 1가지를 쓰세요.',
+        [2, '가정 2가지', 'Constant probability $p$ of rejection for each bottle, and independence between bottles.'],
+        [2, '현실 비판', 'Machine calibration may drift over time or consecutive bottles from a faulty nozzle may be correlated (violating independence / constant $p$).'])
+    );
+  },
+
+  /* ===== 2. Technical Maths ===== */
+  mxv_t1: r => {
+    const [a, b, n] = r.p([[0, 4, 4], [1, 5, 4]]);
+    const h = (b - a) / n;
+    return H(
+      'tech', '[신유형] 수치적분 오차 분석 & 정밀도 개선',
+      `An engineer approximates $I = \\int_{${a}}^{${b}} \\sqrt{x^2 + 4}\\,dx$ using the trapezium rule with $n = ${n}$ strips (step size $h = ${h}$).`,
+      '사다리꼴 공식 계산, 곡률(이계도함수)을 이용한 과대·과소 추정 판별, 개선 방안을 묻는 공학 수치해석 문제예요.',
+      P(pickU('n1', 't1'), `Write down the trapezium rule formula for $n = ${n}$ strips and compute the estimate to 3 decimal places.`, `$n = ${n}$ 등분 사다리꼴 공식으로 적분 근삿값을 소수 셋째 자리까지 구하세요.`,
+        [1, '공식 적용', `$I \\approx \\frac{h}{2}[y_0 + 2(y_1 + y_2 + y_3) + y_4]$ with $h = ${h}$.`],
+        [2, '함숫값 계산', 'Evaluate $y_k = \\sqrt{x_k^2 + 4}$ accurately at all 5 nodes.'],
+        [1, '최종 근삿값', 'Combine terms correctly and round to 3 d.p.']),
+      P(pickU('n1', 't1'), 'Determine whether this trapezium rule estimate is an overestimate or an underestimate, justifying your answer using concavity.', '이 근삿값이 과대추정인지 과소추정인지 오목·볼록성으로 근거를 대세요.',
+        [2, '이계도함수/볼록성', 'For $f(x) = (x^2+4)^{1/2}$, $f\'\'(x) = 4(x^2+4)^{-3/2} > 0$, so the curve is concave upwards (convex).'],
+        [1, '판정', 'Chords lie above a concave-up curve, so the trapezium rule gives an overestimate.']),
+      P(pickU('n1', 't1'), 'Suggest two ways to obtain a more accurate numerical estimate without finding an analytical antiderivative.', '부정적분을 구하지 않고 수치적분 정확도를 높이는 방법 2가지를 쓰세요.',
+        [1, '방법 2가지', 'Increase the number of strips $n$ (decrease $h$), or use Simpson’s rule (parabolic arcs).'])
+    );
+  },
+
+  mxv_t2: r => {
+    const [T0, Tamb, k] = r.p([[90, 20, 0.1], [85, 25, 0.08]]);
+    const diff = T0 - Tamb;
+    return H(
+      'tech', '[신유형] 1계 미분방정식 공학 냉각 모델링',
+      `A heated metal component cools according to $\\frac{dT}{dt} = -${k}(T - ${Tamb})$, where $T(0) = ${T0}\\,^{\\circ}\\text{C}$ and $t$ is in minutes.`,
+      '변수분리형 미분방정식을 풀어 온도 식을 유도하고, 특정 온도 도달 시간과 장기 극한을 해석하는 문제예요.',
+      P(pickU('t12', 't6'), 'Separate the variables and solve the differential equation to express $T$ explicitly in terms of $t$.', '변수분리법으로 미분방정식을 풀어 $T$를 $t$의 식으로 나타내세요.',
+        [1, '변수분리', `$\\int \\frac{1}{T - ${Tamb}}\\,dT = \\int -${k}\\,dt \\Rightarrow \\ln|T - ${Tamb}| = -${k}t + C$.`],
+        [2, '초기조건 대입', `At $t=0, T=${T0} \\Rightarrow e^C = ${diff}$, so $T(t) = ${Tamb} + ${diff}e^{-${k}t}$.`]),
+      P(pickU('t12', 't6'), `Find the time $t$ (to 1 d.p.) for the temperature to drop to $${Tamb + diff / 2}\\,^{\\circ}\\text{C}$.`, `온도가 $${Tamb + diff / 2}\\,^{\\circ}\\text{C}$까지 떨어지는 시간 $t$를 구하세요.`,
+        [2, '로그 풀이', `$e^{-${k}t} = 0.5 \\Rightarrow t = \\frac{\\ln 2}{${k}} \\approx ${(Math.log(2) / k).toFixed(1)}$ minutes.`]),
+      P(pickU('t12', 't6'), 'Describe the behaviour of $T(t)$ as $t \\to \\infty$ and state one physical limitation of this model.', '$t \\to \\infty$일 때 $T(t)$의 거동과 이 모델의 물리적 한계 1가지를 쓰세요.',
+        [2, '극한 해석', `As $t \\to \\infty$, $e^{-${k}t} \\to 0$ so $T \\to ${Tamb}\\,^{\\circ}\\text{C}$ (ambient temperature) asymptotically.`],
+        [1, '물리적 한계', 'Assumes constant ambient temperature and uniform temperature inside the component (ignores airflow/radiation changes).'])
+    );
+  },
+
+  /* ===== 3. Further Maths ===== */
+  mxv_f1: r => {
+    const [a, b, c, d] = r.p([[2, 1, 1, 3], [3, 1, 2, 2]]);
+    const det = a * d - b * c;
+    return H(
+      'fm', '[신유형] 행렬 변환·넓이 배율 & 특이행렬 진단',
+      `A linear transformation $T$ in $\\mathbb{R}^2$ is represented by the matrix $\\mathbf{M} = \\begin{pmatrix} ${a} & ${b} \\\\ ${c} & ${d} \\end{pmatrix}$.`,
+      '행렬식·역행렬·도형 넓이 변환과 특이행렬(singular matrix) 조건을 종합적으로 묻는 심화수학 문제예요.',
+      P(pickU('x5', 'x1'), 'Calculate $\\det(\\mathbf{M})$ and find $\\mathbf{M}^{-1}$.', '$\\det(\\mathbf{M})$과 역행렬 $\\mathbf{M}^{-1}$을 구하세요.',
+        [1, '행렬식', `$\\det(\\mathbf{M}) = (${a})(${d}) - (${b})(${c}) = ${det}$.`],
+        [2, '역행렬', `$\\mathbf{M}^{-1} = \\frac{1}{${det}}\\begin{pmatrix} ${d} & ${-b} \\\\ ${-c} & ${a} \\end{pmatrix}$.`]),
+      P(pickU('x5', 'x1'), 'A triangle of area $6\\text{ cm}^2$ is transformed by $\\mathbf{M}$. Find the area of the image triangle and state whether orientation is preserved.', '넓이 $6\\text{ cm}^2$인 삼각형의 상의 넓이와 방향 보존 여부를 쓰세요.',
+        [2, '넓이 배율', `Image area $= |\\det(\\mathbf{M})| \\times 6 = ${Math.abs(det) * 6}\\text{ cm}^2$.`],
+        [1, '방향 보존', `Since $\\det(\\mathbf{M}) = ${det} > 0$, orientation is preserved.`]),
+      P(pickU('x5', 'x1'), `Suppose the bottom-right entry $${d}$ is replaced by $k$. Find the value of $k$ for which $\\mathbf{M}$ is singular and describe the geometric effect of $T$ in that case.`, `우하단 성분 $${d}$를 $k$로 바꿀 때 특이행렬이 되는 $k$값과 기하학적 의미를 쓰세요.`,
+        [2, '특이 조건', `$${a}k - (${b})(${c}) = 0 \\Rightarrow k = \\frac{${b * c}}{${a}}$.`],
+        [2, '기하학적 의미', 'The plane collapses onto a straight line through the origin (area scale factor is 0, no inverse exists).'])
+    );
+  },
+
+  mxv_f2: r => {
+    const [rad, ang] = r.p([[16, 120], [8, 90]]);
+    return H(
+      'fm', '[신유형] 복소수 드 무아브르 & 아르강 평면 기하',
+      `Consider the complex equation $z^3 = ${rad}(\\cos ${ang}^\\circ + i\\sin ${ang}^\\circ)$ (or $z^4$ for $|w|=16$). Here solve $z^3 = 8(\\cos ${ang}^\\circ + i\\sin ${ang}^\\circ)$.`,
+      '드 무아브르 정리로 복소근 3개를 모두 구하고 아르강 평면 위의 도형 성질을 증명하는 문제예요.',
+      P(pickU('x2', 'x1'), `Find all three roots of $z^3 = 8(\\cos ${ang}^\\circ + i\\sin ${ang}^\\circ)$ in polar form $r(\\cos\\theta + i\\sin\\theta)$ with $-180^\\circ < \\theta \\le 180^\\circ$.`, '극형식으로 세 복소근을 모두 구하세요.',
+        [1, '크기 r', '$r = 8^{1/3} = 2$.'],
+        [3, '편각 3개', `Arguments are $\\frac{${ang}^\\circ + 360^\\circ k}{3}$ for $k = 0, 1, -1$ (spaced by $120^\\circ$).`]),
+      P(pickU('x2', 'x1'), 'Describe the geometric figure formed by plotting the three roots on an Argand diagram and calculate its exact area.', '세 근이 아르강 평면에 만드는 도형을 설명하고 정확한 넓이를 구하세요.',
+        [2, '도형 성질', 'Vertices of an equilateral triangle inscribed in the circle $|z| = 2$ centred at the origin.'],
+        [2, '넓이 계산', 'Area $= 3 \\times \\frac{1}{2}(2)(2)\\sin 120^\\circ = 3\\sqrt{3}$.']),
+      P(pickU('x2', 'x1'), 'Without expanding, state the sum of all three roots and justify geometrically.', '전개하지 않고 세 근의 합을 쓰고 기하학적으로 설명하세요.',
+        [2, '근의 합 = 0', 'Sum $= 0$ because the three equal-length vectors are symmetrically spaced by $120^\\circ$ around the origin (centroid at 0).'])
+    );
+  },
+
+  /* ===== 4. Economics ===== */
+  mxv_e1: r => {
+    const [cpi, unemp, rate] = r.p([['6.4%', '3.9%', '5.25%'], ['5.8%', '4.2%', '4.75%']]);
+    return H(
+      'econ', '[신유형] 거시경제 지표 진단 & 통화정책 트레이드오프',
+      `Country X records CPI inflation of ${cpi} (target 2%), unemployment of ${unemp}, and a central bank base rate of ${rate}.`,
+      '실제 거시지표 표를 보고 금리 인상의 전달 경로와 필립스 곡선 트레이드오프, 시차(time lag)를 평가하는 문제예요.',
+      P(pickU('e12', 'e9'), 'Explain two transmission mechanisms through which raising interest rates reduces demand-pull inflation.', '금리 인상이 수요견인 인플레이션을 낮추는 전달 경로 2가지를 설명하세요.',
+        [2, '소비·투자 감소', 'Higher borrowing costs and mortgage repayments reduce $C$ and $I$, shifting $AD$ left.'],
+        [2, '환율 경로', 'Hot money inflows appreciate the currency, making exports dearer and imports cheaper (lower $X - M$ and lower imported inflation).']),
+      P(pickU('e14', 'e9'), 'Analyse one macroeconomic conflict (trade-off) that may result from tightening monetary policy.', '긴축 통화정책으로 생길 수 있는 거시경제 목표 간 상충(트레이드오프) 1가지를 분석하세요.',
+        [3, '필립스 곡선/성장 둔화', 'Lower $AD$ reduces real GDP growth and raises cyclical unemployment (movement along the short-run Phillips curve).']),
+      P(pickU('e14', 'e9'), 'Evaluate whether raising interest rates is the best policy if inflation is mainly cost-push.', '인플레이션이 주로 비용인상형이라면 금리 인상이 최선인지 평가하세요.',
+        [3, '평가(한계+대안)', 'Monetary tightening worsens recession/unemployment without fixing supply shocks; time lags (12–18 months) apply; supply-side policies or targeted subsidies may be more effective in the long run.'])
+    );
+  },
+
+  mxv_e2: r => {
+    const [tax, sector] = r.p([['£40 per tonne carbon tax', 'steel and cement production'], ['20% sugar tax', 'sweetened soft drinks']]);
+    return H(
+      'econ', '[신유형] 시장 실패 & 정부 개입 비교 평가',
+      `A government proposes a ${tax} on ${sector} to correct negative externalities of production/consumption.`,
+      '외부효과로 인한 사중손실 분석과 조세 개입의 탄력성·역진성·정부실패 평가를 묻는 실전형 문제예요.',
+      P(pickU('e5', 'e1'), `Explain why the free market overproduces/overconsumes in ${sector}, referring to MSC, MPC, and welfare loss.`, `${sector}에서 자유시장이 과잉생산·과잉소비하는 이유를 MSC·MPC·후생손실로 설명하세요.`,
+        [3, '외부비용 & 후생손실', 'External costs are ignored by private agents ($MSC > MPC$ or $MPB > MSB$), so market output $Q_m > Q_{opt}$, creating a deadweight welfare loss triangle.']),
+      P(pickU('e6', 'e5'), `Explain how the ${tax} internalises the externality, and how price elasticity of demand (PED) affects its success.`, `${tax}이 외부효과를 내부화하는 원리와 수요의 가격탄력성(PED)의 영향을 설명하세요.`,
+        [2, '내부화', 'Shifts supply left ($MPC$ towards $MSC$), raising price and reducing quantity towards $Q_{opt}$.'],
+        [2, 'PED 의존성', 'If demand is price inelastic, quantity falls very little even though tax revenue is high.']),
+      P(pickU('e6', 'e5'), 'Evaluate two risks of government failure from this policy.', '이 정책으로 생길 수 있는 정부 실패 위험 2가지를 평가하세요.',
+        [3, '정부실패 2가지', 'Information gaps (hard to set the exact Pigouvian tax rate), regressive impact on low-income households, or loss of international competitiveness / black markets.'])
+    );
+  },
+
+  /* ===== 5. Business Studies ===== */
+  mxv_b1: r => {
+    const [ca, cl, rev, gp] = r.p([[120, 150, 800, 320], [95, 110, 600, 210]]);
+    const cr = (ca / cl).toFixed(2);
+    const gpm = (gp / rev * 100).toFixed(1);
+    return H(
+      'biz', '[신유형] 재무비율 진단 & 현금흐름 위기 대응',
+      `BrightLeaf Ltd reports: Revenue £${rev}k, Gross Profit £${gp}k, Current Assets £${ca}k, Current Liabilities £${cl}k. Sales grew 25% this year, but the bank overdraft has doubled.`,
+      '유동비율·매출총이익률 계산 → 과다거래(overtrading) 진단 → 단기·장기 자금조달 비교 평가 문제예요.',
+      P(pickU('b18', 'b4'), 'Calculate the Current Ratio and Gross Profit Margin, and interpret what the Current Ratio signals.', '유동비율과 매출총이익률을 계산하고 유동비율이 뜻하는 위험을 해석하세요.',
+        [2, '비율 계산', `Current ratio $= ${ca} / ${cl} = ${cr}:1$; Gross profit margin $= (${gp}/${rev}) \\times 100 = ${gpm}\\%$.`],
+        [2, '유동성 경고', `Current ratio $< 1$ (below the 1.5–2.0 benchmark) means BrightLeaf cannot cover short-term debts from current assets (liquidity risk / possible overtrading).`]),
+      P(pickU('b19', 'b18'), 'Explain how a business can be profitable yet suffer a severe cash flow crisis.', '이익이 나는데도 심각한 현금흐름 위기를 겪을 수 있는 이유를 설명하세요.',
+        [3, '이익 vs 현금흐름', 'Credit sales count as profit immediately while cash arrives 60–90 days later; rapid growth requires upfront stock/equipment spending before cash inflows arrive.']),
+      P(pickU('b17', 'b18'), 'Recommend and justify one short-term and one long-term action to improve liquidity without harming customer loyalty.', '고객 충성도를 해치지 않으면서 유동성을 개선할 단기·장기 대책을 각각 제안하고 평가하세요.',
+        [3, '단기·장기 대책 & 평가', 'Short-term: negotiate longer supplier trade credit or invoice factoring (faster cash, small fee). Long-term: issue equity / long-term loan to replace overdraft (reduces immediate pressure, trade-off of dilution/interest).'])
+    );
+  },
+
+  mxv_b2: r => {
+    const [costA, highA, lowA, pH] = r.p([[200, 500, 120, 0.6], [150, 420, 100, 0.7]]);
+    const emv = (highA * pH + lowA * (1 - pH)).toFixed(1);
+    const net = (emv - costA).toFixed(1);
+    return H(
+      'biz', '[신유형] 의사결정 트리(Decision Tree) & 투자안 평가',
+      `Option A (Launch new product): Initial cost £${costA}k. Probability of high demand = ${pH} (payoff £${highA}k); low demand = ${(1 - pH).toFixed(1)} (payoff £${lowA}k). Option B (Upgrade existing product): Net EMV = £${(Number(net) - 25).toFixed(1)}k with lower risk.`,
+      '기대가치(EMV)와 순기대가치 계산 후, 정량적 결과와 정성적 리스크를 종합 평가하는 경영 실전 문제예요.',
+      P(pickU('b25', 'b4'), 'Calculate the Expected Monetary Value (EMV) and Net EMV of Option A.', 'Option A의 기대가치(EMV)와 순기대가치(Net EMV)를 계산하세요.',
+        [2, 'EMV 계산', `EMV $= (${pH} \\times ${highA}) + (${(1 - pH).toFixed(1)} \\times ${lowA}) = \\text{£}${emv}\\text{k}$.`],
+        [2, 'Net EMV 계산', `Net EMV $= ${emv} - ${costA} = \\text{£}${net}\\text{k}$.`]),
+      P(pickU('b25', 'b4'), 'Based purely on quantitative data, which option should the firm choose, and why might a risk-averse manager disagree?', '정량적 수치 기준 선택안과 위험회피 성향 경영자가 반대할 수 있는 이유를 쓰세요.',
+        [3, '정량 vs 리스크', `Option A has a higher Net EMV (£${net}k vs £${(Number(net) - 25).toFixed(1)}k), but if low demand occurs Option A loses £${costA - lowA}k; probability estimates are subjective.`]),
+      P(pickU('b25', 'b4'), 'Evaluate two non-financial (qualitative) factors the board should consider before deciding.', '이사회가 결정 전 검토해야 할 비재무적(정성적) 요인 2가지를 평가하세요.',
+        [3, '정성적 평가', 'Alignment with brand identity/corporate objectives, staff skills & capacity, competitor reaction, and ethical/environmental impact on stakeholders.'])
+    );
+  },
+
+  /* ===== 6. Chemistry ===== */
+  mxv_c1: r => {
+    const [mr, peaks] = r.p([['60', 'broad peak at 2500–3300 cm⁻¹ and sharp peak at 1710 cm⁻¹'], ['74', 'broad peak at 3200–3550 cm⁻¹ and no peak near 1700 cm⁻¹']]);
+    const isAcid = mr === '60';
+    return H(
+      'chem', '[신유형] 분광학(IR·MS) 구조 추론 & 유기 합성 설계',
+      `An unknown organic liquid X has molecular ion peak $m/z = ${mr}$ in its mass spectrum and shows a ${peaks} in its IR spectrum.`,
+      '질량분석(MS)과 적외선 분광(IR) 자료로 유기화합물 구조를 추론하고 합성 시약·조건을 설계하는 문제예요.',
+      P(pickU('c16', 'c11'), 'Use the IR and mass spectrum data to identify the functional group(s) and deduce a possible structural formula for X.', 'IR·MS 자료로 작용기를 판별하고 가능한 구조식을 추론하세요.',
+        [2, 'IR 작용기 해석', isAcid ? 'Broad 2500–3300 cm⁻¹ = O–H (carboxylic acid); sharp 1710 cm⁻¹ = C=O.' : 'Broad 3200–3550 cm⁻¹ = O–H (alcohol); absence of 1700 cm⁻¹ confirms no C=O.'],
+        [2, '구조식 추론', isAcid ? 'Ethanoic acid, CH₃COOH ($M_r = 60$).' : 'Butan-1-ol or isomer, C₄H₉OH ($M_r = 74$).']),
+      P(pickU('c12', 'c11'), isAcid ? 'State the reagents and conditions needed to synthesise X from ethanol in one step.' : 'State the reagents and conditions to oxidise a primary alcohol isomer of X into a carboxylic acid.', '해당 화합물을 합성(또는 산화)하는 데 필요한 시약과 반응 조건을 쓰세요.',
+        [3, '시약·조건', 'Acidified potassium dichromate(VI), K₂Cr₂O₇ / H₂SO₄, heated under reflux (colour changes orange to green).']),
+      P(pickU('c16', 'c11'), 'Explain how high-resolution mass spectrometry could distinguish between two molecules with the same integer $M_r$.', '정수 분자량이 같은 두 화합물을 고분해능 질량분석기로 구분하는 원리를 쓰세요.',
+        [3, '고분해능 MS 원리', 'Measures exact relative molecular mass to 4 decimal places; different molecular formulae have slightly different exact masses because atomic masses of C, H, O are not exact integers.'])
+    );
+  },
+
+  mxv_c2: r => {
+    const [mW, dT, mol] = r.p([[100, 14.5, 0.025], [150, 11.2, 0.030]]);
+    const q = (mW * 4.18 * dT / 1000).toFixed(2);
+    const dH = (-Number(q) / mol).toFixed(1);
+    return H(
+      'chem', '[신유형] 열량계 실험 오차 분석 & % 불확도 계산',
+      `In a calorimetry experiment, ${mol} mol of fuel heats ${mW} g of water by $\\Delta T = ${dT}\\,^{\\circ}\\text{C}$ ($c = 4.18\\text{ J g}^{-1}\\text{ K}^{-1}$). The thermometer has uncertainty $\\pm 0.5\\,^{\\circ}\\text{C}$ per reading (two readings taken).`,
+      '엔탈피 계산, 온도계 두 번 측정에 따른 % 불확도 계산, 계통오차 원인과 개선안을 묻는 실험형 문제예요.',
+      P(pickU('c7', 'c3'), 'Calculate the enthalpy change of combustion $\\Delta H_c$ in $\\text{kJ mol}^{-1}$ (include the sign).', '연소 엔탈피 $\\Delta H_c$를 부호와 함께 $\\text{kJ mol}^{-1}$ 단위로 계산하세요.',
+        [2, '열량 q 계산', `$q = mc\\Delta T = ${mW} \\times 4.18 \\times ${dT} = ${q}\\text{ kJ}$.`],
+        [2, '몰당 엔탈피', `$\\Delta H_c = -\\frac{${q}}{${mol}} = ${dH}\\text{ kJ mol}^{-1}$ (exothermic, negative sign).`]),
+      P(pickU('c6', 'c3'), 'Calculate the percentage uncertainty in $\\Delta T$.', '$\\Delta T$의 백분율 불확도(% uncertainty)를 계산하세요.',
+        [2, '불확도 계산', `Total uncertainty $= 2 \\times 0.5 = 1.0\\,^{\\circ}\\text{C}$; $\\%\\text{ uncertainty} = \\frac{1.0}{${dT}} \\times 100 = ${(100 / dT).toFixed(1)}\\%$.`]),
+      P(pickU('c7', 'c3'), 'The experimental magnitude of $\\Delta H_c$ is much smaller than the data-book value. Give two reasons and one practical improvement.', '실험값이 문헌값보다 작게 나온 이유 2가지와 실험 개선안 1가지를 쓰세요.',
+        [2, '오차 원인 2가지', 'Heat loss to the surroundings/calorimeter, incomplete combustion of fuel, or evaporation of fuel.'],
+        [2, '개선안', 'Use a draught shield / insulated lid / bomb calorimeter, or plot a cooling curve to extrapolate maximum $\\Delta T$.'])
+    );
+  },
+
+  /* ===== 7. Biology ===== */
+  mxv_bi1: r => {
+    const [enz, opt] = r.p([['catalase', '37 °C'], ['amylase', '40 °C']]);
+    return H(
+      'bio', '[신유형] 실험 설계·변인 통제 & 오차막대 통계 해석',
+      `A student investigates the effect of temperature on the rate of reaction of ${enz}. At 30 °C the mean rate is $18.2 \\pm 1.4\\text{ s}^{-1}$ and at ${opt} it is $20.1 \\pm 1.6\\text{ s}^{-1}$ (error bars show $\\pm 1$ SD).`,
+      '변인 통제(독립·종속·통제변인), 표준편차 오차막대 겹침 해석, 실험 개선안을 묻는 탐구형 문제예요.',
+      P(pickU('bi2', 'bi1'), 'Identify the independent variable, dependent variable, and two key control variables in this investigation.', '독립변인, 종속변인, 핵심 통제변인 2가지를 쓰세요.',
+        [2, '독립/종속변인', 'Independent: temperature; Dependent: rate of enzyme-catalysed reaction.'],
+        [2, '통제변인 2가지', 'pH (using a buffer), substrate concentration, enzyme concentration, and equilibration time.']),
+      P(pickU('bi2', 'bi1'), 'Using the $\\pm 1$ SD error bars, evaluate whether the difference between 30 °C and ' + opt + ' is statistically significant.', '오차막대($\\pm 1$ SD)를 근거로 두 온도의 차이가 통계적으로 유의한지 평가하세요.',
+        [3, '오차막대 해석', 'Ranges overlap (30 °C: 16.8–19.6 vs ' + opt + ': 18.5–21.7), so there is no strong evidence of a statistically significant difference; a statistical test (e.g. t-test) and more repeats are needed.']),
+      P(pickU('bi2', 'bi1'), 'Explain what happens to the rate of reaction at 65 °C in terms of enzyme tertiary structure.', '65 °C에서 반응 속도가 급감하는 이유를 효소의 3차 구조로 설명하세요.',
+        [3, '변성 메커니즘', 'High kinetic energy breaks hydrogen and ionic bonds maintaining tertiary structure; active site changes shape (denaturation) so enzyme–substrate complexes can no longer form.'])
+    );
+  },
+
+  mxv_bi2: r => {
+    const [cond, horm] = r.p([['Type 1 diabetes', 'insulin'], ['Type 2 diabetes', 'insulin receptors']]);
+    return H(
+      'bio', '[신유형] 항상성 피드백 & 유전/생리 통합 사례 추론',
+      `A patient shows persistently high blood glucose ($14\\text{ mmol dm}^{-3}$) after fasting and glucose present in urine. Clinical tests indicate ${cond}.`,
+      '혈당 조절 음성 피드백, 신장 재흡수 한계(당뇨), 질환별 치료 원리를 통합적으로 추론하는 문제예요.',
+      P(pickU('bi13', 'bi1'), 'Outline the normal negative feedback mechanism that lowers blood glucose after a meal.', '식후 혈당을 낮추는 정상적인 음성 피드백 과정을 설명하세요.',
+        [3, '음성 피드백 단계', 'β-cells in islets of Langerhans detect high glucose and secrete insulin → insulin binds to liver/muscle receptors → increases GLUT4 glucose uptake and glycogenesis (glucose → glycogen), returning blood glucose to set point.']),
+      P(pickU('bi13', 'bi1'), 'Explain why glucose appears in this patient’s urine, referring to the proximal convoluted tubule (PCT).', '환자의 소변에서 포도당이 검출되는 이유를 근위세뇨관(PCT)으로 설명하세요.',
+        [3, 'PCT 재흡수 포화', 'All glucose is filtered into Bowman’s capsule; in the PCT, carrier/co-transport proteins become saturated at very high filtrate glucose concentration, so excess glucose cannot be reabsorbed and remains in urine.']),
+      P(pickU('bi13', 'bi1'), `Contrast the underlying cause and primary management of ${cond} with the other type of diabetes.`, `${cond}의 원인과 관리법을 다른 유형의 당뇨병과 비교해 설명하세요.`,
+        [4, '유형 비교', 'Type 1: autoimmune destruction of β-cells (no insulin) → managed with insulin injections & blood glucose monitoring. Type 2: target cells become insulin-resistant → managed with diet, exercise, weight loss, and oral drugs (e.g. metformin).'])
+    );
+  }
+};
+
+Object.assign(HV, added);
+for (const id of Object.keys(added)) HQ[id] = hqAt(id, 1);
+
+})();

@@ -2302,10 +2302,88 @@ const MXP = { // 과목마다 [객관식, 손으로 푸는 문제 점수, 과학
   math: [[0, 52, 0, 0, 0, 0, 120, 28], [0, 26, 0, 0, 0, 0, 60, 14]], chem: [[20, 46, 3, 0, 0, 0, 160, 16], [10, 24, 1, 0, 0, 0, 80, 10]], bio: [[20, 40, 3, 0, 0, 0, 155, 12], [10, 21, 1, 0, 0, 0, 80, 8]], econ: [[20, 20, 0, 1, 2, 0, 150], [10, 0, 0, 0, 2, 0, 75]], biz: [[20, 0, 0, 2, 0, 4, 160], [10, 0, 0, 1, 0, 2, 80]] };
 MXP.tech = MXP.fm = MXP.math;
 const mxNote = (s, r) => { const o = MXO[s] && MXO[s][r]; return `<div class="ppn"><div><p><b>가상 모의고사예요. 실제 시험과 다를 수 있어요.</b></p>${o ? `<p>${o[3]}</p><p>앱에 저장된 범위와 배점을 사용해요.</p>` : ''}<p>마지막 점검은 꼭 Past Papers로 하세요.</p></div></div>`; };
-let mxo = { s: '', r: '1', h: 0 }, mxT = '', mxD = {}; // mxD: 목록에 보여 준 시험지. 시작하면 바로 그것을 쓴다
+let mxo = { s: '', r: '1', h: 0, m: 'std' }, mxT = '', mxD = {}; // mxD: 목록에 보여 준 시험지. 시작하면 바로 그것을 쓴다
+const MXM = [['std', '공식 실전형'], ['speed', '스피드 객관식 15분'], ['weak', '취약 단원 집중'], ['new', '신유형·서술 집중']];
+const mxMN = m => (MXM.find(x => x[0] === m) || MXM[0])[1];
+if (typeof document !== 'undefined' && !document.getElementById('mx-css')) {
+  const st = document.createElement('style');
+  st.id = 'mx-css';
+  st.textContent = `
+    .mx-nav{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--tint)}
+    .mx-nb{min-width:34px;height:32px;padding:0 8px;border-radius:8px;border:1px solid var(--line);background:var(--land);color:var(--ink);font-size:13px;font-weight:600;cursor:pointer;font-family:inherit}
+    .mx-nb.done{background:var(--pri);color:var(--prt);border-color:var(--pri)}
+    .mx-nb.flg{box-shadow:0 0 0 2px #d97706}
+    .mx-bands{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:8px}
+    .mx-bd{text-align:center;padding:8px 4px;border-radius:10px;border:1px solid var(--line);background:var(--tint);color:var(--soft);font-size:13px;font-weight:600}
+    .mx-bd small{display:block;font-size:11px;font-weight:400;opacity:.85;margin-top:2px}
+    .mx-bd.on{background:var(--pri);color:var(--prt);border-color:var(--pri);transform:translateY(-1px)}
+    .tf-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+    .tf-btn{padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--land);color:var(--ink);font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;text-align:center}
+    .tf-btn[aria-pressed="true"]{background:var(--pri);color:var(--prt);border-color:var(--pri)}
+    .tf-btn.r{background:color-mix(in srgb,#16a34a 18%,var(--land));border-color:#16a34a;color:var(--ink)}
+    .tf-btn.x{background:color-mix(in srgb,#dc2626 16%,var(--land));border-color:#dc2626;color:var(--ink)}
+    .tf-claim{padding:10px 14px;border-radius:10px;border-left:3px solid var(--pri);background:var(--tint);color:var(--ink);margin-top:8px;font-size:16px}
+  `;
+  document.head.appendChild(st);
+}
 // 범위마다 공식 안내의 총점과 시간, 문제 구성 (official.js). 절반 길이는 모두 반으로 줄인다
 const mxSet = (s, r, h) => { const [, m, L] = MXO[s][r], a = (L || MXP[s][0]).slice(); if (!L) { const x = MXP[s][h ? 1 : 0].slice(); x[6] = h ? m / 2 : m; return x; } if (h) for (const i of [0, 1, 2, 7]) a[i] = i === 2 ? (r === '1' ? 0 : a[i] && 1) : Math.round(a[i] / 2); a[6] = h ? m / 2 : m; return a; };
-const mxDr = () => { const k = [mxo.s, mxo.r, mxo.h, day()].join(); if (mxD.k !== k) mxD = { k, M: mxMake(mxo.s, mxo.r, mxo.h) }; return mxD.M; };
+function mxBuild(s, r, h, m = 'std') {
+  if (m === 'speed') {
+    const mu = S.mxu || {}, poolU = UNITS.filter(u => u.s === s && mxIn(u, r)), allU = poolU.length ? poolU : UNITS.filter(u => u.s === s);
+    const pick = us => {
+      const L = [], seenQ = new Set(), norm = t => String(t).trim().replace(/\s+/g, ' ');
+      const cands = mix(us).flatMap(u => (u.q || []).map((_, i) => u.id + ':' + i)).sort((a, b) => (mu[a] || 0) - (mu[b] || 0));
+      for (const k of cands) {
+        if (L.length >= 15) break;
+        const [u, i] = k.split(':'), q = BY[u].q[+i];
+        if (!q || !q[2] || q[2].length < 4) continue;
+        const e = [k, mix(q[2].map((_, j) => j))], v = mxQ(e);
+        if (v.r >= 0 && v.r < 4 && v.o.length === 4 && new Set(v.o.map(norm)).size === 4 && !seenQ.has(norm(v.q))) { seenQ.add(norm(v.q)); L.push(e); }
+      }
+      return L;
+    };
+    let L = pick(allU);
+    if (L.length < 15) {
+      const more = pick(UNITS.filter(u => u.s === s));
+      const has = new Set(L.map(x => x[0]));
+      for (const e of more) if (L.length < 15 && !has.has(e[0])) { L.push(e); has.add(e[0]); }
+    }
+    return { s, r, h: 0, m: 'speed', t0: Date.now(), st: 'do', tab: 0, used: 0, Q: { mc: mix(L) }, a: {}, sa: {}, pk: [], ck: {}, lim: Math.max(10, L.length) };
+  }
+  if (m === 'new') {
+    const mu = S.mxu || {}, hsk = id => 12 * (1 + Math.floor(Math.random() * 8e4)) + (mu[id] || 0) % 12;
+    const allHQ = HQK().filter(id => !id.startsWith('pad') && HQ[id].s === s);
+    const mxvAll = mix(allHQ.filter(id => id.startsWith('mxv'))).sort((a, b) => (mu[a] || 0) - (mu[b] || 0));
+    const inR = mix(allHQ.filter(id => !id.startsWith('mxv') && hun(HQ[id]).some(u => mxIn(BY[u], r)))).sort((a, b) => (mu[a] || 0) - (mu[b] || 0));
+    const chosen = [];
+    let pts = 0;
+    for (const id of mxvAll) {
+      if (chosen.length >= 4 || pts >= 34) break;
+      chosen.push(id); pts += hsum(HQ[id]);
+    }
+    for (const id of inR) {
+      if (chosen.length >= 5 || pts >= 36) break;
+      if (!chosen.includes(id) && pts + hsum(HQ[id]) <= 45) { chosen.push(id); pts += hsum(HQ[id]); }
+    }
+    const Q = {};
+    if (chosen.length) Q.hq = chosen.map(id => [id, hsk(id)]);
+    if (s === 'biz' || s === 'econ') {
+      const D = Object.entries(DG).filter(([, [k, u]]) => k === s && mxIn(BY[u[0]], r)).map(([id]) => id + '|' + hsk(id));
+      if (D.length) Q.d = [mix(D)[0]];
+    }
+    return { s, r, h: 0, m: 'new', t0: Date.now(), st: 'do', tab: 0, used: 0, Q, a: {}, sa: {}, pk: [], ck: {}, lim: 40 };
+  }
+  if (m === 'weak') {
+    const M = mxMake(s, r, 1, null, 0, { weak: 1 });
+    M.m = 'weak';
+    return M;
+  }
+  const M = mxMake(s, r, h);
+  M.m = 'std';
+  return M;
+}
+const mxDr = () => { const k = [mxo.s, mxo.r, mxo.h, mxo.m || 'std', day()].join(); if (mxD.k !== k) mxD = { k, M: mxBuild(mxo.s, mxo.r, mxo.h, mxo.m || 'std') }; return mxD.M; };
 const mxR = s => s === 'math' ? [['1', '1학기 전체'], ['p1', 'Paper 1'], ['p2', 'Paper 2'], ['all', '전체 섞기']] : [['1', '1학기'], ['2', '2학기'], ['all', '전체']], mxIn = (u, r) => u.sem > 0 && (r === 'all' || (r[0] === 'p' ? u.paper === +r[1] : u.sem === +r)), mxOk = (u, r) => mxIn(u, r) || u.sem < (r === '1' ? 1 : r === 'all' ? 3 : 2);
 const mxOn = () => view === 'mx' && !ses && !!S.mx && S.mx.st === 'do';
 // 각 줄은 문항, 한국어 채점 요소와 영문 예시의 쌍. 같은 시험은 같은 수치로 복원한다.
@@ -2639,10 +2717,10 @@ function addWriting(){
 }
 addWriting();
 
-function mxMake(s, r, h, X, attempt=0) { // X: 최종 테스트의 틀
+function mxMake(s, r, h, X, attempt=0, opt=null) { // X: 최종 테스트의 틀
   const [nm, nh, ns, nd, np, ne, t, nq = 0] = X || mxSet(s, r, h), us = UNITS.filter(u => u.s === s && mxIn(u, r) && !/^(e17|b34|b35|c13)$/.test(u.id)), Q = {}, mu = S.mxu || {}, tm = t, tried = id => (mu[id] || 0) * 4 + (S.wr[id] ? 1 : 0);
   if (nm) { // 셋 중 둘은 쓰인 문제, 나머지는 그때그때 만들어지는 문제. 안 나온 어려운 문제, 안 나온 다른 문제 순서로 담는다
-    const w = k => (mu[k] || 0) * 2 + (+k.split(':')[1] >= BY[k.split(':')[0]].hx ? 0 : 1), by = mix(us).map(u => ({ a: newer(u.q.map((_, i) => u.id + ':' + i).filter(k => +k.split(':')[1] >= u.hx || mxFit(u.q[+k.split(':')[1]]))).sort((x, y) => w(x) - w(y)), g: mix((u.gen || []).filter(k => !/^gr/.test(k))).map(k => u.id + ':g:' + k) })), L = []; let a = 0, tf = 0; // tf: 맞는 문장·틀린 문장 고르기는 셋에 하나까지
+    const w = k => (opt?.weak ? (acc(k.split(':')[0]) * 10 - (S.wrong[k] ? 6 : 0)) : (mu[k] || 0) * 2 + (+k.split(':')[1] >= BY[k.split(':')[0]].hx ? 0 : 1)), by = (opt?.weak ? us.slice().sort((x, y) => acc(x.id) - acc(y.id)) : mix(us)).map(u => ({ a: newer(u.q.map((_, i) => u.id + ':' + i).filter(k => +k.split(':')[1] >= u.hx || mxFit(u.q[+k.split(':')[1]]))).sort((x, y) => w(x) - w(y)), g: mix((u.gen || []).filter(k => !/^gr/.test(k))).map(k => u.id + ':g:' + k) })), L = []; let a = 0, tf = 0; // tf: 맞는 문장·틀린 문장 고르기는 셋에 하나까지
     for (let k = 0; L.length < nm && k < 60; k++) for (const b of by) { if (L.length >= nm) break; let e = null; if (k < 30 && !(b.a.length && !mu[b.a[0]]) && !(b.g.length && a >= Math.max(1, L.length * .66))) continue; // 앞의 서른 번은 한 번도 안 나온 문제만
       while (!e && b.g.length && a >= Math.max(1, L.length * .66)) { const g = b.g.shift(), y = /:s[TF][^:]*$/.test(g); if (y && tf >= nm * .3) continue; e = mxGen(g); if (e && y) tf++; } if (!e && b.a.length && (k >= 30 || !mu[b.a[0]])) { const x = b.a.shift(), [u, i] = x.split(':'); e = [x, mix(BY[u].q[+i][2].map((_, j) => j))]; a++; } if (e) {
         const v=mxQ(e), norm=t=>String(t).trim().replace(/\s+/g,' ');
@@ -2685,7 +2763,7 @@ function mxMake(s, r, h, X, attempt=0) { // X: 최종 테스트의 틀
         for(const id of row){
           if(!pool.includes(id)) continue;
           const points=hsum(HQ[id]), unit=HQ[id].p[0].u;
-          const cost=4*use(id)+(S.hq[id]?1:0)+Math.random()*2+(APP(id)?0:.6);
+          const cost=4*use(id)+(S.hq[id]?1:0)+Math.random()*2+(APP(id)?0:.6)+(opt?.weak?acc(unit)*8:0);
           for(let j=0;j+points<=gap;j++){
             const old=dp[j]; if(!old||old.ids.includes(id)) continue;
             const k=j+points, value=old.cost+cost+(old.ids.some(x=>HQ[x].p[0].u===unit)?3:0);
@@ -2700,7 +2778,7 @@ function mxMake(s, r, h, X, attempt=0) { // X: 최종 테스트의 틀
     if(chosen) Q.hq=chosen.sort((a,b)=>hsum(HQ[a])-hsum(HQ[b])).map(id=>[id,hsk(id)]);
   }
   if(mxTot(M)!==target){
-    if(attempt<4) return mxMake(s,r,h,X,attempt+1);
+    if(attempt<4) return mxMake(s,r,h,X,attempt+1,opt);
     // 문제은행 변경으로 조합이 불가능해져도 실제 점수 기준으로만 채점한다.
     M.shortfall=target-mxTot(M);
   }
@@ -2745,14 +2823,14 @@ function mxPart(M, k) { // 시험지 한 부분. 채점할 때는 답과 채점 
     const key=k+'.'+n, on=!!M.flags?.[key];
     return mk?'':`<button style="scroll-margin-top:120px" type="button" class="chip" data-a="mxflag" data-v="${key}" aria-pressed="${on}">${on?'★ 표시 해제':'☆ 다시 보기'}</button>`;
   }, no = (n,m)=>`<div class="row"><p class="sm mu">${n}번 · ${m}점</p>${flag(n)}</div>`, nc = M.s === 'math';
-  if (k === 'mc') return `<p class="mu">${mk ? '저절로 채점했어요. 틀린 문제는 까닭을 읽고 넘어가세요.' : '하나씩 고르세요. 다시 눌러 바꿀 수 있어요. 모르는 문제도 비워 두지 말고 찍으세요.'}</p>` + Q.mc.map((x, i) => { const q = mxQ(x), g = M.a[i]; return `<div class="ex ${M.s}">${flag(i+1)}<div class="qq" style="font-size:19px" lang="en">${i + 1}. ${q.q}</div><div class="opt">${q.o.map((t, j) => `<button data-a="mxa" data-v="${i}|${j}" lang="en"${mk ? ' disabled' : ` aria-pressed="${g === j}"`} class="${mk ? (j === q.r ? 'r' : g === j ? 'x' : '') : ''}">${t}</button>`).join('')}</div>${mk ? `<p><b>${g === q.r ? '맞았어요.' : g === undefined ? '비워 뒀어요.' : '틀렸어요.'}</b> <span class="mu">${q.how}</span></p>${rpB('mx|' + x[0])}` : ''}</div>`; }).join('');
-  if (k === 'sh') return `<p class="mu">${mk ? '저절로 채점했어요. 답은 틀렸지만 노트의 방법이 맞으면 1점을 주세요.' : '풀이는 노트에 쓰고 마지막 답만 여기에 적으세요. 한 칸에 2점이에요. 음수는 -3, 분수는 3/4처럼 써요.'}</p>` + Q.sh.map((x, i) => `<div class="gap mxq">${no(i + 1, x.p.length * 2)}<div class="qq" style="font-size:19px" lang="en">${x.q}</div>${x.p.map((p, j) => { const c = i + '.' + j, v = (M.sa || {})[c] || '', ok = mk && mxSh(M, i, j); return `<div class="gap" style="gap:8px">${p.q ? `<p lang="en"><b>(${'abcdef'[j]})</b> ${p.q}</p>` : ''}${mk ? `<div class="ans ${ok ? 'r' : 'x'}"><p><b>${ok ? '맞았어요. 2점' : `정답은 ${m1(p.a)}`}</b> ${v ? `(내 답 ${esc(v)})` : '(비워 뒀어요)'}</p><p>${p.how}</p></div>${ok ? '' : `<div class="row">${mxBtn('n' + c, 1, C['n' + c])}<span class="sm">방법은 맞았어요</span></div>`}` : `<label class="f">답<input data-ms="${c}" value="${esc(v)}" autocomplete="off" style="max-width:200px"></label>`}</div>`; }).join('')}${mk ? rpB('mx|' + x.k) : ''}</div>`).join('');
-  if (k === 'hq') return `${nc && !mk ? `<div class="en" lang="en"><p><b>Answer ALL questions.</b> ${M.r === 'p1' ? 'Where a part says EITHER … OR …, answer only one of the two. ' : ''}The marks for each part are shown in square brackets. You must show all your working. Give exact answers unless the question tells you to round.</p></div>` : ''}<p class="mu">${mk ? '노트에 <b>실제로 쓴 것만</b> 점수를 주세요. 표현이 달라도 뜻이 같으면 줘요. 안 누른 줄은 0점이에요.' : '노트에 풀이와 그림을 모두 쓰세요. 막히면 비워 두고 다음으로 가요.'}</p>` + Q.hq.map(([id, sd], i) => { const h = hqA(id, sd); return `<div class="gap mxq">${no(i + 1, hsum(h))}${h.q ? `<div class="en" lang="en">${h.q}</div>` : ''}${h.p.map((p, a) => `<div class="hq">${hq1(h, p, a)}${mk ? `${p.g ? `<details><summary class="sm">그림 비교하기</summary><div style="padding-top:8px">${drawGraph(GRAPHS[p.g[0]], p.g[1])}<p class="sm mu" style="padding-top:6px">이름이나 숫자는 문제와 다를 수 있어요.</p></div></details>` : ''}<div>${p.c.map(([m, ko, en], j) => mxLn(M, `h${i}.${a}.${j}`, m, ko, en)).join('')}</div>` : ''}</div>`).join('')}${mk ? rpB('hq|' + id + '|' + sd) : ''}</div>`; }).join('');
+  if (k === 'mc') return `<p class="mu">${mk ? '저절로 채점했어요. 틀린 문제는 까닭을 읽고 넘어가세요.' : '하나씩 고르세요. 다시 눌러 바꿀 수 있어요. 모르는 문제도 비워 두지 말고 찍으세요.'}</p>` + Q.mc.map((x, i) => { const q = mxQ(x), g = M.a[i]; return `<div class="ex ${M.s}" id="mxq-mc-${i+1}" style="scroll-margin-top:96px">${flag(i+1)}<div class="qq" style="font-size:19px" lang="en">${i + 1}. ${q.q}</div><div class="opt">${q.o.map((t, j) => `<button data-a="mxa" data-v="${i}|${j}" lang="en"${mk ? ' disabled' : ` aria-pressed="${g === j}"`} class="${mk ? (j === q.r ? 'r' : g === j ? 'x' : '') : ''}">${t}</button>`).join('')}</div>${mk ? `<p><b>${g === q.r ? '맞았어요.' : g === undefined ? '비워 뒀어요.' : '틀렸어요.'}</b> <span class="mu">${q.how}</span></p>${rpB('mx|' + x[0])}` : ''}</div>`; }).join('');
+  if (k === 'sh') return `<p class="mu">${mk ? '저절로 채점했어요. 답은 틀렸지만 노트의 방법이 맞으면 1점을 주세요.' : '풀이는 노트에 쓰고 마지막 답만 여기에 적으세요. 한 칸에 2점이에요. 음수는 -3, 분수는 3/4처럼 써요.'}</p>` + Q.sh.map((x, i) => `<div class="gap mxq" id="mxq-sh-${i+1}" style="scroll-margin-top:96px">${no(i + 1, x.p.length * 2)}<div class="qq" style="font-size:19px" lang="en">${x.q}</div>${x.p.map((p, j) => { const c = i + '.' + j, v = (M.sa || {})[c] || '', ok = mk && mxSh(M, i, j); return `<div class="gap" style="gap:8px">${p.q ? `<p lang="en"><b>(${'abcdef'[j]})</b> ${p.q}</p>` : ''}${mk ? `<div class="ans ${ok ? 'r' : 'x'}"><p><b>${ok ? '맞았어요. 2점' : `정답은 ${m1(p.a)}`}</b> ${v ? `(내 답 ${esc(v)})` : '(비워 뒀어요)'}</p><p>${p.how}</p></div>${ok ? '' : `<div class="row">${mxBtn('n' + c, 1, C['n' + c])}<span class="sm">방법은 맞았어요</span></div>`}` : `<label class="f">답<input data-ms="${c}" value="${esc(v)}" autocomplete="off" style="max-width:200px"></label>`}</div>`; }).join('')}${mk ? rpB('mx|' + x.k) : ''}</div>`).join('');
+  if (k === 'hq') return `${nc && !mk ? `<div class="en" lang="en"><p><b>Answer ALL questions.</b> ${M.r === 'p1' ? 'Where a part says EITHER … OR …, answer only one of the two. ' : ''}The marks for each part are shown in square brackets. You must show all your working. Give exact answers unless the question tells you to round.</p></div>` : ''}<p class="mu">${mk ? '노트에 <b>실제로 쓴 것만</b> 점수를 주세요. 표현이 달라도 뜻이 같으면 줘요. 안 누른 줄은 0점이에요.' : '노트에 풀이와 그림을 모두 쓰세요. 막히면 비워 두고 다음으로 가요.'}</p>` + Q.hq.map(([id, sd], i) => { const h = hqA(id, sd); return `<div class="gap mxq" id="mxq-hq-${i+1}" style="scroll-margin-top:96px">${no(i + 1, hsum(h))}${h.q ? `<div class="en" lang="en">${h.q}</div>` : ''}${h.p.map((p, a) => `<div class="hq">${hq1(h, p, a)}${mk ? `${p.g ? `<details><summary class="sm">그림 비교하기</summary><div style="padding-top:8px">${drawGraph(GRAPHS[p.g[0]], p.g[1])}<p class="sm mu" style="padding-top:6px">이름이나 숫자는 문제와 다를 수 있어요.</p></div></details>` : ''}<div>${p.c.map(([m, ko, en], j) => mxLn(M, `h${i}.${a}.${j}`, m, ko, en)).join('')}</div>` : ''}</div>`).join('')}${mk ? rpB('hq|' + id + '|' + sd) : ''}</div>`; }).join('');
   const pt = (x, c, i) => `<div>${x.pt.map((p, j) => mxLn(M, `${c}${i}.${j}`, x.mk || 1, p[1], esc(p[0]))).join('')}</div>`;
-  if (k === 'sw') return `<p class="mu">${mk ? '한 줄에 1점이에요. 실제로 쓴 내용만 누르세요.' : '노트에 영어 문장으로 쓰세요. 6점이면 내용 여섯 개가 필요해요.'}</p>` + Q.sw.map((id, i) => { const x = WR[id]; return `<div class="gap mxq">${no(i + 1, wM(x))}<div class="qq" style="font-size:19px" lang="en">${x.q}</div>${x.tb ? table(x.tb) : ''}${mk ? pt(x, 's', i) + rpB('wr|' + id) : ''}</div>`; }).join('');
-  if (k === 'd') return `<p class="mu">${mk ? '본보기와 견주어 점수를 고르세요. 계산은 식까지 써야 점수를 다 줘요.' : '계산은 식까지 쓰고, 설명에는 표의 숫자를 넣으세요.'}</p>` + Q.d.map((id, i) => { const x = { kind: 'd', ...mxD1(id) }; return `<div class="gap mxq">${no(i + 1, wM(x))}<div class="qq" style="font-size:19px" lang="en">${x.q}</div>${table(x.tb)}${x.qs.map(([q, ko, a, tip], j) => `<div class="hq"><p lang="en" style="font-size:18px">(${'abcdef'[j]}) ${q}</p>${mk ? `<div class="ans r"><p><b>본보기</b></p><p lang="en">${a}</p>${tip ? `<p>${tip}</p>` : ''}</div>${id.startsWith('mxD')?'':mxDg(q, +(q.match(/\((\d+)\)/) || [0, 0])[1])}${mxPts(`d${i}.${j}`, +(q.match(/\((\d+)\)/) || [0, 0])[1], C[`d${i}.${j}`])}` : ''}</div>`).join('')}${mk ? rpB('wr|' + id) : ''}</div>`; }).join('');
+  if (k === 'sw') return `<p class="mu">${mk ? '한 줄에 1점이에요. 실제로 쓴 내용만 누르세요.' : '노트에 영어 문장으로 쓰세요. 6점이면 내용 여섯 개가 필요해요.'}</p>` + Q.sw.map((id, i) => { const x = WR[id]; return `<div class="gap mxq" id="mxq-sw-${i+1}" style="scroll-margin-top:96px">${no(i + 1, wM(x))}<div class="qq" style="font-size:19px" lang="en">${x.q}</div>${x.tb ? table(x.tb) : ''}${mk ? pt(x, 's', i) + rpB('wr|' + id) : ''}</div>`; }).join('');
+  if (k === 'd') return `<p class="mu">${mk ? '본보기와 견주어 점수를 고르세요. 계산은 식까지 써야 점수를 다 줘요.' : '계산은 식까지 쓰고, 설명에는 표의 숫자를 넣으세요.'}</p>` + Q.d.map((id, i) => { const x = { kind: 'd', ...mxD1(id) }; return `<div class="gap mxq" id="mxq-d-${i+1}" style="scroll-margin-top:96px">${no(i + 1, wM(x))}<div class="qq" style="font-size:19px" lang="en">${x.q}</div>${table(x.tb)}${x.qs.map(([q, ko, a, tip], j) => `<div class="hq"><p lang="en" style="font-size:18px">(${'abcdef'[j]}) ${q}</p>${mk ? `<div class="ans r"><p><b>본보기</b></p><p lang="en">${a}</p>${tip ? `<p>${tip}</p>` : ''}</div>${id.startsWith('mxD')?'':mxDg(q, +(q.match(/\((\d+)\)/) || [0, 0])[1])}${mxPts(`d${i}.${j}`, +(q.match(/\((\d+)\)/) || [0, 0])[1], C[`d${i}.${j}`])}` : ''}</div>`).join('')}${mk ? rpB('wr|' + id) : ''}</div>`; }).join('');
   const N = mxPN(M), L = Q[k], full = x => { const F = ESF[x.id]; return [x.i, x.A.map(a => a[0]).join(' '), F.A2 && F.A2.map(a => Array.isArray(a) ? a[0] : a).join(' '), x.B.map(a => a[0]).join(' '), F.B2 && F.B2.map(a => Array.isArray(a) ? a[0] : a).join(' '), x.c].filter(Boolean).map(t => `<p lang="en" style="line-height:1.75">${esc(t)}</p>`).join(''); };
-  return `<p class="mu">${mk ? '채점표를 읽고 내 글이 어디쯤인지 정하세요. 헷갈리면 낮은 쪽으로 매기세요.' : `<b>${L.length}문제 중 ${N}개</b>를 골라 노트에 쓰세요. 먼저 모두 읽고 근거가 많이 떠오르는 것을 고르세요.`}</p><p class="sm" id="mxn" role="status">${mxPk(M)}</p>` + L.map((id, i) => { const x = WR[id], on = M.pk.includes(i), a = k === 'p' ? WR[x.a10] : null, cs = Q.cs && Q.cs[id] !== undefined ? caseAt(id, Q.cs[id]) : null; return `<div class="gap mxq">${no(i + 1, a ? 30 : 20)}${cs ? `<div class="en" lang="en"><p>${esc(cs.t)}</p><p><b>${a ? 'Use the information in part (b).' : 'Refer to this information in your answer.'}</b></p></div>` : ''}${a ? `<div class="qq" style="font-size:19px" lang="en">(a) ${a.q}</div>` : ''}<div class="qq" style="font-size:19px" lang="en">${a ? '(b) ' : ''}${wQ(x)}</div><div><button class="chip" data-a="mxpk" data-v="${i}" aria-pressed="${on}">${on ? '이 문제를 골랐어요' : '이 문제 고르기'}</button></div>${mk && on ? `${a ? `<h3>(a) 채점하기</h3><p class="sm mu">한 줄에 2점이에요. 까닭까지 썼으면 2점, 말만 꺼냈으면 1점이에요.</p>${pt(a, 'p', i)}<h3>(b) 채점하기</h3>` : ''}${csUse(cs)}${LV20(x)}${more('본보기 답안 보기', `${cs ? '<p>사례를 넣기 전의 뼈대예요. 위의 세 가지를 넣었는지도 확인하세요.</p>' : ''}${full(x)}`)}${mxPts(a ? `p${i}.b` : `e${i}`, 20, C[a ? `p${i}.b` : `e${i}`])}${rpB('wr|' + id)}` : ''}</div>`; }).join('');
+  return `<p class="mu">${mk ? '채점표를 읽고 내 글이 어디쯤인지 정하세요. 헷갈리면 낮은 쪽으로 매기세요.' : `<b>${L.length}문제 중 ${N}개</b>를 골라 노트에 쓰세요. 먼저 모두 읽고 근거가 많이 떠오르는 것을 고르세요.`}</p><p class="sm" id="mxn" role="status">${mxPk(M)}</p>` + L.map((id, i) => { const x = WR[id], on = M.pk.includes(i), a = k === 'p' ? WR[x.a10] : null, cs = Q.cs && Q.cs[id] !== undefined ? caseAt(id, Q.cs[id]) : null; return `<div class="gap mxq" id="mxq-${k}-${i+1}" style="scroll-margin-top:96px">${no(i + 1, a ? 30 : 20)}${cs ? `<div class="en" lang="en"><p>${esc(cs.t)}</p><p><b>${a ? 'Use the information in part (b).' : 'Refer to this information in your answer.'}</b></p></div>` : ''}${a ? `<div class="qq" style="font-size:19px" lang="en">(a) ${a.q}</div>` : ''}<div class="qq" style="font-size:19px" lang="en">${a ? '(b) ' : ''}${wQ(x)}</div><div><button class="chip" data-a="mxpk" data-v="${i}" aria-pressed="${on}">${on ? '이 문제를 골랐어요' : '이 문제 고르기'}</button></div>${mk && on ? `${a ? `<h3>(a) 채점하기</h3><p class="sm mu">한 줄에 2점이에요. 까닭까지 썼으면 2점, 말만 꺼냈으면 1점이에요.</p>${pt(a, 'p', i)}<h3>(b) 채점하기</h3>` : ''}${csUse(cs)}${LV20(x)}${more('본보기 답안 보기', `${cs ? '<p>사례를 넣기 전의 뼈대예요. 위의 세 가지를 넣었는지도 확인하세요.</p>' : ''}${full(x)}`)}${mxPts(a ? `p${i}.b` : `e${i}`, 20, C[a ? `p${i}.b` : `e${i}`])}${rpB('wr|' + id)}` : ''}</div>`; }).join('');
 }
 // 부분마다 점수를 어떻게 주는지. 목록 화면과 채점 첫 화면에서 같이 쓴다
 const MXG = {
@@ -2778,15 +2856,89 @@ function mxDg(q, m) {
 }
 const mxPk = M => `고른 문제 <b>${M.pk.length} / ${mxPN(M)}</b>`;
 const mxRN = (s, r) => r === 'fin' ? '최종 테스트' : (mxR(s).find(x => x[0] === r) || ['', ''])[1];
+let tf = null, cz = null;
+function tfNew(s) {
+  const us = UNITS.filter(u => u.s === s && u.q && u.q.length), items = [];
+  const pool = mix(us).flatMap(u => u.q.map((q, i) => ({ u: u.id, t: u.t, q })));
+  for (const x of pool) {
+    if (items.length >= 10) break;
+    const opts = x.q[2]; if (!opts || opts.length < 4) continue;
+    const isT = Math.random() < 0.5;
+    const stmt = isT ? opts[0] : opts[1 + Math.floor(Math.random() * (opts.length - 1))];
+    if (!stmt || !x.q[0]) continue;
+    items.push({ u: x.u, ut: x.t, q: x.q[0], stmt, ok: opts[0], ans: isT, how: x.q[3] || '' });
+  }
+  tf = { s, items, a: {}, st: 'do', t0: Date.now() };
+}
+const tfBox = () => {
+  const s = SK.includes(mxo.s) ? mxo.s : SK[0];
+  return `<div class="mock gap"><h2>참·거짓 함정 판별</h2><p><b>${SUBJECTS[s].ko}</b> 시험에 자주 나오는 오답 함정 10문항을 O/X로 빠르게 걸러내요. 7과목 모두 지원하고 바로 자동 채점돼요.</p><div><button class="b" data-a="tfgo" data-v="${s}">함정 판별 시작</button></div></div>`;
+};
+function tfView() {
+  const T = tf, mk = T.st === 'mark', done = Object.keys(T.a).length;
+  const got = mk ? T.items.filter((x, i) => T.a[i] === x.ans).length : 0;
+  return `<section class="w"><div class="study ${T.s}"><div class="row mxh"><button class="b s q bk" data-a="tfx">뒤로</button><b class="tn">${mk ? `${got} / ${T.items.length}점` : `${done} / ${T.items.length}`}</b></div><div class="gap" style="gap:6px"><p class="sm"><span class="nm">${nmW(T.s)}</span> · 참·거짓 함정 판별</p><h1 style="font-size:28px">${mk ? `결과: ${got} / ${T.items.length} (${Math.round(got / Math.max(1, T.items.length) * 100)}%)` : '참·거짓 함정 판별'}</h1><p class="mu">${mk ? '틀린 함정의 해설을 읽고 헷갈린 개념을 바로 잡으세요.' : '질문에 제시된 답(→)이 맞으면 O, 시험 함정이면 X를 고르세요.'}</p></div>${T.items.map((x, i) => {
+    const g = T.a[i], ok = mk && g === x.ans;
+    const cls = v => !mk ? '' : (v === x.ans ? ' r' : g === v ? ' x' : '');
+    return `<div class="ex ${T.s}"><p class="sm mu">${i + 1}번 · ${esc(x.ut)}</p><div class="qq" style="font-size:18px" lang="en">${x.q}</div><div class="tf-claim" lang="en">→ ${x.stmt}</div><div class="tf-row"><button type="button" class="tf-btn${cls(true)}" data-a="tfa" data-v="${i}|1"${mk ? ' disabled' : ` aria-pressed="${g === true}"`}>⭕ 맞다 (True)</button><button type="button" class="tf-btn${cls(false)}" data-a="tfa" data-v="${i}|0"${mk ? ' disabled' : ` aria-pressed="${g === false}"`}>❌ 함정 (False)</button></div>${mk ? `<p style="margin-top:10px"><b>${ok ? '맞았어요!' : g === undefined ? '비워 뒀어요.' : '함정에 걸렸어요.'}</b> ${!x.ans ? `실제 정답: <b lang="en">${x.ok}</b> · ` : ''}<span class="mu">${x.how}</span></p>` : ''}</div>`;
+  }).join('')}<div class="row">${mk ? `<button class="b p" data-a="tfgo" data-v="${T.s}">새 문제 10개 풀기</button><button class="b s" data-a="tfx">모의고사 목록으로</button>` : `<button class="b p" data-a="tfend">채점하기</button>`}</div></div></section>`;
+}
+function czNew(s) {
+  const us = mix(UNITS.filter(u => u.s === s && u.sent && u.terms && u.terms.length));
+  const cl = x => x.replace(/[^A-Za-z-]/g, '');
+  const wordBank = [...new Set(UNITS.filter(u => u.s === s).flatMap(u => (u.terms || []).map(t => t[0]).concat((u.sent || '').split(' ').map(cl))).map(w => w.trim()).filter(w => /^[A-Za-z][A-Za-z-]{3,22}$/.test(w)))];
+  const items = [];
+  for (const u of us) {
+    if (items.length >= 10) break;
+    const w = u.sent.split(' '), key2 = u.terms.map(t => t[0]).join(' ').toLowerCase();
+    let n = -1;
+    w.forEach((x, i) => {
+      const v = cl(x), sc = v.length + (v.length > 3 && key2.includes(v.toLowerCase()) ? 10 : 0);
+      const o = n < 0 ? 0 : cl(w[n]).length + (cl(w[n]).length > 3 && key2.includes(cl(w[n]).toLowerCase()) ? 10 : 0);
+      if (i && v.length >= 4 && sc > o) n = i;
+    });
+    if (n < 0) continue;
+    const ans = cl(w[n]);
+    const blanked = w.map((x, i) => i === n ? esc(x).replace(ans, '<u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>') : esc(x)).join(' ');
+    const full = w.map((x, i) => i === n ? esc(x).replace(ans, `<b>${ans}</b>`) : esc(x)).join(' ');
+    const dist = mix(wordBank.filter(x => x.toLowerCase() !== ans.toLowerCase())).slice(0, 3);
+    if (dist.length < 3) continue;
+    const opts = mix([ans, ...dist]);
+    items.push({ u: u.id, ut: u.t, blanked, full, ans, opts, r: opts.indexOf(ans) });
+  }
+  cz = { s, items, a: {}, st: 'do', t0: Date.now() };
+}
+const czBox = () => {
+  const s = SK.includes(mxo.s) ? mxo.s : SK[0];
+  return `<div class="mock gap"><h2>시험 문장 빈칸 채우기</h2><p><b>${SUBJECTS[s].ko}</b> 서술형·에세이 핵심 문장에서 채점 키워드 10개를 고르는 실전 연습이에요. 7과목 모두 지원해요.</p><div><button class="b" data-a="czgo" data-v="${s}">빈칸 연습 시작</button></div></div>`;
+};
+function czView() {
+  const C = cz, mk = C.st === 'mark', done = Object.keys(C.a).length;
+  const got = mk ? C.items.filter((x, i) => C.a[i] === x.r).length : 0;
+  return `<section class="w"><div class="study ${C.s}"><div class="row mxh"><button class="b s q bk" data-a="czx">뒤로</button><b class="tn">${mk ? `${got} / ${C.items.length}점` : `${done} / ${C.items.length}`}</b></div><div class="gap" style="gap:6px"><p class="sm"><span class="nm">${nmW(C.s)}</span> · 시험 문장 빈칸 채우기</p><h1 style="font-size:28px">${mk ? `결과: ${got} / ${C.items.length} (${Math.round(got / Math.max(1, C.items.length) * 100)}%)` : '시험 문장 빈칸 채우기'}</h1><p class="mu">${mk ? '완성된 시험 문장을 소리 내어 한 번 읽어 보세요.' : '빈칸에 들어갈 가장 알맞은 핵심 영단어를 고르세요.'}</p></div>${C.items.map((x, i) => {
+    const g = C.a[i], ok = mk && g === x.r;
+    return `<div class="ex ${C.s}"><p class="sm mu">${i + 1}번 · ${esc(x.ut)}</p><div class="qq" style="font-size:18px" lang="en">${mk ? x.full : x.blanked}</div><div class="opt">${x.opts.map((t, j) => `<button data-a="cza" data-v="${i}|${j}" lang="en"${mk ? ' disabled' : ` aria-pressed="${g === j}"`} class="${mk ? (j === x.r ? 'r' : g === j ? 'x' : '') : ''}">${esc(t)}</button>`).join('')}</div>${mk ? `<p><b>${ok ? '정확해요!' : g === undefined ? '비워 뒀어요.' : '아쉬워요.'}</b> <button class="b s" style="margin-left:8px" data-a="unit" data-v="${x.u}">단원 복습</button></p>` : ''}</div>`;
+  }).join('')}<div class="row">${mk ? `<button class="b p" data-a="czgo" data-v="${C.s}">새 문장 10개 풀기</button><button class="b s" data-a="czx">모의고사 목록으로</button>` : `<button class="b p" data-a="czend">채점하기</button>`}</div></div></section>`;
+}
+function mxNav(M, k) {
+  const L = M.Q[k]; if (!L || !L.length) return '';
+  const isDone = i => k === 'mc' ? M.a[i] !== undefined : k === 'sh' ? L[i].p.every((_, j) => !!(M.sa?.[i + '.' + j] || '').trim()) : k === 'p' || k === 'e' ? M.pk.includes(i) : false;
+  const doneN = L.filter((_, i) => isDone(i)).length;
+  const showDone = k === 'mc' || k === 'sh' || k === 'p' || k === 'e';
+  return `<div class="mx-nav" aria-label="문항 빠른 이동"><span class="sm mu" id="mx-prog" style="margin-right:4px">${showDone ? `응답 ${doneN}/${L.length}` : `총 ${L.length}문제`}</span>${L.map((_, i) => `<button type="button" class="mx-nb${isDone(i) ? ' done' : ''}${M.flags?.[k + '.' + (i + 1)] ? ' flg' : ''}" data-a="mxqgo" data-v="${k}|${i + 1}">${i + 1}</button>`).join('')}</div>`;
+}
 function mxView() {
-  if (tq) return tqView(); const M = S.mx; if (!M || M.off) return mxList(); if (M.st === 'end') return mxEnd();
+  if (tq) return tqView(); if (tf) return tfView(); if (cz) return czView(); const M = S.mx; if (!M || M.off) return mxList(); if (M.st === 'end') return mxEnd();
   const L = mxSec(M), i = Math.min(M.tab, L.length - 1), mk = M.st === 'mark', nx = i < L.length - 1;
   const tabs = id => L.length < 2 ? '' : `<div class="row" role="group" aria-label="시험지 부분"${id ? '' : ' style="margin-top:6px"'}>${L.map((x, j) => `<button class="chip" data-a="mxtab" data-v="${j}" aria-pressed="${i === j}">${j + 1}부 ${x.t} ${x.m}점</button>`).join('')}</div>`;
-  return `<section class="w"><div class="study ${M.s}"><div class="row mxh"><button class="b s q bk" data-a="mxback">뒤로</button>${mk ? `<b class="tn" id="mxg" role="status">${mxAll(M)} / ${mxTot(M)}점</b>` : `<b class="tn" data-mc role="timer">${mxClk()}</b>`}</div><div class="gap" style="gap:6px"><p class="sm"><span class="nm">${nmW(M.s)}</span> · ${mxRN(M.s, M.r)} · ${mxTot(M)}점 · ${hm(M.lim)}</p><h1 style="font-size:30px">${M.fin ? `${M.fin.n}회독 최종 테스트${mk ? ' 채점' : ''}` : mk ? '모의고사 채점' : '가상 모의고사'}</h1></div>${mk && !i ? `<p>${M.used}분 걸렸어요. 부분마다 채점하고 마지막에 결과를 봐요. 중간에 나가도 매긴 점수는 남아 있어요.</p>${mxHow(M, 1)}` : ''}${tabs(1)}${mk?'':mxFlags(M)}<div><h2>${L.length > 1 ? `${i + 1}부 ` : ''}${L[i].t} <span class="sm mu" style="font-weight:500">${L[i].m}점 · ${L[i].d}${mk?'':' · 권장 '+mxPace(M,i)}</span></h2></div>${mxPart(M, L[i].k)}${mk?'':mxFlags(M)}<div class="row">${nx ? `<button class="b p" data-a="mxtab" data-v="${i + 1}">${i + 2}부로 넘어가기</button>` : ''}${mk ? `<button class="b${nx ? '' : ' p'}" data-a="mxend">채점 끝내고 결과 보기</button>` : `<button class="b${nx ? '' : ' p'}" data-a="mxsub">다 풀었어요, 제출하기</button>`}</div></div></section>`;
+  const mTag = M.m && M.m !== 'std' ? ` · ${mxMN(M.m)}` : '';
+  return `<section class="w"><div class="study ${M.s}"><div class="row mxh"><button class="b s q bk" data-a="mxback">뒤로</button>${mk ? `<b class="tn" id="mxg" role="status">${mxAll(M)} / ${mxTot(M)}점</b>` : `<b class="tn" data-mc role="timer">${mxClk()}</b>`}</div><div class="gap" style="gap:6px"><p class="sm"><span class="nm">${nmW(M.s)}</span> · ${mxRN(M.s, M.r)}${mTag} · ${mxTot(M)}점 · ${hm(M.lim)}</p><h1 style="font-size:30px">${M.fin ? `${M.fin.n}회독 최종 테스트${mk ? ' 채점' : ''}` : mk ? '모의고사 채점' : M.m && M.m !== 'std' ? mxMN(M.m) : '가상 모의고사'}</h1></div>${mk && !i ? `<p>${M.used}분 걸렸어요. 부분마다 채점하고 마지막에 결과를 봐요. 중간에 나가도 매긴 점수는 남아 있어요.</p>${mxHow(M, 1)}` : ''}${tabs(1)}${mk?'':mxNav(M, L[i].k)}${mk?'':mxFlags(M)}<div><h2>${L.length > 1 ? `${i + 1}부 ` : ''}${L[i].t} <span class="sm mu" style="font-weight:500">${L[i].m}점 · ${L[i].d}${mk?'':' · 권장 '+mxPace(M,i)}</span></h2></div>${mxPart(M, L[i].k)}${mk?'':mxFlags(M)}<div class="row">${nx ? `<button class="b p" data-a="mxtab" data-v="${i + 1}">${i + 2}부로 넘어가기</button>` : ''}${mk ? `<button class="b${nx ? '' : ' p'}" data-a="mxend">채점 끝내고 결과 보기</button>` : `<button class="b${nx ? '' : ' p'}" data-a="mxsub">다 풀었어요, 제출하기</button>`}</div></div></section>`;
 }
 function mxEnd() {
-  const M = S.mx, R = M.res, p = pc1([R.g, R.m]), old = (S.mxh || []).slice(0, -1).filter(x => x.s === M.s && x.r===M.r && x.h===M.h && x.m===R.m).pop(), bad = (M.Q.mc || []).map((x, i) => [mxQ(x), M.a[i]]).filter(([q, g]) => g !== q.r);
-  return `<section class="w"><div class="study ${M.s}"><div class="mxh"><button class="b s q bk" data-a="mxback">뒤로</button></div><div class="gap" style="gap:6px"><p class="sm"><span class="nm">${nmW(M.s)}</span> · ${mxRN(M.s, M.r)}</p><h1 class="tn" style="font-size:40px">${R.g} / ${R.m}점</h1><p>${p}%, NCUK 등급 구간으로는 <b>${band(p)}</b>에 해당해요. ${M.used}분 걸렸고 기준은 ${M.lim}분이에요.${old ? ` 같은 범위와 길이의 지난 시험은 ${Math.round(old.g / old.m * 100)}%였어요.` : ''}</p></div>${M.fin ? finNx() : ''}
+  const M = S.mx, R = M.res, p = pc1([R.g, R.m]), bd = band(p), old = (S.mxh || []).slice(0, -1).filter(x => x.s === M.s && x.r===M.r && x.h===M.h && x.m===R.m).pop(), bad = (M.Q.mc || []).map((x, i) => [mxQ(x), M.a[i]]).filter(([q, g]) => g !== q.r);
+  const bands = [['U', '<35%'], ['E', '35%+'], ['D', '40%+'], ['C', '50%+'], ['B', '60%+'], ['A', '70%+'], ['A*', '80%+']];
+  const paceMsg = M.used > M.lim ? `기준보다 ${M.used - M.lim}분 넘겼어요. 다음엔 어려운 문제를 표시하고 먼저 넘어가 보세요.` : M.used <= M.lim * 0.75 ? `기준 ${M.lim}분 중 ${M.used}분 만에 여유 있게 마쳤어요.` : `기준 ${M.lim}분 중 ${M.used}분으로 시간 배분이 딱 좋아요.`;
+  return `<section class="w"><div class="study ${M.s}"><div class="mxh"><button class="b s q bk" data-a="mxback">뒤로</button></div><div class="gap" style="gap:6px"><p class="sm"><span class="nm">${nmW(M.s)}</span> · ${mxRN(M.s, M.r)}${M.m && M.m !== 'std' ? ` · ${mxMN(M.m)}` : ''}</p><h1 class="tn" style="font-size:40px">${R.g} / ${R.m}점</h1><p>${p}%, NCUK 등급 구간으로는 <b>${bd}</b>에 해당해요. ${paceMsg}${old ? ` 같은 범위와 길이의 지난 시험은 ${Math.round(old.g / old.m * 100)}%였어요.` : ''}</p><div class="mx-bands" aria-label="NCUK 등급 구간">${bands.map(([g, cut]) => `<div class="mx-bd${bd === g ? ' on' : ''}">${g}<small>${cut}</small></div>`).join('')}</div></div>${M.fin ? finNx() : ''}
   <div class="sec"><h2>부분별 점수</h2>${mxSec(M).map((x, i) => `<div class="tr ${M.s}" style="grid-template-columns:6em minmax(0,1fr) auto"><span>${x.t}</span><span class="tk"><i style="width:${R.p[i] / x.m * 100}%"></i></span><span class="sm">${R.p[i]}/${x.m}</span></div>`).join('')}</div>
   ${M.pk.length<mxPN(M)?'<p class="ans x">선택하지 않은 에세이는 0점이에요. 단원별 분석에서는 제외했어요.</p>':''}
   ${R.w.length ? `<div class="sum sec"><h2>다시 볼 단원</h2><p>놓친 점수가 많은 순서예요. 자료 해석과 쓰기, 에세이는 첫 번째 관련 단원에 합산했어요.</p><div class="row">${R.w.slice(0, 6).map(([u, n]) => `<button class="b s" data-a="unit" data-v="${u}">${BY[u].t} −${n}점</button>`).join('')}</div><p class="sm mu">틀린 객관식과 답만 적는 문제는 내일부터 복습에, 놓친 풀이는 3일 뒤에 다시 나와요.</p></div>` : R.g===R.m?'<div class="ans r"><p><b>만점이에요.</b></p></div>':''}
@@ -2794,15 +2946,16 @@ function mxEnd() {
   ${bad.length ? `<details class="more"><summary>틀린 객관식 ${bad.length}개 보기</summary><div class="gap">${bad.map(([q, g]) => `<div class="ex"><p class="sm nm">${BY[q.u].t}</p><p lang="en"><b>${q.q}</b></p><p>정답: <b>${q.o[q.r]}</b>${g === undefined ? '' : `<span class="mu"> · 내 답: ${q.o[g]}</span>`}</p><p class="mu">${q.how}</p></div>`).join('')}</div></details>` : ''}${mxNote(M.s, M.r)}<div class="row"><button class="b p" data-a="mxback">모의고사 목록으로</button></div></div></section>`;
 }
 function mxList() {
-  if (!SK.includes(mxo.s)) mxo = { s: SK[0], r: '1', h: 0 }; const { s, r, h } = mxo, chip = (a, v, t, on) => `<button class="chip" data-a="${a}" data-v="${v}" aria-pressed="${on}">${t}</button>`;
+  if (!SK.includes(mxo.s)) mxo = { s: SK[0], r: '1', h: 0, m: 'std' }; const { s, r, h, m = 'std' } = mxo, chip = (a, v, t, on) => `<button class="chip" data-a="${a}" data-v="${v}" aria-pressed="${on}">${t}</button>`;
   const us = UNITS.filter(u => u.s === s && mxIn(u, r)), ok = us.filter(okd).length, P = mxDr(), L = mxSec(P), H = (S.mxh || []).filter(x => SK.includes(x.s)).slice(-8).reverse();
-  return `<section class="w gap" style="gap:30px"><div class="gap" style="gap:6px"><h1>모의고사</h1><p class="mu">시간을 재고 시험지 한 부를 통째로 푼 다음, 채점 기준으로 점수를 매겨요. 시험지는 시작할 때마다 새로 짜요. 안 나왔던 문제부터 넣고, 같은 유형이 다시 나오면 숫자나 상황을 바꿔요.</p></div>
+  const modeDesc = { std: '공식 배점과 시간에 맞춘 실전 모의고사예요.', speed: '15분 동안 객관식 15문제를 빠르게 풀고 자동 채점해요.', weak: '정답률이 낮은 취약 단원을 우선으로 절반 길이 시험을 짜요.', new: '오류 찾기·자료 해석·복합 서술 신유형 문제만 모아 40분 집중 연습해요.' }[m] || '';
+  return `<section class="w gap" style="gap:30px"><div class="gap" style="gap:6px"><h1>모의고사</h1><p class="mu">7과목 모두 공식 실전형부터 15분 스피드, 취약 단원 집중, 신유형·서술 집중까지 골라 풀 수 있어요. 시작할 때마다 숫자나 상황을 바꿔 새 시험지를 짜요.</p></div>
   ${S.mx ? `<div class="start gap"><p><b>${SUBJECTS[S.mx.s].ko} 모의고사를 채점하던 중이에요.</b> 새로 시작하면 이 기록은 사라져요.</p><div><button class="b p" data-a="mxgo">이어서 채점하기</button></div></div>` : ''}
-  <div class="mock gap" style="gap:16px"><h2>가상 모의고사</h2><p class="sm mu">시험 중 ☆ 다시 보기를 누르면 제출 전에 그 문제로 돌아갈 수 있어요.</p><div class="row" role="group" aria-label="과목">${SK.map(k => chip('mxs', k, SUBJECTS[k].ko, k === s)).join('')}</div><div class="row" role="group" aria-label="범위">${mxR(s).map(([k, t]) => chip('mxr', k, t, k === r)).join('')}</div><div class="row" role="group" aria-label="길이">${chip('mxl', 0, '전체 길이', !h)}${chip('mxl', 1, '절반 길이', !!h)}</div>
+  <div class="mock gap" style="gap:16px"><h2>가상 모의고사</h2><div class="row" role="group" aria-label="과목">${SK.map(k => chip('mxs', k, SUBJECTS[k].ko, k === s)).join('')}</div><div class="row" role="group" aria-label="시험 모드">${MXM.map(([k, t]) => chip('mxm', k, t, k === m)).join('')}</div><p class="sm mu">${modeDesc}</p><div class="row" role="group" aria-label="범위">${mxR(s).map(([k, t]) => chip('mxr', k, t, k === r)).join('')}</div>${m === 'std' ? `<div class="row" role="group" aria-label="길이">${chip('mxl', 0, '전체 길이', !h)}${chip('mxl', 1, '절반 길이', !!h)}</div>` : ''}
   <div><p style="font-size:22px;font-weight:600">${mxTot(P)}점 · ${hm(P.lim)}</p>${P.shortfall?'<p>기준 배점 조합이 없어 표시된 실제 총점으로 채점해요.</p>':''}<ul class="lines">${L.map((x, i) => `<li><b>${L.length > 1 ? `${i + 1}부 ` : ''}${x.t} ${x.m}점</b> ${x.d} · 권장 ${mxPace(P,i)}</li>`).join('')}</ul></div>
   ${ok < us.length / 2 ? `<p class="sm">이 범위 ${us.length}단원 가운데 ${ok}단원을 통과했어요. 절반은 넘긴 다음에 보면 결과가 더 쓸모 있어요. 지금 봐도 돼요.</p>` : ''}<p class="sm mu">노트, 펜, 계산기를 준비하세요. 시험 중에도 시간은 계속 흘러요. 다른 메뉴로 나갈 때 종료를 확인하면 답안은 저장되지 않아요.</p>${mxHow(P)}<div><button class="b p" data-a="mxnew">시험 시작하기</button></div></div>${mxNote(s, r)}
-  ${H.length ? `<div><h2>지난 결과</h2>${H.map(x => `<div class="tr ${x.s}" style="padding:7px 0;grid-template-columns:8.5em minmax(0,1fr) auto"><span class="sm">${x.d.slice(5).replace('-', '/')} <span class="nm">${nmW(x.s)}</span><br><span class="mu">${mxRN(x.s, x.r)}${x.h ? ', 절반' : ''}</span></span><span class="tk"><i style="width:${x.g / x.m * 100}%"></i></span><span class="sm">${+x.g}/${+x.m} · ${band(Math.round(x.g / x.m * 100))}</span></div>`).join('')}</div>` : ''}
-  <div class="gap"><h2>짧게 연습하기</h2><div class="duo">${mock()}${handBox()}${geoBox()}${tqBox()}</div></div></section>`;
+  ${H.length ? `<div><h2>지난 결과</h2>${H.map(x => `<div class="tr ${x.s}" style="padding:7px 0;grid-template-columns:9em minmax(0,1fr) auto"><span class="sm">${x.d.slice(5).replace('-', '/')} <span class="nm">${nmW(x.s)}</span><br><span class="mu">${mxRN(x.s, x.r)}${x.m2 && x.m2 !== 'std' ? ', ' + mxMN(x.m2).split(' ')[0] : x.h ? ', 절반' : ''}</span></span><span class="tk"><i style="width:${x.g / x.m * 100}%"></i></span><span class="sm">${+x.g}/${+x.m} · ${band(Math.round(x.g / x.m * 100))}</span></div>`).join('')}</div>` : ''}
+  <div class="gap"><h2>유형별 실전 연습</h2><div class="duo">${tfBox()}${czBox()}${mock()}${handBox()}${geoBox()}${tqBox()}</div></div></section>`;
 }
 /* ---------- 회독 화면, 최종 테스트, 다음 회독 줄이기 ----------
    최종 테스트는 세 과목이 50점씩 150점, 한 과목에 60분. 과목마다 다른 날에 봐도 된다.
@@ -2866,8 +3019,17 @@ const LPACT = {
 const mxY = (q) => { const y = scrollY; render(); scrollTo(0, y); app.querySelector(q)?.focus({ preventScroll: true }); };
 const mxUse = () => { const Q = S.mx.Q, U = S.mxu = S.mxu || {}, G = [...(Q.mc || []).filter(x => x[2]).map(x => x[2].g), ...(Q.sh || []).map(x => x.g)]; for (const id of [...(Q.mc || []).filter(x => !x[2]).map(x => x[0]), ...(Q.hq || []).map(x => x[0]), ...(Q.sw || []), ...(Q.d || []).map(x => x.split('|')[0]), ...(Q.p || []), ...(Q.e || [])]) U[id] = (U[id] || 0) + 1; S.rq = (S.rq || []).filter(x => !G.includes(x)).concat(G).slice(-1500); }; // 나온 문제를 적어 둔다. 다음에는 안 나온 것부터 나온다
 const MACT = {
-  mxs(v) { mxo = { s: v, r: '1', h: mxo.h }; mxY(`[data-a=mxs][data-v=${v}]`); }, mxr(v) { mxo.r = v; mxY(`[data-a=mxr][data-v="${v}"]`); }, mxl(v) { mxo.h = +v; mxY(`[data-a=mxl][data-v="${v}"]`); },
-  mxnew() { const d = mxDr(); prep5(`${SUBJECTS[d.s].ko} 가상 모의고사`, `${mxTot(d)}점 · ${hm(d.lim)} · 노트, 펜, 계산기를 준비하세요.`, () => { S.mx = { ...mxDr(), t0: Date.now() }; mxD = {}; mxUse(); save(); render(); scrollTo(0, 0); }); }, geo: v => startGeo(v), mxgo() { delete S.mx.off; save(); render(); scrollTo(0, 0); },
+  mxs(v) { mxo = { s: v, r: '1', h: mxo.h, m: mxo.m || 'std' }; mxY(`[data-a=mxs][data-v=${v}]`); }, mxr(v) { mxo.r = v; mxY(`[data-a=mxr][data-v="${v}"]`); }, mxl(v) { mxo.h = +v; mxY(`[data-a=mxl][data-v="${v}"]`); }, mxm(v) { mxo.m = v; mxY(`[data-a=mxm][data-v="${v}"]`); },
+  mxnew() { const d = mxDr(); prep5(`${SUBJECTS[d.s].ko} ${mxMN(d.m)}`, `${mxTot(d)}점 · ${hm(d.lim)} · 노트, 펜, 계산기를 준비하세요.`, () => { S.mx = { ...mxDr(), t0: Date.now() }; mxD = {}; mxUse(); save(); render(); scrollTo(0, 0); }); }, geo: v => startGeo(v), mxgo() { delete S.mx.off; save(); render(); scrollTo(0, 0); },
+  mxqgo(v) { const [k, n] = v.split('|'); document.getElementById(`mxq-${k}-${n}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
+  tfgo(v) { const s = v || (SK.includes(mxo.s) ? mxo.s : SK[0]); prep5(`${SUBJECTS[s].ko} 참·거짓 함정 판별`, '10문항 · 오답 함정을 O/X로 빠르게 걸러내요.', () => { tfNew(s); render(); scrollTo(0, 0); }); },
+  tfa(v) { if (!tf || tf.st !== 'do') return; const [i, b] = v.split('|').map(Number), val = !!b; if (tf.a[i] === val) delete tf.a[i]; else tf.a[i] = val; app.querySelectorAll(`[data-a=tfa][data-v^="${i}|"]`).forEach(el => el.setAttribute('aria-pressed', tf.a[i] === !!+el.dataset.v.split('|')[1])); const h = app.querySelector('.mxh .tn'); if (h) h.textContent = `${Object.keys(tf.a).length} / ${tf.items.length}`; },
+  tfend() { if (!tf) return; tf.st = 'mark'; render(); scrollTo(0, 0); },
+  tfx() { tf = null; render(); scrollTo(0, 0); },
+  czgo(v) { const s = v || (SK.includes(mxo.s) ? mxo.s : SK[0]); prep5(`${SUBJECTS[s].ko} 시험 문장 빈칸 채우기`, '10문항 · 서술형 핵심 문장의 빈칸을 채워요.', () => { czNew(s); render(); scrollTo(0, 0); }); },
+  cza(v) { if (!cz || cz.st !== 'do') return; const [i, j] = v.split('|').map(Number); if (cz.a[i] === j) delete cz.a[i]; else cz.a[i] = j; app.querySelectorAll(`[data-a=cza][data-v^="${i}|"]`).forEach(el => el.setAttribute('aria-pressed', cz.a[i] === +el.dataset.v.split('|')[1])); const h = app.querySelector('.mxh .tn'); if (h) h.textContent = `${Object.keys(cz.a).length} / ${cz.items.length}`; },
+  czend() { if (!cz) return; cz.st = 'mark'; render(); scrollTo(0, 0); },
+  czx() { cz = null; render(); scrollTo(0, 0); },
   tqgo() { tqNew(); render(); scrollTo(0, 0); },
   tqx() { tq = null; render(); scrollTo(0, 0); },
   tqend() { tq.st = 'mark'; const m = S.tqm = S.tqm || {}; tq.w.forEach((w, i) => { if (tqOk(w, tq.a[i])) delete m[w[0]]; else m[w[0]] = (m[w[0]] || 0) + 1; }); save(); render(); scrollTo(0, 0); },
@@ -2885,7 +3047,7 @@ const MACT = {
     save(); render(); app.querySelector(`[data-a=mxflag][data-v="${v}"]`)?.scrollIntoView({block:'start'});
   },
   mxtab(v) { S.mx.tab = +v; save(); render(); scrollTo(0, 0); },
-  mxa(v) { const [i, j] = v.split('|').map(Number), A = S.mx.a; if (S.mx.st !== 'do') return; if (A[i] === j) delete A[i]; else A[i] = j; save(); app.querySelectorAll(`[data-a=mxa][data-v^="${i}|"]`).forEach(b => b.setAttribute('aria-pressed', A[i] === +b.dataset.v.split('|')[1])); },
+  mxa(v) { const [i, j] = v.split('|').map(Number), A = S.mx.a; if (S.mx.st !== 'do') return; if (A[i] === j) delete A[i]; else A[i] = j; save(); app.querySelectorAll(`[data-a=mxa][data-v^="${i}|"]`).forEach(b => b.setAttribute('aria-pressed', A[i] === +b.dataset.v.split('|')[1])); const nb = app.querySelector(`.mx-nb[data-v="mc|${i + 1}"]`); if (nb) nb.classList.toggle('done', A[i] !== undefined); const pr = document.getElementById('mx-prog'); if (pr && S.mx.Q.mc) pr.textContent = `응답 ${Object.keys(A).length}/${S.mx.Q.mc.length}`; },
   mxpk(v) { const M = S.mx, i = +v; if (M.pk.includes(i)) M.pk = M.pk.filter(x => x !== i); else M.pk = M.pk.concat(i).slice(-mxPN(M)); save(); mxY(`[data-a=mxpk][data-v="${v}"]`); },
   mxck(v) { const [k, n] = v.split('|'), c = S.mx.ck; if (c[k] === +n) delete c[k]; else c[k] = +n; save(); app.querySelectorAll(`[data-a=mxck][data-v^="${k}|"]`).forEach(b => b.setAttribute('aria-pressed', c[k] === +b.dataset.v.split('|')[1])); mxSum(); },
   mxsub() { // 제출 전에 비운 것을 한 번 알려 준다
@@ -2912,7 +3074,7 @@ const MACT = {
       (M.Q.sw || []).forEach((id, i) => lose(WR[id].u, got('s', i), wM(WR[id]))); for (const i of M.pk) lose(WR[(M.Q.e || M.Q.p)[i]].u, got(M.Q.e ? 'e' : 'p', i), M.Q.e ? 20 : 30);
       M.res.wa = wa;
     }
-    S.mxh = (S.mxh || []).concat({ d: day(), s: M.s, r: M.r, h: M.h, g: M.res.g, m: M.res.m }).slice(-30); if (M.fin) finPut(M);
+    S.mxh = (S.mxh || []).concat({ d: day(), s: M.s, r: M.r, h: M.h, m2: M.m || 'std', g: M.res.g, m: M.res.m }).slice(-30); if (M.fin) finPut(M);
     const L = S.log[day()] = S.log[day()] || {}, u = Math.min(M.used, M.lim + 30); L[M.s] = (L[M.s] || 0) + u; for (let i = 0; i < Math.min(8, Math.round(u / BLOCK)); i++) fmCell(M.s);
     save(); render(); scrollTo(0, 0);
   }
@@ -3758,7 +3920,7 @@ function render() {
 }
 // 탭에 없는 화면은 어느 탭에서 왔는지 기억했다가 왼쪽 위의 뒤로 단추로 돌아간다
 const BKD = { hub: 'units', setup: 'ratio', sum: 'review' }, bkv = {}, backB = x => { const b = `<button class="b s q bk" data-a="go" data-v="${bkv[view] || BKD[view] || 'today'}">뒤로</button>`; return x ? b : `<div class="mxh">${b}</div>`; };
-const go = v => { knS = null; if (!TABS[v] && TABS[view] && !ses) bkv[v] = view; if (v !== 'today') fv.tip = ''; if (v !== 'fm') { fv.said = fv.rs = fv.tt = ''; } if (v === 'write' && !ES().length) v = 'today'; sdr = null; wxA = 0; wxSaid = ''; wxB = null; smsg = ''; view = v; ses = null; ask = wrO = wrA = 0; wrU = null; if (location.hash !== '#' + v) try { history.replaceState(null, '', '#' + v); } catch (e) {} render(); scrollTo(0, 0); };
+const go = v => { knS = null; if (!TABS[v] && TABS[view] && !ses) bkv[v] = view; if (v !== 'today') fv.tip = ''; if (v !== 'mx') { tf = cz = null; } if (v !== 'fm') { fv.said = fv.rs = fv.tt = ''; } if (v === 'write' && !ES().length) v = 'today'; sdr = null; wxA = 0; wxSaid = ''; wxB = null; smsg = ''; view = v; ses = null; ask = wrO = wrA = 0; wrU = null; if (location.hash !== '#' + v) try { history.replaceState(null, '', '#' + v); } catch (e) {} render(); scrollTo(0, 0); };
 const ACT = {
   ptab() { ptOpen(); }, refr() { refr(); },
   fmrd(v) { // 쉬는 요일을 켜고 끈다. 다 쉬면 약속이 없으니 하루는 남긴다
