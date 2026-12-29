@@ -2700,7 +2700,7 @@ const mxSum = () => { const e = document.getElementById('mxg'); if (e) e.textCon
 /* ---------- 구글 로그인 ----------
    자기 주소에서만 쓴다. login.js(login-src.js를 묶은 것)가 window.IENFB { ready, in, out, use, wipe, user }를 만든다.
    oreumak-in: 이 기기에서 로그인했다는 표시. 있으면 열 때 바로 연결하고, 없으면 로그인 단추가 보이는 화면에서 미리 불러 둔다(누른 순간 창을 띄워야 막히지 않는다) */
-let fbP = null; const fbLoad = () => fbP = fbP || new Promise((ok, no) => { const e = document.createElement('script'); e.src = 'login.js'; e.onload = () => ok(IENFB); e.onerror = () => { fbP = null; e.remove(); no(Object.assign(new Error('load'), { code: 'network' })); }; document.head.append(e); });
+let fbP = null; const fbLoad = () => fbP = fbP || new Promise((ok, no) => { const e = document.createElement('script'); e.src = 'login.js?v=2'; e.onload = () => ok(IENFB); e.onerror = () => { fbP = null; e.remove(); no(Object.assign(new Error('load'), { code: 'network' })); }; document.head.append(e); });
 const INAPP = !window.claude && /KAKAOTALK|Instagram|FBAN|FBAV|NAVER\(|Line\//.test(navigator.userAgent), fbMe = () => FBK && LS('oreumak-in'); let fbA = 0, fbM = '';
 const appNote = () => !INAPP ? '' : `<div class="ppn" id="ian"><div><p><b>사파리나 크롬에서 여세요.</b></p><p>지금은 다른 앱 안에서 열렸어요. 여기서 공부하면 기록이 이어지지 않고 구글 로그인도 안 돼요.</p></div><div class="row">${/KAKAOTALK/.test(navigator.userAgent) ? `<a class="b p" href="kakaotalk://web/openExternal?url=${encodeURIComponent(location.href)}">브라우저로 열기</a>` : '<button type="button" class="b p" data-a="gcp">주소 복사하기</button>'}</div><p class="sm" id="iam" role="status"></p></div>`;
 const fbBtn = t => { if (!FBK || INAPP || fbMe()) return ''; fbLoad().catch(() => {}); return `<button type="button" class="b" data-a="gin">${t}</button>`; };
