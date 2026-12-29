@@ -3161,7 +3161,7 @@ function lkBarDraw() { document.getElementById('lkb')?.remove(); app.insertAdjac
 // 화면을 덮는 안내. 누르기 전까지 시간이 안 간다
 function lkPop() {
   document.getElementById('lkp')?.remove(); const L = S.lk, bu = buOf(); app.inert = !!document.querySelector('#lvp,#ptp,#fop'); if (!lkm && (!bu||inlineRest())) return;
-  const bk = Math.round((pm.bu - pm.bs) / 6e4) || 5, mu = S.po && S.po.mute, m = bu ? { h: pm.unit?`단원을 마쳤어요. ${bk}분 쉬어요`:`25분 했어요. ${bk}분 쉬어요`, p: `${bk > 5 ? '네 번을 이어서 했어요. 이번에는 길게 쉬세요. ' : pm.unit ? '' : `오늘 ${pm.n}번째예요. `}` + (L ? '이 동안에는 나가도 괜찮아요. 쉬는 시간이 끝나면 1분 안에 돌아오세요. 늦으면 나간 것으로 세요.' : '물을 마시거나 잠깐 걸으세요. 풀던 문제는 그대로 있어요. 다른 앱을 열어 두면 끝나는 소리가 안 날 수 있어요.'), t: 1, b: '그만 쉬고 공부하기' } : lkm.k === 'al' ? { h: '허용 앱을 써도 돼요', p: `사전이나 계산기만 쓰고 <b>${ALM}분 안에</b> 돌아오세요. 그동안 공부 시간은 멈춰 있어요. ${ALN - L.an ? `이번 잠금에서 ${ALN - L.an}번 더 쓸 수 있어요.` : '이번 잠금에서는 이게 마지막이에요.'}`, t: 2, b: '다 썼어요, 공부하기' } : lkm.k === 'back' ? { h: '쉬는 시간이 끝났어요', p: '다음 25분을 시작해요.', b: '공부 시작하기' } : lkm.k === 'idle' ? { h: '아직 공부하고 있나요?', p: '한동안 움직임이 없어서 시간을 멈췄어요. 종이로 풀고 있다면 ‘종이로 공부하기’를 쓰세요. 거기서는 15분까지 기다려요.', b: '네, 계속할게요' } : lkm.k === 'auto' ? { h: '약속한 시간이 지나서 잠갔어요', p: `${L.n}분을 채우${lfOn() ? '거나 약속한 칸을 다 끝내' : ''}면 풀려요. 그동안은 공부 화면만 열려요. 다른 앱으로 나가면 시간이 멈추고 더 늘어나요.`, b: '공부 시작하기' } : { h: `${lkm.gap < 90 ? Math.round(lkm.gap) + '초' : Math.round(lkm.gap / 60) + '분'} 동안 나가 있었어요`, p: `${lkm.add > 0 ? `그래서 <b>${lkm.add}분이 늘었어요.</b> ` : '늘어나는 시간은 30분까지라 더 늘리지는 않았어요. '}이번에 ${L.o}번째예요. 이제 ${mss(lkRest())} 남았어요.`, b: '돌아왔어요' };
+  const bk = Math.round((pm.bu - pm.bs) / 6e4) || 5, mu = S.po && S.po.mute, m = bu ? { h: pm.unit?`단원을 마쳤어요. ${bk}분 쉬어요`:`25분 했어요. ${bk}분 쉬어요`, p: `${bk > 5 ? '네 번을 이어서 했어요. 이번에는 길게 쉬세요. ' : pm.unit ? '' : `오늘 ${pm.n}번째예요. `}` + (L ? '이 동안에는 나가도 괜찮아요. 쉬는 시간이 끝나면 1분 안에 돌아오세요. 늦으면 나간 것으로 세요.' : '물을 마시거나 잠깐 걸으세요. 풀던 문제는 그대로 있어요. ' + (ntOn() && PU ? '다른 앱으로 나가 있어도 끝나면 알림으로 알려 줄게요.' : '다른 앱을 열어 두면 끝나는 소리가 안 날 수 있어요.')), t: 1, b: '그만 쉬고 공부하기' } : lkm.k === 'al' ? { h: '허용 앱을 써도 돼요', p: `사전이나 계산기만 쓰고 <b>${ALM}분 안에</b> 돌아오세요. 그동안 공부 시간은 멈춰 있어요. ${ALN - L.an ? `이번 잠금에서 ${ALN - L.an}번 더 쓸 수 있어요.` : '이번 잠금에서는 이게 마지막이에요.'}`, t: 2, b: '다 썼어요, 공부하기' } : lkm.k === 'back' ? { h: '쉬는 시간이 끝났어요', p: '다음 25분을 시작해요.', b: '공부 시작하기' } : lkm.k === 'idle' ? { h: '아직 공부하고 있나요?', p: '한동안 움직임이 없어서 시간을 멈췄어요. 종이로 풀고 있다면 ‘종이로 공부하기’를 쓰세요. 거기서는 15분까지 기다려요.', b: '네, 계속할게요' } : lkm.k === 'auto' ? { h: '약속한 시간이 지나서 잠갔어요', p: `${L.n}분을 채우${lfOn() ? '거나 약속한 칸을 다 끝내' : ''}면 풀려요. 그동안은 공부 화면만 열려요. 다른 앱으로 나가면 시간이 멈추고 더 늘어나요.`, b: '공부 시작하기' } : { h: `${lkm.gap < 90 ? Math.round(lkm.gap) + '초' : Math.round(lkm.gap / 60) + '분'} 동안 나가 있었어요`, p: `${lkm.add > 0 ? `그래서 <b>${lkm.add}분이 늘었어요.</b> ` : '늘어나는 시간은 30분까지라 더 늘리지는 않았어요. '}이번에 ${L.o}번째예요. 이제 ${mss(lkRest())} 남았어요.`, b: '돌아왔어요' };
   document.body.insertAdjacentHTML('beforeend', `<div id="lkp" class="lkp" style="align-items:${bu?"start":"center"}" role="dialog" aria-modal="true" aria-labelledby="lkh"><div>${bu?`<p style="position:sticky;top:0;background:#1d2b4f;padding:10px 0">남은 쉬는 시간 <b class="clock" id="restTop" role="timer">${restText()}</b></p>`:''}<h1 id="lkh">${m.h}</h1><p>${m.p}</p>${m.t===2 ? `<p class="num" style="font-size:44px" id="lkbt">${mss(Math.max(0, ((m.t === 2 ? L.al : bu) - Date.now()) / 1000))}</p>` : ''}${!bu && lkm.k === 'out' && PU ? `<p class="sm" id="awd" role="status">${awOn() ? awD : ntOn() ? '‘나가면 알림으로 부르기’가 꺼져 있어서 알림을 안 보냈어요.' : ntAdd ? '사파리에서는 알림이 안 와요. 홈 화면에 추가한 앱으로 열어야 와요.' : ntCan ? '이 기기는 알림이 꺼져 있어서 부르지 못했어요. 아래 ‘나가면 알림으로 부르기’에서 켜세요.' : ''}</p>` : ''}<button class="b p" id="lkok">${m.b}</button>${m.t === 1 ? `<p style="margin-top:12px"><button class="b s" id="posn" aria-pressed="${!mu}">알림 소리 ${mu ? '꺼짐' : '켜짐'}</button></p>` : ''}</div></div>`); app.inert = true;
   const sn = document.getElementById('posn'); if (sn) sn.onclick = () => { ACT.posnd(); const x = S.po.mute; sn.textContent = `알림 소리 ${x ? '꺼짐' : '켜짐'}`; sn.setAttribute('aria-pressed', !x); poBeep(1); };
   const b = document.getElementById('lkok'); const at = Date.now(); b.onclick = e => { if (!e.detail && Date.now() - at < 1200) return; if (S.lk) { syT = 0; const o = S.lk.o; lkSeen(); if (!S.lk || S.lk.o !== o) return; } act = Date.now(); if (pm.bs) poRest(); if (S.lk) { S.lk.bu = S.lk.al = 0; if (lkMine()) S.lk.a = act; else lkA = act; save(); lkKeep(); } lkm = null; pm.t = act; lkPop(); if (ses) clock(); lkTxt(); lkWake(); }; b.focus({ preventScroll: true });
@@ -3203,7 +3203,8 @@ function lkLoad() { // 껐다 켰을 때. 이 기기에 남은 진행이 더 새
 }
 for (const e of ['pointerdown', 'keydown', 'input', 'wheel', 'touchmove']) addEventListener(e, () => { act = Date.now(); }, { passive: true, capture: true });
 document.addEventListener('paste', e => { if (e.target.id === 'lki') e.preventDefault(); });
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { awBack(); lkCome(); } if (!S.lk) return; if (document.hidden) { awGo(); lkKeep(); save(); } else { lkSeen(); lkWake(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { awBack(); brkBack(); lkCome(); } else brkGo(); if (!S.lk) return; if (document.hidden) { awGo(); lkKeep(); save(); } else { lkSeen(); lkWake(); } });
+addEventListener('pagehide', () => { brkGo(); });
 // 돌아왔다. 같은 계정의 다른 기기가 있으면 그 기기에서 공부한 것을 먼저 받고(많아야 4초) 따진다
 function lkCome() { if (!S.lk && !fmOn() || !canCloud || noW || !dbRef || navigator.onLine === false || Object.keys(S.vv || {}).length < 2) return; const t = syT = Date.now() + 4000; pull(1).finally(() => { if (syT === t) syT = 0; lkSeen(); if (!ses && fmMiss().length) svDraw(); }); }
 // 화면의 시계는 모두 여기서 그린다. 손을 대고 있거나 스크롤하는 동안에는 브라우저가 타이머를 미루기도 해서, 그때는 화면을 그리는 순서(requestAnimationFrame)와 손의 움직임으로도 돌린다
@@ -3252,14 +3253,19 @@ function poBeep(n){
     o.onended=()=>{o.disconnect();g.disconnect();};
   }catch(e){}
 }
+const brkArm = () => { if (S.lk || !pm.bs || pm.bu <= Date.now() || !ntOn()) return; return inPut('brk', { id: pm.bs, at: pm.bu, t: '쉬는 시간이 끝났어요', b: pm.unit ? '다음 공부를 시작할 시간이에요.' : '다시 공부할 시간이에요.' }); };
+const brkGo = () => { if (S.lk || !pm.bs || pm.bu <= Date.now() || !ntOn() || !PU || !ntL().ep || LS('oreumak-brk-out') === pm.bu) return; const T = Date.now(), t = [pm.bu], o = { ep: ntL().ep, k: T, t }; LS('oreumak-brk-out', pm.bu); awPost('/away', { k: T, t }); try { fetch(PU + '/away', { method: 'POST', body: JSON.stringify(o), keepalive: true }).catch(() => {}); } catch (e) {} brkArm(); };
+const brkBack = () => { const had = LS('oreumak-brk-out'); if (!had) return; try { localStorage.removeItem('oreumak-brk-out'); } catch (e) {} const now = Date.now(); inPut('bk', now); navigator.serviceWorker?.ready?.then(g => g.getNotifications({ tag: 'rest' })).then(L => L.forEach(x => x.close())).catch(() => {}); if (!S.lk && PU && ntL().ep) try { fetch(PU + '/back', { method: 'POST', body: JSON.stringify({ ep: ntL().ep, k: now }), keepalive: true }).catch(() => {}); } catch (e) {} };
+const brkClear = () => { inPut('brk', null); brkBack(); };
 function poBreak(unit=false){
   if(pm.bs||buOf()||lkm)return;
   const T=Date.now(),cycle=!unit||pm.w>=PMW||pm.g>=PMW;
   if(cycle)poDone();else poDay();
   pm.unit=unit?1:0;pm.shortUnit=cycle?0:1;
-  pm.bs=T;pm.bu=T+(cycle&&pm.c%4===0?PML:PMB)*1000;
+  pm.bs=T;pm.bu=T+(cycle&&pm.c%4===0?PML:PMB)*1000;pm.ntSent=0;
   if(S.lk){S.lk.bu=pm.bu;save();lkKeep();}
   poKeep();
+  if(!S.lk)brkArm();
   if(!unit)poBeep(1);
   if(!unit||S.lk)lkPop();
 }
@@ -3275,10 +3281,10 @@ function restBar(){
 }
 const restText=()=>penFmt(1000*Math.ceil(Math.max(0,buOf()-Date.now())/1000));
 // 쉬는 시간이 끝났다. 쉰 만큼 이번 공부의 시작을 뒤로 민다
-function poRest() { const T = Date.now(), d = pm.bs ? Math.min(T, pm.bu || T) - pm.bs : 0; if (d > 0) { if (ses&&!pm.unit) ses.t0 += d; if (S.tm) { S.tm.t0 += d; save(); } } if(pm.shortUnit && d>=PMB*1000)pm.g=pm.w=0; pm.unit=pm.shortUnit=0; pm.bs = pm.bu = 0; pm.t = T; poKeep(); }
+function poRest() { const T = Date.now(), d = pm.bs ? Math.min(T, pm.bu || T) - pm.bs : 0; if (d > 0) { if (ses&&!pm.unit) ses.t0 += d; if (S.tm) { S.tm.t0 += d; save(); } } if(pm.shortUnit && d>=PMB*1000)pm.g=pm.w=0; pm.unit=pm.shortUnit=pm.ntSent=0; pm.bs = pm.bu = 0; pm.t = T; poKeep(); brkClear(); }
 let poT = Date.now(); document.addEventListener('visibilitychange', () => { poT = Date.now(); }); // 마지막으로 본 시각. 화면을 떠나 있던 시간은 안 센다
 function poTick(dt) { // dt: 잠금이 센 초. 잠금이 없으면 여기서 센다. 타이머가 밀렸어도 1분까지는 지난 만큼 다 센다
-  const T = Date.now(), pt = Math.min(60, Math.max(0, (T - poT) / 1000)); poT = T; if (pm.bs && !S.lk) { if (pm.bu <= T && !document.hidden) { const old = T - pm.bu > 6e5, unit=inlineRest(); poRest(); if(unit){ if(!old)poBeep(2); act=T; if(ses?.step==="end"){ses.restEnded=true;render();} return; } if (!old) { lkm = { k: 'back' }; poBeep(2); } act = T; lkPop(); } return; }
+  const T = Date.now(), pt = Math.min(60, Math.max(0, (T - poT) / 1000)); poT = T; if (pm.bs && !S.lk) { if (pm.bu <= T) { if (document.hidden) { if (ntOn() && (!PU || navigator.onLine === false) && !pm.ntSent) { pm.ntSent = 1; poKeep(); navigator.serviceWorker?.ready?.then(g => g.showNotification('쉬는 시간이 끝났어요', { body: pm.unit ? '다음 공부를 시작할 시간이에요.' : '다시 공부할 시간이에요.', tag: 'rest', icon: 'icon-512.png', badge: 'icon-180.png', lang: 'ko', data: { u: '-' }, renotify: true })).catch(() => {}); } return; } const old = T - pm.bu > 6e5, unit=inlineRest(); poRest(); if(unit){ if(!old)poBeep(2); act=T; if(ses?.step==="end"){ses.restEnded=true;render();} return; } if (!old) { lkm = { k: 'back' }; poBeep(2); } act = T; lkPop(); } return; }
   if (document.hidden || lkm || S.lk && S.lk.bu) return; const gap = (T - pm.t) / 1000;
   if (!poOn()) { if (pm.g >= PMW && gap < PMB && !poHold()) poBreak(); return; } // 시험을 보느라 미룬 쉬는 시간
   if (dt === undefined && T - act > PMI) return; // 10분 동안 손을 안 대면 멈춘다
@@ -3674,7 +3680,7 @@ const boot = async d => {
   if (d.wv) wv = Object.assign(wv, d.wv);
   if (S.cfg) lkLoad(); lkRdy = 1; render(); document.body.classList.add('rdy'); setTimeout(() => document.getElementById('ld')?.remove(), 400);
   if (LS('oreumak-ng')) LS('oreumak-ng', { ...LS('oreumak-ng'), sig: '' }); if (ntHas && !ntOn()) ntSoon();
-  if (ntHas && ntOn()) { LS('oreumak-nt', { ...ntL(), sig: '' }); navigator.serviceWorker.register('sw.js').then(ntSync, () => {}); ntTick(); if (!document.hidden) awBack(); } setInterval(ntTick, 20000);
+  if (ntHas && ntOn()) { LS('oreumak-nt', { ...ntL(), sig: '' }); navigator.serviceWorker.register('sw.js').then(ntSync, () => {}); ntTick(); if (!document.hidden) { awBack(); brkBack(); } if (!S.lk && pm.bs && pm.bu > Date.now()) brkArm(); } setInterval(ntTick, 20000);
   if (d.form && document.getElementById('ans')) document.getElementById('ans').value = d.form;
   if (d.set) for (const [i, v] of d.set) { const e = document.getElementById(i); if (e) e.value = v; }
 };
