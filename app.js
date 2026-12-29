@@ -1293,7 +1293,7 @@ const wSt = x => { const b = wBox(x); return b >= 2 ? 'k' : b === 1 ? 'm' : b ==
 const wNote = x => { const b = wBox(x); if (b < 0) return ''; const c = wKeys(x).map(k => S.cards[k]).filter(y => y && !unseen(y)).sort((p, q) => q[1] - p[1])[0]; return `<span class="sm mu wn"><span class="mem" role="img" aria-label="기억 단계 ${b + 1} / 6">${STEP.map((_, i) => `<i class="${i <= b ? 'on' : ''}"></i>`).join('')}</span> <b class="w${wSt(x)}">${WT[wSt(x)]}</b> · 다음 복습 ${whenT(c[0])}</span>`; };
 let wxA = 0, wxSaid = '', wxB = null; // 모두 되돌릴지 물어보는 중인지, 방금 한 일, 취소할 때 쓸 앞의 기록
 function wordsHtml() {
-  const A = wordList(wd), rated = /^[kmx]$/.test(wd.f), a = A.filter(x => !wd.f || wSt(x) === wd.f), row = x => `<li class="${x.us[0].s}"><button class="wr${wd.h ? ' h' + wd.h : ''}" data-a="${wd.h ? 'peek' : 'none'}"${wd.h ? ' aria-expanded="false"' : ' tabindex="-1"'}><span class="we" lang="en">${x.en}</span><span class="wk">${x.ko}</span></button>${wNote(x)}${!wd.h && whyX(x) ? `<p class="sm mu wy">${whyX(x)}</p>` : ''}${wSt(x) !== 'n' ? `<div class="row" style="margin:6px 0"><button class="b s" data-a="wxnew" data-v="${esc(wKeys(x)[0])}" aria-label="${esc(x.en)} 처음 상태로">처음 상태로</button></div>` : ''}${wd.o === 'abc' ? `<span class="sm mu ${x.us[0].s}"><span class="nm">${nmW(x.us[0].s)}</span> ${x.us[0].t}</span>` : ''}</li>`;
+  const A = wordList(wd), rated = /^[kmx]$/.test(wd.f), a = A.filter(x => !wd.f || wSt(x) === wd.f), row = x => `<li class="${x.us[0].s}"><button class="wr${wd.h ? ' h' + wd.h : ''}" data-a="${wd.h ? 'peek' : 'wopen'}" data-v="${esc(x.en)}" aria-expanded="false" style="cursor:pointer"><span class="we" lang="en">${x.en}</span><span class="wk">${x.ko}</span></button>${wNote(x)}${!wd.h && whyX(x) ? `<p class="sm mu wy">${whyX(x)}</p>` : ''}${wSt(x) !== 'n' ? `<div class="row" style="margin:6px 0"><button class="b s" data-a="wxnew" data-v="${esc(wKeys(x)[0])}" aria-label="${esc(x.en)} 처음 상태로">처음 상태로</button></div>` : ''}${wd.o === 'abc' ? `<span class="sm mu ${x.us[0].s}"><span class="nm">${nmW(x.us[0].s)}</span> ${x.us[0].t}</span>` : ''}</li>`;
   const F = `<div class="row" role="group" aria-label="아는 정도" style="margin-bottom:14px">${wF.map(([k, t]) => `<button class="chip" data-a="wf" data-v="${k}" aria-pressed="${(wd.f || '') === k}">${t} ${k ? A.filter(x => wSt(x) === k).length : A.length}</button>`).join('')}</div>${wxSaid ? `<div class="row" style="margin-bottom:12px"><p class="sm" role="status">${wxSaid}</p>${wxB ? '<button class="b s" data-a="wxundo">취소하고 기록 살리기</button>' : ''}</div>` : ''}`;
   if (!A.length) return '<p>찾는 단어가 없어요. 철자를 줄이거나 단원과 과목을 바꿔 보세요.</p>';
   if (!a.length) return F + `<p>${{ k: '이 범위에는 아직 ‘알고 있음’을 누른 단어가 없어요.', m: '지금은 애매한 단어가 없어요.', x: '지금은 모르는 단어가 없어요.', n: '이 범위의 단어를 한 번씩 다 봤어요.' }[wd.f]}</p>`;
@@ -3712,6 +3712,20 @@ const ACT = {
     const x = ses.rest.shift(), i = ses.L[ses.n].w; if (x) ses.ws[i] = x; else { ses.ws.splice(i, 1); ses.L.splice(ses.n, 1); ses.L.forEach((q, j) => { if (j >= ses.n) q.w--; }); if (!ses.ws.length) return go('words'); if (ses.n >= ses.L.length) { ses.n--; return vocNext(); } }
     render(); scrollTo(0, 0); },
   say(v) { sayGo(v); },
+  wopen(v, b) {
+    const li = b && b.closest('li'); if (!li) return;
+    const old = li.querySelector('.wdet');
+    if (old) { old.remove(); b.setAttribute('aria-expanded', 'false'); return; }
+    if (canSay) sayGo(v);
+    const x = wAll().find(w => w.en === v); if (!x) return;
+    const pts = wParts(x.en), ex = wEx(x.en);
+    const d = document.createElement('div');
+    d.className = 'wdet';
+    d.style.cssText = 'margin:8px 0 6px;padding:12px 14px;border-radius:10px;background:var(--tint);border:1px solid var(--line);display:grid;gap:8px;font-size:15px';
+    d.innerHTML = `${pts.length ? `<p class="sm" style="margin:0"><b>어원 쪼개기:</b> ${pts.map(p => `<span lang="en"><b>${p[0]}</b></span>(${p[1]})`).join(' · ')}</p>` : ''}${ex ? `<p class="sm" style="margin:0" lang="en">${ex[0]}${ex[1] ? `<br><span class="mu" lang="ko">${esc(ex[1])}</span>` : ''}</p>` : ''}<div class="row" style="gap:8px">${sayB(x.en, '발음 다시 듣기')}${x.us.map(u => `<button type="button" class="b s" data-a="hub" data-v="${u.id}">단원 보기 · ${u.t}</button>`).join('')}</div>`;
+    b.insertAdjacentElement('afterend', d);
+    b.setAttribute('aria-expanded', 'true');
+  },
   why(v) { const [k, c] = v.split('|'), i = S.why.findIndex(x => x.k === k && x.d === day()), o = i < 0 ? null : S.why.splice(i, 1)[0]; if (!o || o.c !== c) S.why = S.why.concat({ d: day(), k, c }).slice(-300); save(); const q = ses && ses.qs.find(x => x.key === k); if (!q) return; app.querySelectorAll('[data-why]').forEach(e => { if (e.dataset.why === k) e.innerHTML = whyIn(q); }); [...app.querySelectorAll('[data-a=why]')].find(e => e.dataset.v === v)?.focus({ preventScroll: true }); },
   whyw(v) { wd = { q: '', s: v, u: '', o: 'unit', h: 'ko' }; go('words'); },
   scene(v) { const [g, i] = v.split(':'); gi[g] = +i; const o = [...app.querySelectorAll('details')].map(d => d.open); render(); app.querySelectorAll('details').forEach((d, n) => { d.open = !!o[n]; }); [...app.querySelectorAll('[data-a=scene]')].find(b => b.dataset.v === v)?.focus({ preventScroll: true }); },
@@ -3779,7 +3793,7 @@ app.addEventListener('click', e => {
   if((ses||S.lk||buOf())&&pmA?.state!=='running')prepareRestSound();
   const lb = e.target.closest('label.f'); if (lb && !e.target.closest('input,select,textarea,button')) { e.preventDefault(); return; } // 이름이나 옆의 빈 곳을 누르면 칸이 열리지 않게
   // 가린 칸을 정확히 눌렀을 때만 보여 준다. 키보드로 누르면 detail이 0이다
-  const pk = e.target.closest('[data-a=peek]'); if (pk) { if (e.detail && !e.target.closest(wd.h === 'ko' ? '.wk' : '.we')) return; pk.setAttribute('aria-expanded', pk.classList.toggle('on')); return; }
+  const pk = e.target.closest('[data-a=peek]'); if (pk) { const on = pk.classList.toggle('on'); pk.setAttribute('aria-expanded', on); if (on && canSay && pk.dataset.v) sayGo(pk.dataset.v); return; }
   if (!e.target.closest('button,a,input,label')) { const r = e.target.closest('.un.tap'), t = r && r.querySelector('button,input'); if (t) return t.click(); } // 단원은 줄 어디를 눌러도 열린다
   const b = e.target.closest('[data-a]'); if (b && !b.disabled) { if (mxOn() && b.dataset.a === 'go' && b.dataset.v === 'mx') return; if (wrOn() && b.dataset.a === 'go' && b.dataset.v === 'write') return; const f = () => ACT[b.dataset.a](b.dataset.v, b); LVA[b.dataset.a] ? lvAsk(f, 0, b.dataset.a) : f(); } });
 app.addEventListener('change', e => {
