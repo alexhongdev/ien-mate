@@ -3772,6 +3772,7 @@ const thApply = t => {
   try { if (v === 'auto') localStorage.removeItem('oreumak-th'); else localStorage.setItem('oreumak-th', v); } catch (e) {}
   if (v === 'auto') delete document.documentElement.dataset.theme;
   else document.documentElement.dataset.theme = v;
+  const mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.setAttribute('content', thIsDark() ? '#18223f' : '#1d2b4f');
   thFoot();
 };
 thApply(thGet());
