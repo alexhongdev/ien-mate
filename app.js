@@ -1888,10 +1888,55 @@ function refCmd() {
   <p class="sm mu" style="max-width:720px">영국식 시험에서 널리 쓰는 뜻을 모은 거예요. 센터에서 받은 안내나 채점 기준이 다르면 그쪽을 따르세요.</p>`;
 }
 // 배우는 중에 여는 공식 창. 읽던 자리가 그대로 남는다
+// lim_{h→0}, ∑_{r=1}^{n} 처럼 아래/위 한계가 기호 바로 밑·위에 오도록 정리한다
+function mtStack(root) {
+  if (!root || !root.querySelectorAll) return;
+  const mk = (op, subH, supH) => {
+    const s = document.createElement('span');
+    s.className = 'mop' + (op === '∑' || op === '∏' ? ' mop-sum' : '');
+    s.innerHTML = (supH ? `<span class="mop-sup">${supH}</span>` : '') + `<span class="mop-op">${op}</span>` + (subH ? `<span class="mop-sub">${subH}</span>` : '');
+    return s;
+  };
+  const prevNonEmpty = n => { let p = n.previousSibling; while (p && p.nodeType === 3 && !p.nodeValue.trim()) p = p.previousSibling; return p; };
+  const nextNonEmpty = n => { let p = n.nextSibling; while (p && p.nodeType === 3 && !p.nodeValue.trim()) p = p.nextSibling; return p; };
+  for (const sub of [...root.querySelectorAll('sub')]) {
+    if (!sub.isConnected || sub.closest('.mop')) continue;
+    let p = prevNonEmpty(sub), sup = null;
+    if (p && p.nodeType === 1 && p.tagName === 'SUP') { sup = p; p = prevNonEmpty(sup); }
+    let op = '', opEl = null, m = null;
+    if (p && p.nodeType === 1 && /^(lim|∑|∏)$/.test(p.textContent.trim())) { op = p.textContent.trim(); opEl = p; }
+    else if (p && p.nodeType === 3 && (m = p.nodeValue.match(/(^|[^A-Za-z])(lim|∑|∏)\s*$/))) { op = m[2]; }
+    if (!op) continue;
+    if (!sup) { const nx = nextNonEmpty(sub); if (nx && nx.nodeType === 1 && nx.tagName === 'SUP') sup = nx; }
+    const box = mk(op, sub.innerHTML, sup ? sup.innerHTML : '');
+    if (opEl) { opEl.replaceWith(box); }
+    else { p.nodeValue = p.nodeValue.slice(0, p.nodeValue.length - m[0].length) + m[1]; sub.before(box); }
+    sub.remove();
+    if (sup) sup.remove();
+  }
+  for (const el of root.querySelectorAll('.mx, .fmx')) {
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    for (let t; (t = w.nextNode()); ) if (!t.parentElement?.closest('.mop') && /\blim\s*(\([^()]*→[^()]*\)|[A-Za-z]\s*→\s*[^\s,;)]+)/.test(t.nodeValue)) nodes.push(t);
+    for (const t of nodes) {
+      const frag = document.createDocumentFragment();
+      let last = 0;
+      t.nodeValue.replace(/(^|[^A-Za-z])lim\s*(?:\(([^()]*→[^()]*)\)|([A-Za-z]\s*→\s*[^\s,;)]+))/g, (full, pre, g1, g2, idx) => {
+        if (idx > last) frag.append(t.nodeValue.slice(last, idx));
+        if (pre) frag.append(pre);
+        frag.append(mk('lim', g1 || g2, ''));
+        last = idx + full.length;
+      });
+      if (last < t.nodeValue.length) frag.append(t.nodeValue.slice(last));
+      t.replaceWith(frag);
+    }
+  }
+}
 function fmOpen(id) {
   if (document.getElementById('fop')) return; const u = BY[id], back = document.activeElement;
   document.body.insertAdjacentHTML('beforeend', `<div id="fop" class="ptp" role="dialog" aria-modal="true" aria-labelledby="foh"><div class="ptt"><div class="w2"><h2 id="foh">공식</h2><button class="b s" id="fox">닫기</button></div></div><div class="w ${u.s}" style="padding-block:16px 40px"><h3>${u.t}</h3>${FML[id].map(x => fmRow(x)).join('')}</div></div>`);
   try { window.mtRun(document.getElementById('fop')); } catch (e) {}
+  mtStack(document.getElementById('fop'));
   app.inert = true; const e = document.getElementById('fop'), off = () => { e.remove(); app.inert = !!document.querySelector('#lkp,#lvp,#ptp'); back?.focus?.({ preventScroll: true }); };
   document.getElementById('fox').onclick = off; e.addEventListener('keydown', k => { if (k.key === 'Escape') { k.preventDefault(); off(); } }); document.getElementById('fox').focus({ preventScroll: true });
 }
@@ -3507,7 +3552,7 @@ function render() {
       if (k) k.insertAdjacentHTML('afterend', h); else c.insertAdjacentHTML('afterbegin', `<div>${h}</div>`); } }
   if (ses && ses.step === 'read' && FML[ses.u]) { // 배우는 화면에는 공식 단추를 붙인다. 문제를 풀 때는 스스로 떠올려야 해서 안 붙인다
     const h = `<button class="b s" data-a="fopen" data-v="${ses.u}">공식</button>`, b = app.querySelector('.study [data-a=ptab]'); if (b) { b.parentElement.classList.add('row'); b.insertAdjacentHTML('afterend', h); } else app.querySelector('.study')?.insertAdjacentHTML('afterbegin', `<div>${h}</div>`); }
-  fbFoot(); tpInit(); penMount(); clock(); updateExamClock();
+  fbFoot(); tpInit(); penMount(); clock(); updateExamClock(); mtStack(app); queueMicrotask(() => mtStack(app));
   const a = document.getElementById('ans') || (ses && document.getElementById('nx')); if (a) a.focus({ preventScroll: true });
 }
 // 탭에 없는 화면은 어느 탭에서 왔는지 기억했다가 왼쪽 위의 뒤로 단추로 돌아간다
