@@ -3760,11 +3760,19 @@ const DEVACT = {
 };
 const thGet = () => { try { const t = localStorage.getItem('oreumak-th'); return t === 'light' || t === 'dark' ? t : 'auto'; } catch (e) { return 'auto'; } };
 const thIsDark = () => { const t = thGet(); return t === 'dark' || (t === 'auto' && typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches); };
+const thFoot = () => {
+  const b = document.getElementById('thf');
+  if (!b) return;
+  const dk = thIsDark();
+  b.textContent = dk ? '☀️ 라이트 모드로 전환' : '🌙 다크 모드로 전환';
+  b.onclick = () => { thApply(thIsDark() ? 'light' : 'dark'); const y = scrollY; render(); scrollTo(0, y); };
+};
 const thApply = t => {
   const v = t === 'light' || t === 'dark' ? t : 'auto';
   try { if (v === 'auto') localStorage.removeItem('oreumak-th'); else localStorage.setItem('oreumak-th', v); } catch (e) {}
   if (v === 'auto') delete document.documentElement.dataset.theme;
   else document.documentElement.dataset.theme = v;
+  thFoot();
 };
 thApply(thGet());
 const thChips = () => { const t = thGet(); return `<div class="row" role="group" aria-label="화면 테마">${[['auto', '기기 설정'], ['light', '☀️ 라이트 모드'], ['dark', '🌙 다크 모드']].map(([k, l]) => `<button class="chip" data-a="thset" data-v="${k}" aria-pressed="${t === k}">${l}</button>`).join('')}</div>`; };
@@ -3799,7 +3807,7 @@ if (!document.getElementById('anki-css')) {
   document.head.appendChild(st);
 }
 const TABS = { today: '오늘', review: '복습', units: '단원', words: '단어', mx: '모의고사', paper: '기출', write: '쓰기', graphs: '자료실', goal: '목표' };
-const nav = () => { const rv = revSplit(); return `<nav aria-label="메뉴"><div class="w"><b class="brand"><img src="icon.svg" alt="" width="26" height="26">IEN Mate</b><div class="nav-tabs">${Object.entries(TABS).filter(([k]) => k !== 'write' || ES().length).map(([k, t]) => `<button data-a="go" data-v="${k}"${(view === k || k === 'today' && /^(work|wguide|rec|fm|lock|lap)$/.test(view) || k === 'paper' && view === 'hand' || k === 'today' && /^(prep|how)$/.test(view) || k === 'review' && view === 'sum' || k === 'units' && view === 'hub') ? ' aria-current="page"' : ''}${k === 'review' && rv.n ? ` aria-label="복습 ${esc(rv.txt)}" title="${esc(rv.txt)}"` : ''}>${t}${k === 'review' && rv.n ? `<span class="rv-pc"> ${rv.s}</span><span class="rdot rv-mo" aria-hidden="true"></span>` : k === 'today' && wkRem().length ? '<span class="rdot" role="img" aria-label="과제 알림 있음"></span>' : ''}</button>`).join('')}</div><button class="thb" data-a="thtog" aria-label="${thIsDark() ? '라이트 모드로 바꾸기' : '다크 모드로 바꾸기'}" title="${thIsDark() ? '라이트 모드로 바꾸기' : '다크 모드로 바꾸기'}">${thIsDark() ? '☀️' : '🌙'}<span>${thIsDark() ? '라이트' : '다크'}</span></button><button class="rfb" data-a="refr" aria-label="새로고침" title="새로고침">${RFI}<span>새로고침</span></button></div></nav>`; };
+const nav = () => { const rv = revSplit(); return `<nav aria-label="메뉴"><div class="w"><b class="brand"><img src="icon.svg" alt="" width="26" height="26">IEN Mate</b><div class="nav-tabs">${Object.entries(TABS).filter(([k]) => k !== 'write' || ES().length).map(([k, t]) => `<button data-a="go" data-v="${k}"${(view === k || k === 'today' && /^(work|wguide|rec|fm|lock|lap)$/.test(view) || k === 'paper' && view === 'hand' || k === 'today' && /^(prep|how)$/.test(view) || k === 'review' && view === 'sum' || k === 'units' && view === 'hub') ? ' aria-current="page"' : ''}${k === 'review' && rv.n ? ` aria-label="복습 ${esc(rv.txt)}" title="${esc(rv.txt)}"` : ''}>${t}${k === 'review' && rv.n ? `<span class="rv-pc"> ${rv.s}</span><span class="rdot rv-mo" aria-hidden="true"></span>` : k === 'today' && wkRem().length ? '<span class="rdot" role="img" aria-label="과제 알림 있음"></span>' : ''}</button>`).join('')}</div><button class="rfb" data-a="refr" aria-label="새로고침" title="새로고침">${RFI}<span>새로고침</span></button></div></nav>`; };
 const RFI = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5A8 8 0 1 0 18 17.3"/><path d="M20.5 5.5v6h-6"/></svg>';
 const sel = (id, v, a) => `<select id="${id}" name="${id}">${a.map(([k, t]) => `<option value="${esc(k)}"${k === v ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
 // 과목 세 개 고르기. sdr: 고르는 중인 목록. 세 개가 되면 바로 바뀐다
