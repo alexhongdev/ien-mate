@@ -13,6 +13,8 @@
 <meta name="apple-mobile-web-app-title" content="IEN Mate">
 <meta property="og:title" content="IEN Mate">
 <meta property="og:description" content="IEN 32기 학생들을 위한 비공식 공부 앱">
+<link rel="apple-touch-icon" href="icon-512.png">
+<meta name="apple-mobile-web-app-title" content="IEN Mate">
 <meta name="description" content="IEN Mate. NCUK 파운데이션 수학(Integrated Maths, Technical Maths, Further Maths), 화학, 생물, 경제, 경영을 공부하는 한국어 학습 앱. 성적과 학과(지리, 경제, 경영, 컴퓨터, 심리, 법 등 공학, 의학, 자연과학, 예술 등 231개)에 맞춰 과목 비율을 정하고, 오늘 할 25분 공부를 순서대로 보여 준다. 단원 설명, 수학을 음수 계산부터 다시 배우는 기초 과정과 시작 위치 찾기, 버튼으로 움직이는 경제 그래프, 영어 문제가 있다. 배운 단원, 단어, 그래프, 틀린 문제가 1일에서 60일 간격으로 돌아오는 복습과 모의시험, 손으로 푸는 시험형 문제, 과제 알림, 공부 시간 기록, 영어 단어장이 있다. 짙은 남색 머리띠에 흰 바탕이다. Study planner, revision app, quiz and spaced repetition.">
 <link rel="preload" href="fonts/read-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/head.woff2" as="font" type="font/woff2" crossorigin>
@@ -66,7 +68,7 @@ body{--sb:var(--st)}#wkc .ckl{display:grid}#wkc .ck{display:flex;gap:12px;align-
 .wgr{margin:0;display:grid;border-top:1px solid var(--line)}.wgr>div{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr);gap:2px 18px;padding:11px 0;border-bottom:1px solid var(--line);line-height:1.65}.wgr dt{font-weight:700}.wgr dd{margin:0;overflow-wrap:anywhere}@media(max-width:560px){.wgr>div{grid-template-columns:minmax(0,1fr)}}.wge{display:grid;gap:12px}.wge>div{background:var(--tint);padding:13px 16px;border-radius:8px}.wge p{margin:0}.wge [lang=en]{font-weight:600}
 .knl{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 4px;font-weight:600;white-space:nowrap;cursor:pointer}.knl input{width:22px;height:22px;margin:0}.knq{position:sticky;bottom:0;z-index:2;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;padding:14px 18px calc(14px + env(safe-area-inset-bottom,0px));border-radius:8px 8px 0 0;background:light-dark(#fff,#1b1e26);border:1.5px solid var(--line);border-bottom:0}
 #gf:empty{display:none}#gf{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:10px 0}
-#ptr{position:fixed;top:calc(var(--sb) + 14px);left:50%;transform:translate(-50%,-80px);z-index:29;display:flex;align-items:center;gap:9px;max-width:calc(100vw - 32px);padding:9px 16px 9px 12px;border-radius:22px;background:#1d2b4f;color:#fff;border:1px solid #8b99bf;font-size:15px;font-weight:600;line-height:1.35;visibility:hidden;pointer-events:none}#ptr i{display:grid;flex:none}#ptr.pull,#ptr.on{visibility:visible}#ptr.on{transform:translate(-50%,0)}#ptr:not(.pull){transition:transform .2s,visibility .2s}#ptr.go i{animation:rfs .8s linear infinite}#ptr.msg i{display:none}#ptr.msg{padding-left:16px}@keyframes rfs{to{rotate:360deg}}nav .thb{display:inline-flex;align-items:center;gap:5px;margin-left:auto}nav .thb+.rfb{margin-left:4px}@media(max-width:860px){nav .thb span{display:none}}nav .rfb{display:none}@media(hover:hover) and (pointer:fine) and (min-width:700px){nav .rfb{display:inline-flex;align-items:center;gap:6px;margin-left:auto}@media(max-width:1000px){.brand{display:none}}@media(max-width:860px){nav .rfb span{display:none}nav button{padding:0 10px}}}
+#ptr{position:fixed;top:calc(var(--sb) + 14px);left:50%;transform:translate(-50%,-80px);z-index:29;display:flex;align-items:center;gap:9px;max-width:calc(100vw - 32px);padding:9px 16px 9px 12px;border-radius:22px;background:#1d2b4f;color:#fff;border:1px solid #8b99bf;font-size:15px;font-weight:600;line-height:1.35;visibility:hidden;pointer-events:none}#ptr i{display:grid;flex:none}#ptr.pull,#ptr.on{visibility:visible}#ptr.on{transform:translate(-50%,0)}#ptr:not(.pull){transition:transform .2s,visibility .2s}#ptr.go i{animation:rfs .8s linear infinite}#ptr.msg i{display:none}#ptr.msg{padding-left:16px}@keyframes rfs{to{rotate:360deg}}nav .thb{display:inline-flex;align-items:center;gap:5px;flex:none}nav .thb+.rfb{margin-left:4px}@media(max-width:860px){nav .thb span{display:none}}nav .rfb{display:none}@media(hover:hover) and (pointer:fine) and (min-width:700px){nav .rfb{display:inline-flex;align-items:center;gap:6px;flex:none}@media(max-width:960px){nav .rfb span{display:none}nav button{padding:0 10px}}}
 #stp{position:fixed;top:0;left:0;right:0;height:var(--sb);background-color:#1d2b4f;z-index:30;pointer-events:none}
 @supports (-webkit-touch-callout:none){body:not(:has(#app>.lkb,#app>nav,#app .top,.ptp)){--sb:max(12px,var(--st))}}html{overflow-x:hidden;scroll-padding-top:calc(var(--st) + 108px);overscroll-behavior:none;touch-action:pan-y pinch-zoom;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 /* 넓은 식과 표는 그 칸 안에서만 옆으로 민다. 위아래로는 칸이 아니라 화면이 움직인다 */
@@ -83,8 +85,12 @@ nav .w,.lpx,.ps,.mx,.en .tt,.hq .tt,.mxq .tt{overflow-y:hidden;overscroll-behavi
 </head>
 <body>
 <style>
-nav{position:sticky;top:var(--st);z-index:4;background:var(--sea);border-bottom:1px solid var(--line)}.lkd nav{top:calc(56px + var(--st))}nav .w{display:flex;gap:2px;padding-top:8px;overflow-x:auto}
-.brand img{vertical-align:-6px;margin-right:9px}.brand{align-self:center;font-size:20px;font-weight:400;letter-spacing:0;white-space:nowrap;margin-right:16px;padding-bottom:3px}@media(max-width:760px){.brand{display:none}}nav button{flex:none;min-height:46px;padding:0 14px;border:0;background:none;color:var(--soft);font-weight:550;border-bottom:4px solid transparent}nav button[aria-current=page]{color:#fff;border-color:#fff}
+nav{position:sticky;top:var(--st);z-index:4;background:var(--sea);border-bottom:1px solid var(--line)}.lkd nav{top:calc(56px + var(--st))}nav .w{display:flex;align-items:center;gap:4px;padding-top:6px}
+.nav-tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1 1 auto;min-width:0}.nav-tabs::-webkit-scrollbar{display:none}
+.brand{display:inline-flex;align-items:center;gap:8px;flex:none;font-size:20px;font-weight:400;letter-spacing:0;white-space:nowrap;margin-right:12px;padding-bottom:3px;color:#fff}.brand img{display:block;width:26px;height:26px;border-radius:6px;flex:none}
+@media(max-width:1024px){.brand{font-size:18px;margin-right:8px}nav button{padding:0 11px}}
+@media(max-width:760px){nav .w{flex-wrap:wrap;gap:0;padding-top:6px}.brand{order:1;margin-right:auto;padding:4px 0 8px;font-size:19px}.brand img{width:28px;height:28px}nav .thb{order:2;min-height:38px;padding:0 8px}nav .rfb{order:2}.nav-tabs{order:3;flex:1 0 100%;width:100%;border-top:1px solid rgba(255,255,255,.14)}.nav-tabs button{min-height:42px;padding:0 11px;font-size:15px}}
+nav button{flex:none;min-height:46px;padding:0 14px;border:0;background:none;color:var(--soft);font-weight:550;border-bottom:4px solid transparent}nav button[aria-current=page]{color:#fff;border-color:#fff}
 .hero{background:var(--sea)}.hero .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px;align-items:center;padding-top:20px}
 .hero .gap{padding-block:14px 34px}
 @media(max-width:720px){.hero .w{grid-template-columns:minmax(0,1fr);gap:0}.hero .gap{padding-bottom:6px}.hero .gap:last-child{padding-bottom:28px}}
@@ -213,6 +219,6 @@ body:not(.rdy){background:#1d2b4f}body:not(.rdy)>#app,body:not(.rdy)>footer{visi
 <script>window.IEN_PUSH = 'https://ien-mate.algak809.workers.dev';
 window.IEN_FB = { apiKey: 'AIzaSyCqtWuejvQ5fBoJHH47FMc65pDFlmTsPgk', authDomain: 'ien-mate-ee413.firebaseapp.com', projectId: 'ien-mate-ee413', storageBucket: 'ien-mate-ee413.firebasestorage.app', messagingSenderId: '300007042276', appId: '1:300007042276:web:86423cd9d877b92550d0f1' };</script>
 <script src="data.js?v=8115c717"></script>
-<script src="app.js?v=6acb9bad"></script>
+<script src="app.js?v=c339b4e7"></script>
 </body>
 </html>
