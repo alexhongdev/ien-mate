@@ -35,6 +35,7 @@ function useSubs() {
   if (wd.s !== 'all' && !GSUB.some(g => g[0] === wd.s)) wd.s = 'all'; wd.u = wU(wd).filter(on);
   for (const [v, set] of [[tsub, () => tsub = 'all'], [hs, () => hs = ''], [hws, () => hws = SK[0]], [sm.s, () => sm.s = '']]) if (v && v !== 'all' && !SK.includes(v)) set(); if (!SK.includes(hws)) hws = SK[0];
   if (wr.s !== 'all' && !SK.includes(wr.s)) wr.s = 'all'; pz = pz && clOf(pz.id) && on(clOf(pz.id).u) ? pz : null;
+  if (S.cfg && S.cfg.solo && !SK.includes(S.cfg.solo)) S.cfg.solo = '';
 }
 const nmW = s => (s === 'etc' ? '영어' : SUBJECTS[s].ko).replace('(', '<wbr>('); // 좁은 칸에서는 괄호 앞에서 줄을 바꾼다
 const DEG = Object.fromEntries(MAJORS.flatMap(([, a]) => a).map(x => [x.id, x])), deg = (c = S.cfg) => DEG[c && c.deg] || DEG.none; // 학과
@@ -300,7 +301,7 @@ const lpFa = () => (lpO().fa || []).filter(u => BY[u] && !ld(BY[u])), lpWk = () 
 // cuP: 따라잡기에서 견주는 진도. 기초 단원도 해야 할 과목이면 기초까지 세야 기초를 하는 동안 처진 것으로 보이지 않는다. add: 더 센 것으로 칠 단원
 const cuP = (add = []) => lpP().map(x => { const has = u => okd(u) || add.includes(u.id), b = lpO().n < 2 && rng() !== 2 ? B0(x.s).filter(u => bOn(x.s) || okd(u)) : [], n = x.n + lpU(x.s).filter(u => !ld(u) && add.includes(u.id)).length + b.filter(has).length, m = x.m + b.length; return { ...x, p: m ? n / m : 1 }; });
 const cuOn = () => S.cfg.cu !== 0, cuL = () => { const P = cuP(); return P.map(x => ({ ...x, g: exTop(P, x.s) - x.p })).filter(x => x.n < x.m && x.g >= .15 && x.g * x.m >= 2).sort((a, b) => b.g - a.g).slice(0, 2); };
-const autoFo = () => { const L = cuOn() ? cuL() : []; if (!L.length || S.cuD === day(-1) || S.fo && S.fo.d === day()) return; S.fo = { d: day(), s: L.map(x => x.s), a: 1 }; S.cuD = day(); };
+const autoFo = () => { const L = cuOn() ? cuL() : []; if (soloOn() || !L.length || S.cuD === day(-1) || S.fo && S.fo.d === day()) return; S.fo = { d: day(), s: L.map(x => x.s), a: 1 }; S.cuD = day(); };
 // 수학이 아닌 과목은 낮은 계단부터. easy: 단원마다 쉬운 단계 먼저, ebase: 경제 기초 단원 먼저 (정한 적이 없으면 켬)
 const ez = () => S.cfg.easy !== 0, eb = () => S.cfg.ebase ?? (UNITS.filter(u => u.s === 'econ' && u.sem && okd(u)).length < 5 ? 1 : 0);
 const low = u => !!(ez() && EASY[u.id] && !okd(u) && !(S.units[u.id] && (S.units[u.id].ez || S.units[u.id].n))); // 아직 쉬운 단계인 단원
@@ -321,10 +322,20 @@ function nextUnit(s, used) {
   return lf.find(u => wk.includes(u.id)) || md.find(u => u.sem === sem) || md[0] || lf[0] || all.sort((a, b) => (S.units[a.id]?.at || '').localeCompare(S.units[b.id]?.at || ''))[0];
 }
 const due = () => Object.entries(S.wrong).filter(([, w]) => w.due <= day()).sort((a, b) => a[1].due.localeCompare(b[1].due)).map(([k]) => k);
+// 한 과목 집중 모드(S.cfg.solo): 날이 바뀌어도 유지되며, 해당 과목 단원을 다 끝내면 다음 과목으로 자동 이동한다
+const soloRem = s => (bOn(s) && rng() !== 2 ? B0(s).filter(u => !okd(u)).length : 0) + UNITS.filter(u => u.s === s && u.sem && inR(u) && !ld(u)).length;
+const soloOn = () => S.cfg && S.cfg.solo && SK.includes(S.cfg.solo) ? S.cfg.solo : '';
+let soloMsg = '';
+function soloChk() {
+  const so = soloOn(); if (!so || soloRem(so) > 0) return;
+  const nx = SK.find(s => s !== so && soloRem(s) > 0);
+  if (nx) { S.cfg.solo = nx; soloMsg = `${SUBJECTS[so].ko} 단원을 모두 끝내서 자동으로 ${SUBJECTS[nx].ko} 집중 모드로 넘어갔어요.`; }
+  else { S.cfg.solo = ''; soloMsg = '이번 범위의 모든 과목 단원을 끝내서 한 과목 집중 모드를 해제했어요.'; }
+}
 // 오늘만 집중할 과목. S.fo: {d 날, s 과목 한두 개, x 두 과목인데 칸이 홀수일 때 한 칸 더 할 과목}. 날이 바뀌면 저절로 풀린다
-const foc = () => { const L = S.fo && S.fo.d === day() ? S.fo.s.filter(s => SK.includes(s)) : []; return L.length < SK.length ? L : []; };
+const foc = () => { const so = soloOn(); if (so) return [so]; const L = S.fo && S.fo.d === day() ? S.fo.s.filter(s => SK.includes(s)) : []; return L.length < SK.length ? L : []; };
 // 한 칸 더 할 과목. 고르지 않았으면 비율이 큰 쪽
-const foX = () => { const F = foc(), w = shares(); return F.includes(S.fo.x) ? S.fo.x : F.slice().sort((a, b) => w[b] - w[a])[0]; };
+const foX = () => { const F = foc(), w = shares(); return S.fo && F.includes(S.fo.x) ? S.fo.x : F.slice().sort((a, b) => w[b] - w[a])[0]; };
 /* 오늘 순서. 먼저 하는 과목과 그다음 차례를 날마다 무작위로 정한다. 날짜와 S.rs(사람마다 다른 수)로 섞어서, 새로고침하거나 다른 기기에서 열어도 그날 순서는 그대로다.
    같은 과목이 이어지지 않게 번갈아 놓고, 한 과목이 절반을 넘으면 그 과목을 띄엄띄엄 먼저 놓는다. 끝낸 것은 그대로 두고, 과목 안의 단원 차례도 그대로다 */
 const dayQ = (L, d) => L.map(x => { let h = S.rs ^ 2166136261; for (const c of d + x) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13; return [h >>> 0, x]; }).sort((a, b) => a[0] - b[0]).map(x => x[1]);
@@ -342,6 +353,20 @@ function ordP(items) {
 }
 function fill(items, n) {
   const w = shares(), cr = {}, F = foc(); let T = 0;
+  if (soloOn()) { // 한 과목 집중 모드: 고른 과목의 남은 단원을 먼저 채우고, 다 끝내면 남은 칸은 다음 미완료 과목으로 이어서 채운다
+    const so = soloOn(), used = items.map(i => i.u).filter(Boolean), order = [so].concat(SK.filter(s => s !== so));
+    for (const s of order) {
+      while (items.filter(i => i.k === 'learn').length < n) {
+        const u = nextUnit(s, used); if (!u || (u.sem ? ld(u) : okd(u))) break;
+        items.push({ k: 'learn', s, u: u.id }); used.push(u.id);
+      }
+    }
+    while (items.filter(i => i.k === 'learn').length < n) {
+      const u = nextUnit(so, used); if (!u) break;
+      items.push({ k: 'learn', s: so, u: u.id }); used.push(u.id);
+    }
+    return items;
+  }
   if (F.length) { // 고른 과목끼리만 오늘 칸을 나눈다. 두 과목이면 반씩, 홀수면 고른 과목이 한 칸 더
     const used = items.map(i => i.u).filter(Boolean), c = s => items.filter(i => i.k === 'learn' && i.s === s).length, N = n - items.filter(i => i.k === 'learn' && !F.includes(i.s)).length, x = foX(), tg = s => F.length < 2 ? N : Math.floor(N / 2) + (N % 2 && s === x ? 1 : 0);
     while (items.filter(i => i.k === 'learn').length < n) { let u = null, s; for (s of F.slice().sort((a, b) => (tg(b) - c(b)) - (tg(a) - c(a)))) if (u = nextUnit(s, used)) break; if (!u) break; items.push({ k: 'learn', s, u: u.id }); used.push(u.id); }
@@ -364,6 +389,7 @@ function plan() {
   if (!S.cfg) return;
   seed(); lpChk(); delete S.rw; delete S.th; delete S.rwN; // 없앤 보상
   if (!S.plan || S.plan.date !== day()) {
+    soloChk();
     autoFo();
     // 최근 7일 중 5일을 채웠으면 하루 한 칸 늘린다
     let full = 0; for (let i = 1; i <= 7; i++) if ((S.log[day(-i)] || {}).full) full++;
@@ -381,7 +407,7 @@ function plan() {
 }
 function replan() {
   const keep = S.plan ? S.plan.items.filter(i => i.done) : [];
-  seed();
+  seed(); soloChk();
   const less = S.plan && S.plan.date === day() ? S.plan.less : 0;
   if (total(todo()) && !keep.some(i => i.k === 'review')) keep.push({ k: 'review' });
   if (testDue() && !foc().length && !keep.some(i => i.k === 'test')) keep.push({ k: 'test' });
@@ -901,16 +927,26 @@ function recView() {
   ${by.length ? `<div class="gap" style="max-width:640px"><h2>${mo}월 과목별 시간</h2><div>${by.map(([s, m]) => `<div class="tr ${s}" style="${s === 'etc' ? '--c:var(--soft);' : ''}padding:5px 0;grid-template-columns:6em minmax(0,1fr) auto"><span class="nm">${nmW(s)}</span><span class="tk"><i style="width:${m / mx * 100}%"></i></span><span class="sm">${hm(m)}</span></div>`).join('')}</div></div>` : ''}
   <p class="sm mu">앱에서 단원, 복습, 단어를 끝내면 걸린 시간이 저절로 들어가요.</p></section>`;
 }
+const soloChips = () => { const so = soloOn(); return `<div class="row" role="group" aria-label="한 과목 집중 모드"><button class="chip" data-a="solo" data-v="" aria-pressed="${!so}">꺼짐</button>${SK.map(s => `<button class="chip" data-a="solo" data-v="${s}" aria-pressed="${so === s}">${SUBJECTS[s].ko} <span class="sm mu">${soloRem(s)}</span></button>`).join('')}</div>`; };
 function foBox() {
-  const F = foc(), chip = (v, t, on) => `<button class="chip" data-a="focus" data-v="${v}" aria-pressed="${on}">${t}</button>`;
-  const L = (S.plan ? S.plan.items : []).filter(i => i.k === 'learn' && F.includes(i.s)), dn = s => L.filter(i => i.done && i.s === s).length, n = L.length, hi = Math.ceil(n / 2), odd = F.length === 2 && n % 2 && F.every(s => dn(s) < hi), x = odd && foX(), N = s => SUBJECTS[s].ko;
+  const so = soloOn(), F = foc(), chip = (v, t, on) => `<button class="chip" data-a="focus" data-v="${v}" aria-pressed="${on}">${t}</button>`, N = s => SUBJECTS[s].ko;
+  const L = (S.plan ? S.plan.items : []).filter(i => i.k === 'learn' && F.includes(i.s)), dn = s => L.filter(i => i.done && i.s === s).length, n = L.length, hi = Math.ceil(n / 2), odd = !so && F.length === 2 && n % 2 && F.every(s => dn(s) < hi), x = odd && foX();
   const pick = odd ? `<p><b>${n}칸이라 한 칸이 남아요.</b> 어느 과목을 더 할까요?</p><div class="row" role="group" aria-label="한 칸 더 할 과목">${F.map(s => `<button class="chip" data-a="focx" data-v="${s}" aria-pressed="${s === x}">${N(s)} ${hi}칸, ${N(F.find(t => t !== s))} ${hi - 1}칸</button>`).join('')}</div>` : '';
   const tm = ((S.plan ? S.plan.items : []).find(i => i.k === 'learn') || {}).s || SK[0], ln = S.plan ? S.plan.items.filter(i => i.k === 'learn').length : 0;
-  return `<div class="fob gap" id="fob"><p class="sm mu">먼저 하는 과목은 매일 무작위로 정해져요.${!F.length && ln >= SK.length ? ` 오늘은 <b class="${tm}"><span class="nm">${nmW(tm)}</span></b>부터예요.` : ''}</p>${F.length && S.fo.a ? `<p><b>따라잡는 날이에요.</b> ${F.map(s => { const x = lpP().find(y => y.s === s); return `${N(s)} 진도가 ${x.m}단원 중 ${x.n}단원`; }).join(', ')}이라 다른 과목보다 처져 있어요. 그래서 오늘은 앱이 알아서 골랐어요. 싫으면 ‘골고루’를 누르세요.</p>` : ''}<p><b>오늘 집중할 과목</b> <span class="sm mu">두 개까지</span></p><div class="row" role="group" aria-label="오늘 집중할 과목">${chip('', '골고루', !F.length)}${SK.map(s => chip(s, SUBJECTS[s].ko, F.includes(s))).join('')}</div>${pick}<p class="sm mu" role="status">${foSaid || (F.length ? `오늘 새 공부는 ${F.map(N).join(', ')}만 ${F.length > 1 && !odd ? '반씩 번갈아 ' : ''}나와요. 끝낸 칸은 그대로이고, 내일은 저절로 골고루로 돌아와요. 복습과 마감이 가까운 과제는 다른 과목도 나와요.` : '한 과목이나 두 과목을 누르면 오늘 순서를 그 과목으로만 다시 짜요.')}</p></div>`;
+  const soloPart = `<p><b>한 과목 집중 모드</b> <span class="sm mu">다 끝낼 때까지 유지</span></p>${soloChips()}<p class="sm mu" role="status">${soloMsg || (so ? `지금은 <b class="${so}"><span class="nm">${N(so)}</span></b>만 집중해서 끝내는 중이에요 (남은 단원 ${soloRem(so)}개). 내일이 돼도 유지되고, 다 끝내면 다음 과목으로 자동 넘어가요. 복습과 마감이 가까운 과제는 다른 과목도 나와요.` : '한 과목을 고르면 그 과목 단원을 다 끝낼 때까지 매일 그 과목만 나와요.')}</p>`;
+  if (so) return `<div class="fob gap" id="fob">${soloPart}</div>`;
+  return `<div class="fob gap" id="fob">${soloPart}<p class="sm mu">먼저 하는 과목은 매일 무작위로 정해져요.${!F.length && ln >= SK.length ? ` 오늘은 <b class="${tm}"><span class="nm">${nmW(tm)}</span></b>부터예요.` : ''}</p>${F.length && S.fo && S.fo.a ? `<p><b>따라잡는 날이에요.</b> ${F.map(s => { const x = lpP().find(y => y.s === s); return `${N(s)} 진도가 ${x.m}단원 중 ${x.n}단원`; }).join(', ')}이라 다른 과목보다 처져 있어요. 그래서 오늘은 앱이 알아서 골랐어요. 싫으면 ‘골고루’를 누르세요.</p>` : ''}<p><b>오늘만 집중할 과목</b> <span class="sm mu">두 개까지 · 내일 자동 해제</span></p><div class="row" role="group" aria-label="오늘 집중할 과목">${chip('', '골고루', !F.length)}${SK.map(s => chip(s, SUBJECTS[s].ko, F.includes(s))).join('')}</div>${pick}<p class="sm mu" role="status">${foSaid || (F.length ? `오늘 새 공부는 ${F.map(N).join(', ')}만 ${F.length > 1 && !odd ? '반씩 번갈아 ' : ''}나와요. 끝낸 칸은 그대로이고, 내일은 저절로 골고루로 돌아와요. 복습과 마감이 가까운 과제는 다른 과목도 나와요.` : '오늘 하루만 특정 과목을 몰아서 하고 싶을 때 골라요.')}</p></div>`;
 }
 let foSaid = '';
 const RACT = {
   exgo() { go('ratio'); document.getElementById('exb')?.scrollIntoView(); document.getElementById('gex-' + SK[0])?.focus({ preventScroll: true }); },
+  solo(v) {
+    soloMsg = '';
+    if (!v || S.cfg.solo === v) { S.cfg.solo = ''; }
+    else if (SK.includes(v)) { S.cfg.solo = v; S.fo = null; }
+    soloChk(); replan(); save(); const y = scrollY; render(); scrollTo(0, y);
+    app.querySelector(`[data-a=solo][data-v="${S.cfg.solo || ''}"]`)?.focus({ preventScroll: true });
+  },
   focus(v) {
     let F = v ? foc() : []; foSaid = ''; if (v) F = F.includes(v) ? F.filter(x => x !== v) : F.concat(v);
     if (F.length >= SK.length) { F = []; foSaid = '세 과목을 다 골라서 골고루로 돌아왔어요.'; }
@@ -3428,7 +3464,7 @@ const DEVACT = {
   },
   devrst() { for (const k of ['oreumak-dev', 'oreumak-wr-dev', 'ienpo-dev', 'ienlock-dev']) try { localStorage.removeItem(k); } catch (e) {} location.reload(); }
 };
-const setBox = () => `<div class="mock gap"><h2 style="font-size:19px">단원 나오는 순서</h2><div class="gap" style="gap:8px"><p class="sm mu">공부 범위</p>${rngB()}${rng() === 'all' ? `<p class="sm mu">단원 순서</p><div class="row" role="group" aria-label="단원 순서">${[[1, '1학기 먼저'], ['mix', '1·2학기 번갈아'], [2, '2학기 먼저']].map(([k, t]) => `<button class="chip" data-a="sem" data-v="${k}" aria-pressed="${(S.cfg.sem || 1) === k}">${t}</button>`).join('')}</div>` : ''}<div class="row">${MS ? `<button class="chip" data-a="base" aria-pressed="${!!S.cfg.base}">수학은 기초부터</button>` : ''}${FE.length ? `<button class="chip" data-a="ebase" aria-pressed="${!!eb()}">경제는 기초부터</button>` : ''}${SK.filter(s => s !== MS && s !== 'econ' && B0(s).length).map(s => `<button class="chip" data-a="gbase" data-v="${s}" aria-pressed="${bOn(s)}">${bName(s)}${/^fm$/.test(s) ? '는' : '은'} 기초부터</button>`).join('')}${SK.some(k => !/^(math|tech|fm)$/.test(k)) ? `<button class="chip" data-a="easy" aria-pressed="${ez()}">단원마다 쉬운 단계 먼저${SK.some(k => /^(math|tech|fm)$/.test(k)) ? ' (수학 과목들 제외)' : ''}</button>` : ''}</div>${MS && S.cfg.base ? `<p class="sm mu">${FB.some(u => !okd(u)) ? `수학 기초 ${FB.filter(okd).length}/${FB.length}. 다 끝내면 본 과정이 이어서 나와요.` : '수학 기초를 모두 끝냈어요. 이제 본 과정이 나와요.'}</p>` : ''}${eb() && FE.some(u => !okd(u)) ? `<p class="sm mu">경제 기초 ${FE.filter(okd).length}/${FE.length}. 다 끝내면 본 과정이 이어서 나와요.</p>` : ''}${SK.filter(s => s !== MS && s !== 'econ' && bOn(s) && B0(s).some(u => !okd(u))).map(s => `<p class="sm mu">${bName(s)} 기초 ${B0(s).filter(okd).length}/${B0(s).length}. 다 끝내면 본 과정이 이어서 나와요.</p>`).join('')}${S.cfg.sem === 2 ? '<p class="sm mu">1학기말 시험이 남아 있다면 시험 전에는 ‘1학기 먼저’로 돌려 두세요.</p>' : ''}</div></div>`;
+const setBox = () => `<div class="mock gap"><h2 style="font-size:19px">단원 나오는 순서</h2><div class="gap" style="gap:8px"><p class="sm mu">한 과목 집중 모드 (다 끝낼 때까지 유지)</p>${soloChips()}<p class="sm mu">공부 범위</p>${rngB()}${rng() === 'all' ? `<p class="sm mu">단원 순서</p><div class="row" role="group" aria-label="단원 순서">${[[1, '1학기 먼저'], ['mix', '1·2학기 번갈아'], [2, '2학기 먼저']].map(([k, t]) => `<button class="chip" data-a="sem" data-v="${k}" aria-pressed="${(S.cfg.sem || 1) === k}">${t}</button>`).join('')}</div>` : ''}<div class="row">${MS ? `<button class="chip" data-a="base" aria-pressed="${!!S.cfg.base}">수학은 기초부터</button>` : ''}${FE.length ? `<button class="chip" data-a="ebase" aria-pressed="${!!eb()}">경제는 기초부터</button>` : ''}${SK.filter(s => s !== MS && s !== 'econ' && B0(s).length).map(s => `<button class="chip" data-a="gbase" data-v="${s}" aria-pressed="${bOn(s)}">${bName(s)}${/^fm$/.test(s) ? '는' : '은'} 기초부터</button>`).join('')}${SK.some(k => !/^(math|tech|fm)$/.test(k)) ? `<button class="chip" data-a="easy" aria-pressed="${ez()}">단원마다 쉬운 단계 먼저${SK.some(k => /^(math|tech|fm)$/.test(k)) ? ' (수학 과목들 제외)' : ''}</button>` : ''}</div>${MS && S.cfg.base ? `<p class="sm mu">${FB.some(u => !okd(u)) ? `수학 기초 ${FB.filter(okd).length}/${FB.length}. 다 끝내면 본 과정이 이어서 나와요.` : '수학 기초를 모두 끝냈어요. 이제 본 과정이 나와요.'}</p>` : ''}${eb() && FE.some(u => !okd(u)) ? `<p class="sm mu">경제 기초 ${FE.filter(okd).length}/${FE.length}. 다 끝내면 본 과정이 이어서 나와요.</p>` : ''}${SK.filter(s => s !== MS && s !== 'econ' && bOn(s) && B0(s).some(u => !okd(u))).map(s => `<p class="sm mu">${bName(s)} 기초 ${B0(s).filter(okd).length}/${B0(s).length}. 다 끝내면 본 과정이 이어서 나와요.</p>`).join('')}${S.cfg.sem === 2 ? '<p class="sm mu">1학기말 시험이 남아 있다면 시험 전에는 ‘1학기 먼저’로 돌려 두세요.</p>' : ''}</div></div>`;
 const revSplit = (t = todo()) => { const c = t.card || 0, e = (t.unit || 0) + (t.wrong || 0) + (t.core || 0); return { c, e, n: c + e, txt: c && e ? `카드 복습 ${c}개, 그 외 ${e}개` : c ? `카드 복습 ${c}개` : e ? `그 외 복습 ${e}개` : '', s: c && e ? `${e}+${c}` : String(e || c || '') }; };
 const revTxt = (t = todo()) => revSplit(t).txt;
 if (!document.getElementById('rv-nav-css')) { const st = document.createElement('style'); st.id = 'rv-nav-css'; st.textContent = '.rv-pc{display:inline}.rv-mo{display:none}@media(max-width:900px){.rv-pc{display:none}.rv-mo{display:inline-block}}'; document.head.appendChild(st); }
