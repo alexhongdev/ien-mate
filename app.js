@@ -888,7 +888,7 @@ function lapBox() {
   <div class="row"><span class="row" style="gap:8px;flex-wrap:nowrap"><span class="sm">하루</span><button class="b s" data-a="lapn" data-v="-1" aria-label="하루 한 칸 줄여 보기"${n <= 1 ? ' disabled' : ''}>−</button><b class="tn" style="min-width:2.6em;text-align:center">${n}칸</b><button class="b s" data-a="lapn" data-v="1" aria-label="하루 한 칸 늘려 보기"${n >= 30 ? ' disabled' : ''}>＋</button></span></div><div class="gap" style="gap:8px"><p class="sm">공부하는 날</p>${rdChips()}<p class="sm mu">매일 공부 알림도 이 요일에 와요.</p></div></div>
   ${L.c ? `<div class="gap" style="gap:4px" aria-live="polite"><p style="font-size:26px;font-weight:600;line-height:1.3">${lapD(L.days)}쯤<br>${lpNm()}을 끝내요</p><p>${lapT(L.days)} 걸려요. 남은 공부는 <b>${L.left}단원, ${L.c}칸, ${hm(L.c * BLOCK)}</b>이에요.</p></div>
   <div>${L.by.filter(x => x.all).map(x => `<div class="tr ${x.s}" style="padding:6px 0;grid-template-columns:${SK.some(s => SUBJECTS[s].ko.length > 3) ? 6 : 3}em minmax(0,1fr) auto"><span class="nm">${nmW(x.s)}</span><span class="tk"><i style="width:${x.c / mx * 100}%"></i></span><span class="sm">${x.c ? `${x.left}단원 ${x.c}칸<br>${lapD(x.days)}` : '다 했어요'}</span></div>`).join('')}</div>
-  ${L.days > L.even * 1.15 && L.days - L.even >= 7 ? `<p class="sm">과목 비율 때문에 끝나는 날이 서로 달라요. 남은 양에 맞춰 나누면 ${lapD(L.even)}쯤까지 당길 수 있어요. <button class="b s" data-a="go" data-v="ratio">비율 보기</button></p>` : ''}
+  ${L.days > L.even * 1.15 && L.days - L.even >= 7 ? `<p class="sm">과목 비율 때문에 끝나는 날이 서로 달라요. 남은 양에 맞춰 나누면 ${lapD(L.even)}쯤까지 당길 수 있어요. <button class="b s" data-a="go" data-v="goal">비율 보기</button></p>` : ''}
   <div class="gap" style="gap:10px;border-top:1px solid var(--line);padding-top:16px"><label class="f">언제까지 끝내고 싶어요?<input type="date" id="lby" value="${ex && left > 0 ? ex : ''}" min="${day(1)}" style="max-width:220px"></label>
   ${need ? `<p>${ex.slice(0, 4)}년 ${md(ex)}까지 <b>${left}일</b> 남았어요${by ? '' : '(세 과목 가운데 가장 늦은 시험 날짜)'}. ${need > 30 ? '하루 30칸으로도 다 돌기 어려워요. 범위를 한 학기로 줄이거나 날짜를 늦춰 보세요.' : L.days <= left ? `하루 ${n}칸이면 <b>${left - L.days}일 일찍</b> 끝나요.${need < n ? ` 하루 ${need}칸만 해도 맞출 수 있어요.` : ''}` : `하루 <b>${need}칸</b>(${hm(need * BLOCK)})이면 맞출 수 있어요.${need > 10 ? ' 매일 하기에는 많은 양이에요. 날짜나 범위를 바꾸는 편이 나아요.' : ''}`}</p>${need <= 30 && need !== S.level ? `<div><button class="b" data-a="lapset" data-v="${need}">하루 ${need}칸으로 바꾸기</button></div>` : ''}` : '<p class="sm mu">날짜를 넣으면 하루 몇 칸이 필요한지 알려 줘요.</p>'}${lapMsg ? `<p class="sm" role="status">${lapMsg}</p>` : ''}</div>` : lapSay(n)}
   <p class="sm mu">한 칸 25분으로 센 어림이에요. ${ez() && SK.some(k => !/^(math|tech|fm)$/.test(k)) ? '쉬운 단계가 남은 단원은 두 칸으로 세요. ' : ''}매일 하는 복습, 과제, 다시 푸는 단원은 안 들어 있어서 실제로는 더 걸려요. −와 ＋로 칸을 바꿔 봐도 오늘 계획은 그대로예요.</p></div>`;
@@ -939,7 +939,7 @@ function aimView() {
   <div class="mock gap" style="gap:18px"><h2>내 목표로 계산하면</h2><p>${SK.map(s => `<span class="${s}"><span class="nm">${nmW(s)}</span> ${c.cur[s]} → <b>${c.tar[s]}</b></span>`).join(' · ')}</p><div class="gap" style="gap:8px"><p class="sm">공부하는 날</p>${rdChips()}</div>
   <div class="aim2"><div${a.avg ? ' class="on"' : ''}><span class="sm">하루 평균</span><b>${kn1(a.lo)}</b>${hq2(a.lo)}<span class="sm mu">학기 내내 꾸준히 지킬 양</span></div><div${a.rec ? ' class="on"' : ''}><span class="sm">권장</span><b>${kn1(a.hi)}</b>${hq2(a.hi)}<span class="sm mu">올릴 등급이 많거나 시험이 가까울 때</span></div></div>
   <p>${a.near ? '<b>세 과목 시험이 모두 8주 안이라 권장 쪽에 맞추세요.</b>' : a.rec && !a.nr.length ? '<b>세 과목 모두 두 등급 이상 올려야 해서 권장 쪽에 맞추세요.</b>' : a.avg ? '<b>지금은 하루 평균만 지켜도 돼요.</b> 시험이 8주 안으로 들어오면 권장으로 올리세요.' : `<b>${a.R.map(x => SUBJECTS[x.s].ko).join(', ')}${a.rec ? '은 모두 권장 쪽에 맞추세요.' : '만 권장, 나머지는 평균에 맞추세요.'}</b> ${a.nr.length ? '시험이 8주 안이거나 ' : ''}두 등급 이상 올려야 하는 과목이라 그래요. 합치면 하루 <b>${kn1(m)}</b>이에요.`}${a.left > 0 ? ` 가장 가까운 시험까지 ${a.left}일 동안 모두 약 ${Math.round(m * a.left * a.d / 7)}칸이 돼요.` : ''}</p>
-  <div class="gap"><h3>과목별 하루 공부량</h3>${aimRows(a)}<p class="sm mu">과목마다 그 과목의 목표 등급으로 계산했어요. 굵은 숫자가 지금 맞출 양이고, 막대는 오늘 끝낸 칸이에요. 목표 탭의 과목 비율은 오늘 순서를 짤 때 쓰는 것이라 이 양과 조금 다를 수 있어요.</p></div><div class="row"><button class="b s" data-a="go" data-v="ratio">목표 등급 바꾸기</button></div></div>
+  <div class="gap"><h3>과목별 하루 공부량</h3>${aimRows(a)}<p class="sm mu">과목마다 그 과목의 목표 등급으로 계산했어요. 굵은 숫자가 지금 맞출 양이고, 막대는 오늘 끝낸 칸이에요. 목표 탭의 과목 비율은 오늘 순서를 짤 때 쓰는 것이라 이 양과 조금 다를 수 있어요.</p></div><div class="row"><button class="b s" data-a="go" data-v="goal">목표 등급 바꾸기</button></div></div>
   <div class="gap"><h2>등급마다 이만큼</h2><p class="mu">세 과목이 모두 그 등급일 때, 일주일에 ${a.d}일 공부하는 기준이에요.</p><div style="overflow-x:auto"><table class="tt aimt"><thead><tr><th>목표</th><th>하루 평균</th><th>권장</th><th>일주일</th></tr></thead><tbody>${['A*', 'A', 'B'].map(g => `<tr${g === all ? ' class="me"' : ''}><th scope="row">${g}${g === all ? '<br><span class="tag">내 목표</span>' : ''}</th><td>${day1(AIMH[g][0])}</td><td><b>${day1(AIMH[g][1])}</b></td><td>${+(khf(AIMH[g][0] * 60 / a.d) * 3 * a.d).toFixed(0)}–${+(khf(AIMH[g][1] * 60 / a.d) * 3 * a.d).toFixed(0)}칸</td></tr>`).join('')}</tbody></table></div><p class="sm mu">B는 자료가 없어서 A보다 낮춰 잡은 어림이에요.</p></div>
   <div class="mock gap"><h2>지금 나와의 차이</h2>${av >= m ? `<p>최근 7일을 ${a.d}일로 나누면 하루 <b>약 ${kn1(av)}</b>이에요. 목표한 양을 채우고 있어요. 이제 칸을 더 늘리기보다 틀린 문제를 줄이는 데 쓰세요.</p>` : `<p>${a.wk < 1 ? '최근 7일 기록이 아직 없어요.' : `최근 7일을 ${a.d}일로 나누면 하루 <b>약 ${kn1(av)}</b>이에요. 목표보다 ${kn1(m - av)} 적어요.`}</p><p>한 번에 다 늘리면 며칠 못 가요. <b>이번 주는 하루 ${kn1(nx)}</b>만 채우고, 매주 하루 한 칸씩 늘리세요.${wks > 1 ? ` 그러면 약 ${wks}주 뒤에 목표한 양이 돼요.` : ''}</p>`}<div class="row"><button class="b s" data-a="go" data-v="today">오늘 공부 칸 조절하기</button><button class="b s" data-a="go" data-v="rec">공부 기록 보기</button></div></div>
   <div class="gap"><h2>그 칸을 이렇게 쓰세요</h2><p class="mu">${a.near ? '시험이 모두 8주 안이라 Past Papers를 가장 많이 해요.' : `목표 ${a.top}에 맞춘 나눔이에요.`} 일주일 ${Math.round(m * a.d)}칸 기준이에요.</p><div>${[['개념 배우기', '단원 읽고 핵심 문제 풀기'], ['문제와 Past Papers', '시간을 재고 풀고, 놓친 점수의 까닭 적기'], ['복습과 단어', '복습 탭과 영어 용어']].map(([t, x], i) => `<div style="padding:9px 0"><div class="row" style="justify-content:space-between"><b>${t}</b><span>${Math.round(m * a.d * mix[i] / 100)}칸</span></div><div class="tk" style="margin:6px 0"><i style="width:${mix[i]}%;background:var(--pri)"></i></div><p class="sm mu">${x}</p></div>`).join('')}</div></div>
@@ -970,7 +970,7 @@ function foBox() {
 }
 let foSaid = '';
 const RACT = {
-  exgo() { go('ratio'); document.getElementById('exb')?.scrollIntoView(); document.getElementById('gex-' + SK[0])?.focus({ preventScroll: true }); },
+  exgo() { go('goal'); document.getElementById('exb')?.scrollIntoView(); document.getElementById('gex-' + SK[0])?.focus({ preventScroll: true }); },
   solo(v) {
     soloMsg = '';
     if (!v || S.cfg.solo === v) { S.cfg.solo = ''; }
@@ -1129,7 +1129,7 @@ const wkGo = o => { wv = { id: '', ed: 0, form: 0, tpl: '', del: 0, said: '', ..
 const KACT = {
   wkgd(v) { const k = view === 'today' ? { ...wv, id: '' } : wv; wg = v; wv = k; go('wguide'); }, wkln(v) { ACT.unit(v); if (ses && EASY[v]) ACT.lv(2); }, // 보고서 쓰는 법은 시험 수준 설명에 있다
   wknew(v) { wkGo({ form: 1, tpl: v || '' }); document.getElementById(v ? 'ad' : 'an')?.focus({ preventScroll: true }); }, wkopen(v) { wkGo({ id: v }); }, wkedit() { wkGo({ id: wv.id, form: 1 }); }, wkcancel() { wkGo({ id: wv.id }); },
-  rdgo() { go('ratio'); document.getElementById('rdb')?.scrollIntoView(); }, rdnx() { LS('oreumak-nx', 1); const y = scrollY; render(); scrollTo(0, y); }, rdin() { S.rd = { ...S.rd, in: 1 }; save(); const y = scrollY; render(); scrollTo(0, y); },
+  rdgo() { go('goal'); document.getElementById('rdb')?.scrollIntoView(); }, rdnx() { LS('oreumak-nx', 1); const y = scrollY; render(); scrollTo(0, y); }, rdin() { S.rd = { ...S.rd, in: 1 }; save(); const y = scrollY; render(); scrollTo(0, y); },
   rdd(v) { const o = rdO(), i = +v, r = o.r.includes(i) ? o.r.filter(x => x !== i) : o.r.concat(i); if (r.length < 7) S.rd = { ...S.rd, r, v: 1 }; save(); const y = scrollY; render(); scrollTo(0, y); app.querySelector(`[data-a=rdd][data-v="${v}"]`)?.focus({ preventScroll: true }); },
   wkseen(v) { S.wk[v].seen = wkTrig(S.wk[v]); save(); render(); app.querySelector('[data-a=wkseen],[data-a=start]')?.focus({ preventScroll: true }); },
   wktick(v) { const o = S.wk[wv.id], x = o.st[+v]; x[2] = x[2] ? 0 : 1; if (x[2]) wkLog(wv.id); else o.done = ''; wv.said = x[2] ? '끝낸 단계로 표시했어요.' : ''; save(); render(); },
@@ -3150,7 +3150,7 @@ const GACT = {
     if (S.cfg) { fbM = ''; return view === 'setup' && !ses ? go('today') : undefined; } if (!fbMe()) return render();
     if (b.isConnected) b.disabled = false; fbSay(canCloud && sv.st !== 'wait' ? '이 계정에는 저장된 기록이 없어요. 아래에서 과목을 고르고 새로 시작하세요.' : '지금은 연결이 안 돼요. 인터넷을 확인하고 다시 눌러 주세요.');
   },
-  async gsync(v, b) { b.disabled = true; fbSay('맞추는 중이에요.'); const ok = canCloud ? await pull(1) : (await reCloud(), canCloud); fbSay(ok ? '맞췄어요. 다른 기기에서도 앱을 열면 똑같이 보여요.' : '지금은 연결이 안 돼요. 기록은 이 기기에 있고, 연결되면 저절로 맞춰요.'); if (view === 'ratio' && !ses) { const y = scrollY; render(); scrollTo(0, y); app.querySelector('[data-a=gsync]')?.focus({ preventScroll: true }); } },
+  async gsync(v, b) { b.disabled = true; fbSay('맞추는 중이에요.'); const ok = canCloud ? await pull(1) : (await reCloud(), canCloud); fbSay(ok ? '맞췄어요. 다른 기기에서도 앱을 열면 똑같이 보여요.' : '지금은 연결이 안 돼요. 기록은 이 기기에 있고, 연결되면 저절로 맞춰요.'); if (view === 'goal' && !ses) { const y = scrollY; render(); scrollTo(0, y); app.querySelector('[data-a=gsync]')?.focus({ preventScroll: true }); } },
   gno() { LS('oreumak-gx', 1); const y = scrollY; render(); scrollTo(0, y); },
   gask(v) { fbA = v || 0; const y = scrollY; render(); scrollTo(0, y); document.getElementById('gask')?.focus({ preventScroll: true }); },
   async gout() { // 아직 못 올린 기록이 있으면 먼저 올린다. 못 올리면 지우지 않는다
@@ -3199,7 +3199,7 @@ async function ntSync() { // 시각이 바뀌었을 때만 서버에 알린다. 
     let ep = ''; if (on) { let s = await (await navigator.serviceWorker.ready).pushManager.getSubscription(); if (!s) { if (navigator.onLine === false) return; try { s = await ntSub(); } catch (e) { LS('oreumak-nt', { on: 0 }); return; } } ep = s.endpoint; } // 휴대폰이 연결을 지웠으면 새로 만든다
     const sig = ep.slice(-12) + (G ? G.g + hsh(b) : '') /* 단어 글의 개수는 카드를 넘길 때마다 바뀌어서 뺐다 */ + t.join(); if ((on ? ntL() : LS('oreumak-ng') || {}).sig === sig) return;
     const r = await ntPost(on ? '/sub' : '/plan', { ...(on ? { ep } : {}), t, ...(G ? { g: G.g, v, b: await ntEnc(G.k, L) } : {}) }); if (!r.ok) return; if (on) LS('oreumak-nt', { on: 1, ep, sig });
-    if (G) { const d = (await r.json()).d || 0, was = ntD(); LS('oreumak-ng', { g: G.g, d, sig: on ? '' : sig }); if (d !== was && !ses && /^(today|ratio|words|work|fm)$/.test(view)) svDraw(); }
+    if (G) { const d = (await r.json()).d || 0, was = ntD(); LS('oreumak-ng', { g: G.g, d, sig: on ? '' : sig }); if (d !== was && !ses && /^(today|goal|words|work|fm)$/.test(view)) svDraw(); }
   } catch (e) {} finally { ntB = 0; }
 }
 // 이 기기의 알림을 끈다. 서버에서도 지운다
@@ -3715,7 +3715,7 @@ let hidT = 0; document.addEventListener('visibilitychange', () => { const T = Da
 const PACT2 = {
   restSkip(){if(inlineRest()){poRest();act=Date.now();render();}},
   restSound(){ACT.posnd();if(!S.po.mute)poBeep(2);render();},
-  setgo() { go('ratio'); document.getElementById('sets')?.scrollIntoView(); }, thtog() { thApply(thIsDark() ? 'light' : 'dark'); const y = scrollY; render(); scrollTo(0, y); }, thset(v) { thApply(v); const y = scrollY; render(); scrollTo(0, y); app.querySelector(`[data-a=thset][data-v="${v}"]`)?.focus({ preventScroll: true }); },
+  setgo() { go('goal'); document.getElementById('sets')?.scrollIntoView(); }, thtog() { thApply(thIsDark() ? 'light' : 'dark'); const y = scrollY; render(); scrollTo(0, y); }, thset(v) { thApply(v); const y = scrollY; render(); scrollTo(0, y); app.querySelector(`[data-a=thset][data-v="${v}"]`)?.focus({ preventScroll: true }); },
   posnd() { S.po = { ...S.po, mute: S.po && S.po.mute ? 0 : 1 }; save(); }
 };
 // 만든 사람: 첫 설정 화면과 오늘 화면의 맨 위, 모든 화면의 아래(index.html)에 보인다
@@ -3798,7 +3798,7 @@ if (!document.getElementById('anki-css')) {
 `;
   document.head.appendChild(st);
 }
-const TABS = { today: '오늘', review: '복습', units: '단원', words: '단어', mx: '모의고사', paper: '기출', write: '쓰기', graphs: '자료실', ratio: '목표' };
+const TABS = { today: '오늘', review: '복습', units: '단원', words: '단어', mx: '모의고사', paper: '기출', write: '쓰기', graphs: '자료실', goal: '목표' };
 const nav = () => { const rv = revSplit(); return `<nav aria-label="메뉴"><div class="w"><b class="brand"><img src="icon.svg" alt="" width="26" height="26">IEN Mate</b><div class="nav-tabs">${Object.entries(TABS).filter(([k]) => k !== 'write' || ES().length).map(([k, t]) => `<button data-a="go" data-v="${k}"${(view === k || k === 'today' && /^(work|wguide|rec|fm|lock|lap)$/.test(view) || k === 'paper' && view === 'hand' || k === 'today' && /^(prep|how)$/.test(view) || k === 'review' && view === 'sum' || k === 'units' && view === 'hub') ? ' aria-current="page"' : ''}${k === 'review' && rv.n ? ` aria-label="복습 ${esc(rv.txt)}" title="${esc(rv.txt)}"` : ''}>${t}${k === 'review' && rv.n ? `<span class="rv-pc"> ${rv.s}</span><span class="rdot rv-mo" aria-hidden="true"></span>` : k === 'today' && wkRem().length ? '<span class="rdot" role="img" aria-label="과제 알림 있음"></span>' : ''}</button>`).join('')}</div><button class="thb" data-a="thtog" aria-label="${thIsDark() ? '라이트 모드로 바꾸기' : '다크 모드로 바꾸기'}" title="${thIsDark() ? '라이트 모드로 바꾸기' : '다크 모드로 바꾸기'}">${thIsDark() ? '☀️' : '🌙'}<span>${thIsDark() ? '라이트' : '다크'}</span></button><button class="rfb" data-a="refr" aria-label="새로고침" title="새로고침">${RFI}<span>새로고침</span></button></div></nav>`; };
 const RFI = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5A8 8 0 1 0 18 17.3"/><path d="M20.5 5.5v6h-6"/></svg>';
 const sel = (id, v, a) => `<select id="${id}" name="${id}">${a.map(([k, t]) => `<option value="${esc(k)}"${k === v ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
@@ -3904,7 +3904,7 @@ const V = {
     <div class="row" style="gap:10px 24px"><div class="row" role="group" aria-label="가리기">${[['', '다 보기'], ['ko', '뜻 가리기'], ['en', '영어 가리기']].map(([k, t]) => chip('wh', k, t, wd.h === k)).join('')}</div><div class="row" role="group" aria-label="순서">${[['unit', '단원 순서'], ['abc', 'ABC 순서']].map(([k, t]) => chip('wo', k, t, wd.o === k)).join('')}</div></div>
     <div id="wl">${wordsHtml()}</div></section>`;
   },
-  ratio() {
+  goal() {
     const p = pcts(), c = S.cfg, now = SK.reduce((t, s) => t + PT[c.cur[s]], 0), tar = SK.reduce((t, s) => t + PT[c.tar[s]], 0), T = SK.reduce((t, s) => t + mins(s, 7), 0);
     return `<section class="w gap" style="gap:34px"><div class="gap"><h1>목표</h1><p>${SK.map(s => `<span class="${s}"><span class="nm">${nmW(s)}</span> ${c.cur[s]} → <b>${c.tar[s]}</b></span>`).join(' · ')}</p><h2>과목 비율</h2><div id="rtb">${rtBar()}</div>
     <p>세 과목은 대학에 낼 점수에서 <b>무게가 똑같아요.</b> 그래서 목표까지 많이 남은 과목과 시험이 가까운 과목에 시간을 많이 주고, 전공 관련성은 조금만 더했어요. 어느 과목도 20% 아래로는 안 내려가요.</p><div class="row"><button class="b p" data-a="go" data-v="aim">목표까지 하루 공부량</button><button class="b" data-a="subgo">과목 바꾸기</button></div></div>
@@ -3966,8 +3966,8 @@ function render() {
   const a = document.getElementById('ans') || (ses && document.getElementById('nx')); if (a) a.focus({ preventScroll: true });
 }
 // 탭에 없는 화면은 어느 탭에서 왔는지 기억했다가 왼쪽 위의 뒤로 단추로 돌아간다
-const BKD = { hub: 'units', setup: 'ratio', sum: 'review' }, bkv = {}, backB = x => { const b = `<button class="b s q bk" data-a="go" data-v="${bkv[view] || BKD[view] || 'today'}">뒤로</button>`; return x ? b : `<div class="mxh">${b}</div>`; };
-const go = v => { knS = null; if (!TABS[v] && TABS[view] && !ses) bkv[v] = view; if (v !== 'today') fv.tip = ''; if (v !== 'mx') { tf = cz = null; } if (v !== 'fm') { fv.said = fv.rs = fv.tt = ''; } if (v === 'write' && !ES().length) v = 'today'; sdr = null; wxA = 0; wxSaid = ''; wxB = null; smsg = ''; view = v; ses = null; ask = wrO = wrA = 0; wrU = null; if (location.hash !== '#' + v) try { history.replaceState(null, '', '#' + v); } catch (e) {} render(); scrollTo(0, 0); };
+const BKD = { hub: 'units', setup: 'goal', sum: 'review' }, bkv = {}, backB = x => { const b = `<button class="b s q bk" data-a="go" data-v="${bkv[view] || BKD[view] || 'today'}">뒤로</button>`; return x ? b : `<div class="mxh">${b}</div>`; };
+const go = v => { if (v === 'ratio') v = 'goal'; knS = null; if (!TABS[v] && TABS[view] && !ses) bkv[v] = view; if (v !== 'today') fv.tip = ''; if (v !== 'mx') { tf = cz = null; } if (v !== 'fm') { fv.said = fv.rs = fv.tt = ''; } if (v === 'write' && !ES().length) v = 'today'; sdr = null; wxA = 0; wxSaid = ''; wxB = null; smsg = ''; view = v; ses = null; ask = wrO = wrA = 0; wrU = null; if (location.hash !== '#' + v) try { history.replaceState(null, '', '#' + v); } catch (e) {} render(); scrollTo(0, 0); };
 const ACT = {
   ptab() { ptOpen(); }, refr() { refr(); },
   fmrd(v) { // 쉬는 요일을 켜고 끈다. 다 쉬면 약속이 없으니 하루는 남긴다
@@ -4133,7 +4133,7 @@ app.addEventListener('submit', e => {
     if (q.parts) { q.pr.push({ right: ok, got: t }); return q.pr.length < q.parts.length ? render() : answer(q.pr.every(r => r.right), null); }
     ses.k === 'place' ? placeNext(ok) : answer(ok, t);
   } else {
-    if (sdr) return; const first = !S.cfg; setCfg(); go(first ? 'today' : 'ratio');
+    if (sdr) return; const first = !S.cfg; setCfg(); go(first ? 'today' : 'goal');
   }
 });
 document.addEventListener('keydown', e => {
@@ -4148,7 +4148,7 @@ document.addEventListener('keydown', e => {
   if (!ses || document.querySelector('#lvp,#ptp,#fop') || ses.step === 'end' || !ses.qs[ses.i]?.c || e.metaKey || e.ctrlKey || !ses.open || !/^[123]$/.test(e.key)) return;
   e.preventDefault(); rate(3 - e.key); // 1 알고 있음, 2 애매함, 3 잘 모르겠음
 });
-addEventListener('hashchange', () => { const h = location.hash.slice(1); if (TABS[h] && S.cfg && h !== view) lvAsk(() => go(h), () => { try { history.replaceState(null, '', '#' + view); } catch (e) {} }); });
+addEventListener('hashchange', () => { const h = location.hash.slice(1) === 'ratio' ? 'goal' : location.hash.slice(1); if (TABS[h] && S.cfg && h !== view) lvAsk(() => go(h), () => { try { history.replaceState(null, '', '#' + view); } catch (e) {} }); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !ses && S.cfg && S.plan?.date !== day()) render(); });
 
 // 연결이 돌아오거나 화면을 다시 열면 못 올린 기록을 올리고, 화면을 떠날 때는 기다리지 않고 바로 저장한다
@@ -4198,7 +4198,7 @@ hot?.snapshot?.(() => ({ wv, wr, view, ses, gsel, gi, wd, form: ses && document.
 const boot = async d => {
   try { const r = JSON.parse(sessionStorage.getItem('oreumak-re')); sessionStorage.removeItem('oreumak-re'); if (r && !d && Date.now() - r.t < 6e4) d = r; } catch (e) {} // 새로고침하기 전에 보던 화면으로
   useSubs(); await load(); d = d || {};
-  if (TABS[location.hash.slice(1)] && (location.hash !== '#write' || ES().length)) view = location.hash.slice(1);
+  const h0 = location.hash.slice(1) === 'ratio' ? 'goal' : location.hash.slice(1); if (TABS[h0] && (h0 !== 'write' || ES().length)) { view = h0; if (location.hash === '#ratio') try { history.replaceState(null, '', '#goal'); } catch (e) {} }
   if (S.cfg && d.view && V[d.view]) view = d.view;
   if (GRAPHS[d.gsel]) gsel = d.gsel; if (d.gi) gi = d.gi; if (d.wd) wd = Object.assign(wd, d.wd); if (S.cfg && d.ses) ses = d.ses; if (d.wr && (!d.wr.id || WR[d.wr.id])) wr = Object.assign(wr, d.wr);
   if (d.wv) wv = Object.assign(wv, d.wv);
