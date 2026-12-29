@@ -1899,6 +1899,8 @@ function mtStack(root) {
   };
   const prevNonEmpty = n => { let p = n.previousSibling; while (p && p.nodeType === 3 && !p.nodeValue.trim()) p = p.previousSibling; return p; };
   const nextNonEmpty = n => { let p = n.nextSibling; while (p && p.nodeType === 3 && !p.nodeValue.trim()) p = p.nextSibling; return p; };
+
+  // 1) lim<sub>...</sub>, ∑<sub>...</sub><sup>...</sup>, ∑<sup>...</sup><sub>...</sub>
   for (const sub of [...root.querySelectorAll('sub')]) {
     if (!sub.isConnected || sub.closest('.mop')) continue;
     let p = prevNonEmpty(sub), sup = null;
@@ -1914,17 +1916,55 @@ function mtStack(root) {
     sub.remove();
     if (sup) sup.remove();
   }
-  for (const el of root.querySelectorAll('.mx, .fmx')) {
+
+  // 2) mathtype.js가 <span class="fn">lim</span> 뒤에 <var>h</var> → 0 또는 (<var>h</var> → 0) 으로 쪼개 놓은 경우
+  for (const fn of [...root.querySelectorAll('.fn')]) {
+    if (!fn.isConnected || fn.closest('.mop') || fn.textContent.trim() !== 'lim') continue;
+    const take = [];
+    let cur = fn.nextSibling, txt = '', foundArrow = false, inParen = false;
+    while (cur && take.length < 10) {
+      if (cur.nodeType === 1 && cur.classList && (cur.classList.contains('fr') || cur.classList.contains('mop') || cur.classList.contains('int'))) break;
+      const t = cur.nodeType === 3 ? cur.nodeValue : cur.textContent;
+      if (!take.length && /^\s*\(/.test(t)) inParen = true;
+      take.push(cur);
+      txt += t;
+      if (/[→]/.test(t) || /->/.test(t)) foundArrow = true;
+      if (inParen && /\)/.test(t)) break;
+      if (!inParen && foundArrow && /[\d∞]/.test(t)) break;
+      cur = cur.nextSibling;
+    }
+    if (!foundArrow) continue;
+    const clean = txt.trim().replace(/^\(/, '').replace(/\)$/, '').trim();
+    if (!clean || clean.length > 20) continue;
+    // 마지막 텍스트 노드에 뒤에 이어지는 식이 붙어 있으면 거기까지만 자른다
+    const last = take[take.length - 1];
+    let tail = '';
+    if (last.nodeType === 3) {
+      const m2 = inParen ? last.nodeValue.match(/^([^)]*\))([\s\S]*)$/) : last.nodeValue.match(/^(\s*(?:→|->)?\s*[−\-]?\s*(?:\d+|∞|[a-zA-Z]))([\s\S]*)$/);
+      if (m2) { tail = m2[2]; }
+    }
+    const subTxt = (tail ? txt.slice(0, txt.length - tail.length) : txt).trim().replace(/^\(/, '').replace(/\)$/, '').trim();
+    if (!subTxt) continue;
+    const box = mk('lim', subTxt.replace(/->/g, '→'), '');
+    fn.replaceWith(box);
+    take.forEach(n => n.remove());
+    if (tail) box.after(document.createTextNode(tail));
+  }
+
+  // 3) 일반 텍스트 노드 안에 lim (h→0) 또는 lim h→0 이 그대로 남아 있는 경우
+  for (const el of root.querySelectorAll('.mx, .fmx, .mt, .ex, .sec')) {
     const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
     const nodes = [];
-    for (let t; (t = w.nextNode()); ) if (!t.parentElement?.closest('.mop') && /\blim\s*(\([^()]*→[^()]*\)|[A-Za-z]\s*→\s*[^\s,;)]+)/.test(t.nodeValue)) nodes.push(t);
+    for (let t; (t = w.nextNode()); ) {
+      if (!t.parentElement?.closest('.mop') && /\blim\s*(?:\([^()]*(?:→|->)[^()]*\)|[A-Za-z]\s*(?:→|->)\s*[−\-]?(?:\d+|∞|[A-Za-z]))/.test(t.nodeValue)) nodes.push(t);
+    }
     for (const t of nodes) {
       const frag = document.createDocumentFragment();
       let last = 0;
-      t.nodeValue.replace(/(^|[^A-Za-z])lim\s*(?:\(([^()]*→[^()]*)\)|([A-Za-z]\s*→\s*[^\s,;)]+))/g, (full, pre, g1, g2, idx) => {
+      t.nodeValue.replace(/(^|[^A-Za-z])lim\s*(?:\(([^()]*(?:→|->)[^()]*)\)|([A-Za-z]\s*(?:→|->)\s*[−\-]?(?:\d+|∞|[A-Za-z])))/g, (full, pre, g1, g2, idx) => {
         if (idx > last) frag.append(t.nodeValue.slice(last, idx));
         if (pre) frag.append(pre);
-        frag.append(mk('lim', g1 || g2, ''));
+        frag.append(mk('lim', (g1 || g2).replace(/->/g, '→').trim(), ''));
         last = idx + full.length;
       });
       if (last < t.nodeValue.length) frag.append(t.nodeValue.slice(last));
@@ -3552,7 +3592,7 @@ function render() {
       if (k) k.insertAdjacentHTML('afterend', h); else c.insertAdjacentHTML('afterbegin', `<div>${h}</div>`); } }
   if (ses && ses.step === 'read' && FML[ses.u]) { // 배우는 화면에는 공식 단추를 붙인다. 문제를 풀 때는 스스로 떠올려야 해서 안 붙인다
     const h = `<button class="b s" data-a="fopen" data-v="${ses.u}">공식</button>`, b = app.querySelector('.study [data-a=ptab]'); if (b) { b.parentElement.classList.add('row'); b.insertAdjacentHTML('afterend', h); } else app.querySelector('.study')?.insertAdjacentHTML('afterbegin', `<div>${h}</div>`); }
-  fbFoot(); tpInit(); penMount(); clock(); updateExamClock(); mtStack(app); queueMicrotask(() => mtStack(app));
+  fbFoot(); tpInit(); penMount(); clock(); updateExamClock(); mtStack(app); queueMicrotask(() => mtStack(app)); requestAnimationFrame(() => mtStack(app));
   const a = document.getElementById('ans') || (ses && document.getElementById('nx')); if (a) a.focus({ preventScroll: true });
 }
 // 탭에 없는 화면은 어느 탭에서 왔는지 기억했다가 왼쪽 위의 뒤로 단추로 돌아간다
