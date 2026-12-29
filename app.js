@@ -991,7 +991,7 @@ const wkRem = () => Object.keys(S.wk).filter(id => { const o = wkOn(id), r = o &
 function remBox() {
   const R = wkRem(); return R.length ? `<div class="rem gap" role="region" aria-label="과제 알림"><h2>과제 알림</h2>${R.map(id => { const o = S.wk[id], n = wgap(o.due), W = wW(id); return `<div class="rmi"><p><b>${esc(W.t)}</b> ${n < 0 ? `마감이 ${-n}일 지났어요. 냈으면 열어서 표시해 주세요.` : n === 0 ? '오늘이 마감이에요.' : n === 1 ? '내일이 마감이에요.' : `마감까지 ${n}일 남았어요.`}${n >= 0 && wkLine(id) ? `<br><span class="sm">다음 할 일: ${esc(wkLine(id))}</span>` : ''}</p><div class="row"><button class="b s" data-a="wkopen" data-v="${id}">열기</button><button class="b s" data-a="wkseen" data-v="${id}">확인했어요</button></div></div>`; }).join('')}</div>` : '';
 }
-const wkNt = () => `<div class="gap" style="gap:8px"><h2>마감 알림 받기</h2>${ntCan || ntAdd ? '<p class="mu">알림을 켜 두면 고른 날 아침 9시에 알려 줘요.</p>' : ''}${ntBox('work')}</div>`;
+const wkNt = () => `<div class="gap" style="gap:8px"><h2>마감 알림 받기</h2>${ntCan || ntAdd ? '<p class="mu">알림을 켜 두면 고른 날 오전 7시에 알려 줘요.</p>' : ''}${ntBox('work')}</div>`;
 /* 매일 공부 알림과 공부하는 날. S.rd: {t 시각, r 쉬는 요일들, v 요일을 직접 골랐거나 이 요일로 알림을 받는 중, in 오늘 탭의 안내를 안 봄}
    쉬는 요일은 여기 한 곳에만 둔다. 1회독이 끝나는 날, 하루 단어 수, 단어 알림이 모두 이 요일을 따른다
    아직 안 골랐으면 전에 1회독 계산에서 고른 일수(기본 5일)에 맞춰 짐작하고, 알림을 이미 받는 사람은 받던 대로 매일로 본다 */
@@ -1005,7 +1005,7 @@ const ntMate = () => { if (!PU || !ntHas) return ''; const d = ntD(), on = ntOn(
 const rdNote = () => PU && !ntOn() && (ntCan || ntAdd) && ntD() && !LS('oreumak-nx') ? `<div class="ppn" id="rdn"><div><p><b>이 기기에서도 알림을 받을까요?</b></p><p>다른 기기에서 알림을 받고 있어요. 이 기기에서 한 번만 켜면, 그다음부터는 어느 기기에서 바꿔도 똑같이 와요.</p></div><div class="row"><button class="b p" data-a="rdgo">알림 켜러 가기</button><button class="b s q" data-a="rdnx">이 기기는 안 받을래요</button></div></div>` : rdO().in || PU && ntOn() ? '' : PU && (ntCan || ntAdd) ? `<div class="ppn" id="rdn"><div><p><b>공부할 시간에 알림을 받으세요.</b></p><p>한 번만 켜면 앱을 닫아 두어도 정한 시각에 알려 줘요.</p></div><div class="row"><button class="b p" data-a="rdgo">알림 켜러 가기</button><button class="b s q" data-a="rdin">안 받을래요</button></div></div>` : '';
 function rdBox() {
   const o = rdO();
-  return `<div class="mock gap" id="rdb"><h2>매일 공부 알림</h2><p>정한 시각에 알려 줘요. 그날 공부를 다 했으면 보내지 않아요. 과제 마감도 고른 날 아침 9시에 알려 줘요.</p><label class="f">알릴 시각<input id="rdt" type="time" value="${o.t}" style="max-width:180px"></label><div class="gap" style="gap:8px"><p class="sm">공부하는 날</p>${rdChips()}<p class="sm mu">고른 요일에만 알려 줘요. ${lpNm()}이 끝나는 날도 이 요일로 계산해요.</p>${(L => L.c ? `<p>${dSay(S.level)} 하면 <b>${lapD(L.days)}쯤</b> ${lpNm()}을 끝내요.</p>` : '')(lapCalc(lapO(), S.level))}</div>
+  return `<div class="mock gap" id="rdb"><h2>매일 공부 알림</h2><p>정한 시각에 알려 줘요. 그날 공부를 다 했으면 보내지 않아요. 과제 마감도 고른 날 오전 7시에 알려 줘요.</p><label class="f">알릴 시각<input id="rdt" type="time" value="${o.t}" style="max-width:180px"></label><div class="gap" style="gap:8px"><p class="sm">공부하는 날</p>${rdChips()}<p class="sm mu">고른 요일에만 알려 줘요. ${lpNm()}이 끝나는 날도 이 요일로 계산해요.</p>${(L => L.c ? `<p>${dSay(S.level)} 하면 <b>${lapD(L.days)}쯤</b> ${lpNm()}을 끝내요.</p>` : '')(lapCalc(lapO(), S.level))}</div>
   ${ntBox('study')}${ntOn() ? `<div class="gap" style="gap:8px;border-top:1px solid var(--line);padding-top:14px"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b>단어 외우기 알림</b><button type="button" class="b s sw" style="flex:none" data-a="ntw" data-v="${vrO().p === 0 ? 1 : 0}" aria-pressed="${vrO().p !== 0}" aria-label="단어 외우기 알림">${vrO().p === 0 ? '꺼짐' : '켜짐'}</button></div><p class="sm">${vrO().p === 0 ? '꺼 두었어요.' : `${vrO().r.length ? `일주일에 ${7 - vrO().r.length}일` : '매일'} ${vrO().t}에 와요. 그날 단어를 외웠으면 안 와요.`} <button type="button" class="b s" data-a="vrset">시각 바꾸기</button></p></div>` : '<p class="sm mu">단어 외우기 알림도 같이 와요. 시각은 단어 탭에서 바꿀 수 있어요.</p>'}</div>`;
 }
 function wkBox() {
@@ -1019,7 +1019,7 @@ function wkForm() { // 추가와 고치기가 같은 칸을 쓴다
   <div class="row" style="align-items:end;gap:14px"><label class="f">과목<select id="as">${TK.filter(s => s === W.s || TC().includes(s)).map(s => `<option value="${s}"${s === W.s ? ' selected' : ''}>${tn(s)}</option>`).join('')}</select></label><label class="f">마감일<input id="ad" type="date" required value="${o && isD(o.due) ? o.due : ''}"></label></div>
   <label class="f">할 일 <span class="sm mu" style="font-weight:400">한 줄에 하나씩 적어요. 비워 두면 네 단계로 나눠 줘요.</span><textarea id="at" rows="${Math.max(4, Math.min(10, st.length + 1))}" placeholder="${STD.join('\n')}">${esc(st.join('\n'))}</textarea></label>
   <label class="f">메모 <span class="sm mu" style="font-weight:400">안 적어도 돼요. 분량, 제출 방법, 선생님이 한 말 등</span><textarea id="am" rows="3" maxlength="1000">${esc(W.d)}</textarea></label>
-  <fieldset class="rmf"><legend>언제 알려 줄까요?</legend><div class="row">${RMS.map(([n, t]) => `<label class="ck"><input type="checkbox" name="rm" value="${n}"${rm.includes(n) ? ' checked' : ''}> ${t}</label>`).join('')}</div><p class="sm mu">앱을 열었을 때 오늘 탭 맨 위에 보여 줘요.${ntCan ? ' 알림을 켜 두면 그날 아침 9시에도 알려 주고, 할 일이 밀리면 다음 날 아침에 알려 줘요.' : ''}</p></fieldset>
+  <fieldset class="rmf"><legend>언제 알려 줄까요?</legend><div class="row">${RMS.map(([n, t]) => `<label class="ck"><input type="checkbox" name="rm" value="${n}"${rm.includes(n) ? ' checked' : ''}> ${t}</label>`).join('')}</div><p class="sm mu">앱을 열었을 때 오늘 탭 맨 위에 보여 줘요.${ntCan ? ' 알림을 켜 두면 그날 오전 7시에도 알려 주고, 할 일이 밀리면 다음 날 아침에 알려 줘요.' : ''}</p></fieldset>
   <div class="row"><button class="b p">저장하기</button></div></form></section>`;
 }
 function wkSave() {
@@ -2130,7 +2130,7 @@ function ntList() {
     if (!R.r.includes(w(d)) && !(!i && did) && !(F && f.t === R.t)) add(d, R.t, 'study', '공부할 시간이에요', '오늘 첫 칸부터 시작해요.', 'today');
     if (W.p !== 0 && !W.r.includes(w(d)) && !(!i && S.fd === T)) { const n = i ? 0 : vrDue(), c = Math.min(fp().n, 20), P = [['단어 외울 시간이에요', fp().k === 'lap' ? '오늘 몫의 단어가 기다리고 있어요.' : `카드 ${c}장이면 돼요. 5분쯤 걸려요.`], ['오늘 단어, 아직이에요', '지금 외우면 내일 덜 까먹어요.'], ['영어 단어 한 바퀴 돌까요?', '누워서 넘기기만 해도 돼요.'], ['단어 카드가 기다려요', '딱 5장만 봐도 괜찮아요.'], ['시험지에 나올 단어예요', '뜻을 떠올려 보고 넘기세요.']]; add(d, W.t, 'words', ...(n >= 5 ? ['다시 볼 단어가 있어요', `오늘 까먹기 전에 볼 단어가 ${n}개예요.`] : P[+d.slice(8) % P.length]), 'words'); }
   }
-  for (const id in S.wk) { const o = wkOn(id); if (o) for (const r of o.rm || [7, 3, 1, 0]) add(addD(o.due, -r), '09:00', 'work-' + id, wW(id).t, r ? `마감까지 ${r}일 남았어요.` : '오늘이 마감이에요.', 'today');
+  for (const id in S.wk) { const o = wkOn(id); if (o) for (const r of o.rm || [7, 3, 1, 0]) add(addD(o.due, -r), '07:00', 'work-' + id, wW(id).t, r ? `마감까지 ${r}일 남았어요.` : '오늘이 마감이에요.', 'today');
     const k = o ? wkStep(o) : -1; if (k >= 0 && (o.rm || [1]).length && isD(o.st[k][1])) for (const r of [1, 4, 8, 15]) { const d = addD(o.st[k][1], r); if (d < o.due && !(o.rm || [7, 3, 1, 0]).some(m => addD(o.due, -m) === d)) add(d, '09:00', 'step-' + id, `${wW(id).t}, 할 일이 밀렸어요`, r === 1 ? `어제까지 하기로 한 일이에요. ‘${o.st[k][0]}’, 오늘 25분만 해 봐요.` : `아직 남은 일: ‘${o.st[k][0]}’. 앱에서 남은 날에 맞춰 다시 나눌 수 있어요.`, 'today'); } }
   return L.sort((x, y) => x.a - y.a).filter(x => x.a < n / 6e4 + 60 * 24 * 39).slice(0, 380);
 }
