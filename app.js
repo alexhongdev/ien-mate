@@ -1844,48 +1844,288 @@ const HACT = {
 const MXP = { // 과목마다 [객관식, 손으로 푸는 문제 점수, 과학 쓰기, 자료, (a)(b) 고를 문제, 에세이 고를 문제, 시간, 짧은 풀이 점수] 전체와 절반
   math: [[0, 52, 0, 0, 0, 0, 120, 28], [0, 26, 0, 0, 0, 0, 60, 14]], chem: [[20, 46, 3, 0, 0, 0, 160, 16], [10, 24, 1, 0, 0, 0, 80, 10]], bio: [[20, 40, 3, 0, 0, 0, 155, 12], [10, 21, 1, 0, 0, 0, 80, 8]], econ: [[20, 20, 0, 1, 2, 0, 150], [10, 0, 0, 0, 2, 0, 75]], biz: [[20, 0, 0, 2, 0, 4, 160], [10, 0, 0, 1, 0, 2, 80]] };
 MXP.tech = MXP.fm = MXP.math;
-const mxNote = (s, r) => { const o = MXO[s] && MXO[s][r]; return `<div class="ppn"><div><p><b>가상 모의고사예요. 실제 시험과 다를 수 있어요.</b></p>${o ? `<p>${o[3]}</p><p>센터가 나눠 준 과목 안내와 NCUK의 2025년 9월 안내를 따랐고, 거기 없는 문제 수와 배점은 이 앱이 정했어요.</p>` : ''}<p>마지막 점검은 꼭 Past Papers로 하세요.</p></div></div>`; };
+const mxNote = (s, r) => { const o = MXO[s] && MXO[s][r]; return `<div class="ppn"><div><p><b>가상 모의고사예요. 실제 시험과 다를 수 있어요.</b></p>${o ? `<p>${o[3]}</p><p>앱에 저장된 범위와 배점을 사용해요. 절반 길이에서 소수점이 생기면 점수와 시간을 각각 반올림해요. 권장 시간은 배점에 따라 나눴어요.</p>` : ''}<p>마지막 점검은 꼭 Past Papers로 하세요.</p></div></div>`; };
 let mxo = { s: '', r: '1', h: 0 }, mxT = '', mxD = {}; // mxD: 목록에 보여 준 시험지. 시작하면 바로 그것을 쓴다
 // 범위마다 공식 안내의 총점과 시간, 문제 구성 (official.js). 절반 길이는 모두 반으로 줄인다
 const mxSet = (s, r, h) => { const [, m, L] = MXO[s][r], a = (L || MXP[s][0]).slice(); if (!L) { const x = MXP[s][h ? 1 : 0].slice(); x[6] = h ? m / 2 : m; return x; } if (h) for (const i of [0, 1, 2, 7]) a[i] = i === 2 ? (r === '1' ? 0 : a[i] && 1) : Math.round(a[i] / 2); a[6] = h ? m / 2 : m; return a; };
 const mxDr = () => { const k = [mxo.s, mxo.r, mxo.h, day()].join(); if (mxD.k !== k) mxD = { k, M: mxMake(mxo.s, mxo.r, mxo.h) }; return mxD.M; };
 const mxR = s => s === 'math' ? [['1', '1학기 전체'], ['p1', 'Paper 1'], ['p2', 'Paper 2'], ['all', '전체 섞기']] : [['1', '1학기'], ['2', '2학기'], ['all', '전체']], mxIn = (u, r) => u.sem > 0 && (r === 'all' || (r[0] === 'p' ? u.paper === +r[1] : u.sem === +r)), mxOk = (u, r) => mxIn(u, r) || u.sem < (r === '1' ? 1 : r === 'all' ? 3 : 2);
 const mxOn = () => view === 'mx' && !ses && !!S.mx && S.mx.st === 'do';
-function mxMake(s, r, h, X) { // X: 최종 테스트의 틀
+// 각 줄은 문항, 한국어 채점 요소와 영문 예시의 쌍. 같은 시험은 같은 수치로 복원한다.
+function mxExtra() {
+  function add(s,u,t,f) {
+    const id='mxv'+u, make=r=>{
+      const [q,...parts]=f(r);
+      return {id,s,t,q,ko:t,rl:1,p:parts.map(([q,...rows])=>({u,q,ko:t,c:rows.map(row=>[1,...row.split('|')])}))};
+    };
+    HV[id]=make; HQ[id]=make(hvR(1)); HK.push(id);
+  }
+  add('math','m2','부등식 오류 찾기',r=>{
+    const a=r(2,8);
+    return [`A student solves −${a}x + 3 ≥ ${3+a*2} and writes x ≥ −2.`,
+      ['Identify the error and solve correctly.',`양변에서 3 빼기|−${a}x ≥ ${a*2}`,'음수로 나누면 부등호가 뒤집힘|Division by a negative reverses the inequality.','해의 범위|x ≤ −2'],
+      ['Give a counterexample to the student’s answer.',`반례 대입|x = 0 satisfies the proposed answer but 3 is less than ${3+a*2}.`]];
+  });
+  add('math','m6','평균과 이상치',r=>{
+    const a=r(8,24);
+    return [`Five waiting times in minutes are ${a-2}, ${a-1}, ${a}, ${a+1}, ${a+2}. The longest was actually ${a+22}.`,
+      ['Find the corrected mean and median.',`총합 수정|New sum = 5 × ${a} + 20`,`평균|Mean = ${a+4} min`,`중앙값|Median = ${a} min`],
+      ['Which better represents a typical wait? Explain.','근거 있는 선택|The median is unaffected by the single extreme wait.']];
+  });
+  add('math','n1','곱의 미분과 접선',r=>{
+    const a=r(2,8);
+    return [`For y = (x + ${a})eˣ a student writes y′ = eˣ.`,
+      ['Explain the error and differentiate.','빠진 항 설명|Both factors vary, so use the product rule.',`미분|y′ = (x + ${a+1})eˣ`],
+      ['Find the tangent at x = 0.',`접점|The point is (0, ${a}).`,`접선|y = ${a+1}x + ${a}`]];
+  });
+  add('math','n6','사다리꼴 근사와 오차',r=>{
+    const a=r(2,9);
+    return [`The speed of a cyclist is v(t) = ${a} + t² m/s for 0 ≤ t ≤ 2 seconds.`,
+      ['Estimate the distance using two equal trapezia.',`함숫값|Speeds are ${a}, ${a+1}, ${a+4}.`,`공식 적용|½(${a} + 2 × ${a+1} + ${a+4})`,`거리|${2*a+3} m`],
+      ['Without integrating, explain the direction of the error.','볼록성과 현|The curve is convex so the chords lie above it and the estimate is high.']];
+  });
+  add('math','n7','조건부확률과 독립성',r=>{
+    const a=r(2,7);
+    return [`Of 100 students, 40 cycle and 50 swim. Exactly ${a*4} do both.`,
+      ['Calculate P(swim | cycle).', '조건에 맞는 분모|Use the 40 cyclists.',`조건부확률|${a*4}/40 = 0.${a}`],
+      ['Are cycling and swimming independent in this group?', '전체 확률|P(swim) = 0.5',a===5?'일치|Yes, the probabilities are equal.':'불일치|No, the probabilities differ.']];
+  });
+  add('math','n10','회귀식의 한계',r=>{
+    const a=r(2,6);
+    return [`For 2 to 8 hours of revision, a fitted line predicts a mark out of 100 of y = 40 + ${a}x, where x is hours.`,
+      ['Predict the marks at 5 and 32 hours.',`범위 안 예측|y(5) = ${40+5*a}`,`범위 밖 예측|y(32) = ${40+32*a}`],
+      ['Give two reasons to reject the second prediction.','외삽|32 is outside the observed range.','점수 상한|The prediction exceeds 100.']];
+  });
+  add('tech','t1','등비수열로 모델 검증',r=>{
+    const a=r(3,9);
+    return [`The first rebound of a ball reaches ${a} m. Each subsequent rebound reaches half the previous height.`,
+      ['Model the nth rebound and find the fourth height.',`일반항|hₙ = ${a}(½)ⁿ⁻¹`,`네 번째|${a}/8 m`],
+      ['A coach expects the sum of all rebound heights to exceed twice the first. Assess this.',`무한합|S = ${a}/(1 − ½) = ${2*a} m`,'비교|It approaches twice the first height but never exceeds it.']];
+  });
+  add('tech','t3','호와 현 구별',r=>{
+    const a=r(3,9);
+    return [`A wiper of length ${a} cm turns through 60°. A student says its tip travels ${a} cm.`,
+      ['Calculate the arc length exactly.','라디안 변환|60° = π/3 radians',`호의 길이|${a}π/3 cm`],
+      ['Explain what the student measured and why it is shorter.',`현 계산|The chord measures 2 × ${a} sin 30° = ${a} cm.`,'직선거리|The chord is the direct path between the endpoints.']];
+  });
+  add('tech','t12','변위와 이동 거리',r=>{
+    const a=r(2,7);
+    return [`A trolley has velocity v = 2t − ${2*a} m/s from t = 0 to t = ${2*a} s.`,
+      ['When does it reverse and what is the total displacement?',`방향 전환|v changes sign at ${a} s.`,'부호 있는 넓이|The two signed areas cancel, giving 0 m.'],
+      ['Determine the total distance travelled.',`삼각형 하나|Each triangle has area ½ × ${a} × ${2*a} = ${a*a}.`,`절댓값 합|Distance = ${2*a*a} m.`]];
+  });
+  add('tech','t5','지수 감소와 임계점',r=>{
+    const a=r(2,8);
+    return [`A signal starts at 80 units and halves every ${a} minutes at a constant proportional decay rate.`,
+      ['Model the strength at time t in minutes.', '지수 모형|Use exponential decay with initial value 80.',`반감기 적용|S = 80(½)^(t/${a})`],
+      ['At which whole minute is the signal first strictly below 10?',`경계값|S = 10 at ${3*a} min.`,`엄격한 부등식|First below at ${3*a+1} min.`]];
+  });
+  add('fm','x1','반례와 증명',r=>{
+    const a=2*r(1,6);
+    return [`Claim: n² + ${a}n is even for every integer n.`,
+      ['Disprove the claim.', '홀수 대입|Take n = 1.',`반례 확인|The result is ${a+1}, which is odd.`],
+      ['Prove a corrected statement about parity.',`인수분해|n(n + ${a}) has factors of the same parity.`,'두 경우 증명|Even times even is even and odd times odd is odd, so the result has the parity of n.']];
+  });
+  add('fm','x3','특이행렬과 해의 개수',r=>{
+    const a=r(2,8);
+    return [`Consider x + 2y = ${a} and 3x + 6y = k.`,
+      ['Explain why there is no unique solution.', '행렬식|det = 6 − 6 = 0','종속성|The coefficient rows are proportional.'],
+      ['Classify the solutions for all k.',`일치|Infinitely many when k = ${3*a}.`,`모순|No solution when k ≠ ${3*a}.`]];
+  });
+  add('fm','x20','직선과 평면의 위치',r=>{
+    const a=r(2,8);
+    return [`A line has position vector (1, ${a}, k) + t(1, −1, 0). A plane has equation x + y + z = ${a+4}.`,
+      ['Show that the line cannot meet the plane at exactly one point.', '법선|A normal is (1, 1, 1).','내적|Its dot product with the direction is zero.'],
+      ['Classify the line for every k.',`대입|The sum of coordinates is ${a+1} + k.`,'분류|The line lies in the plane for k = 3 and is disjoint otherwise.']];
+  });
+  add('fm','x12','적분인자와 장기 거동',r=>{
+    const a=r(2,9);
+    return [`Solve y′ + y = ${a}, with y(0) = ${a+3}.`,
+      ['Use an integrating factor.', `적분인자|(eˣy)′ = ${a}eˣ`,`적분|y = ${a} + Ce⁻ˣ`,'초기값|C = 3'],
+      ['Describe the approach to equilibrium.',`극한|y decreases towards ${a} from above as the exponential vanishes.`]];
+  });
+  add('chem','c1','동위원소 비율 역산',r=>{
+    const a=r(1,4);
+    return [`An element has isotopes of masses 35 and 37 u only. Its mean atomic mass is 35.${2*a} u.`,
+      ['Find the percentage of the heavier isotope.',`가중평균|35(1 − x) + 37x = 35.${2*a}`,`백분율|x = ${10*a}%`],
+      ['A classmate reports the heavier isotope as the majority. Check this without solving again.', '중점|The equal mixture would average 36 u.','평균의 위치|The mean is below 36 u, so the lighter isotope dominates.']];
+  });
+  add('chem','c6','측정 불확도 비교',r=>{
+    const a=r(2,6);
+    return [`A volume is found by subtracting two readings, each with a maximum error of ±0.05 mL. The difference is ${a*5} mL.`,
+      ['Find the maximum absolute and percentage uncertainty.', '최대 오차 합|0.05 + 0.05 = 0.10 mL',`상대 오차|100 × 0.10 / ${a*5} = ${+(2/a).toFixed(3)}% approximately`],
+      ['What changes if the volume doubles with the same reading errors?', '절대 오차|The absolute bound stays at 0.10 mL.','비율|The percentage uncertainty halves.']];
+  });
+  add('chem','c7','에너지 도표 해석',r=>{
+    const a=r(2,8)*10;
+    return [`Energy levels in kJ mol⁻¹ are 0 for reactants, ${a+60} for the peak and −${a} for products.`,
+      ['Find ΔH and the reverse activation energy.',`엔탈피 변화|ΔH = −${a} kJ mol⁻¹`,`역반응 장벽|${a+60} − (−${a}) = ${2*a+60} kJ mol⁻¹`],
+      ['A catalyst lowers the peak by 20 kJ mol⁻¹. What changes?', '장벽 비교|Both barriers fall by 20 kJ mol⁻¹.','상태함수|ΔH is unchanged because the endpoints are unchanged.']];
+  });
+  add('chem','c9','평형과 반응 속도 구분',r=>{
+    const a=r(2,5);
+    return [`For the ideal gas equilibrium A ⇌ 2B the volume is suddenly divided by ${a} at constant temperature.`,
+      ['How does the concentration quotient change immediately?', '반응 지수|Q = [B]²/[A]',`농도 변화|Both concentrations increase by a factor of ${a}, so Q becomes ${a}Kc.`],
+      ['Predict the net direction and explain whether Kc changes.', '이동|Q exceeds Kc, so the reverse reaction is favoured.','온도|Kc stays constant at fixed temperature.']];
+  });
+  add('bio','bi16','배율과 단위 검증',r=>{
+    const a=r(2,8);
+    return [`A printed image of a leaf cell is ${a*10} mm long at ×500.`,
+      ['Calculate actual length in µm.',`단위 변환|Image length = ${a*10000} µm.`,`배율 적용|Actual length = ${a*20} µm.`],
+      ['The image is reprinted twice as long. Evaluate the old label.', '배율|It should now read ×1000.','실제 크기|The cell itself is unchanged.']];
+  });
+  add('bio','bi22','그래프와 제한 요인',r=>{
+    const a=r(3,9);
+    return [`Relative photosynthesis rates at light levels 1, 2, 3 and 4 are ${a}, ${2*a}, ${3*a} and ${3*a}.`,
+      ['Sketch a line graph and identify the plateau.', '축과 눈금|Label light level horizontally and relative rate vertically with linear scales.',`좌표와 구간|Join all four points with a plateau at ${3*a} from 3 to 4.`],
+      ['Can these data identify carbon dioxide as the limiting factor?', '빛의 영향|More light produced no measured increase at the last step.','대안|No, temperature or another factor could also limit the rate.']];
+  });
+  add('bio','bi17','심박출량 비교',r=>{
+    const a=r(5,9)*10;
+    return [`At rest the heart rate is 60 beats/min and stroke volume is ${a} mL. During activity the values are 120 beats/min and ${a+10} mL.`,
+      ['Find both cardiac outputs in L/min.',`안정 시|60 × ${a} / 1000 = ${(a*.06).toFixed(1)} L/min`,`활동 시|120 × ${a+10} / 1000 = ${((a+10)*.12).toFixed(1)} L/min`],
+      ['Evaluate the claim that output simply doubled.', '비교|Output more than doubled.','이유|Stroke volume also increased and output is the product of the two variables.']];
+  });
+  add('bio','bi21','통계와 인과관계',r=>{
+    const a=r(1,4);
+    return [`A survey of trees finds a positive association between height and distance from a road, with p = 0.0${a}.`,
+      ['State a null hypothesis and apply a 5% significance level.', '귀무가설|There is no association in the population.','판단|Reject the null as p is below 0.05.'],
+      ['Does moving a tree away from the road guarantee greater growth?', '한계|No, observational association does not establish causation.','교란변수|Age or soil quality may vary with distance.']];
+  });
+  function data(s,u,title,f){
+    DG['mxD'+u]=[s,[u],r=>{
+      const [q,tb,...rows]=f(r);
+      return {q,ko:title,tb,qs:rows.map(([p,a,t],i)=>[p+' ('+(s==='econ'?[2,4,4]:[4,4,6,6])[i]+')',title,a,t])};
+    }];
+  }
+  data('econ','e3','요금과 수입',r=>{
+    const n=r(2,8)*100;
+    return ['A ferry operator changes its fare. Use original values for percentage changes.',[['Month','Fare','Trips'],['May','£10',n+''],['June','£11',n*.8+'']],
+    ['Calculate observed price elasticity of demand.','−20% / 10% = −2.','변화율과 대입 각 1점'],
+    ['Explain the change in monthly revenue.',`Revenue falls from £${n*10} to £${n*88/10}. The proportionate fall in trips exceeds the fare increase, reducing revenue by 12%.`,'두 달 수입 각 1점, 방향과 이유 각 1점'],
+    ['Should the operator reverse the rise? Assess the evidence.','After a 12% revenue fall, a reversal could restore sales if demand is stable. Seasonal travel may explain the decline. Compare like months and check extra costs before cutting fares.','권고, 수치 근거, 다른 원인, 추가 자료 각 1점']];
+  });
+  data('econ','e20','가격 상한의 효과',r=>{
+    const n=r(4,9)*10;
+    return ['A town sets a maximum rent of £600. The table covers comparable rooms.',[['Rent','Demand','Supply'],['£600',n+20+'',n-10+''],['£700',n+'',n+'']],
+    ['Calculate the shortage under the cap.',`${n+20} − ${n-10} = 30 rooms.`,'계산식과 단위 포함 답 각 1점'],
+    ['Explain two effects on tenants.',`Successful tenants save £100 each month. Only ${n-10} rooms are supplied, so others may face queues and search costs.`,'효과별 표 근거와 결과 각 1점'],
+    ['Assess a subsidy for building extra rooms alongside the cap.','Lower costs could raise supply and narrow the 30-room gap. If land is scarce the response may be small, so fund only where extra supply is feasible.','작동 원리, 부족량 연결, 제약, 조건부 결론 각 1점']];
+  });
+  data('econ','e22','물가와 실질 임금',r=>{
+    const n=r(2,6)*100;
+    return ['A household has one wage and no other income.',[['Year','CPI','Weekly wage'],['1','100','£'+n],['2','110','£'+(n*11/10)]],
+    ['Calculate inflation.','(110 − 100) / 100 × 100 = 10%.','식과 결과 각 1점'],
+    ['Assess the change in real wages.',`The wage rises by 10%. Dividing £${n*11/10} by 1.10 gives £${n} at base prices. Average purchasing power is unchanged.`,'명목 변화, 물가 조정, 계산, 해석 각 1점'],
+    ['Does this prove the household is equally well off?','No. Its own food share may exceed the CPI weight. If food prices rose faster than 10%, its purchasing power could fall. Check household spending weights.','판단, 가중치, 구체적 예, 필요한 자료 각 1점']];
+  });
+  data('econ','e26','환율과 수입 비용',r=>{
+    const n=r(2,8)*100;
+    return ['A UK retailer pays a fixed dollar price per item.',[['Period','USD per GBP','Invoice'],['A','1.50','$'+3*n],['B','1.20','$'+3*n]],
+    ['Calculate the sterling cost in B.',`$${3*n} / 1.20 = £${2.5*n}.`,'나눗셈과 답 각 1점'],
+    ['Explain the effect on profit per item at a fixed selling price.',`Sterling depreciates. Cost rises from £${2*n} to £${2.5*n}, cutting profit by £${n/2} if other costs are unchanged.`,'방향, 이전 비용, 차액, 이익 연결 각 1점'],
+    ['Evaluate whether UK consumer prices must rise immediately.','The 25% cost rise creates pressure, but retailers may absorb costs to retain customers. Existing stock delays pass-through, so an immediate rise is uncertain.','비용 근거, 경쟁, 시차, 결론 각 1점']];
+  });
+  data('biz','b5','손익분기와 생산 한도',r=>{
+    const n=r(5,9)*100;
+    return ['A bakery chooses a monthly plan. Both charge £8 per unit and have capacity for '+(n+80)+' units. Expected demand is '+n+'.',[['Plan','Fixed cost','Variable per unit'],['A','£'+3*n,'£5'],['B','£'+(4*n+80),'£4']],
+    ['Calculate both break-even outputs.',`A = ${3*n}/3 = ${n}. B = ${4*n+80}/4 = ${n+20} units.`,'각 공헌이익과 손익분기량 각 1점'],
+    ['Compare profits at expected demand.',`A earns £0. B earns 4 × ${n} − ${4*n+80} = −£80. A leads by £80.`,'계획별 식과 계산 각 1점'],
+    ['Can B outperform A within capacity? Justify.',`The extra £1 contribution must recover £${n+80} additional fixed cost. Equality occurs at ${n+80} units, the capacity limit, so B cannot win.`,'차이 분석, 교차점, 한도와 판단 각 2점'],
+    ['Recommend a plan if demand is uncertain.','Choose A. Lower fixed costs limit losses below forecast and B can only tie at capacity. Reconsider if capacity expands and orders exceed the crossover.','계산 근거, 위험 분석, 재검토 조건 각 2점']];
+  });
+  data('biz','b6','현금흐름과 외상 매출',r=>{
+    const n=r(2,7)*100;
+    return ['Opening cash is £'+n+'. A customer may delay £'+2*n+' of May receipts until June.',[['Month','Receipts','Payments'],['May','£'+3*n,'£'+3*n],['June','£'+4*n,'£'+3*n]],
+    ['Calculate both baseline closing balances.',`May £${n} + £${3*n} − £${3*n} = £${n}. June closes at £${2*n} after £${n} net inflow.`,'각 달 순유입과 잔액 각 1점'],
+    ['Recalculate both balances with the delay.',`May falls to −£${n}. June adds £${3*n}, restoring £${2*n}.`,'각 달 조정과 잔액 각 1점'],
+    ['Explain why profitable firms may still miss payments.',`Sales can precede collection. A £${n} May gap can block wages before June receipts arrive, risking disruption. Cash receipts alone cannot show profit.`,'발생 시점, 사례 수치, 운영 영향 각 2점'],
+    ['Evaluate an overdraft against an early payment discount.',`An overdraft of at least £${n} covers the month-end gap but incurs interest. A discount cuts margins and may fail. Secure the facility if its cost is lower and review daily cash needs.`,'두 대안 각 2점, 조건부 판단 2점']];
+  });
+  data('biz','b4','생산성과 품질',r=>{
+    const n=r(3,9)*100;
+    return ['A factory compares two shifts of 100 labour hours each. Defects cannot be sold.',[['Shift','Output','Defects'],['A',n+'','0'],['B',n+40+'','60']],
+    ['Calculate gross output per hour.',`A = ${n}/100 = ${n/100}. B = ${n+40}/100 = ${(n+40)/100} units per hour.`,'각 식과 단위 포함 답 각 1점'],
+    ['Calculate saleable output per hour.',`A remains ${n/100}. B = (${n+40} − 60)/100 = ${(n-20)/100}.`,'판매 가능 수량과 시간당 수량 각 1점씩'],
+    ['Evaluate a bonus based on gross output.', 'B leads by 0.4 units per hour but produces 0.2 fewer saleable units per hour. A volume bonus might reward rushing, waste and higher unit cost.','수치 비교, 행동 유인, 비용 영향 각 2점'],
+    ['Recommend a fairer measure and explain one limitation.','Reward saleable units per hour subject to safety checks. This favours A and discourages waste, but adjust for product complexity before comparing shifts.','지표, 사례 연결, 한계와 보완 각 2점']];
+  });
+  data('biz','b28','재주문과 공급 지연',r=>{
+    const n=r(2,9)*10;
+    return ['A shop orders when stock reaches expected lead-time demand plus a buffer. Demand is constant.',[['Daily sales','Lead time','Buffer'],[n+'','4 days',n+'']],
+    ['Calculate the reorder level.',`4 × ${n} + ${n} = ${5*n} units, including one day of safety stock.`,'수요 계산 2점, 완충 재고 반영 2점'],
+    ['Calculate the shortage if delivery takes six days after ordering.',`Demand = 6 × ${n} = ${6*n}. Available = ${5*n}. Shortage = ${n} units or one day.`,'수요, 재고, 부족 수량, 일수 각 1점'],
+    ['Assess doubling the buffer.',`${2*n} units of buffer cover two extra days. This protects sales in a six-day wait but ties up cash and risks spoilage.`,'변경량, 서비스 효과, 비용 각 2점'],
+    ['Recommend a response if delays are rare.','Compare expected lost margin with annual holding cost. Retain the smaller buffer if storage is costly and arrange emergency supply, unless a stockout would lose key customers.','비용 비교, 대안, 조건부 판단 각 2점']];
+  });
+}
+mxExtra();
+function mxMake(s, r, h, X, attempt=0) { // X: 최종 테스트의 틀
   const [nm, nh, ns, nd, np, ne, t, nq = 0] = X || mxSet(s, r, h), us = UNITS.filter(u => u.s === s && mxIn(u, r) && !/^(e17|b34|b35|c13)$/.test(u.id)), Q = {}, mu = S.mxu || {}, tm = t, tried = id => (mu[id] || 0) * 4 + (S.wr[id] ? 1 : 0);
   if (nm) { // 셋 중 둘은 쓰인 문제, 나머지는 그때그때 만들어지는 문제. 안 나온 어려운 문제, 안 나온 다른 문제 순서로 담는다
     const w = k => (mu[k] || 0) * 2 + (+k.split(':')[1] >= BY[k.split(':')[0]].hx ? 0 : 1), by = mix(us).map(u => ({ a: newer(u.q.map((_, i) => u.id + ':' + i).filter(k => +k.split(':')[1] >= u.hx || mxFit(u.q[+k.split(':')[1]]))).sort((x, y) => w(x) - w(y)), g: mix((u.gen || []).filter(k => !/^gr/.test(k))).map(k => u.id + ':g:' + k) })), L = []; let a = 0, tf = 0; // tf: 맞는 문장·틀린 문장 고르기는 셋에 하나까지
     for (let k = 0; L.length < nm && k < 60; k++) for (const b of by) { if (L.length >= nm) break; let e = null; if (k < 30 && !(b.a.length && !mu[b.a[0]]) && !(b.g.length && a >= Math.max(1, L.length * .66))) continue; // 앞의 서른 번은 한 번도 안 나온 문제만
-      while (!e && b.g.length && a >= Math.max(1, L.length * .66)) { const g = b.g.shift(), y = /:s[TF][^:]*$/.test(g); if (y && tf >= nm * .3) continue; e = mxGen(g); if (e && y) tf++; } if (!e && b.a.length && (k >= 30 || !mu[b.a[0]])) { const x = b.a.shift(), [u, i] = x.split(':'); e = [x, mix(BY[u].q[+i][2].map((_, j) => j))]; a++; } if (e) L.push(e); }
+      while (!e && b.g.length && a >= Math.max(1, L.length * .66)) { const g = b.g.shift(), y = /:s[TF][^:]*$/.test(g); if (y && tf >= nm * .3) continue; e = mxGen(g); if (e && y) tf++; } if (!e && b.a.length && (k >= 30 || !mu[b.a[0]])) { const x = b.a.shift(), [u, i] = x.split(':'); e = [x, mix(BY[u].q[+i][2].map((_, j) => j))]; a++; } if (e) {
+        const v=mxQ(e), norm=t=>String(t).trim().replace(/\s+/g,' ');
+        if(v.r>=0 && v.r<4 && v.o.length===4 && v.o.every(t=>norm(t)) && new Set(v.o.map(norm)).size===4 && !L.some(z=>norm(mxQ(z).q)===norm(v.q))) L.push(e);
+      } }
     Q.mc = mix(L);
   }
   if (nq && (X || !(s === 'math' && r === '1'))) { // 숫자가 바뀌는 짧은 풀이. 여러 단계 문제 두 개(절반이면 하나)와 한 줄짜리
     const G = mix(us).flatMap(u => mix(u.gen || []).map((g, i) => [i, u.id + ':g:' + g])).sort((a, b) => a[0] - b[0]).map(x => x[1]), L = [], on = {}; { const i = G.findIndex(k => /:g:sg/.test(k)); if (i > 0) G.unshift(...G.splice(i, 1)); } // 과학은 그래프 문제 하나가 꼭 나온다
     let left = nq, big = h ? 1 : 2;
-    for (const two of [1, 0]) for (const k of G) { const u = k.split(':')[0]; if (left < 2 || two && !big || on[u] >= (two ? 1 : 2)) continue; const g = genNew(GEN[k.split(':')[2]]), n = g.parts ? g.parts.length * 2 : 2; if (g.opts || !!g.parts !== !!two || n > left) continue; L.push({ k, q: g.q, g: sigQ(g), p: (g.parts || [{ q: '', a: g.a, tol: g.tol, how: g.how }]).map(p => ({ q: p.q, a: p.a, tol: p.tol || .011, how: p.how })) }); on[u] = (on[u] || 0) + 1; left -= n; if (two) big--; }
-    Q.sh = L.sort((a, b) => a.p.length - b.p.length);
+    for (const two of [1, 0]) for (const k of G) { const u = k.split(':')[0]; if (left < 2 || two && !big || on[u] >= (two ? 1 : 2)) continue; const g = genNew(GEN[k.split(':')[2]]), n = g.parts ? g.parts.length * 2 : 2; if ((Q.mc||[]).some(x=>x[0]===k||mxQ(x).q===g.q) || !(g.parts||[g]).every(p=>Number.isFinite(p.a)) || g.opts || !!g.parts !== !!two || n > left) continue; L.push({ k, q: g.q, g: sigQ(g), p: (g.parts || [{ q: '', a: g.a, tol: g.tol, how: g.how }]).map(p => ({ q: p.q, a: p.a, tol: p.tol ?? .011, how: p.how })) }); on[u] = (on[u] || 0) + 1; left -= n; if (two) big--; }
+    if(L.length) Q.sh = L.sort((a, b) => a.p.length - b.p.length);
   }
   // 실생활 문제에는 상황이 여러 개라, 다시 낼 때는 다음 상황이 나오는 씨앗을 준다 (r.k)
   const hsk = id => 12 * (1 + Math.floor(Math.random() * 8e4)) + (mu[id] || 0) % 12, APP = id => HQ[id].rl || /^(hm(4|6|9|15|18|19|21|24|25|27|28|3[1-9]|4[0-3]|69|7[0358])|ht(2|3|8|1[0567]|2[13478])|hx(10|24|26|27)|hc(1|3|4|6|9|1[678]|2[4589]|3[039]|4[0-3])|hi(1|2|4|6|7|8|9|1[5-9]|2[0-2]|3[19]|4[0-46])|he\d+)$/.test(id), use = id => (mu[id] || 0) * (HQ[id].rl ? .7 : 1);
-  if (!X && s === 'math' && r === '1') { // 센터 시험지와 같은 틀: 자리마다 한 문제. 짧은 것부터 긴 것으로, 그림 문제의 수가 정해져 있다 (NS1)
-    delete Q.sh; const f = L => mix(L).sort((a, b) => use(a) * 4 + (S.hq[a] ? 1 : 0) - use(b) * 4 - (S.hq[b] ? 1 : 0) + (na < (h ? 3 : 5) ? (APP(b) ? .5 : 0) - (APP(a) ? .5 : 0) : 0))[0]; let na = 0; const pc = i => Math.min(...NS1[i].map(use)), I = h ? [mix([8, 9, 10])[0], ...mix([11, 12, 13]).slice(0, 2), mix([14, 15])[0]] : NS1L.slice(), got = {}, cap = h ? 42 : 82; let sum = 0; const add = i => { const x = f(NS1[i]), m = hsum(HQ[x]); if (i < 8 && sum + m > cap) return; if (APP(x)) na++; got[i] = [x, hsk(x)]; sum += m; }; mix(I).forEach(add); mix(NS1P).sort((a, b) => pc(a) - pc(b)).forEach(add); // 긴 문제를 먼저 담고 짧은 문제로 80점을 채운다
-    Q.hq = Object.keys(got).sort((a, b) => a - b).map(i => got[i]); // 여섯 문제쯤은 실생활
-  } else if (nh) { // 단원이 덜 겹치고 덜 풀어 본 문제부터 담는다
-    let c = mix(HQK().filter(id => HQ[id].s === s && hun(HQ[id]).some(u => mxIn(BY[u], r)) && hun(HQ[id]).every(u => mxOk(BY[u], r)))), left = nh; const used = {}, L = [], na = () => L.filter(x => APP(x[0])).length, put = b => { L.push([b, hsk(b)]); hun(HQ[b]).forEach(u => { used[u] = (used[u] || 0) + 1; }); left -= hsum(HQ[b]); c = c.filter(x => x !== b); };
-    if (r === 'p1') { const L = mix(P1C).sort((a, b) => use(a) - use(b)); if (!X) c = c.filter(x => !P1C.includes(x)); put(L[0]); if (!h) { put(L[1]); put(mix(['hm71', 'hm72', 'hm88', 'hm89', 'hm90', 'hm10', 'hm33']).sort((a, b) => use(a) - use(b))[0]); } }
-    if (r === 'p2' && !h) for (const i of [12, 13]) put(mix(NS1[i]).filter(id => !/^hm7[67]$/.test(id)).sort((a, b) => use(a) - use(b))[0]); // 최적화 하나, 적분 하나
-    if (!X && s === 'math' && r === 'all') for (const i of [11, 12]) put(mix(NS1[i]).sort((a, b) => use(a) - use(b))[0]); // 평면 하나, 입체 하나
-    // 덜 나온 문제가 먼저, 점수 맞추기는 그다음. 안 나온 문제가 안 맞으면 몇 점 모자란 채로 끝낸다
-    while (c.length && left > 3) { const lo = Math.min(...c.map(use)), nw = c.filter(id => use(id) < lo + .5 && hsum(HQ[id]) <= left + 4), f = nw.length ? nw : left > (lo ? 3 : 6) ? c.filter(id => hsum(HQ[id]) <= left + 2) : []; if (!f.length) break; const sc = id => hun(HQ[id]).reduce((n, u) => n + (used[u] || 0), 0) * 3 + (S.hq[id] ? 1 : 0) + use(id) * 4 + (na() * 2 <= L.length && !APP(id) ? 2 : 0) + (left < 13 ? Math.abs(left - hsum(HQ[id])) : 0), b = f.sort((x, y) => sc(x) - sc(y))[0]; put(b); }
-    Q.hq = L.sort((a, b) => UNITS.indexOf(BY[HQ[a[0]].p[0].u]) - UNITS.indexOf(BY[HQ[b[0]].p[0].u]));
-  }
   const E = mix(ESSAYS.filter(x => x.s === s && x.u.every(u => mxOk(BY[u], r)) && mxIn(BY[x.u[0]], r))).sort((a, b) => tried(a.id) - tried(b.id)), take = (L, n) => { const o = [], sn = {}; for (const ok of [x => !mu[x.id] && !sn[x.u[0]], x => !mu[x.id], x => !sn[x.u[0]], () => 1]) for (const x of L) if (o.length < n && !o.includes(x.id) && ok(x)) { o.push(x.id); sn[x.u[0]] = 1; } return o; };
   if (ns) { let c = E.filter(wSci); Q.sw = []; const kd = {}, un = {}, sc = x => tried(x.id) * 10 + (un[x.u[0]] || 0) * 3 + (kd[x.kind] || 0) * 2; while (c.length && Q.sw.length < ns) { const x = c.slice().sort((a, b) => sc(a) - sc(b))[0]; Q.sw.push(x.id); kd[x.kind] = (kd[x.kind] || 0) + 1; un[x.u[0]] = (un[x.u[0]] || 0) + 1; c = c.filter(y => y !== x); } } // 안 나온 것이 먼저, 그다음 종류와 단원이 덜 겹치게
-  if (nd) { const D = E.filter(x => x.kind === 'd').map(x => [x.id, x.u[0]]).concat(Object.entries(DG).filter(([, [k, u]]) => k === s && mxIn(BY[u[0]], r) && u.every(v => mxOk(BY[v], r))).map(([id, [, u]]) => [id + '|' + hsk(id), u[0]])), at = x => (mu[x[0].split('|')[0]] || 0), L = []; for (const x of mix(D).filter(x => s !== 'econ' || wM({ kind: 'd', qs: mxD1(x[0]).qs }) <= 12).sort((a, b) => at(a) - at(b))) if (L.length < nd && !L.some(y => y[1] === x[1])) L.push(x); Q.d = L.map(x => x[0]); } if (np) Q.p = take(E.filter(x => x.kind === 'e' && WR[x.a10]), np); if (ne) Q.e = take(E.filter(x => x.kind === 'e'), ne);
+  if (nd) { const D = E.filter(x => x.kind === 'd').map(x => [x.id, x.u[0]]).concat(Object.entries(DG).filter(([, [k, u]]) => k === s && mxIn(BY[u[0]], r) && u.every(v => mxOk(BY[v], r))).map(([id, [, u]]) => [id + '|' + hsk(id), u[0]])), at = x => (mu[x[0].split('|')[0]] || 0), L = []; for (const x of mix(D).filter(x => s !== 'econ' || wM({ kind: 'd', qs: mxD1(x[0]).qs }) <= 12).sort((a, b) => at(a) - at(b) || Number(b[0].startsWith("mxD")) - Number(a[0].startsWith("mxD")))) if (L.length < nd && !L.some(y => y[1] === x[1])) L.push(x); Q.d = L.map(x => x[0]); } if (np) Q.p = take(E.filter(x => x.kind === 'e' && WR[x.a10]), np); if (ne) Q.e = take(E.filter(x => x.kind === 'e'), ne);
   for (const id of [...(Q.p || []), ...(Q.e || [])]) if (CASES[id]) (Q.cs = Q.cs || {})[id] = 2 * Math.floor(Math.random() * 1e5) + (mu[id] || 0) % 2; // 다시 나온 에세이는 다른 사례로
   if (np && r === 'all') { const o = [1, 2].map(m => E.find(x => x.kind === 'e' && WR[x.a10] && BY[x.u[0]].sem === m)).filter(Boolean); if (o.length === np) { Q.p = o.map(x => x.id); Q.cs = {}; for (const id of Q.p) if (CASES[id]) Q.cs[id] = 2 * Math.floor(Math.random() * 1e5) + (mu[id] || 0) % 2; } } // 미시 하나, 거시 하나
-  const M = { s, r, h: h ? 1 : 0, t0: Date.now(), st: 'do', tab: 0, used: 0, Q, a: {}, sa: {}, pk: [], ck: {} }, full = mxSec({ ...M, h }).reduce((n, x) => n + x.m, 0), want = X ? 50 : MXO[s][r][0] * (h ? .5 : 1);
-  M.lim = Math.round(tm * Math.min(1, full / want) / 5) * 5; return M;
+  const M = {s,r,h:+!!h,t0:Date.now(),st:'do',tab:0,used:0,Q,a:{},sa:{},pk:[],ck:{},lim:Math.round(tm)};
+  const target=X?50:Math.round(MXO[s][r][0]/(h?2:1)), gap=target-mxTot(M);
+  if(gap>0){
+    const pool=mix(HQK().filter(id=>HQ[id].s===s && hun(HQ[id]).some(u=>mxIn(BY[u],r)) && hun(HQ[id]).every(u=>mxOk(BY[u],r))));
+    const must=[], first=!X && s==='math' && r==='1';
+    if(first) for(const i of h?[mix([8,9,10])[0],...mix([11,12,13]).slice(0,2),mix([14,15])[0]]:NS1L) must.push(NS1[i]);
+    if(!X && r==='p1'){
+      const a=mix(P1C); if(h) must.push(a); else must.push(a.slice(0,3),a.slice(3),['hm71','hm72','hm88','hm89','hm90','hm10','hm33']);
+    }
+    if(!X && r==='p2' && !h) for(const i of [12,13]) must.push(NS1[i].filter(id=>!/^hm7[67]$/.test(id)));
+    if(!X && s==='math' && r==='all') for(const i of [11,12]) must.push(NS1[i]);
+    const fresh=pool.filter(id=>id.startsWith('mxv')&&!mu[id]);
+    const short=NS1.slice(0,8).flat();
+    // 그룹마다 최대 한 문제를 고른다. 각 점수에서 가장 적게 반복되는 조합을 남긴다.
+    function solve(groups,strict){
+      const taken=new Set(groups.flat()), opts=pool.filter(id=>!taken.has(id)&&(!strict||!first||short.includes(id)||id.startsWith('mxv')));
+      let dp=[{cost:0,ids:[]}];
+      for(const [i,row] of groups.concat(opts.map(id=>[id])).entries()){
+        const next=i<groups.length?[]:dp.slice();
+        for(const id of row){
+          if(!pool.includes(id)) continue;
+          const points=hsum(HQ[id]), unit=HQ[id].p[0].u;
+          const cost=4*use(id)+(S.hq[id]?1:0)+Math.random()*2+(APP(id)?0:.6);
+          for(let j=0;j+points<=gap;j++){
+            const old=dp[j]; if(!old||old.ids.includes(id)) continue;
+            const k=j+points, value=old.cost+cost+(old.ids.some(x=>HQ[x].p[0].u===unit)?3:0);
+            if(!next[k]||value<next[k].cost) next[k]={cost:value,ids:old.ids.concat(id)};
+          }
+        }
+        dp=next;
+      }
+      return dp[gap]?.ids;
+    }
+    const chosen=(fresh.length && solve([...must,fresh],true))||solve(must,true)||solve(must,false)||solve([],false);
+    if(chosen) Q.hq=chosen.sort((a,b)=>hsum(HQ[a])-hsum(HQ[b])).map(id=>[id,hsk(id)]);
+  }
+  if(mxTot(M)!==target){
+    if(attempt<4) return mxMake(s,r,h,X,attempt+1);
+    // 문제은행 변경으로 조합이 불가능해져도 실제 점수 기준으로만 채점한다.
+    M.shortfall=target-mxTot(M);
+  }
+  return M;
 }
 // 시험에 쓸 만한 객관식인지. 정답만 눈에 띄게 길거나, always·only 같은 말로 틀린 보기가 티 나면 뺀다
 const mxFit = q => { const T = q[2].map(t => t.replace(/<[^>]+>/g, '')), ab = /\b(always|never|all|only|nothing|none|no|cannot|any|every|zero)\b/i, l = Math.max(...T.slice(1).map(t => t.length)); return T.length === 4 && !(T[0].length > 14 && T[0].length > l * 1.25) && !(T.slice(1).filter(t => ab.test(t)).length > 1 && !ab.test(T[0])); };
@@ -1910,14 +2150,28 @@ const mxClk = () => { const l = S.mx.lim * 60 - Math.floor((Date.now() - S.mx.t0
 const mxPts = (k, m, v) => `<label class="f mxp">받은 점수<span class="row" style="gap:8px"><select data-mk="${k}">${Array.from({ length: m + 1 }, (_, i) => `<option${(v || 0) === i ? ' selected' : ''}>${i}</option>`).join('')}</select><span>/ ${m}점</span></span></label>`;
 const mxBtn = (k, m, v) => `<div class="row" role="group" aria-label="${m}점짜리 채점 줄">${Array.from({ length: m }, (_, x) => `<button class="b s" data-a="mxck" data-v="${k}|${x + 1}" aria-pressed="${v === x + 1}">+${x + 1}</button>`).join('')}</div>`;
 const mxLn = (M, k, m, ko, en) => `<div class="hl">${mxBtn(k, m, M.ck[k])}<div><p>${ko}</p>${en ? `<p class="mu" lang="en">${en}</p>` : ''}</div></div>`;
+function mxPace(M,i) {
+  const L=mxSec(M), end=n=>Math.round(M.lim*L.slice(0,n).reduce((a,b)=>a+b.m,0)/mxTot(M));
+  return hm(end(i+1)-end(i));
+}
+function mxFlags(M) {
+  const L=mxSec(M), a=Object.keys(M.flags||{});
+  return a.length?`<div class="row"><b class="sm">다시 볼 문제</b>${a.map(key=>{
+    const [k,n]=key.split('.'), x=L.find(v=>v.k===k);
+    return x && Number.isInteger(+n)?`<button class="chip" data-a="mxjump" data-v="${x.k}.${+n}">${x.t} ${+n}번</button>`:'';
+  }).join('')}</div>`:'';
+}
 function mxPart(M, k) { // 시험지 한 부분. 채점할 때는 답과 채점 기준을 붙인다
-  const Q = M.Q, mk = M.st === 'mark', C = M.ck, no = (n, m) => `<p class="sm mu">${n}번 · ${m}점</p>`, nc = M.s === 'math';
-  if (k === 'mc') return `<p class="mu">${mk ? '저절로 채점했어요. 틀린 문제는 까닭을 읽고 넘어가세요.' : '하나씩 고르세요. 다시 눌러 바꿀 수 있어요. 모르는 문제도 비워 두지 말고 찍으세요.'}</p>` + Q.mc.map((x, i) => { const q = mxQ(x), g = M.a[i]; return `<div class="ex ${M.s}"><div class="qq" style="font-size:19px" lang="en">${i + 1}. ${q.q}</div><div class="opt">${q.o.map((t, j) => `<button data-a="mxa" data-v="${i}|${j}" lang="en"${mk ? ' disabled' : ` aria-pressed="${g === j}"`} class="${mk ? (j === q.r ? 'r' : g === j ? 'x' : '') : ''}">${t}</button>`).join('')}</div>${mk ? `<p><b>${g === q.r ? '맞았어요.' : g === undefined ? '비워 뒀어요.' : '틀렸어요.'}</b> <span class="mu">${q.how}</span></p>${rpB('mx|' + x[0])}` : ''}</div>`; }).join('');
+  const Q = M.Q, mk = M.st === 'mark', C = M.ck, flag = n => {
+    const key=k+'.'+n, on=!!M.flags?.[key];
+    return mk?'':`<button style="scroll-margin-top:120px" type="button" class="chip" data-a="mxflag" data-v="${key}" aria-pressed="${on}">${on?'★ 표시 해제':'☆ 다시 보기'}</button>`;
+  }, no = (n,m)=>`<div class="row"><p class="sm mu">${n}번 · ${m}점</p>${flag(n)}</div>`, nc = M.s === 'math';
+  if (k === 'mc') return `<p class="mu">${mk ? '저절로 채점했어요. 틀린 문제는 까닭을 읽고 넘어가세요.' : '하나씩 고르세요. 다시 눌러 바꿀 수 있어요. 모르는 문제도 비워 두지 말고 찍으세요.'}</p>` + Q.mc.map((x, i) => { const q = mxQ(x), g = M.a[i]; return `<div class="ex ${M.s}">${flag(i+1)}<div class="qq" style="font-size:19px" lang="en">${i + 1}. ${q.q}</div><div class="opt">${q.o.map((t, j) => `<button data-a="mxa" data-v="${i}|${j}" lang="en"${mk ? ' disabled' : ` aria-pressed="${g === j}"`} class="${mk ? (j === q.r ? 'r' : g === j ? 'x' : '') : ''}">${t}</button>`).join('')}</div>${mk ? `<p><b>${g === q.r ? '맞았어요.' : g === undefined ? '비워 뒀어요.' : '틀렸어요.'}</b> <span class="mu">${q.how}</span></p>${rpB('mx|' + x[0])}` : ''}</div>`; }).join('');
   if (k === 'sh') return `<p class="mu">${mk ? '저절로 채점했어요. 답은 틀렸지만 노트의 방법이 맞으면 1점을 주세요.' : '풀이는 노트에 쓰고 마지막 답만 여기에 적으세요. 한 칸에 2점이에요. 음수는 -3, 분수는 3/4처럼 써요.'}</p>` + Q.sh.map((x, i) => `<div class="gap mxq">${no(i + 1, x.p.length * 2)}<div class="qq" style="font-size:19px" lang="en">${x.q}</div>${x.p.map((p, j) => { const c = i + '.' + j, v = (M.sa || {})[c] || '', ok = mk && mxSh(M, i, j); return `<div class="gap" style="gap:8px">${p.q ? `<p lang="en"><b>(${'abcdef'[j]})</b> ${p.q}</p>` : ''}${mk ? `<div class="ans ${ok ? 'r' : 'x'}"><p><b>${ok ? '맞았어요. 2점' : `정답은 ${m1(p.a)}`}</b> ${v ? `(내 답 ${esc(v)})` : '(비워 뒀어요)'}</p><p>${p.how}</p></div>${ok ? '' : `<div class="row">${mxBtn('n' + c, 1, C['n' + c])}<span class="sm">방법은 맞았어요</span></div>`}` : `<label class="f">답<input data-ms="${c}" value="${esc(v)}" autocomplete="off" style="max-width:200px"></label>`}</div>`; }).join('')}${mk ? rpB('mx|' + x.k) : ''}</div>`).join('');
   if (k === 'hq') return `${nc && !mk ? `<div class="en" lang="en"><p><b>Answer ALL questions.</b> ${M.r === 'p1' ? 'Where a part says EITHER … OR …, answer only one of the two. ' : ''}The marks for each part are shown in square brackets. You must show all your working. Give exact answers unless the question tells you to round.</p></div>` : ''}<p class="mu">${mk ? '노트에 <b>실제로 쓴 것만</b> 점수를 주세요. 표현이 달라도 뜻이 같으면 줘요. 안 누른 줄은 0점이에요.' : '노트에 풀이와 그림을 모두 쓰세요. 막히면 비워 두고 다음으로 가요.'}</p>` + Q.hq.map(([id, sd], i) => { const h = hqA(id, sd); return `<div class="gap mxq">${no(i + 1, hsum(h))}${h.q ? `<div class="en" lang="en">${h.q}</div>` : ''}${h.p.map((p, a) => `<div class="hq">${hq1(h, p, a)}${mk ? `${p.g ? `<details><summary class="sm">그림 비교하기</summary><div style="padding-top:8px">${drawGraph(GRAPHS[p.g[0]], p.g[1])}<p class="sm mu" style="padding-top:6px">이름이나 숫자는 문제와 다를 수 있어요.</p></div></details>` : ''}<div>${p.c.map(([m, ko, en], j) => mxLn(M, `h${i}.${a}.${j}`, m, ko, en)).join('')}</div>` : ''}</div>`).join('')}${mk ? rpB('hq|' + id + '|' + sd) : ''}</div>`; }).join('');
   const pt = (x, c, i) => `<div>${x.pt.map((p, j) => mxLn(M, `${c}${i}.${j}`, x.mk || 1, p[1], esc(p[0]))).join('')}</div>`;
   if (k === 'sw') return `<p class="mu">${mk ? '한 줄에 1점이에요. 실제로 쓴 내용만 누르세요.' : '노트에 영어 문장으로 쓰세요. 6점이면 내용 여섯 개가 필요해요.'}</p>` + Q.sw.map((id, i) => { const x = WR[id]; return `<div class="gap mxq">${no(i + 1, wM(x))}<div class="qq" style="font-size:19px" lang="en">${x.q}</div>${x.tb ? table(x.tb) : ''}${mk ? pt(x, 's', i) + rpB('wr|' + id) : ''}</div>`; }).join('');
-  if (k === 'd') return `<p class="mu">${mk ? '본보기와 견주어 점수를 고르세요. 계산은 식까지 써야 점수를 다 줘요.' : '계산은 식까지 쓰고, 설명에는 표의 숫자를 넣으세요.'}</p>` + Q.d.map((id, i) => { const x = { kind: 'd', ...mxD1(id) }; return `<div class="gap mxq">${no(i + 1, wM(x))}<div class="qq" style="font-size:19px" lang="en">${x.q}</div>${table(x.tb)}${x.qs.map(([q, ko, a, tip], j) => `<div class="hq"><p lang="en" style="font-size:18px">(${'abcdef'[j]}) ${q}</p>${mk ? `<div class="ans r"><p><b>본보기</b></p><p lang="en">${a}</p>${tip ? `<p>${tip}</p>` : ''}</div>${mxDg(q, +(q.match(/\((\d+)\)/) || [0, 0])[1])}${mxPts(`d${i}.${j}`, +(q.match(/\((\d+)\)/) || [0, 0])[1], C[`d${i}.${j}`])}` : ''}</div>`).join('')}${mk ? rpB('wr|' + id) : ''}</div>`; }).join('');
+  if (k === 'd') return `<p class="mu">${mk ? '본보기와 견주어 점수를 고르세요. 계산은 식까지 써야 점수를 다 줘요.' : '계산은 식까지 쓰고, 설명에는 표의 숫자를 넣으세요.'}</p>` + Q.d.map((id, i) => { const x = { kind: 'd', ...mxD1(id) }; return `<div class="gap mxq">${no(i + 1, wM(x))}<div class="qq" style="font-size:19px" lang="en">${x.q}</div>${table(x.tb)}${x.qs.map(([q, ko, a, tip], j) => `<div class="hq"><p lang="en" style="font-size:18px">(${'abcdef'[j]}) ${q}</p>${mk ? `<div class="ans r"><p><b>본보기</b></p><p lang="en">${a}</p>${tip ? `<p>${tip}</p>` : ''}</div>${id.startsWith('mxD')?'':mxDg(q, +(q.match(/\((\d+)\)/) || [0, 0])[1])}${mxPts(`d${i}.${j}`, +(q.match(/\((\d+)\)/) || [0, 0])[1], C[`d${i}.${j}`])}` : ''}</div>`).join('')}${mk ? rpB('wr|' + id) : ''}</div>`; }).join('');
   const N = mxPN(M), L = Q[k], full = x => { const F = ESF[x.id]; return [x.i, x.A.map(a => a[0]).join(' '), F.A2 && F.A2.map(a => Array.isArray(a) ? a[0] : a).join(' '), x.B.map(a => a[0]).join(' '), F.B2 && F.B2.map(a => Array.isArray(a) ? a[0] : a).join(' '), x.c].filter(Boolean).map(t => `<p lang="en" style="line-height:1.75">${esc(t)}</p>`).join(''); };
   return `<p class="mu">${mk ? '채점표를 읽고 내 글이 어디쯤인지 정하세요. 헷갈리면 낮은 쪽으로 매기세요.' : `<b>${L.length}문제 중 ${N}개</b>를 골라 노트에 쓰세요. 먼저 모두 읽고 근거가 많이 떠오르는 것을 고르세요.`}</p><p class="sm" id="mxn" role="status">${mxPk(M)}</p>` + L.map((id, i) => { const x = WR[id], on = M.pk.includes(i), a = k === 'p' ? WR[x.a10] : null, cs = Q.cs && Q.cs[id] !== undefined ? caseAt(id, Q.cs[id]) : null; return `<div class="gap mxq">${no(i + 1, a ? 30 : 20)}${cs ? `<div class="en" lang="en"><p>${esc(cs.t)}</p><p><b>${a ? 'Use the information in part (b).' : 'Refer to this information in your answer.'}</b></p></div>` : ''}${a ? `<div class="qq" style="font-size:19px" lang="en">(a) ${a.q}</div>` : ''}<div class="qq" style="font-size:19px" lang="en">${a ? '(b) ' : ''}${wQ(x)}</div><div><button class="chip" data-a="mxpk" data-v="${i}" aria-pressed="${on}">${on ? '이 문제를 골랐어요' : '이 문제 고르기'}</button></div>${mk && on ? `${a ? `<h3>(a) 채점하기</h3><p class="sm mu">한 줄에 2점이에요. 까닭까지 썼으면 2점, 말만 꺼냈으면 1점이에요.</p>${pt(a, 'p', i)}<h3>(b) 채점하기</h3>` : ''}${csUse(cs)}${LV20(x)}${more('본보기 답안 보기', `${cs ? '<p>사례를 넣기 전의 뼈대예요. 위의 세 가지를 넣었는지도 확인하세요.</p>' : ''}${full(x)}`)}${mxPts(a ? `p${i}.b` : `e${i}`, 20, C[a ? `p${i}.b` : `e${i}`])}${rpB('wr|' + id)}` : ''}</div>`; }).join('');
 }
@@ -1949,13 +2203,15 @@ function mxView() {
   if (tq) return tqView(); const M = S.mx; if (!M || M.off) return mxList(); if (M.st === 'end') return mxEnd();
   const L = mxSec(M), i = Math.min(M.tab, L.length - 1), mk = M.st === 'mark', nx = i < L.length - 1;
   const tabs = id => L.length < 2 ? '' : `<div class="row" role="group" aria-label="시험지 부분"${id ? '' : ' style="margin-top:6px"'}>${L.map((x, j) => `<button class="chip" data-a="mxtab" data-v="${j}" aria-pressed="${i === j}">${j + 1}부 ${x.t} ${x.m}점</button>`).join('')}</div>`;
-  return `<section class="w"><div class="study ${M.s}"><div class="row mxh"><button class="b s q bk" data-a="mxback">뒤로</button>${mk ? `<b class="tn" id="mxg" role="status">${mxAll(M)} / ${mxTot(M)}점</b>` : `<b class="tn" data-mc role="timer">${mxClk()}</b>`}</div><div class="gap" style="gap:6px"><p class="sm"><span class="nm">${nmW(M.s)}</span> · ${mxRN(M.s, M.r)} · ${mxTot(M)}점 · ${hm(M.lim)}</p><h1 style="font-size:30px">${M.fin ? `${M.fin.n}회독 최종 테스트${mk ? ' 채점' : ''}` : mk ? '모의고사 채점' : '가상 모의고사'}</h1></div>${mk && !i ? `<p>${M.used}분 걸렸어요. 부분마다 채점하고 마지막에 결과를 봐요. 중간에 나가도 매긴 점수는 남아 있어요.</p>${mxHow(M, 1)}` : ''}${tabs(1)}<div><h2>${L.length > 1 ? `${i + 1}부 ` : ''}${L[i].t} <span class="sm mu" style="font-weight:500">${L[i].m}점 · ${L[i].d}</span></h2></div>${mxPart(M, L[i].k)}<div class="row">${nx ? `<button class="b p" data-a="mxtab" data-v="${i + 1}">${i + 2}부로 넘어가기</button>` : ''}${mk ? `<button class="b${nx ? '' : ' p'}" data-a="mxend">채점 끝내고 결과 보기</button>` : `<button class="b${nx ? '' : ' p'}" data-a="mxsub">다 풀었어요, 제출하기</button>`}</div></div></section>`;
+  return `<section class="w"><div class="study ${M.s}"><div class="row mxh"><button class="b s q bk" data-a="mxback">뒤로</button>${mk ? `<b class="tn" id="mxg" role="status">${mxAll(M)} / ${mxTot(M)}점</b>` : `<b class="tn" data-mc role="timer">${mxClk()}</b>`}</div><div class="gap" style="gap:6px"><p class="sm"><span class="nm">${nmW(M.s)}</span> · ${mxRN(M.s, M.r)} · ${mxTot(M)}점 · ${hm(M.lim)}</p><h1 style="font-size:30px">${M.fin ? `${M.fin.n}회독 최종 테스트${mk ? ' 채점' : ''}` : mk ? '모의고사 채점' : '가상 모의고사'}</h1></div>${mk && !i ? `<p>${M.used}분 걸렸어요. 부분마다 채점하고 마지막에 결과를 봐요. 중간에 나가도 매긴 점수는 남아 있어요.</p>${mxHow(M, 1)}` : ''}${tabs(1)}${mk?'':mxFlags(M)}<div><h2>${L.length > 1 ? `${i + 1}부 ` : ''}${L[i].t} <span class="sm mu" style="font-weight:500">${L[i].m}점 · ${L[i].d}${mk?'':' · 권장 '+mxPace(M,i)}</span></h2></div>${mxPart(M, L[i].k)}${mk?'':mxFlags(M)}<div class="row">${nx ? `<button class="b p" data-a="mxtab" data-v="${i + 1}">${i + 2}부로 넘어가기</button>` : ''}${mk ? `<button class="b${nx ? '' : ' p'}" data-a="mxend">채점 끝내고 결과 보기</button>` : `<button class="b${nx ? '' : ' p'}" data-a="mxsub">다 풀었어요, 제출하기</button>`}</div></div></section>`;
 }
 function mxEnd() {
-  const M = S.mx, R = M.res, p = pc1([R.g, R.m]), old = (S.mxh || []).slice(0, -1).filter(x => x.s === M.s).pop(), bad = (M.Q.mc || []).map((x, i) => [mxQ(x), M.a[i]]).filter(([q, g]) => g !== q.r);
-  return `<section class="w"><div class="study ${M.s}"><div><button class="b s q bk" data-a="mxback">뒤로</button></div><div class="gap" style="gap:6px"><p class="sm"><span class="nm">${nmW(M.s)}</span> · ${mxRN(M.s, M.r)}</p><h1 class="tn" style="font-size:40px">${R.g} / ${R.m}점</h1><p>${p}%, NCUK 등급 구간으로는 <b>${band(p)}</b>에 해당해요. ${M.used}분 걸렸고 기준은 ${M.lim}분이에요.${old ? ` 지난번 이 과목은 ${Math.round(old.g / old.m * 100)}%였어요.` : ''}</p></div>${M.fin ? finNx() : ''}
+  const M = S.mx, R = M.res, p = pc1([R.g, R.m]), old = (S.mxh || []).slice(0, -1).filter(x => x.s === M.s && x.r===M.r && x.h===M.h && x.m===R.m).pop(), bad = (M.Q.mc || []).map((x, i) => [mxQ(x), M.a[i]]).filter(([q, g]) => g !== q.r);
+  return `<section class="w"><div class="study ${M.s}"><div><button class="b s q bk" data-a="mxback">뒤로</button></div><div class="gap" style="gap:6px"><p class="sm"><span class="nm">${nmW(M.s)}</span> · ${mxRN(M.s, M.r)}</p><h1 class="tn" style="font-size:40px">${R.g} / ${R.m}점</h1><p>${p}%, NCUK 등급 구간으로는 <b>${band(p)}</b>에 해당해요. ${M.used}분 걸렸고 기준은 ${M.lim}분이에요.${old ? ` 같은 범위와 길이의 지난 시험은 ${Math.round(old.g / old.m * 100)}%였어요.` : ''}</p></div>${M.fin ? finNx() : ''}
   <div class="sec"><h2>부분별 점수</h2>${mxSec(M).map((x, i) => `<div class="tr ${M.s}" style="grid-template-columns:6em minmax(0,1fr) auto"><span>${x.t}</span><span class="tk"><i style="width:${R.p[i] / x.m * 100}%"></i></span><span class="sm">${R.p[i]}/${x.m}</span></div>`).join('')}</div>
-  ${R.w.length ? `<div class="sum sec"><h2>다시 볼 단원</h2><p>점수를 가장 많이 놓친 순서예요.</p><div class="row">${R.w.slice(0, 6).map(([u, n]) => `<button class="b s" data-a="unit" data-v="${u}">${BY[u].t} −${n}점</button>`).join('')}</div><p class="sm mu">틀린 객관식과 답만 적는 문제는 내일부터 복습에, 놓친 풀이는 3일 뒤에 다시 나와요.</p></div>` : '<div class="ans r"><p><b>객관식과 채점표에서 놓친 점수가 없어요.</b></p></div>'}
+  ${M.pk.length<mxPN(M)?'<p class="ans x">선택하지 않은 에세이는 0점이에요. 단원별 분석에서는 제외했어요.</p>':''}
+  ${R.w.length ? `<div class="sum sec"><h2>다시 볼 단원</h2><p>놓친 점수가 많은 순서예요. 자료 해석과 쓰기, 에세이는 첫 번째 관련 단원에 합산했어요.</p><div class="row">${R.w.slice(0, 6).map(([u, n]) => `<button class="b s" data-a="unit" data-v="${u}">${BY[u].t} −${n}점</button>`).join('')}</div><p class="sm mu">틀린 객관식과 답만 적는 문제는 내일부터 복습에, 놓친 풀이는 3일 뒤에 다시 나와요.</p></div>` : R.g===R.m?'<div class="ans r"><p><b>만점이에요.</b></p></div>':''}
+  ${(M.Q.sh||[]).some((x,i)=>x.p.some((p,j)=>!mxSh(M,i,j)))?`<details class="more"><summary>계산·짧은 풀이 오답 보기</summary><div class="gap">${M.Q.sh.map((x,i)=>x.p.map((p,j)=>mxSh(M,i,j)?'':`<div class="ex"><p>${i+1}번 · ${mxShP(M,i,j)}/2점</p><p lang="en">${x.q} ${p.q||''}</p><p>내 답 ${esc(M.sa?.[i+'.'+j]||'미응답')} · 정답 <b>${m1(p.a)}</b></p><p class="mu">${p.how||''}</p></div>`).join('')).join('')}</div></details>`:''}
   ${bad.length ? `<details class="more"><summary>틀린 객관식 ${bad.length}개 보기</summary><div class="gap">${bad.map(([q, g]) => `<div class="ex"><p class="sm nm">${BY[q.u].t}</p><p lang="en"><b>${q.q}</b></p><p>정답: <b>${q.o[q.r]}</b>${g === undefined ? '' : `<span class="mu"> · 내 답: ${q.o[g]}</span>`}</p><p class="mu">${q.how}</p></div>`).join('')}</div></details>` : ''}${mxNote(M.s, M.r)}<div class="row"><button class="b p" data-a="mxback">모의고사 목록으로</button></div></div></section>`;
 }
 function mxList() {
@@ -1963,8 +2219,8 @@ function mxList() {
   const us = UNITS.filter(u => u.s === s && mxIn(u, r)), ok = us.filter(okd).length, P = mxDr(), L = mxSec(P), H = (S.mxh || []).filter(x => SK.includes(x.s)).slice(-8).reverse();
   return `<section class="w gap" style="gap:30px"><div class="gap" style="gap:6px"><h1>모의고사</h1><p class="mu">시간을 재고 시험지 한 부를 통째로 푼 다음, 채점 기준으로 점수를 매겨요. 시험지는 시작할 때마다 새로 짜요. 안 나왔던 문제부터 넣고, 같은 유형이 다시 나오면 숫자나 상황을 바꿔요.</p></div>
   ${S.mx ? `<div class="start gap"><p><b>${SUBJECTS[S.mx.s].ko} 모의고사를 채점하던 중이에요.</b> 새로 시작하면 이 기록은 사라져요.</p><div><button class="b p" data-a="mxgo">이어서 채점하기</button></div></div>` : ''}
-  <div class="mock gap" style="gap:16px"><h2>가상 모의고사</h2><div class="row" role="group" aria-label="과목">${SK.map(k => chip('mxs', k, SUBJECTS[k].ko, k === s)).join('')}</div><div class="row" role="group" aria-label="범위">${mxR(s).map(([k, t]) => chip('mxr', k, t, k === r)).join('')}</div><div class="row" role="group" aria-label="길이">${chip('mxl', 0, '전체 길이', !h)}${chip('mxl', 1, '절반 길이', !!h)}</div>
-  <div><p style="font-size:22px;font-weight:600">${mxTot(P)}점 · ${hm(P.lim)}</p><ul class="lines">${L.map((x, i) => `<li><b>${L.length > 1 ? `${i + 1}부 ` : ''}${x.t} ${x.m}점</b> ${x.d}</li>`).join('')}</ul></div>
+  <div class="mock gap" style="gap:16px"><h2>가상 모의고사</h2><p class="sm mu">새 유형 30개를 7과목에 나눠 넣었어요. 과목과 범위에 따라 나오는 문제가 달라요. 시험 중 ☆ 다시 보기를 누르면 제출 전에 그 문제로 돌아갈 수 있어요.</p><div class="row" role="group" aria-label="과목">${SK.map(k => chip('mxs', k, SUBJECTS[k].ko, k === s)).join('')}</div><div class="row" role="group" aria-label="범위">${mxR(s).map(([k, t]) => chip('mxr', k, t, k === r)).join('')}</div><div class="row" role="group" aria-label="길이">${chip('mxl', 0, '전체 길이', !h)}${chip('mxl', 1, '절반 길이', !!h)}</div>
+  <div><p style="font-size:22px;font-weight:600">${mxTot(P)}점 · ${hm(P.lim)}</p>${P.shortfall?'<p>기준 배점 조합이 없어 표시된 실제 총점으로 채점해요.</p>':''}<ul class="lines">${L.map((x, i) => `<li><b>${L.length > 1 ? `${i + 1}부 ` : ''}${x.t} ${x.m}점</b> ${x.d} · 권장 ${mxPace(P,i)}</li>`).join('')}</ul></div>
   ${ok < us.length / 2 ? `<p class="sm">이 범위 ${us.length}단원 가운데 ${ok}단원을 통과했어요. 절반은 넘긴 다음에 보면 결과가 더 쓸모 있어요. 지금 봐도 돼요.</p>` : ''}<p class="sm mu">노트, 펜, 계산기를 준비하세요. 시작하면 시계가 멈추지 않아요. 화면을 닫았다가 다시 열어도 이어서 볼 수 있어요.</p>${mxHow(P)}<div><button class="b p" data-a="mxnew">시험 시작하기</button></div></div>${mxNote(s, r)}
   ${H.length ? `<div><h2>지난 결과</h2>${H.map(x => `<div class="tr ${x.s}" style="padding:7px 0;grid-template-columns:8.5em minmax(0,1fr) auto"><span class="sm">${x.d.slice(5).replace('-', '/')} <span class="nm">${nmW(x.s)}</span><br><span class="mu">${mxRN(x.s, x.r)}${x.h ? ', 절반' : ''}</span></span><span class="tk"><i style="width:${x.g / x.m * 100}%"></i></span><span class="sm">${+x.g}/${+x.m} · ${band(Math.round(x.g / x.m * 100))}</span></div>`).join('')}</div>` : ''}
   <div class="gap"><h2>짧게 연습하기</h2><div class="duo">${mock()}${handBox()}${geoBox()}${tqBox()}</div></div></section>`;
@@ -1972,7 +2228,7 @@ function mxList() {
 /* ---------- 회독 화면, 최종 테스트, 다음 회독 줄이기 ----------
    최종 테스트는 세 과목이 50점씩 150점, 한 과목에 60분. 과목마다 다른 날에 봐도 된다.
    틀은 mxSet과 같은 순서: [객관식, 손 문제, 과학 쓰기, 자료, (a)(b), 에세이, 시간, 짧은 풀이] */
-const FINX = { math: [0, 40, 0, 0, 0, 0, 60, 10], tech: [4, 34, 0, 0, 0, 0, 60, 12], fm: [0, 38, 0, 0, 0, 0, 60, 12], chem: [14, 24, 1, 0, 0, 0, 60, 6], bio: [14, 24, 1, 0, 0, 0, 60, 6], econ: [12, 10, 0, 1, 0, 2, 60, 0], biz: [10, 0, 0, 1, 0, 2, 60, 0] };
+const FINX = { math: [0, 40, 0, 0, 0, 0, 60, 10], tech: [4, 34, 0, 0, 0, 0, 60, 12], fm: [0, 38, 0, 0, 0, 0, 60, 12], chem: [14, 24, 1, 0, 0, 0, 60, 6], bio: [14, 24, 1, 0, 0, 0, 60, 6], econ: [10, 10, 0, 1, 0, 2, 60, 0], biz: [10, 0, 0, 1, 0, 2, 60, 0] };
 const FIND = { math: '짧은 풀이와 긴 풀이', tech: '객관식, 짧은 풀이, 긴 풀이', fm: '짧은 풀이와 긴 풀이', chem: '객관식, 계산, 서술형, 쓰기', bio: '객관식, 계산, 서술형, 쓰기', econ: '객관식, 서술형, 자료 해석, 에세이 하나', biz: '객관식, 자료 해석, 에세이 하나' };
 const lpBar = P => `<div class="lpp">${P.map(x => `<div class="tr ${x.s}"><span class="nm">${nmW(x.s)}</span><span class="tk"><i style="width:${x.p * 100}%"></i></span><span class="sm">${x.n}/${x.m}단원</span></div>`).join('')}</div>`;
 const cuSay = () => { const t = cuSay0(); const p = cuP().map(x => x.p); return cuOn() && exV() && !cuL().length && Math.max(...p) - Math.min(...p) >= .15 ? '시험이 가까운 과목을 더 하느라 진도가 벌어졌어요. 시험 때문에 생긴 차이라 그대로 둘게요.' : t; }, cuSay0 = () => { const L = cuL(); return !cuOn() ? '따라잡기를 꺼 두었어요. 과목 비율대로만 나눠요.' : L.length ? `<b>${L.map(x => SUBJECTS[x.s].ko).join(', ')}</b> 진도가 처져 있어요. 하루걸러 하루는 그 과목에 집중하고, 다른 날에도 더 자주 넣을게요.` : lpP().some(x => x.n) ? '세 과목이 비슷하게 가고 있어요. 한 과목이 처지면 앱이 알아서 그 과목을 더 넣어요.' : '한 과목이 처지면 앱이 알아서 그 과목을 더 넣어요.'; };
@@ -2038,22 +2294,41 @@ const MACT = {
   tqend() { tq.st = 'mark'; const m = S.tqm = S.tqm || {}; tq.w.forEach((w, i) => { if (tqOk(w, tq.a[i])) delete m[w[0]]; else m[w[0]] = (m[w[0]] || 0) + 1; }); save(); render(); scrollTo(0, 0); },
   tqck(v) { const [i, x] = v.split('|').map(Number), m = S.tqm = S.tqm || {}, k = tq.d[i][0]; tq.ck[i] = x; if (x) delete m[k]; else m[k] = 1; save(); mxY(`[data-a="tqck"][data-v="${v}"]`); },
   mxback() { const M = S.mx, f = M && M.fin; if (M && M.st === 'mark') M.off = 1; else S.mx = null; save(); if (f) return go('lap'); render(); scrollTo(0, 0); },
+  mxflag(v) {
+    const M=S.mx; if(M.st!=='do') return;
+    const a=M.flags||(M.flags={});
+    if(a[v]) delete a[v]; else a[v]=true;
+    save(); render(); app.querySelector(`[data-a=mxflag][data-v="${v}"]`)?.scrollIntoView({block:'center'});
+  },
+  mxjump(v) {
+    const M=S.mx; if(M.st!=='do') return;
+    M.tab=mxSec(M).findIndex(x=>x.k===v.split('.')[0]);
+    save(); render(); app.querySelector(`[data-a=mxflag][data-v="${v}"]`)?.scrollIntoView({block:'start'});
+  },
   mxtab(v) { S.mx.tab = +v; save(); render(); scrollTo(0, 0); },
   mxa(v) { const [i, j] = v.split('|').map(Number), A = S.mx.a; if (S.mx.st !== 'do') return; if (A[i] === j) delete A[i]; else A[i] = j; save(); app.querySelectorAll(`[data-a=mxa][data-v^="${i}|"]`).forEach(b => b.setAttribute('aria-pressed', A[i] === +b.dataset.v.split('|')[1])); },
   mxpk(v) { const M = S.mx, i = +v; if (M.pk.includes(i)) M.pk = M.pk.filter(x => x !== i); else M.pk = M.pk.concat(i).slice(-mxPN(M)); save(); mxY(`[data-a=mxpk][data-v="${v}"]`); },
   mxck(v) { const [k, n] = v.split('|'), c = S.mx.ck; if (c[k] === +n) delete c[k]; else c[k] = +n; save(); app.querySelectorAll(`[data-a=mxck][data-v^="${k}|"]`).forEach(b => b.setAttribute('aria-pressed', c[k] === +b.dataset.v.split('|')[1])); mxSum(); },
   mxsub() { // 제출 전에 비운 것을 한 번 알려 준다
     const M = S.mx, e = M.Q.mc ? M.Q.mc.filter((_, i) => M.a[i] === undefined).length : 0, p = mxPN(M) - M.pk.length, f = () => { M.used = Math.max(1, Math.round((Date.now() - M.t0) / 6e4)); M.st = 'mark'; M.tab = 0; save(); render(); scrollTo(0, 0); };
-    mxT = [e ? `객관식 ${e}문제가 비어 있어요.` : '', (n => n ? `답을 적는 칸이 ${n}개 비어 있어요.` : '')((M.Q.sh || []).reduce((n, x, i) => n + x.p.filter((_, j) => !(M.sa[i + '.' + j] || '').trim()).length, 0)), p > 0 ? `에세이를 ${p}개 더 골라야 해요.` : ''].filter(Boolean).join(' '); lvAsk(f, 0, 'mxsub');
+    mxT = [Object.keys(M.flags||{}).length ? `다시 보려고 표시한 문제가 ${Object.keys(M.flags).length}개 있어요.` : '', e ? `객관식 ${e}문제가 비어 있어요.` : '', (n => n ? `답을 적는 칸이 ${n}개 비어 있어요.` : '')((M.Q.sh || []).reduce((n, x, i) => n + x.p.filter((_, j) => !(M.sa[i + '.' + j] || '').trim()).length, 0)), p > 0 ? `에세이를 ${p}개 더 골라야 해요.` : ''].filter(Boolean).join(' '); lvAsk(f, 0, 'mxsub');
   },
   mxend() {
     const M = S.mx; if (M.st !== 'mark') return; const w = {}, add = (u, n) => { if (n > 0) w[u] = (w[u] || 0) + n; };
     (M.Q.mc || []).forEach((x, i) => { const q = mxQ(x), k = x[0], ok = M.a[i] === q.r, st = S.stat[q.u] = S.stat[q.u] || [0, 0]; st[0]++; if (ok) st[1]++; S.seen[k] = (S.seen[k] || 0) + 1; if (!ok) { S.wrong[k] = { due: day(1), step: 0, n: (S.wrong[k]?.n || 0) + 1 }; add(q.u, 1); } });
     (M.Q.sh || []).forEach((x, i) => { const u = x.k.split(':')[0], st = S.stat[u] = S.stat[u] || [0, 0], ls = x.p.reduce((n, _, j) => n + 2 - mxShP(M, i, j), 0), ok = x.p.every((_, j) => mxSh(M, i, j)); st[0]++; if (ok) st[1]++; else S.wrong[x.k] = { due: day(1), step: 0, n: (S.wrong[x.k]?.n || 0) + 1 }; add(u, ls); });
     (M.Q.hq || []).forEach(([id, sd], i) => { const h = hqA(id, sd), o = S.hq[id] || { n: 0, h: [] }; let g = 0; h.p.forEach((p, a) => { const l = []; p.c.forEach((c, j) => { const v = M.ck[`h${i}.${a}.${j}`] || 0; g += v; add(p.u, c[0] - v); if (v < c[0]) l.push(j); }); const k = id + '.' + a; if (l.length) S.hl[k] = { l, due: day(HG[0]), s: 0 }; else delete S.hl[k]; }); S.hq[id] = { n: o.n + 1, d: day(), h: o.h.concat([[day(), g]]).slice(-6) }; });
+    const coreLoss={...w};
+    const earned=(c,i)=>Object.entries(M.ck).reduce((n,[k,v])=>n+(k.startsWith(c+i+'.')||k===c+i?v:0),0);
+    (M.Q.sw||[]).forEach((id,i)=>add(WR[id].u[0],wM(WR[id])-earned('s',i)));
+    (M.Q.d||[]).forEach((x,i)=>{
+      const id=x.split('|')[0], us=DG[id]?DG[id][1]:WR[id].u;
+      add(us[0],wM({kind:'d',qs:mxD1(x).qs})-earned('d',i));
+    });
+    for(const i of M.pk) add(WR[(M.Q.e||M.Q.p)[i]].u[0],(M.Q.e?20:30)-earned(M.Q.e?'e':'p',i));
     M.res = { g: mxAll(M), m: mxTot(M), p: mxSec(M).map(x => mxGot(M, x.k)), w: Object.entries(w).sort((a, b) => b[1] - a[1]).slice(0, 8) }; M.st = 'end';
     if (M.fin) { // 에세이, 자료 해석, 쓰기에서 60%를 못 받은 단원도 잃은 것으로 센다
-      const wa = { ...w }, got = (c, i) => Object.entries(M.ck).reduce((n, [k, v]) => n + (k[0] === c && +k.slice(1).split('.')[0] === i ? v : 0), 0), lose = (us, g, m) => { if (g < m * .6) for (const u of us) wa[u] = (wa[u] || 0) + Math.max(2, m - g); };
+      const wa = { ...coreLoss }, got = (c, i) => Object.entries(M.ck).reduce((n, [k, v]) => n + (k[0] === c && +k.slice(1).split('.')[0] === i ? v : 0), 0), lose = (us, g, m) => { if (g < m * .6) for (const u of us) wa[u] = (wa[u] || 0) + Math.max(2, m - g); };
       (M.Q.d || []).forEach((x, i) => { const id = x.split('|')[0]; lose(DG[id] ? DG[id][1] : WR[id].u, got('d', i), wM({ kind: 'd', qs: mxD1(x).qs })); });
       (M.Q.sw || []).forEach((id, i) => lose(WR[id].u, got('s', i), wM(WR[id]))); for (const i of M.pk) lose(WR[(M.Q.e || M.Q.p)[i]].u, got(M.Q.e ? 'e' : 'p', i), M.Q.e ? 20 : 30);
       M.res.wa = wa;
