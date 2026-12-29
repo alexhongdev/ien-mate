@@ -2477,9 +2477,9 @@ function mxList() {
   const us = UNITS.filter(u => u.s === s && mxIn(u, r)), ok = us.filter(okd).length, P = mxDr(), L = mxSec(P), H = (S.mxh || []).filter(x => SK.includes(x.s)).slice(-8).reverse();
   return `<section class="w gap" style="gap:30px"><div class="gap" style="gap:6px"><h1>모의고사</h1><p class="mu">시간을 재고 시험지 한 부를 통째로 푼 다음, 채점 기준으로 점수를 매겨요. 시험지는 시작할 때마다 새로 짜요. 안 나왔던 문제부터 넣고, 같은 유형이 다시 나오면 숫자나 상황을 바꿔요.</p></div>
   ${S.mx ? `<div class="start gap"><p><b>${SUBJECTS[S.mx.s].ko} 모의고사를 채점하던 중이에요.</b> 새로 시작하면 이 기록은 사라져요.</p><div><button class="b p" data-a="mxgo">이어서 채점하기</button></div></div>` : ''}
-  <div class="mock gap" style="gap:16px"><h2>가상 모의고사</h2><p class="sm mu">새 유형 30개를 7과목에 나눠 넣었어요. 과목과 범위에 따라 나오는 문제가 달라요. 시험 중 ☆ 다시 보기를 누르면 제출 전에 그 문제로 돌아갈 수 있어요.</p><div class="row" role="group" aria-label="과목">${SK.map(k => chip('mxs', k, SUBJECTS[k].ko, k === s)).join('')}</div><div class="row" role="group" aria-label="범위">${mxR(s).map(([k, t]) => chip('mxr', k, t, k === r)).join('')}</div><div class="row" role="group" aria-label="길이">${chip('mxl', 0, '전체 길이', !h)}${chip('mxl', 1, '절반 길이', !!h)}</div>
+  <div class="mock gap" style="gap:16px"><h2>가상 모의고사</h2><p class="sm mu">시험 중 ☆ 다시 보기를 누르면 제출 전에 그 문제로 돌아갈 수 있어요.</p><div class="row" role="group" aria-label="과목">${SK.map(k => chip('mxs', k, SUBJECTS[k].ko, k === s)).join('')}</div><div class="row" role="group" aria-label="범위">${mxR(s).map(([k, t]) => chip('mxr', k, t, k === r)).join('')}</div><div class="row" role="group" aria-label="길이">${chip('mxl', 0, '전체 길이', !h)}${chip('mxl', 1, '절반 길이', !!h)}</div>
   <div><p style="font-size:22px;font-weight:600">${mxTot(P)}점 · ${hm(P.lim)}</p>${P.shortfall?'<p>기준 배점 조합이 없어 표시된 실제 총점으로 채점해요.</p>':''}<ul class="lines">${L.map((x, i) => `<li><b>${L.length > 1 ? `${i + 1}부 ` : ''}${x.t} ${x.m}점</b> ${x.d} · 권장 ${mxPace(P,i)}</li>`).join('')}</ul></div>
-  ${ok < us.length / 2 ? `<p class="sm">이 범위 ${us.length}단원 가운데 ${ok}단원을 통과했어요. 절반은 넘긴 다음에 보면 결과가 더 쓸모 있어요. 지금 봐도 돼요.</p>` : ''}<p class="sm mu">노트, 펜, 계산기를 준비하세요. 시작하면 시계가 멈추지 않아요. 화면을 닫았다가 다시 열어도 이어서 볼 수 있어요.</p>${mxHow(P)}<div><button class="b p" data-a="mxnew">시험 시작하기</button></div></div>${mxNote(s, r)}
+  ${ok < us.length / 2 ? `<p class="sm">이 범위 ${us.length}단원 가운데 ${ok}단원을 통과했어요. 절반은 넘긴 다음에 보면 결과가 더 쓸모 있어요. 지금 봐도 돼요.</p>` : ''}<p class="sm mu">노트, 펜, 계산기를 준비하세요. 시험 중에도 시간은 계속 흘러요. 다른 메뉴로 나갈 때 종료를 확인하면 답안은 저장되지 않아요.</p>${mxHow(P)}<div><button class="b p" data-a="mxnew">시험 시작하기</button></div></div>${mxNote(s, r)}
   ${H.length ? `<div><h2>지난 결과</h2>${H.map(x => `<div class="tr ${x.s}" style="padding:7px 0;grid-template-columns:8.5em minmax(0,1fr) auto"><span class="sm">${x.d.slice(5).replace('-', '/')} <span class="nm">${nmW(x.s)}</span><br><span class="mu">${mxRN(x.s, x.r)}${x.h ? ', 절반' : ''}</span></span><span class="tk"><i style="width:${x.g / x.m * 100}%"></i></span><span class="sm">${+x.g}/${+x.m} · ${band(Math.round(x.g / x.m * 100))}</span></div>`).join('')}</div>` : ''}
   <div class="gap"><h2>짧게 연습하기</h2><div class="duo">${mock()}${handBox()}${geoBox()}${tqBox()}</div></div></section>`;
 }
@@ -3390,7 +3390,7 @@ const hvOn = () => view === 'hand' && !ses && (hr ? hr.i < hr.ks.length : !!S.hv
 const hvEnd = () => { if (view === 'mx') { S.mx = null; save(); } else if (hr) hr = null; else { S.hv = null; save(); } };
 function lvMsg(act) {
   if (act === 'mxsub') return ['시험지를 제출할까요?', `${mxT ? mxT + ' ' : ''}제출하면 답을 더 고칠 수 없고, 바로 채점으로 넘어가요.`, '', '제출할게요'];
-  if (mxOn()) return act === 'lkask' ? null : ['모의고사를 보던 중이에요', '지금 그만두면 고른 답과 잰 시간이 모두 사라지고, 이어서 볼 수 없어요.', '그래도 그만둘까요?', '그만둘게요'];
+  if (mxOn()) return act === 'lkask' ? null : ['지금 나가면 시험이 끝나요', '이번 시험의 답안과 점수는 저장되지 않아요. 나중에 이어서 풀 수 없어요.', '그래도 나갈까요?', '나갈게요'];
   if (hvOn()) return act === 'lkask' ? null : hr ? ['놓친 부분을 다시 쓰던 중이에요', `${hr.ks.length}개 중 ${hr.i}개를 확인했고, 거기까지는 저장돼 있어요. 남은 것은 다음에 다시 나와요.`, '그래도 그만둘까요?', '그만둘게요']
     : S.hv.st === 'mark' ? ['채점하던 중이에요', '지금 그만두면 매긴 점수가 남지 않고, 이어서 채점할 수도 없어요.', '그래도 그만둘까요?', '그만둘게요']
     : ['시험형 문제를 풀던 중이에요', '지금 그만두면 이어서 풀 수 없고, 잰 시간도 사라져요. 다음에는 처음부터 다시 풀어요.', '그래도 그만둘까요?', '그만둘게요'];
@@ -3407,7 +3407,7 @@ function lvMsg(act) {
   return ['문제를 풀던 중이에요', `${n ? `${ses.qs.length}문제 중 ${n}문제를 풀었어요. ` : ''}지금 나가면 이어서 풀 수 없고, 다음에는 1번부터 새로 시작해요.${n > ses.n ? ' 틀린 문제는 오답 목록에 남아 있어요.' : ''}`];
 }
 function lvAsk(yes, no, act) { // 물어볼 것이 없으면 바로 나간다
-  if (document.getElementById('lvp')) return; if (ses && ses.k === 'fc' && ses.step === 'fc' && act !== 'lkask') return fcLeave(yes, no); const m = lvMsg(act); if (!m) return yes(); if (hvOn() || mxOn() && act !== 'mxsub' && act !== 'lkask') { const f = yes; yes = () => { hvEnd(); f(); }; }
+  if (document.getElementById('lvp')) return; if (ses && ses.k === 'fc' && ses.step === 'fc' && act !== 'lkask') return fcLeave(yes, no); const m = lvMsg(act); if (!m) return yes(); if (hvOn() || mxOn() && act !== 'mxsub' && act !== 'lkask' && act !== 'mxback') { const f = yes; yes = () => { hvEnd(); f(); }; }
   const was = document.activeElement;
   document.body.insertAdjacentHTML('beforeend', `<div id="lvp" class="lvp" role="alertdialog" aria-modal="true" aria-labelledby="lvh" aria-describedby="lvt"><div><h2 id="lvh">${m[0]}</h2><p id="lvt">${m[1]}</p>${m[2] === '' ? '' : `<p><b>${m[2] || '그래도 나갈까요?'}</b></p>`}<div class="row"><button class="b p" id="lvn">아니요, 계속할게요</button><button class="b" id="lvy">네, ${m[3] || '나갈게요'}</button></div></div></div>`);
   app.inert = true; const e = document.getElementById('lvp'), end = f => { e.remove(); app.inert = !!document.getElementById('lkp'); f && f(); };
@@ -3424,7 +3424,7 @@ app.addEventListener('click', e => {
   // 가린 칸을 정확히 눌렀을 때만 보여 준다. 키보드로 누르면 detail이 0이다
   const pk = e.target.closest('[data-a=peek]'); if (pk) { if (e.detail && !e.target.closest(wd.h === 'ko' ? '.wk' : '.we')) return; pk.setAttribute('aria-expanded', pk.classList.toggle('on')); return; }
   if (!e.target.closest('button,a,input,label')) { const r = e.target.closest('.un.tap'), t = r && r.querySelector('button,input'); if (t) return t.click(); } // 단원은 줄 어디를 눌러도 열린다
-  const b = e.target.closest('[data-a]'); if (b && !b.disabled) { const f = () => ACT[b.dataset.a](b.dataset.v, b); LVA[b.dataset.a] ? lvAsk(f, 0, b.dataset.a) : f(); } });
+  const b = e.target.closest('[data-a]'); if (b && !b.disabled) { if (mxOn() && b.dataset.a === 'go' && b.dataset.v === 'mx') return; const f = () => ACT[b.dataset.a](b.dataset.v, b); LVA[b.dataset.a] ? lvAsk(f, 0, b.dataset.a) : f(); } });
 app.addEventListener('change', e => {
   if (e.target.id === 'vrt') { if (/^\d\d:\d\d$/.test(e.target.value)) { vrSet({ t: e.target.value }); document.getElementById('vrt')?.focus({ preventScroll: true }); } return; }
   if (e.target.id === 'rdt') { if (/^\d\d:\d\d$/.test(e.target.value)) { S.rd = { ...S.rd, t: e.target.value }; save(); const y = scrollY; render(); scrollTo(0, y); document.getElementById('rdt')?.focus({ preventScroll: true }); } return; }
