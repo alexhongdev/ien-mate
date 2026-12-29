@@ -4,11 +4,16 @@
 const db = (k, m, v, n = 'oreumak-n') => Promise.race([new Promise(f => { try { const q = indexedDB.open(n, 1); q.onupgradeneeded = () => q.result.createObjectStore('k'); q.onerror = q.onblocked = () => f(null); q.onsuccess = () => { const d = q.result, x = d.transaction('k', m), r = m === 'readonly' ? x.objectStore('k').get(k) : x.objectStore('k').put(v, k); x.oncomplete = () => { d.close(); f(r.result); }; x.onerror = x.onabort = () => { d.close(); f(null); }; }; } catch (e) { f(null); } }), new Promise(f => setTimeout(f, 1500, null))]);
 const get = (k, n) => db(k, 'readonly', 0, n), put = (k, v) => db(k, 'readwrite', v);
 const show = x => self.registration.showNotification(x.t, { body: x.b, tag: x.k, icon: 'icon-512.png', badge: 'icon-180.png', lang: 'ko', data: { u: x.u || 'today' }, renotify: true });
+/* 다른 기기에서 알림을 바꿨으면 이 기기의 목록은 옛것이다. 신호를 받으면 묶음(ng {g 묶음, k 열쇠, u 서버})의 최신 목록을 받아 열쇠로 푼다. 못 받으면 이 기기의 목록을 쓴다 */
+const un64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+const far = async l => { try { const g = await get('ng'); if (!g?.g) return l; const r = await fetch(g.u + '/list', { method: 'POST', body: JSON.stringify({ g: g.g }), signal: AbortSignal.timeout(6000) }), d = await r.json(); if (!d.b) return l;
+  const x = un64(d.b), k = await crypto.subtle.importKey('raw', un64(g.k), 'AES-GCM', false, ['decrypt']), L = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: x.slice(0, 12) }, k, x.slice(12)))); if (!Array.isArray(L)) return l; await put('nt', L); return L; } catch (e) { return l; } };
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('push', e => e.waitUntil((async () => {
-  const [l1, tt, arm, bk, st] = await Promise.all(['nt', 'ntt', 'arm', 'bk', 'st'].map(k => get(k))), T = Date.now(), n = Math.floor(T / 6e4), l = l1 || await get('nt', 'oreumak');
+  const [l1, tt, arm, bk, st] = await Promise.all(['nt', 'ntt', 'arm', 'bk', 'st'].map(k => get(k))), T = Date.now(), n = Math.floor(T / 6e4), l0 = l1 || await get('nt', 'oreumak');
   if (tt && T - tt < 6e4) { await put('ntt', 0); return show({ k: 'test', t: 'IEN Mate', b: '알림이 잘 와요. 정한 시각에 이렇게 알려 줄게요.' }); }
+  const l = arm && T - arm.id < 4 * 36e5 ? l0 : await far(l0); // 잠근 동안에는 이 기기의 목록이 최신이고, 신호가 몇 초마다 온다
   const L = (Array.isArray(l) ? l : []).filter(x => x.a <= n + 1 && x.a > n - 60), m = Math.max(...L.map(x => x.a)), D = L.filter(x => x.a === m), due = D.length && m >= n - 1 && st?.nt !== m; // due: 방금 때가 된 정해진 알림
   if (arm && T - arm.id < 4 * 36e5) {
     const vis = (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).some(c => c.visibilityState === 'visible');

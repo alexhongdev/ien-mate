@@ -184,7 +184,7 @@ function svTake(d, how) {
   own(S); const no = !S.cfg;
   if (how || wt(d) < wt(S)) bakPut(S, how === 'first' ? '로그인하기 전' : '다른 기기의 기록을 받기 전');
   if (how) { const n = how === 'first' ? mgFirst(S, d) : d.rev > S.rev ? mg(d, S) : mg(S, d); n.rev = Math.max(d.rev, S.rev); n.vv = d.vv || {}; adopt(n); save(); } else { adopt(d); LS('oreumak', S); mirror(); }
-  if (no && S.cfg && lkRdy && view === 'setup' && !ses) { fbM = ''; view = 'today'; try { history.replaceState(null, '', '#today'); } catch (e) {} render(); scrollTo(0, 0); return; } // 첫 화면을 보는 동안 기록이 왔다
+  ntSoon(); if (no && S.cfg && lkRdy && view === 'setup' && !ses) { fbM = ''; view = 'today'; try { history.replaceState(null, '', '#today'); } catch (e) {} render(); scrollTo(0, 0); return; } // 첫 화면을 보는 동안 기록이 왔다
   svDraw();
 }
 // 시험 날짜가 하나뿐이던 때의 설정: 세 과목에 똑같이 넣는다
@@ -238,7 +238,7 @@ async function cloudOn(use, only) {
     dbRef = db.collection('data/users/' + id).doc('oreumak'); wrCloud(db.collection('data/users/' + id + '/lists/writing'));
     dbRef.onSnapshot(onSnap = s => {
       if (s.metadata && (s.metadata.fromCache || s.metadata.hasPendingWrites)) return;
-      const d = s.exists ? s.data() : null, first = !canCloud, b = sy(); canCloud = true;
+      const d = s.exists ? s.data() : null, first = !canCloud, b = sy(); canCloud = true; ntSoon();
       if (first) { sv.st = d ? 'cloud' : sv.st; svNote(); user.can?.('data.write').then(x => { if (x === false) { noW = 1; sv.st = 'local'; svNote(); } }).catch(() => {}); }
       if (!d) { if (first && S.rev) push(); return; }
       if (d.rev === pushed || saving) return; // 방금 내가 올린 것. 올리는 중에 온 것은 올리면서 합친다
@@ -782,7 +782,7 @@ function cellBox() {
 // 1회독: 고른 범위의 단원을 모두 한 번 통과하는 데 드는 칸과 날짜. 과목 비율대로 나눠서 센다
 let lapN = 0, lapOp = 0, lapMsg = ''; // 0이면 지금 하루 칸 수
 const lapO = () => ({ d: 5, mb: S.cfg.base ? 1 : 0, eb: eb() ? 1 : 0, gb: SK.some(s => s !== MS && s !== 'econ' && bOn(s)) ? 1 : 0, ...(S.cfg.lap || {}), r: String(rng()), w: rdR(), d: 7 - rdR().length }); // w: 쉬는 요일들. 알림의 요일을 그대로 쓴다
-const lapSet = x => { const { d, w, r, ...o } = lapO(); S.cfg.lap = { ...o, ...(S.cfg.lap?.d ? { d: S.cfg.lap.d } : {}), ...x }; };
+const lapSet = x => { S.cfg.lap = { ...S.cfg.lap, ...x }; }, lapB = k => { if (S.cfg.lap) delete S.cfg.lap[k]; }; // 기초를 켜고 끄면 날짜 계산도 그대로 따라간다
 // 공부 날 q일치를 끝내는 날이 오늘부터 며칠째인지. 쉬는 요일 w는 건너뛰고, 오늘은 f만큼만 쓸 수 있다
 function lapDays(q, w, f) {
   if (q <= 1e-9) return 0; const sz = 7 - w.length; let d = new Date().getDay(), n = 1; if (!w.includes(d)) q -= f;
@@ -989,7 +989,8 @@ const rdO = () => ({ t: '20:00', ...(S.rd || {}), r: rdR() }), vrO = () => { con
 const dRest = () => rdR().includes(new Date().getDay());
 const dSay = (n = '') => { const r = rdR(), c = n ? ` 하루 ${n}칸씩` : ''; return !r.length ? n ? `쉬는 날 없이 매일 ${n}칸씩` : '매일' : r.length === 1 ? `${rsSay(r)}만 쉬고${c}` : r.length === 2 ? `${rsSay(r)}은 쉬고${c}` : `${WDO.filter(i => !r.includes(i)).map(i => WD[i]).join('·')}요일에만${c}`; };
 const rdChips = () => `<div class="row" role="group" aria-label="공부하는 날" style="gap:8px">${WDO.map(i => `<button type="button" class="chip" data-a="rdd" data-v="${i}" aria-pressed="${!rdR().includes(i)}">${WD[i]}</button>`).join('')}</div>`;
-const rdNote = () => rdO().in || PU && ntOn() ? '' : PU && (ntCan || ntAdd) ? `<div class="ppn" id="rdn"><div><p><b>공부할 시간에 알림을 받으세요.</b></p><p>한 번만 켜면 앱을 닫아 두어도 정한 시각에 알려 줘요.</p></div><div class="row"><button class="b p" data-a="rdgo">알림 켜러 가기</button><button class="b s q" data-a="rdin">안 받을래요</button></div></div>` : '';
+const ntMate = () => { if (!PU || !ntHas) return ''; const d = ntD(), on = ntOn(), n = d - (on ? 1 : 0); if (!fbMe()) return FBK && on ? '<p class="sm mu">구글로 로그인하면 휴대폰과 패드의 알림이 이어져서, 한쪽에서 바꿔도 둘 다 바뀌어요.</p>' : ''; if (n > 0) return `<p class="sm">${on ? `같은 계정의 다른 기기 <b>${n}대</b>에도 똑같이 와요.` : `다른 기기 <b>${n}대</b>가 알림을 받고 있어요.`} 시각이나 요일을 어느 기기에서 바꿔도 모두 바뀌어요.</p>`; return on ? '<p class="sm mu">휴대폰이나 패드에서도 받으려면, 그 기기에서 앱을 열고 한 번만 알림을 켜세요. 그다음부터는 어디서 바꿔도 같이 바뀌어요.</p>' : ''; };
+const rdNote = () => PU && !ntOn() && (ntCan || ntAdd) && ntD() && !LS('oreumak-nx') ? `<div class="ppn" id="rdn"><div><p><b>이 기기에서도 알림을 받을까요?</b></p><p>다른 기기에서 알림을 받고 있어요. 이 기기에서 한 번만 켜면, 그다음부터는 어느 기기에서 바꿔도 똑같이 와요.</p></div><div class="row"><button class="b p" data-a="rdgo">알림 켜러 가기</button><button class="b s q" data-a="rdnx">이 기기는 안 받을래요</button></div></div>` : rdO().in || PU && ntOn() ? '' : PU && (ntCan || ntAdd) ? `<div class="ppn" id="rdn"><div><p><b>공부할 시간에 알림을 받으세요.</b></p><p>한 번만 켜면 앱을 닫아 두어도 정한 시각에 알려 줘요.</p></div><div class="row"><button class="b p" data-a="rdgo">알림 켜러 가기</button><button class="b s q" data-a="rdin">안 받을래요</button></div></div>` : '';
 function rdBox() {
   const o = rdO();
   return `<div class="mock gap" id="rdb"><h2>매일 공부 알림</h2><p>정한 시각에 알려 줘요. 그날 공부를 다 했으면 보내지 않아요. 과제 마감도 고른 날 아침 9시에 알려 줘요.</p><label class="f">알릴 시각<input id="rdt" type="time" value="${o.t}" style="max-width:180px"></label><div class="gap" style="gap:8px"><p class="sm">공부하는 날</p>${rdChips()}<p class="sm mu">고른 요일에만 알려 줘요. ${lpNm()}이 끝나는 날도 이 요일로 계산해요.</p>${(L => L.c ? `<p>${dSay(S.level)} 하면 <b>${lapD(L.days)}쯤</b> ${lpNm()}을 끝내요.</p>` : '')(lapCalc(lapO(), S.level))}</div>
@@ -1045,7 +1046,7 @@ const wkGo = o => { wv = { id: '', ed: 0, form: 0, tpl: '', del: 0, said: '', ..
 const KACT = {
   wkgd(v) { const k = view === 'today' ? { ...wv, id: '' } : wv; wg = v; wv = k; go('wguide'); }, wkln(v) { ACT.unit(v); if (ses && EASY[v]) ACT.lv(2); }, // 보고서 쓰는 법은 시험 수준 설명에 있다
   wknew(v) { wkGo({ form: 1, tpl: v || '' }); document.getElementById(v ? 'ad' : 'an')?.focus({ preventScroll: true }); }, wkopen(v) { wkGo({ id: v }); }, wkedit() { wkGo({ id: wv.id, form: 1 }); }, wkcancel() { wkGo({ id: wv.id }); },
-  rdgo() { go('ratio'); document.getElementById('rdb')?.scrollIntoView(); }, rdin() { S.rd = { ...S.rd, in: 1 }; save(); const y = scrollY; render(); scrollTo(0, y); },
+  rdgo() { go('ratio'); document.getElementById('rdb')?.scrollIntoView(); }, rdnx() { LS('oreumak-nx', 1); const y = scrollY; render(); scrollTo(0, y); }, rdin() { S.rd = { ...S.rd, in: 1 }; save(); const y = scrollY; render(); scrollTo(0, y); },
   rdd(v) { const o = rdO(), i = +v, r = o.r.includes(i) ? o.r.filter(x => x !== i) : o.r.concat(i); if (r.length < 7) S.rd = { ...S.rd, r, v: 1 }; save(); const y = scrollY; render(); scrollTo(0, y); app.querySelector(`[data-a=rdd][data-v="${v}"]`)?.focus({ preventScroll: true }); },
   wkseen(v) { S.wk[v].seen = wkTrig(S.wk[v]); save(); render(); app.querySelector('[data-a=wkseen],[data-a=start]')?.focus({ preventScroll: true }); },
   wktick(v) { const o = S.wk[wv.id], x = o.st[+v]; x[2] = x[2] ? 0 : 1; if (x[2]) wkLog(wv.id); else o.done = ''; wv.said = x[2] ? '끝낸 단계로 표시했어요.' : ''; save(); render(); },
@@ -2095,7 +2096,7 @@ const GACT = {
     fbSay('기록을 올리는 중이에요.'); clearTimeout(pushT); if (S.rev > (sy() || 0)) await push(); for (let i = 0; i < 50 && S.rev > (sy() || 0); i++) await new Promise(f => setTimeout(f, 200));
     if (S.rev > (sy() || 0) || Object.values(wrBusy).some(Boolean)) return fbSay('아직 온라인에 못 올린 기록이 있어요. 인터넷에 연결된 다음 다시 눌러 주세요.');
     try { await (await fbLoad()).out(); } catch (e) { return fbSay('로그아웃하지 못했어요. 다시 눌러 주세요.'); }
-    gone = 1; for (const k of ['oreumak', 'oreumak-wr', 'oreumak-sy', 'oreumak-in', 'oreumak-ob', 'oreumak-dv']) try { localStorage.removeItem(k); } catch (e) {} if (ntOn()) await ntStop().catch(() => {}); BAK = []; for (const k of ['S', 'txt', 'prev', 'bak']) await idb('readwrite', o => o.delete(k)); location.hash = ''; location.reload();
+    gone = 1; for (const k of ['oreumak', 'oreumak-wr', 'oreumak-sy', 'oreumak-in', 'oreumak-ob', 'oreumak-dv', 'oreumak-nx']) try { localStorage.removeItem(k); } catch (e) {} if (ntOn()) await ntStop().catch(() => {}); BAK = []; for (const k of ['S', 'txt', 'prev', 'bak']) await idb('readwrite', o => o.delete(k)); location.hash = ''; location.reload();
   },
   async gwipe() {
     fbSay('온라인 기록을 지우는 중이에요.'); clearTimeout(pushT); noW = 1; try { const F = await fbLoad(); await F.wipe(); await F.out(); } catch (e) { noW = 0; return fbSay('지우지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'); }
@@ -2104,7 +2105,7 @@ const GACT = {
 };
 /* ---------- 앱 알림 ----------
    자기 주소에서만 쓴다. PU: 정한 시각에 신호를 보내는 서버(push/worker.js, config.js의 IEN_PUSH). 서버가 있으면 앱을 닫아도 오고, 없으면 컴퓨터에서 창을 열어 둔 동안만 온다.
-   이 기기에서 켰는지는 oreumak-nt {on, ep 알림 주소, sig 서버에 마지막으로 알린 시각들}에 둔다. 무엇을 알릴지는 IndexedDB의 nt에 적고 sw.js가 읽는다. 서버로는 시각만 간다.
+   이 기기에서 켰는지는 oreumak-nt {on, ep 알림 주소, sig 서버에 마지막으로 알린 시각들}에 둔다. 무엇을 알릴지는 IndexedDB의 nt에 적고 sw.js가 읽는다. 서버로는 시각과, 잠가서 읽을 수 없는 알림 글만 간다.
    30일치만 넣으므로 한 달 넘게 앱을 안 열면 알림도 멈춘다. S.vr.p: 단어 알림. 0이면 끔, 알림을 켜면 저절로 같이 온다 */
 const PU = WEB && window.IEN_PUSH || '', ntHas = WEB && !INAPP && 'serviceWorker' in navigator && 'indexedDB' in window, ntAdd = ntHas && PU && IOS && !HOME, ntCan = ntHas && !ntAdd && 'Notification' in window && (PU ? 'PushManager' in window : matchMedia('(hover: hover) and (pointer: fine)').matches);
 const ntL = () => LS('oreumak-nt') || {}, ntOn = () => ntCan && Notification.permission === 'granted' && !!ntL().on; let ntM = '', ntT = 0, ntB = 0;
@@ -2121,21 +2122,28 @@ function ntList() {
     const k = o ? wkStep(o) : -1; if (k >= 0 && (o.rm || [1]).length && isD(o.st[k][1])) for (const r of [1, 4, 8, 15]) { const d = addD(o.st[k][1], r); if (d < o.due && !(o.rm || [7, 3, 1, 0]).some(m => addD(o.due, -m) === d)) add(d, '09:00', 'step-' + id, `${wW(id).t}, 할 일이 밀렸어요`, r === 1 ? `어제까지 하기로 한 일이에요. ‘${o.st[k][0]}’, 오늘 25분만 해 봐요.` : `아직 남은 일: ‘${o.st[k][0]}’. 앱에서 남은 날에 맞춰 다시 나눌 수 있어요.`, 'today'); } }
   return L.sort((x, y) => x.a - y.a).filter(x => x.a < n / 6e4 + 60 * 24 * 39).slice(0, 380);
 }
-const ntPost = (p, b) => fetch(PU + p, { method: 'POST', body: JSON.stringify(b), keepalive: true, signal: AbortSignal.timeout(15000) });
+const ntPost = (p, b) => fetch(PU + p, { method: 'POST', body: JSON.stringify(b), keepalive: JSON.stringify(b).length < 6e4, signal: AbortSignal.timeout(15000) }); // 큰 것은 keepalive로 못 보낸다
 // 휴대폰의 알림 연결을 새로 만든다. fresh: 있던 연결을 버리고
 const ntSub = async fresh => { const g = await navigator.serviceWorker.ready, k = (await (await fetch(PU + '/key', { signal: AbortSignal.timeout(10000) })).json()).key, mk = () => g.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: k }), o = await g.pushManager.getSubscription(); if (fresh && o) await o.unsubscribe().catch(() => {}); let s; try { s = await mk(); } catch (e) { const q = await g.pushManager.getSubscription(); if (!q) throw e; await q.unsubscribe(); s = await mk(); } LS('oreumak-nt', { on: 1, ep: s.endpoint }); return s; };
+/* 같은 계정의 기기들은 한 묶음으로 알림을 받는다. S.ng {g 묶음 이름, k 알림 글을 잠그는 열쇠}: 기록과 함께 그 계정의 기기에만 간다.
+   어느 기기에서 바꾸든 이 묶음의 알림을 새로 정하고(알림을 안 켠 기기에서도), 받는 기기는 신호를 받을 때 sw.js가 최신 글을 받아 푼다. oreumak-ng {g, sig, d 받는 기기 수} */
+const b6 = u => { let r = ''; for (const c of u) r += String.fromCharCode(c); return btoa(r).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }, ntD = () => { const o = LS('oreumak-ng'); return o && S.ng && o.g === S.ng.g && fbMe() ? o.d || 0 : 0; };
+const ntG = () => { if (!PU || !ntHas || !fbMe()) return null; if (!S.ng) { if (!canCloud || noW || !S.cfg) return null; const r = n => b6(crypto.getRandomValues(new Uint8Array(n))); S.ng = { g: r(18), k: r(16) }; save(); } return S.ng; };
+const ntEnc = async (k, o) => { const iv = crypto.getRandomValues(new Uint8Array(12)), q = await crypto.subtle.importKey('raw', Uint8Array.from(atob(k.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)), 'AES-GCM', false, ['encrypt']), x = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, q, new TextEncoder().encode(JSON.stringify(o)))), r = new Uint8Array(12 + x.length); r.set(iv); r.set(x, 12); return b6(r); };
 async function ntSync() { // 시각이 바뀌었을 때만 서버에 알린다. 실패하면 다음에 다시 한다
-  clearTimeout(ntT); if (!ntOn() || gone || ntB) return; ntB = 1; if (S.cfg && !S.rd?.v) { S.rd = { ...S.rd, r: rdR(), v: 1 }; save(); } // 받던 요일을 다른 기기도 알게 적어 둔다
+  clearTimeout(ntT); const on = ntOn(); if (gone || ntB || !on && !ntG()) return; ntB = 1;
   try {
-    const L = ntList(); await inPut('nt', L); if (!PU) return;
-    let s = await (await navigator.serviceWorker.ready).pushManager.getSubscription(); if (!s) { if (navigator.onLine === false) return; try { s = await ntSub(); } catch (e) { LS('oreumak-nt', { on: 0 }); return; } } // 휴대폰이 연결을 지웠으면 새로 만든다
-    const ep = s.endpoint, sig = ep.slice(-12) + L.map(x => x.a).join(); if (ntL().sig === sig) return;
-    const r = await ntPost('/sub', { ep, t: L.map(x => x.a) }); if (r.ok) LS('oreumak-nt', { on: 1, ep, sig });
+    if (on && S.cfg && !S.rd?.v) { S.rd = { ...S.rd, r: rdR(), v: 1 }; save(); } // 받던 요일을 다른 기기도 알게 적어 둔다
+    const L = ntList(), G = ntG(), v = S.rev, t = L.map(x => x.a), b = JSON.stringify(L.map(x => [x.k, x.t, x.k === 'words' ? '' : x.b])); if (on) { await inPut('nt', L); await inPut('ng', G ? { ...G, u: PU } : null); } if (!PU) return;
+    let ep = ''; if (on) { let s = await (await navigator.serviceWorker.ready).pushManager.getSubscription(); if (!s) { if (navigator.onLine === false) return; try { s = await ntSub(); } catch (e) { LS('oreumak-nt', { on: 0 }); return; } } ep = s.endpoint; } // 휴대폰이 연결을 지웠으면 새로 만든다
+    const sig = ep.slice(-12) + (G ? G.g + hsh(b) : '') /* 단어 글의 개수는 카드를 넘길 때마다 바뀌어서 뺐다 */ + t.join(); if ((on ? ntL() : LS('oreumak-ng') || {}).sig === sig) return;
+    const r = await ntPost(on ? '/sub' : '/plan', { ...(on ? { ep } : {}), t, ...(G ? { g: G.g, v, b: await ntEnc(G.k, L) } : {}) }); if (!r.ok) return; if (on) LS('oreumak-nt', { on: 1, ep, sig });
+    if (G) { const d = (await r.json()).d || 0, was = ntD(); LS('oreumak-ng', { g: G.g, d, sig: on ? '' : sig }); if (d !== was && !ses && /^(today|ratio|words|work|fm)$/.test(view)) svDraw(); }
   } catch (e) {} finally { ntB = 0; }
 }
 // 이 기기의 알림을 끈다. 서버에서도 지운다
-const ntStop = async () => { clearTimeout(ntT); const ep = ntL().ep; LS('oreumak-nt', { on: 0 }); await inPut('nt', []); try { if (PU) { const s = await (await navigator.serviceWorker.ready).pushManager.getSubscription(); await ntPost('/unsub', { ep: s?.endpoint || ep }); await s?.unsubscribe(); } } catch (e) {} };
-const ntSoon = () => { if (ntOn()) { clearTimeout(ntT); ntT = setTimeout(ntSync, 2500); } };
+const ntStop = async () => { clearTimeout(ntT); const ep = ntL().ep; LS('oreumak-nt', { on: 0 }); await inPut('nt', []); await inPut('ng', null); try { localStorage.removeItem('oreumak-ng'); } catch (e) {} try { if (PU) { const s = await (await navigator.serviceWorker.ready).pushManager.getSubscription(); await ntPost('/unsub', { ep: s?.endpoint || ep }); await s?.unsubscribe(); } } catch (e) {} };
+const ntSoon = () => { if (ntOn() || PU && ntHas && fbMe()) { clearTimeout(ntT); ntT = setTimeout(ntSync, 2500); } };
 const ntTick = () => { // 서버가 없을 때: 창이 열려 있는 동안 직접 띄운다. 공부 화면을 보고 있으면 방해하지 않는다
   if (PU || !ntOn()) return; const n = Date.now() / 6e4, l = LS('oreumak-nf') || 0;
   inGet('nt').then(async L => { const D = (L || []).filter(x => x.a <= n && x.a > n - 10 && x.a > (LS('oreumak-nf') || 0)); if (!D.length) return; LS('oreumak-nf', Math.max(...D.map(x => x.a))); if (ses && !document.hidden) return; const g = await navigator.serviceWorker.ready; for (const x of D) g.showNotification(x.t, { body: x.b, tag: x.k, icon: 'icon-512.png', lang: 'ko', data: { u: x.u } }); });
@@ -2151,11 +2159,11 @@ const NTACT = {
       else LS('oreumak-nt', { on: 1 });
       S.rd = { ...S.rd, r: R0, v: 1 }; save(); // 켤 때 보이던 요일 그대로 받는다
       if (v === 'words') { S.vr = { ...S.vr, p: 1 }; save(); }
-      await ntSync(); if (PU && !ntL().sig) throw new Error('sync');
+      for (let i = 0; ntB && i < 80; i++) await new Promise(f => setTimeout(f, 200)); await ntSync(); if (PU && !ntL().sig) throw new Error('sync');
     } catch (e) { LS('oreumak-nt', { on: 0 }); m = '알림을 켜지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'; }
     ntDraw(m, m ? 'nton' : 'nttest');
   },
-  async ntoff() { await ntStop(); ntDraw('이 기기의 알림을 껐어요.', 'nton'); },
+  async ntoff() { await ntStop(); ntSoon(); ntDraw('이 기기의 알림을 껐어요.', 'nton'); },
   async nttest(v, b) {
     b.disabled = true; let m = '보냈어요. 곧 알림이 떠요. 1분이 지나도 안 오면 휴대폰의 방해 금지와 알림 설정을 확인하세요.';
     try { if (!PU) (await navigator.serviceWorker.ready).showNotification('IEN Mate', { body: '알림이 잘 와요. 정한 시각에 이렇게 알려 줄게요.', tag: 'test', icon: 'icon-512.png', lang: 'ko' }); else { await inPut('ntt', Date.now()); const r = await ntPost('/test', { ep: ntL().ep }); if (r.status === 429) m = '방금 보냈어요. 1분 뒤에 다시 눌러 주세요.'; else if (!r.ok) { m = '보내지 못했어요. 알림을 껐다가 다시 켜 보세요.'; if (r.status === 404 || r.status === 410) { await ntSub(r.status === 410); await ntSync(); m = '끊어진 알림 연결을 새로 만들었어요. 한 번 더 눌러 보세요.'; } } } } catch (e) { m = '보내지 못했어요. 인터넷 연결을 확인하세요.'; }
@@ -2215,10 +2223,10 @@ const awRow = () => !(PU && (ntCan || ntAdd)) ? '' : ntAdd ? '<p class="sm">홈 
 const ntNo = () => !WEB ? '알림은 앱의 웹 주소에서 받을 수 있어요. <a href="https://alexhongdev.github.io/ien-mate/" target="_blank" rel="noopener">alexhongdev.github.io/ien-mate</a>에서 여세요.' : INAPP ? '지금은 다른 앱 안에서 열려서 알림을 받을 수 없어요. 사파리나 크롬에서 여세요.' : IOS ? '이 기기에서는 알림을 받을 수 없어요. 설정에서 iOS를 최신으로 업데이트한 다음 다시 여세요.' : '이 브라우저에서는 알림을 받을 수 없어요. 크롬에서 여세요.';
 const ntBox = k => {
   const say = ntM ? `<p class="sm nts" role="status">${ntM}</p>` : '<p class="sm nts" role="status"></p>';
-  if (ntAdd) return `<p><b>아이폰과 아이패드에서는 홈 화면에 추가해야 알림을 받을 수 있어요.</b> 사파리의 공유 버튼에서 ‘홈 화면에 추가’를 고르고, 그 아이콘으로 열어서 알림을 켜세요.</p>`;
+  if (ntAdd) return `<p><b>아이폰과 아이패드에서는 홈 화면에 추가해야 알림을 받을 수 있어요.</b> 사파리의 공유 버튼에서 ‘홈 화면에 추가’를 고르고, 그 아이콘으로 열어서 알림을 켜세요.</p>${ntMate()}`;
   if (!ntCan) return `<p class="sm">${ntNo()}</p>`;
   const on = ntOn(), W = k === 'words' && on && vrO().p === 0;
-  return `<div class="row">${!on ? `<button type="button" class="b p" data-a="nton" data-v="${k}">알림 켜기</button>` : W ? '<button type="button" class="b p" data-a="ntw" data-v="1">단어 알림 켜기</button>' : `<b>${PU ? '알림이 켜져 있어요. 앱을 닫아도 와요.' : '알림이 켜져 있어요. 이 창을 열어 두면 와요.'}</b>`}</div>${on && k === 'study' ? '<div class="row"><button type="button" class="b s" data-a="nttest">시험 알림 보내기</button><button type="button" class="b s" data-a="ntoff">알림 끄기</button></div>' : on && k === 'words' && !W ? '<div class="row"><button type="button" class="b s" data-a="ntw" data-v="0">단어 알림 끄기</button></div>' : ''}${say}`;
+  return `<div class="row">${!on ? `<button type="button" class="b p" data-a="nton" data-v="${k}">알림 켜기</button>` : W ? '<button type="button" class="b p" data-a="ntw" data-v="1">단어 알림 켜기</button>' : `<b>${PU ? '알림이 켜져 있어요. 앱을 닫아도 와요.' : '알림이 켜져 있어요. 이 창을 열어 두면 와요.'}</b>`}</div>${on && k === 'study' ? '<div class="row"><button type="button" class="b s" data-a="nttest">시험 알림 보내기</button><button type="button" class="b s" data-a="ntoff">알림 끄기</button></div>' : on && k === 'words' && !W ? '<div class="row"><button type="button" class="b s" data-a="ntw" data-v="0">단어 알림 끄기</button></div>' : ''}${say}${/study|words/.test(k) ? ntMate() : ''}`;
 };
 /* ---------- 이 문제 이상해요 ----------
    보이는 문제 글과 까닭을 복사하고 제작자의 구글 폼을 연다. 폼의 '내용' 칸에 붙여 넣어 제출한다 */
@@ -2726,9 +2734,9 @@ const ACT = {
   test: v => startTest(tsub, +v, S.plan.items.findIndex(i => i.k === 'test' && !i.done)), tsub(v) { tsub = v; render(); app.querySelector(`[data-a=tsub][data-v=${v}]`)?.focus({ preventScroll: true }); }, mock: () => go('mx'),
   quiz() { ses.step = 'quiz'; render(); scrollTo(0, 0); }, ko() { const v = document.getElementById('ans')?.value; ses.ko = 1; render(); if (v) document.getElementById('ans').value = v; }, idk: () => ses.k === 'place' ? placeNext(false) : answer(false, null),
   place() { ses = { k: 'place', step: 'quiz', f: 0, i: 0, yes: [], no: [], miss: 0, qs: ask2(0), t0: Date.now() }; render(); scrollTo(0, 0); },
-  base() { S.cfg.base = S.cfg.base ? 0 : 1; replan(); save(); if (view === 'units') go('today'); else render(); },
-  ebase() { S.cfg.ebase = eb() ? 0 : 1; replan(); save(); if (view === 'units') go('today'); else { render(); app.querySelector('[data-a=ebase]')?.focus({ preventScroll: true }); } },
-  gbase(v) { S.cfg.gb = { ...S.cfg.gb, [v]: bOn(v) ? 0 : 1 }; replan(); save(); if (view === 'units') go('today'); else { render(); app.querySelector(`[data-a=gbase][data-v=${v}]`)?.focus({ preventScroll: true }); } },
+  base() { S.cfg.base = S.cfg.base ? 0 : 1; lapB('mb'); replan(); save(); if (view === 'units') go('today'); else render(); },
+  ebase() { S.cfg.ebase = eb() ? 0 : 1; lapB('eb'); replan(); save(); if (view === 'units') go('today'); else { render(); app.querySelector('[data-a=ebase]')?.focus({ preventScroll: true }); } },
+  gbase(v) { S.cfg.gb = { ...S.cfg.gb, [v]: bOn(v) ? 0 : 1 }; lapB('gb'); replan(); save(); if (view === 'units') go('today'); else { render(); app.querySelector(`[data-a=gbase][data-v=${v}]`)?.focus({ preventScroll: true }); } },
   easy() { S.cfg.easy = ez() ? 0 : 1; replan(); save(); render(); app.querySelector('[data-a=easy]')?.focus({ preventScroll: true }); },
   lv(v) { ses.lv = +v; ses.qs = quiz(BY[ses.u], ses.lv); ses.step = 'read'; render(); scrollTo(0, 0); },
   pick: v => answer(ses.qs[ses.i].opts[+v].r, +v),
@@ -2769,7 +2777,7 @@ const ACT = {
   wrask(v) { wrA = +v; wrO = 1; render(); document.getElementById(wrA ? 'wra' : 'wrb')?.focus({ preventScroll: true }); },
   wrun() { for (const k in wrU) if (!S.wrong[k]) S.wrong[k] = wrU[k]; wrU = null; wrO = 1; save(); render(); document.getElementById('wrb')?.focus({ preventScroll: true }); },
   ask(v) { ask = v === '0' ? 0 : v; document.getElementById('rb').outerHTML = resetBox(view === 'setup'); const e = document.getElementById(ask ? 'ask' : 'rb'); e.focus({ preventScroll: !ask }); if (ask) e.scrollIntoView({ block: 'center' }); }, // 고치던 성적이 안 날아가게 이 칸만 다시 그린다
-  reset(v) { bakPut(S, '초기화하기 전'); const o = S; S = fresh(); S.rev = o.rev; S.rz = Date.now(); SEEN = null; wrClear(); if (v === 'log') { S.cfg = o.cfg; S.level = o.level; if (o.rd) S.rd = o.rd; if (o.vr) S.vr = { ...o.vr, x: '' }; if (o.st && o.st.on) S.st = { ...o.st, on: day(), e: day(), h: {}, k: {}, kb: {}, q: {}, w: {}, by: [], sent: '' }; } else { pick3 = null; if (ntOn()) ntStop(); } useSubs(); save(); if (v === 'all') { gsel = 'hpow'; gi = {}; tsub = 'all'; wd = { q: '', s: 'all', u: '', o: 'unit', h: '' }; } go(v === 'all' ? 'setup' : 'today'); },
+  reset(v) { bakPut(S, '초기화하기 전'); const o = S; S = fresh(); S.rev = o.rev; S.rz = Date.now(); if (o.ng) S.ng = o.ng; SEEN = null; wrClear(); if (v === 'log') { S.cfg = o.cfg; S.level = o.level; if (o.rd) S.rd = o.rd; if (o.vr) S.vr = { ...o.vr, x: '' }; if (o.st && o.st.on) S.st = { ...o.st, on: day(), e: day(), h: {}, k: {}, kb: {}, q: {}, w: {}, by: [], sent: '' }; } else { pick3 = null; if (ntOn()) ntStop(); } useSubs(); save(); if (v === 'all') { gsel = 'hpow'; gi = {}; tsub = 'all'; wd = { q: '', s: 'all', u: '', o: 'unit', h: '' }; } go(v === 'all' ? 'setup' : 'today'); },
   deg(v) { S.cfg.deg = v; replan(); save(); render(); document.getElementById('dg')?.focus({ preventScroll: true }); }
 };
 // 풀던 문제를 두고 나갈 때 한 번 물어본다. 답한 것이 하나도 없으면 잃을 것이 없으니 묻지 않는다
@@ -2862,7 +2870,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && !s
 
 // 연결이 돌아오거나 화면을 다시 열면 못 올린 기록을 올리고, 화면을 떠날 때는 기다리지 않고 바로 저장한다
 const svBack = () => { if (FBK) return void pull(); if (canCloud && !noW && S.rev > (sy() || 0)) { pushN = 0; push(); } };
-addEventListener('online', svBack); addEventListener('online', ntSoon); document.addEventListener('visibilitychange', () => { if (document.hidden) { if (ntOn()) ntSync(); } else ntSoon(); });
+addEventListener('online', svBack); addEventListener('online', ntSoon); document.addEventListener('visibilitychange', () => { if (document.hidden) ntSync(); else ntSoon(); });
 if (ntHas) navigator.serviceWorker.addEventListener('message', e => { const v = e.data?.go; if (S.cfg && !S.lk && TABS[v] && v !== view) lvAsk(() => go(v), () => {}); }); addEventListener('pagehide', () => mirror(1));
 document.addEventListener('visibilitychange', () => { if (document.hidden) { mirror(1); if (canCloud && !noW && S.rev > (sy() || 0)) push(); } else svBack(); });
 addEventListener('storage', e => { // 같은 브라우저의 다른 탭에서 저장했을 때
@@ -2912,6 +2920,7 @@ const boot = async d => {
   if (GRAPHS[d.gsel]) gsel = d.gsel; if (d.gi) gi = d.gi; if (d.wd) wd = Object.assign(wd, d.wd); if (S.cfg && d.ses) ses = d.ses; if (d.wr && (!d.wr.id || WR[d.wr.id])) wr = Object.assign(wr, d.wr);
   if (d.wv) wv = Object.assign(wv, d.wv);
   if (S.cfg) lkLoad(); lkRdy = 1; render(); document.body.classList.add('rdy'); setTimeout(() => document.getElementById('ld')?.remove(), 400);
+  if (LS('oreumak-ng')) LS('oreumak-ng', { ...LS('oreumak-ng'), sig: '' }); if (ntHas && !ntOn()) ntSoon();
   if (ntHas && ntOn()) { LS('oreumak-nt', { ...ntL(), sig: '' }); navigator.serviceWorker.register('sw.js').then(ntSync, () => {}); ntTick(); if (!document.hidden) awBack(); } setInterval(ntTick, 20000);
   if (d.form && document.getElementById('ans')) document.getElementById('ans').value = d.form;
   if (d.set) for (const [i, v] of d.set) { const e = document.getElementById(i); if (e) e.value = v; }
