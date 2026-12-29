@@ -21444,10 +21444,10 @@ if (typeof CMD !== 'undefined' && Array.isArray(CMD)) {
 ;
 /* IM 제외 과목(경제·화학) NCUK IFY 2025-26 공식 실라버스 누락 단원 보강
    - e27: 독점적 경쟁과 경합시장 (Monopolistic competition & contestable markets, 경제 1학기 Topic O)
-   - c24: 벤젠, 고분자, 아미노산 (Aromatic chemistry, polymers & amino acids, 화학 2학기 Topic 10.6-10.8)
-   - c25: 전이금속과 착이온 (Transition metals & coordination chemistry, 화학 2학기 Topic 12)
-   - c26: 녹색 화학과 환경 화학 (Green & environmental chemistry, 화학 2학기 Topic 13)
-   기존 split*.js / sciunits.js / econplus.js 와 ID가 겹치지 않게 안전한 번호(e27, c24~c26, he40, hc60~hc62) 사용 */
+   - c41: 벤젠, 고분자, 아미노산 (Aromatic chemistry, polymers & amino acids, 화학 2학기 Topic 10.6-10.8)
+   - c42: 전이금속과 착이온 (Transition metals & coordination chemistry, 화학 2학기 Topic 12)
+   - c43: 녹색 화학과 환경 화학 (Green & environmental chemistry, 화학 2학기 Topic 13)
+   기존 split*.js / sciunits.js / econplus.js 와 ID가 겹치지 않게 안전한 번호(e27, c41~c43, he40, hc91~hc93) 사용 */
 (function () {
 'use strict';
 
@@ -21457,6 +21457,16 @@ const insertAfter = (afterId, unit) => {
   if (UNITS.some(u => u.id === unit.id)) return;
   const i = UNITS.findIndex(u => u.id === afterId);
   if (i >= 0) UNITS.splice(i + 1, 0, unit);
+  else UNITS.push(unit);
+};
+
+const insertEndChem2 = (unit) => {
+  if (UNITS.some(u => u.id === unit.id)) return;
+  let last = -1;
+  for (let i = 0; i < UNITS.length; i++) {
+    if (UNITS[i].s === 'chem' && UNITS[i].sem === 2) last = i;
+  }
+  if (last >= 0) UNITS.splice(last + 1, 0, unit);
   else UNITS.push(unit);
 };
 
@@ -21544,10 +21554,10 @@ insertAfter('e8', {
 });
 
 /* =====================================================================
-   2. 화학(Chemistry) 2학기: c24 벤젠, 고분자, 아미노산 (Topic 10.6-10.8)
+   2. 화학(Chemistry) 2학기: c41 벤젠, 고분자, 아미노산 (Topic 10.6-10.8)
    ===================================================================== */
-insertAfter('c18', {
-  id: 'c24', s: 'chem', sem: 2,
+insertEndChem2({
+  id: 'c41', s: 'chem', sem: 2,
   t: '벤젠, 고분자, 아미노산', en: 'Aromatic chemistry, polymers & amino acids',
   body: [
     '<b>벤젠(C₆H₆)</b>은 정육각형 평면 고리 구조이며, 6개의 탄소 원자의 p 오비탈이 겹쳐 고리 위아래에 <b>비편재화된 π 전자 구름(delocalised π-electron ring)</b>을 만들어요. 케쿨레 구조(교대하는 단일·이중결합)와 달리 모든 C–C 결합 길이가 같고, 수소화 엔탈피가 예상치(−360 kJ mol⁻¹)보다 <b>152 kJ mol⁻¹ 더 안정한 −208 kJ mol⁻¹</b>이에요.',
@@ -21626,10 +21636,10 @@ insertAfter('c18', {
 });
 
 /* =====================================================================
-   3. 화학(Chemistry) 2학기: c25 전이금속과 착이온 (Topic 12)
+   3. 화학(Chemistry) 2학기: c42 전이금속과 착이온 (Topic 12)
    ===================================================================== */
-insertAfter('c24', {
-  id: 'c25', s: 'chem', sem: 2,
+insertEndChem2({
+  id: 'c42', s: 'chem', sem: 2,
   t: '전이금속과 착이온', en: 'Transition metals & coordination chemistry',
   body: [
     '<b>전이금속(transition metal)</b>은 <b>부분적으로 채워진 d 부껍질(partially filled d-subshell)을 가진 이온을 하나 이상 형성하는 d-블록 원소</b>예요. 그래서 아연(Zn → Zn²⁺: 3d¹⁰)과 스칸듐(Sc → Sc³⁺: 3d⁰)은 d-블록 원소이지만 전이금속이 아니에요.',
@@ -21708,10 +21718,10 @@ insertAfter('c24', {
 });
 
 /* =====================================================================
-   4. 화학(Chemistry) 2학기: c26 녹색 화학과 환경 화학 (Topic 13)
+   4. 화학(Chemistry) 2학기: c43 녹색 화학과 환경 화학 (Topic 13)
    ===================================================================== */
-insertAfter('c25', {
-  id: 'c26', s: 'chem', sem: 2,
+insertEndChem2({
+  id: 'c43', s: 'chem', sem: 2,
   t: '녹색 화학과 환경 화학', en: 'Green & environmental chemistry',
   body: [
     '<b>녹색 화학(Green Chemistry)</b>은 유해 물질을 나중에 처리하기보다 아예 <b>처음부터 만들지 않도록 설계하는 12원칙</b>에 바탕을 둬요. 폐기물 예방, <b>높은 원자 경제성(atom economy)</b>, 재생 가능 원료(renewable feedstocks), 안전한 용매(예: 물·초임계 CO₂), 촉매 사용, 생분해성 제품 설계가 핵심이에요.',
@@ -21809,7 +21819,7 @@ if (typeof LESSONS !== 'undefined') {
     essay: '독점적 경쟁과 완전경쟁을 비교할 때는 “효율성(P > MC, 잉여 생산능력) vs 소비자 선택의 다양성(제품 차별화)”의 트레이드오프로 평가(evaluation)를 쓰세요. 경합시장 문제에서는 매몰비용의 크기(예: 항공기 리스 vs 철도 선로)를 현실 사례로 들면 점수가 확 올라가요.'
   };
 
-  LESSONS.c24 = {
+  LESSONS.c41 = {
     why: '2025–26 NCUK 화학(IFYCH004) 2학기 핵심 유기화학 단원(Topic 10.6–10.8)이에요. 벤젠 메커니즘과 고분자·아미노산 가수분해가 기말고사에 꼭 나와요.',
     steps: [
       '벤젠 안정성 근거 3가지 외우기: ① 모든 C–C 결합 길이가 같음(단일·이중 중간) ② 수소화 엔탈피가 −360이 아닌 −208 kJ mol⁻¹(152 kJ mol⁻¹ 안정화) ③ 브로민수와 첨가 반응 안 함.',
@@ -21824,7 +21834,7 @@ if (typeof LESSONS !== 'undefined') {
     essay: '벤젠이 왜 첨가 반응 대신 치환 반응을 하는지 묻는 3~4점 서술형에서는 “delocalised π-electron system”, “thermodynamic stability (152 kJ mol⁻¹)”, “addition would disrupt delocalisation” 세 핵심어를 반드시 넣으세요.'
   };
 
-  LESSONS.c25 = {
+  LESSONS.c42 = {
     why: '2025–26 NCUK 화학(IFYCH004) Topic 12(26~27주차) 전이금속 단원이에요. 착이온 색깔의 원리(d–d 전이)와 기하 구조, 촉매 작용이 단골 문제예요.',
     steps: [
       '전자배치 주의: Cr([Ar]3d⁵4s¹), Cu([Ar]3d¹⁰4s¹) 예외 기억하고, 이온이 될 때는 항상 4s 전자를 먼저 빼요!',
@@ -21839,7 +21849,7 @@ if (typeof LESSONS !== 'undefined') {
     essay: '촉매 작용을 설명할 때는 “불균일 촉매(흡착 → 결합 약화 → 반응 → 탈착, 예: Fe, V₂O₅)”와 “균일 촉매(다양한 산화수를 이용해 중간체 형성으로 낮은 활성화 에너지 경로 제공, 예: Fe²⁺/Fe³⁺)”를 구분해 쓰세요.'
   };
 
-  LESSONS.c26 = {
+  LESSONS.c43 = {
     why: '2025–26 NCUK 화학(IFYCH004) 마지막 단원(Topic 13, 28~29주차)이에요. 원자 경제성 계산과 기후 변화·수소 연료전지 평가 문제가 시험 후반부에 잘 나와요.',
     steps: [
       '원자 경제성 = (원하는 생성물 Mr ÷ 모든 반응물 Mr 합) × 100%. 계수(몰비)를 반드시 곱해야 해요!',
@@ -21865,19 +21875,19 @@ if (typeof CORE !== 'undefined') {
     ['경합시장(contestable market)을 결정짓는 가장 중요한 조건은 무엇인가요?', '기업 수가 아니라 진입·퇴출 장벽과 매몰비용(sunk costs)이 매우 낮아 치고 빠지기(hit-and-run) 진입이 가능하다는 점이에요.'],
     ['독점적 경쟁 기업이 비가격 경쟁(non-price competition)에 집중하는 이유는?', '제품 차별화를 강화해 수요를 더 비탄력적으로 만들고, 가격 인하 경쟁 없이 매출과 브랜드 충성도를 높이기 위해서예요.']
   ];
-  CORE.c24 = [
+  CORE.c41 = [
     ['벤젠이 케쿨레 구조보다 152 kJ mol⁻¹ 더 안정한 이유를 설명하세요.', '6개 탄소의 p 오비탈이 겹쳐 고리 위아래에 비편재화된 π 전자 구름을 형성하기 때문이에요.'],
     ['벤젠의 나이트로화와 프리델-크래프츠 아실화에서 만들어지는 친전자체를 각각 쓰세요.', '나이트로화는 NO₂⁺ (HNO₃ + H₂SO₄), 아실화는 RCO⁺ (RCOCl + 무수 AlCl₃)예요.'],
     ['첨가 고분자(폴리에텐)와 축합 고분자(나일론)의 분해성 차이는 왜 생기나요?', '폴리에텐은 비극성 C–C 결합뿐이라 가수분해가 안 되지만, 나일론은 극성 아마이드 결합이 있어 산·염기·효소로 가수분해돼요.'],
     ['아미노산이 상온에서 고체이고 녹는점이 높은 이유는?', '양쪽성 이온(zwitterion, H₃N⁺−CHR−COO⁻)으로 존재해 분자 사이에 강한 정전기적 이온 결합력이 작용하기 때문이에요.']
   ];
-  CORE.c25 = [
+  CORE.c42 = [
     ['Zn(아연)이 d-블록 원소인데도 전이금속이 아닌 이유를 전자배치로 말하세요.', '유일한 안정 이온인 Zn²⁺의 전자배치가 [Ar]3d¹⁰으로 d 부껍질이 가득 차 있어 부분적으로 채워진 d 오비탈이 없기 때문이에요.'],
     ['전이금속 착이온이 색을 띠는 원리를 핵심 용어 3개로 설명하세요.', '리간드에 의한 d 오비탈 갈라짐(splitting) → 가시광선 흡수(ΔE = hν)에 의한 d–d 전이 → 흡수되지 않은 보색이 투과·반사되어 보임.'],
     ['배위수가 6일 때와 4일 때 나타나는 착이온 기하 구조를 말하세요.', '배위수 6은 팔면체(octahedral), 배위수 4는 사면체(tetrahedral) 또는 평면 사각형(square planar, 예: 시스플라틴)이에요.'],
     ['하버 공정과 접촉 공정에서 쓰이는 전이금속 촉매를 각각 말하세요.', '하버 공정(암모니아 합성)은 철(Fe), 접촉 공정(황산 제조)은 산화바나듐(V)(V₂O₅)이에요.']
   ];
-  CORE.c26 = [
+  CORE.c43 = [
     ['원자 경제성(atom economy) 공식과 100%가 되는 반응 유형을 말하세요.', '(원하는 생성물 Mr 합 ÷ 모든 반응물 Mr 합) × 100%이며, 생성물이 하나뿐인 첨가 반응은 항상 100%예요.'],
     ['온실기체가 지구를 데우는 분자 수준의 원리는 무엇인가요?', '지구가 방출하는 적외선(IR)을 CO₂·CH₄·H₂O의 결합이 흡수해 진동 에너지가 커진 뒤 사방으로 열을 재방출하기 때문이에요.'],
     ['수소 연료전지의 장점 하나와 한계 하나를 말하세요.', '장점은 반응 생성물이 물(H₂O)뿐이라는 점이고, 한계는 수소를 화석연료로 생산하면 CO₂가 나오며 저장·운송이 까다롭다는 점이에요.'],
@@ -21887,9 +21897,9 @@ if (typeof CORE !== 'undefined') {
 
 if (typeof PRE !== 'undefined') {
   PRE.e27 = ['e7', 'e8'];
-  PRE.c24 = ['c11', 'c12'];
-  PRE.c25 = ['c1', 'c5'];
-  PRE.c26 = ['c3', 'c7'];
+  PRE.c41 = ['c11', 'c12'];
+  PRE.c42 = ['c1', 'c5'];
+  PRE.c43 = ['c3', 'c7'];
 }
 
 /* =====================================================================
@@ -21903,15 +21913,15 @@ if (typeof FML !== 'undefined') {
   addFml('e27', '독점적 경쟁 이윤 극대화', 'MC = MR', '단기·장기 모두 MC = MR에서 생산량 Q 결정');
   addFml('e27', '독점적 경쟁 장기 균형', 'P = AR = AC  (단, P > MC)', '진입으로 초과이윤 소멸 → 정상이윤, 잉여 생산능력 존재');
 
-  addFml('c24', '벤젠의 비편재화 안정화 에너지', 'ΔH(실제 −208) − ΔH(케쿨레 −360) = +152 kJ mol⁻¹', '실제 벤젠이 이론적 케쿨레 구조보다 152 kJ mol⁻¹ 더 안정');
-  addFml('c24', '나이트로늄 친전자체 생성', 'HNO₃ + 2H₂SO₄ → NO₂⁺ + 2HSO₄⁻ + H₃O⁺', '진한 질산 + 진한 황산(촉매), 약 55 °C');
-  addFml('c24', '아실륨 친전자체 생성', 'RCOCl + AlCl₃ → RCO⁺ + AlCl₄⁻', '프리델-크래프츠 아실화(무수 AlCl₃ 촉매)');
+  addFml('c41', '벤젠의 비편재화 안정화 에너지', 'ΔH(실제 −208) − ΔH(케쿨레 −360) = +152 kJ mol⁻¹', '실제 벤젠이 이론적 케쿨레 구조보다 152 kJ mol⁻¹ 더 안정');
+  addFml('c41', '나이트로늄 친전자체 생성', 'HNO₃ + 2H₂SO₄ → NO₂⁺ + 2HSO₄⁻ + H₃O⁺', '진한 질산 + 진한 황산(촉매), 약 55 °C');
+  addFml('c41', '아실륨 친전자체 생성', 'RCOCl + AlCl₃ → RCO⁺ + AlCl₄⁻', '프리델-크래프츠 아실화(무수 AlCl₃ 촉매)');
 
-  addFml('c25', 'd–d 전이 흡수 에너지', 'ΔE = hν = hc ÷ λ', '리간드장 갈라짐 에너지 ΔE가 가시광선 영역일 때 색을 띰');
-  addFml('c25', '착이온 산화수 계산', '중심 금속 산화수 = 전체 전하 − Σ(리간드 전하)', '배위수 6: 팔면체 / 배위수 4: 사면체 또는 평면 사각형');
+  addFml('c42', 'd–d 전이 흡수 에너지', 'ΔE = hν = hc ÷ λ', '리간드장 갈라짐 에너지 ΔE가 가시광선 영역일 때 색을 띰');
+  addFml('c42', '착이온 산화수 계산', '중심 금속 산화수 = 전체 전하 − Σ(리간드 전하)', '배위수 6: 팔면체 / 배위수 4: 사면체 또는 평면 사각형');
 
-  addFml('c26', '원자 경제성 (Atom economy)', '(원하는 생성물 Mr 합 ÷ 모든 반응물 Mr 합) × 100%', '반응식 계수 포함 · 첨가 반응은 항상 100%');
-  addFml('c26', '수소 연료전지 전체 반응', '2H₂(g) + O₂(g) → 2H₂O(l)', '배출물은 물뿐이나 수소 생산·저장 방식에 따라 탄소발자국 달라짐');
+  addFml('c43', '원자 경제성 (Atom economy)', '(원하는 생성물 Mr 합 ÷ 모든 반응물 Mr 합) × 100%', '반응식 계수 포함 · 첨가 반응은 항상 100%');
+  addFml('c43', '수소 연료전지 전체 반응', '2H₂(g) + O₂(g) → 2H₂O(l)', '배출물은 물뿐이나 수소 생산·저장 방식에 따라 탄소발자국 달라짐');
 }
 
 /* =====================================================================
@@ -21961,7 +21971,7 @@ if (typeof GRAPHS !== 'undefined' && !GRAPHS.monoComp) {
 }
 
 /* =====================================================================
-   9. HV / HQ (시험형 서술·계산 문제 4개: he40, hc60, hc61, hc62)
+   9. HV / HQ (시험형 서술·계산 문제 4개: he40, hc91, hc92, hc93)
    ===================================================================== */
 if (typeof HV !== 'undefined' && typeof HQ !== 'undefined' && typeof hqAt === 'function') {
   const P = (u, q, ko, ...c) => ({ u, q, ko, c: c.map(([a, b]) => [1, a, b]) });
@@ -21989,7 +21999,7 @@ if (typeof HV !== 'undefined' && typeof HQ !== 'undefined' && typeof hqAt === 'f
           ['가격 억제', 'The threat of entry forces incumbents to keep prices closer to AC (normal profit) and improve efficiency.'])
       );
     },
-    hc60: r => {
+    hc91: r => {
       const [prod, reag, elec] = r.p([
         ['nitrobenzene', 'concentrated HNO₃ and concentrated H₂SO₄', 'NO₂⁺'],
         ['phenylethanone', 'ethanoyl chloride (CH₃COCl) and anhydrous AlCl₃', 'CH₃CO⁺']
@@ -21998,19 +22008,19 @@ if (typeof HV !== 'undefined' && typeof HQ !== 'undefined' && typeof hqAt === 'f
         'chem', '벤젠의 안정성과 친전자성 치환',
         `The enthalpy of hydrogenation of cyclohexene is −120 kJ mol⁻¹, while that of benzene is −208 kJ mol⁻¹. Benzene is reacted with ${reag} to form ${prod}.`,
         '벤젠의 수소화 엔탈피 자료와 친전자성 치환 반응 문제예요.',
-        P('c24', 'Use the enthalpy data to explain why benzene is more stable than the Kekulé structure.', '엔탈피 자료로 벤젠이 케쿨레 구조보다 안정한 까닭을 설명하세요.',
+        P('c41', 'Use the enthalpy data to explain why benzene is more stable than the Kekulé structure.', '엔탈피 자료로 벤젠이 케쿨레 구조보다 안정한 까닭을 설명하세요.',
           ['예상값', 'Three localised C=C bonds would give 3 × (−120) = −360 kJ mol⁻¹.'],
           ['차이 계산', 'Actual value is −208 kJ mol⁻¹, so benzene is 152 kJ mol⁻¹ more stable (delocalisation energy).'],
           ['원인', 'Six p-orbitals overlap to form a delocalised π-electron ring above and below the planar ring.']),
-        P('c24', `Identify the electrophile formed from ${reag} and explain why benzene undergoes substitution rather than addition.`, '생성되는 친전자체를 쓰고, 첨가 대신 치환 반응을 하는 까닭을 설명하세요.',
+        P('c41', `Identify the electrophile formed from ${reag} and explain why benzene undergoes substitution rather than addition.`, '생성되는 친전자체를 쓰고, 첨가 대신 치환 반응을 하는 까닭을 설명하세요.',
           ['친전자체', `The electrophile is ${elec}.`],
           ['치환 선호', 'Substitution restores the stable delocalised π-ring, whereas addition would disrupt delocalisation and require more energy.']),
-        P('c24', 'Explain why polyamides (such as nylon) are more biodegradable than poly(ethene).', '폴리아마이드(나일론)가 폴리에텐보다 생분해되기 쉬운 까닭은?',
+        P('c41', 'Explain why polyamides (such as nylon) are more biodegradable than poly(ethene).', '폴리아마이드(나일론)가 폴리에텐보다 생분해되기 쉬운 까닭은?',
           ['폴리에텐', 'Poly(ethene) has only strong, non-polar C–C and C–H bonds that resist hydrolysis.'],
           ['폴리아마이드', 'Polyamides contain polar amide (−CONH−) linkages that can be hydrolysed by acids, alkalis or enzymes.'])
       );
     },
-    hc61: r => {
+    hc92: r => {
       const [ion, ox, cn, shape, dcnt] = r.p([
         ['[Fe(CN)₆]³⁻', '+3', 6, 'octahedral', '3d⁵'],
         ['[Cu(H₂O)₆]²⁺', '+2', 6, 'octahedral', '3d⁹'],
@@ -22020,16 +22030,16 @@ if (typeof HV !== 'undefined' && typeof HQ !== 'undefined' && typeof hqAt === 'f
         'chem', '전이금속 착이온의 구조와 색깔',
         `Transition metals form coloured coordination complexes such as ${ion}. In contrast, aqueous Zn²⁺ solutions are colourless.`,
         `착이온 ${ion}의 구조·산화수와 전이금속 착이온이 색을 띠는 원리 문제예요.`,
-        P('c25', `State the oxidation state of the metal, the coordination number, and the shape of ${ion}.`, `${ion}에서 금속의 산화수, 배위수, 기하 구조를 쓰세요.`,
+        P('c42', `State the oxidation state of the metal, the coordination number, and the shape of ${ion}.`, `${ion}에서 금속의 산화수, 배위수, 기하 구조를 쓰세요.`,
           ['산화수', `Metal oxidation state = ${ox}.`],
           ['배위수와 구조', `Coordination number = ${cn}, shape = ${shape}.`]),
-        P('c25', `Explain why ${ion} (with a ${dcnt} metal ion) is coloured, whereas Zn²⁺(aq) is colourless.`, `${ion}은 색이 있고 Zn²⁺ 수용액은 무색인 까닭을 설명하세요.`,
+        P('c42', `Explain why ${ion} (with a ${dcnt} metal ion) is coloured, whereas Zn²⁺(aq) is colourless.`, `${ion}은 색이 있고 Zn²⁺ 수용액은 무색인 까닭을 설명하세요.`,
           ['d 오비탈 갈라짐', 'Ligands split the 3d orbitals into two energy levels separated by ΔE.'],
           ['d–d 전이', `In ${ion}, an electron absorbs visible light (ΔE = hν) to move from a lower to a higher d orbital; the complementary colour is transmitted.`],
           ['Zn²⁺ 무색', 'Zn²⁺ has a full 3d¹⁰ subshell, so no d–d electron transition can occur.'])
       );
     },
-    hc62: r => {
+    hc93: r => {
       const [rxn, desMr, totMr, name] = r.p([
         ['Fe₂O₃ + 3CO → 2Fe + 3CO₂', 111.6, 243.6, 'iron (2Fe)'],
         ['C₆H₁₂O₆ → 2C₂H₅OH + 2CO₂', 92.0, 180.0, 'ethanol (2C₂H₅OH)']
@@ -22039,12 +22049,12 @@ if (typeof HV !== 'undefined' && typeof HQ !== 'undefined' && typeof hqAt === 'f
         'chem', '원자 경제성과 지속 가능한 화학',
         `Consider the industrial reaction: ${rxn}.`,
         '원자 경제성 계산과 녹색 화학·수소 연료전지 평가 문제예요.',
-        P('c26', `Calculate the atom economy for producing ${name}.`, `${name} 생산의 원자 경제성을 계산하세요.`,
+        P('c43', `Calculate the atom economy for producing ${name}.`, `${name} 생산의 원자 경제성을 계산하세요.`,
           ['공식', 'Atom economy = (Mr of desired product ÷ total Mr of reactants) × 100%'],
           ['계산', `(${desMr} ÷ ${totMr}) × 100% = ${ae}%`]),
-        P('c26', 'Suggest one way to improve the sustainability of this process using Green Chemistry principles.', '녹색 화학 원칙으로 이 공정의 지속 가능성을 높이는 방법을 제안하세요.',
+        P('c43', 'Suggest one way to improve the sustainability of this process using Green Chemistry principles.', '녹색 화학 원칙으로 이 공정의 지속 가능성을 높이는 방법을 제안하세요.',
           ['활용/포집', 'Capture and sell or reuse the CO₂ by-product (e.g. CCS or chemical feedstock), or switch to a higher-atom-economy / renewable route.']),
-        P('c26', 'Give one environmental advantage and one limitation of hydrogen fuel cells compared with petrol engines.', '휘발유 엔진과 비교한 수소 연료전지의 환경적 장점 1가지와 한계 1가지를 쓰세요.',
+        P('c43', 'Give one environmental advantage and one limitation of hydrogen fuel cells compared with petrol engines.', '휘발유 엔진과 비교한 수소 연료전지의 환경적 장점 1가지와 한계 1가지를 쓰세요.',
           ['장점', 'Only water (H₂O) is produced at the point of use, with zero tailpipe CO₂ or NOₓ emissions.'],
           ['한계', 'Hydrogen is often produced from fossil fuels (emitting CO₂) and requires high-pressure or cryogenic storage infrastructure.'])
       );
