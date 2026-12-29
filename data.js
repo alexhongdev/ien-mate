@@ -95,6 +95,21 @@
     // 바로 뒤의 아래끝, 위끝을 적분 기호 옆에 위아래로 붙인다
     const q = last && (last.nodeType === 1 ? last : null), I = q && q.classList.contains('mt') && q.lastChild && q.lastChild.nodeType === 1 && q.lastChild.classList.contains('int') ? q.lastChild : null;
     if (I && tag(q.nextSibling) === 'SUB') { const lo = q.nextSibling, hi = lo.nextSibling, L = el('span', 'lim'); if (tag(hi) === 'SUP') { const h = el('span'), l = el('span'); h.append(...hi.childNodes); l.append(...lo.childNodes); L.append(h, l); hi.remove(); lo.remove(); I.append(L); } }
+    // lim_(h → 0), Σ_(r = m)^(n), ∑_(r = 1)^(n) 처럼 아래·위 한계를 기호 바로 밑·위에 쌓는다
+    if (q && q.classList.contains('mt') && tag(q.nextSibling) === 'SUB') {
+      const lc = q.lastChild, lo = q.nextSibling, hi = lo.nextSibling;
+      let op = '', isSum = 0;
+      if (lc && lc.nodeType === 1 && lc.classList.contains('fn') && lc.textContent === 'lim') op = 'lim';
+      else if (lc && lc.nodeType === 3 && /[Σ∑]\s*$/.test(lc.data)) { op = '∑'; isSum = 1; }
+      if (op) {
+        const W = el('span', isSum ? 'mop mop-sum' : 'mop'), B = el('span', 'mop-sub');
+        B.append(...lo.childNodes); lo.remove();
+        if (isSum && tag(hi) === 'SUP') { const U = el('span', 'mop-sup'); U.append(...hi.childNodes); hi.remove(); W.append(U); }
+        W.append(el('span', 'mop-op', op), B);
+        if (isSum) { lc.data = lc.data.replace(/[Σ∑]\s*$/, ''); if (!lc.data) lc.remove(); q.append(W); }
+        else lc.replaceWith(W);
+      }
+    }
   }
   const scope = ['math', 'tech', 'fm'].map(c => `.study.${c},article.${c},.ex.${c},.${c} .qq,.${c} .flip,.${c} .mx,.${c} .hq`).join();
   function run(root) {
@@ -106,7 +121,6 @@
   const app = document.getElementById('app'), ob = new MutationObserver(R => { ob.disconnect(); try { const seen = new Set(); for (const r of R) for (const n of r.addedNodes) { const t = n.nodeType === 3 ? n.parentElement : n; if (t && t.isConnected && !seen.has(t)) { seen.add(t); run(t); } } } catch (e) { console.warn(e); } ob.observe(app, { childList: true, subtree: true }); });
   ob.observe(app, { childList: true, subtree: true });
 })();
-
 ;
 /* 과목과 단원 내용. 새 과목(화학, 생명과학, Technical Maths, Further Maths)은
    SUBJECTS에 한 줄, UNITS에 단원들을 추가하면 화면 전체에 나타난다.
