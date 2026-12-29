@@ -1398,7 +1398,7 @@ function ankiDecks() {
   <div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="margin:0">Anki 단어 덱</h2><span class="ank-cnt"><span class="ank-n">새 카드</span><span class="ank-l">학습·헷갈림</span><span class="ank-r">복습 대기</span></span></div>
   ${rows.map(([k, t]) => {
     const st = stat(k), cls = k === 'all' ? '' : k;
-    return `<div class="ank-row ${cls}"><div><b class="${cls ? 'nm' : ''}">${t}</b> <span class="sm mu">총 ${st.total}개</span></div><div class="ank-cnt" aria-label="새 카드 ${st.nw}, 학습 ${st.lrn}, 복습 ${st.rev}"><span class="ank-n">${st.nw}</span><span class="ank-l">${st.lrn}</span><span class="ank-r">${st.rev}</span></div><button class="b ${k === 'all' ? 'p' : 's'} ank-go" data-a="fcdeck" data-v="${k}"${st.total ? '' : ' disabled'}>바로 외우기</button></div>`;
+    return `<div class="ank-row ${cls}"><div><b class="${cls ? 'nm' : ''}">${t}</b> <span class="sm mu">총 ${st.total}개</span></div><div class="ank-cnt" aria-label="새 카드 ${st.nw}, 학습 ${st.lrn}, 복습 ${st.rev}"><span class="ank-n">${st.nw}</span><span class="ank-l">${st.lrn}</span><span class="ank-r">${st.rev}</span></div><button class="b p ank-go" data-a="fcdeck" data-v="${k}"${st.total ? '' : ' disabled'}>바로 외우기</button></div>`;
   }).join('')}
   <div class="row" style="gap:8px;margin-top:4px"><button class="chip" data-a="fcd" data-v="en" aria-pressed="${fp().d === 'en'}">영어 → 뜻</button><button class="chip" data-a="fcd" data-v="ko" aria-pressed="${fp().d === 'ko'}">뜻 → 영어</button>${canSay ? `<button class="chip" data-a="fcau" aria-pressed="${fp().au !== 0}">🔊 자동 발음 ${fp().au !== 0 ? '켜짐' : '꺼짐'}</button>` : ''}</div>
   </div>`;
