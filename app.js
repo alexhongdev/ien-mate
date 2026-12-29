@@ -1469,11 +1469,17 @@ async function wrCloud(col) { // 기기마다 더 나중에 쓴 글을 남긴다
   } catch (e) {}
 }
 function wrClear() { const ids = Object.keys(txt); txt = {}; wrLocal(); wr = { ...wr, id: '', show: {}, t1: 0, out: '' }; if (wrCol) ids.forEach(id => wrCol.doc(id).delete().catch(() => {})); }
+window.addEventListener('pagehide',()=>{ if(wr.id&&txt[wr.id])wrLocal(); });
 function wrType(el) { // 칸에 쓰는 동안에는 화면을 다시 그리지 않는다
   const id = wr.id, t = txt[id] = txt[id] || {}, [f, i] = el.dataset.w.split(':');
   if (i !== undefined) (t[f] = t[f] || [])[+i] = el.value; else t[f] = el.value;
   for (const k of ['q', 'pl']) if (t[k]) t[k] = Array.from(t[k], x => x || '');
   t.at = Date.now(); const c = document.getElementById('wn-' + el.id); if (c) c.textContent = wc(el.value) + '단어';
+  if(!f.startsWith('pl')){
+    const diff=document.getElementById('labdiff');
+    if(diff&&diff.querySelector('.ex'))diff.textContent='글이 바뀌었어요. 다시 비교를 눌러 주세요.';
+    if(wr.out){wr.out='';const out=document.getElementById('wout');if(out)out.textContent='';}
+  }
   clearTimeout(wrT[id]); wrT[id] = setTimeout(() => { wrLocal(); wrPush(id); }, 900);
 }
 const wrFor = u => ES().filter(x => x.u.includes(u) && x.kind !== 'j');
@@ -1520,13 +1526,13 @@ const table = tb => `<div style="overflow-x:auto"><table class="tt dt"><thead><t
 const phrases = s => phr(s === undefined ? [...(wrSubs().some(k => /econ|biz/.test(k)) ? PHRASES : []), ...(wrSubs().some(k => /chem|bio/.test(k)) ? PHRASES2 : [])] : /chem|bio/.test(s) ? PHRASES2 : PHRASES);
 const phr = P => `<details class="more"><summary>바로 쓰는 표현</summary><div class="gap">${P.map(([t, L]) => `<div><h3>${t}</h3>${`<dl class="terms">${L.map(([a, b]) => `<div><dt lang="en">${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`}</div>`).join('')}</div></details>`;
 const clock2 = () => { const e = document.getElementById('wclk'); if (!e) return; const l = Math.round((wr.t1 - Date.now()) / 1000); const t = !wr.t1 ? '' : l > 0 ? `${Math.floor(l / 60)}:${String(l % 60).padStart(2, '0')} 남았어요` : '시간이 됐어요. 쓰던 문장만 마무리해요.'; if (e.textContent !== t) e.textContent = t; };
-const lookBox = (x, f) => `<div class="row"><button type="button" class="b" data-a="wlook" data-v="${f}">글 살펴보기</button><button type="button" class="b p" data-a="wdone" data-v="${f}">다 썼어요</button><button type="button" class="b" data-a="wrcopy" data-v="${f}">첨삭용으로 복사하기</button></div><div id="wout" class="gap" tabindex="-1" aria-live="polite">${wr.out}</div>`;
+const lookBox = (x, f) => `${labTools(x,f)}<div class="row"><button type="button" class="b" data-a="wlook" data-v="${f}">글 살펴보기</button><button type="button" class="b p" data-a="wdone" data-v="${f}">다 썼어요</button><button type="button" class="b" data-a="wrcopy" data-v="${f}">첨삭용으로 복사하기</button></div><div id="wout" class="gap" tabindex="-1" aria-live="polite">${wr.out}</div>`;
 // 에세이의 사례. cv: 몇 번째 사례인지(글과 함께 저장)
 const wCase = x => caseAt(x.id, +((txt[x.id] || {}).cv || 0)), csBox = c => c ? `<div class="gap" style="gap:8px"><div class="en" lang="en"><p>${esc(c.t)}</p></div>${hko(c.ko)}</div>` : '', csUse = c => c ? `<div class="sum sec"><h3>사례는 이렇게 써요</h3><ul>${c.u.map(u => `<li>${u}</li>`).join('')}</ul></div>` : '';
 function wrView() {
   const x = WR[wr.id]; if (!x) return wrList();
-  const o = S.wr[x.id] || {}, t = txt[x.id] || {}, head = `<section class="w"><div class="study ${x.s}"><div class="row"><button class="b s q bk" data-a="wback">뒤로</button></div><div><p class="nm">${SUBJECTS[x.s].ko} · ${KIND[x.kind]}${/^[tx]$/.test(x.kind) ? ` · 약 ${wMin(x)}분` : wM(x) ? ` · <b>${wM(x)}점</b>${x.kind === 'e' ? ', 30분' : wSci(x) ? `, 약 ${wMin(x)}분` : ''}` : ''}</p><h1>${x.t}</h1></div>`, foot = `<p class="sm mu">바탕이 되는 단원: ${x.u.map(u => `<button class="b s" data-a="unit" data-v="${u}">${BY[u].t}</button>`).join(' ')}</p>${phrases(x.s)}${rpB('wr|' + x.id)}<p class="sm mu">시험 연습용이에요. 성적에 들어가는 보고서나 일지에 이 문장을 그대로 옮기면 안 돼요.</p></div></section>`;
-  if (x.kind === 'd') return head + `<p>${x.ko}</p>${wM(x) === 20 ? '<p class="sm mu">NCUK 경영 기말시험의 2부처럼 한 문제가 20점이에요. 30분을 목표로 하세요.</p>' : ''}${table(x.tb)}<form id="wf" class="gap" style="gap:30px">${x.qs.map(([q, ko, a, tip], i) => `<div class="ex"><p class="qq" style="font-size:19px" lang="en">${i + 1}. ${q}</p><p class="mu sm">${ko}</p>${wrBox(x, 'q:' + i, (t.q || [])[i], i >= 2 ? 8 : 3, i >= 2 ? 'Use the numbers in the table…' : 'Show your workings…', '내 답')}${wr.show[i] ? `<div class="ans r"><p><b>본보기</b></p><p lang="en">${a}</p>${tip ? `<p>${tip}</p>` : ''}</div>${i === 2 && ESF[x.id] ? wrC(ESF[x.id].C, 1) : ''}` : `<div><button type="button" class="b" data-a="wshow" data-v="${i}">답과 비교하기</button></div>`}</div>`).join('')}${lookBox(x, 'q:2')}</form>` + foot;
+  const o = S.wr[x.id] || {}, t = txt[x.id] || {}, head = `<section class="w"><div class="study ${x.s}"><div class="row"><button class="b s q bk" data-a="wback">뒤로</button></div><div><p class="nm">${SUBJECTS[x.s].ko} · ${KIND[x.kind]}${/^[tx]$/.test(x.kind) ? ` · 약 ${wMin(x)}분` : wM(x) ? ` · <b>${wM(x)}점</b>${x.kind === 'e' ? ', 30분' : wSci(x) ? `, 약 ${wMin(x)}분` : ''}` : ''}</p><h1>${x.t}</h1></div>${labHelp(x)}`, foot = `<p class="sm mu">바탕이 되는 단원: ${x.u.map(u => `<button class="b s" data-a="unit" data-v="${u}">${BY[u].t}</button>`).join(' ')}</p>${phrases(x.s)}${rpB('wr|' + x.id)}<p class="sm mu">시험 연습용이에요. 성적에 들어가는 보고서나 일지에 이 문장을 그대로 옮기면 안 돼요.</p></div></section>`;
+  if (x.kind === 'd') return head + `<div class="qq" lang="en">${x.q}</div><p>${x.ko}</p>${wM(x) === 20 ? '<p class="sm mu">NCUK 경영 기말시험의 2부처럼 한 문제가 20점이에요. 30분을 목표로 하세요.</p>' : ''}${table(x.tb)}<form id="wf" class="gap" style="gap:30px">${x.qs.map(([q, ko, a, tip], i) => `<div class="ex"><p class="qq" style="font-size:19px" lang="en">${i + 1}. ${q}</p><p class="mu sm">${ko}</p>${wrBox(x, 'q:' + i, (t.q || [])[i], i >= 2 ? 8 : 3, i >= 2 ? 'Use the numbers in the table…' : 'Show your workings…', '내 답')}${wr.show[i] ? `<div class="ans r"><p><b>본보기</b></p><p lang="en">${a}</p>${tip ? `<p>${tip}</p>` : ''}</div>${i === 2 && ESF[x.id] ? wrC(ESF[x.id].C, 1) : ''}` : `<div><button type="button" class="b" data-a="wshow" data-v="${i}">답과 비교하기</button></div>`}</div>`).join('')}${labData(x)}${lookBox(x, 'data')}</form>` + foot;
   if (wSci(x)) return wrSci(x, o, t, head, foot);
   if (x.kind === 'j') return head + `<div class="qq" lang="en">${x.q}</div><p class="mu">${x.ko}</p><div class="sum sec"><h2>먼저 한국어로 떠올려 보세요</h2><ul>${x.ask.map(a => `<li>${a}</li>`).join('')}</ul></div><p>순서는 <b>What?</b> 무슨 일 (약 80단어) → <b>So what?</b> 왜 중요하고 어떤 이론인지 (약 200단어) → <b>Now what?</b> 다음에는 (약 100단어)예요. 본보기는 없어요. 저마다 겪은 일이 달라서 정답이 하나가 아니거든요. 쓰는 법은 ‘성찰 일지 쓰기’ 단원에 있어요.</p><form id="wf" class="gap">${wrBox(x, 'e', t.e, 16, 'At first, I thought that…', '내 성찰')}${lookBox(x, 'e')}</form>` + foot;
   const step = wr.step, tabs = [['order', '1. 순서 맞추기', o.a && o.b], ['para', '2. 한 문단', o.p], ['essay', '3. 한 편', o.e], ['model', '시험 길이 본보기'], ['cmp', 'C와 A 비교']];
@@ -1576,17 +1582,77 @@ function wrSci(x, o, t, head, foot) {
 const wrCk = (x, k) => { const c = (S.wr[x.id] || {}).ck || []; if (wSci(x)) return `<div class="ex"><h3>채점 기준 <span class="tn">${c.length * (x.mk || 1)} / ${wM(x)}점</span></h3>${x.mk ? `<p class="sm mu">한 줄에 ${x.mk}점이에요. 까닭까지 이어 썼을 때만 누르세요.</p>` : ''}<p class="sm mu">내 글에 <b>실제로 쓴 것만</b> 누르세요. 표현이 달라도 뜻이 같으면 점수를 줘요.</p>${x.pt.map((p, i) => `<button type="button" class="ckb" data-a="wck" data-v="${i}" aria-pressed="${c.includes(i)}"><span aria-hidden="true">${c.includes(i) ? '☑' : '☐'}</span> ${p[1]}</button>`).join('')}</div>`; return `<div class="ex"><h3>스스로 점검하기 <span class="sm mu">${c.length} / ${CK[k].length}</span></h3>${CK[k].map((s, i) => `<button type="button" class="ckb" data-a="wck" data-v="${i}" aria-pressed="${c.includes(i)}"><span aria-hidden="true">${c.includes(i) ? '☑' : '☐'}</span> ${s}</button>`).join('')}</div>`; };
 const wrSubs = () => SK.filter(s => ESSAYS.some(x => x.s === s));
 function wrList() {
-  if (wr.s !== 'all' && !wrSubs().includes(wr.s)) wr.s = 'all'; const E = ES().filter(x => wr.s === 'all' || x.s === wr.s); if (!E.some(x => x.kind === wr.k)) wr.k = (E[0] || { kind: 'e' }).kind;
-  const L = E.filter(x => x.kind === wr.k && inR(BY[x.u[0]])), ready = x => x.u.some(u => okd(BY[u])), at = x => UNITS.indexOf(BY[x.u[0]]), grp = wr.k === 'j' ? [['', L]] : [['배운 단원', L.filter(ready)]].concat(wrSubs().flatMap(s => [1, 2].map(m => [`${SUBJECTS[s].ko} ${semN(s, m)}`, L.filter(x => !ready(x) && x.s === s && BY[x.u[0]].sem === m)]))).filter(g => g[1].length).map(([t, g]) => [t, g.slice().sort((a, b) => at(a) - at(b))]), n = Object.values(S.wr).filter(o => o.e || o.p).length;
+  if (wr.s !== 'all' && !wrSubs().includes(wr.s)) wr.s = 'all'; const E = ES().concat(extraWriting.filter(x=>SK.includes(x.s))).filter(x => wr.s === 'all' || x.s === wr.s); if (!E.some(x => x.kind === wr.k)) wr.k = (E[0] || { kind: 'e' }).kind;
+  const L = E.filter(x => (labFilter!=='all'||x.kind === wr.k) && inR(BY[x.u[0]]) && (labFilter==='all'||(labFilter==='plus'?x.id.startsWith('lab'):labState(x)===labFilter))), ready = x => x.u.some(u => okd(BY[u])), at = x => UNITS.indexOf(BY[x.u[0]]), grp = labFilter!=='all' ? Object.entries(KIND).map(([kind,label])=>[label,L.filter(x=>x.kind===kind)]).filter(x=>x[1].length) : wr.k === 'j' ? [['', L]] : [['배운 단원', L.filter(ready)]].concat(wrSubs().flatMap(s => [1, 2].map(m => [`${SUBJECTS[s].ko} ${semN(s, m)}`, L.filter(x => !ready(x) && x.s === s && BY[x.u[0]].sem === m)]))).filter(g => g[1].length).map(([t, g]) => [t, g.slice().sort((a, b) => at(a) - at(b))]), n = Object.values(S.wr).filter(o => o.e || o.p).length;
   return `<section class="w gap" style="gap:26px"><div class="gap" style="gap:8px"><h1>글쓰기 연습</h1><p>${wrSubs().map(s => SUBJECTS[s].ko).join(', ')}에서는 아는 것을 <b>영어로 써야</b> 점수가 돼요. 문장 맞추기부터 시작해서 직접 쓰고, C 답안과 A 답안을 견주어 봐요.</p><p class="sm mu">프로그램은 단어 수나 연결어처럼 셀 수 있는 것만 봐 줘요. 내용이 맞는지는 본보기와 비교하거나 선생님께 보여 주세요.${n ? ` 지금까지 ${n}편을 썼어요.` : ''}</p></div>
-  <div class="gap" style="gap:10px">${wrSubs().length > 1 ? `<div class="row" role="group" aria-label="과목">${[['all', '전체']].concat(wrSubs().map(s => [s, SUBJECTS[s].ko])).map(([k, t]) => `<button class="chip" data-a="wsub" data-v="${k}" aria-pressed="${wr.s === k}">${t}</button>`).join('')}</div>` : ''}<div class="row" role="group" aria-label="종류">${Object.entries(KIND).filter(([k]) => E.some(x => x.kind === k)).map(([k, t]) => `<button class="chip" data-a="wkind" data-v="${k}" aria-pressed="${wr.k === k}">${t} ${E.filter(x => x.kind === k && inR(BY[x.u[0]])).length}</button>`).join('')}</div>${wr.k === 'j' ? '<p class="sm mu">경영 성찰 일지의 학습 성과(LO)마다 하나씩이에요. 실제 과제는 센터의 안내를 따르세요.</p>' : ''}${rngN()}</div>
-  ${grp.map(([t, g]) => `<div>${t ? `<h2>${t} <span class="sm mu" style="font-weight:500">${g.length}개</span></h2>` : ''}${g.map(x => { const d = wrDone(x), c = d.filter(Boolean).length; return `<div class="un ${x.s}"><span class="dot ${c === d.length ? 'full' : c || wrAny(txt[x.id]) ? 'half' : ''}" role="img" aria-label="${c === d.length ? '끝냄' : c || wrAny(txt[x.id]) ? '쓰는 중' : '아직 안 함'}"></span><div><h3>${x.t}</h3><p class="sm mu"><span class="nm">${nmW(x.s)}</span>${x.kind === 'j' ? '' : ` · ${BY[x.u[0]].t}`} · ${wM(x) ? `<b>${wM(x)}점</b> · ` : ''}<span lang="en">${x.q}</span>${d.length > 1 && c ? ` · ${c}/${d.length}단계` : ''}</p></div><button class="b s" data-a="wgo" data-v="${x.id}">열기</button></div>`; }).join('')}</div>`).join('')}${phrases()}</section>`;
+  <div class="gap" style="gap:10px">${wrSubs().length > 1 ? `<div class="row" role="group" aria-label="과목">${[['all', '전체']].concat(wrSubs().map(s => [s, SUBJECTS[s].ko])).map(([k, t]) => `<button class="chip" data-a="wsub" data-v="${k}" aria-pressed="${wr.s === k}">${t}</button>`).join('')}</div>` : ''}<div class="row" role="group" aria-label="종류">${Object.entries(KIND).filter(([k]) => E.some(x => x.kind === k)).map(([k, t]) => `<button class="chip" data-a="wkind" data-v="${k}" aria-pressed="${labFilter==="all" && wr.k === k}">${t} ${E.filter(x => x.kind === k && inR(BY[x.u[0]])).length}</button>`).join('')}</div>${wr.k === 'j' ? '<p class="sm mu">경영 성찰 일지의 학습 성과(LO)마다 하나씩이에요. 실제 과제는 센터의 안내를 따르세요.</p>' : ''}${rngN()}</div>
+  ${labKinds(L)}${grp.map(([t, g]) => `<div>${t ? `<h2>${t} <span class="sm mu" style="font-weight:500">${g.length}개</span></h2>` : ''}${g.map(x => { const d = wrDone(x), c = d.filter(Boolean).length; return `<div class="un ${x.s}"><span class="dot ${c === d.length ? 'full' : c || wrAny(txt[x.id]) ? 'half' : ''}" role="img" aria-label="${c === d.length ? '끝냄' : c || wrAny(txt[x.id]) ? '쓰는 중' : '아직 안 함'}"></span><div><h3>${x.id.startsWith('lab')?'새 연습 · ':''}${x.t}</h3><p class="sm mu"><span class="nm">${nmW(x.s)}</span>${x.kind === 'j' ? '' : ` · ${BY[x.u[0]].t}`} · ${wM(x) ? `<b>${wM(x)}점</b> · ` : ''}<span lang="en">${x.q}</span>${d.length > 1 && c ? ` · ${c}/${d.length}단계` : ''}</p></div><button class="b s" data-a="wgo" data-v="${x.id}">${labState(x)==='draft'?'이어 쓰기':labState(x)==='done'?'다시 보기':'열기'}</button></div>`; }).join('')}</div>`).join('')}${phrases()}</section>`;
 }
 const wrMeta = o => { S.wr[wr.id] = Object.assign({}, S.wr[wr.id], o, { d: day() }); save(); };
 const wrVal = f => { const t = txt[wr.id] || {}, [a, i] = f.split(':'); return (i !== undefined ? (t[a] || [])[+i] : t[a]) || ''; };
 const wrOut = h => { wr.out = h; const e = document.getElementById('wout'); if (e) { e.innerHTML = h; e.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } };
+let labFilter='all';
+const labState=x=>S.wr[x.id]?.e?'done':wrAny(txt[x.id])||wrDone(x).some(Boolean)||txt[x.id]?.pl?.some(Boolean)?'draft':'new';
+function labKinds(L){
+  const cols=[['all','종류별 보기'],['plus','새 연습'],['draft','쓰는 중'],['new','시작 전'],['done','작성 완료']];
+  const d=L.filter(x=>labState(x)==='draft').sort((a,b)=>(txt[b.id]?.at||0)-(txt[a.id]?.at||0))[0];
+  return `<div class="mock gap"><h2>내 글 연습</h2><p class="sm mu">새 연습과 진행 상태를 고르면 위에서 선택한 과목의 모든 글쓰기 종류를 모아 보여 줘요.</p><div class="row">${cols.map(([k,t])=>`<button class="chip" data-a="labfilter" data-v="${k}" aria-pressed="${labFilter===k}">${t}</button>`).join('')}</div>
+    ${L.length?`<p class="sm mu">현재 목록 ${L.length}개 · 작성 완료 ${L.filter(x=>labState(x)==='done').length}개</p>${d?`<div><button class="b p" data-a="wgo" data-v="${d.id}">이어서 쓰기 · ${d.t}</button></div>`:''}`:'<p>해당 글감이 없어요. 종류를 바꾸거나 전체를 선택하세요.</p>'}</div>`;
+}
+const labText=(x,f)=>x.kind==='d'?x.qs.map((_,i)=>wrVal('q:'+i)).join('\n\n'):wrVal(f);
+function labHelp(x){
+  const a=x.kind==='j'?['경험','What happened?','I noticed that …','해석','What did you learn?','This changed how I …','행동','What will you do differently?','Next time, I will …']:
+    x.kind==='d'||x.tb?['수치','Compare two figures.','The figure rose from … to …','해석','Explain the difference.','One reason may be …','한계','What is missing?','The figures do not tell us …']:
+    x.kind==='e'?['주장','Give one clear point.','One possible benefit is …','반론','What could change the result?','However, this depends on …','판단','Weigh up both sides.','Overall, I would argue that …']:
+    ['핵심','Name the key idea.','The main factor is …','이유','Explain why it matters.','This happens because …','결과','Link back to the question.','As a result, …'];
+  return `<details class="more"><summary>막힐 때 보는 영어 문장 시작법</summary><div class="gap">${[0,3,6].map(i=>`<div><b>${a[i]}</b><p class="sm mu" lang="en">${a[i+1]}</p><p lang="en">${a[i+2]}</p></div>`).join('')}</div></details>`;
+}
+function labCompare(f){
+  const x=WR[wr.id],old=txt[wr.id]?.drafts?.[f], now=labText(x,f);
+  if(!old)return '<p class="sm mu">수정하기 전에 초안을 한 번 보관하세요. 지금 쓰는 답과 따로 남아요.</p>';
+  const block=(label,t)=>`<div class="ex" style="min-width:0"><b>${label} · ${wc(t)}단어</b><p style="white-space:pre-wrap;overflow-wrap:anywhere" lang="en">${esc(t)}</p></div>`;
+  return `<div class="gap" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))">${block('보관한 초안',old)}${block('지금 글',now)}</div>
+    <p class="sm">${old===now?'아직 바뀐 문장이 없어요.':`단어 수 변화 ${wc(now)-wc(old)>0?'+':''}${wc(now)-wc(old)}개 · 근거가 더 구체적이 됐는지 읽어 보세요.`}</p>`;
+}
+function labTools(x,f){
+  const has=txt[x.id]?.drafts?.[f];
+  return `<div class="gap"><div class="row">${has?'':`<button type="button" class="b s" data-a="labkeep" data-v="${f}">초안 보관</button>`}<button type="button" class="b s" data-a="labcompare" data-v="${f}">초안과 비교</button></div>
+    <div id="labdiff" class="gap" role="status">${has?'<p class="sm mu">초안이 남아 있어요. 고친 뒤 비교를 눌러 보세요.</p>':'<p class="sm mu">첫 초안 하나를 따로 보관하고, 입력 칸에서 계속 고칠 수 있어요.</p>'}</div></div>`;
+}
+function labData(x){
+  const scores=S.wr[x.id]?.marks||{}, keys=x.qs.map((row,i)=>i).filter(i=>wr.show[i]||scores[i]!=null);
+  const sum=keys.reduce((n,i)=>n+(scores[i]||0),0);
+  return `<div class="ex"><h3>자료 해석 자가 채점 · ${sum} / ${wM(x)}점</h3><p class="sm mu">답과 비교하기를 누른 뒤 직접 점수를 골라요. 채점한 문항 ${keys.filter(i=>scores[i]!=null).length}/${x.qs.length}</p>
+    ${keys.map(i=>{const n=+(x.qs[i][0].match(/\((\d+)\)/)||[0,0])[1];return `<div class="row"><b>${i+1}번</b>${Array.from({length:n+1},(_,v)=>`<button type="button" class="chip" data-a="labscore" data-v="${i}|${v}" aria-pressed="${scores[i]===v}">${v}점</button>`).join('')}</div>`}).join('')}</div>`;
+}
+const labActs={
+  labfilter(k){labFilter=k;render();},
+  labscore(v){
+    const [i,n]=v.split('|').map(Number),marks={...S.wr[wr.id]?.marks};
+    if(marks[i]===n)delete marks[i];else marks[i]=n;
+    wrMeta({marks});const y=scrollY;render();scrollTo(0,y);
+  },
+  labkeep(f){
+    const t=txt[wr.id],value=labText(WR[wr.id],f),box=document.getElementById('labdiff');
+    if(!value.trim()){box.textContent='먼저 답을 입력하세요.';return;}
+    const a=t.drafts||(t.drafts={});if(!a[f]){a[f]=value;t.at=Date.now();wrLocal();wrPush(wr.id);}
+    app.querySelector('[data-a=labkeep]')?.remove();
+    box.textContent='첫 초안을 보관했어요. 입력 칸에서 고친 다음 비교를 눌러 보세요.';
+  },
+  labcompare(f){document.getElementById('labdiff').innerHTML=labCompare(f);}
+};
+function labFeedback(x){
+  const rows=x.qs.map(([q],i)=>{
+    const a=wrVal('q:'+i).trim();
+    const calc=/calculate|compute|work out|find the|recalculate/i.test(q);
+    const tip=!a?'빈칸이에요. 묻는 내용을 한 줄로 적어 보세요.':calc&&!/\d/.test(a)?'숫자가 안 보여요. 식과 단위를 확인하세요.':calc?'계산식, 반올림, 단위를 본보기와 비교하세요.':!/\d/.test(a)?'표에서 주장에 맞는 숫자를 찾아 보세요.':/evaluate|assess|recommend|discuss/i.test(q)?'수치에 근거한 판단과 그 판단이 달라질 조건을 확인하세요.':'표의 변화와 그 이유를 한 문장으로 이어 보세요.';
+    return `<li><b>${i+1}번 · ${wc(a)}단어</b> ${tip}</li>`;
+  });
+  return `<div class="ex"><h3>문항별 점검</h3><ul>${rows.join('')}</ul><p class="sm mu">답의 정확성은 본보기와 비교해 주세요.</p></div>`;
+}
 const WACT = {
-  wgo(v) { ses = null; wrOpen(v); go('write'); scrollTo(0, 0); }, wback() { wr.id = ''; render(); scrollTo(0, 0); }, wkind(v) { wr.k = v; render(); }, wsub(v) { wr.s = v; render(); },
+  ...labActs,
+  wgo(v) { ses = null; wrOpen(v); go('write'); scrollTo(0, 0); }, wback() { wr.id = ''; render(); scrollTo(0, 0); }, wkind(v) { labFilter='all'; wr.k = v; render(); }, wsub(v) { wr.s = v; render(); },
   wstep(v) { wr.step = v; wr.out = ''; if (v === 'order') { wr.side = 'A'; wr.pick = []; wr.bad = -1; wr.pool = mix([...Array(wN(WR[wr.id])).keys()]); } render(); const c = app.querySelector(`.chip[data-a=wstep][data-v=${v}]`); c?.focus({ preventScroll: true }); if (c && c.getBoundingClientRect().top < 0) c.scrollIntoView({ block: 'start' }); },
   wside(v) { wr.side = v; wr.pick = []; wr.pool = mix([0, 1, 2, 3]); render(); },
   wpick(v) {
@@ -1598,19 +1664,23 @@ const WACT = {
   wcase() { const t = txt[wr.id] = txt[wr.id] || {}; t.cv = +(t.cv || 0) + 1; t.at = Date.now(); wrLocal(); wrPush(wr.id); const y = scrollY; render(); scrollTo(0, y); app.querySelector('[data-a=wcase]')?.focus({ preventScroll: true }); },
   wband(v) { wrMeta({ bd: (S.wr[wr.id] || {}).bd === +v ? null : +v }); const y = scrollY; render(); scrollTo(0, y); app.querySelector(`[data-a=wband][data-v="${v}"]`)?.focus({ preventScroll: true }); },
   wlook(f) {
-    const x = WR[wr.id], t = wrVal(f); if (wc(t) < 10) return wrOut('<p class="mu">아직 살펴볼 글이 짧아요. 두 문장만 더 써 보세요.</p>');
-    const L = wrLook({ ...x, full: f === 'e' && x.kind === 'e', min: f === 'e' ? 150 : 40 }, t);
+    const x = WR[wr.id], t = labText(x,f); if(x.kind==="d") return wrOut(labFeedback(x)); if (wc(t) < 10) return wrOut('<p class="mu">아직 살펴볼 글이 짧아요. 두 문장만 더 써 보세요.</p>');
+    const L = wrLook({ ...x, full: f === 'e' && x.kind === 'e', min: f === 'e' ? x.kind==='e'?150:80 : 40 }, t);
     wrOut(`<div class="ex"><h3>셀 수 있는 것 살펴보기</h3><ul class="lk">${L.map(([ok, s]) => `<li class="${ok ? 'y' : 'n'}"><b>${ok ? '좋아요' : '고쳐요'}</b> ${s}</li>`).join('')}</ul><p class="sm mu">점수가 아니에요. 단어를 넣었는지만 세니까, 뜻이 맞는지는 본보기와 비교해 보세요.</p></div>`);
   },
   wdone(f) {
-    const x = WR[wr.id], t = wrVal(f); if (wc(t) < 20) return wrOut('<p class="mu">20단어를 넘기면 끝낸 것으로 표시할게요. 조금만 더 써 보세요.</p>');
+    const x = WR[wr.id], t = labText(x,f);
+    if(x.kind==='d'){
+      const missing=x.qs.map((q,i)=>wrVal('q:'+i).trim()?0:i+1).filter(Boolean);
+      if(missing.length)return wrOut(`<p>아직 비어 있는 답이 있어요. ${missing.join(', ')}번을 작성해 주세요.</p>`);
+    } else if (wc(t) < 20) return wrOut('<p class="mu">20단어 이상 쓰면 끝낸 것으로 표시할게요. 조금만 더 써 보세요.</p>');
     const L = S.log[day()] = S.log[day()] || {}, m = Math.min(60, Math.max(1, Math.round((Date.now() - wr.t0) / 6e4))); if (!S.tm) L[x.s] = (L[x.s] || 0) + m; wr.t0 = Date.now(); wr.t1 = 0;
     wrLocal(); wrPush(x.id); wrMeta({ [f === 'p' ? 'p' : 'e']: 1 });
     wrOut(`<div class="ans r"><p><b>${m}분 동안 ${wc(t)}단어를 썼어요.</b></p><p>${x.kind === 'j' ? '하루 뒤에 다시 읽고 한 문장만 고쳐 보세요.' : x.kind === 'd' ? '본보기와 비교해서 빠뜨린 숫자가 있는지 보세요.' : wSci(x) ? '이제 채점 기준을 열고 한 줄씩 점수를 매겨 보세요.' : f === 'p' ? '이제 본보기와 비교해 보고, 다음에는 반대쪽 문단도 써 보세요.' : '본보기와 비교해서 빠진 것 하나만 골라 고쳐 보세요.'}</p>${x.kind === 'e' ? `<div class="row"><button type="button" class="b" data-a="wstep" data-v="model">본보기와 비교하기</button>${f === 'p' ? '<button type="button" class="b" data-a="wstep" data-v="essay">한 편 쓰러 가기</button>' : ''}</div>` : ''}</div>`);
     document.querySelectorAll('[data-a=wstep]').forEach(b => { if (b.dataset.v === (f === 'p' ? 'para' : 'essay') && b.classList.contains('chip') && !b.textContent.includes('✓')) b.textContent += ' ✓'; });
   },
   async wrcopy(f) {
-    const x = WR[wr.id], t = x.kind === 'd' ? x.qs.map((q, i) => `${i + 1}. ${q[0]}\n${wrVal('q:' + i)}`).join('\n\n') : wrVal(f); if (wc(t) < 10) return wrOut('<p class="mu">복사할 글이 아직 짧아요.</p>');
+    const x = WR[wr.id], t = x.kind === 'd' ? x.qs.map((q, i) => `${i + 1}. ${q[0]}\n${wrVal('q:' + i)}`).join('\n\n') : wrVal(f); if (wc(labText(x,f)) < 10) return wrOut('<p class="mu">복사할 글이 아직 짧아요.</p>');
     const m = `NCUK IFY ${SUBJECTS[x.s].en} ${KIND[x.kind]} 연습으로 내가 직접 쓴 글이야. 한국어로 첨삭해 줘.\n1. 잘한 점 두 가지\n2. ${x.kind === 'j' ? '성찰의 깊이(경험, 이론 연결, 다음 행동)' : /chem|bio/.test(x.s) ? '과학 개념, 설명의 순서, 정확한 용어, 자료 사용' : '지식, 적용, 분석, 평가'}에서 고칠 점\n3. 문법이 틀린 문장(최대 다섯 개)과 이유\n4. 다음에 연습할 것 하나\n글을 대신 다시 써 주지는 말고, 내가 고칠 수 있게 힌트를 줘.\n\n[문제]\n${x.kind === 'e' && wCase(x) ? '사례: ' + wCase(x).t + '\n' : ''}${x.q}\n${x.tb ? x.tb.map(r => r.join(' | ')).join('\n') + '\n' : ''}\n[내 글]\n${t}`;
     let ok = 0; try { ok = await Promise.race([navigator.clipboard.writeText(m).then(() => 1), new Promise(r => setTimeout(r, 1500, 0))]); } catch (e) {}
     wrOut(ok ? '<div class="ans r"><p><b>복사했어요.</b></p><p>Claude나 ChatGPT 같은 AI와의 대화, 또는 선생님께 보내는 메일에 붙여 넣으세요.</p></div>' : '<div class="ex"><p><b>자동으로 복사하지 못했어요.</b> 아래 글을 직접 복사하세요.</p><textarea id="wm" rows="8" readonly aria-label="복사할 글"></textarea></div>');
@@ -1777,28 +1847,28 @@ function handView() {
   if (hr) return hrView(); const v = S.hv; if (!v || v.off) return hlView();
   const h = hnow(), M = hsum(h), top = `<div class="row" style="justify-content:space-between"><button class="b s q bk" data-a="hlist">뒤로</button>${v.st === 'do' ? `<span class="tn"><b class="clock" data-hc>${hclk()}</b> <span class="sm mu">/ ${hmin(h)}분</span></span>` : v.st === 'mark' ? `<b class="tn" id="hsum" role="status">${hgot()} / ${M}점</b>` : ''}</div>`;
   const wrap = x => `<section class="w"><div class="study ${h.s}">${top}${x}</div></section>`;
-  const head = `<div class="gap" style="gap:6px"><p class="sm"><span class="nm">${nmW(h.s)}</span> · ${M}점</p><h1 style="font-size:30px">${h.t}</h1></div>`, sit = h.q ? `<div class="gap" style="gap:8px"><div class="en" lang="en">${h.q}</div>${hko(h.ko)}</div>` : '';
-  if (v.st === 'do') return wrap(`${head}<p class="mu">노트를 펴고 풀이와 그림을 모두 손으로 쓰세요. 막히면 비워 두고 다음으로 가요. 시간이 지나도 계속 풀 수 있어요.</p>${sit}${h.p.map((p, i) => `<div class="hq">${hq1(h, p, i)}${hko(p.ko)}</div>`).join('')}<div><button class="b p" data-a="hmark">다 풀었어요, 채점하기</button></div>`);
-  if (v.st === 'mark') return wrap(`${head}<div class="sum sec"><h2>이렇게 채점해요</h2><ul><li><b>노트에 실제로 쓴 것만</b> 점수를 줘요. 머릿속에 있던 것은 안 돼요.</li><li>영어 문장은 예시예요. 표현이 달라도 뜻이 같으면 점수를 줘요.</li><li>앞에서 계산을 틀렸어도, 그 숫자로 방법을 바르게 썼으면 방법 점수는 줘요.</li></ul></div>${sit}${h.p.map((p, i) => `<div class="hq">${hq1(h, p, i)}${p.g ? `<details open><summary class="sm">그림 비교하기</summary><div style="padding-top:8px">${drawGraph(GRAPHS[p.g[0]], p.g[1])}<p class="sm mu" style="padding-top:6px">모양과 이동 방향을 비교하세요. 이름이나 숫자는 문제와 다를 수 있어요.</p></div></details>` : ''}<div>${p.c.map(([m, ko, en], j) => { const k = i + '.' + j, g = v.ck[k] || 0; return `<div class="hl"><div class="row" role="group" aria-label="${m}점짜리 채점 줄">${Array.from({ length: m }, (_, x) => `<button class="b s" data-a="hck" data-v="${k}|${x + 1}" aria-pressed="${g === x + 1}">+${x + 1}</button>`).join('')}</div><div><p>${ko}</p>${en ? `<p class="mu" lang="en">${en}</p>` : ''}</div></div>`; }).join('')}</div></div>`).join('')}<p class="sm mu">안 누른 줄은 0점이에요.</p><div class="row"><button class="b p" data-a="hend">채점 끝내기</button><button class="b s" data-a="hcopy">채점이 헷갈려요, 물어볼 글 복사</button></div><div id="hout" role="status"></div>${rpB('hq|' + v.id + '|' + v.v)}`);
+  const head = `<div class="gap" style="gap:6px"><p class="sm"><span class="nm">${nmW(h.s)}</span> · ${M}점${v.group?` · 집중 연습 ${v.st==="end"?v.group.scores.length:v.group.scores.length+1}/${v.group.ids.length}`:""}</p><h1 style="font-size:30px">${h.t}</h1></div>`, sit = h.q ? `<div class="gap" style="gap:8px"><div class="en" lang="en">${h.q}</div>${hko(h.ko)}</div>` : '';
+  if (v.st === 'do') return wrap(`${head}<p class="mu">노트를 펴고 풀이와 그림을 모두 손으로 쓰세요. 막히면 비워 두고 다음으로 가요. 시간이 지나도 계속 풀 수 있어요.</p>${padSteps(h,v)}${S.padErrors?.[v.id]!=null&&hrate(v.id)<1?`<p class="sm mu">지난번 주의할 점 · ${padReasons[S.padErrors[v.id]]}</p>`:''}${sit}${h.p.map((p, i) => `<div class="hq">${hq1(h, p, i)}${hko(p.ko)}<div class="row">${[['done','풀이 완료'],['later','다시 보기']].map(([k,t])=>`<button class="chip" data-a="padstep" data-v="${i}|${k}" aria-pressed="${v.steps?.[i]===k}">${t}</button>`).join('')}</div></div>`).join('')}<div><button class="b p" data-a="hmark">다 풀었어요, 채점하기</button></div>`);
+  if (v.st === 'mark') return wrap(`${head}<div class="sum sec"><h2>이렇게 채점해요</h2><ul><li><b>노트에 실제로 쓴 것만</b> 점수를 줘요. 머릿속에 있던 것은 안 돼요.</li><li>영어 문장은 예시예요. 표현이 달라도 뜻이 같으면 점수를 줘요.</li><li>앞에서 계산을 틀렸어도, 그 숫자로 방법을 바르게 썼으면 방법 점수는 줘요.</li></ul></div>${sit}${h.p.map((p, i) => `<div class="hq">${v.steps?.[i]==='later'?'<b class="sm">★ 다시 보기로 표시한 부분</b>':''}${hq1(h, p, i)}${p.g ? `<details open><summary class="sm">그림 비교하기</summary><div style="padding-top:8px">${drawGraph(GRAPHS[p.g[0]], p.g[1])}<p class="sm mu" style="padding-top:6px">모양과 이동 방향을 비교하세요. 이름이나 숫자는 문제와 다를 수 있어요.</p></div></details>` : ''}<div>${p.c.map(([m, ko, en], j) => { const k = i + '.' + j, g = v.ck[k] || 0; return `<div class="hl"><div class="row" role="group" aria-label="${m}점짜리 채점 줄">${Array.from({ length: m }, (_, x) => `<button class="b s" data-a="hck" data-v="${k}|${x + 1}" aria-pressed="${g === x + 1}">+${x + 1}</button>`).join('')}</div><div><p>${ko}</p>${en ? `<p class="mu" lang="en">${en}</p>` : ''}</div></div>`; }).join('')}</div></div>`).join('')}<p class="sm mu">안 누른 줄은 0점이에요.</p><div class="row"><button class="b p" data-a="hend">채점 끝내기</button><button class="b s" data-a="hcopy">채점이 헷갈려요, 물어볼 글 복사</button></div><div id="hout" role="status"></div>${rpB('hq|' + v.id + '|' + v.v)}`);
   const g = hgot(), miss = h.p.flatMap((p, i) => p.c.map((c, j) => [p, i, j, c, v.ck[i + '.' + j] || 0]).filter(x => x[4] < x[3][0])), us = [...new Set(miss.map(x => x[0].u))], old = S.hq[v.id].h.slice(0, -1).pop();
-  return wrap(`${head}<div class="gap" style="gap:6px"><p style="font-size:40px;font-weight:700;line-height:1.1" class="tn">${g} / ${M}점</p><p>${Math.round(g / M * 100)}%${v.used <= 180 ? ` · ${v.used}분 걸림, 기준은 ${hmin(h)}분` : ''}${old ? ` · 지난번 ${old[1]}점` : ''}</p></div>${miss.length ? `<div><h2>놓친 점수</h2>${miss.map(([p, i, , [m, ko, en], x]) => `<div class="hl"><span class="hm">(${'abcdef'[i]}) ${m - x}점</span><div><p>${ko}</p>${en ? `<p class="mu" lang="en">${en}</p>` : ''}</div></div>`).join('')}</div><div class="sum sec"><h2>이제 할 일</h2><p>놓친 부분을 <b>지금 노트에 다른 색으로</b> 써 넣으세요. 3일 뒤에 그 부분만 다시 물어볼게요.</p><div class="row">${us.map(u => `<button class="b s" data-a="unit" data-v="${u}">${BY[u].t} 다시 보기</button>`).join('')}</div></div>` : '<div class="ans r"><p><b>모든 점수를 받았어요.</b></p><p>시간이 오래 걸렸다면 며칠 뒤에 기준 시간 안에 다시 풀어 보세요.</p></div>'}<div class="row"><button class="b p" data-a="hlist">문제 목록으로</button><button class="b" data-a="go" data-v="today">오늘로</button></div>`);
+  return wrap(`${head}<div class="gap" style="gap:6px"><p style="font-size:40px;font-weight:700;line-height:1.1" class="tn">${g} / ${M}점</p><p>${Math.round(g / M * 100)}%${v.used <= 180 ? ` · ${v.used}분 걸림, 기준은 ${hmin(h)}분` : ''}${old ? ` · 지난번 ${old[1]}점` : ''}</p></div>${padSummary(v)}${miss.length?padAdvice(v):''}${miss.length ? `<div><h2>놓친 점수</h2>${miss.map(([p, i, , [m, ko, en], x]) => `<div class="hl"><span class="hm">(${'abcdef'[i]}) ${m - x}점</span><div><p>${ko}</p>${en ? `<p class="mu" lang="en">${en}</p>` : ''}</div></div>`).join('')}</div><div class="sum sec"><h2>이제 할 일</h2><p>놓친 부분을 <b>지금 노트에 다른 색으로</b> 써 넣으세요. 3일 뒤에 그 부분만 다시 물어볼게요.</p><div class="row">${us.map(u => `<button class="b s" data-a="unit" data-v="${u}">${BY[u].t} 다시 보기</button>`).join('')}</div></div>` : '<div class="ans r"><p><b>모든 점수를 받았어요.</b></p><p>시간이 오래 걸렸다면 며칠 뒤에 기준 시간 안에 다시 풀어 보세요.</p></div>'}<div class="row">${!v.group||v.group.scores.length===v.group.ids.length?'<button class="b s" data-a="padagain">같은 수치로 다시 풀기</button>':''}${padStar(v.id)}<button class="b p" data-a="hlist">문제 목록으로</button><button class="b" data-a="go" data-v="today">오늘로</button></div>`);
 }
 // 시험형 문제의 자리: 필요한 단원 가운데 가장 나중에 배우는 단원. 그 단원까지 배우면 풀 수 있다
 const hSide = ['m8', 'x16', 'c6', 'c13', 'bi21', 'bi14', 'e17', 'b34', 'b35']; // 곁들여 쓰는 단원: 다른 단원이 있으면 그쪽에 둔다
 const hAt = id => { const a = hun(HQ[id]), m = a.filter(u => !hSide.includes(u)); return Math.max(...(m.length ? m : a).map(u => BY[u].sem ? UNITS.indexOf(BY[u]) : -1)); }, hOrd = L => L.map(id => [id, hAt(id), hun(HQ[id]).length, hsum(HQ[id])]).sort((a, b) => SK.indexOf(HQ[a[0]].s) - SK.indexOf(HQ[b[0]].s) || a[1] - b[1] || a[2] - b[2] || a[3] - b[3]).map(x => x[0]);
 let hrO = false; // 배운 단원의 문제만 보기
 function hlView() {
-  const ids = hOrd(HQK().filter(id => (!hs || HQ[id].s === hs) && inR({ sem: Math.max(...hun(HQ[id]).map(u => BY[u].sem)) }))), a = ids.filter(id => hready(HQ[id])), rO = hrO && a.length > 0, L = rO ? a : ids, d = hdue().length, nx = hnext(hs), v = S.hv && S.hv.st !== 'end' ? S.hv : null;
-  const row = (id, at) => { const h = HQ[id], o = S.hq[id], M = hsum(h), g = o && o.h[o.h.length - 1][1], no = hun(h).filter(u => BY[u] !== at && !okd(BY[u])); return `<div class="un ${h.s}"><span class="dot ${o ? (g / M >= .8 ? 'full' : 'half') : ''}" role="img" aria-label="${o ? '풀어 봄' : '아직 안 풂'}"></span><div><h4>${h.t}</h4><p class="sm mu">${M}점 · 약 ${hmin(h)}분${HV[id] && HV[id].length ? ' · <b>숫자 바뀜</b>' : ''}${o ? ` · 지난번 ${g}점` : ''}${no.length ? ` · 이 단원도 필요해요: ${no.map(u => BY[u].t).join(', ')}` : ''}</p></div><button class="b s" data-a="hopen" data-v="${id}">${o ? '다시 풀기' : '풀기'}</button></div>`; };
+  const ids = hOrd(HQK().filter(id => (!hs || HQ[id].s === hs) && inR({ sem: Math.max(...hun(HQ[id]).map(u => BY[u].sem)) }))), a = ids.filter(id => hready(HQ[id])), rO = hrO && a.length > 0, L = padList(rO ? a : ids), d = hdue().length, nx = hnext(hs), v = S.hv && S.hv.st !== 'end' ? S.hv : null;
+  const row = (id, at) => { const h = HQ[id], o = S.hq[id], M = hsum(h), g = o && o.h[o.h.length - 1][1], no = hun(h).filter(u => BY[u] !== at && !okd(BY[u])); return `<div class="un ${h.s}"><span class="dot ${o ? (g / M >= .8 ? 'full' : 'half') : ''}" role="img" aria-label="${o ? '풀어 봄' : '아직 안 풂'}"></span><div><h4>${h.t}</h4>${padStar(id)}<p class="sm mu">${M}점 · 약 ${hmin(h)}분${HV[id] && HV[id].length ? ' · <b>숫자 바뀜</b>' : ''}${o ? ` · 지난번 ${g}점` : ''}${no.length ? ` · 이 단원도 필요해요: ${no.map(u => BY[u].t).join(', ')}` : ''}</p></div><button class="b s" data-pad-id="${id}" data-a="hopen" data-v="${id}">${o ? '다시 풀기' : '풀기'}</button></div>`; };
   // 단원을 하나도 빼지 않고 차례로 보여 준다. 제자리 문제가 없는 단원에는 그 단원을 함께 쓰는 문제를 한 번 더 놓는다
   const at = {}; for (const id of L) { const u = UNITS[hAt(id)] || BY[hun(HQ[id])[0]]; (at[u.id] = at[u.id] || []).push(id); }
-  const G = []; for (const s of SK) if (!hs || s === hs) for (const m of [0, 1, 2]) { const U = UNITS.filter(u => u.s === s && u.sem === m && (m || at[u.id]) && inR(u)).map(u => [u, at[u.id] || L.filter(id => hun(HQ[id]).includes(u.id)), !at[u.id]]).filter(x => x[1].length || !rO); if (U.length) G.push({ u: U[0][0], U }); }
+  const G = []; for (const s of SK) if (!hs || s === hs) for (const m of [0, 1, 2]) { const U = UNITS.filter(u => u.s === s && u.sem === m && (m || at[u.id]) && inR(u)).map(u => [u, at[u.id] || L.filter(id => hun(HQ[id]).includes(u.id)), !at[u.id]]).filter(x => x[1].length || (!rO && padFilter==='all')); if (U.length) G.push({ u: U[0][0], U }); }
   return `<section class="w gap" style="gap:28px">${backB()}<div class="gap" style="gap:8px"><h1>손으로 푸는 시험형 문제</h1><p>시험처럼 풀이와 설명을 노트에 직접 쓰고, 채점 기준을 한 줄씩 보며 점수를 매겨요. 놓친 부분은 3일 뒤에 다시 물어봐요. <b>‘숫자 바뀜’</b>이 붙은 문제는 열 때마다 숫자나 상황이 달라져요.</p><p class="sm mu">문제와 배점은 이 앱이 만든 연습용이에요. 실제 NCUK 시험과 형식이 다를 수 있으니, 기출을 구하면 꼭 비교하세요.</p>${rngN()}</div>
   ${v || d ? `<div class="mock gap">${v ? `<p>‘${HQ[v.id].t}’ 문제를 풀고 있었어요.</p><div class="row"><button class="b p" data-a="hback">이어서 풀기</button><button class="b s" data-a="hquit">그만두기</button></div>` : ''}${d ? `<p><b>놓친 부분 ${d}개</b>를 다시 써 볼 때예요.</p><div><button class="b${v ? '' : ' p'}" data-a="hrev">다시 쓰기</button></div>` : ''}</div>` : ''}
   <div class="row" role="group" aria-label="과목">${[['', '전체']].concat(SK.map(s => [s, SUBJECTS[s].ko])).map(([k, t]) => `<button class="chip" data-a="hsub" data-v="${k}" aria-pressed="${hs === k}">${t}</button>`).join('')}</div>
-  ${nx && !v ? `<div><button class="b p" data-a="hopen" data-v="${nx}">추천 문제 풀기: ${HQ[nx].t}</button></div>` : ''}
+  ${nx && L.includes(nx) && !v ? `<div><button class="b p" data-a="hopen" data-v="${nx}">추천 문제 풀기: ${HQ[nx].t}</button></div>` : ''}
   ${a.length ? `<div class="row" role="group" aria-label="볼 문제">${[['', `모두 ${ids.length}`], ['1', `배운 단원만 ${a.length}`]].map(([k, t]) => `<button class="chip" data-a="hrdy" data-v="${k}" aria-pressed="${rO === !!k}">${t}</button>`).join('')}</div>` : ''}
-  <p class="sm mu">모든 단원을 배우는 순서대로 놓았어요. 여러 단원을 쓰는 문제는 그중 가장 나중에 배우는 단원에 있어요. 앱에서 아직 안 한 단원도 학교에서 배웠다면 풀어도 돼요.</p>
+  ${padStart(L,v)}<p class="sm mu">모든 단원을 배우는 순서대로 놓았어요. 여러 단원을 쓰는 문제는 그중 가장 나중에 배우는 단원에 있어요. 앱에서 아직 안 한 단원도 학교에서 배웠다면 풀어도 돼요.</p>
   ${G.map(g => `<div class="${g.u.s}"><h2>${SUBJECTS[g.u.s].ko} · ${semN(g.u.s, g.u.sem)} <span class="sm mu" style="font-weight:500">${g.U.reduce((n, x) => n + (x[2] ? 0 : x[1].length), 0)}개</span></h2>${g.U.map(([u, I, X], i) => `<h3 class="hlu nm">${g.u.sem ? i + 1 + '. ' : ''}${u.t}${okd(u) ? ' <span class="sm">✓ 배움</span>' : ''}</h3>${!I.length ? `<div class="row" style="padding:8px 0"><span class="sm mu">${/쓰기$/.test(u.t) || ES().some(x => x.u.includes(u.id)) ? '이 단원은 글로 답하는 곳이라 쓰기 탭에서 연습해요.' : '이 단원만 쓰는 시험형 문제는 아직 없어요.'}</span>${/쓰기$/.test(u.t) || ES().some(x => x.u.includes(u.id)) ? '<button class="b s" data-a="go" data-v="write">쓰기 열기</button>' : ''}</div>` : (X ? '<p class="sm mu">뒤 단원까지 배워야 풀 수 있는 문제예요. 뒤 단원에도 똑같이 나와요.</p>' : '') + I.map(x => row(x, u)).join('')}`).join('')}</div>`).join('')}</section>`;
 }
 function hrView() {
@@ -1810,8 +1880,74 @@ function hrView() {
   ${hr.open ? `<div><h2>지난번에 놓친 줄</h2>${L.map(([m, ko, en]) => `<div class="hl"><span class="hm">${m}점</span><div><p>${ko}</p>${en ? `<p class="mu" lang="en">${en}</p>` : ''}</div></div>`).join('')}</div>${p.g ? drawGraph(GRAPHS[p.g[0]], p.g[1]) : ''}<div class="row"><button class="b p" data-a="hrate" data-v="1">이번에는 썼어요</button><button class="b" data-a="hrate" data-v="0">또 놓쳤어요</button></div>` : `<p>이 부분에서 점수를 놓쳤어요. 노트에 답을 처음부터 다시 쓴 다음 확인하세요.</p><div><button class="b p" data-a="hflip">다 썼어요, 확인하기</button></div>`}</div></section>`;
 }
 const hclk = () => { const n = Math.max(0, Math.floor((Date.now() - S.hv.t0) / 1000)); return Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0'); };
+let padFilter='all';
+const padOptions=[['all','전체'],['plus','새 유형'],['new','안 푼 문제'],['retry','점수 놓친 문제'],['quick','10분 이내'],['star','저장한 문제']];
+function padList(ids){
+  return ids.filter(id=>padFilter==='all'||(padFilter==='plus'?id.startsWith('pad'):padFilter==='new'?!S.hq[id]:padFilter==='retry'?hrate(id)>=0&&hrate(id)<1:padFilter==='quick'?hmin(HQ[id])<=10:S.padStars?.[id]));
+}
+function padStart(ids,v){
+  const done=ids.filter(id=>S.hq[id]), weak=done.filter(id=>hrate(id)<1);
+  return `<div class="mock gap"><div class="row"><h2>집중 연습</h2><span class="sm mu">${ids.length}문제 · 풀어 봄 ${done.length} · 다시 도전 ${weak.length}</span></div>
+    <div class="row">${padOptions.map(([k,t])=>`<button class="chip" data-a="padfilter" data-v="${k}" aria-pressed="${padFilter===k}">${t}</button>`).join('')}</div>
+    ${!ids.length?'<p>이 조건에 맞는 문제가 없어요. 다른 과목이나 전체를 골라 보세요.</p>':v?'<p>풀던 문제를 마치거나 그만두면 묶음 연습을 시작할 수 있어요.</p>':`<p class="sm">점수를 놓친 문제부터 고르고, 남는 자리는 안 푼 문제로 먼저 채워요. 한 문제씩 풀고 채점해요.</p><div><button class="b p" data-a="padset">집중 연습 시작 · ${Math.min(3,ids.length)}문제</button></div>`}</div>`;
+}
+function padOpen(id,group){
+  hr=null;S.hv={id,v:hseed(),t0:Date.now(),st:'do',used:0,ck:{},...(group?{group}:{})};save();go('hand');
+}
+function padSummary(v){
+  const g=v.group;
+  if(!g) return '';
+  const next=g.scores.length<g.ids.length && HQK().includes(g.ids[g.scores.length]);
+  const sum=i=>g.scores.reduce((n,p)=>n+p[i],0);
+  return `<div class="mock gap"><h2>${next?'집중 연습 중간 결과':'집중 연습 결과'} · ${sum(1)} / ${sum(2)}점</h2>
+    ${g.scores.map(([id,n,m],i)=>`<p>${i+1}. ${HQ[id].t} · ${n}/${m}점</p>`).join('')}
+    ${next?'<div><button class="b p" data-a="padnext">다음 문제 풀기</button></div>':''}</div>`;
+}
+function padStar(id){
+  const on=!!S.padStars?.[id];
+  return `<button class="chip" data-a="padstar" data-v="${id}" aria-pressed="${on}">${on?'★ 저장됨':'☆ 저장'}</button>`;
+}
+function padSteps(h,v){
+  const marked=v.steps||{}, n=h.p.length;
+  return `<div class="ex"><div class="row"><b>풀이 진도 · ${Object.values(marked).filter(x=>x==='done').length}/${n}</b><span class="sm mu">다시 볼 부분 ${Object.values(marked).filter(x=>x==='later').length}개</span></div><p class="sm">표시는 점수에 들어가지 않아요. 채점할 때 노트와 비교해요.</p></div>`;
+}
+const padReasons=['개념','풀이 순서','계산·단위','근거 부족','시간 부족'];
+function padAdvice(v){
+  const n=S.padErrors?.[v.id];
+  return `<div class="ex"><h3>가장 아쉬웠던 부분</h3><div class="row">${padReasons.map((t,i)=>`<button class="chip" data-a="padwhy" data-v="${i}" aria-pressed="${n===i}">${t}</button>`).join('')}</div>
+    <p class="sm mu">${['공식이나 정의를 노트 첫 줄에 적은 다음, 어떤 조건에서 쓰는지 덧붙이세요.','답을 가리고 첫 단계와 마지막 단계 사이에 필요한 식이나 설명을 채워 보세요.','단위를 먼저 통일하고 마지막 값이 예상 범위 안에 있는지 확인하세요.','주장 옆에 문제에서 가져온 수치나 근거를 하나 더 적어 보세요.','배점이 작은 부분부터 끝내고 오래 걸리는 부분은 표시한 뒤 마지막에 돌아오세요.'][n]||'하나를 고르면 다음에 풀 때 확인할 방법을 보여 줘요.'}</p></div>`;
+}
+const padActions={
+  padwhy(v){const id=S.hv.id,o=S.padErrors||(S.padErrors={});if(o[id]===+v)delete o[id];else o[id]=+v;save();const y=scrollY;render();scrollTo(0,y);},
+  padfilter(k){padFilter=k;render();app.querySelector('[data-a=padfilter][aria-pressed=true]')?.focus({preventScroll:true});},
+  padset(){
+    if(S.hv && S.hv.st!=='end')return;
+    const ids=Array.from(new Set([...app.querySelectorAll('[data-pad-id]')].map(b=>b.dataset.padId)));
+    const rank=id=>!S.hq[id]?1:hrate(id)<1?hrate(id):2;
+    const picks=mix(ids).sort((a,b)=>rank(a)-rank(b)).slice(0,3);
+    if(picks.length)padOpen(picks[0],{ids:picks,scores:[]});
+  },
+  padnext(){
+    const g=S.hv?.group;
+    if(!g||S.hv.st!=='end')return;
+    const id=g.ids[g.scores.length]; if(HQK().includes(id))padOpen(id,g);
+  },
+  padstar(id){
+    const fav=S.padStars||(S.padStars={});
+    if(fav[id]) delete fav[id];else fav[id]=1;
+    save(); const y=scrollY;render();scrollTo(0,y);
+  },
+  padstep(v){
+    const [i,k]=v.split('|'),o=S.hv.steps||(S.hv.steps={});
+    if(o[i]===k)delete o[i];else o[i]=k;
+    save();const y=scrollY;render();scrollTo(0,y);
+  },
+  padagain(){const v=S.hv;if(v?.st!=='end')return;
+    S.hv={id:v.id,v:v.v,t0:Date.now(),st:'do',used:0,ck:{}};save();render();scrollTo(0,0);}
+};
 const HACT = {
-  hopen(id) { hr = null; S.hv = { id, v: hseed(), t0: Date.now(), st: 'do', used: 0, ck: {} }; save(); go('hand'); },
+  ...padActions,
+  hopen(id) { if(S.hv && S.hv.st!=='end'){ if(S.hv.id===id)return HACT.hback(); if(!confirm('새 문제를 열면 진행 중인 풀이가 종료돼요. 이미 채점한 점수는 남아요. 새 문제를 열까요?'))return; } padOpen(id); },
   hback() { hr = null; delete S.hv.off; save(); go('hand'); },
   hlist() { hr = null; if (S.hv) { if (S.hv.st === 'end') S.hv = null; else S.hv.off = 1; save(); } go('hand'); },
   hquit() { S.hv = null; save(); go('hand'); }, hsub(v) { hs = v; render(); app.querySelector(`[data-a=hsub][data-v="${v}"]`)?.focus({ preventScroll: true }); }, hrdy(v) { hrO = !!v; render(); app.querySelector(`[data-a=hrdy][data-v="${v}"]`)?.focus({ preventScroll: true }); },
@@ -1819,7 +1955,7 @@ const HACT = {
   hck(v) { const [k, n] = v.split('|'), c = S.hv.ck; if (c[k] === +n) delete c[k]; else c[k] = +n; save(); app.querySelectorAll(`[data-a=hck][data-v^="${k}|"]`).forEach(b => b.setAttribute('aria-pressed', c[k] === +b.dataset.v.split('|')[1])); document.getElementById('hsum').textContent = `${hgot()} / ${hsum(HQ[S.hv.id])}점`; },
   hend() {
     const v = S.hv, h = hnow(), o = S.hq[v.id] || { n: 0, h: [] }; if (v.st !== 'mark') return;
-    fmCell(h.s); S.hq[v.id] = { n: o.n + 1, d: day(), h: o.h.concat([[day(), hgot()]]).slice(-6) };
+    if(v.group)v.group.scores.push([v.id,hgot(),hsum(h)]); fmCell(h.s); S.hq[v.id] = { n: o.n + 1, d: day(), h: o.h.concat([[day(), hgot()]]).slice(-6) };
     h.p.forEach((p, i) => { const k = v.id + '.' + i, l = p.c.map((c, j) => (v.ck[i + '.' + j] || 0) < c[0] ? j : -1).filter(j => j >= 0); if (l.length) S.hl[k] = { l, due: day(HG[0]), s: 0 }; else delete S.hl[k]; });
     if (!S.tm) { const L = S.log[day()] = S.log[day()] || {}; L[h.s] = (L[h.s] || 0) + Math.min(60, Math.max(1, Math.round((Date.now() - v.t0) / 6e4))); }
     v.st = 'end'; save(); render(); scrollTo(0, 0);
@@ -2060,6 +2196,128 @@ function mxExtra() {
   });
 }
 mxExtra();
+// 손풀이 전용 문제. 각 채점 요소는 1점이고, 풀이 중에는 공개하지 않는다.
+function handPlus(){
+  const add=(s,u,t,q,ko,parts)=>{
+    const id='pad'+u;
+    HQ[id]={id,s,t,q,ko,p:parts.map(([q,ko,...a])=>({u,q,ko,c:a.map(x=>[1,...x.split('|')])}))};
+    HK.push(id);
+  };
+  add('math','m5','역함수와 정의역','Let f(x) = (x − 3)² for x ≥ 3.','함수의 정의역은 3 이상이에요.',[
+    ['Find the inverse and its domain.','역함수와 그 정의역을 구하세요.','양의 제곱근 선택|x − 3 = √y since x ≥ 3.','식 정리|f⁻¹(x) = 3 + √x.','정의역|x ≥ 0.'],
+    ['Would the inverse still be a function if the restriction were removed? Justify.','정의역 제한이 없다면 역함수가 존재할까요?','반례|f(2) = f(4) = 1.','일대일 조건|No, the same output would have two inverse images.']]);
+  add('math','n8','보증 비용과 확률','Each of four independent orders has a 0.1 probability of a refund. A refund costs £20.','독립인 주문 네 건의 환불 확률은 각각 0.1이고 건당 비용은 20파운드예요.',[
+    ['Calculate the probability of at least one refund.','한 건 이상 환불될 확률을 구하세요.','여사건|P(no refund) = 0.9⁴.','차감|1 − 0.9⁴ = 0.3439.'],
+    ['Find the expected cost and explain why this budget may be insufficient.','기대 비용을 구하고 위험을 설명하세요.','기대 건수|E(X) = 4 × 0.1 = 0.4.','비용|£20 × 0.4 = £8.','위험|Even a single refund costs £20, more than £8.']]);
+  add('tech','t2','근사의 오차 방향','A sensor reports a ratio (1 + x)⁴, where x = 0.02.','센서의 비율 식에서 x는 0.02예요.',[
+    ['Expand up to and including the x² term.','이차항까지 전개하세요.','이항계수|The first coefficients are 1, 4 and 6.','전개|1 + 4x + 6x².'],
+    ['Estimate the ratio. Bound the absolute error by 0.00004.','비율을 근사하고 절대 오차가 0.00004보다 작음을 보이세요.','근사|1.0824.','남은 항|4x³ + x⁴.','상한 확인|0.00003216 is below 0.00004.']]);
+  add('tech','t11','벡터로 최단거리 찾기','A drone follows r = (3, 4) + t(1, −2) metres for t ≥ 0.','드론의 위치가 주어지고 시간은 0 이상이에요.',[
+    ['Express squared distance from the origin in completed square form.','원점까지 거리의 제곱을 완전제곱식으로 정리하세요.','성분 제곱합|(3+t)² + (4−2t)².','전개|5t² − 10t + 25.','완전제곱|5(t−1)² + 20.'],
+    ['Find the closest position and distance.','가장 가까운 위치와 거리를 구하세요.','최소 시점과 위치|At t = 1 the position is (4, 2).','거리|√20 = 2√5 m.']]);
+  add('fm','x2','복소수 주장 검증','A student claims that |z + w| = |z| + |w| for any complex numbers.','두 복소수의 합의 절댓값에 관한 주장이에요.',[
+    ['Test the claim with z = 3 and w = 4i.','제시된 값으로 주장을 판단하세요.','좌변|√(9+16) = 5.','우변|3 + 4 = 7.','결론|The claim fails because 5 ≠ 7.'],
+    ['Give a non-zero pair for which equality holds and describe its geometry.','등식이 성립하는 영이 아닌 두 수와 기하적 이유를 쓰세요.','사례|z = i and w = 2i give 3 on each side.','방향|Both point along the same ray.']]);
+  add('fm','x26','중근과 초기 조건','Consider y″ − 4y′ + 4y = 0, with y(0) = 1 and y′(0) = 0.','두 초기 조건을 만족하는 해를 구해 보세요.',[
+    ['Explain why a single exponential term is insufficient.','지수함수 한 항만으로 부족한 이유를 설명하세요.','특성방정식|(m − 2)² = 0.','초기 조건 모순|Ce²ˣ would require C = 1 but then y′(0) = 2.'],
+    ['Solve and find the zero of the solution.','해와 그 영점을 찾으세요.','일반해|y = (A + Bx)e²ˣ.','초기값|A = 1 and B + 2A = 0, so B = −2.','영점|The exponential never vanishes, so x = ½.']]);
+  add('econ','e4','외부 비용과 효율','At the market output of 100 units, marginal private cost and marginal social benefit are both £12. Marginal external cost is £3.','시장 거래량 100에서 사적 한계비용과 사회적 한계편익은 12파운드, 외부 한계비용은 3파운드예요.',[
+    ['Calculate marginal social cost and assess the last unit.','사회적 한계비용과 마지막 단위의 효과를 구하세요.','비용 합|MSC = £12 + £3 = £15.','순편익|The last unit reduces welfare by £3.'],
+    ['Sketch the standard negative production externality diagram.','생산의 부정적 외부효과를 그리세요.','축과 곡선|Label quantity and cost/benefit, with MSC above MPC.','균형|Show the market at MPC = MSB and the optimum at MSC = MSB, assuming no consumption externality.','후생 손실|Shade between MSC and MSB from the optimum to 100.']]);
+  add('econ','e12','성장률과 생활 수준','Real GDP rises by 5% and population rises by 2%.','실질 GDP는 5%, 인구는 2% 증가했어요.',[
+    ['Calculate growth in real GDP per head to two decimal places.','1인당 실질 GDP 증가율을 소수 둘째 자리까지 구하세요.','비율|1.05 / 1.02.','백분율 변환|(1.05 / 1.02 − 1) × 100 = 2.94%.'],
+    ['Evaluate the claim that everyone is better off.','모두의 생활 수준이 올랐다는 주장을 평가하세요.','평균의 한계|Per capita GDP is an average.','분배 사례|The gains may accrue mainly to the richest households.','판단 근거|Check real incomes by income group before accepting the claim.']]);
+  add('biz','b22','매출 성장의 착시','Revenue rises from £100,000 to £120,000 and gross profit rises from £40,000 to £42,000.','매출은 10만에서 12만 파운드로, 매출총이익은 4만에서 4만 2천 파운드로 늘었어요.',[
+    ['Calculate both gross profit margins and their change.','두 기간 매출총이익률과 차이를 계산하세요.','이전|40,000 / 100,000 = 40%.','이후|42,000 / 120,000 = 35%.','단위|A fall of 5 percentage points.'],
+    ['Explain why the results can coexist and suggest one check.','두 결과가 공존하는 이유와 확인할 자료를 쓰세요.','규모 효과|More sales can offset less gross profit per pound.','확인|Compare unit input costs or discounts between periods.']]);
+  add('biz','b27','품질 개선 투자','A £600 monthly inspection cuts monthly returns from 70 to 30. Each avoided return saves £18.','매달 600파운드인 검사로 반품이 70건에서 30건으로 감소했어요. 건당 절감액은 18파운드예요.',[
+    ['Calculate the monthly net benefit.','월 순편익을 구하세요.','절감액|40 × £18 = £720.','순편익|£720 − £600 = £120.'],
+    ['Find the minimum whole number of avoided returns needed to cover costs. Advise the manager.','비용 회수에 필요한 최소 건수와 판단을 쓰세요.','기준|600 / 18 = 33.33…','올림|At least 34 avoided returns.','조건부 판단|Keep inspection if reductions persist and are attributable to inspection.']]);
+  add('chem','c3','몰수와 입자 수','Compare 9.0 g of H₂O and 22.0 g of CO₂. Their molar masses are 18.0 and 44.0 g mol⁻¹.','물과 이산화탄소 시료의 질량과 몰 질량이 주어졌어요.',[
+    ['Compare the numbers of molecules.','분자 수를 비교하세요.','물|9/18 = 0.50 mol.','이산화탄소|22/44 = 0.50 mol.','분자 수|Both contain 0.50 times the Avogadro constant in molecules.'],
+    ['Compare the amounts of oxygen atoms.','산소 원자의 몰수를 비교하세요.','원자 수 반영|H₂O contains 0.50 mol of O atoms.','비교|CO₂ contains 1.00 mol of O atoms, twice as many.']]);
+  add('chem','c23','헤스 법칙과 부호','For three states of the same system, ΔH(A → B) = −90 kJ mol⁻¹ and ΔH(A → C) = −35 kJ mol⁻¹.','같은 계의 세 상태 사이의 엔탈피 변화가 주어졌어요.',[
+    ['Draw a cycle and find ΔH(B → C).','순환도를 그리고 B에서 C로의 변화를 구하세요.','경로|Draw B → A → C and B → C.','역방향|B → A contributes +90.','합|+90 − 35 = +55 kJ mol⁻¹.'],
+    ['Explain the sign and why the path is irrelevant.','부호와 경로가 무관한 이유를 설명하세요.','상태 비교|C has higher enthalpy than B.','상태함수|Enthalpy change depends only on the endpoints.']]);
+  add('bio','bi9','기체 교환과 모형','Two model exchange surfaces have equal concentration differences. Surface B has twice the area and three times the thickness of A.','농도 차는 같고 B는 A보다 면적이 2배, 두께가 3배예요.',[
+    ['Using a simple diffusion model, compare the rates.','단순 확산 모형으로 속도를 비교하세요.','모형|Rate is proportional to area divided by thickness at a fixed concentration difference and diffusivity.','비율|B/A = 2/3 for equal diffusivity.','해석|B is about one third slower.'],
+    ['Explain why area alone cannot predict the rate in a lung.','폐의 표면적만으로 속도를 판단하기 어려운 이유를 쓰세요.','거리|Thickness affects diffusion distance.','농도 차|Ventilation and blood flow help maintain the concentration difference.']]);
+  add('bio','bi8','호흡과 순기체 교환','A leaf takes up a net 7 units of CO₂ per hour in light and releases 3 units per hour in darkness.','잎이 빛에서 시간당 이산화탄소 7단위를 순흡수하고 어둠에서 3단위를 방출해요.',[
+    ['Estimate gross photosynthetic uptake and state your assumption.','총흡수량과 필요한 가정을 쓰세요.','관계|Net uptake = gross uptake − respiration.','가정|Assume equal respiration rates in light and darkness.','추정|7 + 3 = 10 units per hour.'],
+    ['Explain why net uptake of zero need not mean photosynthesis has stopped.','순흡수가 0일 때 광합성이 멈췄다고 단정할 수 없는 이유를 쓰세요.','상쇄|Respiration can release as much CO₂ as photosynthesis removes.','예시|Both fluxes could be 3 units per hour.']]);
+}
+handPlus();
+// 연습 전용 글감. 기존 모의고사의 출제 목록은 유지한다.
+const extraWriting=[];
+function addWriting(){
+  const put=x=>{WR[x.id]=x;extraWriting.push(x);};
+  for(const [key,[s,u,make]] of Object.entries(DG)){
+    if(!key.startsWith('mxD')) continue;
+    const x=make(hvR(641));
+    put({...x,s,u,id:'lab'+key,kind:'d',k:[],t:x.ko,ko:'표에 있는 수치를 근거로 각 문항에 답하세요.',
+      qs:x.qs.map(([q,,a,tip])=>[q,/calculate|find|recalculate/i.test(q)?'계산 과정과 단위를 쓰세요.':'표의 근거를 들어 결론까지 설명하세요.',a,tip])});
+  }
+  function drill(s,u,t,q,ko,weak,why,lines){
+    const social=s==='econ', id='lab'+u;
+    put({id,s,u:[u],t,q,ko,kind:social?'t':'x',mk:social?2:1,k:[],C:[[weak,why]],pt:lines.map(x=>x.split('|'))});
+  }
+  drill('econ','e5','간접세 부담은 누가 질까','Explain why consumers may bear most of a specific tax on a good.','특정 재화에 부과한 종량세의 대부분을 소비자가 부담할 수 있는 이유를 설명하세요.','Shops raise prices because the tax is high.','세금 크기만으로 부담 비율을 알 수 없어요. 수요와 공급의 반응을 비교하세요.',[
+    'A specific tax is a fixed charge per unit traded.|종량세를 단위당 금액으로 정의',
+    'It creates a gap between the buyer’s price and the seller’s net receipt.|세금이 두 가격 사이에 만드는 차이',
+    'Demand may be relatively inelastic if close substitutes are scarce.|대체재 부족과 수요 반응 연결',
+    'If supply is more elastic, sellers can reduce supply more easily than buyers can reduce purchases.|공급과 수요의 상대적 탄력성 비교',
+    'The price paid then rises by more than the net price received falls, leaving buyers with most of the burden.|두 가격의 변화 폭과 귀착 연결']);
+  drill('econ','e11','실업률 하락의 두 가지 이유','Explain how measured unemployment can fall without a rise in employment.','취업자가 늘지 않아도 실업률이 하락할 수 있는 이유를 설명하세요.','Unemployment fell because people gave up.','누가 경제활동인구에서 빠졌는지와 분모의 변화를 보여 주세요.',[
+    'The unemployment rate measures unemployed people as a share of the labour force.|실업률의 분자와 분모 정의',
+    'Suppose 90 people work and ten are unemployed, giving a rate of 10%.|시작 수치를 이용한 계산',
+    'If five stop actively seeking work, they may become economically inactive.|구직 중단과 비경제활동인구의 관계',
+    'There are now five unemployed people in a labour force of 95, so the rate is about 5.26%.|분모까지 바꿔 계산',
+    'Employment remains at 90, so the lower rate reflects withdrawal rather than job creation.|취업자 수 비교와 해석']);
+  drill('biz','b17','표본의 편향','Explain why a survey of loyal customers may overestimate demand for a new product.','단골 대상 조사가 신제품 수요를 과대평가할 수 있는 이유를 설명하세요.','The survey is bad.','표본과 전체 시장의 차이가 실제 결정에 어떻게 영향을 주는지 빠졌어요.',[
+    'The target market includes occasional buyers.|목표 시장의 범위',
+    'A loyalty list excludes many of these buyers.|누락된 집단',
+    'Members may have stronger brand preferences.|선호 차이',
+    'Their stated willingness to buy may therefore be unusually high.|구매 의향의 편향',
+    'Applying this proportion to everyone could lead to excess stock.|재고에 미치는 영향',
+    'Compare responses across customer groups using a sample that reflects their market shares.|표본 보완 방법']);
+  drill('biz','b29','이직률과 교육','Explain how training could reduce staff turnover and why the effect may be limited.','교육이 이직률을 낮추는 과정과 한계를 설명하세요.','Training makes people stay.','원인과 결과 사이에 직원의 동기와 외부 기회를 연결하세요.',[
+    'Training can help new employees master difficult tasks.|직무 능력 향상',
+    'This can reduce stressful errors.|실수 감소',
+    'Greater confidence may improve job satisfaction.|만족도 변화',
+    'Fewer employees may then choose to leave.|자발적 퇴사 감소',
+    'However, transferable skills can also attract outside offers.|외부 취업 기회',
+    'Retention may therefore depend on pay and promotion prospects inside the firm.|결론을 결정할 조건']);
+  drill('chem','c1','원자량이 정수가 아닌 이유','Explain why the relative atomic mass of chlorine is close to 35.5. Use approximate isotope masses.','염소의 상대 원자량이 35.5에 가까운 이유를 근삿값으로 설명하세요.','There are two isotopes so the answer is 36.','존재 비율이 같다는 잘못된 가정을 확인하세요.',[
+    'Chlorine atoms have the same proton number.|양성자 수',
+    'Its isotopes differ in neutron number.|중성자 수',
+    'The main isotopes have approximate masses of 35 and 37 u.|두 동위원소 질량',
+    'Their approximate abundances are 75% and 25% respectively.|존재 비율',
+    'The weighted calculation is 35 × 0.75 + 37 × 0.25.|가중평균 식',
+    'This gives about 35.5 because the lighter isotope is more common.|결과와 해석']);
+  drill('chem','c9','평형에서의 변화','Explain why constant concentrations at equilibrium do not mean that reactions have stopped.','평형에서 농도가 일정해도 반응이 멈췄다고 볼 수 없는 이유를 설명하세요.','Both sides have the same concentration.','농도와 반응 속도를 구분하세요.',[
+    'Consider a reversible reaction in a closed system at fixed temperature.|계의 조건',
+    'Reactants continue to form products.|정반응 지속',
+    'Products also form reactants.|역반응 지속',
+    'At equilibrium the two reaction rates are equal.|속도 비교',
+    'Each species is formed as fast as it is consumed, so its concentration is constant.|생성과 소모의 관계',
+    'The concentrations of different species need not be equal.|농도와 속도 구분']);
+  drill('bio','bi7','나무의 질량은 어디서 올까','Explain why a tree can gain dry mass while the soil loses little mass.','흙의 질량 변화가 작아도 나무의 건조 질량이 증가하는 이유를 설명하세요.','Trees get their food from soil.','탄소의 출처와 광합성을 연결하세요.',[
+    'Leaves take in carbon dioxide from the air.|탄소 공급원',
+    'Light provides energy for photosynthesis.|에너지원',
+    'Carbon from carbon dioxide enters organic molecules.|탄소 고정',
+    'Sugars can be converted into cellulose.|물질 전환',
+    'Cellulose remains in cell walls after water is removed.|건조 질량 연결',
+    'Soil supplies minerals but is not the main source of this carbon.|무기질과 탄소 구분']);
+  drill('bio','bi17','같은 심박수, 다른 심박출량','Explain how two people with the same heart rate can have different cardiac outputs.','심박수가 같아도 심박출량이 다른 이유를 설명하세요.','One heart works harder.','한 번에 내보내는 혈액량과 분당 혈액량을 구분하세요.',[
+    'Heart rate is the number of beats per minute.|심박수 정의',
+    'Stroke volume is the volume pumped by one ventricle per beat.|일회박출량 정의',
+    'Cardiac output is the product of these quantities.|계산 관계',
+    'At 60 beats per minute and 70 mL per beat, output is 4.2 L per minute.|첫 번째 계산',
+    'At the same rate and 90 mL per beat, it is 5.4 L per minute.|두 번째 계산',
+    'The extra 20 mL per beat accounts for the 1.2 L per minute difference.|차이 해석']);
+}
+addWriting();
+
 function mxMake(s, r, h, X, attempt=0) { // X: 최종 테스트의 틀
   const [nm, nh, ns, nd, np, ne, t, nq = 0] = X || mxSet(s, r, h), us = UNITS.filter(u => u.s === s && mxIn(u, r) && !/^(e17|b34|b35|c13)$/.test(u.id)), Q = {}, mu = S.mxu || {}, tm = t, tried = id => (mu[id] || 0) * 4 + (S.wr[id] ? 1 : 0);
   if (nm) { // 셋 중 둘은 쓰인 문제, 나머지는 그때그때 만들어지는 문제. 안 나온 어려운 문제, 안 나온 다른 문제 순서로 담는다
@@ -2087,7 +2345,7 @@ function mxMake(s, r, h, X, attempt=0) { // X: 최종 테스트의 틀
   const M = {s,r,h:+!!h,t0:Date.now(),st:'do',tab:0,used:0,Q,a:{},sa:{},pk:[],ck:{},lim:Math.round(tm)};
   const target=X?50:Math.round(MXO[s][r][0]/(h?2:1)), gap=target-mxTot(M);
   if(gap>0){
-    const pool=mix(HQK().filter(id=>HQ[id].s===s && hun(HQ[id]).some(u=>mxIn(BY[u],r)) && hun(HQ[id]).every(u=>mxOk(BY[u],r))));
+    const pool=mix(HQK().filter(id=>!id.startsWith("pad") && HQ[id].s===s && hun(HQ[id]).some(u=>mxIn(BY[u],r)) && hun(HQ[id]).every(u=>mxOk(BY[u],r))));
     const must=[], first=!X && s==='math' && r==='1';
     if(first) for(const i of h?[mix([8,9,10])[0],...mix([11,12,13]).slice(0,2),mix([14,15])[0]]:NS1L) must.push(NS1[i]);
     if(!X && r==='p1'){
