@@ -1556,13 +1556,26 @@ function penStart(){
   wr.t1=limit?Date.now()+limit-penMs():0;
   clock2();
 }
+function showTime(el,label,over){
+  if(!el)return;
+  const late=over>=0;
+  const text=late?'+'+penFmt(over):label;
+  if(el.textContent!==text)el.textContent=text;
+  if(el.dataset.late!==String(late)){
+    el.dataset.late=String(late);
+    el.style.color=late?(CSS.supports('color','light-dark(red, pink)')?'light-dark(#c21827, #ff7777)':'#ef3340'):'';
+    if(late)el.setAttribute('aria-label','초과 시간');else el.removeAttribute('aria-label');
+  }
+}
 function clock2(){
   const e=document.getElementById('wclk');
   if(!e)return;
   const field=e.dataset.field, last=txt[wr.id]?.lastWrite?.[field];
   const ms=penMs(),limit=+e.dataset.limit;
-  const msg=last!=null?'완료 '+penFmt(last):'쓴 시간 '+penFmt(ms)+(limit?' · '+(ms>=limit?'목표 초과 '+penFmt(ms-limit):'남은 시간 '+penFmt(Math.ceil((limit-ms)/1000)*1000)):'');
-  if(e.textContent!==msg)e.textContent=msg;
+  const spent=last??ms;
+  const detail=document.getElementById('wdetail');
+  if(detail)detail.textContent=(last!=null?'완료 ':'쓴 시간 ')+penFmt(spent)+' · 목표 '+(limit/60000)+'분';
+  showTime(e,last!=null?'완료 '+penFmt(last):penFmt(Math.ceil((limit-ms)/1000)*1000)+' 남음',spent-limit);
   const b=document.getElementById('penButton'),label=penRun?'일시정지':ms?'이어서 재기':'시작';
   if(b&&b.textContent!==label)b.textContent=label;
 }
@@ -1571,8 +1584,10 @@ function penMount(){
   const field=form?.querySelector('[data-a=wdone]')?.dataset.v;
   if(penRun&&(!form||penRun.id!==wr.id||penRun.field!==field))penStop();
   if(!form||!x||!field)return;
-  const minutes=field==='p'||x.kind==='j'?0:x.kind==='e'?30:wSci(x)?wMin(x):x.kind==='d'?Math.round(wM(x)*1.5):0;
-  form.insertAdjacentHTML('afterbegin',`<div class="row mxh" style="gap:6px"><b class="tn sm" id="wclk" role="timer" data-field="${field}" data-limit="${minutes*60000}"></b><button class="b s" type="button" data-a="wtime" id="penButton">시작</button></div><p class="sm mu">입력하면 시간이 자동으로 시작돼요. 멈춘 뒤에도 다시 쓰면 이어서 재요.${minutes?' 목표는 '+minutes+'분이에요. 시간이 지나도 계속 쓸 수 있어요.':''}</p>`);
+  const minutes=field==='p'?10:x.kind==='j'?40:x.kind==='e'?30:wSci(x)?wMin(x):x.kind==='d'?Math.round(wM(x)*1.5):0;
+  const panel=form.closest('.study');
+  panel.firstElementChild.insertAdjacentHTML('afterend',`<div class="row mxh" style="gap:6px;border-bottom:1px solid currentColor"><div><b class="clock" id="wclk" role="timer" data-field="${field}" data-limit="${minutes*60000}"></b><div class="sm mu" id="wdetail"></div></div><button class="b s" type="button" data-a="wtime" id="penButton">시작</button></div>`);
+  form.insertAdjacentHTML('afterbegin','<p class="sm mu">입력하면 시간이 자동으로 시작돼요. 목표 시간이 지나도 계속 쓸 수 있어요.</p>');
   clock2();
 }
 function penFinish(f){
@@ -1605,7 +1620,7 @@ function wrView() {
     ${full ? `<div class="ans ${ok ? 'r' : 'x'}" role="status"><p><b>${ok ? '맞았어요. 문단이 자연스럽게 이어져요.' : `${first + 1}번째 문장부터 다시 볼까요?`}</b></p><p>${ok ? '소리 내어 한 번 읽어 보세요. 다음 단계에서 이런 문단을 직접 써요.' : ['첫 문장은 이 문단의 주장이에요. 앞에 다른 문장이 없어도 뜻이 통해야 해요.', '두 번째는 왜 그런지 설명을 시작하는 문장이에요.', '세 번째는 앞 문장 때문에 생기는 결과예요.', '마지막은 그래서 누구에게 어떤 뜻인지예요.'][first]}</p></div><div class="row">${ok ? (wr.side === 'A' ? '<button class="b p" data-a="wside" data-v="B" id="nx">반대 문단 하기</button>' : '<button class="b p" data-a="wstep" data-v="para" id="nx">한 문단 써 보기</button>') : `<button class="b p" data-a="wundo" data-v="${first}" id="nx">${first + 1}번째부터 다시</button>`}</div>` : `<div class="opt">${wr.pool.filter(v => !wr.pick.includes(v)).map(v => `<button data-a="wpick" data-v="${v}" lang="en">${esc(P[v][0])}</button>`).join('')}</div>${wr.pick.length ? '<div><button class="b s" data-a="wundo" data-v="-1">하나 되돌리기</button></div>' : ''}`}</div>` + foot;
   }
   if (step === 'para') return top + `<div class="gap"><h2>한 문단 쓰기</h2><p>찬성이든 반대든 <b>한쪽을 골라 네 문장</b>으로 써 보세요. 완벽하지 않아도 돼요. 막히면 아래 시작말을 이어서 쓰세요.</p><div class="sum sec"><h3>시작말</h3><p lang="en">1. One argument is that …<br>2. This is because …<br>3. As a result, …<br>4. Therefore, …</p><h3>쓰면 좋은 용어</h3><p lang="en">${x.k.join(', ')}</p></div>${more('무엇을 쓸지 모르겠으면', `${csUse(cs)}<h3>찬성 쪽</h3>${ideas(x.f)}<h3>반대 쪽</h3>${ideas(x.g)}`)}<form id="wf" class="gap">${wrBox(x, 'p', t.p, 7, 'One argument is that…', '내 문단 (40~80단어)')}${lookBox(x, 'p')}</form></div>` + foot;
-  if (step === 'essay') return top + `<div class="gap"><h2>한 편 쓰기</h2><p>계획 4분, 쓰기 22분, 다시 읽기 4분이에요. 처음에는 시간에 얽매이지 않고 <b>150단어</b>부터, 익숙해지면 시간 안에 <b>250단어 이상</b>을 목표로 하세요.</p><p class="sm mu">글을 쓰는 칸 위에서 시간을 확인하세요.</p>
+  if (step === 'essay') return top + `<div class="gap"><h2>한 편 쓰기</h2><p>계획 4분, 쓰기 22분, 다시 읽기 4분이에요. 처음에는 시간에 얽매이지 않고 <b>150단어</b>부터, 익숙해지면 시간 안에 <b>250단어 이상</b>을 목표로 하세요.</p>
     <form id="wf" class="gap"><div class="gap" style="gap:10px"><h3>계획 (한국어로 써도 돼요)</h3>${['찬성 1', '찬성 2', '반대 1', '반대 2', '결론'].map((n, i) => `<label class="f pl"><span class="sm">${n}</span><input data-w="pl:${i}" id="w-pl-${i}" value="${esc((t.pl || [])[i] || '')}" autocomplete="off"></label>`).join('')}</div>${more('생각이 안 나면', `${csUse(cs)}<h3>찬성 쪽</h3>${ideas(x.f)}<h3>반대 쪽</h3>${ideas(x.g)}`)}${wrBox(x, 'e', t.e, 18, 'Introduction: define the key term…', '내 에세이')}${lookBox(x, 'e')}</form>${wrCk(x, 'e')}${wrBand(x)}</div>` + foot;
   const wrote = wc(t.p) + wc(t.e) >= 30;
   if (!wrote && !wr.show.m) return top + `<div class="start gap"><h3>먼저 써 보고 비교하면 훨씬 많이 남아요</h3><p>한 문단만 써도 괜찮아요. 급하게 확인해야 하면 바로 봐도 돼요.</p><div class="row"><button class="b p" data-a="wstep" data-v="para">한 문단 써 보기</button><button class="b" data-a="wshow" data-v="m">그래도 볼래요</button></div></div>` + foot;
@@ -1633,7 +1648,7 @@ function wrSci(x, o, t, head, foot) {
     return top + `<div class="gap"><h2>${n < N ? `${n + 1} / ${N}` : '문장 완성'}</h2><p>한국어 요점에 맞는 영어 문장을 고르세요. 다 이으면 ${wM(x)}점짜리 답안이 돼요.</p>${n ? `<ol class="wp">${wr.pick.map(v => `<li><span lang="en">${esc(x.pt[v][0])}</span><small>${x.pt[v][1]}</small></li>`).join('')}</ol>` : ''}
     ${n < N ? `<div class="start"><p><b>${x.pt[n][1]}</b></p></div>${wr.bad >= 0 ? '<div class="ans x" role="status"><p><b>그 문장은 다른 자리예요.</b> 요점의 단어가 영어 문장에 있는지 찾아보세요.</p></div>' : ''}<div class="opt">${wr.pool.filter(v => !wr.pick.includes(v)).map(v => `<button data-a="wpick" data-v="${v}" lang="en">${esc(x.pt[v][0])}</button>`).join('')}</div>` : '<div class="ans r" role="status"><p><b>다 이었어요.</b></p><p>처음부터 소리 내어 한 번 읽고, 이제 안 보고 써 보세요.</p></div><div class="row"><button class="b p" data-a="wstep" data-v="essay" id="nx">직접 써 보기</button></div>'}</div>` + foot;
   }
-  if (step === 'essay') return top + `<div class="gap"><h2>직접 쓰기</h2><p>${{ t: '10점이면 <b>내용 다섯 개를 까닭까지</b> 써야 해요. 뜻 → 그래프의 움직임 → 까닭 → 결과 순서예요. 판단은 (b)에서 하니까 여기서는 안 써도 돼요. 그래프가 필요한 문제는 노트에 먼저 그리세요.', x: '6점이면 <b>내용 여섯 개</b>가 필요해요. 순서대로, because와 so로 이어 쓰세요.', p: '다른 사람이 <b>그대로 따라 할 수 있게</b> 쓰세요. 바꾸는 것, 재는 것, 똑같이 둘 것, 절차, 되풀이, 안전 순서예요.', v: '표의 <b>숫자</b>를 넣어 흐름을 쓰고, 까닭을 설명하고, 한계나 개선점까지 가세요.' }[x.kind]}</p><p class="sm mu">글을 쓰는 칸 위에서 시간을 확인하세요.</p>${more('쓰면 좋은 용어 보기', `<p lang="en">${x.k.join(', ')}</p>`)}<form id="wf" class="gap">${wrBox(x, 'e', t.e, 11, 'Write in full sentences…', x.kind === 't' ? '내 답안 (80~150단어)' : '내 답안 (80~130단어)')}${lookBox(x, 'e')}</form>${wr.show.k ? wrCk(x, 'e') : '<div><button type="button" class="b" data-a="wshow" data-v="k">채점 기준으로 점수 매기기</button></div>'}</div>` + foot;
+  if (step === 'essay') return top + `<div class="gap"><h2>직접 쓰기</h2><p>${{ t: '10점이면 <b>내용 다섯 개를 까닭까지</b> 써야 해요. 뜻 → 그래프의 움직임 → 까닭 → 결과 순서예요. 판단은 (b)에서 하니까 여기서는 안 써도 돼요. 그래프가 필요한 문제는 노트에 먼저 그리세요.', x: '6점이면 <b>내용 여섯 개</b>가 필요해요. 순서대로, because와 so로 이어 쓰세요.', p: '다른 사람이 <b>그대로 따라 할 수 있게</b> 쓰세요. 바꾸는 것, 재는 것, 똑같이 둘 것, 절차, 되풀이, 안전 순서예요.', v: '표의 <b>숫자</b>를 넣어 흐름을 쓰고, 까닭을 설명하고, 한계나 개선점까지 가세요.' }[x.kind]}</p>${more('쓰면 좋은 용어 보기', `<p lang="en">${x.k.join(', ')}</p>`)}<form id="wf" class="gap">${wrBox(x, 'e', t.e, 11, 'Write in full sentences…', x.kind === 't' ? '내 답안 (80~150단어)' : '내 답안 (80~130단어)')}${lookBox(x, 'e')}</form>${wr.show.k ? wrCk(x, 'e') : '<div><button type="button" class="b" data-a="wshow" data-v="k">채점 기준으로 점수 매기기</button></div>'}</div>` + foot;
   const wrote = wc(t.e) >= 20, mine = wrote ? `<div class="ex"><h3>내가 쓴 글</h3><p lang="en" style="white-space:pre-wrap">${esc(t.e)}</p></div>` : '';
   if (!wrote && !wr.show.m) return top + `<div class="start gap"><h3>먼저 써 보고 비교하면 훨씬 많이 남아요</h3><p>세 문장만 써도 괜찮아요. 급하면 바로 봐도 돼요.</p><div class="row"><button class="b p" data-a="wstep" data-v="essay">직접 써 보기</button><button class="b" data-a="wshow" data-v="m">그래도 볼래요</button></div></div>` + foot;
   if (step === 'cmp') return top + `<div class="gap" style="gap:26px"><div class="gap" style="gap:8px"><h2>같은 문제, 다른 점수</h2><p>문장마다 왜 점수를 잃는지 먼저 생각해 보고 열어 보세요.</p></div>${wrC(x.C)}<div class="gap"><h2>A 답안은 이렇게 달라요</h2><p class="mu">줄마다 ${x.mk || 1}점이 되는 내용이 하나씩 있고, 앞뒤가 까닭으로 이어져요.</p><ol class="wp">${x.pt.map(p => `<li><span lang="en">${esc(p[0])}</span><small>${p[1]}</small></li>`).join('')}</ol></div>${mine}${GNOTE}</div>` + foot;
@@ -1907,7 +1922,7 @@ const hq1 = (h, p, i) => `<div class="row" style="justify-content:space-between;
 const hko = t => t ? `<details class="sm"><summary>한국어 뜻 보기</summary><p style="padding-top:6px">${t}</p></details>` : '';
 function handView() {
   if (hr) return hrView(); const v = S.hv; if (!v || v.off) return hlView();
-  const h = hnow(), M = hsum(h), top = `<div class="row" style="justify-content:space-between"><button class="b s q bk" data-a="hlist">뒤로</button>${v.st === 'do' ? `<span class="tn"><b class="clock" data-hc>${hclk()}</b> <span class="sm mu">/ ${hmin(h)}분</span></span>` : v.st === 'mark' ? `<b class="tn" id="hsum" role="status">${hgot()} / ${M}점</b>` : ''}</div>`;
+  const h = hnow(), M = hsum(h), top = `<div class="row mxh" style="justify-content:space-between"><button class="b s q bk" data-a="hlist">뒤로</button>${v.st === 'do' ? `<span class="tn"><b class="clock" data-hc role="timer">${hclk()}</b> <span class="sm mu">/ ${hmin(h)}분</span></span>` : v.st === 'mark' ? `<b class="tn" id="hsum" role="status">${hgot()} / ${M}점</b>` : ''}</div>`;
   const wrap = x => `<section class="w"><div class="study ${h.s}">${top}${x}</div></section>`;
   const head = `<div class="gap" style="gap:6px"><p class="sm"><span class="nm">${nmW(h.s)}</span> · ${M}점${v.group?` · 집중 연습 ${v.st==="end"?v.group.scores.length:v.group.scores.length+1}/${v.group.ids.length}`:""}</p><h1 style="font-size:30px">${h.t}</h1></div>`, sit = h.q ? `<div class="gap" style="gap:8px"><div class="en" lang="en">${h.q}</div>${hko(h.ko)}</div>` : '';
   if (v.st === 'do') return wrap(`${head}<p class="mu">노트를 펴고 풀이와 그림을 모두 손으로 쓰세요. 막히면 비워 두고 다음으로 가요. 시간이 지나도 계속 풀 수 있어요.</p>${padSteps(h,v)}${S.padErrors?.[v.id]!=null&&hrate(v.id)<1?`<p class="sm mu">지난번 주의할 점 · ${padReasons[S.padErrors[v.id]]}</p>`:''}${sit}${h.p.map((p, i) => `<div class="hq">${hq1(h, p, i)}${hko(p.ko)}<div class="row">${[['done','풀이 완료'],['later','다시 보기']].map(([k,t])=>`<button class="chip" data-a="padstep" data-v="${i}|${k}" aria-pressed="${v.steps?.[i]===k}">${t}</button>`).join('')}</div></div>`).join('')}<div><button class="b p" data-a="hmark">다 풀었어요, 채점하기</button></div>`);
@@ -1941,7 +1956,12 @@ function hrView() {
   return `<section class="w"><div class="study ${h.s}"><div class="row" style="justify-content:space-between"><button class="b s q bk" data-a="hlist">뒤로</button><span class="sm mu">${hr.i + 1} / ${n}</span></div><div class="gap" style="gap:6px"><p class="sm nm">${nmW(h.s)}</p><h1 style="font-size:28px">${h.t}</h1></div>${h.q ? `<div class="gap" style="gap:8px"><div class="en" lang="en">${h.q}</div>${hko(h.ko)}</div>` : ''}<div class="hq">${hq1(h, p, +i)}${hko(p.ko)}</div>
   ${hr.open ? `<div><h2>지난번에 놓친 줄</h2>${L.map(([m, ko, en]) => `<div class="hl"><span class="hm">${m}점</span><div><p>${ko}</p>${en ? `<p class="mu" lang="en">${en}</p>` : ''}</div></div>`).join('')}</div>${p.g ? drawGraph(GRAPHS[p.g[0]], p.g[1]) : ''}<div class="row"><button class="b p" data-a="hrate" data-v="1">이번에는 썼어요</button><button class="b" data-a="hrate" data-v="0">또 놓쳤어요</button></div>` : `<p>이 부분에서 점수를 놓쳤어요. 노트에 답을 처음부터 다시 쓴 다음 확인하세요.</p><div><button class="b p" data-a="hflip">다 썼어요, 확인하기</button></div>`}</div></section>`;
 }
-const hclk = () => { const n = Math.max(0, Math.floor((Date.now() - S.hv.t0) / 1000)); return Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0'); };
+const hclk = () => penFmt(Math.max(0,Date.now()-S.hv.t0));
+function updateExamClock(){
+  const h=document.querySelector('[data-hc]'),m=document.querySelector('[data-mc]');
+  if(h&&S.hv)showTime(h,hclk(),Date.now()-S.hv.t0-hmin(HQ[S.hv.id])*60000);
+  if(m&&S.mx)showTime(m,mxClk(),Date.now()-S.mx.t0-S.mx.lim*60000);
+}
 let padFilter='all';
 const padOptions=[['all','전체'],['plus','새 유형'],['new','안 푼 문제'],['retry','점수 놓친 문제'],['quick','10분 이내'],['star','저장한 문제']];
 function padList(ids){
@@ -2042,7 +2062,7 @@ const HACT = {
 const MXP = { // 과목마다 [객관식, 손으로 푸는 문제 점수, 과학 쓰기, 자료, (a)(b) 고를 문제, 에세이 고를 문제, 시간, 짧은 풀이 점수] 전체와 절반
   math: [[0, 52, 0, 0, 0, 0, 120, 28], [0, 26, 0, 0, 0, 0, 60, 14]], chem: [[20, 46, 3, 0, 0, 0, 160, 16], [10, 24, 1, 0, 0, 0, 80, 10]], bio: [[20, 40, 3, 0, 0, 0, 155, 12], [10, 21, 1, 0, 0, 0, 80, 8]], econ: [[20, 20, 0, 1, 2, 0, 150], [10, 0, 0, 0, 2, 0, 75]], biz: [[20, 0, 0, 2, 0, 4, 160], [10, 0, 0, 1, 0, 2, 80]] };
 MXP.tech = MXP.fm = MXP.math;
-const mxNote = (s, r) => { const o = MXO[s] && MXO[s][r]; return `<div class="ppn"><div><p><b>가상 모의고사예요. 실제 시험과 다를 수 있어요.</b></p>${o ? `<p>${o[3]}</p><p>앱에 저장된 범위와 배점을 사용해요. 절반 길이에서 소수점이 생기면 점수와 시간을 각각 반올림해요. 권장 시간은 배점에 따라 나눴어요.</p>` : ''}<p>마지막 점검은 꼭 Past Papers로 하세요.</p></div></div>`; };
+const mxNote = (s, r) => { const o = MXO[s] && MXO[s][r]; return `<div class="ppn"><div><p><b>가상 모의고사예요. 실제 시험과 다를 수 있어요.</b></p>${o ? `<p>${o[3]}</p><p>앱에 저장된 범위와 배점을 사용해요.</p>` : ''}<p>마지막 점검은 꼭 Past Papers로 하세요.</p></div></div>`; };
 let mxo = { s: '', r: '1', h: 0 }, mxT = '', mxD = {}; // mxD: 목록에 보여 준 시험지. 시작하면 바로 그것을 쓴다
 // 범위마다 공식 안내의 총점과 시간, 문제 구성 (official.js). 절반 길이는 모두 반으로 줄인다
 const mxSet = (s, r, h) => { const [, m, L] = MXO[s][r], a = (L || MXP[s][0]).slice(); if (!L) { const x = MXP[s][h ? 1 : 0].slice(); x[6] = h ? m / 2 : m; return x; } if (h) for (const i of [0, 1, 2, 7]) a[i] = i === 2 ? (r === '1' ? 0 : a[i] && 1) : Math.round(a[i] / 2); a[6] = h ? m / 2 : m; return a; };
@@ -2466,7 +2486,7 @@ function mxSec(M) {
 const mxQ = ([key, o, G]) => { if (G) return { u: key.split(':')[0], ...G }; const [u, i] = key.split(':'), q = BY[u].q[+i]; return { u, q: q[0], ko: q[1], how: q[3], o: o.map(j => q[2][j]), r: o.indexOf(0) }; };
 const mxGot = (M, k) => k === 'mc' ? M.Q.mc.filter((x, i) => M.a[i] === mxQ(x).r).length : k === 'sh' ? M.Q.sh.reduce((n, x, i) => n + x.p.reduce((a, _, j) => a + mxShP(M, i, j), 0), 0) : Object.entries(M.ck).reduce((n, [c, v]) => n + (c[0] === { hq: 'h', sw: 's', d: 'd', p: 'p', e: 'e' }[k] && (!/[pe]/.test(c[0]) || M.pk.includes(+c.slice(1).split('.')[0])) ? v : 0), 0);
 const mxAll = M => mxSec(M).reduce((n, x) => n + mxGot(M, x.k), 0), mxTot = M => mxSec(M).reduce((n, x) => n + x.m, 0);
-const mxClk = () => { const l = S.mx.lim * 60 - Math.floor((Date.now() - S.mx.t0) / 1000), a = Math.abs(l), t = (a >= 3600 ? Math.floor(a / 3600) + ':' + String(Math.floor(a / 60) % 60).padStart(2, '0') : Math.floor(a / 60)) + ':' + String(a % 60).padStart(2, '0'); return l >= 0 ? t + ' 남음' : t + ' 넘김'; };
+const mxClk = () => { const l = S.mx.lim * 60 - Math.floor((Date.now() - S.mx.t0) / 1000), a = Math.abs(l), t = (a >= 3600 ? Math.floor(a / 3600) + ':' + String(Math.floor(a / 60) % 60).padStart(2, '0') : Math.floor(a / 60)) + ':' + String(a % 60).padStart(2, '0'); return l >= 0 ? t + ' 남음' : '+' + penFmt(-l*1000); };
 const mxPts = (k, m, v) => `<label class="f mxp">받은 점수<span class="row" style="gap:8px"><select data-mk="${k}">${Array.from({ length: m + 1 }, (_, i) => `<option${(v || 0) === i ? ' selected' : ''}>${i}</option>`).join('')}</select><span>/ ${m}점</span></span></label>`;
 const mxBtn = (k, m, v) => `<div class="row" role="group" aria-label="${m}점짜리 채점 줄">${Array.from({ length: m }, (_, x) => `<button class="b s" data-a="mxck" data-v="${k}|${x + 1}" aria-pressed="${v === x + 1}">+${x + 1}</button>`).join('')}</div>`;
 const mxLn = (M, k, m, ko, en) => `<div class="hl">${mxBtn(k, m, M.ck[k])}<div><p>${ko}</p>${en ? `<p class="mu" lang="en">${en}</p>` : ''}</div></div>`;
@@ -3178,7 +3198,7 @@ const tx = (e, t) => { if (e && e.textContent !== t) e.textContent = t; };
 function beat() {
   const T = Date.now(); if (T - btT < 200 && T >= btT) return; btT = T;
   lkTick(); lkQuitT(); tx(document.getElementById('lkbt'), mss(Math.max(0, ((lkm && lkm.k === 'al' && S.lk ? S.lk.al : buOf()) - Date.now()) / 1000))); poTxt(); clock(); clock2();
-  if (S.hv) tx(document.querySelector('[data-hc]'), hclk()); if (S.mx) tx(document.querySelector('[data-mc]'), mxClk());
+  updateExamClock();
 }
 setInterval(beat, 250);
 const btGo = () => { if (Date.now() - btA > (btH ? 6e4 : 1500)) { btR = 0; return; } btR = requestAnimationFrame(btGo); beat(); };
@@ -3370,7 +3390,7 @@ function render() {
       if (k) k.insertAdjacentHTML('afterend', h); else c.insertAdjacentHTML('afterbegin', `<div>${h}</div>`); } }
   if (ses && ses.step === 'read' && FML[ses.u]) { // 배우는 화면에는 공식 단추를 붙인다. 문제를 풀 때는 스스로 떠올려야 해서 안 붙인다
     const h = `<button class="b s" data-a="fopen" data-v="${ses.u}">공식</button>`, b = app.querySelector('.study [data-a=ptab]'); if (b) { b.parentElement.classList.add('row'); b.insertAdjacentHTML('afterend', h); } else app.querySelector('.study')?.insertAdjacentHTML('afterbegin', `<div>${h}</div>`); }
-  fbFoot(); tpInit(); penMount(); clock();
+  fbFoot(); tpInit(); penMount(); clock(); updateExamClock();
   const a = document.getElementById('ans') || (ses && document.getElementById('nx')); if (a) a.focus({ preventScroll: true });
 }
 // 탭에 없는 화면은 어느 탭에서 왔는지 기억했다가 왼쪽 위의 뒤로 단추로 돌아간다
