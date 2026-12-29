@@ -781,23 +781,30 @@ function cellBox() {
 }
 // 1회독: 고른 범위의 단원을 모두 한 번 통과하는 데 드는 칸과 날짜. 과목 비율대로 나눠서 센다
 let lapN = 0, lapOp = 0, lapMsg = ''; // 0이면 지금 하루 칸 수
-const lapO = () => ({ d: 5, mb: S.cfg.base ? 1 : 0, eb: eb() ? 1 : 0, gb: SK.some(s => s !== MS && s !== 'econ' && bOn(s)) ? 1 : 0, ...(S.cfg.lap || {}), r: String(rng()) });
+const lapO = () => ({ d: 5, mb: S.cfg.base ? 1 : 0, eb: eb() ? 1 : 0, gb: SK.some(s => s !== MS && s !== 'econ' && bOn(s)) ? 1 : 0, ...(S.cfg.lap || {}), r: String(rng()), w: rdR(), d: 7 - rdR().length }); // w: 쉬는 요일들. 알림의 요일을 그대로 쓴다
+const lapSet = x => { const { d, w, r, ...o } = lapO(); S.cfg.lap = { ...o, ...(S.cfg.lap?.d ? { d: S.cfg.lap.d } : {}), ...x }; };
+// 공부 날 q일치를 끝내는 날이 오늘부터 며칠째인지. 쉬는 요일 w는 건너뛰고, 오늘은 f만큼만 쓸 수 있다
+function lapDays(q, w, f) {
+  if (q <= 1e-9) return 0; const sz = 7 - w.length; let d = new Date().getDay(), n = 1; if (!w.includes(d)) q -= f;
+  const k = Math.max(0, Math.floor(q / sz) - 1); q -= k * sz; n += k * 7; while (q > 1e-9) { d = (d + 1) % 7; n++; if (!w.includes(d)) q--; } return n;
+}
+const lapSd = (n, w) => { const d = new Date().getDay(); let c = Math.floor(n / 7) * (7 - w.length); for (let i = 0; i < n % 7; i++) if (!w.includes((d + i) % 7)) c++; return c; }; // 오늘부터 n일 가운데 공부하는 날 수
 const lapUs = o => UNITS.filter(u => u.sem ? o.r === 'all' || u.sem === +o.r : lpO().n < 2 && o.r !== '2' && (u.s === 'econ' ? o.eb : u.s === MS ? o.mb : o.gb));
 function lapCalc(o, n) {
-  const w = shares(), us = lapUs(o);
-  const by = SK.map(s => { const a = us.filter(u => u.s === s), l = a.filter(u => !ld(u)), c = l.reduce((t, u) => t + (low(u) ? 2 : 1), 0); return { s, all: a.length, left: l.length, c, days: Math.ceil(c / (w[s] * n * o.d / 7) - 1e-9) }; });
-  const c = by.reduce((t, x) => t + x.c, 0); return { by, c, left: by.reduce((t, x) => t + x.left, 0), all: us.length, days: Math.max(...by.map(x => x.days)), even: Math.ceil(c / (n * o.d / 7) - 1e-9) };
+  const w = shares(), us = lapUs(o), f = Math.max(0, n - SK.reduce((t, s) => t + cdn(s), 0)) / n; // f: 오늘 남은 몫
+  const by = SK.map(s => { const a = us.filter(u => u.s === s), l = a.filter(u => !ld(u)), c = l.reduce((t, u) => t + (low(u) ? 2 : 1), 0); return { s, all: a.length, left: l.length, c, days: lapDays(c / (w[s] * n), o.w, f) }; });
+  const c = by.reduce((t, x) => t + x.c, 0); return { by, c, left: by.reduce((t, x) => t + x.left, 0), all: us.length, days: Math.max(...by.map(x => x.days)), even: lapDays(c / n, o.w, f) };
 }
 const lapD = n => { const d = day(Math.max(0, n - 1)); return d.slice(0, 4) + '년 ' + md(d); }, lapT = n => n < 14 ? n + '일' : n < 70 ? `약 ${Math.round(n / 7)}주` : `약 ${Math.round(n / 30.4)}개월`;
-const lapLine = () => { const L = lapCalc(lapO(), S.level); return `<div class="row" style="justify-content:space-between"><span class="sm">${L.c ? `일주일에 ${lapO().d}일, 하루 ${S.level}칸이면 <b>${lapD(L.days)}쯤</b> ${lpNm()}을 끝내요.${fp().k === 'lap' ? (V => V.left ? ` 단어도 하루 <b>${V.g}개</b>씩 보면 그때 함께 끝나요.` : '')(vLap()) : ''}` : `${lpNm()}의 단원을 다 돌았어요.`}</span><button class="b s q mr" data-a="lapgo">자세히</button></div>`; };
+const lapLine = () => { const L = lapCalc(lapO(), S.level); return `<div class="row" style="justify-content:space-between"><span class="sm">${L.c ? `${dSay(S.level)} 하면 <b>${lapD(L.days)}쯤</b> ${lpNm()}을 끝내요.${fp().k === 'lap' ? (V => V.left ? ` 단어도 하루 <b>${V.g}개</b>씩 보면 그때 함께 끝나요.` : '')(vLap()) : ''}` : `${lpNm()}의 단원을 다 돌았어요.`}</span><button class="b s q mr" data-a="lapgo">자세히</button></div>`; };
 // 고른 범위의 끝나는 날. 전체를 골랐으면 1학기가 끝나는 날도 함께 보여 준다
 function lapSay(n) {
   const o = lapO(), L = lapCalc(o, n), one = r => lapCalc({ ...o, r }, n), F = one('1');
   if (!L.c) return `<p><b>${lpNm()}의 단원을 다 돌았어요.</b> 세 과목 최종 테스트를 모두 통과하면 ${lpNm()}이 끝나고 다음 회독이 시작돼요.</p><div class="row"><button class="b p" data-a="go" data-v="lap">최종 테스트 보러 가기</button>${rng() === 'all' ? '' : `<button class="b" data-a="rng" data-v="${rng() === 1 ? 2 : 'all'}">${rng() === 1 ? '2학기로 넘어가기' : '전체로 바꾸기'}</button>`}</div>`;
-  return `<p>하루 ${n}칸이면 <b style="font-size:21px">${lapD(L.days)}쯤</b> ${lpNm()}을 끝내요.</p>${rng() === 'all' && S.cfg.sem !== 'mix' && S.cfg.sem !== 2 ? `<p class="sm">${F.c ? `그 가운데 1학기는 <b>${lapD(F.days)}쯤</b> 끝나요.` : '1학기는 이미 다 돌았어요.'}</p>` : ''}`;
+  return `<p>${dSay(n)} 하면 <b style="font-size:21px">${lapD(L.days)}쯤</b> ${lpNm()}을 끝내요.</p>${rng() === 'all' && S.cfg.sem !== 'mix' && S.cfg.sem !== 2 ? `<p class="sm">${F.c ? `그 가운데 1학기는 <b>${lapD(F.days)}쯤</b> 끝나요.` : '1학기는 이미 다 돌았어요.'}</p>` : ''}`;
 }
 function lapBox() {
-  if (!lapOp) return `<div class="mock gap" id="lap" style="gap:14px"><div class="gap" style="gap:8px"><h2 style="font-size:21px">어디까지 공부할까요?</h2>${rngB()}<p class="sm mu">${rng() === 'all' ? '한 학기만 먼저 완벽하게 하고 싶으면 골라 보세요.' : `오늘 계획도 <b>${RNM[rng()]}</b> 단원에서만 나와요. 다른 학기의 기록은 그대로 있어요.`}</p></div><div class="gap" style="gap:4px" aria-live="polite">${lapSay(S.level)}</div><div><button class="b s q" data-a="lapop">자세히 계산하기</button></div></div>`;
+  if (!lapOp) return `<div class="mock gap" id="lap" style="gap:14px"><div class="gap" style="gap:8px"><h2 style="font-size:21px">어디까지 공부할까요?</h2>${rngB()}<p class="sm mu">${rng() === 'all' ? '한 학기만 먼저 완벽하게 하고 싶으면 골라 보세요.' : `오늘 계획도 <b>${RNM[rng()]}</b> 단원에서만 나와요. 다른 학기의 기록은 그대로 있어요.`}</p></div><div class="gap" style="gap:4px" aria-live="polite">${lapSay(S.level)}</div><div class="gap" style="gap:8px"><p class="sm">공부하는 날</p>${rdChips()}<p class="sm mu">매일 공부 알림도 이 요일에 와요.</p></div><div><button class="b s q" data-a="lapop">자세히 계산하기</button></div></div>`;
   const o = lapO(), n = lapN || S.level, L = lapCalc(o, n), chip = (k, v, t, on) => `<button class="chip" data-a="lap" data-v="${k}:${v}" aria-pressed="${on}">${t}</button>`;
   const by = isD(o.by) && o.by > day() ? o.by : '', ex = by || (L => L.length ? exD(L[L.length - 1]) : '')(exS()), left = isD(ex) ? Math.round((new Date(ex + 'T00:00') - new Date(day() + 'T00:00')) / 864e5) : 0;
   let need = 0; if (left > 0 && L.c) for (need = 1; need <= 30 && lapCalc(o, need).days > left; need++);
@@ -805,7 +812,7 @@ function lapBox() {
   return `<div class="mock gap" id="lap" style="gap:18px"><div class="row" style="justify-content:space-between"><h2>1회독에 걸리는 시간</h2><button class="b s" data-a="lapop">접기</button></div><p class="sm mu">고른 범위에 남은 단원을 모두 한 번씩 통과할 때까지예요. 범위를 고르면 오늘 계획도 거기서만 나와요.</p>
   <div class="gap" style="gap:10px">${rngB()}
   ${o.r === '2' ? '' : `<div class="row" role="group" aria-label="기초 단원">${MS ? chip('mb', o.mb ? 0 : 1, '수학 기초 넣기', !!o.mb) : ''}${FE.length ? chip('eb', o.eb ? 0 : 1, '경제 기초 넣기', !!o.eb) : ''}${(L => L.length ? chip('gb', o.gb ? 0 : 1, `${L.map(bName).join(', ')} 기초 넣기`, !!o.gb) : '')(SK.filter(s => s !== MS && s !== 'econ'))}</div>`}
-  <div class="row"><span class="row" style="gap:8px;flex-wrap:nowrap"><span class="sm">하루</span><button class="b s" data-a="lapn" data-v="-1" aria-label="하루 한 칸 줄여 보기"${n <= 1 ? ' disabled' : ''}>−</button><b class="tn" style="min-width:2.6em;text-align:center">${n}칸</b><button class="b s" data-a="lapn" data-v="1" aria-label="하루 한 칸 늘려 보기"${n >= 30 ? ' disabled' : ''}>＋</button></span><span class="row" role="group" aria-label="일주일에 며칠">${[3, 5, 6, 7].map(d => chip('d', d, `주 ${d}일`, o.d === d)).join('')}</span></div></div>
+  <div class="row"><span class="row" style="gap:8px;flex-wrap:nowrap"><span class="sm">하루</span><button class="b s" data-a="lapn" data-v="-1" aria-label="하루 한 칸 줄여 보기"${n <= 1 ? ' disabled' : ''}>−</button><b class="tn" style="min-width:2.6em;text-align:center">${n}칸</b><button class="b s" data-a="lapn" data-v="1" aria-label="하루 한 칸 늘려 보기"${n >= 30 ? ' disabled' : ''}>＋</button></span></div><div class="gap" style="gap:8px"><p class="sm">공부하는 날</p>${rdChips()}<p class="sm mu">매일 공부 알림도 이 요일에 와요.</p></div></div>
   ${L.c ? `<div class="gap" style="gap:4px" aria-live="polite"><p style="font-size:26px;font-weight:600;line-height:1.3">${lapD(L.days)}쯤<br>${lpNm()}을 끝내요</p><p>${lapT(L.days)} 걸려요. 남은 공부는 <b>${L.left}단원, ${L.c}칸, ${hm(L.c * BLOCK)}</b>이에요.</p></div>
   <div>${L.by.filter(x => x.all).map(x => `<div class="tr ${x.s}" style="padding:6px 0;grid-template-columns:${SK.some(s => SUBJECTS[s].ko.length > 3) ? 6 : 3}em minmax(0,1fr) auto"><span class="nm">${nmW(x.s)}</span><span class="tk"><i style="width:${x.c / mx * 100}%"></i></span><span class="sm">${x.c ? `${x.left}단원 ${x.c}칸<br>${lapD(x.days)}` : '다 했어요'}</span></div>`).join('')}</div>
   ${L.days > L.even * 1.15 && L.days - L.even >= 7 ? `<p class="sm">과목 비율 때문에 끝나는 날이 서로 달라요. 남은 양에 맞춰 나누면 ${lapD(L.even)}쯤까지 당길 수 있어요. <button class="b s" data-a="go" data-v="ratio">비율 보기</button></p>` : ''}
@@ -836,7 +843,7 @@ function exWhy(s) { // 왜 그 정도인지와, 지금 속도로 시험 전에 �
   return o.join(' ');
 }
 const exRows = () => { const p = pcts(); return [2, 1, 0].map(k => [k, SK.filter(s => exLv(s) === k)]).filter(x => x[1].length).map(([k, L]) => `<div class="exg l${k}"><h3>${EXN[k]}</h3>${L.map(s => `<div class="${s}"><p><b class="nm">${nmW(s)}</b> ${p[s]}% · ${exDn(s)}</p>${(w => w ? `<p class="sm mu">${w}</p>` : '')(exWhy(s))}</div>`).join('')}</div>`).join(''); };
-const exBox = () => `<div class="gap" id="exb"><h2>시험 날짜와 집중할 과목</h2><p>과목마다 가장 가까운 시험 날짜를 넣으세요. <b>8주 앞부터</b> 시험이 가까운 과목에 시간을 점점 더 주고, 시험이 끝나면 다른 과목으로 넘겨요.</p>${exIn('gex', S.cfg.ex || {}, SK)}<div class="mock gap" id="exr" aria-live="polite">${exRows()}</div><p class="sm mu">시험 날짜만이 아니라 목표까지 남은 등급, 학과, 공부 비중까지 합친 결과예요. 오늘 계획도 이 비율로 나와요. 남은 단원이 끝나는 날은 하루 ${S.level}칸, 일주일에 ${lapO().d}일로 센 어림이에요.${rng() === 'all' ? ' 시험 범위가 한 학기면 단원 탭의 ‘어디까지 공부할까요?’를 그 학기로 바꿔야 맞게 계산돼요.' : ''}</p></div>`;
+const exBox = () => `<div class="gap" id="exb"><h2>시험 날짜와 집중할 과목</h2><p>과목마다 가장 가까운 시험 날짜를 넣으세요. <b>8주 앞부터</b> 시험이 가까운 과목에 시간을 점점 더 주고, 시험이 끝나면 다른 과목으로 넘겨요.</p>${exIn('gex', S.cfg.ex || {}, SK)}<div class="mock gap" id="exr" aria-live="polite">${exRows()}</div><p class="sm mu">시험 날짜만이 아니라 목표까지 남은 등급, 학과, 공부 비중까지 합친 결과예요. 오늘 계획도 이 비율로 나와요. 남은 단원이 끝나는 날은 ${dSay(S.level)} 하는 것으로 센 어림이에요.${rng() === 'all' ? ' 시험 범위가 한 학기면 단원 탭의 ‘어디까지 공부할까요?’를 그 학기로 바꿔야 맞게 계산돼요.' : ''}</p></div>`;
 const exCard = () => SK.some(s => exL(s) !== null && exL(s) >= -14) ? `<div class="mock gap"><div class="row" style="justify-content:space-between"><h2>시험 날짜로 본 집중할 과목</h2><button class="b s" data-a="exgo">날짜 바꾸기</button></div>${exRows()}</div>` : `<div class="mock gap"><h2>과목마다 시험 날짜를 넣어 보세요</h2><p>어느 과목에 더 집중하고 어느 과목은 덜 해도 되는지 보여 주고, 오늘 계획도 거기에 맞춰요.</p><div><button class="b" data-a="exgo">시험 날짜 넣기</button></div></div>`;
 function aimOf() {
   const c = S.cfg, d = aimD(), nr = exS().filter(s => exL(s) <= 56), left = exS().length ? exL(exS()[0]) : -1, near = nr.length === SK.length;
@@ -901,7 +908,7 @@ const RACT = {
     if (it.filter(c).length < N) fill(it, it.filter(i => i.k === 'learn').length + N - it.filter(c).length);
     S.level = N; S.levelDay = day(); S.cfg.fix = 1; S.plan.less = 0; lapN = 0; lapMsg = `하루 ${N}칸으로 바꿨어요. 오늘 계획에도 넣었어요.`; cmark(was); save(); const y = scrollY; render(); scrollTo(0, y); lapMsg = ''; document.getElementById('lby')?.focus({ preventScroll: true }); },
   lapgo() { lapN = 0; lapOp = 1; go('units'); document.getElementById('lap')?.scrollIntoView(); },
-  lap(v) { const [k, x] = v.split(':'); S.cfg.lap = { ...lapO(), [k]: +x }; save(); render(); app.querySelector(/^[meg]b$/.test(k) ? `[data-a=lap][data-v^="${k}:"]` : `[data-a=lap][data-v="${v}"]`)?.focus({ preventScroll: true }); },
+  lap(v) { const [k, x] = v.split(':'); lapSet({ [k]: +x }); save(); render(); app.querySelector(/^[meg]b$/.test(k) ? `[data-a=lap][data-v^="${k}:"]` : `[data-a=lap][data-v="${v}"]`)?.focus({ preventScroll: true }); },
   lapop() { lapOp = lapOp ? 0 : 1; lapN = 0; render(); app.querySelector('[data-a=lapop]')?.focus({ preventScroll: true }); }, ujump(v) { document.getElementById('u-' + v).scrollIntoView(); },
   lapn(v) { lapN = Math.min(30, Math.max(1, (lapN || S.level) + +v)); render(); const b = app.querySelector(`[data-a=lapn][data-v="${v}"]`); (b.disabled ? app.querySelector('[data-a=lapn]:not([disabled])') : b)?.focus({ preventScroll: true }); },
   recm(v) { rv = { m: v, d: '', said: '' }; render(); app.querySelector(`[data-a=recm]:not([disabled])`)?.focus({ preventScroll: true }); }, recd(v) { rv.d = v; rv.said = ''; render(); app.querySelector(`[data-a=recd][data-v="${v}"]`)?.focus({ preventScroll: true }); },
@@ -974,12 +981,18 @@ function remBox() {
   const R = wkRem(); return R.length ? `<div class="rem gap" role="region" aria-label="과제 알림"><h2>과제 알림</h2>${R.map(id => { const o = S.wk[id], n = wgap(o.due), W = wW(id); return `<div class="rmi"><p><b>${esc(W.t)}</b> ${n < 0 ? `마감이 ${-n}일 지났어요. 냈으면 열어서 표시해 주세요.` : n === 0 ? '오늘이 마감이에요.' : n === 1 ? '내일이 마감이에요.' : `마감까지 ${n}일 남았어요.`}${n >= 0 && wkLine(id) ? `<br><span class="sm">다음 할 일: ${esc(wkLine(id))}</span>` : ''}</p><div class="row"><button class="b s" data-a="wkopen" data-v="${id}">열기</button><button class="b s" data-a="wkseen" data-v="${id}">확인했어요</button></div></div>`; }).join('')}</div>` : '';
 }
 const wkNt = () => `<div class="gap" style="gap:8px"><h2>마감 알림 받기</h2>${ntCan || ntAdd ? '<p class="mu">알림을 켜 두면 고른 날 아침 9시에 알려 줘요.</p>' : ''}${ntBox('work')}</div>`;
-/* 매일 공부 알림. S.rd: {t 시각, r 쉬는 요일들, in 오늘 탭의 안내를 안 봄} */
-const rdO = () => ({ t: '20:00', r: [], ...(S.rd || {}) }), vrO = () => ({ t: '21:00', r: [], ...(S.vr || {}) });
+/* 매일 공부 알림과 공부하는 날. S.rd: {t 시각, r 쉬는 요일들, v 요일을 직접 골랐거나 이 요일로 알림을 받는 중, in 오늘 탭의 안내를 안 봄}
+   쉬는 요일은 여기 한 곳에만 둔다. 1회독이 끝나는 날, 하루 단어 수, 단어 알림이 모두 이 요일을 따른다
+   아직 안 골랐으면 전에 1회독 계산에서 고른 일수(기본 5일)에 맞춰 짐작하고, 알림을 이미 받는 사람은 받던 대로 매일로 본다 */
+const rdR = () => { const o = S.rd || {}, r = Array.isArray(o.r) ? o.r : []; return o.v || r.length || ntOn() ? r : { 3: [0, 2, 4, 6], 6: [0], 7: [] }[S.cfg?.lap?.d] || [0, 6]; };
+const rdO = () => ({ t: '20:00', ...(S.rd || {}), r: rdR() }), vrO = () => { const o = S.vr || {}; return { t: '21:00', ...o, r: o.v || o.r?.length ? o.r : rdR() }; };
+const dRest = () => rdR().includes(new Date().getDay());
+const dSay = (n = '') => { const r = rdR(), c = n ? ` 하루 ${n}칸씩` : ''; return !r.length ? n ? `쉬는 날 없이 매일 ${n}칸씩` : '매일' : r.length === 1 ? `${rsSay(r)}만 쉬고${c}` : r.length === 2 ? `${rsSay(r)}은 쉬고${c}` : `${WDO.filter(i => !r.includes(i)).map(i => WD[i]).join('·')}요일에만${c}`; };
+const rdChips = () => `<div class="row" role="group" aria-label="공부하는 날" style="gap:8px">${WDO.map(i => `<button type="button" class="chip" data-a="rdd" data-v="${i}" aria-pressed="${!rdR().includes(i)}">${WD[i]}</button>`).join('')}</div>`;
 const rdNote = () => rdO().in || PU && ntOn() ? '' : PU && (ntCan || ntAdd) ? `<div class="ppn" id="rdn"><div><p><b>공부할 시간에 알림을 받으세요.</b></p><p>한 번만 켜면 앱을 닫아 두어도 정한 시각에 알려 줘요.</p></div><div class="row"><button class="b p" data-a="rdgo">알림 켜러 가기</button><button class="b s q" data-a="rdin">안 받을래요</button></div></div>` : '';
 function rdBox() {
   const o = rdO();
-  return `<div class="mock gap" id="rdb"><h2>매일 공부 알림</h2><p>정한 시각에 알려 줘요. 그날 공부를 다 했으면 보내지 않아요. 과제 마감도 고른 날 아침 9시에 알려 줘요.</p><label class="f">알릴 시각<input id="rdt" type="time" value="${o.t}" style="max-width:180px"></label><div class="gap" style="gap:8px"><p class="sm">알릴 요일</p><div class="row" role="group" aria-label="알릴 요일" style="gap:8px">${WDO.map(i => `<button type="button" class="chip" data-a="rdd" data-v="${i}" aria-pressed="${!o.r.includes(i)}">${WD[i]}</button>`).join('')}</div></div>
+  return `<div class="mock gap" id="rdb"><h2>매일 공부 알림</h2><p>정한 시각에 알려 줘요. 그날 공부를 다 했으면 보내지 않아요. 과제 마감도 고른 날 아침 9시에 알려 줘요.</p><label class="f">알릴 시각<input id="rdt" type="time" value="${o.t}" style="max-width:180px"></label><div class="gap" style="gap:8px"><p class="sm">공부하는 날</p>${rdChips()}<p class="sm mu">고른 요일에만 알려 줘요. ${lpNm()}이 끝나는 날도 이 요일로 계산해요.</p>${(L => L.c ? `<p>${dSay(S.level)} 하면 <b>${lapD(L.days)}쯤</b> ${lpNm()}을 끝내요.</p>` : '')(lapCalc(lapO(), S.level))}</div>
   ${ntBox('study')}${ntOn() ? `<div class="gap" style="gap:8px;border-top:1px solid var(--line);padding-top:14px"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b>단어 외우기 알림</b><button type="button" class="b s sw" style="flex:none" data-a="ntw" data-v="${vrO().p === 0 ? 1 : 0}" aria-pressed="${vrO().p !== 0}" aria-label="단어 외우기 알림">${vrO().p === 0 ? '꺼짐' : '켜짐'}</button></div><p class="sm">${vrO().p === 0 ? '꺼 두었어요.' : `${vrO().r.length ? `일주일에 ${7 - vrO().r.length}일` : '매일'} ${vrO().t}에 와요. 그날 단어를 외웠으면 안 와요.`} <button type="button" class="b s" data-a="vrset">시각 바꾸기</button></p></div>` : '<p class="sm mu">단어 외우기 알림도 같이 와요. 시각은 단어 탭에서 바꿀 수 있어요.</p>'}</div>`;
 }
 function wkBox() {
@@ -1032,8 +1045,8 @@ const wkGo = o => { wv = { id: '', ed: 0, form: 0, tpl: '', del: 0, said: '', ..
 const KACT = {
   wkgd(v) { const k = view === 'today' ? { ...wv, id: '' } : wv; wg = v; wv = k; go('wguide'); }, wkln(v) { ACT.unit(v); if (ses && EASY[v]) ACT.lv(2); }, // 보고서 쓰는 법은 시험 수준 설명에 있다
   wknew(v) { wkGo({ form: 1, tpl: v || '' }); document.getElementById(v ? 'ad' : 'an')?.focus({ preventScroll: true }); }, wkopen(v) { wkGo({ id: v }); }, wkedit() { wkGo({ id: wv.id, form: 1 }); }, wkcancel() { wkGo({ id: wv.id }); },
-  rdgo() { go('ratio'); document.getElementById('rdb')?.scrollIntoView(); }, rdin() { S.rd = { ...rdO(), in: 1 }; save(); const y = scrollY; render(); scrollTo(0, y); },
-  rdd(v) { const o = rdO(), i = +v, r = o.r.includes(i) ? o.r.filter(x => x !== i) : o.r.concat(i); if (r.length < 7) S.rd = { ...o, r }; save(); const y = scrollY; render(); scrollTo(0, y); app.querySelector(`[data-a=rdd][data-v="${v}"]`)?.focus({ preventScroll: true }); },
+  rdgo() { go('ratio'); document.getElementById('rdb')?.scrollIntoView(); }, rdin() { S.rd = { ...S.rd, in: 1 }; save(); const y = scrollY; render(); scrollTo(0, y); },
+  rdd(v) { const o = rdO(), i = +v, r = o.r.includes(i) ? o.r.filter(x => x !== i) : o.r.concat(i); if (r.length < 7) S.rd = { ...S.rd, r, v: 1 }; save(); const y = scrollY; render(); scrollTo(0, y); app.querySelector(`[data-a=rdd][data-v="${v}"]`)?.focus({ preventScroll: true }); },
   wkseen(v) { S.wk[v].seen = wkTrig(S.wk[v]); save(); render(); app.querySelector('[data-a=wkseen],[data-a=start]')?.focus({ preventScroll: true }); },
   wktick(v) { const o = S.wk[wv.id], x = o.st[+v]; x[2] = x[2] ? 0 : 1; if (x[2]) wkLog(wv.id); else o.done = ''; wv.said = x[2] ? '끝낸 단계로 표시했어요.' : ''; save(); render(); },
   wkday() { wkLog(wv.id); wv.said = '오늘 몫을 기록했어요. 이 단계는 내일 또 나와요.'; save(); render(); },
@@ -1240,9 +1253,9 @@ const wAll = () => wordList({ s: 'all', u: '', q: '', o: 'unit' }), wOf = (k, L)
    S.wn: {d 날짜, n 그날 처음 본 단어 수, g 그날 볼 새 단어 수, k g를 정한 조건}. 하루 안에서는 g가 안 바뀌고, 칸 수나 범위를 바꾸면 다시 정한다 */
 const wRv = g => Math.max(40, Math.min(80, g * 2)); // 하루에 섞는 다시 볼 단어의 끝. 넘는 것은 다음 날 먼저 나온다
 function vLap() {
-  const o = lapO(), us = new Set(lapUs(o)), W = wAll().filter(x => x.us.some(u => us.has(u))), nw = W.filter(x => wBox(x) < 0), L = lapCalc(o, S.level), T = S.wn && S.wn.d === day() ? S.wn : S.wn = { d: day(), n: 0 }, k = [o.r, o.d, S.level, o.mb, o.eb, o.gb, SK, lpO().n].join();
-  const sd = Math.max(1, Math.floor((L.c ? L.days : 14) * o.d / 7)); if (T.k !== k) { T.k = k; T.g = Math.max(Math.ceil((nw.length + T.n) / sd), Math.min(L.c ? 5 : 20, nw.length + T.n)); }
-  return { W, nw, L, o, g: T.g, n: T.n, left: nw.length, now: Math.max(0, Math.min(nw.length, T.g - T.n)) };
+  const o = lapO(), us = new Set(lapUs(o)), W = wAll().filter(x => x.us.some(u => us.has(u))), nw = W.filter(x => wBox(x) < 0), L = lapCalc(o, S.level), T = S.wn && S.wn.d === day() ? S.wn : S.wn = { d: day(), n: 0 }, k = [o.r, o.w, S.level, o.mb, o.eb, o.gb, SK, lpO().n].join();
+  const sd = Math.max(1, lapSd(L.c ? L.days : 14, o.w)); if (T.k !== k) { T.k = k; T.g = Math.max(Math.ceil((nw.length + T.n) / sd), Math.min(L.c ? 5 : 20, nw.length + T.n)); }
+  return { W, nw, L, o, g: T.g, n: T.n, left: nw.length, now: dRest() ? 0 : Math.max(0, Math.min(nw.length, T.g - T.n)) }; // 쉬는 날에는 새 단어 몫이 없다
 }
 function vLapNew(V) { // 새 단어 순서: 배운 단원, 오늘 계획에 있는 단원, 나머지. 나머지는 과목마다 같은 때 끝나게 섞는다
   const td = new Set(S.plan ? S.plan.items.map(i => i.u) : []), by = {}, sm = x => Math.min(...x.us.filter(u => SK.includes(u.s)).map(u => u.sem), 9);
@@ -1290,9 +1303,9 @@ function vrBox() {
 function vLapSay(V, P) {
   const e = V.L.c ? `${lapD(V.L.days)}쯤` : '2주 안에';
   if (!V.left) return `<div class="vlp"><p><b>고른 범위의 단어를 한 번씩 다 봤어요.</b> ${P.due.length ? `오늘은 다시 볼 단어 <b>${P.due.length}개</b>만 보면 돼요.` : '이제 잊을 때쯤 다시 나와요.'}</p></div>`;
-  return `<div class="vlp"><p class="tn">${P.more ? `<b>오늘 몫을 다 했어요.</b> 힘이 남으면 ${P.nw.length}개를 미리 볼 수 있어요.` : `오늘 <b>새 단어 ${P.nw.length}개</b>${P.due.length ? `, <b>다시 볼 단어 ${P.due.length}개</b>` : ''}`}${V.n && !P.more ? ` <span class="sm">(새 단어 ${V.n}개는 이미 봤어요)</span>` : ''}</p>
-  <p class="sm">${V.L.c ? `하루 ${S.level}칸이면 단원 ${lpNm()}이 <b>${e}</b> 끝나요. 거기에 드는 단원의 안 본 단어 ${V.left}개도 그날까지 끝나게, 일주일에 ${V.o.d}일 <b>하루 ${V.g}개</b>로 나눴어요.` : `단원은 다 돌았고 아직 안 본 단어가 ${V.left}개 있어요. <b>${e}</b> 끝나게 하루 ${V.g}개로 나눴어요.`}</p>
-  <p class="sm mu">${V.g > 60 ? '하루에 외우기에는 많은 양이에요. 오늘 탭에서 하루 칸 수를 줄이면 단어도 줄어요.' : '못 한 날이 있으면 남은 날에 저절로 다시 나눠요. 하루 칸 수나 학기를 바꿔도 따라서 바뀌어요.'}${P.over ? ` 다시 볼 단어 ${P.over}개는 다음 날로 넘겼어요.` : ''}</p></div>`;
+  return `<div class="vlp"><p class="tn">${P.more ? `<b>${dRest() ? '오늘은 쉬는 날이에요.' : '오늘 몫을 다 했어요.'}</b> 힘이 남으면 ${P.nw.length}개를 미리 볼 수 있어요.` : dRest() && P.due.length ? `오늘은 쉬는 날이에요. <b>다시 볼 단어 ${P.due.length}개</b>만 있어요.` : `오늘 <b>새 단어 ${P.nw.length}개</b>${P.due.length ? `, <b>다시 볼 단어 ${P.due.length}개</b>` : ''}`}${V.n && !P.more ? ` <span class="sm">(새 단어 ${V.n}개는 이미 봤어요)</span>` : ''}</p>
+  <p class="sm">${V.L.c ? `${dSay(S.level)} 하면 단원 ${lpNm()}이 <b>${e}</b> 끝나요. 거기에 드는 단원의 안 본 단어 ${V.left}개도 그날까지 끝나게, 공부하는 날마다 <b>${V.g}개</b>로 나눴어요.` : `단원은 다 돌았고 아직 안 본 단어가 ${V.left}개 있어요. <b>${e}</b> 끝나게 하루 ${V.g}개로 나눴어요.`}</p>
+  <p class="sm mu">${V.g > 60 ? '하루에 외우기에는 많은 양이에요. 오늘 탭에서 하루 칸 수를 줄이면 단어도 줄어요.' : '못 한 날이 있으면 남은 날에 저절로 다시 나눠요. 하루 칸 수나 학기, 공부하는 날을 바꿔도 따라서 바뀌어요.'}${P.over ? ` 다시 볼 단어 ${P.over}개는 다음 날로 넘겼어요.` : ''}</p></div>`;
 }
 function vocBox() {
   const a = wordList({ ...wd, q: '' }), N = { k: 0, m: 0, x: 0, n: 0 }; a.forEach(x => N[wSt(x)]++); const o = fp(), lp = o.k === 'lap', V = lp ? vLap() : null, P = lp ? vLapPick(V) : null, p = lp ? P.due.concat(P.nw) : fcPool(), n = lp ? p.length : Math.min(o.n, p.length), w = N.m + N.x, chip = (k, v, t, on) => `<button class="chip" data-a="${k}" data-v="${v}" aria-pressed="${on}">${t}</button>`, F = S.fc;
@@ -1344,7 +1357,7 @@ function wxReset(xs) {
   if (F) { const o = F.ks.map((k, i) => [k, F.r[i], i < F.i]).filter(([k, , seen]) => !seen || !ks.has(k)); F.ks = o.map(x => x[0]); F.r = Object.fromEntries(o.flatMap((x, i) => x[1] === undefined ? [] : [[i, x[1]]])); F.i = o.filter(x => x[2]).length; F.b = null; }
 }
 const wxDraw = t => { wxA = 0; wxSaid = t; save(); const y = scrollY; render(); scrollTo(0, y); (app.querySelector('[data-a=wxnew]') || app.querySelector(`[data-a=wf][data-v="${wd.f}"]`))?.focus({ preventScroll: true }); };
-const vrSet = (x, a, v) => { S.vr = { ...vrO(), ...x }; save(); const y = scrollY; render(); scrollTo(0, y); a && app.querySelector(`[data-a=${a}][data-v="${v}"]`)?.focus({ preventScroll: true }); };
+const vrSet = (x, a, v) => { S.vr = { ...S.vr, ...x }; save(); const y = scrollY; render(); scrollTo(0, y); a && app.querySelector(`[data-a=${a}][data-v="${v}"]`)?.focus({ preventScroll: true }); };
 /* 카드 수의 −와 +. 한 번 누르면 다섯 장, 누르고 있으면 계속 바뀌고 오래 누를수록 빨라진다. 누르는 동안 화면을 다시 그리면 손가락 밑의 단추가 바뀌므로 숫자만 고친다 */
 const fcH = { t: 0, held: 0, on: 0 };
 function fcStep(d, k) { // k의 배수로 맞춰 한 칸. 끝이면 false
@@ -1369,7 +1382,7 @@ const FCACT = {
   wxundo() { if (!wxB) return; for (const k in wxB.c) S.cards[k] = wxB.c[k]; S.fc = wxB.fc && JSON.parse(wxB.fc); wxB = null; wxDraw('기록을 다시 살렸어요.'); },
   wxall(v) { if (v === undefined || v === '0') { wxA = v === undefined ? 1 : 0; wxSaid = ''; wxB = null; const y = scrollY; render(); scrollTo(0, y); app.querySelector('[data-a=wxall]')?.focus({ preventScroll: true }); return; } const a = wordList(wd).filter(x => wSt(x) === wd.f); wxReset(a); if (S.fc && !S.fc.ks.length) S.fc = null; wxDraw(`${a.length}개를 처음 상태로 되돌렸어요.`); },
   vrgo() { if (S.fc && S.fc.i < S.fc.ks.length) return ACT.fcgo(); go('words'); document.getElementById('vb')?.scrollIntoView(); }, vrx() { vrSet({ x: day() }); }, vroff(v) { vrSet({ off: +v }, 'vroff', v); },
-  vrd(v) { const o = vrO(), i = +v, r = o.r.includes(i) ? o.r.filter(x => x !== i) : o.r.concat(i); vrSet(r.length < 7 ? { r } : {}, 'vrd', v); },
+  vrd(v) { const o = vrO(), i = +v, r = o.r.includes(i) ? o.r.filter(x => x !== i) : o.r.concat(i); vrSet(r.length < 7 ? { r, v: 1 } : {}, 'vrd', v); },
   fck(v) { fp().k = v; save(); wdraw('fck', v); }, fcn(v) { if (fcH.held) { fcH.held = 0; return; } fcStep(Math.sign(+v), 5); fcSet(); save(); }, fcd(v) { fp().d = v; save(); wdraw('fcd', v); },
   fcnew() { const o = fp(), p = fcPool(), ks = (o.k === 'lap' ? p : p.slice(0, o.n)).map(x => wKeys(x)[0]); if (!ks.length) return; S.fc = { ks, i: 0, rd: 1, r: {}, d: o.d }; save(); fcOpen(); }, fcgo() { fcOpen(); if (S.fc.i >= S.fc.ks.length) { ses.step = 'end'; render(); } },
   fcopen() { ses.open = 1; render(); }, fcr(v) { fcRate(+v); }, fcmore() { const F = S.fc, L = F.ks.filter((_, i) => F.r[i] === 0).concat(F.ks.filter((_, i) => F.r[i] === 1)); S.fc = { ks: mix(L), i: 0, rd: F.rd + 1, r: {}, d: F.d }; save(); fcOpen(); },
@@ -2112,7 +2125,7 @@ const ntPost = (p, b) => fetch(PU + p, { method: 'POST', body: JSON.stringify(b)
 // 휴대폰의 알림 연결을 새로 만든다. fresh: 있던 연결을 버리고
 const ntSub = async fresh => { const g = await navigator.serviceWorker.ready, k = (await (await fetch(PU + '/key', { signal: AbortSignal.timeout(10000) })).json()).key, mk = () => g.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: k }), o = await g.pushManager.getSubscription(); if (fresh && o) await o.unsubscribe().catch(() => {}); let s; try { s = await mk(); } catch (e) { const q = await g.pushManager.getSubscription(); if (!q) throw e; await q.unsubscribe(); s = await mk(); } LS('oreumak-nt', { on: 1, ep: s.endpoint }); return s; };
 async function ntSync() { // 시각이 바뀌었을 때만 서버에 알린다. 실패하면 다음에 다시 한다
-  clearTimeout(ntT); if (!ntOn() || gone || ntB) return; ntB = 1;
+  clearTimeout(ntT); if (!ntOn() || gone || ntB) return; ntB = 1; if (S.cfg && !S.rd?.v) { S.rd = { ...S.rd, r: rdR(), v: 1 }; save(); } // 받던 요일을 다른 기기도 알게 적어 둔다
   try {
     const L = ntList(); await inPut('nt', L); if (!PU) return;
     let s = await (await navigator.serviceWorker.ready).pushManager.getSubscription(); if (!s) { if (navigator.onLine === false) return; try { s = await ntSub(); } catch (e) { LS('oreumak-nt', { on: 0 }); return; } } // 휴대폰이 연결을 지웠으면 새로 만든다
@@ -2130,13 +2143,14 @@ const ntTick = () => { // 서버가 없을 때: 창이 열려 있는 동안 직�
 const ntDraw = (m, a) => { if (ses) return; ntM = m; const y = scrollY; render(); scrollTo(0, y); ntM = ''; a && app.querySelector(`[data-a=${a}]`)?.focus({ preventScroll: true }); };
 const NTACT = {
   async nton(v, b) {
-    let m = ''; const say = x => { const e = b.closest('.mock,.gap')?.querySelector('.nts'); if (e) e.textContent = x; };
+    let m = ''; const R0 = rdR(), say = x => { const e = b.closest('.mock,.gap')?.querySelector('.nts'); if (e) e.textContent = x; };
     try {
       say('휴대폰이나 브라우저가 물어보면 ‘허용’을 누르세요.'); const q = await Notification.requestPermission(); if (q !== 'granted') return ntDraw(q === 'denied' ? '이 기기에서 알림이 막혀 있어요. 휴대폰이나 브라우저 설정에서 IEN Mate의 알림을 허용한 다음 다시 눌러 주세요.' : '알림을 허용해야 받을 수 있어요. 다시 눌러 주세요.', 'nton');
       b.disabled = true; say('알림을 켜는 중이에요.'); await navigator.serviceWorker.register('sw.js'); const g = await navigator.serviceWorker.ready;
       if (PU) await ntSub();
       else LS('oreumak-nt', { on: 1 });
-      if (v === 'words') { S.vr = { ...vrO(), p: 1 }; save(); }
+      S.rd = { ...S.rd, r: R0, v: 1 }; save(); // 켤 때 보이던 요일 그대로 받는다
+      if (v === 'words') { S.vr = { ...S.vr, p: 1 }; save(); }
       await ntSync(); if (PU && !ntL().sig) throw new Error('sync');
     } catch (e) { LS('oreumak-nt', { on: 0 }); m = '알림을 켜지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'; }
     ntDraw(m, m ? 'nton' : 'nttest');
@@ -2149,7 +2163,7 @@ const NTACT = {
   },
   awt() { S.aw = S.aw === 0 ? 1 : 0; save(); ntDraw('', 'awt'); },
   vrset() { go('words'); document.getElementById('vrb')?.scrollIntoView(); },
-  ntw(v) { S.vr = { ...vrO(), p: +v }; save(); ntDraw('', 'ntw'); }
+  ntw(v) { S.vr = { ...S.vr, p: +v }; save(); ntDraw('', 'ntw'); }
 };
 /* ---------- 강제 모드에서 나갔을 때 부르기 ----------
    잠근 동안 앱을 떠나면 lkSeen의 규칙(10초까지 봐줌, 3분에서 10분, 다 합쳐 30분, 3시간이 넘으면 포기)에 맞춰 부를 말과 때를 정한다. 말은 이 기기(aw)에 적고, 서버에는 때만 보낸다. 돌아오면 지운다. S.aw가 0이면 끔 */
@@ -2802,10 +2816,10 @@ app.addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (b && !b.disabled) { const f = () => ACT[b.dataset.a](b.dataset.v, b); LVA[b.dataset.a] ? lvAsk(f, 0, b.dataset.a) : f(); } });
 app.addEventListener('change', e => {
   if (e.target.id === 'vrt') { if (/^\d\d:\d\d$/.test(e.target.value)) { vrSet({ t: e.target.value }); document.getElementById('vrt')?.focus({ preventScroll: true }); } return; }
-  if (e.target.id === 'rdt') { if (/^\d\d:\d\d$/.test(e.target.value)) { S.rd = { ...rdO(), t: e.target.value }; save(); const y = scrollY; render(); scrollTo(0, y); document.getElementById('rdt')?.focus({ preventScroll: true }); } return; }
+  if (e.target.id === 'rdt') { if (/^\d\d:\d\d$/.test(e.target.value)) { S.rd = { ...S.rd, t: e.target.value }; save(); const y = scrollY; render(); scrollTo(0, y); document.getElementById('rdt')?.focus({ preventScroll: true }); } return; }
   if (e.target.dataset.kn) { if (!knS) return; e.target.checked ? knS.add(e.target.dataset.kn) : knS.delete(e.target.dataset.kn); document.getElementById('knq').innerHTML = knBar(); return; }
   if (e.target.dataset.mk) { S.mx.ck[e.target.dataset.mk] = +e.target.value; save(); mxSum(); return; }
-  if (e.target.id === 'lby') { S.cfg.lap = { ...lapO(), by: e.target.value }; save(); const y = scrollY; render(); scrollTo(0, y); document.getElementById('lby')?.focus({ preventScroll: true }); return; }
+  if (e.target.id === 'lby') { lapSet({ by: e.target.value }); save(); const y = scrollY; render(); scrollTo(0, y); document.getElementById('lby')?.focus({ preventScroll: true }); return; }
   const cr = /^cur-(\w+)$/.exec(e.target.id); if (cr) tarFit(cr[1]);
   if (S.cfg && e.target.closest('#setup')) { setCfg(); if (e.target.id === 'deg') document.getElementById('degn').innerHTML = degNote(DEG[e.target.value]); document.getElementById('sok').textContent = '저장했어요.'; return; }
   const xg = /^gex-(\w+)$/.exec(e.target.id); if (xg) { (S.cfg.ex = S.cfg.ex || {})[xg[1]] = e.target.value; replan(); save(); document.getElementById('exr').innerHTML = exRows(); document.getElementById('rtb').innerHTML = rtBar(); return; } // 날짜를 치는 도중에 칸이 다시 그려지지 않게 결과만 고친다
