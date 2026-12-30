@@ -3097,7 +3097,7 @@ const MACT = {
   mxpk(v) { const M = S.mx, i = +v; if (M.pk.includes(i)) M.pk = M.pk.filter(x => x !== i); else M.pk = M.pk.concat(i).slice(-mxPN(M)); save(); mxY(`[data-a=mxpk][data-v="${v}"]`); },
   mxck(v) { const [k, n] = v.split('|'), c = S.mx.ck; if (c[k] === +n) delete c[k]; else c[k] = +n; save(); app.querySelectorAll(`[data-a=mxck][data-v^="${k}|"]`).forEach(b => b.setAttribute('aria-pressed', c[k] === +b.dataset.v.split('|')[1])); mxSum(); },
   mxsub() { // 제출 전에 비운 것을 한 번 알려 준다
-    const M = S.mx, e = M.Q.mc ? M.Q.mc.filter((_, i) => M.a[i] === undefined).length : 0, p = mxPN(M) - M.pk.length, f = () => { M.used = Math.max(1, Math.round((Date.now() - M.t0) / 6e4)); M.st = 'mark'; M.tab = 0; save(); render(); scrollTo(0, 0); };
+    const M = S.mx, e = M.Q.mc ? M.Q.mc.filter((_, i) => M.a[i] === undefined).length : 0, p = mxPN(M) - M.pk.length, f = () => { M.used = Math.max(1, Math.round((Date.now() - M.t0) / 6e4)); M.st = 'mark'; M.tab = 0; save(); render(); scrollTo(0, 0); navFit(); };
     mxT = [Object.keys(M.flags||{}).length ? `다시 보려고 표시한 문제가 ${Object.keys(M.flags).length}개 있어요.` : '', e ? `객관식 ${e}문제가 비어 있어요.` : '', (n => n ? `답을 적는 칸이 ${n}개 비어 있어요.` : '')((M.Q.sh || []).reduce((n, x, i) => n + x.p.filter((_, j) => !(M.sa[i + '.' + j] || '').trim()).length, 0)), p > 0 ? `에세이를 ${p}개 더 골라야 해요.` : ''].filter(Boolean).join(' '); lvAsk(f, 0, 'mxsub');
   },
   mxend() {
@@ -4558,7 +4558,7 @@ const V = {
 };
 const clkP = (e, h) => { if (e._h !== h) { e._h = h; e.innerHTML = h; } }; // 글자가 바뀔 때만 다시 그린다
 function clock() { const e = document.getElementById('clock'); if (ses) poSet(); if (!e || !ses || ses.k === 'place') return; if (poOn() && ses.k !== 'test') { const t = ses.step === 'end' ? '' : mss(poLeft()); e.title = '쉬는 시간까지'; e.setAttribute('aria-label', '쉬는 시간까지 남은 시간'); clkP(e, t && `<small>쉬는 시간까지</small> ${t}`); return; } if (ses.k !== 'test') { const t = ses.step === 'end' ? '' : mss(Math.max(0, (Date.now() - ses.t0) / 1000)); e.title = '지난 시간'; e.setAttribute('aria-label', '지난 시간'); clkP(e, t && `<small>지난 시간</small> ${t}`); return; } const l = (ses.lim || BLOCK) * 60 - Math.floor((Date.now() - ses.t0) / 1000); clkP(e, ses.step === 'end' ? '' : l > 0 ? Math.floor(l / 60) + ':' + String(l % 60).padStart(2, '0') : '시간 됐어요'); }
-const navFit = () => { const nt = app.querySelector('.nav-tabs'), ac = nt?.querySelector('button[aria-current=page]'); if (!nt || !ac) return; const tr = nt.getBoundingClientRect(), ar = ac.getBoundingClientRect(); if (ar.right > tr.right - 2) nt.scrollLeft += Math.ceil(ar.right - tr.right) + 24; else if (ar.left < tr.left + 2) nt.scrollLeft = Math.max(0, nt.scrollLeft - Math.ceil(tr.left - ar.left) - 24); };
+const navFit = () => { const nt = app.querySelector('.nav-tabs'), ac = nt?.querySelector('button[aria-current="page"]'); if (!nt || !ac) return; let t = nt.scrollLeft; if (!ac.nextElementSibling) t = nt.scrollWidth; else if (!ac.previousElementSibling) t = 0; else { const tr = nt.getBoundingClientRect(), ar = ac.getBoundingClientRect(); if (ar.right > tr.right - 2) t = nt.scrollLeft + Math.ceil(ar.right - tr.right) + 24; else if (ar.left < tr.left + 2) t = Math.max(0, nt.scrollLeft - Math.ceil(tr.left - ar.left) - 24); } nt.scrollLeft = t; try { nt.scrollTo({ left: t, behavior: 'instant' }); } catch (e) {} };
 function render() {
   const _nsl = app.querySelector('.nav-tabs')?.scrollLeft || 0;
   if (!S.cfg) view = 'setup'; if (S.tm) swStop();
@@ -4588,7 +4588,7 @@ function render() {
   if (ses && ses.step === 'read' && FML[ses.u]) { // 배우는 화면에는 공식 단추를 붙인다. 문제를 풀 때는 스스로 떠올려야 해서 안 붙인다
     const h = `<button class="b s" data-a="fopen" data-v="${ses.u}">공식</button>`, b = app.querySelector('.study [data-a=ptab]'); if (b) { b.parentElement.classList.add('row'); b.insertAdjacentHTML('afterend', h); } else app.querySelector('.study')?.insertAdjacentHTML('afterbegin', `<div>${h}</div>`); }
   { const _nt = app.querySelector('.nav-tabs'); if (_nt && _nsl) _nt.scrollLeft = _nsl; navFit(); }
-  fbFoot(); tpInit(); penMount(); clock(); updateExamClock(); mtStack(app); queueMicrotask(() => { mtStack(app); navFit(); }); requestAnimationFrame(() => { mtStack(app); navFit(); });
+  fbFoot(); tpInit(); penMount(); clock(); updateExamClock(); mtStack(app); queueMicrotask(() => { mtStack(app); navFit(); }); requestAnimationFrame(() => { mtStack(app); navFit(); }); setTimeout(navFit, 60); setTimeout(navFit, 200);
   const a = document.getElementById('ans') || (ses && document.getElementById('nx')); if (a) a.focus({ preventScroll: true });
 }
 // 탭에 없는 화면은 어느 탭에서 왔는지 기억했다가 왼쪽 위의 뒤로 단추로 돌아간다
