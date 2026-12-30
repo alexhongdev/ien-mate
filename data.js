@@ -24827,6 +24827,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       const dl = o.daily && o.daily.d === td ? o.daily : { d: td, q1: 0, q2: 0, q3: 0 };
       return {
         track: o.track || 'all',
+        device: o.device || '', syncAt: +o.syncAt || 0, changes: o.changes || {}, counts: o.counts || {},
         mode: curMode,
         drillId: o.drillId || 'tone',
         readId: o.readId || 'vf',
@@ -24838,7 +24839,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         awlOk: o.awlOk || {},
         goal: o.goal || { eapCur: 'C', eapTar: 'B', ieltsCur: '5.5', ieltsTar: '6.5' },
         wrong: Array.isArray(o.wrong) ? o.wrong : [],
-        mockBest: o.mockBest || null,
+        mockBest: o.mockBest ?? null,
         daily: dl,
         awlGoal: Math.max(5, Math.min(AWL_WORDS.length, +o.awlGoal || 15)),
         awlToday: o.awlToday && o.awlToday.d === td ? o.awlToday : { d: td, n: 0 },
@@ -24861,7 +24862,66 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       return { track: 'all', mode: curMode, drillId: 'tone', readId: 'vf', writeId: 'ielts_t1', solved: 0, right: 0, drafts: {}, doneDrills: {}, awlOk: {}, goal: { eapCur: 'C', eapTar: 'B', ieltsCur: '5.5', ieltsTar: '6.5' }, wrong: [], mockBest: null, daily: { d: td, q1: 0, q2: 0, q3: 0 }, awlGoal: 15, awlToday: { d: td, n: 0 }, revLock: false, mockHist: [], examDate: '', myWords: [], kanGoal: 2, kanToday: { d: td, n: 0 }, kanSec: 1500, kanPhase: 'study', kanStreak: { days: 0, lastDay: '' }, mockAdapt: true, vgAdapt: true, cefrMode: 'auto', cefrManual: 'B2' };
     }
   }
-  let ST = loadSt();
+  // IEN_SAFE6_V1. Only actual edits advance the clock, never a backup read.
+  let baseline;
+  function activeState() {
+    const state = loadSt();
+    baseline = JSON.parse(JSON.stringify(state));
+    return state;
+  }
+  let ST = activeState();
+  const prefs = {track:'all', awlGoal:15, kanGoal:2, revLock:false, examDate:'',
+    mockAdapt:true, vgAdapt:true, cefrMode:'auto', cefrManual:'B2'};
+  function indexState(s) {
+    const items = new Map();
+    for (const k of Object.keys(prefs)) items.set(k,s[k]);
+    for (const [k,v] of Object.entries(s.goal || {})) items.set('g:'+k,v);
+    for (const k of Object.keys(s.awlOk || {})) items.set('a:'+k,1);
+    for (const x of s.myWords || []) if (x?.w) items.set('w:'+x.w.toLowerCase(),x);
+    for (const x of s.wrong || []) if (x?.key) items.set('r:'+x.key,x);
+    return items;
+  }
+  const counterKeys = ['solved','right','awlToday','kanToday'];
+  function counter(s,k) {
+    const day = k.endsWith('Today'), d = day ? s[k]?.d || todayStr() : '';
+    const n = +(day ? s[k]?.n : s[k]) || 0;
+    const c = s.counts?.[k];
+    return c && c.d === d && c.n === n ? c : {d,n,base:n,parts:{}};
+  }
+  function countTotal(c,k) {
+    const sum = c.base + Object.values(c.parts).reduce((n,x)=>n+x,0);
+    return k === 'kanToday' ? Math.min(16,sum) : sum;
+  }
+  function markChanges() {
+    const a = indexState(baseline), b = indexState(ST);
+    const now = Math.max(Date.now(), (ST.syncAt || 0)+1);
+    let dirty = false;
+    ST.changes ||= {};
+    for (const k of new Set([...a.keys(),...b.keys()])) {
+      if (JSON.stringify(a.get(k)) !== JSON.stringify(b.get(k))) {
+        ST.changes[k] = now;
+        dirty = true;
+      }
+    }
+    ST.counts ||= {};
+    for (const k of counterKeys) {
+      const old = counter(baseline,k), cur = counter(ST,k);
+      if (cur.n === old.n && cur.d === old.d) continue;
+      const c = cur.d === old.d ? {...old,parts:{...old.parts}} : {d:cur.d,n:0,base:0,parts:{}};
+      const diff = cur.n-c.n;
+      if (diff > 0) {
+        const id = ST.device ||= Math.random().toString(36).slice(2);
+        c.parts[id] = (c.parts[id] || 0) + diff;
+        c.n = cur.n;
+        ST.counts[k] = c;
+      }
+      dirty = true;
+    }
+    for (const k of ['drafts','draftTimes','mockHist','mockBest','daily','doneDrills','kanStreak'])
+      if (JSON.stringify(baseline[k]) !== JSON.stringify(ST[k])) dirty = true;
+    if (dirty) ST.syncAt = now;
+    return dirty;
+  }
   function setMode(m) { curMode = m; ST.mode = m; }
   function markDaily(slot) {
     const td = todayStr();
@@ -24870,11 +24930,21 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     saveSt();
   }
   function saveSt() {
+    const dirty = markChanges();
     try {
+      const disk = loadSt();
+      if (JSON.stringify(disk) !== JSON.stringify(baseline) && !isDev()) {
+        const merged = mergeCloud(snapshot(disk), snapshot(ST));
+        Object.assign(ST, merged, {syncAt:merged.ts});
+      }
       const { mode, ...persist } = ST;
       localStorage.setItem(stKey(), JSON.stringify(persist));
-    } catch (e) {}
-    if (!isDev() && typeof window !== 'undefined' && window.ENG_SYNC_PUSH) window.ENG_SYNC_PUSH();
+      baseline = JSON.parse(JSON.stringify(ST));
+    } catch (e) {
+      window.toast?.('영어 기록을 저장하지 못했어요. 작성한 글을 복사하고 저장 공간을 확인해 주세요.');
+      return;
+    }
+    if (dirty && !isDev()) window.ENG_SYNC_PUSH?.();
   }
 
   // Ephemeral UI session state (not persisted)
@@ -25132,6 +25202,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     return null;
   }
   function pushMockHist(entry) {
+    entry = { ...entry, at: Date.now(), attempt: Date.now().toString(36)+'-'+Math.random().toString(36).slice(2) };
     ST.mockHist = [entry, ...(ST.mockHist || [])].slice(0, 15);
     saveSt();
   }
@@ -25715,16 +25786,20 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   /* ---------- 3D. SAFE CLOUD BACKUP EXPORT / MERGE / IMPORT ---------- */
   function exportCloud() {
     if (isDev()) return null;
-    const s = loadSt();
+    return snapshot(loadSt());
+  }
+  function snapshot(s) {
     const drafts = {};
     for (const [k, v] of Object.entries(s.drafts || {})) if (typeof v === 'string' && (v.trim() || s.draftTimes?.[k])) drafts[k] = v; /* IEN_SAFE4_V1 */
     return {
-      v: 3, ts: Date.now(), track: s.track, solved: s.solved || 0, right: s.right || 0,
+      v: 3, ts: s.syncAt || 0, changes: s.changes || {}, counts: s.counts || {},
+      ...Object.fromEntries(Object.keys(prefs).map(k=>[k,s[k] ?? prefs[k]])),
+      awlToday:s.awlToday, kanStreak:s.kanStreak, solved: s.solved || 0, right: s.right || 0,
       doneDrills: s.doneDrills || {}, awlOk: s.awlOk || {}, mockBest: s.mockBest,
       wrong: (s.wrong || []).slice(0, 60), goal: s.goal || { eapCur: '?', eapTar: 'A', ieltsCur: '?', ieltsTar: '7.0' },
       daily: s.daily || { d: todayStr(), q1: 0, q2: 0, q3: 0 },
-      dailyWords: s.dailyWords || 20, mockHist: (s.mockHist || []).slice(0, 20),
-      myWords: (s.myWords || []).slice(0, 120), examDate: s.examDate || '', kanGoal: getKanGoal(), kanToday: s.kanToday || { d: todayStr(), n: 0 }, drafts, draftTimes: s.draftTimes || {}
+      dailyWords: s.awlGoal || 15, mockHist: (s.mockHist || []).slice(0, 20),
+      myWords: (s.myWords || []).slice(0, 120), examDate: s.examDate || '', kanGoal: s.kanGoal || 2, kanToday: s.kanToday || { d: todayStr(), n: 0 }, drafts, draftTimes: s.draftTimes || {}
     };
   }
   function mergeCloud(a, b) {
@@ -25734,34 +25809,62 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     const older = newer === a ? b : a;
     const doneDrills = { ...(older.doneDrills || {}) };
     for (const [k, v] of Object.entries(newer.doneDrills || {})) doneDrills[k] = Math.max(doneDrills[k] || 0, v || 0);
-    const awlOk = { ...(older.awlOk || {}), ...(newer.awlOk || {}) };
-    const wm = new Map();
-    for (const w of [...(older.myWords || []), ...(newer.myWords || [])]) if (w && w.w) wm.set(w.w.toLowerCase(), w);
+    const changes = {}, settings = {}, goal = {}, awlOk = {}, wrong = [], myWords = [];
+    const left = indexState(older), right = indexState(newer);
+    const keys = new Set([...right.keys(),...left.keys(),...Object.keys(older.changes || {}),...Object.keys(newer.changes || {})]);
+    for (const k of keys) {
+      const x = older.changes?.[k] || 0, y = newer.changes?.[k] || 0;
+      const before = left.get(k), after = right.get(k);
+      let val = x > y ? before : after;
+      if (!x && !y && (after == null || (after === prefs[k] && before != null) || (after === '?' && before != null))) val = before;
+      if (x || y) changes[k] = Math.max(x,y);
+      if (val == null) continue;
+      if (k.startsWith('g:')) goal[k.slice(2)] = val;
+      else if (k.startsWith('a:')) awlOk[k.slice(2)] = 1;
+      else if (k.startsWith('w:')) myWords.push(val);
+      else if (k.startsWith('r:')) wrong.push(val);
+      else if (Object.hasOwn(prefs,k)) settings[k] = val;
+    }
+    const counts = {}, totals = {};
+    for (const k of counterKeys) {
+      const x = counter(a,k), y = counter(b,k);
+      // A legacy snapshot can already include this device's previous contributions.
+      const c = x.d !== y.d ? (x.d > y.d ? x : y) : {d:x.d,base:Math.max(x.base,y.base),parts:{...x.parts}};
+      if (x.d === y.d) for (const [id,n] of Object.entries(y.parts)) c.parts[id] = Math.max(c.parts[id] || 0,n);
+      if (x.d === y.d && (!!a.counts?.[k] !== !!b.counts?.[k])) {
+        const known = a.counts?.[k] ? x : y;
+        c.base = known.base + Math.max(0, Math.max(x.n,y.n)-known.n);
+      }
+      counts[k] = {...c,n:countTotal(c,k)};
+      totals[k] = c.d ? {d:c.d,n:counts[k].n} : counts[k].n;
+    }
+    const daily = {d:[a.daily?.d,b.daily?.d,todayStr()].filter(Boolean).sort().pop()};
+    for (const k of ['q1','q2','q3']) daily[k] = Math.max(...[a,b].map(s=>s.daily?.d===daily.d ? s.daily[k] || 0 : 0));
+    const kanStreak = [a.kanStreak,b.kanStreak].filter(Boolean).sort((x,y)=>y.lastDay.localeCompare(x.lastDay)||y.days-x.days)[0] || {days:0,lastDay:''};
     const hm = new Map();
-    for (const h of [...(newer.mockHist || []), ...(older.mockHist || [])]) if (h && h.d) hm.set(`${h.d}|${h.type}|${h.score}`, h);
+    for (const s of [newer,older]) {
+      const seen = new Map();
+      for (const h of s.mockHist || []) if (h?.d) {
+        const key = JSON.stringify([h.d,h.type,h.score,h.detail]);
+        seen.set(key,(seen.get(key)||0)+1);
+        hm.set(h.attempt || key+'#'+seen.get(key), h);
+      }
+    }
+    const mockHist = [...hm.values()].sort((x,y)=>y.d.localeCompare(x.d)||(y.at||0)-(x.at||0)).slice(0,15);
     const mb = (a.mockBest == null && b.mockBest == null) ? null : Math.max(a.mockBest || 0, b.mockBest || 0);
     const drafts = {}, draftTimes = {};
     for (const k of new Set([...Object.keys(older.drafts || {}), ...Object.keys(newer.drafts || {})])) {
       const x = Number(older.draftTimes?.[k]) || 0, y = Number(newer.draftTimes?.[k]) || 0;
-      const useOld = x > y || (x === y && x > 0 && older.drafts?.[k] === '');
+      const useOld = (!x && !y && (older.drafts?.[k]?.length || 0) > (newer.drafts?.[k]?.length || 0)) || x > y || (x === y && x > 0 && older.drafts?.[k] === '');
       const value = useOld ? older.drafts?.[k] : (newer.drafts?.[k] ?? older.drafts?.[k]);
       if (typeof value !== 'string') continue;
       drafts[k] = value;
       draftTimes[k] = Math.max(x,y);
     }
     return {
-      v: 3, ts: Math.max(a.ts || 0, b.ts || 0), track: newer.track || 'all',
-      solved: Math.max(a.solved || 0, b.solved || 0), right: Math.max(a.right || 0, b.right || 0),
-      doneDrills, awlOk, mockBest: mb,
-      wrong: (newer.wrong || []).slice(0, 60),
-      goal: Object.assign({ eapCur: '?', eapTar: 'A', ieltsCur: '?', ieltsTar: '7.0' }, older.goal || {}, newer.goal || {}),
-      daily: (newer.daily && newer.daily.d >= (older.daily?.d || '')) ? newer.daily : older.daily,
-      dailyWords: newer.dailyWords || older.dailyWords || 20,
-      mockHist: [...hm.values()].slice(0, 20),
-      myWords: [...wm.values()].slice(0, 120),
-      examDate: newer.examDate || older.examDate || '',
-      kanGoal: newer.kanGoal || older.kanGoal || 2,
-      kanToday: (newer.kanToday && newer.kanToday.d >= (older.kanToday?.d || '')) ? newer.kanToday : older.kanToday,
+      v:3, ts:Math.max(a.ts||0,b.ts||0), changes, ...prefs, ...settings,
+      counts, ...totals, daily, kanStreak, goal, doneDrills, awlOk, mockBest:mb,
+      mockHist, myWords:myWords.slice(0,100), wrong:wrong.slice(0,50),
       drafts, draftTimes
     };
   }
@@ -25771,8 +25874,11 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     const m = mergeCloud(snap, cur);
     if (!m) return;
     if (ST.drafts[ST.writeId] !== m.drafts?.[ST.writeId]) invalidateGrade();
-    ST = Object.assign(loadSt(), m);
-    try { localStorage.setItem(stKey(), JSON.stringify(ST)); } catch (e) {}
+    const next = Object.assign(loadSt(), m, {syncAt:m.ts});
+    try {
+      localStorage.setItem(stKey(), JSON.stringify(next));
+      ST = activeState();
+    } catch (e) { window.toast?.('영어 동기화 내용을 저장하지 못했어요. 저장 공간을 확인해 주세요.'); }
   }
 
 
@@ -26306,7 +26412,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     markDaily('q1'); markDaily('q3');
   }
   function setGoal(k, val) {
-    ST = loadSt();
+    ST = activeState();
     if (!k || val == null || !ST.goal || !(k in ST.goal)) return;
     ST.goal[k] = val;
     if (ST.goal.eapCur !== '?' && ST.goal.eapTar !== '?' && EAP_GRADES.indexOf(ST.goal.eapTar) < EAP_GRADES.indexOf(ST.goal.eapCur)) {
@@ -27349,34 +27455,34 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   }
 
   function goalInline() {
-    ST = loadSt();
+    ST = activeState();
     const g = ST.goal;
     return `<span class="eng-gbadge"><span class="nm">EAP</span> ${esc(fmtSc(g.eapCur))} → <b>${esc(fmtSc(g.eapTar))}</b></span> · <span class="eng-gbadge"><span class="nm">IELTS</span> ${esc(fmtSc(g.ieltsCur))} → <b>${esc(fmtSc(g.ieltsTar))}</b></span>`;
   }
 
   function setupRows() {
-    ST = loadSt();
+    ST = activeState();
     const g = ST.goal;
     return `<div class="set eng-set"><span class="nm">EAP 영어</span><select id="eng-cur-eap" aria-label="EAP 지금 예상 등급">${_optsHtml(EAP_GRADES, g.eapCur)}</select><select id="eng-tar-eap" aria-label="EAP 목표 등급">${_optsHtml(EAP_GRADES, g.eapTar)}</select></div>` +
       `<div class="set eng-set"><span class="nm">IELTS</span><select id="eng-cur-ielts" aria-label="IELTS 지금 예상 Band">${_optsHtml(IELTS_BANDS, g.ieltsCur, 'Band ')}</select><select id="eng-tar-ielts" aria-label="IELTS 목표 Band">${_optsHtml(IELTS_BANDS, g.ieltsTar, 'Band ')}</select></div>`;
   }
 
   function goalControls() {
-    ST = loadSt();
+    ST = activeState();
     const g = ST.goal;
     return `<div class="gset eng-set"><b class="nm">EAP 영어</b><div class="g2"><label class="sm">지금 예상<select id="eng-gcur-eap">${_optsHtml(EAP_GRADES, g.eapCur)}</select></label><label class="sm">목표<select id="eng-gtar-eap">${_optsHtml(EAP_GRADES, g.eapTar)}</select></label></div></div>` +
       `<div class="gset eng-set"><b class="nm">IELTS</b><div class="g2"><label class="sm">지금 예상<select id="eng-gcur-ielts">${_optsHtml(IELTS_BANDS, g.ieltsCur, 'Band ')}</select></label><label class="sm">목표<select id="eng-gtar-ielts">${_optsHtml(IELTS_BANDS, g.ieltsTar, 'Band ')}</select></label></div></div>`;
   }
 
   function trackRow() {
-    ST = loadSt();
+    ST = activeState();
     const g = ST.goal, kGoal = getKanGoal(), kDone = getKanDone();
     const boxes = Array.from({ length: kGoal }, (_, i) => `<i class="${i < kDone ? 'f' : ''}"></i>`).join('');
     return `<div class="eng-trk" role="img" aria-label="영어 오늘 ${kDone}/${kGoal}칸 완료"><div class="hd"><b class="nm">영어 (EAP · IELTS)</b><span>오늘 ${kDone} / ${kGoal}칸 (25분=1칸) · 목표 EAP ${esc(fmtSc(g.eapTar))} · IELTS ${esc(fmtSc(g.ieltsTar))}</span></div><div class="se"><div style="flex:1">${boxes}</div></div></div>`;
   }
 
   function goalCard() {
-    ST = loadSt();
+    ST = activeState();
     const g = ST.goal, awlN = Object.keys(ST.awlOk || {}).length;
     return `<div class="eng-card gap" style="margin-top:8px">
       <div class="hd2"><h2>영어 목표 (EAP · IELTS)</h2><div class="row" style="gap:6px"><button type="button" class="b s" data-a="enggoal">점수 설정</button><button type="button" class="b s" data-a="go" data-v="eng">영어 탭 열기</button></div></div>
@@ -27988,7 +28094,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   }
 
   function view() {
-    ST = loadSt();
+    ST = activeState();
     const _b = ST.mode === 'home' ? kanNudgeBanner() : (['drill','read','write','listen','speak','awl','wrong','mywords','para_sim'].includes(ST.mode) ? `<div class="w" style="margin-bottom:6px">${kanMiniBar()}</div>` : '');
     if (ST.mode === 'drill') return _b + renderDrill();
     if (ST.mode === 'read') return _b + renderReading();
@@ -28440,30 +28546,30 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (cmd === 'kanplus') { addKanDone(1); renderFn(); return; }
     if (cmd === 'kanreset') { stopKanTimer(); kanTmr.phase = 'study'; kanTmr.leftSec = 1500; kanTmr.sprint5 = false; kanTmr.returnedMsg = ''; syncKanPersist(); renderFn(); return; }
     if (cmd === 'fmskipprep') { if (fullMock && fullMock.onPrep) { fullMock.onPrep = false; fullMock.leftSec = fullMock.stages[0].sec; renderFn(); scrollTo(0, 0); } return; }
-    if (cmd === 'mockadapt') { ST = loadSt(); ST.mockAdapt = !isAdaptOn('mock'); saveSt(); renderFn(); return; }
-    if (cmd === 'vgadapt') { ST = loadSt(); ST.vgAdapt = !isAdaptOn('vg'); saveSt(); renderFn(); return; }
-    if (cmd === 'cefrmode') { ST = loadSt(); ST.cefrMode = parts[1] === 'manual' ? 'manual' : 'auto'; saveSt(); renderFn(); return; }
-    if (cmd === 'cefrset') { ST = loadSt(); if (CEFR_LEVELS.includes(parts[1])) { ST.cefrMode = 'manual'; ST.cefrManual = parts[1]; saveSt(); } renderFn(); return; }
+    if (cmd === 'mockadapt') { ST = activeState(); ST.mockAdapt = !isAdaptOn('mock'); saveSt(); renderFn(); return; }
+    if (cmd === 'vgadapt') { ST = activeState(); ST.vgAdapt = !isAdaptOn('vg'); saveSt(); renderFn(); return; }
+    if (cmd === 'cefrmode') { ST = activeState(); ST.cefrMode = parts[1] === 'manual' ? 'manual' : 'auto'; saveSt(); renderFn(); return; }
+    if (cmd === 'cefrset') { ST = activeState(); if (CEFR_LEVELS.includes(parts[1])) { ST.cefrMode = 'manual'; ST.cefrManual = parts[1]; saveSt(); } renderFn(); return; }
     if (cmd === 'mywords') { stopTimer(); myWordQuiz = null; setMode('mywords'); saveSt(); renderFn(); scrollTo(0, 0); return; }
     if (cmd === 'mwspeak') { speakUK(decodeURIComponent(parts.slice(1).join(':') || ''), cefrProfile().rate); return; }
     if (cmd === 'mwadd') {
       const wEl = document.getElementById('eng-mw-w'), dEl = document.getElementById('eng-mw-d');
       const w = (wEl?.value || '').trim(), d = (dEl?.value || '').trim();
       if (w) {
-        ST = loadSt();
+        ST = activeState();
         ST.myWords = [{ w, pos: '', def: d || '(직접 추가)', ex: '' }, ...(ST.myWords || []).filter(x => (x.w || '').toLowerCase() !== w.toLowerCase())].slice(0, 100);
         saveSt(); renderFn();
       }
       return;
     }
     if (cmd === 'mwdel') {
-      ST = loadSt();
+      ST = activeState();
       const idx = parseInt(parts[1], 10);
       if (!isNaN(idx)) { ST.myWords = (ST.myWords || []).filter((_, i) => i !== idx); saveSt(); renderFn(); }
       return;
     }
     if (cmd === 'mwquiz') {
-      ST = loadSt();
+      ST = activeState();
       const list = ST.myWords || [];
       if (list.length < 2) return;
       const qs = shuffle(list).slice(0, 10).map(item => {
@@ -28599,7 +28705,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     return '';
   }
   function mockSection() {
-    ST = loadSt();
+    ST = activeState();
     const hist = ST.mockHist || [];
     const lk = revPending();
     return `<div class="gap" style="margin-top:8px">

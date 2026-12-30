@@ -140,14 +140,23 @@ async function push() {
   try { await Promise.race([dbRef.swap ? dbRef.swap(f) : dbRef.get().then(s => dbRef.set(f(s.exists ? s.data() : null))), new Promise((_, f) => setTimeout(f, 25000, { code: 'timeout' }))]); } catch (e) { x = e && e.code || 'unavailable'; }
   saving = false;
   if (!x) {
-    pushN = 0; pushed = v.rev; if (got) { bakPut(S, '합치기 전'); const more = S.rev > r; const n = more ? mg(own(S), v) : v; n.rev = more ? Math.max(S.rev, v.rev) + 1 : v.rev; n.vv = v.vv; adopt(n); LS('oreumak', S); mirror(); svDraw(); } else S.vv = v.vv;
+    pushN = 0; pushed = v.rev; if (got) { bakPut(S, '합치기 전'); const more = S.rev > r; const n = more ? mg(own(S), v) : v; n.rev = more ? Math.max(S.rev, v.rev) + 1 : v.rev; n.vv = v.vv; if (v._eng) n._eng = v._eng; adopt(n); LS('oreumak', S); mirror(); svDraw(); } else S.vv = v.vv;
     sySet(v.rev, r); sv.st = 'cloud'; sv.at = Date.now(); svNote(); if (again || S.rev > v.rev) { again = false; push(); } return;
   }
   again = false;
   if (/^(invalid_argument|not_granted|revoked|capability|quota)/.test(x)) { noW = 1; sv.st = 'local'; } else { sv.st = 'wait'; clearTimeout(pushT); pushT = setTimeout(push, Math.min(12e4, 4000 * 2 ** pushN++)); }
   svNote();
 }
-window.ENG_SYNC_PUSH = () => { if (devOn || !canCloud || noW || !dbRef) return; clearTimeout(pushT); pushT = setTimeout(push, 2500); };
+// IEN_SAFE6_V1. English-only edits need a revision even while offline.
+window.ENG_SYNC_PUSH = () => {
+  if (devOn || S._devDemo || gone) return;
+  S.rev = Math.max(Date.now(), (S.rev || 0) + 1);
+  sv.bad = LS('oreumak', S) ? 0 : 1;
+  if (canCloud && !noW && dbRef) {
+    clearTimeout(pushT);
+    pushT = setTimeout(push, 1500);
+  }
+};
 // 공부한 양. 기록이 줄어드는지 볼 때 쓴다
 const wt = o => o ? Object.keys(o.seen || {}).length + 5 * Object.values(o.units || {}).filter(u => u && u.ok).length + Object.keys(o.cards || {}).length + Object.values(o.log || {}).reduce((t, d) => t + Object.keys(d).reduce((q, k) => q + (typeof d[k] === 'number' ? d[k] : 0), 0), 0) : 0;
 /* 안전장치. 기록을 통째로 바꾸거나 합치기 전에 이 기기의 것을 따로 남긴다(IndexedDB의 bak, 많아야 여섯 개). 목표 탭의 '이전 기록 되살리기'에서 지금 기록에 더할 수 있다 */
@@ -214,7 +223,7 @@ function svTake(d, how) {
   if (devOn) return;
   own(S); const no = !S.cfg;
   if (how || wt(d) < wt(S)) bakPut(S, how === 'first' ? '로그인하기 전' : '다른 기기의 기록을 받기 전');
-  if (how) { const n = how === 'first' ? mgFirst(S, d) : d.rev > S.rev ? mg(d, S) : mg(S, d); n.rev = Math.max(d.rev, S.rev); n.vv = d.vv || {}; adopt(n); save(); } else { adopt(d); LS('oreumak', S); mirror(); }
+  if (how) { const n = how === 'first' ? mgFirst(S, d) : d.rev > S.rev ? mg(d, S) : mg(S, d); n.rev = Math.max(d.rev, S.rev); n.vv = d.vv || {}; if (d._eng) n._eng = d._eng; adopt(n); save(); } else { adopt(d); LS('oreumak', S); mirror(); }
   ntSoon(); if (no && S.cfg && lkRdy && view === 'setup' && !ses) { fbM = ''; view = 'today'; try { history.replaceState(null, '', '#today'); } catch (e) {} render(); scrollTo(0, 0); return; } // 첫 화면을 보는 동안 기록이 왔다
   svDraw();
 }
@@ -274,9 +283,9 @@ async function cloudOn(use, only) {
       const d = s.exists ? s.data() : null, first = !canCloud, b = sy(); canCloud = true; ntSoon();
       if (first) { sv.st = d ? 'cloud' : sv.st; svNote(); user.can?.('data.write').then(x => { if (x === false) { noW = 1; sv.st = 'local'; svNote(); } }).catch(() => {}); }
       if (!d) { if (first && S.rev) push(); return; }
-      if (d.rev === pushed || saving) return; // 방금 내가 올린 것. 올리는 중에 온 것은 올리면서 합친다
+      if (saving || (pushed && d.rev === pushed)) return; // 방금 내가 올린 것. 올리는 중에 온 것은 올리면서 합친다
       if (d.rev === b) { if (!devOn && d._eng && window.ENG_MOD?.importCloud) window.ENG_MOD.importCloud(d._eng); if (S.rev > b) push(); return; }
-      if (b === null) { if (d.rev === S.rev) { sySet(d.rev); return; } svTake(d, !S.rev ? '' : (d.vv || {})[DV()] ? 'join' : 'first'); sySet(d.rev); return; } // 이 기기에서 처음 만난 기록
+      if (b === null) { if (d.rev === S.rev) { if (d._eng) window.ENG_MOD?.importCloud?.(d._eng); sySet(d.rev); return; } svTake(d, !S.rev ? '' : (d.vv || {})[DV()] ? 'join' : 'first'); sySet(d.rev); return; } // 이 기기에서 처음 만난 기록
       const mine = hasMine(d), up = d.rev > b; // 내가 올린 것이 안 들어 있거나 더 옛것이면 다른 기기가 덮어쓴 것이다. 합쳐서 되살린다
       if (S.rev > b || !mine || !up) svTake(d, 'join'); else svTake(d, '');
       sySet(d.rev);
