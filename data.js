@@ -23281,7 +23281,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
 
 })();
 ;
-/* === ENG_FINAL_V6: EAP & IELTS Complete + Leave Guard + Tab-Close Reset + Harvard Builder + Phrasebank + Daily Quest === */
+/* === ENG_FINAL_V7: EAP & IELTS Complete + Leave Guard + Tab-Close Reset + Harvard Builder + Phrasebank + Daily Quest === */
 (function () {
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -24622,13 +24622,15 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         myWords: Array.isArray(o.myWords) ? o.myWords.slice(0, 100) : [],
         kanGoal: Math.max(1, Math.min(16, +o.kanGoal || 2)),
         kanToday: o.kanToday && o.kanToday.d === td ? o.kanToday : { d: td, n: 0 },
+        kanSec: Number.isFinite(+o.kanSec) && +o.kanSec > 0 && +o.kanSec <= 1500 ? Math.round(+o.kanSec) : 1500,
+        kanPhase: o.kanPhase === 'rest' ? 'rest' : 'study',
         mockAdapt: o.mockAdapt !== false,
         vgAdapt: o.vgAdapt !== false,
         cefrMode: o.cefrMode === 'manual' ? 'manual' : 'auto',
         cefrManual: CEFR_LEVELS.includes(o.cefrManual) ? o.cefrManual : 'B2'
       };
     } catch (e) {
-      return { track: 'all', mode: curMode, drillId: 'tone', readId: 'vf', writeId: 'ielts_t1', solved: 0, right: 0, drafts: {}, doneDrills: {}, awlOk: {}, goal: { eapCur: 'C', eapTar: 'B', ieltsCur: '5.5', ieltsTar: '6.5' }, wrong: [], mockBest: null, daily: { d: td, q1: 0, q2: 0, q3: 0 }, awlGoal: 15, awlToday: { d: td, n: 0 }, revLock: false, mockHist: [], examDate: '', myWords: [], kanGoal: 2, kanToday: { d: td, n: 0 }, mockAdapt: true, vgAdapt: true, cefrMode: 'auto', cefrManual: 'B2' };
+      return { track: 'all', mode: curMode, drillId: 'tone', readId: 'vf', writeId: 'ielts_t1', solved: 0, right: 0, drafts: {}, doneDrills: {}, awlOk: {}, goal: { eapCur: 'C', eapTar: 'B', ieltsCur: '5.5', ieltsTar: '6.5' }, wrong: [], mockBest: null, daily: { d: td, q1: 0, q2: 0, q3: 0 }, awlGoal: 15, awlToday: { d: td, n: 0 }, revLock: false, mockHist: [], examDate: '', myWords: [], kanGoal: 2, kanToday: { d: td, n: 0 }, kanSec: 1500, kanPhase: 'study', mockAdapt: true, vgAdapt: true, cefrMode: 'auto', cefrManual: 'B2' };
     }
   }
   let ST = loadSt();
@@ -24840,95 +24842,62 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     const isBasic = cf === 'A1' || cf === 'A2' || cf === 'B1';
     const th = _p(DYN_READ_THEMES);
     const reg = _p(DYN_REGIONS), otherReg = _p(DYN_REGIONS.filter(x => x !== reg));
-    const au = _p(DYN_AUTHORS), au2 = _p(DYN_AUTHORS.filter(x => x !== au));
-    const yr = _r(2021, 2025), pct = _r(22, 54), nCases = _r(18, 65), uid = 'dyn_' + Date.now().toString(36) + _r(10, 99);
+    const au = _p(DYN_AUTHORS), au2 = _p(DYN_AUTHORS.filter(x => x !== au)), au3 = _p(DYN_AUTHORS.filter(x => x !== au && x !== au2));
+    const yr = _r(2021, 2025), yr2 = Math.min(2026, yr + 1), pct = _r(18, 49), nCases = _r(24, 78), uid = 'dyn_' + Date.now().toString(36) + _r(10, 99);
     const isHours = th.unit === 'hours';
     const statPhrase = isHours ? `extended ${th.metric} by up to ${Math.round(pct / 3)} hours` : `reduced ${th.metric} by approximately ${pct} percent`;
-    const paraStat = isHours ? `lengthened ${th.metric} noticeably` : `brought down ${th.metric} by roughly ${pct}%`;
-    const falseClaim = isHours ? `shortened ${th.metric} across all pilot sites` : `exacerbated ${th.metric} by over ${pct + 10} percent`;
-    const arch = _r(0, 2);
+    const paraStat = isHours ? `lengthened ${th.metric} measurably` : `lowered ${th.metric} by roughly ${pct}%`;
+    const falseClaim = isHours ? `shortened ${th.metric} across every participating site` : `increased ${th.metric} by more than ${pct + 12} percent`;
     const lvlLabel = isAdv ? 'CEFR C1–C2 · Band 7.5–8.5' : isBasic ? 'CEFR B1–B2 · Band 5.5–6.5' : 'CEFR B2–C1 · Band 6.5–7.5';
-    const pA = arch === 0 ? [
-      { id: uid + '1', t: `Recent empirical developments in ${th.sector} have prompted policymakers to reassess conventional infrastructure.` },
-      { id: uid + '2', t: `A ${yr} longitudinal evaluation across ${nCases} pilot sites in ${reg} demonstrated that ${th.subj} ${statPhrase} relative to legacy systems.` },
-      { id: uid + '3', t: `Led by ${au}, the research team observed that gains were most pronounced where local operators combined hardware upgrades with real-time monitoring.` }
-    ] : arch === 1 ? [
-      { id: uid + '1', t: `Over the past decade, specialists in ${th.sector} have debated whether ${th.subj} can outperform established methods at scale.` },
-      { id: uid + '2', t: `In ${yr}, a comparative audit of ${nCases} municipalities in ${reg} corroborated earlier forecasts, revealing that ${th.subj} ${statPhrase}.` },
-      { id: uid + '3', t: `According to ${au}, these outcomes stemmed primarily from lower operating waste rather than emergency government subsidies.` }
-    ] : [
-      { id: uid + '1', t: `Controlled field trials have increasingly shaped evidence-based policy within ${th.sector}.` },
-      { id: uid + '2', t: `Comparing ${nCases} intervention zones against matched control districts in ${reg} during ${yr}, ${au} found that ${th.subj} ${statPhrase}.` },
-      { id: uid + '3', t: `Crucially, independent auditors led by ${au2} verified that the improvement persisted twelve months after initial installation.` }
+    const pA = [
+      { id: uid + '1', t: `Over the past decade, policymakers across ${reg} have increasingly turned to ${th.subj} to address structural pressures in ${th.sector}.` },
+      { id: uid + '2', t: `In a longitudinal evaluation of ${nCases} institutional sites, ${au} (${yr}) documented that coordinated deployment ${statPhrase} relative to baseline controls.` },
+      { id: uid + '3', t: isAdv ? `Crucially, these gains did not stem from hardware investment alone, but from aligning operational incentives with transparent auditing protocols.` : `These gains were clearest where organisations combined technical upgrades with clear staff training.` }
     ];
     const pB = [
-      { id: uid + '4', t: `Nevertheless, widespread adoption continues to be impeded by ${th.barrier}.` },
-      { id: uid + '5', t: isAdv
-        ? `Peripheral jurisdictions frequently lack the fiscal headroom to absorb capital costs unilaterally, thereby entrenching regional disparities outside metropolitan corridors.`
-        : `Smaller towns often struggle to finance this transition on their own, slowing rollout outside major cities.` }
+      { id: uid + '4', t: `Proponents argue that the principal mechanism behind this improvement is predictive feedback: continuous monitoring allows teams to intervene before minor inefficiencies compound.` },
+      { id: uid + '5', t: `Secondary data from regional registries further indicate that early adopters recovered their initial capital expenditure within three to five budget cycles, although smaller institutions faced steeper transitional costs due to ${th.barrier}.` }
     ];
     const pC = [
-      { id: uid + '6', t: `To mitigate this bottleneck, ${au} advocates targeted investment in ${th.policy} paired with transparent public audits.` },
-      { id: uid + '7', t: `Even so, economists caution that ${th.subj} should complement—rather than substitute for—long-term maintenance of core public infrastructure.` }
+      { id: uid + '6', t: `Nevertheless, this optimistic consensus has drawn sharp methodological scrutiny. ${au2} (${yr2}) contends that many headline evaluations suffer from selection bias, as well-funded centres are disproportionately likely to volunteer for pilot schemes.` },
+      { id: uid + '7', t: `When researchers controlled for baseline funding and pre-existing infrastructure, the net effect of ${th.subj} narrowed considerably—suggesting that institutional readiness may be just as decisive as the intervention itself.` }
+    ];
+    const pD = [
+      { id: uid + '8', t: `Consequently, a growing cohort of scholars—including ${au3} (${yr2})—advocates phased, context-sensitive ${th.policy} rather than uniform national mandates.` },
+      { id: uid + '9', t: `Without targeted subsidies for under-resourced regions, ${th.subj} risks widening existing disparities rather than resolving them.` }
     ];
     const mcOpts = shuffle([
-      { t: th.barrier.charAt(0).toUpperCase() + th.barrier.slice(1), r: true },
-      { t: `Complete indifference among policymakers working in ${th.sector}`, r: false },
-      { t: `Unanimous rejection by independent auditors in ${reg}`, r: false },
-      { t: `A sharp decline in ${th.policy} funding prior to ${yr}`, r: false }
+      { t: 'They may overstate impact because better-funded institutions were more likely to join pilots', r: true },
+      { t: `They relied on outdated hardware that is no longer used in ${th.sector}`, r: false },
+      { t: `They ignored the opinions of international regulators in ${otherReg}`, r: false },
+      { t: 'They failed to record any baseline metrics prior to deployment', r: false }
     ]);
     const headOpts = shuffle([
-      { t: `Structural obstacles slowing broader regional rollout`, r: true },
-      { t: `Historical origins of ${th.sector} in ${otherReg}`, r: false },
-      { t: `Evidence that ${th.subj} failed to improve performance`, r: false },
-      { t: `Why maintenance budgets should be abolished`, r: false }
+      { t: `The case for tailored ${th.policy} and equity-focused support`, r: true },
+      { t: 'Why uniform national mandates are the fastest route to reform', r: false },
+      { t: `Evidence that ${th.subj} completely failed to improve ${th.metric}`, r: false },
+      { t: `Historical origins of ${th.sector} in ${otherReg}`, r: false }
     ]);
     return {
       id: uid,
       cefr: isAdv ? 'C1–C2' : isBasic ? 'B1–B2' : 'B2–C1',
       title: `${th.topic} (${yr} ${reg} Study)`,
-      level: `♾ 무제한 실전 생성 · ${lvlLabel}`,
-      paras: [{ lbl: 'A', sents: pA }, { lbl: 'B', sents: pB }, { lbl: 'C', sents: pC }],
+      level: `♾ Cambridge/EAP 고난도 · ${lvlLabel}`,
+      paras: [
+        { lbl: 'A', sents: pA },
+        { lbl: 'B', sents: pB },
+        { lbl: 'C', sents: pC },
+        { lbl: 'D', sents: pD }
+      ],
       qs: [
-        {
-          type: 'T/F/NG',
-          q: `The ${yr} investigation in ${reg} confirmed that ${th.subj} ${paraStat}.`,
-          ko: `${reg}의 ${yr}년 연구에서 ${th.subj}가 핵심 지표를 뚜렷하게 개선함이 확인됐다.`,
-          opts: ['TRUE', 'FALSE', 'NOT GIVEN'], a: 0, ev: uid + '2',
-          why: `문단 A에서 ${reg}의 ${nCases}개 현장 평가 결과 해당 개선 수치(${isHours ? Math.round(pct / 3) + '시간 연장' : pct + '% 감소'})가 패러프레이징돼 일치해요 (TRUE).`
-        },
-        {
-          type: 'T/F/NG',
-          q: `Findings from ${reg} revealed that ${th.subj} ${falseClaim}.`,
-          ko: `${reg} 연구 결과 ${th.subj}가 오히려 지표를 악화시켰다.`,
-          opts: ['TRUE', 'FALSE', 'NOT GIVEN'], a: 1, ev: uid + '2',
-          why: `지문은 반대로 뚜렷한 개선 효과를 보고하므로 FALSE예요.`
-        },
-        {
-          type: 'T/F/NG',
-          q: `${otherReg} allocated more public funding to ${th.subj} than ${reg} did in ${yr}.`,
-          ko: `${otherReg}가 ${yr}년에 ${reg}보다 더 많은 공공 예산을 배정했다.`,
-          opts: ['TRUE', 'FALSE', 'NOT GIVEN'], a: 2, ev: uid + '5',
-          why: `${otherReg}와의 예산 비교는 지문에 전혀 언급되지 않았어요 (NOT GIVEN).`
-        },
-        {
-          type: 'Multiple Choice',
-          q: `Which factor is identified as the primary constraint on wider deployment of ${th.subj}?`,
-          ko: `${th.subj}의 확산을 가로막는 주된 제약 요인은?`,
-          opts: mcOpts.map(x => x.t), a: mcOpts.findIndex(x => x.r), ev: uid + '4',
-          why: `문단 B에서 '${th.barrier}'가 광범위한 도입을 막는 핵심 제약(impeded by)으로 명시돼 있어요.`
-        },
-        {
-          type: 'Heading Match',
-          q: `Which heading best summarises Paragraph B?`,
-          ko: `문단 B의 핵심 소제목으로 가장 알맞은 것은?`,
-          opts: headOpts.map(x => x.t), a: headOpts.findIndex(x => x.r), ev: uid + '4',
-          why: `문단 B는 핵심 장애물과 지방 소도시의 재정 부담으로 인한 확산 지연을 다루고 있어요.`
-        }
+        { type: 'T/F/NG', q: `According to ${au} (${yr}), ${th.subj} ${falseClaim}.`, opts: ['TRUE', 'FALSE', 'NOT GIVEN'], a: 1, ev: uid + '2', why: `지문 [A]에서 ${statPhrase}라고 했으므로 정반대(FALSE)입니다.` },
+        { type: 'T/F/NG', q: `Pilot programmes in ${otherReg} achieved higher cost savings than those in ${reg}.`, opts: ['TRUE', 'FALSE', 'NOT GIVEN'], a: 2, ev: uid + '1', why: `지문은 ${reg} 사례만 다루며 ${otherReg}과의 비용 비교는 언급되지 않았으므로 NOT GIVEN입니다.` },
+        { type: 'T/F/NG', q: `Evidence in Paragraph [A] indicates that ${th.subj} ${paraStat} compared with baseline controls.`, opts: ['TRUE', 'FALSE', 'NOT GIVEN'], a: 0, ev: uid + '2', why: `[A]의 "${statPhrase} relative to baseline controls"를 학술적으로 패러프레이징한 TRUE 문항입니다.` },
+        { type: 'MC', q: `What is ${au2}’s (${yr2}) main criticism of earlier evaluations in Paragraph [C]?`, opts: mcOpts.map(x => x.t), a: mcOpts.findIndex(x => x.r), ev: uid + '6', why: `[C]에서 selection bias(자금이 넉넉한 기관이 시범사업에 더 많이 지원함)를 핵심 한계로 지적했습니다.` },
+        { type: 'Heading Match', q: `Choose the most suitable heading for Paragraph [D].`, opts: headOpts.map(x => x.t), a: headOpts.findIndex(x => x.r), ev: uid + '8', why: `[D]는 획일적 도입 대신 단계적·맞춤형 ${th.policy}와 취약 지역 지원 필요성을 강조합니다.` }
       ]
     };
   }
-
   function genDynamicLecture() {
     const th = _p(DYN_READ_THEMES);
     const reg = _p(DYN_REGIONS), yr = _r(2022, 2026), pct = _r(18, 48);
@@ -25021,8 +24990,8 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   }
 
 
-  /* ---------- 3F. ENGLISH 25-MIN = 1 KAN + 5-MIN REST POMODORO SYSTEM ---------- */
-  var kanTmr = { phase: 'study', leftSec: 1500, running: false, tid: null };
+  /* ---------- 3F. ENGLISH 25-MIN = 1 KAN + 5-MIN REST POMODORO SYSTEM (ENG_FINAL_V7 AUTO-START + AUTO-PAUSE) ---------- */
+  var kanTmr = { phase: ST.kanPhase || 'study', leftSec: ST.kanSec || 1500, running: false, userPaused: false, tid: null, tickN: 0 };
   function getKanGoal() { return Math.max(1, Math.min(16, Number(ST.kanGoal) || 2)); }
   function getKanDone() {
     if (!ST.kanToday || ST.kanToday.d !== todayStr()) ST.kanToday = { d: todayStr(), n: 0 };
@@ -25030,34 +24999,81 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   }
   function addKanDone(delta) {
     const cur = getKanDone();
-    ST.kanToday = { d: todayStr(), n: Math.max(0, Math.min(12, cur + delta)) };
+    ST.kanToday = { d: todayStr(), n: Math.max(0, Math.min(16, cur + delta)) };
     saveSt();
   }
-  function stopKanTimer() {
-    if (kanTmr.tid) { clearInterval(kanTmr.tid); kanTmr.tid = null; }
-    kanTmr.running = false;
+  function syncKanPersist() {
+    ST.kanSec = Math.max(1, Math.min(1500, kanTmr.leftSec || 1500));
+    ST.kanPhase = kanTmr.phase === 'rest' ? 'rest' : 'study';
+    saveSt();
   }
-  function toggleKanTimer(renderFn) {
-    if (kanTmr.running) { stopKanTimer(); renderFn(); return; }
+  function stopKanTimer(manualPause) {
+    if (kanTmr.tid) { clearInterval(kanTmr.tid); kanTmr.tid = null; }
+    if (kanTmr.running) syncKanPersist();
+    kanTmr.running = false;
+    if (manualPause) kanTmr.userPaused = true;
+  }
+  function startKanTimer(renderFn) {
+    if (kanTmr.running) return;
     kanTmr.running = true;
+    kanTmr.userPaused = false;
     kanTmr.tid = setInterval(() => {
       kanTmr.leftSec = Math.max(0, kanTmr.leftSec - 1);
+      kanTmr.tickN = (kanTmr.tickN + 1) % 10;
+      if (kanTmr.tickN === 0) syncKanPersist();
       const el = document.getElementById('eng-kantmr');
       if (el) el.textContent = (kanTmr.phase === 'study' ? '⏱ 집중 ' : '☕ 휴식 ') + fmtT(kanTmr.leftSec);
+      const mel = document.getElementById('eng-kanmini');
+      if (mel) mel.textContent = fmtT(kanTmr.leftSec);
       if (kanTmr.leftSec <= 0) {
         if (kanTmr.phase === 'study') {
           addKanDone(1);
           kanTmr.phase = 'rest';
-          kanTmr.leftSec = 300; // 5-min rest
+          kanTmr.leftSec = 300;
+          syncKanPersist();
+          if (typeof window !== 'undefined' && typeof window.toast === 'function') window.toast('🎉 영어 1칸(25분) 완료! 5분 휴식하세요.');
         } else {
-          stopKanTimer();
+          stopKanTimer(false);
           kanTmr.phase = 'study';
           kanTmr.leftSec = 1500;
+          syncKanPersist();
+          if (typeof window !== 'undefined' && typeof window.toast === 'function') window.toast('⏰ 5분 휴식 끝! 다음 영어 1칸 시작할 준비 됐어요.');
         }
-        renderFn();
+        if (typeof renderFn === 'function') renderFn();
       }
     }, 1000);
+  }
+  function ensureKanAutoStart(renderFn) {
+    if (kanTmr.phase === 'study' && !kanTmr.running && !kanTmr.userPaused) {
+      startKanTimer(renderFn);
+    }
+  }
+  function toggleKanTimer(renderFn) {
+    if (kanTmr.running) { stopKanTimer(true); renderFn(); return; }
+    startKanTimer(renderFn);
     renderFn();
+  }
+  function kanMiniBar() {
+    const done = getKanDone(), goal = getKanGoal();
+    const isRest = kanTmr.phase === 'rest';
+    return `<div class="eng-card" style="padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:4px">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <span class="eng-tag ${isRest ? 'eap' : 'ielts'}">${isRest ? '☕ 5분 휴식' : kanTmr.running ? '🍅 자동 집중 중' : '⏸ 일시정지됨'}</span>
+        <b id="eng-kanmini" style="font-variant-numeric:tabular-nums;font-size:15px">${fmtT(kanTmr.leftSec)}</b>
+        <span class="sm mu">오늘 ${done}/${goal}칸 · 나가면 자동 일시정지·저장</span>
+      </div>
+      <div class="row" style="gap:6px">
+        <button type="button" class="b s" data-a="eng" data-v="kantoggle">${kanTmr.running ? '⏸ 잠시 멈춤' : '▶ 이어서 측정'}</button>
+      </div>
+    </div>`;
+  }
+  if (typeof document !== 'undefined' && !window._ENG_VIS_HOOK) {
+    window._ENG_VIS_HOOK = 1;
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && kanTmr.running) {
+        stopKanTimer(false);
+      }
+    });
   }
 
   /* ---------- 3D. SAFE CLOUD BACKUP EXPORT / MERGE / IMPORT ---------- */
@@ -26885,6 +26901,31 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         </div>
       </section>`;
     }
+
+  function examRulesCard(kind, stgId) {
+    const isEap = String(kind || '').startsWith('eap');
+    const secRules = {
+      L: isEap
+        ? ['강의/세미나를 들으며 핵심 논점·수치·예시를 노트에 메모하세요.', '화자가 중간에 말을 정정(self-correction)하는 함정에 주의하세요.', '선택지 키워드는 동의어(paraphrase)로 바뀌어 들립니다.']
+        : ['실제 IELTS Listening은 음원이 단 1번만 재생됩니다.', '받아쓰기(Dictation)는 철자·단복수·단어 수 제한을 정확히 지켜야 합니다.', '화자가 숫자를 바꿀 때(예: "Actually, it rose to...") 마지막 확정 수치가 정답입니다.'],
+      R: isEap
+        ? ['모든 답은 반드시 지문 근거에 기반해야 하며 배경지식으로 추측하지 마세요.', '단락별 핵심 주장(Topic Sentence)과 반론(Counter-argument)을 구분하세요.', '학술 패러프레이징(원문 표현 → 동의어) 매칭이 핵심입니다.']
+        : ['TRUE = 지문과 일치 / FALSE = 지문과 정반대(반박) / NOT GIVEN = 지문에 언급 자체가 없음.', 'FALSE와 NOT GIVEN을 헷갈리지 마세요. 언급이 없으면 무조건 NOT GIVEN입니다.', '제목 고르기(Matching Headings)는 세부 예시가 아니라 단락 전체의 중심 생각을 고르세요.'],
+      W: isEap
+        ? ['1·2인칭(I, we, you)과 축약형(don’t, can’t)을 쓰지 마세요 (Academic Tone).', 'PEEL 구조(Point–Evidence–Explanation–Link)와 Hedging(may, appears to)을 활용하세요.', '출처 인용이 요구될 때 Harvard 형식(Author, Year)을 지켜주세요.']
+        : ['Task 1(150단어+): 개인 의견 금지! 핵심 추세(Overview) + 구체적 수치 비교를 쓰세요.', 'Task 2(250단어+): 서론 Thesis + 본론 2단락(근거·예시) + 결론 요약이 필수입니다.', '글자 수가 기준 미달이면 Task Achievement 감점이 큽니다.'],
+      S: isEap
+        ? ['발표·세미나 답변은 서론(Signposting) → 핵심 근거 2개 → 요약 순으로 구조화하세요.', '학술 연결어(Furthermore, Conversely, Consequently)를 자연스럽게 쓰세요.']
+        : ['Part 1은 2~3문장 자연스럽게, Part 2는 1분 메모 후 2분간 끊기지 않고 말하세요.', 'Part 3은 개인 경험보다 사회적·추상적 관점으로 확장해 대답하세요.', '완벽한 문법보다 유창성(Fluency)과 패러프레이징이 점수에 더 크게 작용합니다.'],
+      EAP: ['Academic Register(격식체), Harvard Referencing, Paraphrasing 정확도를 평가합니다.', '구어체·감정적 표현·출처 누락 보기를 먼저 소거하면 정답률이 올라갑니다.']
+    };
+    const list = secRules[stgId] || secRules.R;
+    const title = isEap ? '📋 NCUK EAP 시험 규칙 & 풀이 요령' : '📋 IELTS 실전 시험 규칙 & 풀이 요령';
+    return `<div class="sum sec gap" style="text-align:left;margin-top:10px;padding:14px 16px">
+      <b class="sm">${title}</b>
+      <ul style="margin:6px 0 0 18px;padding:0;line-height:1.65" class="sm">${list.map(r => `<li>${esc(r)}</li>`).join('')}</ul>
+    </div>`;
+  }
     if (fullMock.onPrep) {
       const stg0 = fullMock.stages[0];
       return `<section class="w gap eng-wrap">
@@ -26894,8 +26935,9 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
           <h2>마음을 가다듬고 곧 시험을 시작해요</h2>
           <p id="eng-fmtmr" style="font-size:38px;font-weight:700;font-variant-numeric:tabular-nums;margin:6px 0">⏱ ${fmtT(fullMock.leftSec)}</p>
           <p class="sm">첫 교시: <b>${esc(stg0?.name || '')}</b> · 난이도: <b>${fullMock.adapt ? `CEFR ${fullMock.cefr} 맞춤` : '전 레벨 실전 랜덤'}</b></p>
-          <p class="sm mu">영어 시험은 첫 1분이 가장 긴장돼요. 이어폰·마이크·메모 준비를 확인하고, 준비됐으면 바로 시작 버튼을 누르세요!</p>
-          <div style="margin-top:8px"><button type="button" class="b p" data-a="eng" data-v="fmskipprep">1분 준비 건너뛰고 바로 시험 시작 →</button></div>
+          <p class="sm mu">영어 시험은 첫 1분이 가장 긴장돼요. 이어폰·마이크·메모 준비를 확인하고, 아래 시험 규칙을 한 번 훑어본 뒤 시작하세요!</p>
+          ${examRulesCard(fullMock.kind, stg0?.id)}
+          <div style="margin-top:10px"><button type="button" class="b p" data-a="eng" data-v="fmskipprep">1분 준비 건너뛰고 바로 시험 시작 →</button></div>
         </div>
       </section>`;
     }
@@ -26909,8 +26951,9 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
           <h2>잠깐 숨 돌리고 다음 교시로 넘어가요</h2>
           <p id="eng-fmtmr" style="font-size:36px;font-weight:700;font-variant-numeric:tabular-nums;margin:6px 0">⏱ ${fmtT(fullMock.leftSec)}</p>
           <p class="sm">다음 교시: <b>${esc(nextStg?.name || '')}</b></p>
-          <p class="sm mu">실제 IELTS 본시험은 쉬는 시간 없이 연속 진행되지만, 연습용으로 ${bMin}분 휴식을 드려요. 안 쉬고 실전처럼 바로 넘어가려면 아래 버튼을 누르세요.</p>
-          <div style="margin-top:8px"><button type="button" class="b p" data-a="eng" data-v="fmskipbrk">쉬는 시간 건너뛰고 바로 다음 교시 시작 →</button></div>
+          <p class="sm mu">실제 IELTS 본시험은 쉬는 시간 없이 연속 진행되지만, 연습용으로 ${bMin}분 휴식을 드려요. 다음 영역 규칙을 미리 확인하고, 준비되면 바로 넘어가세요.</p>
+          ${examRulesCard(fullMock.kind, nextStg?.id)}
+          <div style="margin-top:10px"><button type="button" class="b p" data-a="eng" data-v="fmskipbrk">쉬는 시간 건너뛰고 바로 다음 교시 시작 →</button></div>
         </div>
       </section>`;
     }
@@ -26939,7 +26982,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         ${pArr.map((psg, pi) => `<div class="gap" style="${pi > 0 ? 'margin-top:16px;padding-top:14px;border-top:2px solid var(--ln,rgba(128,128,128,.22))' : ''}">
           <div class="hd2"><span class="eng-tag ielts">Passage ${pi + 1}/${pArr.length}</span><span class="sm mu">${esc(psg.cefr || 'B2–C1')}</span></div>
           <h3 lang="en">${esc(psg.title)}</h3>
-          <div class="eng-passage">${psg.paras.map(pr => `<p lang="en"><b>[${pr.lbl}]</b> ${pr.sents.map(s => esc(s.t)).join(' ')}</p>`).join('')}</div>
+          <div class="eng-passage" style="position:static;top:auto;z-index:auto;max-height:none;overflow:visible;margin-bottom:14px">${psg.paras.map(pr => `<p lang="en"><b>[${pr.lbl}]</b> ${pr.sents.map(s => esc(s.t)).join(' ')}</p>`).join('')}</div>
           ${psg.qs.map((q, qi) => {
             const pk = `${pi}_${qi}`;
             return `<div class="sum sec gap">
@@ -27294,6 +27337,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (['drill', 'read', 'listen', 'speak', 'write', 'para_sim', 'mock', 'fmstart', 'vgstart'].includes(cmd) && revPending()) {
       setMode('home'); renderFn(); scrollTo(0, 0); return;
     }
+    if (['drill', 'read', 'listen', 'speak', 'write', 'para_sim', 'mock', 'fmstart', 'vgstart', 'awl', 'wrong', 'mywords'].includes(cmd)) ensureKanAutoStart(renderFn);
     if (cmd === 'home') { stopTimer(); setMode('home'); writeDiag = null; writeShowModel = false; saveSt(); renderFn(); scrollTo(0, 0); return; }
     if (cmd === 'track') { ST.track = parts[1] || 'all'; saveSt(); renderFn(); return; }
     if (cmd === 'drill') { stopTimer(); startDrill(parts[1]); renderFn(); scrollTo(0, 0); return; }
@@ -27865,5 +27909,44 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     </div>`;
   }
 
-  window.ENG_MOD = { view, act, onInput, stopTimer, leaveMsg, resetActive, isMockActive, mockView, mockSection, setGoal, goalCard, goalInline, setupRows, goalControls, trackRow, calcBand, buildOutlineText, analyzeWriting, checkParaphrase, buildHarvard, genListenItem, EAP_DRILLS, READING_PASSAGES, WRITING_PROMPTS, EAP_LECTURES, SPEAK_BANK, AWL_WORDS, PARA_SOURCES, PHRASE_BANK, EAP_GRADES, IELTS_BANDS, oxfordUrl, revPending, ddayInfo, PRES_QA, genEapDrillQ, allWords, cefrProfile, genDynamicReading, genDynamicLecture, genDynamicCueCard, genDynamicWriting, exportCloud, mergeCloud, importCloud, genVocabQ, genGrammarQ, CEFR_LEVELS, isAdaptOn, getKanGoal, getKanDone, addKanDone };
+  
+  function kanSummary() {
+    const goal = getKanGoal(), done = getKanDone();
+    const left = Math.max(0, goal - done);
+    const awlGoal = ST.awlGoal || 15;
+    const awlDone = (ST.awlToday && ST.awlToday.d === todayStr()) ? (ST.awlToday.n || 0) : 0;
+    const wn = (ST.wrong || []).length;
+    return { goal, done, left, awlGoal, awlDone, awlLeft: Math.max(0, awlGoal - awlDone), wrongN: wn, cefr: cefrProfile().code, running: kanTmr.running, leftSec: kanTmr.leftSec };
+  }
+  function todayCard() {
+    const k = kanSummary();
+    const boxes = Array.from({ length: k.goal }, (_, i) => `<i class="${i < k.done ? 'f' : ''}" style="flex:1;height:10px;border-radius:4px;background:${i < k.done ? 'var(--pri,#5b8cff)' : 'var(--ln,rgba(128,128,128,.25))'}"></i>`).join('');
+    return `<div class="mock gap" style="gap:12px">
+      <div class="hd2" style="align-items:center">
+        <div>
+          <span class="sm mu">1순위 · IELTS · NCUK EAP</span>
+          <h2 style="margin:2px 0 0">영어 집중 공부 (${k.done} / ${k.goal}칸)</h2>
+        </div>
+        <span class="eng-tag ielts">CEFR ${esc(k.cefr)}</span>
+      </div>
+      <div style="display:flex;gap:5px;width:100%">${boxes}</div>
+      <p class="sm mu" style="margin:0">${k.left > 0 ? `오늘 영어 ${k.left}칸 남았어요 (약 ${k.left * 25}분). 들어가면 25분 타이머가 자동으로 켜지고, 나가면 자동 일시정지돼요.` : '오늘 영어 목표 칸을 다 채웠어요! 원하면 실전 모의시험이나 추가 연습을 더 할 수 있어요.'}</p>
+      <div class="row" style="gap:8px;flex-wrap:wrap">
+        <button type="button" class="b p" data-a="go" data-v="eng">${k.done > 0 ? '영어 이어서 공부' : '영어 공부 시작하기'}</button>
+        <button type="button" class="b s" data-a="engawlgo">AWL 영단어 (${k.awlDone}/${k.awlGoal})</button>
+        <button type="button" class="b s" data-a="mock">영어 모의시험</button>
+      </div>
+    </div>`;
+  }
+  function awlBanner() {
+    const k = kanSummary();
+    if (k.awlLeft <= 0 && k.wrongN === 0) return '';
+    return `<div class="start gap" role="region" aria-label="IELTS·EAP 영단어 알림">
+      <p><b>오늘 IELTS · EAP 영단어를 아직 다 안 봤어요.</b> AWL 학술 영단어 ${k.awlDone}/${k.awlGoal}개${k.wrongN ? ` · 밀린 영어 오답 ${k.wrongN}개` : ''} 남았어요.</p>
+      <div class="row"><button class="b p" data-a="engawlgo">IELTS · EAP 영단어 외우기</button><button class="b s q" data-a="vrx">오늘은 그만 보기</button></div>
+    </div>`;
+  }
+  function pauseKan() { stopKanTimer(false); }
+
+  window.ENG_MOD = { view, pauseKan, kanSummary, todayCard, awlBanner, act, onInput, stopTimer, leaveMsg, resetActive, isMockActive, mockView, mockSection, setGoal, goalCard, goalInline, setupRows, goalControls, trackRow, calcBand, buildOutlineText, analyzeWriting, checkParaphrase, buildHarvard, genListenItem, EAP_DRILLS, READING_PASSAGES, WRITING_PROMPTS, EAP_LECTURES, SPEAK_BANK, AWL_WORDS, PARA_SOURCES, PHRASE_BANK, EAP_GRADES, IELTS_BANDS, oxfordUrl, revPending, ddayInfo, PRES_QA, genEapDrillQ, allWords, cefrProfile, genDynamicReading, genDynamicLecture, genDynamicCueCard, genDynamicWriting, exportCloud, mergeCloud, importCloud, genVocabQ, genGrammarQ, CEFR_LEVELS, isAdaptOn, getKanGoal, getKanDone, addKanDone };
 })();
