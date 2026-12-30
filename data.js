@@ -23281,7 +23281,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
 
 })();
 ;
-/* === ENG_PHASE5_V1: EAP & IELTS Complete + Leave Guard + Tab-Close Reset + Harvard Builder + Phrasebank + Daily Quest === */
+/* === ENG_PHASE6_V1: EAP & IELTS Complete + Leave Guard + Tab-Close Reset + Harvard Builder + Phrasebank + Daily Quest === */
 (function () {
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -24000,8 +24000,45 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     { w: 'stagnate', ko: '정체되다', syn: 'remain flat / plateau', cat: '증가·정도', ex: 'Wage growth stagnated despite record corporate profits.' },
     { w: 'foster', ko: '촉진하다, 기르다', syn: 'promote / cultivate', cat: '원인·대응', ex: 'Seminar discussions foster critical thinking among students.' }
   ];
-  const EAP_GRADES = ['D', 'C', 'B', 'A', 'A*'];
-  const IELTS_BANDS = ['5.0', '5.5', '6.0', '6.5', '7.0', '7.5', '8.0', '8.5'];
+  const EAP_GRADES = ['U', 'E', 'D', 'C', 'B', 'A', 'A*'];
+  const IELTS_BANDS = ['1.0', '1.5', '2.0', '2.5', '3.0', '3.5', '4.0', '4.5', '5.0', '5.5', '6.0', '6.5', '7.0', '7.5', '8.0', '8.5', '9.0'];
+  const fmtSc = (v, pre = '') => (!v || v === '?') ? '잘 모르겠음' : pre + v;
+  const calcBand = (l, r, w, s) => (Math.round((((+l) + (+r) + (+w) + (+s)) / 4) * 2) / 2).toFixed(1);
+  const bandToEap = b => {
+    const n = +b;
+    if (n >= 7.5) return 'A* (75%+)';
+    if (n >= 7.0) return 'A (70%+)';
+    if (n >= 6.5) return 'B (60%+)';
+    if (n >= 6.0) return 'C (50%+)';
+    if (n >= 5.5) return 'D (40%+)';
+    return 'E / U (기초 보강 필요)';
+  };
+  const OUTLINE_PRESETS = [
+    {
+      id: 'ai', label: 'AI & 대학 평가',
+      topic: 'Should universities permit generative AI tools in assessed coursework?',
+      thesis: 'Although generative AI poses integrity risks, regulated integration with transparent disclosure prepares students better for modern research.',
+      p1: 'Guided AI use enhances drafting efficiency and supports non-native speakers in refining academic clarity.',
+      p2: 'Process-based assessments such as oral vivas and staged drafts can preserve academic integrity.',
+      counter: 'Critics argue that AI reliance erodes independent critical thinking and complicates fair grading.'
+    },
+    {
+      id: 'carbon', label: '탄소세 정책',
+      topic: 'Is a national carbon tax the most effective policy for reducing industrial emissions?',
+      thesis: 'While carbon pricing creates a strong market incentive to decarbonise, it must be paired with targeted subsidies to prevent regressive impacts.',
+      p1: 'Pricing emissions directly internalises environmental costs and encourages firms to invest in cleaner technologies.',
+      p2: 'Recycling tax revenue into green infrastructure and household rebates protects lower-income groups.',
+      counter: 'Opponents contend that unilateral carbon taxes reduce domestic industrial competitiveness and trigger carbon leakage.'
+    },
+    {
+      id: 'remote', label: '원격 근무 생산성',
+      topic: 'To what extent does hybrid remote work improve long-term organisational productivity?',
+      thesis: 'Hybrid working models generally enhance individual focus and staff retention, provided organisations maintain structured in-person collaboration.',
+      p1: 'Eliminating daily commutes reduces burnout and increases uninterrupted time for complex analytical tasks.',
+      p2: 'Flexible schedules widen the talent pool and significantly lower costly employee turnover.',
+      counter: 'Sceptics warn that reduced face-to-face interaction weakens mentorship for junior staff and slows spontaneous innovation.'
+    }
+  ];
 
 
   /* ---------- 3D. PHASE 4: PARAPHRASE SIMILARITY CHECKER (TURNITIN-STYLE) ---------- */
@@ -24217,6 +24254,74 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   // Phase 5: Harvard generator & Phrasebank state
   let citeForm = { type: 'book', author: 'Smith, J.', year: '2024', title: 'Academic Writing for University Students', place: 'London', pub: 'Routledge', journal: 'Journal of Higher Education', vol: '45(2)', pages: '112–128', url: 'https://www.ncuk.ac.uk/', acc: todayAccess() };
   let phraseCat = 'intro', copyMsg = '';
+  // Phase 6: IELTS/EAP Calculator & PEEL Essay Outline Builder state
+  let calcForm = { l: '6.5', r: '6.5', w: '6.0', s: '6.0', savedMsg: '' };
+  let olForm = { ...OUTLINE_PRESETS[0], sentMsg: '' };
+  function setGoal(k, val) {
+    ST = loadSt();
+    if (!k || val == null || !ST.goal || !(k in ST.goal)) return;
+    ST.goal[k] = val;
+    if (ST.goal.eapCur !== '?' && ST.goal.eapTar !== '?' && EAP_GRADES.indexOf(ST.goal.eapTar) < EAP_GRADES.indexOf(ST.goal.eapCur)) {
+      ST.goal.eapTar = ST.goal.eapCur;
+    }
+    if (ST.goal.ieltsCur !== '?' && ST.goal.ieltsTar !== '?' && IELTS_BANDS.indexOf(ST.goal.ieltsTar) < IELTS_BANDS.indexOf(ST.goal.ieltsCur)) {
+      ST.goal.ieltsTar = ST.goal.ieltsCur;
+    }
+    saveSt();
+  }
+  function pickWeakness() {
+    const wrongN = (ST.wrong || []).length;
+    if (wrongN >= 3) return { tag: '오답 최우선', title: `밀린 영어 오답 ${wrongN}개부터 털어내기`, desc: '틀렸던 문제를 다시 맞혀 졸업시키는 게 점수 상승이 가장 빨라요.', btn: '오답 노트 열기', act: 'wrong' };
+    const drillKeys = Object.keys(EAP_DRILLS);
+    let lowId = null, lowScore = 101;
+    for (const k of drillKeys) {
+      const sc = ST.doneDrills[k];
+      if (sc == null) { lowId = k; lowScore = -1; break; }
+      if (sc < lowScore) { lowScore = sc; lowId = k; }
+    }
+    if (lowId && lowScore < 80) {
+      const d = EAP_DRILLS[lowId];
+      return { tag: 'EAP 약점 처방', title: lowScore < 0 ? `${d.title} 아직 미도전` : `${d.title} (최고 ${lowScore}%) 보강 추천`, desc: 'NCUK EAP 에세이에서 가장 감점이 큰 핵심 영역이에요. 6문제만 바로 잡아봐요.', btn: `${d.title} 풀기`, act: 'drill:' + lowId };
+    }
+    const awlN = Object.keys(ST.awlOk || {}).length;
+    if (awlN < 8) return { tag: '어휘 확장', title: `AWL 핵심 학술 단어 (${awlN}/${AWL_WORDS.length})`, desc: 'Band 7.0+와 EAP Grade A의 핵심은 패러프레이징 어휘력이에요.', btn: 'AWL 동의어 퀴즈', act: 'awl:quiz' };
+    return { tag: '실전 점검', title: '10분 미니 모의시험으로 전체 실력 체크', desc: 'EAP · Reading · AWL · Listening 8문제를 한 번에 풀어 현재 감각을 점검해 봐요.', btn: '10분 모의시험 시작', act: 'mock:start' };
+  }
+  function buildOutlineText(f) {
+    const t = (f.topic || '').trim() || '[Essay Topic]';
+    const th = (f.thesis || '').trim() || '[Main Thesis Statement]';
+    const p1 = (f.p1 || '').trim() || '[Supporting Argument 1]';
+    const p2 = (f.p2 || '').trim() || '[Supporting Argument 2]';
+    const ct = (f.counter || '').trim() || '[Counter-argument]';
+    return [
+      `TITLE / TOPIC: ${t}`,
+      '',
+      '1. Introduction (~10-15%)',
+      `   - Background: In recent decades, the debate surrounding "${t}" has attracted considerable academic attention.`,
+      `   - Thesis: ${th}`,
+      '   - Signpost: This essay will first examine the primary benefits, then evaluate structural safeguards, before addressing key criticisms.',
+      '',
+      '2. Body Paragraph 1 — PEEL (~25%)',
+      `   - Point: A central argument supporting this position is that ${p1}`,
+      '   - Evidence: According to recent empirical research (Author, Year), ...',
+      '   - Explanation: This indicates that ...',
+      '   - Link: Consequently, this directly reinforces the main thesis.',
+      '',
+      '3. Body Paragraph 2 — PEEL (~25%)',
+      `   - Point: Furthermore, another significant factor is that ${p2}`,
+      '   - Evidence: For instance, comparative studies (Author, Year) demonstrate that ...',
+      '   - Explanation: In particular, this highlights how ...',
+      '   - Link: Therefore, institutional frameworks play a decisive role.',
+      '',
+      '4. Body Paragraph 3 — Counter-argument & Refutation (~20%)',
+      `   - Counter-argument: Nevertheless, critics maintain that ${ct}`,
+      '   - Refutation: While this concern merits consideration, it can be mitigated through clear policy guidelines and transparent evaluation.',
+      '',
+      '5. Conclusion (~10-15%)',
+      `   - Summary & Restated Thesis: In conclusion, although challenges remain, ${th}`,
+      '   - Final Implication: Future policy should prioritise balanced, evidence-based implementation.'
+    ].join('\n');
+  }
 
   function leaveMsg(act) {
     if (act === 'lkask') return null;
@@ -24372,7 +24477,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
           <div><b>${Object.keys(ST.awlOk || {}).length}/${AWL_WORDS.length}</b><span>AWL 학술 단어</span></div>
         </div>
         <div class="eng-goal-bar">
-          <span class="sm">🎯 목표: <b>EAP ${esc(ST.goal.eapCur)} → ${esc(ST.goal.eapTar)}</b> · <b>IELTS ${esc(ST.goal.ieltsCur)} → ${esc(ST.goal.ieltsTar)}</b></span>
+          <span class="sm">🎯 목표: <b>EAP ${esc(fmtSc(ST.goal.eapCur))} → ${esc(fmtSc(ST.goal.eapTar))}</b> · <b>IELTS ${esc(fmtSc(ST.goal.ieltsCur))} → ${esc(fmtSc(ST.goal.ieltsTar))}</b></span>
           <button type="button" class="b s" data-a="eng" data-v="goal">목표 설정</button>
         </div>
         <div class="eng-daily">
@@ -24383,6 +24488,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
             <span class="eng-qchip ${ST.daily?.q3 ? 'done' : ''}">${ST.daily?.q3 ? '✓' : '○'} 쓰기·패러프레이징 1회</span>
           </div>
         </div>
+        ${(() => { const w = pickWeakness(); return `<div class="eng-weak"><div><span class="eng-tag eap">${w.tag}</span> <b>${esc(w.title)}</b><p class="sm mu" style="margin-top:4px">${esc(w.desc)}</p></div><button type="button" class="b s p" data-a="eng" data-v="${w.act}">${esc(w.btn)}</button></div>`; })()}
       </div>
 
       <div class="gap">
@@ -24501,6 +24607,18 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
             <h3>학술 표현 · 연결어 치트시트</h3>
             <p class="sm mu">서론·반론·그래프 묘사·Hedging·결론별 고득점 문장 템플릿을 바로 복사·발음 듣기</p>
             <button type="button" class="b p" data-a="eng" data-v="phrases">표현 치트시트 열기</button>
+          </div>
+          <div class="eng-card">
+            <div class="hd2"><span class="eng-tag ielts">Band 계산기</span><span class="sm mu">1.0–9.0 · EAP 환산</span></div>
+            <h3>IELTS 점수 계산 &amp; EAP 환산기</h3>
+            <p class="sm mu">L·R·W·S 4영역 점수로 공식 반올림 Overall Band와 NCUK EAP 등급·영국 대학 커트라인을 바로 확인해요</p>
+            <button type="button" class="b p" data-a="eng" data-v="calc">점수 계산기 열기</button>
+          </div>
+          <div class="eng-card">
+            <div class="hd2"><span class="eng-tag eap">PEEL 빌더</span><span class="sm mu">5단락 에세이 뼈대</span></div>
+            <h3>EAP 에세이 구조 빌더</h3>
+            <p class="sm mu">주제와 핵심 근거 2~3개만 넣으면 NCUK EAP 기준 5단락 PEEL 아웃라인을 자동 생성하고 Writing으로 바로 넘겨요</p>
+            <button type="button" class="b p" data-a="eng" data-v="outline">에세이 뼈대 만들기</button>
           </div>
         </div>
       </div>
@@ -24804,18 +24922,20 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
 
   function renderGoal() {
     const g = ST.goal;
-    const mkBtns = (key, arr, cur) => arr.map(v => `<button type="button" class="chip" data-a="eng" data-v="gset:${key}:${v}" aria-pressed="${cur === v}">${v}</button>`).join('');
+    const mkBtns = (key, arr, cur) =>
+      `<button type="button" class="chip" data-a="eng" data-v="gset:${key}:?" aria-pressed="${cur === '?'}">잘 모르겠음</button>` +
+      arr.map(v => `<button type="button" class="chip" data-a="eng" data-v="gset:${key}:${v}" aria-pressed="${cur === v}">${v}</button>`).join('');
     return `<section class="w gap eng-wrap">
       <div class="hd2"><button type="button" class="b s" data-a="enghome">← 영어 홈</button><span class="sm mu">EAP &amp; IELTS 목표</span></div>
       <div class="eng-card gap">
         <span class="eng-tag eap">목표 설정</span>
         <h2>내 영어 목표 (NCUK EAP · IELTS)</h2>
-        <p class="sm mu">여기서 고른 목표는 상단 <b>목표 탭</b>에도 함께 표시돼요.</p>
-        <div class="gap" style="gap:10px">
-          <div><p class="sm"><b>EAP 현재 예상 등급</b></p><div class="row" style="gap:6px;margin-top:6px">${mkBtns('eapCur', EAP_GRADES, g.eapCur)}</div></div>
-          <div><p class="sm"><b>EAP 목표 등급</b></p><div class="row" style="gap:6px;margin-top:6px">${mkBtns('eapTar', EAP_GRADES, g.eapTar)}</div></div>
-          <div><p class="sm"><b>IELTS 현재 예상 Band</b></p><div class="row" style="gap:6px;margin-top:6px">${mkBtns('ieltsCur', IELTS_BANDS, g.ieltsCur)}</div></div>
-          <div><p class="sm"><b>IELTS 목표 Band</b></p><div class="row" style="gap:6px;margin-top:6px">${mkBtns('ieltsTar', IELTS_BANDS, g.ieltsTar)}</div></div>
+        <p class="sm mu">여기서 고른 목표는 <b>오늘 탭</b>, <b>목표 탭</b>, <b>초기 설정</b>에서 IFY 3과목과 항상 함께 표시돼요. 아직 점수를 모르면 <b>잘 모르겠음</b>을 눌러 두세요.</p>
+        <div class="gap" style="gap:14px">
+          <div><p class="sm"><b>EAP 현재 예상 등급</b> <span class="mu">(최저 U ~ 최고 A*)</span></p><div class="row eng-band-grid" style="gap:6px;margin-top:6px">${mkBtns('eapCur', EAP_GRADES, g.eapCur)}</div></div>
+          <div><p class="sm"><b>EAP 목표 등급</b> <span class="mu">(최저 U ~ 최고 A*)</span></p><div class="row eng-band-grid" style="gap:6px;margin-top:6px">${mkBtns('eapTar', EAP_GRADES, g.eapTar)}</div></div>
+          <div><p class="sm"><b>IELTS 현재 예상 Band</b> <span class="mu">(최저 1.0 ~ 최고 9.0)</span></p><div class="row eng-band-grid" style="gap:6px;margin-top:6px">${mkBtns('ieltsCur', IELTS_BANDS, g.ieltsCur)}</div></div>
+          <div><p class="sm"><b>IELTS 목표 Band</b> <span class="mu">(최저 1.0 ~ 최고 9.0)</span></p><div class="row eng-band-grid" style="gap:6px;margin-top:6px">${mkBtns('ieltsTar', IELTS_BANDS, g.ieltsTar)}</div></div>
         </div>
         <div class="sum sec">
           <h3>NCUK 협력 대학 영어 조건 참고</h3>
@@ -24826,16 +24946,102 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     </section>`;
   }
 
+  function _optsHtml(arr, val, prefix = '') {
+    return `<option value="?"${!val || val === '?' ? ' selected' : ''}>잘 모르겠음</option>` +
+      arr.map(v => `<option value="${v}"${val === v ? ' selected' : ''}>${prefix + v}</option>`).join('');
+  }
+
+  function goalInline() {
+    ST = loadSt();
+    const g = ST.goal;
+    return `<span class="eng-gbadge"><span class="nm">EAP</span> ${esc(fmtSc(g.eapCur))} → <b>${esc(fmtSc(g.eapTar))}</b></span> · <span class="eng-gbadge"><span class="nm">IELTS</span> ${esc(fmtSc(g.ieltsCur))} → <b>${esc(fmtSc(g.ieltsTar))}</b></span>`;
+  }
+
+  function setupRows() {
+    ST = loadSt();
+    const g = ST.goal;
+    return `<div class="set eng-set"><span class="nm">EAP 영어</span><select id="eng-cur-eap" aria-label="EAP 지금 예상 등급">${_optsHtml(EAP_GRADES, g.eapCur)}</select><select id="eng-tar-eap" aria-label="EAP 목표 등급">${_optsHtml(EAP_GRADES, g.eapTar)}</select></div>` +
+      `<div class="set eng-set"><span class="nm">IELTS</span><select id="eng-cur-ielts" aria-label="IELTS 지금 예상 Band">${_optsHtml(IELTS_BANDS, g.ieltsCur, 'Band ')}</select><select id="eng-tar-ielts" aria-label="IELTS 목표 Band">${_optsHtml(IELTS_BANDS, g.ieltsTar, 'Band ')}</select></div>`;
+  }
+
+  function goalControls() {
+    ST = loadSt();
+    const g = ST.goal;
+    return `<div class="gset eng-set"><b class="nm">EAP 영어</b><div class="g2"><label class="sm">지금 예상<select id="eng-gcur-eap">${_optsHtml(EAP_GRADES, g.eapCur)}</select></label><label class="sm">목표<select id="eng-gtar-eap">${_optsHtml(EAP_GRADES, g.eapTar)}</select></label></div></div>` +
+      `<div class="gset eng-set"><b class="nm">IELTS</b><div class="g2"><label class="sm">지금 예상<select id="eng-gcur-ielts">${_optsHtml(IELTS_BANDS, g.ieltsCur, 'Band ')}</select></label><label class="sm">목표<select id="eng-gtar-ielts">${_optsHtml(IELTS_BANDS, g.ieltsTar, 'Band ')}</select></label></div></div>`;
+  }
+
+  function trackRow() {
+    ST = loadSt();
+    const g = ST.goal, d = ST.daily || {};
+    const qDone = (d.q1 ? 1 : 0) + (d.q2 ? 1 : 0) + (d.q3 ? 1 : 0);
+    return `<div class="eng-trk" role="img" aria-label="영어 오늘 루틴 ${qDone}/3 완료"><div class="hd"><b class="nm">영어 (EAP · IELTS)</b><span>오늘 루틴 ${qDone} / 3 · 목표 EAP ${esc(fmtSc(g.eapTar))} · IELTS ${esc(fmtSc(g.ieltsTar))}</span></div><div class="se"><div style="flex:1"><i class="${d.q1 ? 'f' : ''}"></i><i class="${d.q2 ? 'f' : ''}"></i><i class="${d.q3 ? 'f' : ''}"></i></div></div></div>`;
+  }
+
   function goalCard() {
     ST = loadSt();
     const g = ST.goal, awlN = Object.keys(ST.awlOk || {}).length;
     return `<div class="eng-card gap" style="margin-top:8px">
-      <div class="hd2"><h2>영어 목표 (EAP · IELTS)</h2><button type="button" class="b s" data-a="go" data-v="eng">영어 탭 열기</button></div>
-      <p><b>EAP</b> ${esc(g.eapCur)} → <b>${esc(g.eapTar)}</b> · <b>IELTS</b> Band ${esc(g.ieltsCur)} → <b>${esc(g.ieltsTar)}</b></p>
+      <div class="hd2"><h2>영어 목표 (EAP · IELTS)</h2><div class="row" style="gap:6px"><button type="button" class="b s" data-a="enggoal">점수 설정</button><button type="button" class="b s" data-a="go" data-v="eng">영어 탭 열기</button></div></div>
+      <p><b>EAP</b> ${esc(fmtSc(g.eapCur))} → <b>${esc(fmtSc(g.eapTar))}</b> · <b>IELTS</b> ${esc(fmtSc(g.ieltsCur, 'Band '))} → <b>${esc(fmtSc(g.ieltsTar, 'Band '))}</b></p>
       <p class="sm mu">푼 영어 문제 ${ST.solved}개 · AWL 학술 단어 ${awlN}/${AWL_WORDS.length}개 암기 · 기존 3과목 점수와 별도로 관리돼요.</p>
     </div>`;
   }
 
+  function renderCalc() {
+    const ov = calcBand(calcForm.l, calcForm.r, calcForm.w, calcForm.s);
+    const eapEq = bandToEap(ov);
+    const n = +ov;
+    const mkSel = (k, lbl) => `<label class="f" style="flex:1;min-width:120px">${lbl}<select id="eng-calc-${k}">${IELTS_BANDS.map(b => `<option value="${b}"${calcForm[k] === b ? ' selected' : ''}>Band ${b}</option>`).join('')}</select></label>`;
+    return `<section class="w gap eng-wrap">
+      <div class="hd2"><button type="button" class="b s" data-a="enghome">← 영어 홈</button><span class="sm mu">IELTS &amp; EAP 점수 계산기</span></div>
+      <div class="eng-card gap">
+        <span class="eng-tag ielts">공식 반올림 규칙</span>
+        <h2>IELTS Overall Band &amp; EAP 환산기</h2>
+        <p class="sm mu">4영역 점수를 고르면 공식 IELTS 반올림 규칙(.25 → .5, .75 → 1.0 올림)으로 Overall Band를 계산해요.</p>
+        <div class="row" style="gap:10px">${mkSel('l', 'Listening')}${mkSel('r', 'Reading')}${mkSel('w', 'Writing')}${mkSel('s', 'Speaking')}</div>
+        <div class="eng-diag gap">
+          <p style="font-size:20px">예상 Overall: <b>Band ${ov}</b> <span class="sm mu">(NCUK EAP 환산 약 <b>${eapEq}</b>)</span></p>
+          <p class="sm">${n >= 7.0 ? '🟢 법학·약학·의학 및 최상위 러셀그룹 학과 수준이에요!' : n >= 6.5 ? '🟢 대부분의 러셀그룹 상위 대학(맨체스터·리즈·셰필드·버밍엄 등) 경영/공학 기준을 충족해요.' : n >= 6.0 ? '🟡 일반 영국 학부 기본 입학 조건(6.0) 수준이에요. 상위 대학 지원 시 6.5를 목표로 해보세요.' : '🟠 영국 학부 입학 최소 기준(6.0)까지 조금 더 끌어올려야 해요.'}</p>
+          <p class="sm mu">※ 환산표와 커트라인은 일반적인 참고 기준이며, 지원 대학·학과별 세부 영역 최소 점수(예: Writing 6.0 이상)는 반드시 공식 입학 요강에서 확인하세요.</p>
+        </div>
+        <div class="row">
+          <button type="button" class="b p" data-a="eng" data-v="calcapply:${ov}">이 점수(Band ${ov})를 내 현재 IELTS 예상으로 적용</button>
+        </div>
+        ${calcForm.savedMsg ? `<p class="sm" role="status"><b>${esc(calcForm.savedMsg)}</b></p>` : ''}
+      </div>
+    </section>`;
+  }
+
+  function renderOutline() {
+    const outTxt = buildOutlineText(olForm);
+    return `<section class="w gap eng-wrap">
+      <div class="hd2"><button type="button" class="b s" data-a="enghome">← 영어 홈</button><span class="sm mu">EAP 5단락 PEEL 빌더</span></div>
+      <div class="eng-card gap">
+        <span class="eng-tag eap">에세이 뼈대 자동 생성</span>
+        <h2>EAP 에세이 PEEL 구조 빌더</h2>
+        <p class="sm mu">주제와 핵심 근거만 적으면 NCUK EAP 채점 기준에 맞춘 5단락 PEEL 아웃라인을 바로 만들어 줘요.</p>
+        <div class="row" style="gap:6px">
+          <span class="sm mu">예시 불러오기:</span>
+          ${OUTLINE_PRESETS.map(p => `<button type="button" class="chip" data-a="eng" data-v="olpre:${p.id}" aria-pressed="${olForm.id === p.id}">${esc(p.label)}</button>`).join('')}
+        </div>
+        <label class="f">에세이 주제 (Topic / Question)<input id="eng-ol-topic" value="${esc(olForm.topic)}"></label>
+        <label class="f">핵심 주장 (Thesis Statement)<textarea id="eng-ol-thesis" rows="2">${esc(olForm.thesis)}</textarea></label>
+        <label class="f">본론 1 핵심 근거 (Body 1 Point)<input id="eng-ol-p1" value="${esc(olForm.p1)}"></label>
+        <label class="f">본론 2 핵심 근거 (Body 2 Point)<input id="eng-ol-p2" value="${esc(olForm.p2)}"></label>
+        <label class="f">반론 (Counter-argument)<input id="eng-ol-counter" value="${esc(olForm.counter)}"></label>
+        <div class="eng-diag gap">
+          <p class="sm"><b>자동 생성된 5단락 PEEL 아웃라인</b></p>
+          <pre id="eng-ol-out" class="sm" lang="en" style="white-space:pre-wrap;font-family:inherit;line-height:1.6;margin:0">${esc(outTxt)}</pre>
+        </div>
+        <div class="row">
+          <button type="button" class="b p" data-a="eng" data-v="olcopy">아웃라인 복사</button>
+          <button type="button" class="b" data-a="eng" data-v="oltowrite">Writing 연습으로 바로 가져가기</button>
+        </div>
+        ${olForm.sentMsg ? `<p class="sm" role="status"><b>${esc(olForm.sentMsg)}</b></p>` : ''}
+      </div>
+    </section>`;
+  }
 
   function renderParaSim() {
     const s = PARA_SOURCES[paraIdx % PARA_SOURCES.length];
@@ -25024,6 +25230,8 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (ST.mode === 'wrong') return renderWrong();
     if (ST.mode === 'cite') return renderCite();
     if (ST.mode === 'phrases') return renderPhrases();
+    if (ST.mode === 'calc') return renderCalc();
+    if (ST.mode === 'outline') return renderOutline();
     return renderHome();
   }
 
@@ -25208,12 +25416,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (cmd === 'goal') { stopTimer(); setMode('goal'); saveSt(); renderFn(); scrollTo(0, 0); return; }
     if (cmd === 'gset') {
       const k = parts[1], val = parts[2];
-      if (k && val && ST.goal && k in ST.goal) {
-        ST.goal[k] = val;
-        if (EAP_GRADES.indexOf(ST.goal.eapTar) < EAP_GRADES.indexOf(ST.goal.eapCur)) ST.goal.eapTar = ST.goal.eapCur;
-        if (IELTS_BANDS.indexOf(ST.goal.ieltsTar) < IELTS_BANDS.indexOf(ST.goal.ieltsCur)) ST.goal.ieltsTar = ST.goal.ieltsCur;
-        saveSt(); renderFn();
-      }
+      if (k && val) { setGoal(k, val); renderFn(); }
       return;
     }
     /* --- Phase 4: Paraphrase checker, Mini Mock, Wrong queue --- */
@@ -25284,11 +25487,31 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       } catch (e) { copyMsg = ''; }
       const y = window.scrollY; renderFn(); window.scrollTo(0, y); return;
     }
+    /* --- Phase 6: Calculator & Outline Builder --- */
+    if (cmd === 'calc') { stopTimer(); setMode('calc'); calcForm.savedMsg = ''; renderFn(); scrollTo(0, 0); return; }
+    if (cmd === 'calcset') { const k = parts[1], val = parts[2]; if (k && val && k in calcForm) { calcForm[k] = val; calcForm.savedMsg = ''; renderFn(); } return; }
+    if (cmd === 'calcapply') { const val = parts[1]; if (val) { setGoal('ieltsCur', val); calcForm.savedMsg = `✓ 내 현재 IELTS 예상을 Band ${val}(으)로 저장했어요!`; renderFn(); } return; }
+    if (cmd === 'outline') { stopTimer(); setMode('outline'); olForm.sentMsg = ''; renderFn(); scrollTo(0, 0); return; }
+    if (cmd === 'olpre') { const p = OUTLINE_PRESETS.find(x => x.id === parts[1]); if (p) { olForm = { ...p, sentMsg: '' }; renderFn(); } return; }
+    if (cmd === 'olcopy') {
+      const txt = buildOutlineText(olForm);
+      try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).catch(() => {}); olForm.sentMsg = '✓ 5단락 PEEL 아웃라인을 클립보드에 복사했어요!'; } catch (e) {}
+      const y = window.scrollY; renderFn(); window.scrollTo(0, y); return;
+    }
+    if (cmd === 'oltowrite') {
+      const txt = buildOutlineText(olForm);
+      const wId = 'eap_peel';
+      ST.writeId = wId;
+      ST.drafts[wId] = txt;
+      markDaily('q3');
+      setMode('write'); writeDiag = null; writeShowModel = false; saveSt(); renderFn(); scrollTo(0, 0); return;
+    }
   }
 
   function onInput(ta) {
     if (ta.id === 'eng-smemo') { speakMemo = ta.value; return; }
     if (ta.id === 'eng-pta') { paraDraft = ta.value; return; }
+    if (ta.id && ta.id.startsWith('eng-ol-')) { olForm[ta.id.slice(7)] = ta.value; olForm.id = ''; olForm.sentMsg = ''; const pre = document.getElementById('eng-ol-out'); if (pre) pre.textContent = buildOutlineText(olForm); return; }
     if (ta.id && ta.id.startsWith('eng-c-')) { citeForm[ta.id.slice(6)] = ta.value; copyMsg = ''; const box = document.querySelector('.eng-diag'); if (box) { const out = buildHarvard(citeForm); const ps = box.querySelectorAll('p[lang="en"]'); if (ps[0]) ps[0].innerHTML = `<b>${esc(out.inText)}</b> 또는 <b>${esc(out.authProm)}</b>`; if (ps[1]) ps[1].innerHTML = out.refHtml; } return; }
     const w = WRITING_PROMPTS.find(x => x.id === ST.writeId) || WRITING_PROMPTS[0];
     ST.drafts[w.id] = ta.value;
@@ -25300,5 +25523,5 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (bar) bar.style.width = Math.min(100, Math.round((wc / w.minWords) * 100)) + '%';
   }
 
-  window.ENG_MOD = { view, act, onInput, stopTimer, leaveMsg, resetActive, goalCard, analyzeWriting, checkParaphrase, buildHarvard, genListenItem, EAP_DRILLS, READING_PASSAGES, WRITING_PROMPTS, EAP_LECTURES, SPEAK_BANK, AWL_WORDS, PARA_SOURCES, PHRASE_BANK };
+  window.ENG_MOD = { view, act, onInput, stopTimer, leaveMsg, resetActive, setGoal, goalCard, goalInline, setupRows, goalControls, trackRow, calcBand, buildOutlineText, analyzeWriting, checkParaphrase, buildHarvard, genListenItem, EAP_DRILLS, READING_PASSAGES, WRITING_PROMPTS, EAP_LECTURES, SPEAK_BANK, AWL_WORDS, PARA_SOURCES, PHRASE_BANK, EAP_GRADES, IELTS_BANDS };
 })();
