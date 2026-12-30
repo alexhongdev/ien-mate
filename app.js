@@ -3731,7 +3731,7 @@ document.addEventListener('click', e => {
 });
 const DEV_PRE = [['IM·경제·경영', ['math', 'econ', 'biz']], ['TM·FM·화학', ['tech', 'fm', 'chem']], ['TM·화학·생물', ['tech', 'chem', 'bio']], ['IM·화학·생물', ['math', 'chem', 'bio']]];
 const devNm = s => ({ math: 'IM', tech: 'TM', fm: 'FM' }[s] || SUBJECTS[s].ko.replace(/\(.*/, ''));
-const devBar = () => !devOn ? '' : `<div id="devbar" style="background:#1d2b4f;color:#fff;padding:8px 12px;font-size:13px;position:sticky;top:0;z-index:8;border-bottom:2px solid #f59e0b"><div class="w" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>DEV 모드 · 내 공부 기록 보호 중</b><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="b s" style="padding:4px 10px;font-size:12px" data-a="devtog">${devOpen ? '도구 닫기' : '도구 열기'}</button><button type="button" class="b s" style="padding:4px 10px;font-size:12px;background:#ef4444;color:#fff;border:0" data-a="devoff">내 공부로 돌아가기</button></div></div>${!devOpen ? '' : `<div class="w" style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.2);display:grid;gap:8px"><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span style="opacity:.8">과목 프리셋:</span>${DEV_PRE.map(([t, a]) => `<button type="button" class="b s" style="padding:4px 8px;font-size:12px" data-a="devsub" data-v="${a.join(',')}">${t}</button>`).join('')}</div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span style="opacity:.8">개별 과목(3개):</span>${ALLS.map(s => `<button type="button" class="b s" style="padding:4px 8px;font-size:12px;${SK.includes(s) ? 'background:#f59e0b;color:#111;border-color:#f59e0b' : ''}" data-a="devpick" data-v="${s}">${devNm(s)}</button>`).join('')}</div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span style="opacity:.8">빠른 테스트:</span><button type="button" class="b s" style="padding:4px 8px;font-size:12px" data-a="devbrk" data-v="0">쉬는 시간 10초(팝업)</button><button type="button" class="b s" style="padding:4px 8px;font-size:12px" data-a="devbrk" data-v="1">단원 휴식 10초</button><button type="button" class="b s" style="padding:4px 8px;font-size:12px" data-a="devbrk" data-v="off">쉬는 시간 끄기</button><button type="button" class="b s" style="padding:4px 8px;font-size:12px" data-a="devrst">테스트 기록 초기화</button></div><div style="font-size:12px;opacity:.85">화면: ${esc(view)} · 과목: ${SK.join(', ')} · 알림: ${ntOn() ? '켜짐' : '꺼짐'} · 푸시서버: ${PU ? '연결됨' : '없음'}</div></div>`}</div>`;
+const devBar = () => !devOn ? '' : `<div id="devbar" style="background:#1d2b4f;color:#fff;padding:8px 12px;font-size:13px;position:sticky;top:0;z-index:8;border-bottom:2px solid #f59e0b"><div class="w" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>DEV 모드 · 내 공부 기록 보호 중</b><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="b s" style="padding:4px 10px;font-size:12px;background:#ffd93b;color:#1d2b4f;border-color:#ffd93b;font-weight:700" data-a="devrep">성장 리포트 예시</button><button type="button" class="b s" style="padding:4px 10px;font-size:12px" data-a="devtog">${devOpen ? '도구 닫기' : '도구 열기'}</button><button type="button" class="b s" style="padding:4px 10px;font-size:12px;background:#ef4444;color:#fff;border:0" data-a="devoff">내 공부로 돌아가기</button></div></div>${!devOpen ? '' : `<div class="w" style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.2);display:grid;gap:8px"><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span style="opacity:.8">과목 프리셋:</span>${DEV_PRE.map(([t, a]) => `<button type="button" class="b s" style="padding:4px 8px;font-size:12px" data-a="devsub" data-v="${a.join(',')}">${t}</button>`).join('')}</div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span style="opacity:.8">개별 과목(3개):</span>${ALLS.map(s => `<button type="button" class="b s" style="padding:4px 8px;font-size:12px;${SK.includes(s) ? 'background:#f59e0b;color:#111;border-color:#f59e0b' : ''}" data-a="devpick" data-v="${s}">${devNm(s)}</button>`).join('')}</div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span style="opacity:.8">빠른 테스트:</span><button type="button" class="b s" style="padding:4px 8px;font-size:12px" data-a="devbrk" data-v="0">쉬는 시간 10초(팝업)</button><button type="button" class="b s" style="padding:4px 8px;font-size:12px" data-a="devbrk" data-v="1">단원 휴식 10초</button><button type="button" class="b s" style="padding:4px 8px;font-size:12px" data-a="devbrk" data-v="off">쉬는 시간 끄기</button><button type="button" class="b s" style="padding:4px 8px;font-size:12px" data-a="devrst">테스트 기록 초기화</button></div><div style="font-size:12px;opacity:.85">화면: ${esc(view)} · 과목: ${SK.join(', ')} · 알림: ${ntOn() ? '켜짐' : '꺼짐'} · 푸시서버: ${PU ? '연결됨' : '없음'}</div></div>`}</div>`;
 const DEVACT = {
   devtog() { devOpen = devOpen ? 0 : 1; render(); },
   devoff() { for (const k of ['oreumak-dev-on', 'oreumak-dev', 'oreumak-wr-dev', 'ienpo-dev', 'ienlock-dev']) try { localStorage.removeItem(k); } catch (e) {} brkClear(); location.reload(); },
@@ -3755,6 +3755,77 @@ const DEVACT = {
     if (S.lk) { S.lk.bu = pm.bu; save(); lkKeep(); }
     poKeep(); if (!S.lk) brkArm();
     if (!unit || S.lk) lkPop(); else { if (!ses) { const u = UNITS[0]; if (u) ses = { k: 'learn', u: u.id, step: 'end', t0: T }; } render(); }
+  },
+  devrep() {
+    if (!S.cfg) { S.cfg = { subs: SK.slice(), cur: {}, tar: {}, adj: {}, ex: {}, deg: 'none', sem: 1 }; useSubs(); }
+    S.born = day(-35);
+    S.mxh = []; S.tests = []; S.snaps = []; S.wrong = {}; S.hl = {};
+    const profiles = [
+      { cur: 'C', tar: 'A*', curve: [53, 58, 63, 68, 72], mock: [54, 64, 73], hand: [58, 70] },
+      { cur: 'D', tar: 'A',  curve: [45, 51, 56, 61, 65], mock: [48, 59, 66], hand: [52, 65] },
+      { cur: 'C', tar: 'A',  curve: [55, 60, 66, 71, 76], mock: [58, 69, 77], hand: [62, 75] }
+    ];
+    const snapDays = [-28, -21, -14, -7, -2];
+    const snapWhys = ['주간 자동 기록', '모의고사 1회차', '손풀이 채점 완료', '모의고사 2회차', '주간 자동 기록'];
+    SK.forEach((s, idx) => {
+      const pf = profiles[idx % profiles.length];
+      S.cfg.cur[s] = pf.cur; S.cfg.tar[s] = pf.tar;
+      const U = UNITS.filter(u => u.s === s && u.sem);
+      const doneN = Math.max(3, Math.round(U.length * 0.58));
+      U.forEach((u, i) => {
+        if (i < doneN) {
+          const accV = i < 2 ? 0.62 : 0.84;
+          S.units[u.id] = { ok: 1, best: accV, n: 2, rs: i % 3 + 1, rd: day(5 + (i % 7)), at: day(-20 + (i % 15)) };
+          const tot = 8 + (i % 5), right = Math.round(tot * accV);
+          S.stat[u.id] = [tot, right];
+        } else if (i < doneN + 2) {
+          S.units[u.id] = { ok: 0, best: 0.55, n: 1, rs: 0, rd: day(1), at: day(-2) };
+          S.stat[u.id] = [6, 3];
+        }
+        // Wrong traps on first 2 units + 1 in-progress unit
+        if ((i === 0 || i === 1 || i === doneN) && u.q && u.q.length) {
+          const wn = Math.min(u.q.length, i === 0 ? 3 : 2);
+          for (let q = 0; q < wn; q++) S.wrong[u.id + ':' + q] = { due: day(0), step: 0, n: 2 };
+        }
+        // Vocab SRS cards
+        if (i < Math.min(U.length, 6) && u.terms && u.terms.length) {
+          u.terms.slice(0, 4).forEach((_, ti) => {
+            const strong = !(i < 2 && ti === 0);
+            S.cards['v:' + u.id + ':' + ti] = [day(strong ? 7 : 0), strong ? 3 : 0, strong ? 3 : 1];
+          });
+        }
+        // Graph SRS cards (for Social Sciences / Maths)
+        const gs = typeof ug === 'function' ? ug(u) : [];
+        gs.slice(0, 2).forEach((gk, gi) => {
+          const strong = !(i < 2 && gi === 0);
+          S.cards['g:' + gk] = [day(strong ? 7 : 0), strong ? 3 : 0, strong ? 3 : 1];
+        });
+      });
+      // Mocks
+      pf.mock.forEach((pc, mi) => {
+        S.mxh.push({ d: day(-22 + mi * 9), s, r: '1', h: 0, m2: 'std', g: pc, m: 100 });
+      });
+      S.tests.push({ d: day(-16), s, n: 10, r: Math.round(pf.mock[0] / 10) });
+      S.tests.push({ d: day(-5), s, n: 10, r: Math.round(pf.mock[2] / 10) });
+      // Hand-written exams
+      const hids = HQK().filter(id => HQ[id].s === s).slice(0, 2);
+      hids.forEach((id, hi) => {
+        const M = Math.max(1, hsum(HQ[id])), sc = Math.round(M * pf.hand[hi % pf.hand.length] / 100);
+        S.hq[id] = { n: 1, d: day(-15 + hi * 10), h: [[day(-15 + hi * 10), sc]] };
+        if (hi === 0 && HQ[id].p[0]?.c?.length) S.hl[id + '.0'] = { l: [0], due: day(1), s: 0 };
+      });
+      // Writing checklists
+      const ess = ESSAYS.filter(x => x.s === s).slice(0, 2);
+      ess.forEach((x, ei) => {
+        S.wr[x.id] = { d: day(-10 + ei * 5), p: 1, ck: { 0: 1, 1: 1, 2: 1, 3: ei ? 1 : 0 } };
+      });
+      // 5-week timeline snapshots
+      snapDays.forEach((dd, si) => {
+        const p = pf.curve[si];
+        S.snaps.push({ d: day(dd), s, p, g: band(p), w: snapWhys[si] });
+      });
+    });
+    save(); repSub = 'all'; repPt = -1; go('report');
   },
   devrst() { for (const k of ['oreumak-dev', 'oreumak-wr-dev', 'ienpo-dev', 'ienlock-dev']) try { localStorage.removeItem(k); } catch (e) {} location.reload(); }
 };
