@@ -747,8 +747,9 @@ footer details summary{font-weight:600;color:var(--ink)}
   }
 }
 
-/* === DEVBAR_NO_SHRINK === */
-#app #devbar .w{max-width:1080px}
+/* === DEVBAR_ZERO_SHIFT === */
+html{overflow-y:scroll;scrollbar-gutter:stable}
+#app #devbar .w{max-width:1080px!important}
 /* === DEV_5TAP_TOUCH_FIX === */
 .brand,.byl,footer .w>p:first-child{cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 /* === BOK_EASTER_EGG_FOOTER === */
