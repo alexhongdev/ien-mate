@@ -24116,9 +24116,20 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   ];
   const LINKERS = ['however', 'furthermore', 'moreover', 'consequently', 'therefore', 'nevertheless', 'in addition', 'whereas', 'although', 'for instance', 'for example', 'in contrast', 'by contrast', 'as a result', 'significantly', 'overall', 'conversely', 'on balance', 'according to', 'despite'];
 
+  // IEN_SAFE14_V1: one eligibility rule for local feedback, mock exams and AI.
+  function writingWords(text) {
+    return String(text || '').match(/[A-Za-z]+(?:['’\-][A-Za-z]+)*/g) || [];
+  }
+  function writingNotice(words) {
+    if (words.length < 30) return `영어 단어가 ${words.length}개예요. 채점하려면 30개 이상 써 주세요.`;
+    if (words.every(w => w.toLowerCase() === words[0].toLowerCase()))
+      return '한 단어만 반복한 답안은 채점할 수 없어요.';
+    return '';
+  }
   function analyzeWriting(text, promptObj) {
     const clean = (text || '').trim();
-    const words = clean ? clean.split(/\s+/).filter(Boolean) : [];
+    const words = writingWords(clean);
+    const notice = writingNotice(words);
     const wc = words.length;
     const sents = clean ? clean.split(/[.!?]+/).map(s => s.trim()).filter(Boolean) : [];
     const avgLen = sents.length ? Math.round(wc / sents.length) : 0;
@@ -24146,7 +24157,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     let gra = 5.0 + (avgLen >= 13 && avgLen <= 26 ? 1.0 : 0) + Math.min(1.5, complexHits * 0.45) - Math.min(1.0, issues.length * 0.3);
     const rubric = { ta: toB(ta), cc: toB(cc), lr: toB(lr), gra: toB(gra) };
     rubric.band = toB((+rubric.ta + +rubric.cc + +rubric.lr + +rubric.gra) / 4);
-    return { wc, sents: sents.length, avgLen, issues, usedLinkers, hasCite, hasFirstPerson, rubric };
+    return { wc, sents: sents.length, avgLen, issues, usedLinkers, hasCite, hasFirstPerson, notice, rubric: notice ? null : rubric };
   }
 
 
@@ -24995,10 +25006,8 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
 
   async function requestAiGrade(payload) {
     const essay = String(payload.essay || '').trim();
-    const wc = essay ? essay.split(/\s+/).filter(Boolean).length : 0;
-    if (wc < 30) {
-      return { ok: false, err: `현재 ${wc}단어예요. 최소 30단어 이상 작성한 뒤 AI 채점을 요청해 주세요.` };
-    }
+    const notice = writingNotice(writingWords(essay));
+    if (notice) return { ok:false, err:notice };
     const bodyStr = JSON.stringify({
       track: payload.track || 'IELTS',
       prompt: String(payload.prompt || ''),
@@ -26027,26 +26036,51 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     { w: 'recalcitrant', cefr: 'C2', pos: 'adj', ko: '고집 센, 다루기 힘든', def: 'having an obstinately uncooperative attitude towards authority or change', syn: 'intractable', ctx: 'Regulators struggled to bring ___ polluters into compliance with emission caps.' }
   ];
 
-  function genVocabQ(adaptOn) {
-    const cf = cefrProfile();
-    // Merge CEFR_VOCAB_BANK + AWL_WORDS (tagged B2/C1) for massive variety!
-    const awlMapped = AWL_WORDS.map((a, idx) => ({
-      w: a.w, cefr: idx % 2 === 0 ? 'B2' : 'C1', pos: a.pos || 'academic',
-      ko: a.ko, def: a.ex ? `academic term meaning "${a.ko}" (synonym: ${a.syn})` : a.ko,
-      syn: a.syn, ctx: a.ex ? a.ex.replace(new RegExp('\\b' + a.w + '\\w*\\b', 'i'), '___') : `Researchers frequently use the term ___ in formal analysis.`
-    }));
-    const fullPool = [...CEFR_VOCAB_BANK, ...awlMapped];
-    let pool = fullPool;
-    if (adaptOn) {
-      const allowed = new Set([CEFR_LEVELS[cf.idx], CEFR_LEVELS[Math.max(0, cf.idx - 1)], CEFR_LEVELS[Math.min(5, cf.idx + 1)]]);
-      const filtered = fullPool.filter(x => allowed.has(x.cefr));
-      if (filtered.length >= 6) pool = filtered;
+  function choiceKey(t) {
+    return String(t || '').normalize('NFKC').toLowerCase().trim().replace(/\s+/g,' ');
+  }
+  function differentChoices(answer, pool) {
+    const parts = t => choiceKey(t).split(/\s*\/\s*/).filter(Boolean);
+    const seen = new Set(parts(answer)), others = [];
+    for (const value of shuffle(pool)) {
+      const words = parts(value);
+      if (!words.length || words.some(w => seen.has(w))) continue;
+      words.forEach(w => seen.add(w));
+      others.push(value);
+      if (others.length === 3) break;
     }
-    const target = _p(pool);
-    const distractors = shuffle(fullPool.filter(x => x.w !== target.w && x.syn !== target.syn)).slice(0, 3);
-    const mode = _r(0, 2); // 0: Context fill-in, 1: English definition match, 2: Academic synonym match
+    return others;
+  }
+  function allowedLevels(adapt) {
+    if (!adapt) return CEFR_LEVELS;
+    const idx = cefrProfile().idx;
+    return CEFR_LEVELS.filter((_,i) => Math.abs(i-idx)<=1);
+  }
+  // Replace only the exact headword. Inflected examples stay available for other tasks.
+  const vocabBank = [...CEFR_VOCAB_BANK, ...AWL_WORDS.map((a,i) => {
+    const ctx = (a.ex || '').replace(/[a-z]+(?:-[a-z]+)*/gi,
+      word => choiceKey(word) === choiceKey(a.w) ? '___' : word);
+    return { w:a.w, cefr:i%2===0?'B2':'C1', ko:a.ko, syn:a.syn,
+      def:`academic term meaning "${a.ko}" (synonym: ${a.syn})`, ctx };
+  })];
+  function vocabTasks(adapt) {
+    const levels = allowedLevels(adapt);
+    const tasks = [];
+    for (const target of vocabBank) {
+      if (!levels.includes(target.cefr)) continue;
+      if ((target.ctx?.match(/___/g) || []).length === 1) tasks.push({target,mode:0});
+      tasks.push({target,mode:1}, {target,mode:2});
+    }
+    return tasks;
+  }
+  function genVocabQ(adaptOn, task = _p(vocabTasks(adaptOn))) {
+    const { target, mode } = task;
+    const field = mode === 2 ? 'syn' : 'w';
+    const distractors = differentChoices(target[field], vocabBank
+      .filter(x => choiceKey(x.w) !== choiceKey(target.w) && x.syn !== target.syn)
+      .map(x => x[field]));
     if (mode === 0) {
-      const opts = shuffle([{ t: target.w, r: true }, ...distractors.map(d => ({ t: d.w, r: false }))]);
+      const opts = shuffle([{ t: target.w, r: true }, ...distractors.map(t => ({ t, r: false }))]);
       return {
         cefr: target.cefr, cat: `문맥 빈칸 추론 (${target.cefr})`,
         q: `Choose the most appropriate word to complete the sentence:\n"${target.ctx}"`,
@@ -26056,7 +26090,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       };
     }
     if (mode === 1) {
-      const opts = shuffle([{ t: target.w, r: true }, ...distractors.map(d => ({ t: d.w, r: false }))]);
+      const opts = shuffle([{ t: target.w, r: true }, ...distractors.map(t => ({ t, r: false }))]);
       return {
         cefr: target.cefr, cat: `영영 풀이 매칭 (${target.cefr})`,
         q: `Which word matches this definition?\n"${target.def}"`,
@@ -26065,7 +26099,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         why: `<b>${target.w}</b> = ${target.ko} (동의어: ${target.syn})`
       };
     }
-    const opts = shuffle([{ t: target.syn, r: true }, ...distractors.map(d => ({ t: d.syn, r: false }))]);
+    const opts = shuffle([{ t: target.syn, r: true }, ...distractors.map(t => ({ t, r: false }))]);
     return {
       cefr: target.cefr, cat: `동의어 · 치환 판별 (${target.cefr})`,
       q: `Which option is closest in meaning to "${target.w}"?`,
@@ -26075,8 +26109,39 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     };
   }
 
-  function genGrammarQ(adaptOn) {
-    const cf = cefrProfile();
+  const moreGrammar = [
+    ["A1", "My room ___ on the second floor.", "be동사의 현재형", ["is", "are", "am", "be"], "My room은 단수 주어라서 is가 와요."],
+    ["A1", "We need ___ umbrella for the walk to class.", "부정관사", ["an", "a", "some of", "many"], "umbrella는 모음 소리로 시작하는 단수 명사라 an을 써요."],
+    ["A1", "___ your sister study economics?", "일반동사 의문문", ["Does", "Do", "Is", "Has"], "3인칭 단수 주어의 현재 의문문은 Does 뒤에 동사원형을 써요."],
+    ["A1", "The library opens ___ nine o’clock.", "시간 전치사", ["at", "in", "on", "of"], "특정 시각 앞에는 at을 써요."],
+    ["A1", "I know both tutors. I see ___ every Friday.", "목적격 대명사", ["them", "they", "their", "theirs"], "see의 목적어로 두 사람을 가리킬 때 them을 써요."],
+    ["A2", "We have not seen the new lab ___ Monday.", "시간의 시작점", ["since", "for", "during", "from then"], "현재완료에서 시작 시점을 나타낼 때 since를 써요."],
+    ["A2", "The students were taking notes when the bell ___.", "과거진행과 단순과거", ["rang", "rings", "ring", "has rung"], "과거에 진행 중인 동작을 끊은 사건은 단순과거로 표현해요."],
+    ["A2", "How ___ information did you find in the report?", "불가산명사 수량", ["much", "many", "few", "several"], "information은 셀 수 없어서 how much가 맞아요."],
+    ["A2", "The students decided ___ a revision group.", "동사의 보어", ["to form", "forming", "form", "formed"], "decide 뒤에는 to부정사를 써요."],
+    ["A2", "This is the ___ route from the station to campus.", "최상급", ["shortest", "most short", "shorter than", "more short"], "여러 경로 중 가장 짧다는 뜻으로 the shortest를 써요."],
+    ["B1", "The tutor asked me where I ___ my data the previous week.", "간접의문문의 어순", ["had collected", "had I collected", "did I collect", "have collect"], "간접의문문은 주어 뒤에 동사가 오고 앞선 사건에는 과거완료를 쓸 수 있어요."],
+    ["B1", "The survey was completed ___ more than 200 local residents.", "수동태 행위자", ["by", "at", "of", "between"], "수동태에서 실제 행동을 한 사람 앞에는 by를 써요."],
+    ["B1", "I look forward to ___ the results with you.", "전치사와 동명사", ["discussing", "discuss", "discussed", "have discussed"], "look forward to의 to는 전치사라 동명사가 뒤따라요."],
+    ["B1", "If the weather improves tomorrow, we ___ the field trip.", "미래 조건문", ["will start", "started", "would have started", "had started"], "실현 가능한 미래 조건에 대한 결과는 will과 동사원형으로 표현해요."],
+    ["B1", "The student ___ laptop was stolen reported the incident.", "소유격 관계사", ["whose", "who", "whom", "which"], "학생과 노트북의 소유 관계를 whose로 연결해요."],
+    ["B2", "By the time the next census begins, the team ___ the pilot study.", "미래완료", ["will have completed", "will completing", "has complete", "would completing"], "미래의 특정 시점까지 끝날 일은 will have와 과거분사로 표현해요."],
+    ["B2", "The survey, ___ was conducted in June, attracted little attention.", "계속적 용법", ["which", "that", "what", "whose"], "쉼표 뒤에서 사물을 부연하고 주어 역할을 하는 관계사는 which예요."],
+    ["B2", "The more carefully we select the sample, ___ our results will be.", "비례 비교", ["the more reliable", "more reliably", "the most reliable", "the reliable"], "the 비교급이 두 번 이어지는 구조이고 be 뒤에 형용사가 와요."],
+    ["B2", "She denied ___ the raw data before publication.", "동명사 보어", ["altering", "to alter", "alter", "to have alter"], "deny는 동작을 목적어로 받을 때 동명사를 써요."],
+    ["B2", "Neither the lecturer nor the students ___ aware of the change yesterday.", "수일치", ["were", "was being", "has been", "is"], "neither A nor B에서 가까운 주어 students가 복수이고 과거 시점이에요."],
+    ["C1", "Only after the second trial ___ the flaw in the original design.", "제한 부사구 도치", ["did we notice", "we noticed", "did we noticed", "noticed we did"], "Only after로 시작하는 제한 부사구 뒤 주절에서는 조동사와 주어가 도치돼요."],
+    ["C1", "The samples are believed ___ during transport last week.", "완료 수동 부정사", ["to have been damaged", "to damaging", "having damaged", "to have damaging"], "과거에 손상을 입은 사건을 현재의 판단보다 앞선 수동 형태로 나타내요."],
+    ["C1", "___ for the grant, the archive would have closed last year.", "과거 반대 조건의 도치", ["Had it not been", "Were it not been", "Should it not been", "Had not it be"], "If it had not been for에서 if를 없애면 Had it not been for가 돼요."],
+    ["C1", "The panel postponed the vote, ___ further evidence was needed.", "이유를 도입하는 분사구문", ["arguing that", "argued that", "to have arguing", "having argue"], "주어인 위원회가 이유를 제시하므로 능동 분사구문 arguing that을 써요."],
+    ["C1", "What the study fails to explain ___ why the trend reversed.", "명사절의 수일치", ["is", "are", "have", "being"], "앞의 What절 전체가 하나의 주어이고 뒤의 why절이 보어예요."],
+    ["C2", "So marked ___ that the researchers repeated the entire experiment.", "정도 표현의 도치", ["was the discrepancy", "the discrepancy was", "did the discrepancy", "the discrepancy being"], "So와 형용사가 문두에 오면 be동사가 주어 앞으로 이동해요."],
+    ["C2", "No sooner had the figures been released ___ the ministry issued a correction.", "상관 구문", ["than", "when", "that", "as"], "no sooner와 짝을 이루는 접속사는 than이에요."],
+    ["C2", "The assumption ___ the two populations are identical remains untested.", "내용절과 관계절 구별", ["that", "which", "what", "whose"], "뒤의 완전한 절이 assumption의 내용을 밝히므로 that이 와요."],
+    ["C2", "Under no circumstances ___ disclosed to third parties without consent.", "부정어 도치와 수동태", ["may the records be", "the records may be", "may be the records", "the records be may"], "부정 부사구가 문두에 오면 조동사만 주어 앞으로 이동하고 수동태의 be는 뒤에 남아요."],
+    ["C2", "The study is valuable, if only because it casts doubt on ___ had long been regarded as settled fact.", "융합관계사", ["what", "that", "which it", "whether"], "전치사 on의 목적어이면서 뒤 절에서 주어 역할을 하는 것은 선행사를 포함한 what이에요."]
+  ];
+  function grammarTasks(adaptOn) {
     const s = _p(['The research team', 'The university committee', 'The urban planner', 'The clinical study', 'The policy analyst']);
     const pl = _p(['Universities', 'Municipal governments', 'Environmental scientists', 'International students', 'Public hospitals']);
     const yr = _r(2016, 2024), n = _r(3, 12);
@@ -26112,14 +26177,14 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         () => ({ q: `It was the lack of interoperable software, rather than hardware failure, ___ stalled the rollout.`, ko: 'It is/was ~ that 강조구문을 완성하세요.', opts: ['that', 'what', 'which it', 'where'], a: 0, why: 'It was [강조어구] that ~ 구문으로 원인을 정밀하게 강조하는 C2 학술 문체예요.' })
       ]
     };
-    let lvl = cf.code;
-    if (adaptOn) {
-      const poolLvls = [CEFR_LEVELS[cf.idx], CEFR_LEVELS[Math.max(0, cf.idx - 1)], CEFR_LEVELS[Math.min(5, cf.idx + 1)]];
-      lvl = _p(poolLvls);
-    } else {
-      lvl = _p(CEFR_LEVELS);
+    for (const [level,q,ko,opts,why] of moreGrammar) {
+      banks[level].push(() => ({q,ko,opts,why,a:0}));
     }
-    const raw = _p(banks[lvl] || banks.B2)();
+    return allowedLevels(adaptOn).flatMap(lvl => banks[lvl].map(make => ({lvl,make})));
+  }
+  function genGrammarQ(adaptOn, task = _p(grammarTasks(adaptOn))) {
+    const {lvl,make} = task;
+    const raw = make();
     const tagged = shuffle(raw.opts.map((t, i) => ({ t, r: i === raw.a })));
     return { cefr: lvl, cat: `문법 정밀 진단 (${lvl})`, q: raw.q, ko: raw.ko, opts: tagged.map(x => x.t), a: tagged.findIndex(x => x.r), why: raw.why };
   }
@@ -26144,9 +26209,38 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     };
     const count = mode === 'exam' ? 15 : (domain === 'smart' ? 6 : 1);
     const seen = new Set(), qs = [];
-    for (let t = 0; t < count * 8 && qs.length < count; t++) {
-      const q = makeOne();
-      if (!seen.has(q.q)) { seen.add(q.q); qs.push(q); }
+    const add = q => {
+      const key = choiceKey(q.q);
+      if (seen.has(key) || (domain === 'smart' ? q.opts.length < 3 : q.opts.length !== 4) ||
+          !q.opts[q.a] || new Set(q.opts.map(choiceKey)).size !== q.opts.length) return;
+      seen.add(key);
+      qs.push(q);
+    };
+    if (domain === 'smart') {
+      for (let t=0; t<count*8 && qs.length<count; t++) add(makeOne());
+    }
+    if (qs.length < count) {
+      const grammar = domain === 'grammar' || domain === 'smart';
+      const tasks = grammar ? grammarTasks(adapt) : vocabTasks(adapt);
+      const build = grammar ? genGrammarQ : genVocabQ;
+      const targets = new Set(), later = [];
+      for (const task of shuffle(tasks)) {
+        if (qs.length === count) break;
+        if (!grammar) {
+          const word = choiceKey(task.target.w);
+          if (targets.has(word)) { later.push(task); continue; }
+          targets.add(word);
+        }
+        add(build(adapt, task));
+      }
+      for (const task of later) {
+        if (qs.length === count) break;
+        add(build(adapt, task));
+      }
+    }
+    if (qs.length !== count) {
+      window.toast?.('문제를 충분히 구성하지 못했어요. 다시 시작해 주세요.');
+      return;
     }
     vgSes = {
       domain, mode, fromMock: !!fromMock, adapt,
@@ -26420,16 +26514,16 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     };
     const listeningMarks = () => d.lItems.filter(listened).length +
       d.lecs.filter((lc,i)=>a.lLec[i] === lc.a).length;
-    const hasText = /[a-z]/i.test(a.wText || '');
+    const writing = analyzeWriting(a.wText || '', d.wPrompt);
     if (fullMock.kind === 'sec_ws') {
-      const diag = analyzeWriting(a.wText || '', d.wPrompt);
-      const wBand = !hasText ? '0.0' : diag.rubric ? diag.rubric.band : pctToBand(Math.min(90, Math.max(30, Math.round((diag.wc / d.wPrompt.minWords) * 75))));
+      const diag = writing;
+      const wBand = diag.rubric?.band || '0.0';
       const spCnt = a.spChecks.filter(Boolean).length;
       const sBand = !spCnt ? '0.0' : spCnt >= 4 ? '7.5' : spCnt === 3 ? '7.0' : spCnt === 2 ? '6.5' : spCnt === 1 ? '5.5' : '5.0';
       const avgB = (Math.round((((+wBand) + (+sBand)) / 2) * 2) / 2).toFixed(1);
       fullMock.report = { title: 'IELTS Writing + Speaking 집중 모의 성적표', wBand, sBand, overall: avgB, eap: bandToEap(avgB), diag };
       pushMockHist({ d: todayStr(), type: 'IELTS W+S 집중', score: `Band ${avgB}`, detail: `W ${wBand} · S ${sBand}` });
-      markDaily('q3');
+      if (diag.rubric) markDaily('q3');
       return;
     }
     if (fullMock.kind === 'eap_lr') {
@@ -26446,22 +26540,22 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       return;
     }
     if (fullMock.kind === 'eap_ws') {
-      const diag = analyzeWriting(a.wText || '', d.wPrompt);
-      const wPts = !hasText ? 0 : Math.min(60, Math.round(((diag.rubric ? parseFloat(diag.rubric.band) : 5.5) / 8.5) * 60));
+      const diag = writing;
+      const wPts = diag.rubric ? Math.min(60, Math.round(Number(diag.rubric.band) / 8.5 * 60)) : 0;
       const spCnt = a.spChecks.filter(Boolean).length;
       const sPts = Math.round((spCnt / 4) * 40);
       const totalPct = Math.min(100, wPts + sPts);
       const grade = totalPct >= 80 ? 'A*' : totalPct >= 70 ? 'A' : totalPct >= 60 ? 'B' : totalPct >= 50 ? 'C' : totalPct >= 40 ? 'D' : 'E';
       fullMock.report = { title: 'NCUK EAP Writing + Speaking 집중 성적표', totalPct, grade, wPts, sPts, diag };
       pushMockHist({ d: todayStr(), type: 'EAP W+S 집중', score: `${totalPct}% (${grade})`, detail: `W ${wPts}/60 · S ${sPts}/40` });
-      markDaily('q3');
+      if (diag.rubric) markDaily('q3');
       return;
     }
     if (fullMock.kind === 'full4' || fullMock.kind === 'ielts_full' || fullMock.kind === 'ielts_half' || fullMock.kind === 'sec_lr') {
       let lOk = 0;
       d.lItems.forEach((it, i) => { if (listened(it,i)) lOk++; });
       d.lecs.forEach((lc, i) => { if (a.lLec[i] === lc.a) lOk++; });
-      const lPct = Math.round((lOk / 4) * 100), lBand = !a.lDict.some(x=>x.trim()) && a.lLec.every(x=>x<0) ? '0.0' : pctToBand(lPct);
+      const lPct = Math.round((lOk / 4) * 100), lBand = lOk ? pctToBand(lPct) : '0.0';
       let rOk = 0, rTot = 0;
       (d.pList || [d.p]).forEach((psg, pi) => {
         psg.qs.forEach((q, qi) => {
@@ -26470,7 +26564,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
           if (a.rPick[key] === q.a) rOk++;
         });
       });
-      const rPct = rTot ? Math.round((rOk / rTot) * 100) : 0, rBand = Object.keys(a.rPick).length ? pctToBand(rPct) : '0.0';
+      const rPct = rTot ? Math.round((rOk / rTot) * 100) : 0, rBand = rOk ? pctToBand(rPct) : '0.0';
       if (fullMock.kind === 'sec_lr') {
         const avgB = (Math.round((((+lBand) + (+rBand)) / 2) * 2) / 2).toFixed(1);
         fullMock.report = { title: 'Listening + Reading 집중 모의 결과', lOk, rOk, rTot, lBand, rBand, overall: avgB, eap: bandToEap(avgB) };
@@ -26479,7 +26573,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         return;
       }
       // Writing score via analyzeWriting
-      const diag = analyzeWriting(a.wText || '', d.wPrompt);
+      const diag = writing;
       let wScore = 50;
       if (diag.wc >= d.wPrompt.minWords) wScore += 22;
       else if (diag.wc >= Math.round(d.wPrompt.minWords * 0.6)) wScore += 12;
@@ -26487,21 +26581,21 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       wScore += Math.min(18, diag.usedLinkers.length * 5);
       wScore -= Math.min(20, diag.issues.length * 6);
       if (diag.hasFirstPerson && d.wPrompt.needCite) wScore -= 5;
-      const wBand = !hasText ? '0.0' : pctToBand(Math.max(15, Math.min(95, wScore)));
+      const wBand = !diag.rubric ? '0.0' : pctToBand(Math.max(15, Math.min(95, wScore)));
       // Speaking score from rubric checks + memo effort
       const spCnt = a.spChecks.filter(Boolean).length;
       const sBand = !spCnt ? '0.0' : spCnt >= 4 ? '7.5' : spCnt === 3 ? '7.0' : spCnt === 2 ? '6.5' : spCnt === 1 ? '5.5' : '5.0';
       const overall = calcBand(lBand, rBand, wBand, sBand);
       fullMock.report = { title: fullMock.kind === 'ielts_full' ? 'IELTS 풀타임(2시간 44분) 실전 성적표' : fullMock.kind === 'ielts_half' ? 'IELTS 하프(1시간 22분) 실전 성적표' : 'IELTS 4영역 34분 압축 성적표', lOk, rOk, rTot, lBand, rBand, wBand, sBand, overall, eap: bandToEap(overall), diag };
       pushMockHist({ d: todayStr(), type: fullMock.kind === 'ielts_full' ? 'IELTS 풀타임(2h44m)' : fullMock.kind === 'ielts_half' ? 'IELTS 하프(1h22m)' : 'IELTS 34분 압축', score: `Band ${overall}`, detail: `L ${lBand} · R ${rBand} · W ${wBand} · S ${sBand}` });
-      markDaily('q2'); markDaily('q3');
+      markDaily('q2'); if (diag.rubric) markDaily('q3');
       return;
     }
     // NCUK EAP Comprehensive Mock
     let eOk = 0;
     d.eapQs.forEach((q, i) => { if (a.eapPick[i] != null && q.opts[a.eapPick[i]]?.r) eOk++; });
     const part1Pct = Math.round((eOk / d.eapQs.length) * 60); // 60% weight
-    const diag = analyzeWriting(a.wText || '', d.wPrompt);
+    const diag = writing;
     let wPts = 12;
     if (diag.wc >= 100) wPts += 14;
     else if (diag.wc >= 50) wPts += 8;
@@ -26509,14 +26603,14 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     wPts += Math.min(10, diag.usedLinkers.length * 3);
     if (diag.hasCite) wPts += 6;
     wPts -= Math.min(12, diag.issues.length * 4);
-    const part2Pct = !hasText ? 0 : Math.max(0, Math.min(40, wPts)); // 40% weight
+    const part2Pct = !diag.rubric ? 0 : Math.max(0, Math.min(40, wPts)); // 40% weight
     const extended = ['eap_full','eap_half'].includes(fullMock.kind);
     const ls = extended ? { listening: listeningMarks(), speaking: a.spChecks.filter(Boolean).length } : null;
     const totalPct = Math.min(100, part1Pct + part2Pct);
     const grade = pctToEapGrade(totalPct);
     fullMock.report = { title: fullMock.kind === 'eap_full' ? 'NCUK EAP 풀타임(3시간 50분) 실전 성적표' : 'NCUK EAP 내신 종합 모의 성적표', eOk, eTot: d.eapQs.length, ls, part1Pct, part2Pct, totalPct, grade, diag };
     pushMockHist({ d: todayStr(), type: fullMock.kind === 'eap_full' ? 'NCUK EAP 풀타임(3h50m)' : fullMock.kind === 'eap_half' ? 'NCUK EAP 하프(2h)' : 'NCUK EAP 16분 압축', score: `${totalPct}% (${grade})`, detail: `객관식 ${eOk}/${d.eapQs.length} · 에세이 ${part2Pct}/40점` + (ls ? ` · L ${ls.listening}/4 · S ${ls.speaking}/4` : '') });
-    markDaily('q1'); markDaily('q3');
+    markDaily('q1'); if (diag.rubric) markDaily('q3');
   }
   function setGoal(k, val) {
     ST = activeState();
@@ -26662,11 +26756,8 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   function mkAwlQuiz() {
     const pool = allWords();
     const target = _p(pool);
-    const others = shuffle(pool.filter(x => x.w !== target.w)).slice(0, 3);
-    const opts = shuffle([
-      { t: target.syn, r: true },
-      ...others.map(x => ({ t: x.syn, r: false }))
-    ]);
+    const others = differentChoices(target.syn, [...pool,...AWL_WORDS].filter(x => x.w !== target.w).map(x => x.syn));
+    const opts = shuffle([{ t:target.syn, r:true }, ...others.map(t => ({t, r:false}))]);
     return { target, opts, pick: -1 };
   }
 
@@ -26689,8 +26780,8 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     // 2x AWL Synonym
     const awls = shuffle(AWL_WORDS).slice(0, 2);
     for (const aw of awls) {
-      const others = shuffle(AWL_WORDS.filter(x => x.w !== aw.w)).slice(0, 3);
-      const opts = shuffle([{ t: aw.syn, r: true }, ...others.map(x => ({ t: x.syn, r: false }))]);
+      const others = differentChoices(aw.syn, AWL_WORDS.filter(x => x.w !== aw.w).map(x => x.syn));
+      const opts = shuffle([{ t:aw.syn, r:true }, ...others.map(t => ({t, r:false}))]);
       qs.push({ kind: 'mcq', cat: 'AWL 어휘', key: 'awl:' + aw.w, q: `Which academic synonym best matches <mark>${esc(aw.w)}</mark>?`, ko: `“${aw.ex}”`, opts, why: `${aw.w} = ${aw.ko} (${aw.syn})` });
     }
     // 2x IELTS Listening Dictation (unlimited random)
@@ -27164,7 +27255,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
             .sort((a,b) => (ST.draftTimes?.[b] || 0) - (ST.draftTimes?.[a] || 0))
             .map(k => `<button type="button" class="b s" data-a="eng" data-v="write:${k}">${k.startsWith('dyn_bar') ? '차트' : '에세이'} 이어쓰기 · ${esc(ST.drafts[k].slice(0,32))}</button>`).join('')}
           ${WRITING_PROMPTS.filter(w => tr === 'all' || w.track.toLowerCase() === tr).map(w => {
-            const wc = ((ST.drafts[w.id] || '').trim().split(/\s+/).filter(Boolean)).length;
+            const wc = writingWords(ST.drafts[w.id]).length;
             return `<div class="eng-card">
               <div class="hd2"><span class="eng-tag ${w.track.toLowerCase()}">${w.track}</span><span class="sm mu">${w.minWords}단어+ · ${w.mins}분</span></div>
               <h3>${w.title}</h3>
@@ -27271,7 +27362,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   function renderWriting() {
     const w = writingPrompt();
     const draft = ST.drafts[w.id] || '';
-    const wc = draft.trim() ? draft.trim().split(/\s+/).filter(Boolean).length : 0;
+    const wc = writingWords(draft).length;
     const pct = Math.min(100, Math.round((wc / w.minWords) * 100));
     const tSec = writeTimer ? writeTimer.leftSec : w.mins * 60;
 
@@ -27309,7 +27400,8 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       </div>
 
       <div class="gap" id="writing-feedback">
-      ${writeDiag ? `<div class="eng-card gap eng-diag" role="status">
+      ${writeDiag?.notice ? `<p class="sum sec" role="status">${esc(writeDiag.notice)}</p>` :
+        writeDiag ? `<div class="eng-card gap eng-diag" role="status">
         <div class="hd2"><h3>4영역 루브릭 자동 학술 진단</h3>${writeDiag.rubric ? `<span class="eng-tag ielts">예상 Writing Band ${writeDiag.rubric.band}</span>` : ''}</div>
         ${writeDiag.rubric ? `<div class="eng-stats">
           <div><b>${writeDiag.rubric.ta}</b><span>Task Achievement</span></div>
@@ -27794,7 +27886,8 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
               <div><b>R ${rp.rBand}</b><span>Reading (${rp.rOk}/${rp.rTot})</span></div>
             </div>
           `}
-          ${rp.diag && (fullMock.ans?.wText || '').trim() ? `<div class="row" style="gap:8px;margin-top:4px">
+          ${rp.diag?.notice ? `<p class="sm" role="status">Writing은 0점으로 반영했어요. ${esc(rp.diag.notice)}</p>` : ''}
+          ${rp.diag?.rubric ? `<div class="row" style="gap:8px;margin-top:4px">
             <button type="button" class="b p" data-a="eng" data-v="fmai" ${mockAi?.loading ? 'disabled' : ''}>${mockAi?.loading ? '🤖 AI 채점관 분석 중...' : '🤖 내 모의고사 에세이 AI 정밀 첨삭 받기'}</button>
           </div>` : ''}
           <div class="row" style="gap:8px">
@@ -27905,9 +27998,10 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         </div>`).join('')}
       </div>`;
     } else if (stg.id === 'W') {
-      const wc = (a.wText || '').trim() ? a.wText.trim().split(/\s+/).filter(Boolean).length : 0;
+      const wc = writingWords(a.wText).length;
       body = `<div class="gap">
         <div class="sum sec"><p class="sm"><b>${esc(d.wPrompt.title)}</b></p><p class="sm" lang="en" style="margin-top:4px">${esc(d.wPrompt.prompt)}</p></div>
+        <p class="sm mu" lang="en">Write at least 30 English words to receive a writing score.</p>
         <textarea id="eng-fm-w" rows="10" lang="en" placeholder="Write your academic response here...">${esc(a.wText || '')}</textarea>
         <p class="sm mu" id="eng-fm-wc">Word count: <b>${wc}</b> (Target: ${d.wPrompt.minWords}+ words)</p>
       </div>`;
@@ -28330,7 +28424,8 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       const w = writingPrompt();
       const ta = document.getElementById('eng-ta');
       if (ta) { recordDraft(w.id, ta.value); saveSt(); }
-      writeDiag = analyzeWriting(ST.drafts[w.id] || '', w); markDaily('q3');
+      writeDiag = analyzeWriting(ST.drafts[w.id] || '', w);
+      if (writeDiag.rubric) markDaily('q3');
       renderFn(); return;
     }
     if (cmd === 'wmodel') { writeShowModel = !writeShowModel; const y = window.scrollY; renderFn(); window.scrollTo(0, y); return; }
@@ -28345,6 +28440,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       if (ta) { recordDraft(w.id, ta.value); saveSt(); }
       const essayText = ST.drafts[w.id] || '';
       writeDiag = analyzeWriting(essayText, w);
+      if (writeDiag.notice) { writeAi = null; renderFn(); return; }
       markDaily('q3');
       writeAi = { loading: true, err: '', data: null, id: w.id };
       renderFn();
@@ -28727,7 +28823,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       const list = ST.myWords || [];
       if (list.length < 2) return;
       const qs = shuffle(list).slice(0, 10).map(item => {
-        const others = shuffle([...list.filter(x => x.w !== item.w).map(x => x.def), ...AWL_WORDS.map(a => a.ko)]).filter(Boolean).slice(0, 3);
+        const others = differentChoices(item.def || item.w, [...list.filter(x => x.w !== item.w).map(x => x.def), ...AWL_WORDS.map(a => a.ko)]);
         const opts = shuffle([{ t: item.def || item.w, r: true }, ...others.map(t => ({ t, r: false }))]);
         return { w: item.w, opts: opts.map(o => o.t), a: opts.findIndex(o => o.r) };
       });
@@ -28836,7 +28932,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (ta.id && ta.id.startsWith('eng-ol-')) { olForm[ta.id.slice(7)] = ta.value; olForm.id = ''; olForm.sentMsg = ''; const pre = document.getElementById('eng-ol-out'); if (pre) pre.textContent = buildOutlineText(olForm); return; }
     if (ta.id === 'eng-dict-q') { dictState.q = ta.value; return; }
     if (ta.id && ta.id.startsWith('eng-fm-ld-') && fullMock) { fullMock.ans.lDict[+ta.id.slice(10)] = ta.value; return; }
-    if (ta.id === 'eng-fm-w' && fullMock) { fullMock.ans.wText = ta.value; const el = document.getElementById('eng-fm-wc'); if (el) { const wc = ta.value.trim() ? ta.value.trim().split(/\s+/).filter(Boolean).length : 0; el.innerHTML = `현재 <b>${wc}</b>단어 (권장 ${fullMock.data.wPrompt.minWords}단어 이상)`; } return; }
+    if (ta.id === 'eng-fm-w' && fullMock) { fullMock.ans.wText = ta.value; const el = document.getElementById('eng-fm-wc'); if (el) { const wc = writingWords(ta.value).length; el.innerHTML = `현재 <b>${wc}</b>단어 (권장 ${fullMock.data.wPrompt.minWords}단어 이상)`; } return; }
     if (ta.id === 'eng-fm-sn' && fullMock) { fullMock.ans.spNotes = ta.value; return; }
     if (ta.id === 'eng-pres-note') { presNote = ta.value; return; }
     if (ta.id && ta.id.startsWith('eng-c-')) { citeForm[ta.id.slice(6)] = ta.value; copyMsg = ''; const box = document.querySelector('.eng-diag'); if (box) { const out = buildHarvard(citeForm); const ps = box.querySelectorAll('p[lang="en"]'); if (ps[0]) ps[0].innerHTML = `<b>${esc(out.inText)}</b> 또는 <b>${esc(out.authProm)}</b>`; if (ps[1]) ps[1].innerHTML = out.refHtml; } return; }
@@ -28844,7 +28940,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (ta.id !== 'eng-ta' || ST.mode !== 'write') return;
     recordDraft(w.id, ta.value);
     saveSt();
-    const wc = ta.value.trim() ? ta.value.trim().split(/\s+/).filter(Boolean).length : 0;
+    const wc = writingWords(ta.value).length;
     const el = document.getElementById('eng-wc');
     if (el) el.innerHTML = `<b>${wc}</b> / ${w.minWords} 단어 ${wc >= w.minWords ? '✓ 목표 달성' : ''}`;
     const bar = document.getElementById('eng-wbar');
