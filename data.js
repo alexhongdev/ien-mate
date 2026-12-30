@@ -23281,7 +23281,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
 
 })();
 ;
-/* === ENG_POLISH_V5: EAP & IELTS Complete + Leave Guard + Tab-Close Reset + Harvard Builder + Phrasebank + Daily Quest === */
+/* === ENG_FINAL_V6: EAP & IELTS Complete + Leave Guard + Tab-Close Reset + Harvard Builder + Phrasebank + Daily Quest === */
 (function () {
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -24256,16 +24256,37 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     ]
   };
 
+  function pickBestUKVoice() {
+    try {
+      if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null;
+      const vs = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+      if (!vs.length) return null;
+      const score = v => {
+        const n = (v.name || '') + ' ' + (v.voiceURI || '');
+        const isGB = /^en[-_]GB/i.test(v.lang || '');
+        const isEn = /^en/i.test(v.lang || '');
+        if (!isEn) return -1;
+        let s = isGB ? 100 : 20;
+        if (/Natural|Neural|Online/i.test(n)) s += 80;
+        if (/Sonia|Ryan|Libby|Maisie|Google UK English/i.test(n)) s += 70;
+        if (/Enhanced|Premium|Daniel|Serena|Kate|Martha|Arthur/i.test(n)) s += 55;
+        if (/Compact|eSpeak|Festival/i.test(n)) s -= 40;
+        return s;
+      };
+      const sorted = vs.map(v => ({ v, s: score(v) })).filter(x => x.s >= 0).sort((a, b) => b.s - a.s);
+      return sorted[0]?.v || null;
+    } catch (e) { return null; }
+  }
   function speakUK(text, rate) {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return false;
     try {
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
-      const vs = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-      const gb = vs.find(v => /^en[-_]GB/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang));
+      const gb = pickBestUKVoice();
       if (gb) u.voice = gb;
       u.lang = gb ? gb.lang : 'en-GB';
       u.rate = rate || 0.95;
+      u.pitch = 1.0;
       window.speechSynthesis.speak(u);
       return true;
     } catch (e) { return false; }
@@ -24571,6 +24592,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   const stKey = () => isDev() ? 'oreumak-eng-dev' : 'oreumak-eng';
   // mode는 메모리에만 유지 → 앱/창을 닫고 다시 열면 풀던 영어 세션은 자동 초기화(home)됨
   let curMode = 'home';
+  const CEFR_LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
   function loadSt() {
     const td = todayStr();
     try {
@@ -24598,13 +24620,15 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         mockHist: Array.isArray(o.mockHist) ? o.mockHist.slice(0, 15) : [],
         examDate: typeof o.examDate === 'string' ? o.examDate : '',
         myWords: Array.isArray(o.myWords) ? o.myWords.slice(0, 100) : [],
-        kanGoal: Math.max(1, Math.min(6, +o.kanGoal || 2)),
+        kanGoal: Math.max(1, Math.min(16, +o.kanGoal || 2)),
         kanToday: o.kanToday && o.kanToday.d === td ? o.kanToday : { d: td, n: 0 },
         mockAdapt: o.mockAdapt !== false,
-        vgAdapt: o.vgAdapt !== false
+        vgAdapt: o.vgAdapt !== false,
+        cefrMode: o.cefrMode === 'manual' ? 'manual' : 'auto',
+        cefrManual: CEFR_LEVELS.includes(o.cefrManual) ? o.cefrManual : 'B2'
       };
     } catch (e) {
-      return { track: 'all', mode: curMode, drillId: 'tone', readId: 'vf', writeId: 'ielts_t1', solved: 0, right: 0, drafts: {}, doneDrills: {}, awlOk: {}, goal: { eapCur: 'C', eapTar: 'B', ieltsCur: '5.5', ieltsTar: '6.5' }, wrong: [], mockBest: null, daily: { d: td, q1: 0, q2: 0, q3: 0 }, awlGoal: 15, awlToday: { d: td, n: 0 }, revLock: false, mockHist: [], examDate: '', myWords: [], kanGoal: 2, kanToday: { d: td, n: 0 }, mockAdapt: true, vgAdapt: true };
+      return { track: 'all', mode: curMode, drillId: 'tone', readId: 'vf', writeId: 'ielts_t1', solved: 0, right: 0, drafts: {}, doneDrills: {}, awlOk: {}, goal: { eapCur: 'C', eapTar: 'B', ieltsCur: '5.5', ieltsTar: '6.5' }, wrong: [], mockBest: null, daily: { d: td, q1: 0, q2: 0, q3: 0 }, awlGoal: 15, awlToday: { d: td, n: 0 }, revLock: false, mockHist: [], examDate: '', myWords: [], kanGoal: 2, kanToday: { d: td, n: 0 }, mockAdapt: true, vgAdapt: true, cefrMode: 'auto', cefrManual: 'B2' };
     }
   }
   let ST = loadSt();
@@ -24738,20 +24762,57 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   }
 
   /* ---------- 3C. CEFR ADAPTIVE ENGINE & UNLIMITED PROCEDURAL GENERATORS (NO MEMORISATION!) ---------- */
-  const CEFR_LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+  const CEFR_META = {
+    A1: { idx: 0, rate: 0.76, recTag: 'B1–B2', badge: 'CEFR A1 입문 기초', tip: '듣기 0.76× 천천히 모드! 기초 필수 어휘·기본 문장 구조(A1~A2)부터 차근차근 쌓아 보세요.' },
+    A2: { idx: 1, rate: 0.80, recTag: 'B1–B2', badge: 'CEFR A2 초급 완성', tip: '듣기 0.80× 자동 설정! A2 문법·필수 단어와 B1–B2 입문 독해로 기본기를 단단히 다지세요.' },
+    B1: { idx: 2, rate: 0.86, recTag: 'B1–B2', badge: 'CEFR B1 중급 도약', tip: '듣기 0.86× 추천! B1–B2 지문과 EAP 어조·인용 드릴로 감점 요소를 먼저 잡으세요.' },
+    B2: { idx: 3, rate: 0.95, recTag: 'B2–C1', badge: 'CEFR B2 대학 진학권', tip: '실전 속도(0.95×)에 맞춰 B2–C1 지문, 패러프레이징, 4영역 루브릭 쓰기를 집중 훈련하세요.' },
+    C1: { idx: 4, rate: 1.00, recTag: 'C1–C2', badge: 'CEFR C1 고급 학술권', tip: '원어민 실전 속도(1.00×)! C1 도치·가정법·추론 독해와 하프/풀타임 마라톤으로 Band 7.5+를 굳히세요.' },
+    C2: { idx: 5, rate: 1.05, recTag: 'C1–C2', badge: 'CEFR C2 최상위 마스터', tip: '고속 실전(1.05×)! C2 고급 학술 문체·비판적 추론·무제한 랜덤 고난도 지문으로 만점에 도전하세요.' }
+  };
+  function bandToCefrCode(b) {
+    if (b <= 3.0) return 'A1';
+    if (b <= 4.0) return 'A2';
+    if (b <= 5.0) return 'B1';
+    if (b <= 6.5) return 'B2';
+    if (b <= 7.5) return 'C1';
+    return 'C2';
+  }
   function cefrProfile() {
-    const g = ST.goal || {};
+    if (ST.cefrMode === 'manual' && CEFR_META[ST.cefrManual]) {
+      const code = ST.cefrManual, m = CEFR_META[code];
+      return { cefr: `CEFR ${code}`, code, ...m, mode: 'manual', trust: '직접 선택함', trustColor: '#2563eb' };
+    }
+    const g = ST.goal || {}, hist = ST.mockHist || [];
     const ic = g.ieltsCur, ec = g.eapCur;
     const band = ic && ic !== '?' ? parseFloat(ic) : null;
     const eapMap = { 'U': 3.0, 'E': 4.0, 'D': 5.0, 'C': 5.5, 'B': 6.5, 'A': 7.5, 'A*': 8.5 };
-    const b = band != null && !isNaN(band) ? band : (ec && ec !== '?' && eapMap[ec] ? eapMap[ec] : null);
-    if (b == null) return { cefr: 'CEFR B2 (기본)', code: 'B2', idx: 3, rate: 0.92, recTag: 'B2', badge: '레벨 미설정 · B2 기본', tip: '목표 설정에서 현재 IELTS/EAP 점수를 고르면 CEFR A1~C2 6단계 맞춤 난이도로 자동 조절돼요!' };
-    if (b <= 3.0) return { cefr: 'CEFR A1', code: 'A1', idx: 0, rate: 0.76, recTag: 'B1–B2', badge: 'CEFR A1 입문 기초', tip: '듣기 0.76× 천천히 모드! 기초 필수 어휘·기본 문장 구조(A1~A2)부터 차근차근 쌓아 보세요.' };
-    if (b <= 4.0) return { cefr: 'CEFR A2', code: 'A2', idx: 1, rate: 0.80, recTag: 'B1–B2', badge: 'CEFR A2 초급 완성', tip: '듣기 0.80× 자동 설정! A2 문법·필수 단어와 B1–B2 입문 독해로 기본기를 단단히 다지세요.' };
-    if (b <= 5.0) return { cefr: 'CEFR B1', code: 'B1', idx: 2, rate: 0.86, recTag: 'B1–B2', badge: 'CEFR B1 중급 도약', tip: '듣기 0.86× 추천! B1–B2 지문과 EAP 어조·인용 드릴로 감점 요소를 먼저 잡으세요.' };
-    if (b <= 6.5) return { cefr: 'CEFR B2', code: 'B2', idx: 3, rate: 0.95, recTag: 'B2–C1', badge: 'CEFR B2 대학 진학권', tip: '실전 속도(0.95×)에 맞춰 B2–C1 지문, 패러프레이징, 4영역 루브릭 쓰기를 집중 훈련하세요.' };
-    if (b <= 7.5) return { cefr: 'CEFR C1', code: 'C1', idx: 4, rate: 1.00, recTag: 'C1–C2', badge: 'CEFR C1 고급 학술권', tip: '원어민 실전 속도(1.00×)! C1 도치·가정법·추론 독해와 하프/풀타임 마라톤으로 Band 7.5+를 굳히세요.' };
-    return { cefr: 'CEFR C2', code: 'C2', idx: 5, rate: 1.05, recTag: 'C1–C2', badge: 'CEFR C2 최상위 마스터', tip: '고속 실전(1.05×)! C2 고급 학술 문체·비판적 추론·무제한 랜덤 고난도 지문으로 만점에 도전하세요.' };
+    const inputB = band != null && !isNaN(band) ? band : (ec && ec !== '?' && eapMap[ec] ? eapMap[ec] : null);
+    // Extract recent real test scores from mockHist (Band or %)
+    const testBands = hist.slice(0, 5).map(h => {
+      const mb = /Band\s*([\d.]+)/i.exec(h.score || '');
+      if (mb) return parseFloat(mb[1]);
+      const mp = /(\d+)%/.exec(h.score || '');
+      if (mp) { const p = parseInt(mp[1], 10); return p >= 90 ? 8.0 : p >= 78 ? 7.0 : p >= 65 ? 6.0 : p >= 50 ? 5.0 : p >= 35 ? 4.0 : 3.0; }
+      return null;
+    }).filter(x => x != null && !isNaN(x));
+    let finalB = inputB, trust = '신뢰도 낮음 (임시 추정 · 시험 2회 이상 권장)', trustColor = '#b45309';
+    if (testBands.length >= 2) {
+      const avgT = testBands.reduce((a, b) => a + b, 0) / testBands.length;
+      finalB = inputB != null ? (avgT * 0.7 + inputB * 0.3) : avgT;
+      trust = `신뢰도 높음 (최근 시험 ${testBands.length}회 실측 반영)`;
+      trustColor = '#15803d';
+    } else if (testBands.length === 1) {
+      finalB = inputB != null ? (testBands[0] * 0.5 + inputB * 0.5) : testBands[0];
+      trust = '신뢰도 보통 (시험 1회 + 입력 점수 기반)';
+      trustColor = '#0369a1';
+    } else if (inputB != null) {
+      trust = '신뢰도 보통 (직접 입력한 IELTS/EAP 점수 기반)';
+      trustColor = '#0369a1';
+    }
+    const code = finalB != null ? bandToCefrCode(finalB) : 'B2';
+    const m = CEFR_META[code];
+    return { cefr: `CEFR ${code}`, code, ...m, mode: 'auto', trust, trustColor };
   }
   function isAdaptOn(kind) {
     if (kind === 'vg') return ST.vgAdapt !== false;
@@ -24962,7 +25023,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
 
   /* ---------- 3F. ENGLISH 25-MIN = 1 KAN + 5-MIN REST POMODORO SYSTEM ---------- */
   var kanTmr = { phase: 'study', leftSec: 1500, running: false, tid: null };
-  function getKanGoal() { return Math.max(1, Math.min(6, Number(ST.kanGoal) || 2)); }
+  function getKanGoal() { return Math.max(1, Math.min(16, Number(ST.kanGoal) || 2)); }
   function getKanDone() {
     if (!ST.kanToday || ST.kanToday.d !== todayStr()) ST.kanToday = { d: todayStr(), n: 0 };
     return ST.kanToday.n || 0;
@@ -25317,7 +25378,6 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
           ${vgSes.qs.map((q, qi) => `<div class="sum sec gap">
             <div class="hd2"><span class="eng-tag eap">Q${qi + 1} · ${esc(q.cat)}</span></div>
             <p class="sm" lang="en" style="white-space:pre-line"><b>${esc(q.q)}</b></p>
-            <p class="sm mu">${esc(q.ko)}</p>
             <div class="opt">${q.opts.map((o, oi) => `<button type="button" data-a="eng" data-v="vgex:${qi}:${oi}" lang="en" aria-pressed="${vgSes.ans[qi] === oi}" class="${vgSes.ans[qi] === oi ? 'r' : ''}">${esc(o)}</button>`).join('')}</div>
           </div>`).join('')}
           <button type="button" class="b p" data-a="eng" data-v="vgsubmit">답안 제출하고 채점하기 (${doneCnt}/${vgSes.qs.length})</button>
@@ -25560,8 +25620,8 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       const spCnt = a.spChecks.filter(Boolean).length;
       const sBand = spCnt >= 4 ? '7.5' : spCnt === 3 ? '7.0' : spCnt === 2 ? '6.5' : spCnt === 1 ? '5.5' : '5.0';
       const overall = calcBand(lBand, rBand, wBand, sBand);
-      fullMock.report = { title: fullMock.kind === 'ielts_full' ? 'IELTS 풀타임(2시간 40분) 실전 성적표' : fullMock.kind === 'ielts_half' ? 'IELTS 하프(1시간 20분) 실전 성적표' : 'IELTS 4영역 실전 모의 성적표', lOk, rOk, rTot, lBand, rBand, wBand, sBand, overall, eap: bandToEap(overall), diag };
-      pushMockHist({ d: todayStr(), type: fullMock.kind === 'ielts_full' ? 'IELTS 풀타임(2h40m)' : fullMock.kind === 'ielts_half' ? 'IELTS 하프(1h20m)' : 'IELTS 4영역', score: `Band ${overall}`, detail: `L ${lBand} · R ${rBand} · W ${wBand} · S ${sBand}` });
+      fullMock.report = { title: fullMock.kind === 'ielts_full' ? 'IELTS 풀타임(2시간 40분) 실전 성적표' : fullMock.kind === 'ielts_half' ? 'IELTS 하프(1시간 20분) 실전 성적표' : 'IELTS 4영역 30분 압축 성적표', lOk, rOk, rTot, lBand, rBand, wBand, sBand, overall, eap: bandToEap(overall), diag };
+      pushMockHist({ d: todayStr(), type: fullMock.kind === 'ielts_full' ? 'IELTS 풀타임(2h40m)' : fullMock.kind === 'ielts_half' ? 'IELTS 하프(1h20m)' : 'IELTS 30분 압축', score: `Band ${overall}`, detail: `L ${lBand} · R ${rBand} · W ${wBand} · S ${sBand}` });
       markDaily('q2'); markDaily('q3');
       return;
     }
@@ -25581,7 +25641,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     const totalPct = Math.min(100, part1Pct + part2Pct);
     const grade = pctToEapGrade(totalPct);
     fullMock.report = { title: fullMock.kind === 'eap_full' ? 'NCUK EAP 풀타임(4시간) 실전 성적표' : 'NCUK EAP 내신 종합 모의 성적표', eOk, eTot: d.eapQs.length, part1Pct, part2Pct, totalPct, grade, diag };
-    pushMockHist({ d: todayStr(), type: fullMock.kind === 'eap_full' ? 'NCUK EAP 풀타임(4h)' : fullMock.kind === 'eap_half' ? 'NCUK EAP 하프(2h)' : 'NCUK EAP 종합', score: `${totalPct}% (${grade})`, detail: `객관식 ${eOk}/${d.eapQs.length} · 에세이 ${part2Pct}/40점` });
+    pushMockHist({ d: todayStr(), type: fullMock.kind === 'eap_full' ? 'NCUK EAP 풀타임(4h)' : fullMock.kind === 'eap_half' ? 'NCUK EAP 하프(2h)' : 'NCUK EAP 15분 압축', score: `${totalPct}% (${grade})`, detail: `객관식 ${eOk}/${d.eapQs.length} · 에세이 ${part2Pct}/40점` });
     markDaily('q1'); markDaily('q3');
   }
   function setGoal(k, val) {
@@ -25998,7 +26058,17 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
           <button type="button" class="b s" data-a="eng" data-v="goal">목표 설정</button>
         </div>
         ${(() => { const dd = ddayInfo(); return dd ? `<div class="eng-goal-bar"><span class="sm">🗓 <b>영어 시험 ${dd.label}</b> (${esc(ST.examDate)}) · ${esc(dd.tip)}</span></div>` : ''; })()}
-        ${(() => { const cf = cefrProfile(); return `<div class="eng-goal-bar"><span class="sm">🧭 <span class="eng-tag eap">${esc(cf.cefr)}</span> <b>${esc(cf.badge)}</b> · ${esc(cf.tip)}</span></div>`; })()}
+        ${(() => { const cf = cefrProfile(); return `<div class="eng-daily" style="gap:6px">
+          <div class="hd2">
+            <span class="sm">🧭 <span class="eng-tag eap">${esc(cf.cefr)}</span> <b>${esc(cf.badge)}</b> · <span style="color:${cf.trustColor};font-weight:600">${esc(cf.trust)}</span></span>
+            <div class="row" style="gap:4px">
+              <button type="button" class="chip" data-a="eng" data-v="cefrmode:auto" aria-pressed="${cf.mode === 'auto'}">자동 측정</button>
+              <button type="button" class="chip" data-a="eng" data-v="cefrmode:manual" aria-pressed="${cf.mode === 'manual'}">직접 선택</button>
+            </div>
+          </div>
+          ${cf.mode === 'manual' ? `<div class="row" style="gap:4px;margin-top:4px">${CEFR_LEVELS.map(lv => `<button type="button" class="chip" data-a="eng" data-v="cefrset:${lv}" aria-pressed="${cf.code === lv}">${lv}</button>`).join('')}</div>` : ''}
+          <p class="sm mu" style="margin-top:4px">${esc(cf.tip)}</p>
+        </div>`; })()}
         <div class="eng-daily" style="border-color:rgba(37,99,235,.32)">
           <div class="hd2">
             <span class="sm"><b>🧱 영어 25분=1칸 공부 (${getKanDone()}/${getKanGoal()}칸)</b> <span class="mu">· 25분 집중 + 5분 휴식</span></span>
@@ -26035,6 +26105,12 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
             <h3>Oxford 영영사전 &amp; 단어장</h3>
             <p class="sm mu">앱 안에서 IPA 발음·영영 뜻·예문을 찾고 내 단어장에 저장하거나 원클릭으로 Oxford Learner's Dictionary를 열어요</p>
             <button type="button" class="b p" data-a="eng" data-v="dict">사전 검색 열기</button>
+          </div>
+          <div class="eng-card">
+            <div class="hd2"><span class="eng-tag ielts">영어 전용</span><span class="sm mu">${(ST.myWords || []).length}단어 저장됨</span></div>
+            <h3>내 영어 단어장 (My Vocab)</h3>
+            <p class="sm mu">사전에서 저장하거나 직접 추가한 나만의 영어 단어장! 발음 듣기·Oxford 링크·맞춤 퀴즈 지원</p>
+            <button type="button" class="b p" data-a="eng" data-v="mywords">내 단어장 열기</button>
           </div>
           <div class="eng-card">
             <div class="hd2"><span class="eng-tag eap">EAP 과제 필수</span><span class="sm mu">원클릭 복사</span></div>
@@ -26094,6 +26170,30 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       </div>
 
       <div class="gap">
+        <div class="hd2"><h2>AWL 핵심 학술 단어 &amp; 패러프레이징</h2><span class="sm mu">EAP 에세이 · IELTS Band 7+ 필수 어휘 ${AWL_WORDS.length}개</span></div>
+        <div class="eng-grid">
+          <div class="eng-card">
+            <div class="hd2"><span class="eng-tag eap">AWL 카드</span><span class="sm mu">${Object.keys(ST.awlOk || {}).length}/${AWL_WORDS.length} 암기</span></div>
+            <h3>학술 단어 플래시카드</h3>
+            <p class="sm mu">영국식 발음 + 한국어 뜻 + 학술 동의어(Paraphrase) + 예문까지 한 번에 외우기</p>
+            <button type="button" class="b p" data-a="eng" data-v="awl:card">플래시카드 시작</button>
+          </div>
+          <div class="eng-card">
+            <div class="hd2"><span class="eng-tag ielts">Paraphrase</span><span class="sm mu">무제한 랜덤 퀴즈</span></div>
+            <h3>학술 동의어 매칭 퀴즈</h3>
+            <p class="sm mu">IELTS Reading·Writing 핵심인 학술 동의어 짝을 무한 랜덤으로 훈련해요</p>
+            <button type="button" class="b p" data-a="eng" data-v="awl:quiz">동의어 퀴즈 풀기</button>
+          </div>
+          <div class="eng-card">
+            <div class="hd2"><span class="eng-tag eap">Oxford 연동</span><span class="sm mu">무료 영영사전</span></div>
+            <h3>영영사전 &amp; Oxford 빠른 검색</h3>
+            <p class="sm mu">앱 안에서 IPA 발음·영영 뜻·예문을 즉시 찾고, 원클릭으로 Oxford Learner's Dictionary까지 바로 열어요</p>
+            <button type="button" class="b p" data-a="eng" data-v="dict">사전 검색 열기</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="gap">
         <div class="hd2"><h2>독립 단어 · 문법 시험 &amp; 약점 처방</h2><span class="sm mu">CEFR A1~C2 맞춤 ON/OFF · 퀴즈형 vs 실전 시험형</span></div>
         <div class="eng-goal-bar">
           <span class="sm">🎚 단어·문법 난이도: <b>${isAdaptOn('vg') ? `${esc(cefrProfile().cefr)} 맞춤 ON` : 'A1~C2 전 레벨 랜덤 (맞춤 OFF)'}</b></span>
@@ -26117,30 +26217,6 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
             <h3>내 수준 약점 맞춤 6문제</h3>
             <p class="sm mu">어휘·문법·EAP 어조·Harvard 인용·패러프레이징을 내 CEFR 레벨에 맞춰 매번 새로 6문제 조합해요</p>
             <button type="button" class="b p" data-a="eng" data-v="vgstart:smart:quiz:0">🎯 약점 6문제 바로 풀기</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="gap">
-        <div class="hd2"><h2>AWL 핵심 학술 단어 &amp; 패러프레이징</h2><span class="sm mu">EAP 에세이 · IELTS Band 7+ 필수 어휘 ${AWL_WORDS.length}개</span></div>
-        <div class="eng-grid">
-          <div class="eng-card">
-            <div class="hd2"><span class="eng-tag eap">AWL 카드</span><span class="sm mu">${Object.keys(ST.awlOk || {}).length}/${AWL_WORDS.length} 암기</span></div>
-            <h3>학술 단어 플래시카드</h3>
-            <p class="sm mu">영국식 발음 + 한국어 뜻 + 학술 동의어(Paraphrase) + 예문까지 한 번에 외우기</p>
-            <button type="button" class="b p" data-a="eng" data-v="awl:card">플래시카드 시작</button>
-          </div>
-          <div class="eng-card">
-            <div class="hd2"><span class="eng-tag ielts">Paraphrase</span><span class="sm mu">무제한 랜덤 퀴즈</span></div>
-            <h3>학술 동의어 매칭 퀴즈</h3>
-            <p class="sm mu">IELTS Reading·Writing 핵심인 학술 동의어 짝을 무한 랜덤으로 훈련해요</p>
-            <button type="button" class="b p" data-a="eng" data-v="awl:quiz">동의어 퀴즈 풀기</button>
-          </div>
-          <div class="eng-card">
-            <div class="hd2"><span class="eng-tag eap">Oxford 연동</span><span class="sm mu">무료 영영사전</span></div>
-            <h3>영영사전 &amp; Oxford 빠른 검색</h3>
-            <p class="sm mu">앱 안에서 IPA 발음·영영 뜻·예문을 즉시 찾고, 원클릭으로 Oxford Learner's Dictionary까지 바로 열어요</p>
-            <button type="button" class="b p" data-a="eng" data-v="dict">사전 검색 열기</button>
           </div>
         </div>
       </div>
@@ -26718,13 +26794,13 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         <div class="eng-grid">
           <div class="eng-card">
             <div class="hd2"><span class="eng-tag ielts">IELTS 풀 4영역</span><span class="sm mu">L·R·W·S · 약 34분</span></div>
-            <h3>IELTS 4영역 실전 모의시험</h3>
+            <h3>IELTS 4영역 30분 압축 모의시험</h3>
             <p class="sm mu">1교시 Listening → 2교시 Reading → 3교시 Writing → 4교시 Speaking을 순서대로 보고 공식 4영역 Band 성적표 발급</p>
             <button type="button" class="b p" data-a="eng" data-v="fmstart:full4">4영역 풀 모의 시작</button>
           </div>
           <div class="eng-card">
             <div class="hd2"><span class="eng-tag eap">NCUK EAP 내신</span><span class="sm mu">2교시 · 약 16분</span></div>
-            <h3>NCUK EAP 내신 종합 모의시험</h3>
+            <h3>NCUK EAP 15분 압축 모의시험</h3>
             <p class="sm mu">Part 1 학술 어조·Harvard 인용·패러프레이징 9문항(60%) + Part 2 EAP 미니 에세이(40%) → 백분율 및 A*~U 등급 산출</p>
             <button type="button" class="b p" data-a="eng" data-v="fmstart:eapmock">EAP 종합 모의 시작</button>
           </div>
@@ -26844,13 +26920,13 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     let body = '';
     if (stg.id === 'L') {
       body = `<div class="gap">
-        <h3>Part A · 영국식 받아쓰기 (2문항)</h3>
+        <h3>Section 1 · Dictation (2 Questions)</h3>
         ${d.lItems.map((it, i) => `<div class="sum sec gap">
           <div class="hd2"><span class="eng-tag ielts">${esc(it.kind)}</span><button type="button" class="b s p" data-a="eng" data-v="fmlplay:${i}">🔊 음성 듣기</button></div>
-          <p class="sm">${esc(it.prompt)}</p>
-          <input id="eng-fm-ld-${i}" type="text" lang="en" autocomplete="off" placeholder="들은 내용을 입력하세요" value="${esc(a.lDict[i] || '')}" style="padding:10px 12px;border-radius:10px;border:1.5px solid var(--ln,rgba(128,128,128,.28));background:transparent;color:inherit">
+          <p class="sm" lang="en">Listen carefully and type the exact detail you hear.</p>
+          <input id="eng-fm-ld-${i}" type="text" lang="en" autocomplete="off" placeholder="Type your answer in English..." value="${esc(a.lDict[i] || '')}" style="padding:10px 12px;border-radius:10px;border:1.5px solid var(--ln,rgba(128,128,128,.28));background:transparent;color:inherit">
         </div>`).join('')}
-        <h3>Part B · 대학 강의 이해 (2문항)</h3>
+        <h3>Section 2 · Academic Lecture Comprehension (2 Questions)</h3>
         ${d.lecs.map((lc, i) => `<div class="sum sec gap">
           <div class="hd2"><span class="eng-tag eap">${esc(lc.title)}</span><button type="button" class="b s p" data-a="eng" data-v="fmlecplay:${i}">🔊 강의 듣기</button></div>
           <p class="sm" lang="en"><b>${esc(lc.q)}</b></p>
@@ -26878,28 +26954,27 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         ${d.eapQs.map((q, qi) => `<div class="sum sec gap">
           <span class="eng-tag eap">${esc(q.cat)}</span>
           <p class="sm" lang="en"><b>Q${qi + 1}. ${q.q}</b></p>
-          <p class="sm mu">${esc(q.ko)}</p>
           <div class="opt">${q.opts.map((o, oi) => `<button type="button" data-a="eng" data-v="fmeappick:${qi}:${oi}" lang="en" aria-pressed="${a.eapPick[qi] === oi}" class="${a.eapPick[qi] === oi ? 'r' : ''}">${esc(o.t)}</button>`).join('')}</div>
         </div>`).join('')}
       </div>`;
     } else if (stg.id === 'W') {
       const wc = (a.wText || '').trim() ? a.wText.trim().split(/\s+/).filter(Boolean).length : 0;
       body = `<div class="gap">
-        <div class="sum sec"><p class="sm"><b>${esc(d.wPrompt.title)}</b></p><p class="sm" lang="en" style="margin-top:4px">${esc(d.wPrompt.prompt)}</p><p class="sm mu" style="margin-top:4px">${esc(d.wPrompt.ko)}</p></div>
+        <div class="sum sec"><p class="sm"><b>${esc(d.wPrompt.title)}</b></p><p class="sm" lang="en" style="margin-top:4px">${esc(d.wPrompt.prompt)}</p></div>
         <textarea id="eng-fm-w" rows="10" lang="en" placeholder="Write your academic response here...">${esc(a.wText || '')}</textarea>
-        <p class="sm mu" id="eng-fm-wc">현재 <b>${wc}</b>단어 (권장 ${d.wPrompt.minWords}단어 이상)</p>
+        <p class="sm mu" id="eng-fm-wc">Word count: <b>${wc}</b> (Target: ${d.wPrompt.minWords}+ words)</p>
       </div>`;
     } else if (stg.id === 'S') {
-      const rubrics = ['2분 가까이 막히지 않고 이어서 말했어요 (Fluency)', '학술/주제 어휘와 동의어를 다양하게 썼어요 (Lexical)', '복문·시제·연결어를 자연스럽게 썼어요 (Grammar)', '발음과 억양이 또렷했어요 (Pronunciation)'];
+      const rubrics = ['Fluency & Coherence (spoke continuously near 2 minutes)', 'Lexical Resource (used academic & topic-specific vocabulary)', 'Grammatical Range & Accuracy (complex structures & tenses)', 'Pronunciation (clear articulation & natural intonation)'];
       body = `<div class="gap">
         <div class="sum sec gap">
           <span class="eng-tag ielts">IELTS Speaking Part 2 Cue Card</span>
           <p lang="en"><b>${esc(d.spItem.q)}</b></p>
           <ul class="sm" lang="en">${d.spItem.bullets.map(b => `<li>${esc(b)}</li>`).join('')}</ul>
         </div>
-        <label class="f">1분 메모장 (키워드만 간단히)<textarea id="eng-fm-sn" rows="3" lang="en">${esc(a.spNotes || '')}</textarea></label>
+        <label class="f">1-Minute Preparation Notes (keywords only)<textarea id="eng-fm-sn" rows="3" lang="en">${esc(a.spNotes || '')}</textarea></label>
         <div class="gap" style="gap:6px">
-          <p class="sm"><b>말하기 자가 채점 체크 (4항목 → 예상 Band 반영)</b></p>
+          <p class="sm"><b>Speaking Self-Assessment Checklist (4 Criteria)</b></p>
           ${rubrics.map((lb, ri) => `<button type="button" class="chip" data-a="eng" data-v="fmspck:${ri}" aria-pressed="${!!a.spChecks[ri]}">${a.spChecks[ri] ? '✓ ' : '○ '}${lb}</button>`).join('')}
         </div>
       </div>`;
@@ -27126,6 +27201,69 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     </section>`;
   }
 
+
+  let myWordQuiz = null; // { qs, i, pick, right }
+  function renderMyWords() {
+    const list = ST.myWords || [];
+    if (myWordQuiz) {
+      const q = myWordQuiz.qs[myWordQuiz.i];
+      if (!q) {
+        return `<section class="w gap eng-wrap">
+          <div class="hd2"><button type="button" class="b s" data-a="eng" data-v="mywords">← 내 단어장</button><span class="sm mu">복습 완료</span></div>
+          <div class="eng-card gap">
+            <span class="eng-tag eap">내 단어장 퀴즈 완료</span>
+            <h2>${myWordQuiz.right} / ${myWordQuiz.qs.length} 정답!</h2>
+            <div class="row" style="gap:8px"><button type="button" class="b p" data-a="eng" data-v="mwquiz">다시 풀기</button><button type="button" class="b" data-a="eng" data-v="mywords">단어장 목록</button></div>
+          </div>
+        </section>`;
+      }
+      const done = myWordQuiz.pick >= 0, ok = done && myWordQuiz.pick === q.a;
+      return `<section class="w gap eng-wrap">
+        <div class="hd2"><button type="button" class="b s" data-a="eng" data-v="mywords">← 내 단어장</button><span class="sm mu">${myWordQuiz.i + 1}/${myWordQuiz.qs.length}</span></div>
+        <div class="eng-card gap">
+          <div class="hd2"><span class="eng-tag ielts">내 단어장 테스트</span><button type="button" class="b s" data-a="eng" data-v="mwspeak:${encodeURIComponent(q.w)}">🔊 발음</button></div>
+          <h2 lang="en">${esc(q.w)}</h2>
+          <p class="sm mu">가장 알맞은 뜻을 고르세요.</p>
+          <div class="opt">${q.opts.map((o, oi) => `<button type="button" data-a="eng" data-v="mwpick:${oi}"${done ? ' disabled' : ''} class="${done ? (oi === q.a ? 'r' : myWordQuiz.pick === oi ? 'x' : '') : ''}">${esc(o)}</button>`).join('')}</div>
+          ${done ? `<div class="ans ${ok ? 'r' : 'x'}"><p><b>${ok ? '정답이에요!' : `정답: ${esc(q.opts[q.a])}`}</b></p></div><button type="button" class="b p" data-a="eng" data-v="mwnext">다음 단어 →</button>` : ''}
+        </div>
+      </section>`;
+    }
+    return `<section class="w gap eng-wrap">
+      <div class="hd2">
+        <button type="button" class="b s" data-a="enghome">← 영어 홈</button>
+        <div class="row" style="gap:6px">
+          <button type="button" class="b s" data-a="eng" data-v="dict">🔍 사전에서 추가</button>
+          <button type="button" class="b s p" data-a="eng" data-v="mwquiz"${list.length < 2 ? ' disabled' : ''}>🎯 내 단어장 퀴즈 (${list.length})</button>
+        </div>
+      </div>
+      <div class="eng-card gap">
+        <div class="hd2"><span class="eng-tag ielts">영어 전용 단어장</span><span class="sm mu">총 ${list.length}단어 저장됨 (IFY 용어 탭과 완전 분리)</span></div>
+        <h2>내 영어 단어장 (My Vocabulary)</h2>
+        <p class="sm mu">Oxford 영영사전에서 저장한 단어와 직접 추가한 단어가 여기 모여요. 구글 클라우드에도 자동 백업돼요.</p>
+        <div class="row" style="gap:8px;flex-wrap:wrap">
+          <input id="eng-mw-w" type="text" lang="en" placeholder="영어 단어 (예: mitigate)" style="flex:1 1 150px;padding:9px 12px;border-radius:10px;border:1.5px solid var(--ln,rgba(128,128,128,.28));background:transparent;color:inherit">
+          <input id="eng-mw-d" type="text" placeholder="뜻 / 메모 (예: 완화하다)" style="flex:2 1 200px;padding:9px 12px;border-radius:10px;border:1.5px solid var(--ln,rgba(128,128,128,.28));background:transparent;color:inherit">
+          <button type="button" class="b p" data-a="eng" data-v="mwadd">+ 직접 추가</button>
+        </div>
+      </div>
+      ${list.length ? `<div class="gap">
+        ${list.map((it, idx) => `<div class="eng-card" style="gap:6px">
+          <div class="hd2">
+            <div><b lang="en" style="font-size:17px">${esc(it.w)}</b> ${it.pos ? `<span class="eng-tag eap">${esc(it.pos)}</span>` : ''}</div>
+            <div class="row" style="gap:6px">
+              <button type="button" class="b s" data-a="eng" data-v="mwspeak:${encodeURIComponent(it.w)}">🔊</button>
+              <a class="b s" href="${oxfordUrl(it.w)}" target="_blank" rel="noopener">Oxford ↗</a>
+              <button type="button" class="b s" data-a="eng" data-v="mwdel:${idx}">삭제</button>
+            </div>
+          </div>
+          <p class="sm">${esc(it.def || '')}</p>
+          ${it.ex ? `<p class="sm mu" lang="en">ex) ${esc(it.ex)}</p>` : ''}
+        </div>`).join('')}
+      </div>` : `<div class="eng-card"><p class="sm mu">아직 저장된 단어가 없어요. 위 입력칸에 직접 추가하거나 <b>Oxford 영영사전</b>에서 검색 후 '+ 내 단어장에 저장'을 눌러 보세요!</p></div>`}
+    </section>`;
+  }
+
   function view() {
     ST = loadSt();
     if (ST.mode === 'drill') return renderDrill();
@@ -27147,6 +27285,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (ST.mode === 'fullmock') return renderFullMock();
     if (ST.mode === 'pres') return renderPres();
     if (ST.mode === 'vgexam') return renderVgExam();
+    if (ST.mode === 'mywords') return renderMyWords();
     return renderHome();
   }
 
@@ -27462,14 +27601,53 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       return;
     }
     if (cmd === 'mockhub') { stopTimer(); setMode('mockhub'); renderFn(); scrollTo(0, 0); return; }
-            if (cmd === 'kangoal') { ST.kanGoal = Math.max(1, Math.min(6, getKanGoal() + (parseInt(parts[1], 10) || 0))); saveSt(); renderFn(); return; }
+            if (cmd === 'kangoal') { ST.kanGoal = Math.max(1, Math.min(16, getKanGoal() + (parseInt(parts[1], 10) || 0))); saveSt(); renderFn(); return; }
     if (cmd === 'kantoggle') { toggleKanTimer(renderFn); return; }
     if (cmd === 'kanskiprest') { stopKanTimer(); kanTmr.phase = 'study'; kanTmr.leftSec = 1500; renderFn(); return; }
     if (cmd === 'kanplus') { addKanDone(1); renderFn(); return; }
     if (cmd === 'kanreset') { stopKanTimer(); kanTmr.phase = 'study'; kanTmr.leftSec = 1500; renderFn(); return; }
     if (cmd === 'fmskipprep') { if (fullMock && fullMock.onPrep) { fullMock.onPrep = false; fullMock.leftSec = fullMock.stages[0].sec; renderFn(); scrollTo(0, 0); } return; }
-    if (cmd === 'mockadapt') { ST.mockAdapt = !isAdaptOn('mock'); saveSt(); renderFn(); return; }
-    if (cmd === 'vgadapt') { ST.vgAdapt = !isAdaptOn('vg'); saveSt(); renderFn(); return; }
+    if (cmd === 'mockadapt') { ST = loadSt(); ST.mockAdapt = !isAdaptOn('mock'); saveSt(); renderFn(); return; }
+    if (cmd === 'vgadapt') { ST = loadSt(); ST.vgAdapt = !isAdaptOn('vg'); saveSt(); renderFn(); return; }
+    if (cmd === 'cefrmode') { ST = loadSt(); ST.cefrMode = parts[1] === 'manual' ? 'manual' : 'auto'; saveSt(); renderFn(); return; }
+    if (cmd === 'cefrset') { ST = loadSt(); if (CEFR_LEVELS.includes(parts[1])) { ST.cefrMode = 'manual'; ST.cefrManual = parts[1]; saveSt(); } renderFn(); return; }
+    if (cmd === 'mywords') { stopTimer(); myWordQuiz = null; setMode('mywords'); saveSt(); renderFn(); scrollTo(0, 0); return; }
+    if (cmd === 'mwspeak') { speakUK(decodeURIComponent(parts.slice(1).join(':') || ''), cefrProfile().rate); return; }
+    if (cmd === 'mwadd') {
+      const wEl = document.getElementById('eng-mw-w'), dEl = document.getElementById('eng-mw-d');
+      const w = (wEl?.value || '').trim(), d = (dEl?.value || '').trim();
+      if (w) {
+        ST = loadSt();
+        ST.myWords = [{ w, pos: '', def: d || '(직접 추가)', ex: '' }, ...(ST.myWords || []).filter(x => (x.w || '').toLowerCase() !== w.toLowerCase())].slice(0, 100);
+        saveSt(); renderFn();
+      }
+      return;
+    }
+    if (cmd === 'mwdel') {
+      ST = loadSt();
+      const idx = parseInt(parts[1], 10);
+      if (!isNaN(idx)) { ST.myWords = (ST.myWords || []).filter((_, i) => i !== idx); saveSt(); renderFn(); }
+      return;
+    }
+    if (cmd === 'mwquiz') {
+      ST = loadSt();
+      const list = ST.myWords || [];
+      if (list.length < 2) return;
+      const qs = shuffle(list).slice(0, 10).map(item => {
+        const others = shuffle([...list.filter(x => x.w !== item.w).map(x => x.def), ...AWL_WORDS.map(a => a.ko)]).filter(Boolean).slice(0, 3);
+        const opts = shuffle([{ t: item.def || item.w, r: true }, ...others.map(t => ({ t, r: false }))]);
+        return { w: item.w, opts: opts.map(o => o.t), a: opts.findIndex(o => o.r) };
+      });
+      myWordQuiz = { qs, i: 0, pick: -1, right: 0 };
+      setMode('mywords'); renderFn(); scrollTo(0, 0); return;
+    }
+    if (cmd === 'mwpick') {
+      if (!myWordQuiz || myWordQuiz.pick >= 0) return;
+      myWordQuiz.pick = +parts[1];
+      if (myWordQuiz.pick === myWordQuiz.qs[myWordQuiz.i].a) myWordQuiz.right++;
+      renderFn(); return;
+    }
+    if (cmd === 'mwnext') { if (myWordQuiz) { myWordQuiz.i++; myWordQuiz.pick = -1; renderFn(); } return; }
     if (cmd === 'vgstart') { startVg(parts[1] || 'vocab', parts[2] || 'quiz', parts[3] === '1', renderFn); renderFn(); scrollTo(0, 0); return; }
     if (cmd === 'vgskipprep') { if (vgSes && vgSes.onPrep) { vgSes.onPrep = false; vgSes.leftSec = vgSes.examSec; renderFn(); scrollTo(0, 0); } return; }
     if (cmd === 'vgtoggle') { ST.vgAdapt = !isAdaptOn('vg'); saveSt(); if (vgSes) { vgSes.adapt = isAdaptOn('vg'); vgSes.qs[vgSes.i] = vgSes.domain === 'grammar' ? genGrammarQ(vgSes.adapt) : genVocabQ(vgSes.adapt); vgSes.pick = -1; } renderFn(); return; }
@@ -27624,13 +27802,13 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         </div>
         <div class="eng-card">
           <div class="hd2"><span class="eng-tag ielts">IELTS 압축 4영역</span><span class="sm mu">L·R·W·S · 약 34분</span></div>
-          <h3>IELTS 4영역 실전 모의시험</h3>
+          <h3>IELTS 4영역 30분 압축 모의시험</h3>
           <p class="sm mu">1교시 Listening → 2교시 Reading → 3교시 Writing → 4교시 Speaking 순서로 보고 공식 4영역 Band 성적표 발급</p>
           <button type="button" class="b p" data-a="eng" data-v="fmstart:full4"${lk ? ' disabled' : ''}>4영역 풀 모의 시작</button>
         </div>
         <div class="eng-card">
           <div class="hd2"><span class="eng-tag eap">NCUK EAP 내신</span><span class="sm mu">2교시 · 약 16분</span></div>
-          <h3>NCUK EAP 내신 종합 모의시험</h3>
+          <h3>NCUK EAP 15분 압축 모의시험</h3>
           <p class="sm mu">Part 1 학술 어조·Harvard 인용·패러프레이징 9문항(60%) + Part 2 EAP 미니 에세이(40%) → 백분율 및 A*~U 등급 산출</p>
           <button type="button" class="b p" data-a="eng" data-v="fmstart:eapmock"${lk ? ' disabled' : ''}>EAP 종합 모의 시작</button>
         </div>
