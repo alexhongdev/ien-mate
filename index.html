@@ -244,6 +244,392 @@ body:not(.rdy){background:#1d2b4f}body:not(.rdy)>#app,body:not(.rdy)>footer{visi
 .rp-chk{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 10px;border-radius:9px;background:var(--land);border:1px solid var(--line);font-size:13.5px}
 .rp-chk.ok{border-color:color-mix(in srgb,var(--c,var(--pri)) 45%,var(--line))}
 .rp-warn{padding:10px 13px;border-radius:10px;background:light-dark(#fdf0cf,#3d3315);color:light-dark(#6b4f00,#f2d27c);font-size:13.5px}
+/* === IEN_UI_V2 === */
+/* Modern cohesive design system — light & dark, desktop / iPad / mobile */
+:root{
+  --sea:light-dark(#152344,#101930);
+  --land:light-dark(#f4f6fb,#0b0f18);
+  --card:light-dark(#ffffff,#141a26);
+  --card2:light-dark(#f8f9fd,#1a2232);
+  --ink:light-dark(#141926,#eef1f7);
+  --soft:light-dark(#5b6478,#9aa5bc);
+  --line:light-dark(rgba(15,23,42,.10),rgba(255,255,255,.10));
+  --line2:light-dark(rgba(15,23,42,.16),rgba(255,255,255,.16));
+  --tint:light-dark(#eef1f8,#1a2130);
+  --pri:light-dark(#1d3263,#8eb4ff);
+  --prt:light-dark(#ffffff,#0c1528);
+  --fill:var(--card);
+  --gb:light-dark(#ffffff,#141a26);
+  --good:light-dark(#dff4e6,#163827);
+  --bad:light-dark(#fde8e6,#3e1e23);
+  --b1:light-dark(#e8eefb,#222d46);
+  --b2:light-dark(#ffffff,#1c2435);
+  --b1h:light-dark(#dae4fa,#2c3b5c);
+  --b2h:light-dark(#f1f4fa,#252f45);
+  --card-sh:0 1px 2px light-dark(rgba(15,23,42,.04),rgba(0,0,0,.22)),0 6px 20px light-dark(rgba(15,23,42,.05),rgba(0,0,0,.32));
+  --lift:0 0 0 1px var(--line),0 1px 2px light-dark(rgba(15,23,42,.05),rgba(0,0,0,.28));
+  --r:12px;
+  --rc:18px;
+}
+
+/* Typography: Pretendard Bold for crisp hierarchy; DoHyeon reserved for brand & splash */
+body{
+  background:var(--land);
+  color:var(--ink);
+  font-size:16.5px;
+  line-height:1.68;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+h1,h2,h3{
+  font-family:"IENReadB","IENRead","IENSym","IENReadX","Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+  letter-spacing:-.025em;
+  color:var(--ink);
+}
+h1{font-size:clamp(26px,3.8vw,36px);line-height:1.26;font-weight:800}
+h2{font-size:clamp(20px,2.4vw,23px);line-height:1.34;font-weight:750;letter-spacing:-.02em}
+h3{font-size:17.5px;line-height:1.42;font-weight:700;letter-spacing:-.015em}
+.brand,#ld b{font-family:"IENTitle","IENReadB","Apple SD Gothic Neo",sans-serif}
+.sm{font-size:15px;line-height:1.58}
+.mu{color:var(--soft)}
+
+/* Frosted glass navigation bar (preserves exact 53px desktop / 94px mobile heights) */
+nav{
+  background:light-dark(rgba(21,35,68,.94),rgba(14,22,42,.92));
+  -webkit-backdrop-filter:blur(16px) saturate(160%);
+  backdrop-filter:blur(16px) saturate(160%);
+  border-bottom:1px solid rgba(255,255,255,.10);
+  box-shadow:0 4px 20px rgba(8,14,30,.18);
+}
+.brand{font-size:19.5px;letter-spacing:.01em}
+.brand img{border-radius:7px;box-shadow:0 2px 6px rgba(0,0,0,.22)}
+nav button{
+  position:relative;
+  color:rgba(216,226,248,.76);
+  font-size:15px;
+  font-weight:600;
+  border-bottom:3px solid transparent;
+  transition:color .15s,border-color .15s,background-color .15s;
+}
+nav button:hover{color:#fff}
+nav button[aria-current=page]{
+  color:#fff;
+  font-weight:700;
+  border-bottom-color:#ffd93b;
+}
+@media(max-width:760px){
+  .nav-tabs{border-top:1px solid rgba(255,255,255,.10)}
+}
+
+/* Hero header: refined gradient + crisp progress tracks */
+.hero{
+  background:linear-gradient(180deg,var(--sea) 0%,light-dark(#1f3363,#162447) 100%);
+  border-bottom:1px solid rgba(255,255,255,.08);
+}
+.hero .w{padding-top:26px;gap:28px}
+.hero .gap{padding-block:16px 36px;gap:14px}
+.hero h1,.hero h2{color:#fff}
+.hero .trk{
+  background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.11);
+  border-radius:18px;
+  padding:20px 22px;
+  margin-block:14px 28px;
+  gap:16px;
+}
+@media(max-width:720px){
+  .hero .trk{margin-top:6px;padding:16px 16px 18px}
+}
+.trk .hd{font-size:15px;font-weight:600;margin-bottom:7px}
+.trk .se{gap:10px}
+.trk .se div{gap:3px;border-top:1px solid rgba(255,255,255,.18);padding-top:6px}
+.trk i{height:16px;border-radius:4px;background:rgba(255,255,255,.14)}
+.trk i.h{background:color-mix(in srgb,var(--c) 52%,rgba(255,255,255,.14))}
+.trk i.f{background:var(--c)}
+.hgo .b.p{
+  background:linear-gradient(180deg,#ffe055 0%,#ffd226 100%);
+  color:#152344;
+  border-radius:14px;
+  box-shadow:0 6px 18px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.55);
+  font-weight:800;
+  letter-spacing:-.015em;
+}
+.hgo .b.p:hover:not(:disabled){background:linear-gradient(180deg,#ffe87a 0%,#ffd93b 100%)}
+.hgo .b:not(.p){
+  background:rgba(255,255,255,.11);
+  border:1px solid rgba(255,255,255,.16);
+  border-radius:12px;
+  color:#eef3ff;
+  font-size:15px;
+}
+.hgo .b:not(.p):hover:not(:disabled){background:rgba(255,255,255,.20)}
+
+/* Main content spacing */
+main section.w,#app>section.w{padding-block:28px 40px}
+
+/* Unified Card Architecture — eliminates cluttered/floating sections */
+.mock,.start,.sum,.mis,.gset,.hwx,.fmb,.rep,.rp-card,.rp-ban,.vlp,.maj,.fob,.ex,.flip,.more,.aim2>div,.wge>div{
+  border-radius:var(--rc);
+  border:1px solid var(--line);
+  box-shadow:var(--card-sh);
+}
+.mock,.start,.sum,.hwx,.gset,.rp-card,.vlp,.maj,.fob,.ex,.flip,.more,.aim2>div,.rep{
+  background:var(--card);
+}
+.rp-ban{
+  background:var(--card);
+  padding:20px 22px;
+}
+.mock{
+  padding:22px 24px;
+  gap:14px;
+}
+@media(max-width:520px){
+  .mock,.rp-card,.rp-ban,.gset,.start,.sum,.mis,.ex,.flip{padding:18px 16px}
+}
+.start{padding:20px 22px;margin:12px 0}
+.sum{
+  padding:20px 22px;
+  background:light-dark(#f2f6ff,#162036);
+  border-color:light-dark(rgba(29,50,99,.14),rgba(142,180,255,.18));
+}
+.mis{
+  padding:20px 22px;
+  background:var(--bad);
+  border-color:light-dark(rgba(163,36,58,.18),rgba(240,154,168,.22));
+}
+.fmb{
+  padding:20px 22px;
+  background:var(--card);
+  border:2px solid var(--pri);
+}
+.more{
+  background:var(--card);
+  padding:0 18px;
+}
+.more summary{padding:14px 0;font-weight:700}
+
+/* Subject goal cards with crisp color stripe */
+.gset{
+  padding:18px 20px;
+  gap:12px;
+  border-left:4px solid var(--c,var(--pri));
+}
+.gset .nm{font-size:16.5px;font-weight:750}
+
+/* Notices & urgent reminders */
+.ppn,.nt2{
+  border-radius:var(--rc);
+  background:light-dark(#fff8e6,#2a2312);
+  border:1px solid light-dark(rgba(180,130,0,.22),rgba(242,210,124,.22));
+  box-shadow:var(--card-sh);
+}
+.nt2 .ppn{border:0;box-shadow:none;background:none}
+.rem{
+  border-radius:var(--rc);
+  border:1px solid light-dark(rgba(163,36,58,.24),rgba(240,154,168,.28));
+  background:var(--bad);
+  padding:18px 20px;
+  box-shadow:var(--card-sh);
+}
+
+/* Home & Today grid cards */
+.home{gap:24px 32px}
+.home>.side{gap:16px}
+.side{gap:16px}
+.duo{gap:16px}
+.two{gap:24px}
+
+/* Study plan checklist & active focus card */
+.plan{
+  display:grid;
+  gap:8px;
+}
+.plan li{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:15px;
+  padding:14px 16px;
+  box-shadow:0 1px 2px light-dark(rgba(15,23,42,.04),transparent);
+  transition:border-color .15s,box-shadow .15s;
+}
+.plan .n{
+  border-radius:12px;
+  font-size:16px;
+  font-weight:800;
+}
+.plan .now{
+  background:light-dark(#ffffff,#192235);
+  border:2px solid var(--pri);
+  border-radius:18px;
+  padding:18px 20px;
+  margin:4px 0;
+  box-shadow:0 8px 24px light-dark(rgba(29,50,99,.10),rgba(0,0,0,.40));
+}
+@media(max-width:1115px){
+  .plan .now{margin-inline:0;padding:16px}
+}
+
+/* Subject ratio bar */
+.bar{
+  height:48px;
+  border-radius:14px;
+  gap:2px;
+  background:var(--land);
+  box-shadow:inset 0 0 0 1px var(--line);
+}
+.bar div{
+  font-size:14.5px;
+  font-weight:750;
+  letter-spacing:-.01em;
+}
+.bar div:first-child{border-radius:12px 0 0 12px}
+.bar div:last-child{border-radius:0 12px 12px 0}
+.bar div:only-child{border-radius:12px}
+
+/* Progress bars */
+.tk{height:10px;border-radius:999px;background:var(--tint)}
+.tk i{border-radius:999px}
+.mock .tk{background:var(--tint)}
+
+/* Unit rows */
+.units{gap:8px 24px}
+.un{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:12px 14px;
+  margin-bottom:0;
+}
+@media(hover:hover){
+  .un.tap:hover{
+    background:var(--card2);
+    border-color:var(--line2);
+  }
+}
+
+/* Buttons, chips, and interactive controls */
+.mock,.start,.sum,.mis,.hwx,.gset,.ppn,.nt2,.rem,.plan .now,.wdet,.ank-row,.rp-card,.rp-ban,.fmb,.more{
+  --b1:light-dark(#e8eefb,#24304b);
+  --b2:light-dark(#f3f5fa,#20293c);
+  --b1h:light-dark(#dae4fa,#2f3f61);
+  --b2h:light-dark(#e7ebf5,#2a354d);
+  --lift:0 0 0 1px var(--line);
+}
+.b{
+  min-height:46px;
+  padding:9px 18px;
+  border-radius:var(--r);
+  font-size:15.5px;
+  font-weight:650;
+  letter-spacing:-.01em;
+}
+.b.p,.b.s.p{
+  background:var(--pri);
+  color:var(--prt);
+  box-shadow:0 2px 8px light-dark(rgba(29,50,99,.24),rgba(0,0,0,.35));
+}
+.b.s{
+  min-height:42px;
+  padding:7px 14px;
+  font-size:15px;
+  font-weight:600;
+  border-color:var(--line);
+}
+.chip{
+  min-height:40px;
+  padding:5px 15px;
+  font-size:14.5px;
+  font-weight:600;
+  border:1px solid var(--line);
+  background:var(--card);
+  box-shadow:none;
+}
+.chip[aria-pressed=true]{
+  background:var(--pri);
+  color:var(--prt);
+  border-color:var(--pri);
+  box-shadow:0 2px 8px light-dark(rgba(29,50,99,.22),rgba(0,0,0,.35));
+}
+
+/* Inputs, selects, textareas */
+input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{
+  background:light-dark(#ffffff,#101622);
+  border:1.5px solid var(--line2);
+  border-radius:12px;
+  padding:8px 13px;
+  transition:border-color .15s,box-shadow .15s;
+}
+input:not([type=checkbox]):not([type=radio]):not([type=range]):focus,select:focus,textarea:focus{
+  border-color:var(--pri);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 20%,transparent);
+  outline:none;
+}
+
+/* Quiz options & flashcards */
+.opt button{
+  background:var(--card);
+  border:1.5px solid var(--line2);
+  border-radius:14px;
+  padding:14px 18px;
+  font-size:16.5px;
+  box-shadow:0 1px 2px light-dark(rgba(15,23,42,.04),transparent);
+}
+.opt button:hover:not(:disabled){
+  background:var(--card2);
+  border-color:var(--pri);
+}
+.flip{
+  padding:32px 24px;
+  box-shadow:var(--card-sh);
+}
+
+/* Calendar heatmap tiles */
+.cal{gap:6px}
+.cal button{
+  border-radius:10px;
+  border:1px solid var(--line);
+  background:var(--card);
+}
+
+/* Growth report cards & KPIs */
+.rp-mi,.rp-kpi,.rp-ai,.rp-u,.rp-chk{
+  border-radius:13px;
+}
+.rp-mi,.rp-u,.rp-chk{background:var(--card2)}
+.rp-kpi,.rp-ai{background:var(--tint)}
+.rp-svg{border-radius:14px;border-color:var(--line)}
+
+/* Modal dialogs */
+.lvp{
+  background:rgba(8,12,24,.62);
+  -webkit-backdrop-filter:blur(6px);
+  backdrop-filter:blur(6px);
+}
+.lvp>div{
+  background:var(--card);
+  border:1px solid var(--line2);
+  border-radius:20px;
+  padding:26px;
+  box-shadow:0 20px 50px rgba(0,0,0,.35);
+}
+
+/* Pull-to-refresh pill */
+#ptr{
+  background:rgba(21,35,68,.95);
+  border:1px solid rgba(255,255,255,.18);
+  box-shadow:0 8px 24px rgba(0,0,0,.28);
+}
+
+/* Footer */
+footer{
+  margin-top:40px;
+  background:light-dark(#ebeef6,#0f1420);
+  border-top:1px solid var(--line);
+}
+footer .w{padding-block:28px 48px}
+footer details summary{font-weight:600;color:var(--ink)}
+
 </style>
 <div id="ld" role="status"><div><img src="icon.svg" alt="" width="84" height="84"><b>IEN Mate</b><span class="ldc" aria-hidden="true"><i></i><i></i><i></i></span><p id="ldt"><span class="vh0">불러오는 중</span></p></div></div>
 <script>
