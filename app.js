@@ -5368,6 +5368,7 @@ const ACT = {
   plgo: v => plStart(v || 'mid'),
   plretry() { ses = { k: 'place', step: 'intro', qs: [], i: 0, t0: Date.now() }; render(); scrollTo(0, 0); },
   eng: v => window.ENG_MOD && window.ENG_MOD.act(v, render),
+  enghome: () => { if (window.ENG_MOD) { window.ENG_MOD.resetActive(); render(); scrollTo(0, 0); } },
   base() { S.cfg.base = S.cfg.base ? 0 : 1; lapB('mb'); replan(); save(); if (view === 'units') go('today'); else render(); },
   ebase() { S.cfg.ebase = eb() ? 0 : 1; lapB('eb'); replan(); save(); if (view === 'units') go('today'); else { render(); app.querySelector('[data-a=ebase]')?.focus({ preventScroll: true }); } },
   gbase(v) { S.cfg.gb = { ...S.cfg.gb, [v]: bOn(v) ? 0 : 1 }; lapB('gb'); replan(); save(); if (view === 'units') go('today'); else { render(); app.querySelector(`[data-a=gbase][data-v=${v}]`)?.focus({ preventScroll: true }); } },
@@ -5476,7 +5477,7 @@ const ACT = {
   deg(v) { S.cfg.deg = v; replan(); save(); const y = scrollY; render(); scrollTo(0, y); if (!matchMedia?.('(pointer:coarse)').matches) document.getElementById('dg')?.focus({ preventScroll: true }); }
 };
 // 풀던 문제를 두고 나갈 때 한 번 물어본다. 답한 것이 하나도 없으면 잃을 것이 없으니 묻지 않는다
-const LVA = { quit: 1, go: 1, home: 1, subgo: 1, wgo: 1, wback: 1, unit: 1, lkask: 1, pquit: 1, hlist: 1, hquit: 1, mxback: 1 };
+const LVA = { quit: 1, go: 1, home: 1, subgo: 1, wgo: 1, wback: 1, unit: 1, lkask: 1, pquit: 1, hlist: 1, hquit: 1, mxback: 1, enghome: 1 };
 // 손으로 푸는 문제: 풀기, 채점, 놓친 부분 다시 쓰기 중에는 늘 묻고, 나가면 정말 그만둔다
 const hvOn = () => view === 'hand' && !ses && (hr ? hr.i < hr.ks.length : !!S.hv && !S.hv.off && S.hv.st !== 'end');
 const wrOn = () => view === 'write' && !ses && !!wr.id && (!!penRun || !!wrDirty);
@@ -5489,6 +5490,7 @@ function lvMsg(act) {
     : S.hv.st === 'mark' ? ['채점하던 중이에요', '지금 그만두면 매긴 점수가 남지 않고, 이어서 채점할 수도 없어요.', '그래도 그만둘까요?', '그만둘게요']
     : ['시험형 문제를 풀던 중이에요', '지금 그만두면 이어서 풀 수 없고, 잰 시간도 사라져요. 다음에는 처음부터 다시 풀어요.', '그래도 그만둘까요?', '그만둘게요'];
   if (wrOn()) return act === 'lkask' ? null : ['글을 쓰던 중이에요', '지금 나가면 작성 흐름과 타이머가 멈춰요. 여기까지 쓴 글은 기기에 자동 저장돼요.', '그래도 나갈까요?', '나갈게요'];
+  if (view === 'eng' && !ses && window.ENG_MOD?.leaveMsg) { const em = window.ENG_MOD.leaveMsg(act); if (em) return em; }
   if (!ses) return pz && !pz.post && view === 'prep' && Object.keys(pz.got).length ? ['예습을 여기서 멈출까요?', '찍어 둔 답은 사라지고 다음에는 처음부터 다시 해요. 적어 둔 질문은 남아 있어요.'] : null;
   if (ses.step === 'end' || ses.step === 'read') return null;
   const typed = !!document.getElementById('ans')?.value.trim(), n = ses.i + (ses.done ? 1 : 0);
@@ -5504,6 +5506,7 @@ function lvMsg(act) {
 function lvAsk(yes, no, act) { // 물어볼 것이 없으면 바로 나간다
   if (document.getElementById('lvp')) return; if (ses && ses.k === 'fc' && ses.step === 'fc' && act !== 'lkask') return fcLeave(yes, no); const m = lvMsg(act); if (!m) return yes(); if (hvOn() || mxOn() && act !== 'mxsub' && act !== 'lkask' && act !== 'mxback') { const f = yes; yes = () => { hvEnd(); f(); }; }
   if (wrOn() && act !== 'lkask' && act !== 'penReset') { const f = yes; yes = () => { penStop(); if (wr.id && txt[wr.id]) { wrLocal(); wrPush(wr.id); } wrDirty = 0; f(); }; }
+  if (view === 'eng' && !ses && window.ENG_MOD?.leaveMsg?.(act)) { const f = yes; yes = () => { window.ENG_MOD.resetActive(); f(); }; }
   const was = document.activeElement;
   document.body.insertAdjacentHTML('beforeend', `<div id="lvp" class="lvp" role="alertdialog" aria-modal="true" aria-labelledby="lvh" aria-describedby="lvt"><div><h2 id="lvh">${m[0]}</h2><p id="lvt">${m[1]}</p>${m[2] === '' ? '' : `<p><b>${m[2] || '그래도 나갈까요?'}</b></p>`}<div class="row"><button class="b p" id="lvn">아니요, 계속할게요</button><button class="b" id="lvy">네, ${m[3] || '나갈게요'}</button></div></div></div>`);
   app.inert = true; const e = document.getElementById('lvp'), end = f => { e.remove(); app.inert = !!document.getElementById('lkp'); f && f(); };
@@ -5514,7 +5517,7 @@ function lvAsk(yes, no, act) { // 물어볼 것이 없으면 바로 나간다
 const wdraw = (a, v) => { render(); app.querySelector(`[data-a=${a}][data-v="${v}"]`)?.focus({ preventScroll: true }); };
 let mxI = 0;
 app.addEventListener('focusout', e => { if (e.target.id === 'fcq') e.target.value = document.getElementById('fcm').textContent; });
-app.addEventListener('input', e => { if (/^eng-(ta|smemo|pta)$/.test(e.target.id) && window.ENG_MOD) { window.ENG_MOD.onInput(e.target); return; } if (e.target.id === 'fcq') { const n = Math.min(Math.floor(+e.target.value), +e.target.max); if (n >= 1) { fp().n = n; document.getElementById('fcm').textContent = n; fcSet(); clearTimeout(mxI); mxI = setTimeout(save, 500); } return; } if (e.target.hasAttribute('data-hmemo') && S.hv) { S.hv.memo = e.target.value.slice(0, 1500); clearTimeout(mxI); mxI = setTimeout(save, 600); return; } if (e.target.dataset.ms && S.mx) { (S.mx.sa = S.mx.sa || {})[e.target.dataset.ms] = e.target.value.slice(0, 40); clearTimeout(mxI); mxI = setTimeout(save, 700); return; } if (e.target.dataset.w) return wrType(e.target); if (e.target.id === 'rq') { refQ = e.target.value; document.getElementById('rfl').innerHTML = refFl(); return; } if (e.target.id === 'wq') { wd.q = e.target.value; document.getElementById('wl').innerHTML = wordsHtml(); } });
+app.addEventListener('input', e => { if (/^eng-(ta|smemo|pta|c-)/.test(e.target.id) && window.ENG_MOD) { window.ENG_MOD.onInput(e.target); return; } if (e.target.id === 'fcq') { const n = Math.min(Math.floor(+e.target.value), +e.target.max); if (n >= 1) { fp().n = n; document.getElementById('fcm').textContent = n; fcSet(); clearTimeout(mxI); mxI = setTimeout(save, 500); } return; } if (e.target.hasAttribute('data-hmemo') && S.hv) { S.hv.memo = e.target.value.slice(0, 1500); clearTimeout(mxI); mxI = setTimeout(save, 600); return; } if (e.target.dataset.ms && S.mx) { (S.mx.sa = S.mx.sa || {})[e.target.dataset.ms] = e.target.value.slice(0, 40); clearTimeout(mxI); mxI = setTimeout(save, 700); return; } if (e.target.dataset.w) return wrType(e.target); if (e.target.id === 'rq') { refQ = e.target.value; document.getElementById('rfl').innerHTML = refFl(); return; } if (e.target.id === 'wq') { wd.q = e.target.value; document.getElementById('wl').innerHTML = wordsHtml(); } });
 app.addEventListener('click', e => {
   if((ses||S.lk||buOf())&&pmA?.state!=='running')prepareRestSound();
   const lb = e.target.closest('label.f'); if (lb && !e.target.closest('input,select,textarea,button')) { e.preventDefault(); return; } // 이름이나 옆의 빈 곳을 누르면 칸이 열리지 않게
@@ -5625,12 +5628,14 @@ const boot = async d => {
   try {
     try { const r = JSON.parse(sessionStorage.getItem('oreumak-re')); sessionStorage.removeItem('oreumak-re'); if (r && !d && Date.now() - r.t < 6e4) d = r; } catch (e) {} // 새로고침하기 전에 보던 화면으로
     useSubs(); await load(); { let tr = 0; try { if (S.mx && !sessionStorage.getItem('oreumak-mx-live')) { S.mx = null; tr = 1; } if (S.hv && !sessionStorage.getItem('oreumak-hv-live')) { S.hv = null; tr = 1; } } catch (e) {} if (tr) save(); } d = d || {};
-    const h0 = location.hash.slice(1) === 'ratio' ? 'goal' : location.hash.slice(1); if ((TABS[h0] || h0 === 'report') && (h0 !== 'write' || ES().length)) { view = h0; if (location.hash === '#ratio') try { history.replaceState(null, '', '#goal'); } catch (e) {} }
+    /* === BOOT_ALWAYS_TODAY_TOP === */
+    const _freshBoot = !d.view;
     if (S.cfg && d.view && V[d.view]) view = d.view;
+    else if (S.cfg) { view = 'today'; try { history.replaceState(null, '', '#today'); } catch (e) {} }
     if (GRAPHS[d.gsel]) gsel = d.gsel; if (d.gi) gi = d.gi; if (d.wd) wd = Object.assign(wd, d.wd); if (S.cfg && d.ses) ses = d.ses; if (d.wr && (!d.wr.id || WR[d.wr.id])) wr = Object.assign(wr, d.wr);
     if (d.wv) wv = Object.assign(wv, d.wv);
     if (S.cfg) lkLoad(); lkRdy = 1; render();
-    try { if (sessionStorage.getItem('oreumak-top')) { sessionStorage.removeItem('oreumak-top'); history.scrollRestoration = 'manual'; scrollTo(0, 0); } } catch (e) {}
+    try { if (_freshBoot || sessionStorage.getItem('oreumak-top')) { sessionStorage.removeItem('oreumak-top'); history.scrollRestoration = 'manual'; scrollTo(0, 0); } } catch (e) {}
   } catch (e) {
     console.error('boot error:', e);
     app.innerHTML = `<section class="w gap" style="padding:32px 16px;gap:14px"><h1>화면을 여는 중 오류가 났어요</h1><p class="mu">${esc(e?.message || String(e))}</p><div class="row">${devOn ? '<button type="button" class="b p" onclick="try{sessionStorage.removeItem(&#39;oreumak-dev-on&#39;);}catch(e){}localStorage.removeItem(&#39;oreumak-dev-on&#39;);localStorage.removeItem(&#39;oreumak-dev&#39;);location.reload()">DEV 모드 끄고 다시 열기</button>' : ''}<button type="button" class="b" onclick="try{sessionStorage.removeItem('oreumak-re');history.replaceState(null,'',location.pathname+location.search);}catch(e){}location.reload()">다시 열기</button></div></section>`;

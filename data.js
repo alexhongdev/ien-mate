@@ -23281,7 +23281,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
 
 })();
 ;
-/* === ENG_PHASE4_V1: EAP & IELTS Complete + Paraphrase Checker + Mini Mock + Wrong Queue === */
+/* === ENG_PHASE5_V1: EAP & IELTS Complete + Leave Guard + Tab-Close Reset + Harvard Builder + Phrasebank + Daily Quest === */
 (function () {
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -24038,16 +24038,112 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     return { wc: uAll.length, overlapPct, copied, maxRun, runPhrase, hasCite, tooShort, risk };
   }
 
+
+  /* ---------- 3E. PHASE 5: HARVARD REFERENCE GENERATOR + ACADEMIC PHRASEBANK + DAILY QUEST ---------- */
+  const todayStr = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const todayAccess = () => { const d = new Date(), ms = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; return `${d.getDate()} ${ms[d.getMonth()]} ${d.getFullYear()}`; };
+
+  const PHRASE_BANK = [
+    {
+      id: 'intro', t: '서론 · Thesis',
+      items: [
+        ['In recent decades, [topic] has attracted considerable academic attention.', '최근 수십 년간 [주제]는 상당한 학술적 주목을 받아 왔다.'],
+        ['This essay examines the extent to which [A] influences [B].', '이 에세이는 [A]가 [B]에 어느 정도 영향을 미치는지 검토한다.'],
+        ['Although [X] offers notable benefits, this paper argues that [Y] remains more decisive.', '[X]가 분명한 이점을 주지만, 본 글은 [Y]가 더 결정적이라고 주장한다.'],
+        ['Whether [policy] delivers sustainable outcomes remains a contentious issue.', '[정책]이 지속 가능한 결과를 낳는지는 여전히 논쟁적인 사안이다.'],
+        ['The primary aim of this report is to evaluate two key drivers of [problem].', '본 보고서의 주된 목적은 [문제]의 두 핵심 동인을 평가하는 것이다.']
+      ]
+    },
+    {
+      id: 'contrast', t: '대조 · 반론',
+      items: [
+        ['Conversely, critics contend that this approach overlooks long-term costs.', '반대로, 비판론자들은 이 접근이 장기 비용을 간과한다고 주장한다.'],
+        ['Notwithstanding these advantages, several structural limitations persist.', '이러한 장점에도 불구하고 몇 가지 구조적 한계가 남아 있다.'],
+        ['While [A] is effective in the short term, [B] tends to be more viable over time.', '[A]는 단기적으로 효과적이지만 [B]는 시간이 지날수록 더 실행 가능한 경향이 있다.'],
+        ['A crucial caveat, however, is that empirical evidence remains mixed.', '그러나 중요한 단서는 실증적 근거가 여전히 엇갈린다는 점이다.'],
+        ['In stark contrast to [X], [Y] experienced a pronounced decline.', '[X]와 극명하게 대조적으로 [Y]는 뚜렷한 하락을 겪었다.']
+      ]
+    },
+    {
+      id: 'cause', t: '원인 · 결과',
+      items: [
+        ['A primary driver of this trend appears to be [cause].', '이 추세의 주된 원인은 [원인]인 것으로 보인다.'],
+        ['Consequently, policymakers face mounting pressure to intervene.', '그 결과 정책 입안자들은 개입하라는 커지는 압박에 직면한다.'],
+        ['This disparity can be largely attributed to unequal regional investment.', '이러한 격차는 상당 부분 불균등한 지역 투자에 기인한다.'],
+        ['Prolonged exposure to [X] may exacerbate existing inequalities.', '[X]에 장기 노출되면 기존 불평등이 악화될 수 있다.'],
+        ['Targeted subsidies could mitigate the adverse impact on low-income groups.', '맞춤형 보조금은 저소득층에 미치는 부정적 영향을 완화할 수 있다.']
+      ]
+    },
+    {
+      id: 'chart', t: '그래프 묘사 (Task 1)',
+      items: [
+        ['Overall, all four categories followed an upward trajectory over the period.', '전반적으로 네 항목 모두 해당 기간 동안 상승 추세를 보였다.'],
+        ['The figure climbed sharply from 28% in 2015 to 56% in 2025, doubling over a decade.', '수치는 2015년 28%에서 2025년 56%로 가파르게 올라 10년 만에 두 배가 되었다.'],
+        ['After peaking at 77%, the proportion plateaued for the remainder of the period.', '77%에서 정점을 찍은 뒤 그 비율은 남은 기간 동안 정체되었다.'],
+        ['Despite tripling its share, Country A still lagged considerably behind its peers.', '비중이 세 배로 늘었음에도 A국은 여전히 다른 국가들에 크게 뒤처졌다.'],
+        ['There were marginal fluctuations, yet the general trend remained stable.', '소폭의 변동이 있었지만 전반적인 추세는 안정적으로 유지되었다.']
+      ]
+    },
+    {
+      id: 'hedge', t: '완곡 표현 (Hedging)',
+      items: [
+        ['The evidence suggests that [X] tends to improve student retention.', '근거는 [X]가 학생 유지율을 높이는 경향이 있음을 시사한다.'],
+        ['It is plausible that cultural factors partly account for this difference.', '문화적 요인이 이 차이를 부분적으로 설명할 가능성이 높다.'],
+        ['This policy appears to be marginally more cost-effective than alternatives.', '이 정책은 대안보다 소폭 더 비용 효율적인 것으로 보인다.'],
+        ['Under certain conditions, remote work may hinder informal collaboration.', '특정 조건 하에서 원격 근무는 비공식 협업을 저해할 수 있다.'],
+        ['To a large extent, these findings corroborate earlier longitudinal studies.', '상당 부분 이러한 결과는 이전 종단 연구를 뒷받침한다.']
+      ]
+    },
+    {
+      id: 'concl', t: '결론 · 제언',
+      items: [
+        ['On balance, a hybrid strategy offers the most pragmatic compromise.', '종합해 볼 때 하이브리드 전략이 가장 실용적인 절충안을 제공한다.'],
+        ['In summary, while [A] plays a vital role, [B] is equally indispensable.', '요약하자면 [A]가 핵심 역할을 하지만 [B] 역시 똑같이 필수적이다.'],
+        ['Further longitudinal research is required to establish definitive causal links.', '확정적인 인과관계를 규명하기 위해 추가 종단 연구가 필요하다.'],
+        ['Policymakers should therefore prioritise affordable access alongside quality.', '따라서 정책 입안자들은 질적 수준과 더불어 합리적 접근성을 우선시해야 한다.']
+      ]
+    }
+  ];
+
+  function buildHarvard(f) {
+    const type = f.type || 'book';
+    const rawA = (f.author || 'Smith, J.').trim();
+    const yr = (f.year || '2024').trim();
+    const ttl = (f.title || 'Academic Writing for University Students').trim();
+    const sur = rawA.split(/[,\s]/)[0] || 'Smith';
+    const inText = `(${sur}, ${yr})`;
+    const authProm = `${sur} (${yr})`;
+    let refHtml = '', refPlain = '';
+    if (type === 'book') {
+      const place = (f.place || 'London').trim(), pub = (f.pub || 'Routledge').trim();
+      refHtml = `${esc(rawA)} (${esc(yr)}) <i>${esc(ttl)}</i>. ${esc(place)}: ${esc(pub)}.`;
+      refPlain = `${rawA} (${yr}) ${ttl}. ${place}: ${pub}.`;
+    } else if (type === 'journal') {
+      const jn = (f.journal || 'Journal of Higher Education').trim(), vol = (f.vol || '45(2)').trim(), pp = (f.pages || '112–128').trim();
+      refHtml = `${esc(rawA)} (${esc(yr)}) ‘${esc(ttl)}’, <i>${esc(jn)}</i>, ${esc(vol)}, pp. ${esc(pp)}.`;
+      refPlain = `${rawA} (${yr}) '${ttl}', ${jn}, ${vol}, pp. ${pp}.`;
+    } else {
+      const url = (f.url || 'https://www.ncuk.ac.uk/').trim(), acc = (f.acc || todayAccess()).trim();
+      refHtml = `${esc(rawA)} (${esc(yr)}) <i>${esc(ttl)}</i>. Available at: ${esc(url)} [Accessed ${esc(acc)}].`;
+      refPlain = `${rawA} (${yr}) ${ttl}. Available at: ${url} [Accessed ${acc}].`;
+    }
+    return { inText, authProm, refHtml, refPlain };
+  }
+
   /* ---------- 4. PERSISTENT STATE (Isolated from S; separate DEV key) ---------- */
   const isDev = () => { try { return sessionStorage.getItem('oreumak-dev-on') === '1'; } catch (e) { return false; } };
   const stKey = () => isDev() ? 'oreumak-eng-dev' : 'oreumak-eng';
+  // mode는 메모리에만 유지 → 앱/창을 닫고 다시 열면 풀던 영어 세션은 자동 초기화(home)됨
+  let curMode = 'home';
   function loadSt() {
+    const td = todayStr();
     try {
       const raw = localStorage.getItem(stKey());
       const o = raw ? JSON.parse(raw) : {};
+      const dl = o.daily && o.daily.d === td ? o.daily : { d: td, q1: 0, q2: 0, q3: 0 };
       return {
         track: o.track || 'all',
-        mode: o.mode || 'home',
+        mode: curMode,
         drillId: o.drillId || 'tone',
         readId: o.readId || 'vf',
         writeId: o.writeId || 'ielts_t1',
@@ -24058,14 +24154,27 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         awlOk: o.awlOk || {},
         goal: o.goal || { eapCur: 'C', eapTar: 'B', ieltsCur: '5.5', ieltsTar: '6.5' },
         wrong: Array.isArray(o.wrong) ? o.wrong : [],
-        mockBest: o.mockBest || null
+        mockBest: o.mockBest || null,
+        daily: dl
       };
     } catch (e) {
-      return { track: 'all', mode: 'home', drillId: 'tone', readId: 'vf', writeId: 'ielts_t1', solved: 0, right: 0, drafts: {}, doneDrills: {}, awlOk: {}, goal: { eapCur: 'C', eapTar: 'B', ieltsCur: '5.5', ieltsTar: '6.5' }, wrong: [], mockBest: null };
+      return { track: 'all', mode: curMode, drillId: 'tone', readId: 'vf', writeId: 'ielts_t1', solved: 0, right: 0, drafts: {}, doneDrills: {}, awlOk: {}, goal: { eapCur: 'C', eapTar: 'B', ieltsCur: '5.5', ieltsTar: '6.5' }, wrong: [], mockBest: null, daily: { d: td, q1: 0, q2: 0, q3: 0 } };
     }
   }
   let ST = loadSt();
-  function saveSt() { try { localStorage.setItem(stKey(), JSON.stringify(ST)); } catch (e) {} }
+  function setMode(m) { curMode = m; ST.mode = m; }
+  function markDaily(slot) {
+    const td = todayStr();
+    if (!ST.daily || ST.daily.d !== td) ST.daily = { d: td, q1: 0, q2: 0, q3: 0 };
+    ST.daily[slot] = 1;
+    saveSt();
+  }
+  function saveSt() {
+    try {
+      const { mode, ...persist } = ST;
+      localStorage.setItem(stKey(), JSON.stringify(persist));
+    } catch (e) {}
+  }
 
   // Ephemeral UI session state (not persisted)
   let drillSes = null; // { id, qs, i, pick, rightCount, end }
@@ -24104,6 +24213,47 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   function dropWrong(key) {
     ST.wrong = (ST.wrong || []).filter(x => x.key !== key);
     saveSt();
+  }
+  // Phase 5: Harvard generator & Phrasebank state
+  let citeForm = { type: 'book', author: 'Smith, J.', year: '2024', title: 'Academic Writing for University Students', place: 'London', pub: 'Routledge', journal: 'Journal of Higher Education', vol: '45(2)', pages: '112–128', url: 'https://www.ncuk.ac.uk/', acc: todayAccess() };
+  let phraseCat = 'intro', copyMsg = '';
+
+  function leaveMsg(act) {
+    if (act === 'lkask') return null;
+    if (curMode === 'mock' && mockSes && !mockSes.end) {
+      return ['영어 미니 모의시험을 보던 중이에요', '지금 나가면 지금까지 풀던 문제는 저장되지 않고 처음부터 다시 봐야 해요.', '그래도 정말 나갈까요?', '나갈게요'];
+    }
+    if (curMode === 'drill' && drillSes && !drillSes.end && (drillSes.i > 0 || drillSes.pick >= 0)) {
+      return ['EAP 드릴을 풀던 중이에요', '지금 나가면 지금까지 풀던 문제는 저장되지 않아요.', '그래도 정말 나갈까요?', '나갈게요'];
+    }
+    if (curMode === 'read') {
+      const p = READING_PASSAGES.find(x => x.id === ST.readId) || READING_PASSAGES[0];
+      const cnt = Object.keys(readAns[p.id] || {}).length;
+      if (cnt > 0 && cnt < p.qs.length) {
+        return ['IELTS Reading을 풀던 중이에요', `지금 나가면 여기까지 풀던 문제(${cnt}/${p.qs.length})는 저장되지 않아요.`, '그래도 정말 나갈까요?', '나갈게요'];
+      }
+    }
+    if (curMode === 'wrong' && wrongSes && (ST.wrong || []).length && (wrongSes.i > 0 || wrongSes.pick >= 0)) {
+      return ['영어 오답 노트를 풀던 중이에요', '지금 나가면 진행 중이던 오답 풀이가 초기화돼요.', '그래도 정말 나갈까요?', '나갈게요'];
+    }
+    if (curMode === 'listen' && ((listenSub === 'dict' && (document.getElementById('eng-lans')?.value?.trim() || listenRes)) || (listenSub === 'lec' && lecPick >= 0))) {
+      return ['Listening 문제를 풀던 중이에요', '지금 나가면 방금 풀던 내용은 저장되지 않아요.', '그래도 정말 나갈까요?', '나갈게요'];
+    }
+    return null;
+  }
+
+  function resetActive() {
+    stopTimer();
+    drillSes = null;
+    mockSes = null;
+    wrongSes = null;
+    readAns = {};
+    readEv = null;
+    listenRes = null;
+    lecPick = -1;
+    paraRes = null;
+    writeDiag = null;
+    setMode('home');
   }
 
   function stopSpeakTimer() { if (speakTimer && speakTimer.tid) { clearInterval(speakTimer.tid); speakTimer.tid = null; } if (speakTimer) speakTimer.running = false; }
@@ -24168,7 +24318,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       qs.push({ kind: 'listen', cat: 'IELTS Listening', item: li, q: li.prompt, ko: li.hint });
     }
     mockSes = { qs, i: 0, ans: [], leftSec: 600, tid: null, end: false };
-    ST.mode = 'mock'; saveSt();
+    setMode('mock'); saveSt();
     mockSes.tid = setInterval(() => {
       if (!mockSes || mockSes.end) return stopMockTimer();
       mockSes.leftSec = Math.max(0, mockSes.leftSec - 1);
@@ -24194,7 +24344,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       return { ...q, opts: shuffle(tagged) };
     });
     drillSes = { id, qs, i: 0, pick: -1, rightCount: 0, end: false };
-    ST.mode = 'drill'; ST.drillId = id; saveSt();
+    setMode('drill'); ST.drillId = id; saveSt();
   }
 
   /* ---------- 5. VIEWS ---------- */
@@ -24224,6 +24374,14 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         <div class="eng-goal-bar">
           <span class="sm">🎯 목표: <b>EAP ${esc(ST.goal.eapCur)} → ${esc(ST.goal.eapTar)}</b> · <b>IELTS ${esc(ST.goal.ieltsCur)} → ${esc(ST.goal.ieltsTar)}</b></span>
           <button type="button" class="b s" data-a="eng" data-v="goal">목표 설정</button>
+        </div>
+        <div class="eng-daily">
+          <span class="sm"><b>📅 오늘의 영어 5분 루틴 (${(ST.daily?.q1 ? 1 : 0) + (ST.daily?.q2 ? 1 : 0) + (ST.daily?.q3 ? 1 : 0)}/3)</b></span>
+          <div class="row" style="gap:8px;margin-top:6px">
+            <span class="eng-qchip ${ST.daily?.q1 ? 'done' : ''}">${ST.daily?.q1 ? '✓' : '○'} EAP·AWL 1회</span>
+            <span class="eng-qchip ${ST.daily?.q2 ? 'done' : ''}">${ST.daily?.q2 ? '✓' : '○'} 독해·듣기 1회</span>
+            <span class="eng-qchip ${ST.daily?.q3 ? 'done' : ''}">${ST.daily?.q3 ? '✓' : '○'} 쓰기·패러프레이징 1회</span>
+          </div>
         </div>
       </div>
 
@@ -24328,6 +24486,24 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
           }).join('')}
         </div>
       </div>
+
+      <div class="gap">
+        <div class="hd2"><h2>과제·시험 실전 도구함</h2><span class="sm mu">Harvard 참고문헌 생성기 · Band 7.5+ 표현 치트시트</span></div>
+        <div class="eng-grid">
+          <div class="eng-card">
+            <div class="hd2"><span class="eng-tag eap">EAP 과제 필수</span><span class="sm mu">원클릭 복사</span></div>
+            <h3>Harvard 참고문헌 자동 생성기</h3>
+            <p class="sm mu">책·논문·웹사이트 정보만 넣으면 본문 인용과 Reference List 서식을 정확히 만들어 줘요</p>
+            <button type="button" class="b p" data-a="eng" data-v="cite">참고문헌 만들기</button>
+          </div>
+          <div class="eng-card">
+            <div class="hd2"><span class="eng-tag ielts">치트시트</span><span class="sm mu">30+ 고득점 표현</span></div>
+            <h3>학술 표현 · 연결어 치트시트</h3>
+            <p class="sm mu">서론·반론·그래프 묘사·Hedging·결론별 고득점 문장 템플릿을 바로 복사·발음 듣기</p>
+            <button type="button" class="b p" data-a="eng" data-v="phrases">표현 치트시트 열기</button>
+          </div>
+        </div>
+      </div>
     </section>`;
   }
 
@@ -24353,7 +24529,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     const isRight = done && q.opts[drillSes.pick]?.r;
     const pct = Math.round(((drillSes.i + (done ? 1 : 0)) / drillSes.qs.length) * 100);
     return `<section class="w gap eng-wrap">
-      <div class="hd2"><button type="button" class="b s" data-a="eng" data-v="home">← 영어 홈</button><span class="sm mu">${bank.title} · <b>${drillSes.i + 1} / ${drillSes.qs.length}</b></span></div>
+      <div class="hd2"><button type="button" class="b s" data-a="enghome">← 영어 홈</button><span class="sm mu">${bank.title} · <b>${drillSes.i + 1} / ${drillSes.qs.length}</b></span></div>
       <div class="qbar" aria-hidden="true"><i style="width:${pct}%"></i></div>
       <div class="study eng-card gap">
         <div class="qq" lang="en">${q.q}</div>
@@ -24374,7 +24550,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     const rightCnt = p.qs.filter((q, i) => ans[i] === q.a).length;
     return `<section class="w gap eng-wrap">
       <div class="hd2">
-        <button type="button" class="b s" data-a="eng" data-v="home">← 영어 홈</button>
+        <button type="button" class="b s" data-a="enghome">← 영어 홈</button>
         <span class="sm mu">IELTS Reading · ${answered}/${p.qs.length} 풀음${answered ? ` (맞힘 ${rightCnt})` : ''}</span>
       </div>
       <div class="eng-read-layout">
@@ -24418,7 +24594,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
 
     return `<section class="w gap eng-wrap">
       <div class="hd2">
-        <button type="button" class="b s" data-a="eng" data-v="home">← 영어 홈</button>
+        <button type="button" class="b s" data-a="enghome">← 영어 홈</button>
         <div class="row" style="gap:8px">
           <span class="eng-timer" id="eng-tmr">⏱ ${fmtT(tSec)}</span>
           <button type="button" class="b s" data-a="eng" data-v="wtmr">${writeTimer?.running ? '일시정지' : '타이머 시작'}</button>
@@ -24474,7 +24650,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
 
     return `<section class="w gap eng-wrap">
       <div class="hd2">
-        <button type="button" class="b s" data-a="eng" data-v="home">← 영어 홈</button>
+        <button type="button" class="b s" data-a="enghome">← 영어 홈</button>
         <div class="row" role="group" aria-label="듣기 모드">
           <button type="button" class="chip" data-a="eng" data-v="lsub:dict" aria-pressed="${listenSub === 'dict'}">IELTS 무제한 받아쓰기</button>
           <button type="button" class="chip" data-a="eng" data-v="lsub:lec" aria-pressed="${listenSub === 'lec'}">EAP 강의 듣기</button>
@@ -24526,7 +24702,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
 
     return `<section class="w gap eng-wrap">
       <div class="hd2">
-        <button type="button" class="b s" data-a="eng" data-v="home">← 영어 홈</button>
+        <button type="button" class="b s" data-a="enghome">← 영어 홈</button>
         <div class="row" role="group" aria-label="스피킹 파트">
           <button type="button" class="chip" data-a="eng" data-v="spart:p1" aria-pressed="${speakPart === 'p1'}">Part 1</button>
           <button type="button" class="chip" data-a="eng" data-v="spart:p2" aria-pressed="${speakPart === 'p2'}">Part 2 큐카드</button>
@@ -24579,7 +24755,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
 
     return `<section class="w gap eng-wrap">
       <div class="hd2">
-        <button type="button" class="b s" data-a="eng" data-v="home">← 영어 홈</button>
+        <button type="button" class="b s" data-a="enghome">← 영어 홈</button>
         <div class="row" role="group" aria-label="AWL 모드">
           <button type="button" class="chip" data-a="eng" data-v="asub:card" aria-pressed="${awlSub === 'card'}">플래시카드 (${mastered}/${AWL_WORDS.length})</button>
           <button type="button" class="chip" data-a="eng" data-v="asub:quiz" aria-pressed="${awlSub === 'quiz'}">무제한 동의어 퀴즈</button>
@@ -24630,7 +24806,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     const g = ST.goal;
     const mkBtns = (key, arr, cur) => arr.map(v => `<button type="button" class="chip" data-a="eng" data-v="gset:${key}:${v}" aria-pressed="${cur === v}">${v}</button>`).join('');
     return `<section class="w gap eng-wrap">
-      <div class="hd2"><button type="button" class="b s" data-a="eng" data-v="home">← 영어 홈</button><span class="sm mu">EAP &amp; IELTS 목표</span></div>
+      <div class="hd2"><button type="button" class="b s" data-a="enghome">← 영어 홈</button><span class="sm mu">EAP &amp; IELTS 목표</span></div>
       <div class="eng-card gap">
         <span class="eng-tag eap">목표 설정</span>
         <h2>내 영어 목표 (NCUK EAP · IELTS)</h2>
@@ -24666,7 +24842,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     const riskTxt = { safe: '🟢 안전 — 표절 위험 낮음', mid: '🟡 주의 — 패치라이팅 위험', high: '🔴 표절 위험 높음 — 구조와 어휘를 더 바꾸세요' };
     return `<section class="w gap eng-wrap">
       <div class="hd2">
-        <button type="button" class="b s" data-a="eng" data-v="home">← 영어 홈</button>
+        <button type="button" class="b s" data-a="enghome">← 영어 홈</button>
         <button type="button" class="b s" data-a="eng" data-v="psnext">다른 원문 (${(paraIdx % PARA_SOURCES.length) + 1}/${PARA_SOURCES.length})</button>
       </div>
       <div class="eng-card gap">
@@ -24728,7 +24904,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     const pct = Math.round((mockSes.i / mockSes.qs.length) * 100);
     return `<section class="w gap eng-wrap">
       <div class="hd2">
-        <button type="button" class="b s" data-a="eng" data-v="home">그만하기</button>
+        <button type="button" class="b s" data-a="enghome">그만하기</button>
         <span class="eng-timer" id="eng-mtmr">⏱ ${fmtT(mockSes.leftSec)}</span>
         <span class="sm mu"><b>${mockSes.i + 1} / ${mockSes.qs.length}</b></span>
       </div>
@@ -24757,7 +24933,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     const list = ST.wrong || [];
     if (!wrongSes || !list.length) {
       return `<section class="w gap eng-wrap">
-        <div class="row"><button type="button" class="b s" data-a="eng" data-v="home">← 영어 홈</button></div>
+        <div class="row"><button type="button" class="b s" data-a="enghome">← 영어 홈</button></div>
         <div class="eng-card gap"><h1>영어 오답 노트 완료! 🎉</h1><p class="mu">틀렸던 영어 문제를 모두 졸업했어요.</p><div><button type="button" class="b p" data-a="eng" data-v="home">영어 홈으로</button></div></div>
       </section>`;
     }
@@ -24765,7 +24941,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     const done = wrongSes.pick >= 0;
     const isRight = done && item.opts[wrongSes.pick]?.r;
     return `<section class="w gap eng-wrap">
-      <div class="hd2"><button type="button" class="b s" data-a="eng" data-v="home">← 영어 홈</button><span class="sm mu">남은 오답 <b>${list.length}문제</b></span></div>
+      <div class="hd2"><button type="button" class="b s" data-a="enghome">← 영어 홈</button><span class="sm mu">남은 오답 <b>${list.length}문제</b></span></div>
       <div class="eng-card gap">
         <span class="eng-tag ielts">오답 복습 · ${esc(item.cat || '영어')}</span>
         <div class="qq" lang="en">${item.q}</div>
@@ -24773,6 +24949,63 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         <div class="opt">${item.opts.map((o, oi) => `<button type="button" data-a="eng" data-v="wrpick:${oi}" lang="en"${done ? ' disabled' : ''} class="${done ? (o.r ? 'r' : wrongSes.pick === oi ? 'x' : '') : ''}">${esc(o.t)}</button>`).join('')}</div>
         ${done ? `<div class="ans ${isRight ? 'r' : 'x'}" role="status"><p><b>${isRight ? '정답! 이 문제는 오답 노트에서 졸업했어요.' : '다시 한 번 확인하고 다음에 또 풀어 볼게요.'}</b></p><p>${item.why}</p></div>
           <div><button type="button" class="b p" data-a="eng" data-v="wrnext">${list.length > (isRight ? 1 : 0) ? '다음 오답' : '완료'}</button></div>` : ''}
+      </div>
+    </section>`;
+  }
+
+
+  function renderCite() {
+    const f = citeForm, out = buildHarvard(f);
+    const fld = (id, lbl, val, ph) => `<label class="f" style="display:grid;gap:4px;font-size:13px">${lbl}<input id="eng-c-${id}" type="text" value="${esc(val)}" placeholder="${esc(ph)}" style="padding:9px 11px;border-radius:10px;border:1.5px solid var(--ln,rgba(128,128,128,.25));background:transparent;color:inherit;font-size:15px"></label>`;
+    return `<section class="w gap eng-wrap">
+      <div class="hd2">
+        <button type="button" class="b s" data-a="enghome">← 영어 홈</button>
+        <div class="row" role="group" aria-label="자료 유형">
+          <button type="button" class="chip" data-a="eng" data-v="ctype:book" aria-pressed="${f.type === 'book'}">책 (Book)</button>
+          <button type="button" class="chip" data-a="eng" data-v="ctype:journal" aria-pressed="${f.type === 'journal'}">논문 (Journal)</button>
+          <button type="button" class="chip" data-a="eng" data-v="ctype:web" aria-pressed="${f.type === 'web'}">웹사이트 (Web)</button>
+        </div>
+      </div>
+      <div class="eng-card gap">
+        <span class="eng-tag eap">NCUK EAP Harvard Generator</span>
+        <h2>Harvard 참고문헌 자동 생성기</h2>
+        <div class="eng-grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+          ${fld('author', '저자 (성, 이니셜.)', f.author, 'Smith, J.')}
+          ${fld('year', '출판 연도', f.year, '2024')}
+          ${fld('title', f.type === 'journal' ? '논문 제목' : '제목', f.title, 'Title')}
+          ${f.type === 'book' ? fld('place', '출판 도시', f.place, 'London') + fld('pub', '출판사', f.pub, 'Routledge') : ''}
+          ${f.type === 'journal' ? fld('journal', '학술지 이름', f.journal, 'Journal of ...') + fld('vol', '권(호)', f.vol, '45(2)') + fld('pages', '쪽수', f.pages, '112–128') : ''}
+          ${f.type === 'web' ? fld('url', 'URL 주소', f.url, 'https://...') + fld('acc', '열람일 (Accessed)', f.acc, todayAccess()) : ''}
+        </div>
+      </div>
+      <div class="eng-card gap eng-diag">
+        <h3>생성 결과 ${copyMsg ? `<span class="sm" style="color:#15803d;margin-left:8px">${esc(copyMsg)}</span>` : ''}</h3>
+        <div><p class="sm mu">본문 인용 (In-Text Citation)</p><p lang="en" style="font-size:16px"><b>${esc(out.inText)}</b> 또는 <b>${esc(out.authProm)}</b></p></div>
+        <div><p class="sm mu">참고문헌 목록 (Reference List)</p><p lang="en" style="font-size:16px;line-height:1.6">${out.refHtml}</p></div>
+        <div class="row" style="gap:8px">
+          <button type="button" class="b p" data-a="eng" data-v="copy:${encodeURIComponent(out.refPlain)}">참고문헌 복사하기</button>
+          <button type="button" class="b" data-a="eng" data-v="copy:${encodeURIComponent(out.inText)}">본문 인용 복사</button>
+        </div>
+      </div>
+    </section>`;
+  }
+
+  function renderPhrases() {
+    const cur = PHRASE_BANK.find(c => c.id === phraseCat) || PHRASE_BANK[0];
+    return `<section class="w gap eng-wrap">
+      <div class="hd2"><button type="button" class="b s" data-a="enghome">← 영어 홈</button>${copyMsg ? `<span class="sm" style="color:#15803d">${esc(copyMsg)}</span>` : '<span class="sm mu">Band 7.5+ · EAP A 치트시트</span>'}</div>
+      <div class="row" role="group" aria-label="표현 분류" style="gap:6px">
+        ${PHRASE_BANK.map(c => `<button type="button" class="chip" data-a="eng" data-v="pcat:${c.id}" aria-pressed="${c.id === cur.id}">${c.t}</button>`).join('')}
+      </div>
+      <div class="gap" style="gap:10px">
+        ${cur.items.map(([en, ko]) => `<div class="eng-card" style="gap:6px">
+          <p lang="en" style="font-size:16px;line-height:1.55"><b>${esc(en)}</b></p>
+          <p class="sm mu">${esc(ko)}</p>
+          <div class="row" style="gap:6px;margin-top:2px">
+            <button type="button" class="b s" data-a="eng" data-v="copy:${encodeURIComponent(en)}">복사</button>
+            <button type="button" class="b s" data-a="eng" data-v="sqplay:${encodeURIComponent(en)}">🔊 영국식 발음</button>
+          </div>
+        </div>`).join('')}
       </div>
     </section>`;
   }
@@ -24789,12 +25022,14 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (ST.mode === 'para_sim') return renderParaSim();
     if (ST.mode === 'mock') return renderMock();
     if (ST.mode === 'wrong') return renderWrong();
+    if (ST.mode === 'cite') return renderCite();
+    if (ST.mode === 'phrases') return renderPhrases();
     return renderHome();
   }
 
   function act(v, renderFn) {
     const parts = String(v || '').split(':'), cmd = parts[0];
-    if (cmd === 'home') { stopTimer(); ST.mode = 'home'; writeDiag = null; writeShowModel = false; saveSt(); renderFn(); scrollTo(0, 0); return; }
+    if (cmd === 'home') { stopTimer(); setMode('home'); writeDiag = null; writeShowModel = false; saveSt(); renderFn(); scrollTo(0, 0); return; }
     if (cmd === 'track') { ST.track = parts[1] || 'all'; saveSt(); renderFn(); return; }
     if (cmd === 'drill') { stopTimer(); startDrill(parts[1]); renderFn(); scrollTo(0, 0); return; }
     if (cmd === 'dpick') {
@@ -24812,19 +25047,19 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       else {
         drillSes.end = true;
         const pct = Math.round((drillSes.rightCount / drillSes.qs.length) * 100);
-        ST.doneDrills[drillSes.id] = Math.max(ST.doneDrills[drillSes.id] || 0, pct);
+        ST.doneDrills[drillSes.id] = Math.max(ST.doneDrills[drillSes.id] || 0, pct); markDaily('q1');
         saveSt();
       }
       renderFn(); scrollTo(0, 0); return;
     }
-    if (cmd === 'read') { stopTimer(); ST.mode = 'read'; ST.readId = parts[1] || 'vf'; readEv = null; saveSt(); renderFn(); scrollTo(0, 0); return; }
+    if (cmd === 'read') { stopTimer(); setMode('read'); ST.readId = parts[1] || 'vf'; readEv = null; saveSt(); renderFn(); scrollTo(0, 0); return; }
     if (cmd === 'rpick') {
       const pid = parts[1], qi = +parts[2], oi = +parts[3];
       const p = READING_PASSAGES.find(x => x.id === pid); if (!p) return;
       readAns[pid] = readAns[pid] || {};
       if (readAns[pid][qi] !== undefined) return;
       readAns[pid][qi] = oi;
-      readEv = p.qs[qi].ev;
+      readEv = p.qs[qi].ev; markDaily('q2');
       ST.solved++; if (oi === p.qs[qi].a) ST.right++;
       else { const rq = p.qs[qi]; addWrong({ key: 'rd:' + pid + ':' + qi, cat: 'IELTS Reading', q: rq.q, ko: rq.ko, opts: rq.opts.map((t, i) => ({ t, r: i === rq.a })), why: rq.why }); }
       saveSt();
@@ -24834,7 +25069,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (cmd === 'rreset') { delete readAns[parts[1]]; readEv = null; renderFn(); scrollTo(0, 0); return; }
     if (cmd === 'write') {
       stopTimer();
-      ST.mode = 'write'; ST.writeId = parts[1] || 'ielts_t1';
+      setMode('write'); ST.writeId = parts[1] || 'ielts_t1';
       const w = WRITING_PROMPTS.find(x => x.id === ST.writeId) || WRITING_PROMPTS[0];
       writeTimer = { leftSec: w.mins * 60, running: false, tid: null };
       writeDiag = null; writeShowModel = false; saveSt(); renderFn(); scrollTo(0, 0); return;
@@ -24857,7 +25092,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       const w = WRITING_PROMPTS.find(x => x.id === ST.writeId) || WRITING_PROMPTS[0];
       const ta = document.getElementById('eng-ta');
       if (ta) { ST.drafts[w.id] = ta.value; saveSt(); }
-      writeDiag = analyzeWriting(ST.drafts[w.id] || '', w);
+      writeDiag = analyzeWriting(ST.drafts[w.id] || '', w); markDaily('q3');
       renderFn(); return;
     }
     if (cmd === 'wmodel') { writeShowModel = !writeShowModel; const y = window.scrollY; renderFn(); window.scrollTo(0, y); return; }
@@ -24866,7 +25101,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       ST.drafts[w.id] = ''; writeDiag = null; saveSt(); renderFn(); return;
     }
     /* --- Phase 2: Listening actions --- */
-    if (cmd === 'listen') { stopTimer(); ST.mode = 'listen'; listenSub = parts[1] || 'dict'; if (!listenItem) listenItem = genListenItem(); listenRes = null; listenShowScript = false; saveSt(); renderFn(); scrollTo(0, 0); return; }
+    if (cmd === 'listen') { stopTimer(); setMode('listen'); listenSub = parts[1] || 'dict'; if (!listenItem) listenItem = genListenItem(); listenRes = null; listenShowScript = false; saveSt(); renderFn(); scrollTo(0, 0); return; }
     if (cmd === 'lsub') { stopTimer(); listenSub = parts[1] || 'dict'; listenRes = null; listenShowScript = false; lecPick = -1; renderFn(); return; }
     if (cmd === 'lrate') { listenRate = parseFloat(parts[1]) || 0.95; renderFn(); return; }
     if (cmd === 'lplay') {
@@ -24880,7 +25115,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       const inp = document.getElementById('eng-lans');
       const got = inp ? inp.value.trim() : '';
       const ok = got.length > 0 && listenItem.norm(got) === listenItem.norm(listenItem.ans);
-      if (!listenRes) { ST.solved++; if (ok) ST.right++; saveSt(); }
+      if (!listenRes) { ST.solved++; if (ok) ST.right++; markDaily('q2'); saveSt(); }
       listenRes = { ok, got };
       renderFn(); return;
     }
@@ -24893,7 +25128,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       saveSt(); renderFn(); return;
     }
     /* --- Phase 2: Speaking actions --- */
-    if (cmd === 'speak') { stopTimer(); ST.mode = 'speak'; speakPart = parts[1] || 'p2'; speakShowExpr = false; saveSt(); renderFn(); scrollTo(0, 0); return; }
+    if (cmd === 'speak') { stopTimer(); setMode('speak'); speakPart = parts[1] || 'p2'; speakShowExpr = false; saveSt(); renderFn(); scrollTo(0, 0); return; }
     if (cmd === 'spart') { stopTimer(); speakPart = parts[1] || 'p2'; speakIdx = 0; speakShowExpr = false; speakTimer = null; renderFn(); return; }
     if (cmd === 'snext') { stopTimer(); speakIdx++; speakShowExpr = false; speakTimer = null; renderFn(); return; }
     if (cmd === 'sexpr') { speakShowExpr = !speakShowExpr; renderFn(); return; }
@@ -24949,7 +25184,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       return;
     }
     /* --- Phase 3: AWL & Goal actions --- */
-    if (cmd === 'awl') { stopTimer(); ST.mode = 'awl'; awlSub = parts[1] || 'card'; awlOpen = false; if (awlSub === 'quiz') awlQuiz = mkAwlQuiz(); saveSt(); renderFn(); scrollTo(0, 0); return; }
+    if (cmd === 'awl') { stopTimer(); setMode('awl'); awlSub = parts[1] || 'card'; awlOpen = false; if (awlSub === 'quiz') awlQuiz = mkAwlQuiz(); saveSt(); renderFn(); scrollTo(0, 0); return; }
     if (cmd === 'asub') { stopTimer(); awlSub = parts[1] || 'card'; awlOpen = false; if (awlSub === 'quiz' && !awlQuiz) awlQuiz = mkAwlQuiz(); renderFn(); return; }
     if (cmd === 'aflip') { awlOpen = true; renderFn(); return; }
     if (cmd === 'aplay') { speakUK(parts[1] || '', 0.9); return; }
@@ -24967,10 +25202,10 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       const ok = !!awlQuiz.opts[awlQuiz.pick]?.r;
       ST.solved++; if (ok) { ST.right++; ST.awlOk[awlQuiz.target.w] = 1; }
       else addWrong({ key: 'awl:' + awlQuiz.target.w, cat: 'AWL 어휘', q: `Which academic synonym best matches <mark>${esc(awlQuiz.target.w)}</mark>?`, ko: `“${awlQuiz.target.ex}”`, opts: awlQuiz.opts, why: `${awlQuiz.target.w} = ${awlQuiz.target.ko} (${awlQuiz.target.syn})` });
-      saveSt(); renderFn(); return;
+      markDaily('q1'); saveSt(); renderFn(); return;
     }
     if (cmd === 'aqnext') { awlQuiz = mkAwlQuiz(); renderFn(); return; }
-    if (cmd === 'goal') { stopTimer(); ST.mode = 'goal'; saveSt(); renderFn(); scrollTo(0, 0); return; }
+    if (cmd === 'goal') { stopTimer(); setMode('goal'); saveSt(); renderFn(); scrollTo(0, 0); return; }
     if (cmd === 'gset') {
       const k = parts[1], val = parts[2];
       if (k && val && ST.goal && k in ST.goal) {
@@ -24982,13 +25217,13 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       return;
     }
     /* --- Phase 4: Paraphrase checker, Mini Mock, Wrong queue --- */
-    if (cmd === 'para_sim') { stopTimer(); ST.mode = 'para_sim'; paraRes = null; paraShowModel = false; saveSt(); renderFn(); scrollTo(0, 0); return; }
+    if (cmd === 'para_sim') { stopTimer(); setMode('para_sim'); paraRes = null; paraShowModel = false; saveSt(); renderFn(); scrollTo(0, 0); return; }
     if (cmd === 'psnext') { paraIdx = (paraIdx + 1) % PARA_SOURCES.length; paraDraft = ''; paraRes = null; paraShowModel = false; renderFn(); return; }
     if (cmd === 'psmodel') { paraShowModel = !paraShowModel; renderFn(); return; }
     if (cmd === 'pscheck') {
       const ta = document.getElementById('eng-pta');
       if (ta) paraDraft = ta.value;
-      paraRes = checkParaphrase(PARA_SOURCES[paraIdx % PARA_SOURCES.length], paraDraft);
+      paraRes = checkParaphrase(PARA_SOURCES[paraIdx % PARA_SOURCES.length], paraDraft); markDaily('q3');
       renderFn(); return;
     }
     if (cmd === 'mock') { startMiniMock(renderFn); renderFn(); scrollTo(0, 0); return; }
@@ -25017,7 +25252,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       else finishMiniMock();
       renderFn(); scrollTo(0, 0); return;
     }
-    if (cmd === 'wrong') { stopTimer(); ST.mode = 'wrong'; wrongSes = { i: 0, pick: -1 }; saveSt(); renderFn(); scrollTo(0, 0); return; }
+    if (cmd === 'wrong') { stopTimer(); setMode('wrong'); wrongSes = { i: 0, pick: -1 }; saveSt(); renderFn(); scrollTo(0, 0); return; }
     if (cmd === 'wrpick') {
       const list = ST.wrong || [];
       if (!wrongSes || wrongSes.pick >= 0 || !list.length) return;
@@ -25036,11 +25271,25 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       wrongSes.pick = -1; wrongSes._lastOk = false; wrongSes._lastKey = '';
       renderFn(); scrollTo(0, 0); return;
     }
+    /* --- Phase 5: Harvard Generator & Phrasebank --- */
+    if (cmd === 'cite') { stopTimer(); setMode('cite'); copyMsg = ''; renderFn(); scrollTo(0, 0); return; }
+    if (cmd === 'ctype') { citeForm.type = parts[1] || 'book'; copyMsg = ''; renderFn(); return; }
+    if (cmd === 'phrases') { stopTimer(); setMode('phrases'); copyMsg = ''; renderFn(); scrollTo(0, 0); return; }
+    if (cmd === 'pcat') { phraseCat = parts[1] || 'intro'; copyMsg = ''; renderFn(); return; }
+    if (cmd === 'copy') {
+      try {
+        const txt = decodeURIComponent(parts.slice(1).join(':'));
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).catch(() => {});
+        copyMsg = '✓ 클립보드에 복사했어요!';
+      } catch (e) { copyMsg = ''; }
+      const y = window.scrollY; renderFn(); window.scrollTo(0, y); return;
+    }
   }
 
   function onInput(ta) {
     if (ta.id === 'eng-smemo') { speakMemo = ta.value; return; }
     if (ta.id === 'eng-pta') { paraDraft = ta.value; return; }
+    if (ta.id && ta.id.startsWith('eng-c-')) { citeForm[ta.id.slice(6)] = ta.value; copyMsg = ''; const box = document.querySelector('.eng-diag'); if (box) { const out = buildHarvard(citeForm); const ps = box.querySelectorAll('p[lang="en"]'); if (ps[0]) ps[0].innerHTML = `<b>${esc(out.inText)}</b> 또는 <b>${esc(out.authProm)}</b>`; if (ps[1]) ps[1].innerHTML = out.refHtml; } return; }
     const w = WRITING_PROMPTS.find(x => x.id === ST.writeId) || WRITING_PROMPTS[0];
     ST.drafts[w.id] = ta.value;
     saveSt();
@@ -25051,5 +25300,5 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (bar) bar.style.width = Math.min(100, Math.round((wc / w.minWords) * 100)) + '%';
   }
 
-  window.ENG_MOD = { view, act, onInput, stopTimer, goalCard, analyzeWriting, checkParaphrase, genListenItem, EAP_DRILLS, READING_PASSAGES, WRITING_PROMPTS, EAP_LECTURES, SPEAK_BANK, AWL_WORDS, PARA_SOURCES };
+  window.ENG_MOD = { view, act, onInput, stopTimer, leaveMsg, resetActive, goalCard, analyzeWriting, checkParaphrase, buildHarvard, genListenItem, EAP_DRILLS, READING_PASSAGES, WRITING_PROMPTS, EAP_LECTURES, SPEAK_BANK, AWL_WORDS, PARA_SOURCES, PHRASE_BANK };
 })();
