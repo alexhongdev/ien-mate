@@ -4064,13 +4064,15 @@ const PACT2 = {
 // 만든 사람: 첫 설정 화면과 오늘 화면의 맨 위, 모든 화면의 아래(index.html)에 보인다
 const BYL = '<p class="byl"><img src="icon.svg" alt="" width="46" height="46"><span>IEN 32기 학생들을 위한 비공식 공부 어플입니다.<br><b>제작자: IEN 32기 홍준영</b></span></p>';
 let devTap = 0, devTapT = 0, devOpen = 0;
-/* === DEV_5TAP_AND_FORTUNE === */
+/* === DEV_SECRET_7TAP === */
 document.addEventListener('click', e => {
-  if (!e.target.closest?.('.brand,.byl,footer .w>p:first-child')) return;
-  const T = Date.now(); if (T - devTapT > 3000) devTap = 0; devTapT = T;
-  if (++devTap < 5) return; devTap = 0;
+  if (!e.target.closest?.('footer .w>p:first-child')) return;
+  const T = Date.now(); if (T - devTapT > 3500) devTap = 0; devTapT = T;
+  if (++devTap < 7) return; devTap = 0;
   /* === DEV_SCROLL_TOP_FIX === */
   if (devOn) { devOpen = devOpen ? 0 : 1; render(); if (devOpen) scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  const pw = prompt('DEV 비밀번호를 입력하세요.');
+  if (pw === null || hsh(pw.trim()) !== '2ymxza') return;
   try { const r = LS('oreumak'); LS('oreumak-dev', r && r.v ? cp(r) : cp(S)); sessionStorage.setItem('oreumak-dev-on', '1'); sessionStorage.setItem('oreumak-top', '1'); localStorage.removeItem('oreumak-dev-on'); } catch (e) {}
   location.reload();
 });
@@ -4273,7 +4275,7 @@ if (!document.getElementById('anki-css')) {
   document.head.appendChild(st);
 }
 const TABS = { today: '오늘', review: '복습', units: '단원', words: '단어', mx: '모의고사', paper: '기출', write: '쓰기', graphs: '자료실', goal: '목표' };
-const nav = () => { const rv = revSplit(); return `<nav aria-label="메뉴"><div class="w"><b class="brand"><img src="icon.svg" alt="" width="26" height="26">IEN Mate</b><div class="nav-tabs">${Object.entries(TABS).filter(([k]) => k !== 'write' || ES().length).map(([k, t]) => `<button data-a="go" data-v="${k}"${(view === k || k === 'today' && /^(work|wguide|rec|fm|lock|lap)$/.test(view) || k === 'paper' && view === 'hand' || k === 'today' && /^(prep|how)$/.test(view) || k === 'review' && view === 'sum' || k === 'units' && view === 'hub' || k === 'goal' && view === 'report') ? ' aria-current="page"' : ''}${k === 'review' && rv.n ? ` aria-label="복습 ${esc(rv.txt)}" title="${esc(rv.txt)}"` : ''}>${t}${k === 'review' && rv.n ? `<span class="rv-pc"> ${rv.s}</span><span class="rdot rv-mo" aria-hidden="true"></span>` : k === 'today' && wkRem().length ? '<span class="rdot" role="img" aria-label="과제 알림 있음"></span>' : ''}</button>`).join('')}</div><button class="rfb" data-a="refr" aria-label="새로고침" title="새로고침">${RFI}<span>새로고침</span></button></div></nav>`; };
+const nav = () => { const rv = revSplit(); return `<nav aria-label="메뉴"><div class="w"><b class="brand" data-a="home" role="button" tabindex="0" aria-label="오늘 탭 맨 위로"><img src="icon.svg" alt="" width="26" height="26">IEN Mate</b><div class="nav-tabs">${Object.entries(TABS).filter(([k]) => k !== 'write' || ES().length).map(([k, t]) => `<button data-a="go" data-v="${k}"${(view === k || k === 'today' && /^(work|wguide|rec|fm|lock|lap)$/.test(view) || k === 'paper' && view === 'hand' || k === 'today' && /^(prep|how)$/.test(view) || k === 'review' && view === 'sum' || k === 'units' && view === 'hub' || k === 'goal' && view === 'report') ? ' aria-current="page"' : ''}${k === 'review' && rv.n ? ` aria-label="복습 ${esc(rv.txt)}" title="${esc(rv.txt)}"` : ''}>${t}${k === 'review' && rv.n ? `<span class="rv-pc"> ${rv.s}</span><span class="rdot rv-mo" aria-hidden="true"></span>` : k === 'today' && wkRem().length ? '<span class="rdot" role="img" aria-label="과제 알림 있음"></span>' : ''}</button>`).join('')}</div><button class="rfb" data-a="refr" aria-label="새로고침" title="새로고침">${RFI}<span>새로고침</span></button></div></nav>`; };
 const RFI = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5A8 8 0 1 0 18 17.3"/><path d="M20.5 5.5v6h-6"/></svg>';
 const sel = (id, v, a) => `<select id="${id}" name="${id}">${a.map(([k, t]) => `<option value="${esc(k)}"${k === v ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
 // 과목 세 개 고르기. sdr: 고르는 중인 목록. 세 개가 되면 바로 바뀐다
@@ -4948,6 +4950,7 @@ const ACT = {
     const f = document.getElementById('fr'), i = +v; let r = f.value ? f.value.split(',').map(Number) : []; const n = document.getElementById('frn');
     if (r.includes(i)) r = r.filter(x => x !== i); else if (r.length > 5) { n.innerHTML = '<b>일주일에 하루는 공부하는 날이어야 해요.</b> 다른 요일을 먼저 빼세요.'; return; } else r.push(i);
     f.value = r.join(); n.textContent = rsNote(r); app.querySelectorAll('[data-a=fmrd]').forEach(b => b.setAttribute('aria-pressed', r.includes(+b.dataset.v))); },
+  home() { if (S.lk) return go('lkhome'); if (view === 'today') { scrollTo({ top: 0, behavior: 'smooth' }); return; } go('today'); scrollTo(0, 0); },
   sub3, subgo() { if (S.lk) return go('lkhome'); go('setup'); document.getElementById('sb3')?.scrollIntoView({ block: 'start' }); },
   ...WACT, ...PACT, ...KACT, ...RACT, ...HACT, ...YACT, ...UACT, ...FACT, ...LACT, ...PACT2, ...REFACT, ...MACT, ...KNACT, ...GACT, ...NTACT, ...LPACT, ...FCACT, ...DEVACT,
   go: v => { if (v === 'paper') pv = { id: '', del: 0, said: '' }; go(v); }, start: v => begin(S.plan.items[+v], +v), quit() {
@@ -5055,7 +5058,7 @@ const ACT = {
   deg(v) { S.cfg.deg = v; replan(); save(); const y = scrollY; render(); scrollTo(0, y); if (!matchMedia?.('(pointer:coarse)').matches) document.getElementById('dg')?.focus({ preventScroll: true }); }
 };
 // 풀던 문제를 두고 나갈 때 한 번 물어본다. 답한 것이 하나도 없으면 잃을 것이 없으니 묻지 않는다
-const LVA = { quit: 1, go: 1, subgo: 1, wgo: 1, wback: 1, unit: 1, lkask: 1, pquit: 1, hlist: 1, hquit: 1, mxback: 1 };
+const LVA = { quit: 1, go: 1, home: 1, subgo: 1, wgo: 1, wback: 1, unit: 1, lkask: 1, pquit: 1, hlist: 1, hquit: 1, mxback: 1 };
 // 손으로 푸는 문제: 풀기, 채점, 놓친 부분 다시 쓰기 중에는 늘 묻고, 나가면 정말 그만둔다
 const hvOn = () => view === 'hand' && !ses && (hr ? hr.i < hr.ks.length : !!S.hv && !S.hv.off && S.hv.st !== 'end');
 const wrOn = () => view === 'write' && !ses && !!wr.id && (!!penRun || !!wrDirty);
