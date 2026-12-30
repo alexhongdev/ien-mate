@@ -25129,6 +25129,24 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   let listenRate = 0.95;
   let listenItem = null;  // current random dictation item
   let listenRes = null;   // { ok, got }
+  // IEN_SAFE15_V1: keep transient text on the current question only.
+  document.addEventListener('input', e => {
+    const el = e.target;
+    if (el?.id === 'eng-lans' && curMode === 'listen' && listenSub === 'dict' && listenItem) {
+      listenItem.draft = el.value;
+      const feedback = document.getElementById('eng-lfeedback');
+      if (feedback) feedback.hidden = !listenRes || el.value.trim() !== listenRes.got;
+    } else if (el?.id === 'eng-mans' && curMode === 'mock' && mockSes && !mockSes.end) {
+      const q = mockSes.qs[mockSes.i];
+      if (q?.kind === 'listen') q.draft = el.value;
+    }
+  });
+  function clearListening() {
+    listenItem = null;
+    listenRes = null;
+    listenShowScript = false;
+    lecPick = -1;
+  }
   let listenShowScript = false;
   let lecIdx = 0, lecPick = -1;
   let speakPart = 'p2', speakIdx = 0, speakShowExpr = false;
@@ -25984,7 +26002,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   }
   /* IEN_SAFE9_V1 */
   function reloadLocal(stopKan) {
-    if (stopKan) pauseKan();
+    if (stopKan) resetActive();
     ST = activeState();
     invalidateGrade();
   }
@@ -26278,7 +26296,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     vgSes.report = { ok, tot: vgSes.qs.length, pct, estCefr, lbl };
     ST.solved += vgSes.qs.length; ST.right += ok;
     pushMockHist({ d: todayStr(), type: `${lbl} (${vgSes.adapt ? cefrProfile().code + ' 맞춤' : '전레벨'})`, score: `${pct}% (${estCefr})`, detail: `${ok}/${vgSes.qs.length} 정답` });
-    markDaily('q1');
+    if (Object.values(vgSes.ans).some(i => Number.isInteger(i) && i >= 0)) markDaily('q1');
     saveSt();
   }
   function renderVgExam() {
@@ -26508,6 +26526,10 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (!fullMock || fullMock.end) return;
     fullMock.end = true;
     const d = fullMock.data, a = fullMock.ans;
+    const picked = answers => Object.values(answers).some(i => Number.isInteger(i) && i >= 0);
+    const triedListening = a.lDict.some(t => String(t || '').trim()) || picked(a.lLec);
+    const triedReading = picked(a.rPick);
+    const triedEap = picked(a.eapPick);
     const listened = (it,i) => {
       const answer = String(a.lDict[i] || '').trim();
       return !!answer && it.norm(answer) === it.norm(it.ans);
@@ -26536,7 +26558,8 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       const grade = totalPct >= 80 ? 'A*' : totalPct >= 70 ? 'A' : totalPct >= 60 ? 'B' : totalPct >= 50 ? 'C' : totalPct >= 40 ? 'D' : 'E';
       fullMock.report = { title: 'NCUK EAP Listening + Reading 집중 성적표', totalPct, grade, lOk, eOk, eTot: d.eapQs.length };
       pushMockHist({ d: todayStr(), type: 'EAP L+R 집중', score: `${totalPct}% (${grade})`, detail: `L ${lOk}/4 · EAP ${eOk}/${d.eapQs.length}` });
-      markDaily('q2');
+      if (triedEap) markDaily('q1');
+      if (triedListening) markDaily('q2');
       return;
     }
     if (fullMock.kind === 'eap_ws') {
@@ -26569,7 +26592,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         const avgB = (Math.round((((+lBand) + (+rBand)) / 2) * 2) / 2).toFixed(1);
         fullMock.report = { title: 'Listening + Reading 집중 모의 결과', lOk, rOk, rTot, lBand, rBand, overall: avgB, eap: bandToEap(avgB) };
         pushMockHist({ d: todayStr(), type: 'L+R 집중', score: `Band ${avgB}`, detail: `L ${lBand} · R ${rBand}` });
-        markDaily('q2');
+        if (triedListening || triedReading) markDaily('q2');
         return;
       }
       // Writing score via analyzeWriting
@@ -26588,7 +26611,8 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       const overall = calcBand(lBand, rBand, wBand, sBand);
       fullMock.report = { title: fullMock.kind === 'ielts_full' ? 'IELTS 풀타임(2시간 44분) 실전 성적표' : fullMock.kind === 'ielts_half' ? 'IELTS 하프(1시간 22분) 실전 성적표' : 'IELTS 4영역 34분 압축 성적표', lOk, rOk, rTot, lBand, rBand, wBand, sBand, overall, eap: bandToEap(overall), diag };
       pushMockHist({ d: todayStr(), type: fullMock.kind === 'ielts_full' ? 'IELTS 풀타임(2h44m)' : fullMock.kind === 'ielts_half' ? 'IELTS 하프(1h22m)' : 'IELTS 34분 압축', score: `Band ${overall}`, detail: `L ${lBand} · R ${rBand} · W ${wBand} · S ${sBand}` });
-      markDaily('q2'); if (diag.rubric) markDaily('q3');
+      if (triedListening || triedReading) markDaily('q2');
+      if (diag.rubric) markDaily('q3');
       return;
     }
     // NCUK EAP Comprehensive Mock
@@ -26610,7 +26634,9 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     const grade = pctToEapGrade(totalPct);
     fullMock.report = { title: fullMock.kind === 'eap_full' ? 'NCUK EAP 풀타임(3시간 50분) 실전 성적표' : 'NCUK EAP 내신 종합 모의 성적표', eOk, eTot: d.eapQs.length, ls, part1Pct, part2Pct, totalPct, grade, diag };
     pushMockHist({ d: todayStr(), type: fullMock.kind === 'eap_full' ? 'NCUK EAP 풀타임(3h50m)' : fullMock.kind === 'eap_half' ? 'NCUK EAP 하프(2h)' : 'NCUK EAP 16분 압축', score: `${totalPct}% (${grade})`, detail: `객관식 ${eOk}/${d.eapQs.length} · 에세이 ${part2Pct}/40점` + (ls ? ` · L ${ls.listening}/4 · S ${ls.speaking}/4` : '') });
-    markDaily('q1'); if (diag.rubric) markDaily('q3');
+    if (triedEap) markDaily('q1');
+    if (extended && triedListening) markDaily('q2');
+    if (diag.rubric) markDaily('q3');
   }
   function setGoal(k, val) {
     ST = activeState();
@@ -26702,7 +26728,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (curMode === 'wrong' && wrongSes && reviewQueue().length && (wrongSes.i > 0 || wrongSes.pick >= 0)) {
       return ['영어 오답 노트를 풀던 중이에요', '지금 나가면 진행 중이던 오답 풀이가 초기화돼요.', '그래도 정말 나갈까요?', '나갈게요'];
     }
-    if (curMode === 'listen' && ((listenSub === 'dict' && (document.getElementById('eng-lans')?.value?.trim() || listenRes)) || (listenSub === 'lec' && lecPick >= 0))) {
+    if (curMode === 'listen' && (listenItem?.draft?.trim() || document.getElementById('eng-lans')?.value?.trim() || listenRes || lecPick >= 0)) {
       return ['Listening 문제를 풀던 중이에요', '지금 나가면 방금 풀던 내용은 저장되지 않아요.', '그래도 정말 나갈까요?', '나갈게요'];
     }
     return null;
@@ -26718,8 +26744,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     wrongSes = null;
     readAns = {};
     readEv = null;
-    listenRes = null;
-    lecPick = -1;
+    clearListening();
     paraRes = null;
     writeDiag = null; writeAi = null; mockAi = null;
     setMode('home');
@@ -27461,11 +27486,11 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         ${listenSub === 'dict' ? `
           <p class="mu">${listenItem.prompt}</p>
           <div class="row" style="gap:8px">
-            <input id="eng-lans" type="text" autocomplete="off" lang="en" placeholder="들은 내용을 입력하세요" style="flex:1 1 200px;max-width:300px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--ln,rgba(128,128,128,.28));background:transparent;color:inherit;font-size:17px" value="${esc(listenRes ? listenRes.got : '')}">
+            <input id="eng-lans" type="text" autocomplete="off" lang="en" placeholder="들은 내용을 입력하세요" style="flex:1 1 200px;max-width:300px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--ln,rgba(128,128,128,.28));background:transparent;color:inherit;font-size:17px" value="${esc(listenItem.draft ?? listenRes?.got ?? '')}">
             <button type="button" class="b p" data-a="eng" data-v="lcheck">정답 확인</button>
           </div>
           <p class="sm mu">${listenItem.hint}</p>
-          ${listenRes ? `<div class="ans ${listenRes.ok ? 'r' : 'x'}" role="status"><p><b>${listenRes.ok ? '정확해요! 정답이에요.' : `아쉬워요. 정답은 ${esc(listenItem.ans)}이에요.`}</b></p><p lang="en" class="sm mu">${esc(listenItem.script)}</p></div>` : ''}
+          ${listenRes ? `<div id="eng-lfeedback"${(listenItem.draft ?? listenRes.got).trim() !== listenRes.got ? ' hidden' : ''} class="ans ${listenRes.ok ? 'r' : 'x'}" role="status"><p><b>${listenRes.ok ? '정확해요! 정답이에요.' : `아쉬워요. 정답은 ${esc(listenItem.ans)}이에요.`}</b></p><p lang="en" class="sm mu">${esc(listenItem.script)}</p></div>` : ''}
           ${listenShowScript && !listenRes ? `<div class="sum sec"><p class="sm" lang="en">${esc(listenItem.script)}</p></div>` : ''}
         ` : `
           <p class="qq" style="font-size:17px" lang="en">${esc(lec.q)}</p>
@@ -28148,7 +28173,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
           <div class="row"><button type="button" class="b p" data-a="eng" data-v="mplay">🔊 영국식 발음 듣기</button><span class="sm mu">${q.item.kind}</span></div>
           <p class="mu">${q.q}</p>
           <div class="row" style="gap:8px">
-            <input id="eng-mans" type="text" autocomplete="off" lang="en" placeholder="들은 내용 입력" style="flex:1 1 200px;max-width:280px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--ln,rgba(128,128,128,.28));background:transparent;color:inherit;font-size:17px">
+            <input id="eng-mans" value="${esc(q.draft || '')}" type="text" autocomplete="off" lang="en" placeholder="들은 내용 입력" style="flex:1 1 200px;max-width:280px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--ln,rgba(128,128,128,.28));background:transparent;color:inherit;font-size:17px">
             <button type="button" class="b p" data-a="eng" data-v="mlsub">다음 문제</button>
           </div>
           <p class="sm mu">${q.ko}</p>
@@ -28341,7 +28366,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (cmd === 'kan5m') { startMicro5m(renderFn); return; }
     if (cmd === 'kanresume') { kanTmr.returnedMsg = ''; startKanTimer(renderFn); renderFn(); return; }
     if (cmd === 'kandismiss') { kanTmr.returnedMsg = ''; renderFn(); return; }
-    if (cmd === 'home') { stopTimer(); setMode('home'); writeDiag = null; writeAi = null; writeShowModel = false; saveSt(); renderFn(); scrollTo(0, 0); return; }
+    if (cmd === 'home') { stopTimer(); clearListening(); setMode('home'); writeDiag = null; writeAi = null; writeShowModel = false; saveSt(); renderFn(); scrollTo(0, 0); return; }
     if (cmd === 'track') { ST.track = parts[1] || 'all'; saveSt(); renderFn(); return; }
     if (cmd === 'drill') { stopTimer(); startDrill(parts[1]); renderFn(); scrollTo(0, 0); return; }
     if (cmd === 'dpick') {
@@ -28351,7 +28376,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       const dq = drillSes.qs[drillSes.i], ok = !!dq.opts[idx]?.r;
       ST.solved++; if (ok) { ST.right++; drillSes.rightCount++; }
       else addWrong({ key: wrongId('dr:' + drillSes.id, dq), cat: EAP_DRILLS[drillSes.id]?.title || 'EAP', q: dq.q, ko: dq.ko, opts: dq.opts, why: dq.why });
-      saveSt(); renderFn(); return;
+      markDaily('q1'); renderFn(); return;
     }
     if (cmd === 'dnext') {
       if (!drillSes) return;
@@ -28359,7 +28384,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       else {
         drillSes.end = true;
         const pct = Math.round((drillSes.rightCount / drillSes.qs.length) * 100);
-        ST.doneDrills[drillSes.id] = Math.max(ST.doneDrills[drillSes.id] || 0, pct); markDaily('q1');
+        ST.doneDrills[drillSes.id] = Math.max(ST.doneDrills[drillSes.id] || 0, pct);
         saveSt();
       }
       renderFn(); scrollTo(0, 0); return;
@@ -28468,8 +28493,8 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       return;
     }
     /* --- Phase 2: Listening actions --- */
-    if (cmd === 'listen') { stopTimer(); setMode('listen'); listenSub = parts[1] || 'dict'; if (!listenItem) listenItem = genListenItem(); listenRes = null; listenShowScript = false; saveSt(); renderFn(); scrollTo(0, 0); return; }
-    if (cmd === 'lsub') { stopTimer(); listenSub = parts[1] || 'dict'; listenRes = null; listenShowScript = false; lecPick = -1; renderFn(); return; }
+    if (cmd === 'listen') { stopTimer(); clearListening(); setMode('listen'); listenSub = parts[1] || 'dict'; listenItem = genListenItem(); saveSt(); renderFn(); scrollTo(0, 0); return; }
+    if (cmd === 'lsub') { stopTimer(); listenSub = parts[1] || 'dict'; listenShowScript = false; renderFn(); return; }
     if (cmd === 'lrate') { listenRateManual = true; listenRate = parseFloat(parts[1]) || 0.95; renderFn(); return; }
     if (cmd === 'lplay') {
       if (listenSub === 'dict') {
@@ -28487,19 +28512,22 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       if (!listenItem) return;
       const inp = document.getElementById('eng-lans');
       const got = inp ? inp.value.trim() : '';
-      const ok = got.length > 0 && listenItem.norm(got) === listenItem.norm(listenItem.ans);
-      if (!listenRes) { ST.solved++; if (ok) ST.right++; markDaily('q2'); saveSt(); }
+      if (!got) { window.toast?.('들은 내용을 입력한 뒤 정답을 확인해 주세요.'); inp?.focus(); return; }
+      listenItem.draft = inp.value;
+      const ok = listenItem.norm(got) === listenItem.norm(listenItem.ans);
+      if (!listenRes) { ST.solved++; if (ok) ST.right++; markDaily('q2'); }
       listenRes = { ok, got };
       renderFn(); return;
     }
     if (cmd === 'lecnext') { stopTimer(); dynLec = null; lecIdx = (lecIdx + 1) % EAP_LECTURES.length; lecPick = -1; listenShowScript = false; renderFn(); return; }
     if (cmd === 'lecnew') { stopTimer(); dynLec = genDynamicLecture(); lecPick = -1; listenShowScript = false; renderFn(); return; }
     if (cmd === 'lecpick') {
-      if (lecPick >= 0) return;
-      lecPick = +parts[1];
       const lec = dynLec || EAP_LECTURES[lecIdx % EAP_LECTURES.length];
+      const choice = Number(parts[1]);
+      if (lecPick >= 0 || !Number.isInteger(choice) || lec.opts[choice] == null) return;
+      lecPick = choice;
       ST.solved++; if (lecPick === lec.a) ST.right++;
-      saveSt(); renderFn(); return;
+      markDaily('q2'); renderFn(); return;
     }
     /* --- Phase 2: Speaking actions --- */
     if (cmd === 'speak') { stopTimer(); setMode('speak'); speakPart = parts[1] || 'p2'; speakShowExpr = false; saveSt(); renderFn(); scrollTo(0, 0); return; }
@@ -28662,6 +28690,11 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (cmd === 'pscheck') {
       const ta = document.getElementById('eng-pta');
       if (ta) paraDraft = ta.value;
+      if (!writingWords(paraDraft).length) {
+        paraRes = null; renderFn();
+        window.toast?.('영어로 바꿔 쓴 문장을 입력해 주세요.');
+        document.getElementById('eng-pta')?.focus(); return;
+      }
       paraRes = checkParaphrase(PARA_SOURCES[paraIdx % PARA_SOURCES.length], paraDraft); markDaily('q3');
       renderFn(); return;
     }
@@ -28674,19 +28707,24 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (cmd === 'mpick' || cmd === 'mlsub') {
       if (!mockSes || mockSes.end) return;
       const q = mockSes.qs[mockSes.i];
-      let ok = false;
+      if (!q || (q.kind === 'listen') !== (cmd === 'mlsub')) return;
+      let ok = false, slot = '';
       if (cmd === 'mpick') {
         const oi = +parts[1];
-        ok = !!q.opts[oi]?.r;
+        if (!q.opts[oi]) return;
+        slot = q.passage ? 'q2' : 'q1';
+        ok = !!q.opts[oi].r;
         if (!ok) addWrong({ key: q.key, cat: q.cat, q: q.q, ko: q.ko, opts: q.opts, why: q.why });
       } else {
         const inp = document.getElementById('eng-mans');
         const got = inp ? inp.value.trim() : '';
+        if (got) slot = 'q2';
+        delete q.draft;
         ok = got.length > 0 && q.item.norm(got) === q.item.norm(q.item.ans);
       }
       mockSes.ans.push({ ok });
       ST.solved++; if (ok) ST.right++;
-      saveSt();
+      if (slot) markDaily(slot); else saveSt();
       if (mockSes.i + 1 < mockSes.qs.length) { mockSes.i++; try { window.speechSynthesis?.cancel(); } catch (e) {} }
       else finishMiniMock();
       renderFn(); scrollTo(0, 0); return;
@@ -28747,7 +28785,6 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       const wId = 'eap_peel';
       ST.writeId = wId;
       recordDraft(wId, txt);
-      markDaily('q3');
       setMode('write'); writeDiag = null; writeAi = null; writeShowModel = false; saveSt(); renderFn(); scrollTo(0, 0); return;
     }
     /* --- Phase 7: Review Lock, Daily AWL Goal, Oxford/Free Dictionary, Multi-Format Mock Center --- */
