@@ -4064,16 +4064,17 @@ const PACT2 = {
 // 만든 사람: 첫 설정 화면과 오늘 화면의 맨 위, 모든 화면의 아래(index.html)에 보인다
 const BYL = '<p class="byl"><img src="icon.svg" alt="" width="46" height="46"><span>IEN 32기 학생들을 위한 비공식 공부 어플입니다.<br><b>제작자: IEN 32기 홍준영</b></span></p>';
 let devTap = 0, devTapT = 0, devOpen = 0;
-/* === DEV_SECRET_7TAP === */
+/* === DEV_POLISH_CHICKEN === */
 document.addEventListener('click', e => {
   if (!e.target.closest?.('footer .w>p:first-child')) return;
   const T = Date.now(); if (T - devTapT > 3500) devTap = 0; devTapT = T;
   if (++devTap < 7) return; devTap = 0;
-  /* === DEV_SCROLL_TOP_FIX === */
   if (devOn) { devOpen = devOpen ? 0 : 1; render(); if (devOpen) scrollTo({ top: 0, behavior: 'smooth' }); return; }
   const pw = prompt('DEV 비밀번호를 입력하세요.');
-  if (pw === null || hsh(pw.trim()) !== '2ymxza') return;
-  try { const r = LS('oreumak'); LS('oreumak-dev', r && r.v ? cp(r) : cp(S)); sessionStorage.setItem('oreumak-dev-on', '1'); sessionStorage.setItem('oreumak-top', '1'); localStorage.removeItem('oreumak-dev-on'); } catch (e) {}
+  if (pw === null || hsh(pw.trim().toLowerCase()) !== '1991mg6') return;
+  try { const r = LS('oreumak'); LS('oreumak-dev', r && r.v ? cp(r) : cp(S)); sessionStorage.setItem('oreumak-dev-on', '1'); sessionStorage.setItem('oreumak-top', '1'); localStorage.removeItem('oreumak-dev-on'); history.scrollRestoration = 'manual'; } catch (e) {}
+  document.body.classList.remove('rdy');
+  scrollTo(0, 0);
   location.reload();
 });
 const DEV_PRE = [['IM·경제·경영', ['math', 'econ', 'biz']], ['TM·FM·화학', ['tech', 'fm', 'chem']], ['TM·화학·생물', ['tech', 'chem', 'bio']], ['IM·화학·생물', ['math', 'chem', 'bio']]];
@@ -4082,8 +4083,8 @@ const devNm = s => ({ math: 'IM', tech: 'TM', fm: 'FM' }[s] || SUBJECTS[s].ko.re
 const devBar = () => !devOn ? '' : `<div id="devbar" style="background:#1d2b4f;color:#fff;padding:calc(8px + var(--nt)) 12px 8px;font-size:13px;position:sticky;top:0;z-index:11;border-bottom:2px solid #f59e0b;box-shadow:0 4px 14px rgba(0,0,0,.22);touch-action:manipulation"><div class="w" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>DEV 모드 · 내 공부 기록 보호 중</b><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="b s" style="padding:4px 10px;font-size:12px;background:#ffd93b;color:#1d2b4f;border-color:#ffd93b;font-weight:700" data-a="devrep">성장 리포트 예시</button><button type="button" class="b s" style="padding:4px 10px;font-size:12px" data-a="devtog">${devOpen ? '도구 닫기' : '도구 열기'}</button><button type="button" class="b s" style="padding:4px 10px;font-size:12px;background:#ef4444;color:#fff;border:0" data-a="devoff">내 공부로 돌아가기</button></div></div>${!devOpen ? '' : `<div class="w" style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.2);display:grid;gap:8px"><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span style="opacity:.8">과목 프리셋:</span>${DEV_PRE.map(([t, a]) => `<button type="button" class="b s" style="padding:4px 8px;font-size:12px" data-a="devsub" data-v="${a.join(',')}">${t}</button>`).join('')}</div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span style="opacity:.8">개별 과목(3개):</span>${ALLS.map(s => `<button type="button" class="b s" style="padding:4px 8px;font-size:12px;${SK.includes(s) ? 'background:#f59e0b;color:#111;border-color:#f59e0b' : ''}" data-a="devpick" data-v="${s}">${devNm(s)}</button>`).join('')}</div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span style="opacity:.8">빠른 테스트:</span><button type="button" class="b s" style="padding:4px 8px;font-size:12px" data-a="devbrk" data-v="0">쉬는 시간 10초(팝업)</button><button type="button" class="b s" style="padding:4px 8px;font-size:12px" data-a="devbrk" data-v="1">단원 휴식 10초</button><button type="button" class="b s" style="padding:4px 8px;font-size:12px" data-a="devbrk" data-v="off">쉬는 시간 끄기</button><button type="button" class="b s" style="padding:4px 8px;font-size:12px" data-a="devrst">테스트 기록 초기화</button></div><div style="font-size:12px;opacity:.85">화면: ${esc(view)} · 과목: ${SK.join(', ')} · 알림: ${ntOn() ? '켜짐' : '꺼짐'} · 푸시서버: ${PU ? '연결됨' : '없음'}</div></div>`}</div>`;
 const DEVACT = {
   devtog() { devOpen = devOpen ? 0 : 1; render(); },
-  devoff() { for (const k of ['oreumak-dev-on', 'oreumak-dev', 'oreumak-wr-dev', 'ienpo-dev', 'ienlock-dev']) try { localStorage.removeItem(k); } catch (e) {} try { sessionStorage.removeItem('oreumak-dev-on'); sessionStorage.removeItem('oreumak-re'); sessionStorage.setItem('oreumak-top', '1'); history.replaceState(null, '', location.pathname + location.search + '#today'); } catch (e) {} brkClear(); location.reload(); },
-  devsub(v) { const a = v.split(','); if (!subsOk(a)) return; if (!S.cfg) S.cfg = { subs: a, cur: {}, tar: {}, adj: {}, ex: {}, deg: 'none', sem: 1 }; else S.cfg.subs = a; useSubs(); replan(); save(); ses = null; render(); },
+  devoff() { for (const k of ['oreumak-dev-on', 'oreumak-dev', 'oreumak-wr-dev', 'ienpo-dev', 'ienlock-dev']) try { localStorage.removeItem(k); } catch (e) {} try { sessionStorage.removeItem('oreumak-dev-on'); sessionStorage.removeItem('oreumak-re'); sessionStorage.setItem('oreumak-top', '1'); history.scrollRestoration = 'manual'; history.replaceState(null, '', location.pathname + location.search + '#today'); } catch (e) {} brkClear(); document.body.classList.remove('rdy'); scrollTo(0, 0); location.reload(); },
+  devsub(v) { const a = v.split(','); if (!subsOk(a)) return; if (!S.cfg) S.cfg = { subs: a, cur: {}, tar: {}, adj: {}, ex: {}, deg: 'none', sem: 1 }; else S.cfg.subs = a; S.mx = null; S.hv = null; useSubs(); replan(); save(); ses = null; render(); },
   devpick(v) {
     if (!SUBJECTS[v]) return;
     let a = (S.cfg && subsOk(S.cfg.subs) ? S.cfg.subs : SK).slice();
@@ -4093,7 +4094,7 @@ const DEVACT = {
     else a = [v, a[0], a[1]];
     if (!subsOk(a)) return;
     if (!S.cfg) S.cfg = { subs: a, cur: {}, tar: {}, adj: {}, ex: {}, deg: 'none', sem: 1 }; else S.cfg.subs = a;
-    useSubs(); replan(); save(); ses = null; render();
+    S.mx = null; S.hv = null; useSubs(); replan(); save(); ses = null; render();
   },
   devbrk(v) {
     if (v === 'off') {
@@ -4201,7 +4202,7 @@ const DEVACT = {
     try { save(); } catch (e) { console.error('devrep save:', e); }
     repSub = 'all'; repPt = -1; go('report');
   },
-  devrst() { for (const k of ['oreumak-dev', 'oreumak-wr-dev', 'ienpo-dev', 'ienlock-dev']) try { localStorage.removeItem(k); } catch (e) {} try { sessionStorage.removeItem('oreumak-re'); } catch (e) {} brkClear(); location.reload(); },
+  devrst() { for (const k of ['oreumak-dev', 'oreumak-wr-dev', 'ienpo-dev', 'ienlock-dev']) try { localStorage.removeItem(k); } catch (e) {} try { sessionStorage.removeItem('oreumak-re'); sessionStorage.setItem('oreumak-top', '1'); history.scrollRestoration = 'manual'; } catch (e) {} brkClear(); document.body.classList.remove('rdy'); scrollTo(0, 0); location.reload(); },
   devfix(v) {
     if (devOn) return;
     if (v === 'bak') {
@@ -5212,7 +5213,7 @@ const boot = async d => {
     if (GRAPHS[d.gsel]) gsel = d.gsel; if (d.gi) gi = d.gi; if (d.wd) wd = Object.assign(wd, d.wd); if (S.cfg && d.ses) ses = d.ses; if (d.wr && (!d.wr.id || WR[d.wr.id])) wr = Object.assign(wr, d.wr);
     if (d.wv) wv = Object.assign(wv, d.wv);
     if (S.cfg) lkLoad(); lkRdy = 1; render();
-    try { if (sessionStorage.getItem('oreumak-top')) { sessionStorage.removeItem('oreumak-top'); scrollTo(0, 0); requestAnimationFrame(() => scrollTo(0, 0)); setTimeout(() => scrollTo(0, 0), 80); } } catch (e) {}
+    try { if (sessionStorage.getItem('oreumak-top')) { sessionStorage.removeItem('oreumak-top'); history.scrollRestoration = 'manual'; scrollTo(0, 0); } } catch (e) {}
   } catch (e) {
     console.error('boot error:', e);
     app.innerHTML = `<section class="w gap" style="padding:32px 16px;gap:14px"><h1>화면을 여는 중 오류가 났어요</h1><p class="mu">${esc(e?.message || String(e))}</p><div class="row">${devOn ? '<button type="button" class="b p" onclick="try{sessionStorage.removeItem(&#39;oreumak-dev-on&#39;);}catch(e){}localStorage.removeItem(&#39;oreumak-dev-on&#39;);localStorage.removeItem(&#39;oreumak-dev&#39;);location.reload()">DEV 모드 끄고 다시 열기</button>' : ''}<button type="button" class="b" onclick="try{sessionStorage.removeItem('oreumak-re');history.replaceState(null,'',location.pathname+location.search);}catch(e){}location.reload()">다시 열기</button></div></section>`;
