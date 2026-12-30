@@ -23280,3 +23280,904 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
 
 
 })();
+;
+/* === ENG_PHASE1_V1: EAP & IELTS Module (Phase 1 MVP) === */
+(function () {
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  /* ---------- 1. EAP DRILL BANK (Academic Tone, Harvard Referencing, Paraphrasing) ---------- */
+  const EAP_DRILLS = {
+    tone: {
+      id: 'tone',
+      title: 'Academic Tone 교정',
+      tag: 'EAP',
+      desc: '구어체·축약형을 대학 에세이 학술 표현으로 바꾸는 연습',
+      qs: [
+        {
+          q: 'Students nowadays get <mark>a lot of</mark> information from social media.',
+          ko: '밑줄 친 구어체 표현을 가장 적절한 학술 표현으로 바꾸세요.',
+          opts: ['a substantial amount of', 'tons of', 'super much', 'heaps of'],
+          a: 0,
+          why: 'a lot of는 구어체예요. 불가산 명사(information) 앞에서는 a substantial amount of / considerable이 정확해요.'
+        },
+        {
+          q: 'The survey <mark>didn\'t</mark> include participants under the age of eighteen.',
+          ko: '학술 에세이 규칙에 맞게 고친 표현을 고르세요.',
+          opts: ['did not', 'wasn\'t', 'ain\'t', 'never did'],
+          a: 0,
+          why: 'EAP 에세이에서는 축약형(didn\'t, can\'t, won\'t)을 쓰지 않고 반드시 did not처럼 풀어 써야 감점을 피해요.'
+        },
+        {
+          q: 'Researchers tried to <mark>find out</mark> why urban temperatures rose rapidly.',
+          ko: '구동사(phrasal verb)를 격식 있는 단일 학술 동사로 바꾸세요.',
+          opts: ['investigate', 'check out', 'dig up', 'look up'],
+          a: 0,
+          why: '학술 글쓰기에서는 find out 같은 구동사보다 investigate, examine, determine 같은 단일 동사를 선호해요.'
+        },
+        {
+          q: 'The new transport policy had a <mark>really big</mark> impact on commuter numbers.',
+          ko: '강조 부사와 구어체 형용사를 학술적으로 바꾸세요.',
+          opts: ['significant', 'super huge', 'crazy big', 'pretty large'],
+          a: 0,
+          why: 'really, very, big 같은 막연한 표현 대신 significant, substantial, considerable을 쓰면 어휘 점수가 올라가요.'
+        },
+        {
+          q: 'This essay <mark>talks about</mark> the economic consequences of an ageing population.',
+          ko: '에세이 서론에 어울리는 학술 동사를 고르세요.',
+          opts: ['examines', 'chats about', 'mentions casually', 'speaks of'],
+          a: 0,
+          why: '논문이나 에세이가 주제를 다룰 때는 talks about 대신 examines, analyses, evaluates를 써야 해요.'
+        },
+        {
+          q: 'Many <mark>kids</mark> struggle to maintain concentration during extended online classes.',
+          ko: '학술 보고서에 적합한 명사로 바꾸세요.',
+          opts: ['children', 'little ones', 'youngsters informally', 'guys'],
+          a: 0,
+          why: 'kids, guys 같은 일상어는 피하고 children, adolescents, young people 같은 공식 명사를 써야 해요.'
+        },
+        {
+          q: 'The data clearly <mark>shows</mark> that renewable investment <mark>went up</mark> in 2024.',
+          ko: '두 표현을 가장 학술적으로 바꾼 짝을 고르세요.',
+          opts: ['demonstrates / increased significantly', 'tells / jumped up', 'proves 100% / shot up', 'says / got bigger'],
+          a: 0,
+          why: 'demonstrates와 increased는 객관적 학술 표현이에요. proves 100%처럼 과도한 단정(hedging 부족)도 감점 요인이에요.'
+        },
+        {
+          q: 'Several <mark>things</mark> caused the sudden decline in retail productivity.',
+          ko: '모호한 명사 things를 정확한 학술 명사로 바꾸세요.',
+          opts: ['factors', 'stuffs', 'bits', 'items around'],
+          a: 0,
+          why: 'things, stuff 같은 모호한 명사는 factors, variables, elements, issues처럼 구체적인 명사로 바꿔야 해요.'
+        },
+        {
+          q: 'In my opinion, <mark>you can\'t</mark> solve inflation without adjusting interest rates.',
+          ko: '1·2인칭과 축약형을 제거한 객관적 학술 문장을 고르세요.',
+          opts: ['inflation cannot be resolved without adjusting interest rates.', 'I think you cannot fix inflation easily.', 'we can\'t fix inflation without rates.', 'one guy cannot solve inflation.'],
+          a: 0,
+          why: 'EAP에서는 I, you, we 같은 인칭 주어와 축약형을 피하고 수동태나 사물 주어로 객관적 어조를 유지해요.'
+        },
+        {
+          q: 'Early intervention is <mark>good</mark> for preventing long-term educational inequality.',
+          ko: '막연한 good을 학술적 형용사로 바꾸세요.',
+          opts: ['beneficial', 'nice', 'awesome', 'okay'],
+          a: 0,
+          why: 'good/bad 대신 beneficial/effective/advantageous 또는 detrimental/adverse를 쓰는 것이 핵심이에요.'
+        },
+        {
+          q: 'The results were <mark>a bit</mark> lower than the initial forecast.',
+          ko: '구어체 정도 부사 a bit을 학술 표현으로 바꾸세요.',
+          opts: ['marginally', 'kinda', 'sort of', 'tiny bit'],
+          a: 0,
+          why: 'a bit / kind of / sort of 대신 slightly, marginally, modestly를 써야 학술적 톤이 살아요.'
+        },
+        {
+          q: 'Consumers can <mark>get</mark> accurate nutritional details from food packaging.',
+          ko: '범용 동사 get을 문맥에 맞는 학술 동사로 바꾸세요.',
+          opts: ['obtain', 'grab', 'pick up', 'take hold of'],
+          a: 0,
+          why: '정보나 자원을 얻는 문맥에서는 get 대신 obtain, acquire, access가 정확해요.'
+        }
+      ]
+    },
+    harvard: {
+      id: 'harvard',
+      title: 'Harvard 인용·참고문헌',
+      tag: 'EAP',
+      desc: 'NCUK EAP 과제 감점 1순위, Harvard Referencing 형식 마스터',
+      qs: [
+        {
+          q: 'Smith가 2023년에 쓴 책의 내용을 내 말로 바꿔(paraphrase) 문장 끝에 인용할 때 올바른 형식은?',
+          ko: '단독 저자 본문 인용(in-text citation) 형식을 고르세요.',
+          opts: ['(Smith, 2023)', '(Smith 2023, p.1)', '(John Smith, 2023)', '[Smith, 2023]'],
+          a: 0,
+          why: 'Harvard 본문 인용은 둥근 괄호에 (성, 연도) 형식이에요. 이름(John)은 쓰지 않고, 패러프레이징에는 보통 쪽수를 생략해요.'
+        },
+        {
+          q: '저자가 3명 이상(Kim, Lee, Park, 2024)인 논문을 본문에 인용할 때 올바른 형식은?',
+          ko: '3인 이상 공저자 인용 규칙을 고르세요.',
+          opts: ['(Kim et al., 2024)', '(Kim, Lee and Park, 2024)', '(Kim et al, 2024)', '(Kim and others, 2024)'],
+          a: 0,
+          why: 'Harvard 스타일에서는 3명 이상일 때 첫 저자 성 뒤에 et al.(마침표 필수!) + 쉼표 + 연도를 써요.'
+        },
+        {
+          q: '원문 문장을 따옴표로 그대로 직접 인용(direct quote)할 때 반드시 추가해야 하는 요소는?',
+          ko: '직접 인용 시 필수 표기 요소를 고르세요.',
+          opts: ['페이지 번호 — 예: (Brown, 2021, p. 45)', '출판사 이름 — 예: (Brown, Oxford, 2021)', '저자 전체 이름 — 예: (David Brown, 2021)', 'URL 전체 주소'],
+          a: 0,
+          why: '직접 인용("...")에는 독자가 원문을 바로 찾을 수 있도록 p. 45(또는 여러 쪽이면 pp. 45–46)를 꼭 넣어야 해요.'
+        },
+        {
+          q: '저자 이름을 문장 주어로 앞에 꺼내 쓰는(author-prominent) 인용으로 올바른 문장은?',
+          ko: '저자 중심 인용 문장을 고르세요.',
+          opts: ['Patel (2022) argues that automation reshapes entry-level jobs.', '(Patel, 2022) argues that automation reshapes entry-level jobs.', 'Patel, 2022 argues that automation reshapes entry-level jobs.', 'Patel (2022) argue that automation reshapes entry-level jobs.'],
+          a: 0,
+          why: '저자가 주어일 때는 연도만 괄호에 넣고, 3인칭 단수 동사(argues)를 일치시켜요.'
+        },
+        {
+          q: '저자가 2명(Jones와 Taylor, 2020)인 자료를 문장 끝 괄호에 인용할 때 올바른 형식은?',
+          ko: '2인 공저자 인용 형식을 고르세요.',
+          opts: ['(Jones and Taylor, 2020)', '(Jones et al., 2020)', '(Jones, Taylor 2020)', '(Jones/Taylor, 2020)'],
+          a: 0,
+          why: '2명일 때는 et al.을 쓰지 않고 두 저자의 성을 모두 적어요: (Jones and Taylor, 2020).'
+        },
+        {
+          q: '원본(Keynes, 1936)을 직접 읽지 못하고 다른 책(Mankiw, 2021)에 인용된 것을 재인용할 때 올바른 표기는?',
+          ko: '2차 인용(secondary referencing) 형식을 고르세요.',
+          opts: ['(Keynes, 1936, cited in Mankiw, 2021)', '(Keynes, 1936 & Mankiw, 2021)', '(Mankiw, 2021, from Keynes, 1936)', '(Keynes, 1936)'],
+          a: 0,
+          why: '직접 읽지 않은 원전은 반드시 cited in으로 출처를 밝혀야 하며, Reference List에는 내가 실제로 읽은 Mankiw (2021)만 적어요.'
+        },
+        {
+          q: '에세이 맨 뒤 Reference List(참고문헌 목록)의 배열 순서로 올바른 것은?',
+          ko: '참고문헌 정렬 규칙을 고르세요.',
+          opts: ['저자 성(surname)의 알파벳(A–Z) 순서', '본문에 처음 인용된 순서', '출판 연도 최신순', '책 → 논문 → 웹사이트 종류별 순서'],
+          a: 0,
+          why: 'Harvard Reference List는 번호를 매기지 않고 저자 성의 알파벳(A–Z) 순서로 정렬해요.'
+        },
+        {
+          q: '웹페이지 자료를 Reference List에 적을 때 꼭 포함해야 하는 두 가지 정보는?',
+          ko: '온라인 출처 참고문헌 필수 요소를 고르세요.',
+          opts: ['Available at: URL + [Accessed 날짜]', '검색 엔진 이름 + 검색 키워드', '웹페이지 글자 수 + 작성자 이메일', 'URL만 적으면 충분하다'],
+          a: 0,
+          why: '웹페이지는 내용이 바뀔 수 있으므로 Available at: [URL]과 내가 열람한 날짜 [Accessed 12 Oct 2026]가 필수예요.'
+        },
+        {
+          q: '단행본(Book)을 Reference List에 적을 때 이탤릭체(기울임꼴)로 표기해야 하는 부분은?',
+          ko: '단행본 참고문헌 서식 규칙을 고르세요.',
+          opts: ['책 제목 (Book title)', '저자 이름', '출판사 이름', '출판 연도'],
+          a: 0,
+          why: 'Harvard 단행본 형식은 Surname, Initial. (Year) <i>Book Title</i>. Place: Publisher. 순으로 책 제목만 기울여요.'
+        },
+        {
+          q: '같은 문장에서 서로 다른 두 출처(Lee, 2021과 Adams, 2023)를 함께 인용할 때 올바른 구분 기호는?',
+          ko: '복수 출처 동시 인용 형식을 고르세요.',
+          opts: ['(Lee, 2021; Adams, 2023)', '(Lee, 2021, Adams, 2023)', '(Lee, 2021 / Adams, 2023)', '(Lee, 2021) (Adams, 2023)'],
+          a: 0,
+          why: '한 괄호 안에 여러 출처를 넣을 때는 세미콜론(;)으로 구분해요.'
+        }
+      ]
+    },
+    para: {
+      id: 'para',
+      title: 'Paraphrasing & 표절 방지',
+      tag: 'EAP',
+      desc: '단어 몇 개만 바꾸는 패치라이팅(표절)을 피하고 구조까지 바꾸기',
+      qs: [
+        {
+          q: '원문: "Rapid urbanisation has placed unprecedented strain on municipal water supplies." (Chen, 2023)',
+          ko: '표절을 피하면서 의미를 정확히 살린 패러프레이징을 고르세요.',
+          opts: [
+            'According to Chen (2023), fast city growth has created severe pressure on local water systems.',
+            'Rapid urbanisation has put unprecedented strain on city water supplies (Chen, 2023).',
+            'Urbanisation is always bad for drinking water everywhere (Chen, 2023).',
+            'Cities are getting super crowded and running out of water fast.'
+          ],
+          a: 0,
+          why: '2번은 단어 2개만 바꾼 패치라이팅(표절 위험), 3번은 의미 왜곡(always), 4번은 구어체 + 출처 누락이에요.'
+        },
+        {
+          q: '원문: "Although electric vehicles emit no tailpipe pollutants, battery manufacturing remains energy-intensive." (Okafor, 2024)',
+          ko: '문장 구조와 어휘를 가장 잘 바꾼 학술 패러프레이징은?',
+          opts: [
+            'Okafor (2024) notes that producing electric car batteries still requires substantial energy, despite zero exhaust emissions during driving.',
+            'Although electric vehicles emit no tailpipe pollutants, battery making stays energy-intensive (Okafor, 2024).',
+            'Electric vehicles produce zero pollution at every stage of their life (Okafor, 2024).',
+            'Battery factories waste too much power, so electric cars are useless (Okafor, 2024).'
+          ],
+          a: 0,
+          why: '종속절과 주절의 순서를 뒤집고(Although → despite) 어휘까지 자연스럽게 바꾼 1번이 모범 패러프레이징이에요.'
+        },
+        {
+          q: '원문: "Sleep deprivation impairs both working memory and emotional regulation in adolescents." (Park, 2022)',
+          ko: '가장 정확한 패러프레이징을 고르세요.',
+          opts: [
+            'Insufficient sleep negatively affects teenagers\' ability to retain information and manage emotions (Park, 2022).',
+            'Sleep deprivation hurts both working memory and emotional regulation in adolescents.',
+            'Teenagers should sleep ten hours every night to get high grades (Park, 2022).',
+            'Lack of sleep destroys adolescent brains permanently (Park, 2022).'
+          ],
+          a: 0,
+          why: '2번은 출처 누락 + 원문 그대로 복사, 3·4번은 원문에 없는 과장(10 hours, permanently)을 추가했어요.'
+        },
+        {
+          q: '원문: "Remote work can reduce commuting stress, yet it may weaken informal collaboration among colleagues." (Davies, 2023)',
+          ko: '균형 잡힌 의미와 hedging(완곡 표현)을 잘 유지한 패러프레이징은?',
+          opts: [
+            'While working from home has the potential to lower travel-related stress, it might limit spontaneous teamwork (Davies, 2023).',
+            'Remote work always eliminates stress and completely destroys teamwork (Davies, 2023).',
+            'Remote work can reduce commuting stress, but it may weaken informal teamwork among colleagues (Davies, 2023).',
+            'Working at home is really relaxing, though coworkers barely chat.'
+          ],
+          a: 0,
+          why: '원문의 can/may 같은 완곡 표현(hedging)을 has the potential to / might로 정확히 살리고 구조도 바꿨어요.'
+        },
+        {
+          q: '원문: "Subsidising public transit is often more cost-effective than expanding urban motorways." (Hussain, 2024)',
+          ko: '가장 적절한 학술 패러프레이징을 고르세요.',
+          opts: [
+            'Hussain (2024) suggests that funding mass transport frequently delivers better financial value than widening city highways.',
+            'Subsidising public transit is often more cost-effective than building urban roads (Hussain, 2024).',
+            'Governments must ban all urban motorways immediately (Hussain, 2024).',
+            'Buses are cheaper than roads.'
+          ],
+          a: 0,
+          why: 'often → frequently, cost-effective → better financial value, expanding motorways → widening city highways로 깔끔히 전환했어요.'
+        },
+        {
+          q: '다음 중 패러프레이징 후에도 **반드시** 해야 하는 작업은?',
+          ko: 'EAP 표절 방지 핵심 원칙을 고르세요.',
+          opts: [
+            '원문의 아이디어를 빌려왔으므로 본문 인용(citation)을 반드시 표기한다',
+            '내 말로 바꿨으므로 출처는 적지 않아도 된다',
+            '원문에 큰따옴표("...")를 씌운다',
+            '고유명사나 전문 용어까지 억지로 다른 단어로 바꾼다'
+          ],
+          a: 0,
+          why: '패러프레이징은 남의 아이디어를 내 언어로 표현한 것이므로 반드시 본문 인용을 넣어야 해요. 전문 용어는 그대로 유지해도 돼요.'
+        }
+      ]
+    }
+  };
+
+  /* ---------- 2. IELTS READING PASSAGES (With Sentence-Level Evidence Highlight) ---------- */
+  const READING_PASSAGES = [
+    {
+      id: 'vf',
+      title: 'Urban Vertical Farming and Food Security',
+      level: 'IELTS Band 6.5–7.5 · EAP',
+      paras: [
+        {
+          lbl: 'A',
+          sents: [
+            { id: 'vf1', t: 'As global urban populations continue to expand, traditional agriculture faces mounting pressure from land scarcity and unpredictable weather.' },
+            { id: 'vf2', t: 'Vertical farming—the practice of cultivating crops in stacked indoor layers using hydroponics or aeroponics—has emerged as a promising supplement to conventional food supply chains.' },
+            { id: 'vf3', t: 'Because water is recirculated within closed loops, vertical farms typically consume up to 95 percent less water than open-field agriculture.' }
+          ]
+        },
+        {
+          lbl: 'B',
+          sents: [
+            { id: 'vf4', t: 'Despite these ecological advantages, high electricity consumption remains the sector\'s primary obstacle.' },
+            { id: 'vf5', t: 'Artificial LED lighting and climate-control systems require continuous power, making indoor farms significantly more expensive to operate than sunlit greenhouses.' },
+            { id: 'vf6', t: 'Consequently, commercial operators currently focus on fast-growing, high-margin leafy greens and herbs rather than calorie-dense staple crops such as wheat or rice.' }
+          ]
+        },
+        {
+          lbl: 'C',
+          sents: [
+            { id: 'vf7', t: 'Advocates argue that pairing indoor farms with falling renewable energy prices could eventually narrow this cost gap.' },
+            { id: 'vf8', t: 'However, most agricultural economists caution that vertical farming is unlikely to replace broad-acre farming completely, viewing it instead as a targeted tool for resilient local produce.' }
+          ]
+        }
+      ],
+      qs: [
+        {
+          type: 'T/F/NG',
+          q: 'Vertical farms generally use far less water than traditional outdoor farms.',
+          ko: '수직 농장은 일반적으로 전통적인 노지 농장보다 물을 훨씬 적게 사용한다.',
+          opts: ['TRUE', 'FALSE', 'NOT GIVEN'],
+          a: 0,
+          ev: 'vf3',
+          why: '문단 A에서 closed loop 순환 덕분에 노지 농업보다 물을 최대 95% 덜 쓴다고 명확히 일치해요 → TRUE.'
+        },
+        {
+          type: 'T/F/NG',
+          q: 'Vertical farming is already widely used to grow staple crops like wheat and rice profitably.',
+          ko: '수직 농장은 이미 밀과 쌀 같은 주곡 작물을 수익성 있게 재배하는 데 널리 쓰이고 있다.',
+          opts: ['TRUE', 'FALSE', 'NOT GIVEN'],
+          a: 1,
+          ev: 'vf6',
+          why: '문단 B에서 상업 운영자들은 밀·쌀 같은 주곡이 아니라(rather than) 잎채소와 허브에 집중한다고 반대로 말해요 → FALSE.'
+        },
+        {
+          type: 'T/F/NG',
+          q: 'Consumers are willing to pay more for vertically farmed lettuce than for organic field lettuce.',
+          ko: '소비자들은 노지 유기농 상추보다 수직 농장 상추에 더 많은 돈을 지불할 의향이 있다.',
+          opts: ['TRUE', 'FALSE', 'NOT GIVEN'],
+          a: 2,
+          ev: 'vf6',
+          why: '지문 어디에도 소비자가 유기농 상추와 비교해 더 비싼 가격을 기꺼이 낸다는 언급은 없어요 → NOT GIVEN.'
+        },
+        {
+          type: 'MCQ',
+          q: 'What is identified in Paragraph B as the main barrier to vertical farming?',
+          ko: '문단 B에서 수직 농장의 가장 큰 장애물로 지적된 것은?',
+          opts: [
+            'Heavy reliance on electrical power for lighting and climate control',
+            'Shortage of skilled urban farm workers',
+            'Excessive water evaporation indoors',
+            'Strict government bans on hydroponic crops'
+          ],
+          a: 0,
+          ev: 'vf4',
+          why: '문단 B 첫 문장에서 high electricity consumption이 primary obstacle(가장 큰 장애물)이라고 명시했어요.'
+        }
+      ]
+    },
+    {
+      id: 'slp',
+      title: 'The Sleep Architecture of Adolescents',
+      level: 'IELTS Band 6.5–7.5 · EAP',
+      paras: [
+        {
+          lbl: 'A',
+          sents: [
+            { id: 's1', t: 'During puberty, biological changes trigger a measurable shift in the human circadian rhythm, commonly known as a phase delay.' },
+            { id: 's2', t: 'Melatonin—the hormone that signals the body to prepare for rest—is released approximately two hours later in adolescents than in younger children or older adults.' },
+            { id: 's3', t: 'As a result, many teenagers struggle to fall asleep before 11 p.m. even when they avoid electronic screens in the evening.' }
+          ]
+        },
+        {
+          lbl: 'B',
+          sents: [
+            { id: 's4', t: 'When secondary schools schedule first-period lessons before 8 a.m., students experience a chronic mismatch between their biological clocks and social obligations.' },
+            { id: 's5', t: 'A longitudinal study across four school districts found that delaying start times by 50 minutes increased average weekday sleep by 34 minutes and reduced morning tardiness.' }
+          ]
+        },
+        {
+          lbl: 'C',
+          sents: [
+            { id: 's6', t: 'Critics of later schedules often worry that teenagers will simply stay awake even later, negating any benefit.' },
+            { id: 's7', t: 'Yet empirical monitoring showed that students\' bedtimes remained largely unchanged, meaning the extra morning window translated directly into additional rest.' }
+          ]
+        }
+      ],
+      qs: [
+        {
+          type: 'T/F/NG',
+          q: 'Teenagers release melatonin earlier in the evening than younger children do.',
+          ko: '청소년은 어린아이보다 저녁에 멜라토닌을 더 일찍 분비한다.',
+          opts: ['TRUE', 'FALSE', 'NOT GIVEN'],
+          a: 1,
+          ev: 's2',
+          why: '문단 A에서 청소년은 어린아이보다 약 2시간 더 늦게(later) 멜라토닌이 분비된다고 했으므로 정반대예요 → FALSE.'
+        },
+        {
+          type: 'T/F/NG',
+          q: 'Avoiding screens in the evening completely eliminates teenagers\' difficulty falling asleep early.',
+          ko: '저녁에 화면을 피하면 청소년이 일찍 잠들기 어려운 문제가 완전히 사라진다.',
+          opts: ['TRUE', 'FALSE', 'NOT GIVEN'],
+          a: 1,
+          ev: 's3',
+          why: '화면을 피하더라도(even when they avoid electronic screens) 밤 11시 전에 잠들기 어려워한다고 했어요 → FALSE.'
+        },
+        {
+          type: 'T/F/NG',
+          q: 'Delaying school start times significantly increased bus transport costs for the four districts.',
+          ko: '등교 시간을 늦추자 4개 학군의 통학 버스 비용이 크게 증가했다.',
+          opts: ['TRUE', 'FALSE', 'NOT GIVEN'],
+          a: 2,
+          ev: 's5',
+          why: '지문에는 수면 시간 증가와 지각 감소만 나오며 버스 비용에 대한 내용은 전혀 없어요 → NOT GIVEN.'
+        },
+        {
+          type: 'MCQ',
+          q: 'What did empirical monitoring in Paragraph C reveal about later school start times?',
+          ko: '문단 C의 실증 관찰 결과 늦은 등교 시간은 어떤 결과를 보였나요?',
+          opts: [
+            'Bedtimes stayed roughly the same, so students genuinely gained extra sleep.',
+            'Teenagers stayed up two hours later and lost sleep.',
+            'Academic grades dropped in the first semester.',
+            'Only students who slept before 9 p.m. benefited.'
+          ],
+          a: 0,
+          ev: 's7',
+          why: '취침 시간은 거의 그대로였고(remained largely unchanged) 아침 여유 시간이 그대로 추가 수면으로 이어졌다고 해요.'
+        }
+      ]
+    },
+    {
+      id: 'mp',
+      title: 'Microplastics in Deep-Sea Ecosystems',
+      level: 'IELTS Band 7.0+ · EAP',
+      paras: [
+        {
+          lbl: 'A',
+          sents: [
+            { id: 'm1', t: 'For decades, marine plastic research focused predominantly on floating debris trapped in vast ocean gyres.' },
+            { id: 'm2', t: 'Recent seafloor surveys, however, indicate that a substantial fraction of synthetic fibres eventually sinks to depths exceeding 4,000 metres.' },
+            { id: 'm3', t: 'Deep-sea currents act like conveyor belts, concentrating microscopic fragments in specific benthic canyons rather than dispersing them evenly.' }
+          ]
+        },
+        {
+          lbl: 'B',
+          sents: [
+            { id: 'm4', t: 'Once settled in sediment, these particles are ingested by filter-feeding organisms that form the base of deep-ocean food webs.' },
+            { id: 'm5', t: 'Laboratory trials suggest that although microplastics rarely cause immediate mortality, prolonged exposure can reduce feeding efficiency and reproductive output.' }
+          ]
+        }
+      ],
+      qs: [
+        {
+          type: 'T/F/NG',
+          q: 'Deep-sea currents distribute microplastic fragments evenly across the entire ocean floor.',
+          ko: '심해 해류는 미세플라스틱 조각을 해저 전체에 고르게 분산시킨다.',
+          opts: ['TRUE', 'FALSE', 'NOT GIVEN'],
+          a: 1,
+          ev: 'm3',
+          why: '고르게 분산시키는 것이 아니라(rather than dispersing them evenly) 특정 해저 협곡에 집중시킨다고 했어요 → FALSE.'
+        },
+        {
+          type: 'T/F/NG',
+          q: 'Microplastics usually kill deep-sea filter feeders immediately upon ingestion.',
+          ko: '미세플라스틱은 보통 심해 여과 섭식 생물이 삼키자마자 즉시 죽게 만든다.',
+          opts: ['TRUE', 'FALSE', 'NOT GIVEN'],
+          a: 1,
+          ev: 'm5',
+          why: '즉각적인 치사(immediate mortality)는 드물고(rarely), 장기 노출 시 섭식 효율과 번식력이 떨어진다고 해요 → FALSE.'
+        },
+        {
+          type: 'T/F/NG',
+          q: 'International treaties have already reduced deep-sea fibre accumulation by half since 2020.',
+          ko: '국제 조약 덕분에 2020년 이후 심해 섬유 축적이 절반으로 줄었다.',
+          opts: ['TRUE', 'FALSE', 'NOT GIVEN'],
+          a: 2,
+          ev: 'm2',
+          why: '국제 조약이나 2020년 이후 감소율에 대한 언급은 지문에 전혀 없어요 → NOT GIVEN.'
+        }
+      ]
+    }
+  ];
+
+  /* ---------- 3. WRITING PROMPTS + FREE ACADEMIC AUTO-DIAGNOSTIC ---------- */
+  const RENEW_SVG = `<svg viewBox="0 0 420 190" style="width:100%;max-width:440px;height:auto;display:block;margin:8px 0" role="img" aria-label="Renewable Electricity Share 2015 vs 2025">
+    <rect x="0" y="0" width="420" height="190" rx="12" fill="rgba(128,128,128,.07)"/>
+    <text x="210" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">Renewable Electricity Share (%): 2015 vs 2025</text>
+    <line x1="46" y1="152" x2="395" y2="152" stroke="currentColor" stroke-opacity=".35"/>
+    <line x1="46" y1="42" x2="46" y2="152" stroke="currentColor" stroke-opacity=".35"/>
+    <text x="38" y="155" text-anchor="end" font-size="10" fill="currentColor" opacity=".7">0%</text>
+    <text x="38" y="100" text-anchor="end" font-size="10" fill="currentColor" opacity=".7">40%</text>
+    <text x="38" y="48" text-anchor="end" font-size="10" fill="currentColor" opacity=".7">80%</text>
+    <rect x="70" y="114" width="24" height="38" rx="3" fill="#64748b"/><text x="82" y="110" text-anchor="middle" font-size="9.5" fill="currentColor">28</text>
+    <rect x="98" y="76" width="24" height="76" rx="3" fill="#2563eb"/><text x="110" y="72" text-anchor="middle" font-size="9.5" fill="currentColor">56</text>
+    <text x="96" y="168" text-anchor="middle" font-size="11" fill="currentColor">UK</text>
+    <rect x="155" y="110" width="24" height="42" rx="3" fill="#64748b"/><text x="167" y="106" text-anchor="middle" font-size="9.5" fill="currentColor">31</text>
+    <rect x="183" y="68" width="24" height="84" rx="3" fill="#2563eb"/><text x="195" y="64" text-anchor="middle" font-size="9.5" fill="currentColor">62</text>
+    <text x="181" y="168" text-anchor="middle" font-size="11" fill="currentColor">Germany</text>
+    <rect x="240" y="144" width="24" height="8" rx="3" fill="#64748b"/><text x="252" y="140" text-anchor="middle" font-size="9.5" fill="currentColor">6</text>
+    <rect x="268" y="128" width="24" height="24" rx="3" fill="#2563eb"/><text x="280" y="124" text-anchor="middle" font-size="9.5" fill="currentColor">18</text>
+    <text x="266" y="168" text-anchor="middle" font-size="11" fill="currentColor">S. Korea</text>
+    <rect x="325" y="74" width="24" height="78" rx="3" fill="#64748b"/><text x="337" y="70" text-anchor="middle" font-size="9.5" fill="currentColor">58</text>
+    <rect x="353" y="48" width="24" height="104" rx="3" fill="#2563eb"/><text x="365" y="44" text-anchor="middle" font-size="9.5" fill="currentColor">77</text>
+    <text x="351" y="168" text-anchor="middle" font-size="11" fill="currentColor">Sweden</text>
+    <rect x="275" y="176" width="10" height="8" rx="2" fill="#64748b"/><text x="289" y="184" font-size="10" fill="currentColor">2015</text>
+    <rect x="330" y="176" width="10" height="8" rx="2" fill="#2563eb"/><text x="344" y="184" font-size="10" fill="currentColor">2025</text>
+  </svg>`;
+
+  const WRITING_PROMPTS = [
+    {
+      id: 'ielts_t1',
+      track: 'IELTS',
+      title: 'IELTS Task 1 · 재생에너지 비중 그래프 묘사',
+      minWords: 150,
+      mins: 20,
+      needCite: false,
+      svg: RENEW_SVG,
+      prompt: 'The bar chart compares the percentage of electricity generated from renewable sources in four countries in 2015 and 2025. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.',
+      ko: '4개국(영국·독일·한국·스웨덴)의 2015년과 2025년 재생에너지 전력 비중을 비교해 핵심 추세와 비교를 150단어 이상으로 요약하세요. (Overview 문단 필수!)',
+      tips: ['서론: 차트 주제를 내 말로 바꿔 쓰기 (Paraphrase)', 'Overview: 모든 국가가 증가했으며 스웨덴이 최고, 한국이 최저임을 요약', '본론: 정확한 수치(28%→56%, 3배 증가 등)와 비교 연결어(whereas, in contrast) 사용'],
+      model: 'Overall, all four nations experienced a notable rise in renewable electricity generation over the ten-year period, with Sweden maintaining the highest proportion throughout and South Korea recording the lowest figures despite tripling its share. Specifically, Germany and the UK both doubled their percentages, climbing from 31% to 62% and from 28% to 56% respectively. By contrast, although South Korea rose threefold from 6% to 18%, it still lagged considerably behind European counterparts.'
+    },
+    {
+      id: 'ielts_t2',
+      track: 'IELTS',
+      title: 'IELTS Task 2 · 대학 등록금 정부 전액 지원 찬반',
+      minWords: 250,
+      mins: 40,
+      needCite: false,
+      prompt: 'Some people believe that university education should be funded entirely by governments, whereas others argue that students should contribute to their own tuition fees. Discuss both views and give your own opinion.',
+      ko: '대학 교육을 정부가 전액 부담해야 한다는 입장과 학생도 등록금을 분담해야 한다는 입장을 모두 다루고 본인 의견을 250단어 이상으로 서술하세요.',
+      tips: ['서론: 양쪽 입장 요약 + 명확한 내 입장(Thesis)', '본론 1: 정부 전액 지원의 장점 (기회 균등, 사회적 이동성)', '본론 2: 학생 분담의 논리 (재정 부담 완화, 학습 동기) + 결론 요약'],
+      model: 'Whether higher education should be fully subsidised by the state remains a contentious policy issue. Proponents of free tuition argue that removing financial barriers promotes social mobility and ensures talent is not wasted due to socioeconomic background. Conversely, advocates of cost-sharing contend that graduates typically earn higher lifetime incomes and should therefore contribute to university funding so public budgets can prioritise primary schooling and healthcare. On balance, a means-tested approach—supporting low-income students while charging affordable fees to wealthier households—offers the fairest compromise.'
+    },
+    {
+      id: 'eap_peel',
+      track: 'EAP',
+      title: 'EAP Academic Essay · 원격 근무와 생산성 (인용 포함)',
+      minWords: 200,
+      mins: 30,
+      needCite: true,
+      prompt: 'To what extent does remote work improve employee productivity? Write a structured academic response using PEEL paragraphs and include at least one Harvard in-text citation (e.g., Davies, 2023).',
+      ko: '원격 근무가 직원 생산성을 어느 정도 높이는지 학술적 어조(PEEL 구조)로 쓰고, Harvard 본문 인용 예: (Davies, 2023)을 최소 1개 이상 포함해 200단어 이상 작성하세요.',
+      tips: ['1인칭(I, we)과 축약형(don\'t, can\'t) 금지!', 'PEEL 구조: Point(주장) → Evidence(인용 근거) → Explanation(설명) → Link(연결)', 'Hedging 표현(may, appears to, tends to)으로 객관성 유지'],
+      model: 'Remote working arrangements appear to enhance individual productivity in tasks requiring deep concentration, although their overall effectiveness depends heavily on organisational support. According to Davies (2023), eliminating daily commuting significantly reduces employee fatigue and increases focused working hours. Consequently, staff in analytical or administrative roles frequently report higher output when working from home. Nevertheless, reduced face-to-face interaction may hinder spontaneous problem-solving and mentor-led training for junior employees. Therefore, a hybrid model tends to deliver more sustainable productivity gains than fully remote policies.'
+    }
+  ];
+
+  const INFORMAL_RULES = [
+    [/\b(don't|can't|won't|isn't|aren't|wasn't|weren't|doesn't|didn't|haven't|hasn't|it's|they're|we're|i'm|that's)\b/gi, '축약형 사용', 'do not / cannot / it is처럼 풀어 쓰세요'],
+    [/\b(a lot of|lots of|tons of)\b/gi, '구어체 수량 표현', 'numerous / a substantial amount of / considerable'],
+    [/\b(really|very|super|pretty)\s+\w+/gi, '막연한 강조 부사', 'significantly / substantially / notably'],
+    [/\b(kids|guys|stuff|things)\b/gi, '일상 구어체 명사', 'children / individuals / factors / elements'],
+    [/\b(gonna|wanna|kinda|sort of|a bit)\b/gi, '구어체 표현', 'going to / somewhat / marginally'],
+    [/\b(big|huge|good|bad)\b/gi, '단순 형용사', 'substantial / beneficial / detrimental / adverse']
+  ];
+  const LINKERS = ['however', 'furthermore', 'moreover', 'consequently', 'therefore', 'nevertheless', 'in addition', 'whereas', 'although', 'for instance', 'for example', 'in contrast', 'by contrast', 'as a result', 'significantly', 'overall', 'conversely', 'on balance', 'according to', 'despite'];
+
+  function analyzeWriting(text, promptObj) {
+    const clean = (text || '').trim();
+    const words = clean ? clean.split(/\s+/).filter(Boolean) : [];
+    const wc = words.length;
+    const sents = clean ? clean.split(/[.!?]+/).map(s => s.trim()).filter(Boolean) : [];
+    const avgLen = sents.length ? Math.round(wc / sents.length) : 0;
+    const issues = [];
+    for (const [re, label, sug] of INFORMAL_RULES) {
+      const hits = [...new Set((clean.match(re) || []).map(x => x.toLowerCase()))];
+      if (hits.length) issues.push({ label, hits: hits.slice(0, 4), sug });
+    }
+    const low = clean.toLowerCase();
+    const usedLinkers = LINKERS.filter(w => new RegExp('\\b' + w.replace(/\s+/g, '\\s+') + '\\b', 'i').test(low));
+    const hasCite = /\([A-Z][a-zA-Z-]+(?:\s+et\s+al\.)?(?:\s+and\s+[A-Z][a-zA-Z-]+)?,\s*\d{4}(?:,\s*pp?\.\s*\d+(?:[-–]\d+)?)?\)|[A-Z][a-zA-Z-]+\s*\(\d{4}\)/.test(clean);
+    const hasFirstPerson = promptObj.track === 'EAP' && /\b(I|me|my|we|our|you|your)\b/.test(clean);
+    return { wc, sents: sents.length, avgLen, issues, usedLinkers, hasCite, hasFirstPerson };
+  }
+
+  /* ---------- 4. PERSISTENT STATE (Isolated from S; separate DEV key) ---------- */
+  const isDev = () => { try { return sessionStorage.getItem('oreumak-dev-on') === '1'; } catch (e) { return false; } };
+  const stKey = () => isDev() ? 'oreumak-eng-dev' : 'oreumak-eng';
+  function loadSt() {
+    try {
+      const raw = localStorage.getItem(stKey());
+      const o = raw ? JSON.parse(raw) : {};
+      return {
+        track: o.track || 'all',
+        mode: o.mode || 'home',
+        drillId: o.drillId || 'tone',
+        readId: o.readId || 'vf',
+        writeId: o.writeId || 'ielts_t1',
+        solved: o.solved || 0,
+        right: o.right || 0,
+        drafts: o.drafts || {},
+        doneDrills: o.doneDrills || {}
+      };
+    } catch (e) {
+      return { track: 'all', mode: 'home', drillId: 'tone', readId: 'vf', writeId: 'ielts_t1', solved: 0, right: 0, drafts: {}, doneDrills: {} };
+    }
+  }
+  let ST = loadSt();
+  function saveSt() { try { localStorage.setItem(stKey(), JSON.stringify(ST)); } catch (e) {} }
+
+  // Ephemeral UI session state (not persisted)
+  let drillSes = null; // { id, qs, i, pick, rightCount, end }
+  let readAns = {};    // { [readId]: { [qIdx]: optIdx } }
+  let readEv = null;   // active highlighted sentence id
+  let writeShowModel = false;
+  let writeDiag = null;
+  let writeTimer = null; // { leftSec, running, tid }
+
+  function stopTimer() { if (writeTimer && writeTimer.tid) { clearInterval(writeTimer.tid); writeTimer.tid = null; } if (writeTimer) writeTimer.running = false; }
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  }
+
+  function startDrill(id) {
+    const bank = EAP_DRILLS[id]; if (!bank) return;
+    const qs = shuffle(bank.qs).slice(0, Math.min(6, bank.qs.length)).map(q => {
+      const tagged = q.opts.map((t, idx) => ({ t, r: idx === q.a }));
+      return { ...q, opts: shuffle(tagged) };
+    });
+    drillSes = { id, qs, i: 0, pick: -1, rightCount: 0, end: false };
+    ST.mode = 'drill'; ST.drillId = id; saveSt();
+  }
+
+  /* ---------- 5. VIEWS ---------- */
+  function renderHome() {
+    const tr = ST.track;
+    const acc = ST.solved ? Math.round((ST.right / ST.solved) * 100) : 0;
+    const draftCnt = Object.values(ST.drafts || {}).filter(t => (t || '').trim().split(/\s+/).filter(Boolean).length >= 20).length;
+    const showEap = tr === 'all' || tr === 'eap';
+    const showIelts = tr === 'all' || tr === 'ielts';
+
+    return `<section class="w gap eng-wrap">
+      <div class="eng-hero gap">
+        <div class="hd2">
+          <div><span class="eng-badge">NCUK IFY · 무료 영어 실전</span><h1>EAP &amp; IELTS</h1></div>
+          <div class="row" role="group" aria-label="영어 트랙">
+            <button type="button" class="chip" data-a="eng" data-v="track:all" aria-pressed="${tr === 'all'}">전체</button>
+            <button type="button" class="chip" data-a="eng" data-v="track:eap" aria-pressed="${tr === 'eap'}">EAP</button>
+            <button type="button" class="chip" data-a="eng" data-v="track:ielts" aria-pressed="${tr === 'ielts'}">IELTS</button>
+          </div>
+        </div>
+        <p class="mu">기존 3과목 학습 계획은 그대로 두고, NCUK EAP 내신 감점 방지 훈련과 IELTS 독해·라이팅을 바로 연습할 수 있어요.</p>
+        <div class="eng-stats">
+          <div><b>${ST.solved}문제</b><span>푼 영어 문제</span></div>
+          <div><b>${ST.solved ? acc + '%' : '—'}</b><span>정답률</span></div>
+          <div><b>${draftCnt}편</b><span>작성 중인 글</span></div>
+        </div>
+      </div>
+
+      ${showEap ? `<div class="gap">
+        <div class="hd2"><h2>EAP 핵심 드릴</h2><span class="sm mu">NCUK 내신 에세이 감점 1순위</span></div>
+        <div class="eng-grid">
+          ${Object.values(EAP_DRILLS).map(d => {
+            const best = ST.doneDrills[d.id];
+            return `<div class="eng-card">
+              <div class="hd2"><span class="eng-tag eap">${d.tag}</span>${best != null ? `<span class="sm mu">최고 ${best}%</span>` : ''}</div>
+              <h3>${d.title}</h3>
+              <p class="sm mu">${d.desc}</p>
+              <button type="button" class="b p" data-a="eng" data-v="drill:${d.id}">6문제 바로 풀기</button>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>` : ''}
+
+      ${showIelts ? `<div class="gap">
+        <div class="hd2"><h2>IELTS Reading 실전</h2><span class="sm mu">T/F/NG · 정답 근거 문장 하이라이트</span></div>
+        <div class="eng-grid">
+          ${READING_PASSAGES.map(p => `<div class="eng-card">
+            <div class="hd2"><span class="eng-tag ielts">Reading</span><span class="sm mu">${p.qs.length}문제</span></div>
+            <h3 lang="en">${esc(p.title)}</h3>
+            <p class="sm mu">${esc(p.level)}</p>
+            <button type="button" class="b p" data-a="eng" data-v="read:${p.id}">지문 풀기</button>
+          </div>`).join('')}
+        </div>
+      </div>` : ''}
+
+      <div class="gap">
+        <div class="hd2"><h2>Writing 실전 + 무료 자동 학술 진단</h2><span class="sm mu">구어체·축약형·단어수·연결어·인용 자동 체크</span></div>
+        <div class="eng-grid">
+          ${WRITING_PROMPTS.filter(w => tr === 'all' || w.track.toLowerCase() === tr).map(w => {
+            const wc = ((ST.drafts[w.id] || '').trim().split(/\s+/).filter(Boolean)).length;
+            return `<div class="eng-card">
+              <div class="hd2"><span class="eng-tag ${w.track.toLowerCase()}">${w.track}</span><span class="sm mu">${w.minWords}단어+ · ${w.mins}분</span></div>
+              <h3>${w.title}</h3>
+              <p class="sm mu">${wc ? `저장된 초안 ${wc}단어` : w.ko}</p>
+              <button type="button" class="b p" data-a="eng" data-v="write:${w.id}">${wc ? '이어서 쓰기' : '글쓰기 시작'}</button>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+    </section>`;
+  }
+
+  function renderDrill() {
+    const bank = EAP_DRILLS[drillSes?.id];
+    if (!drillSes || !bank) return renderHome();
+    if (drillSes.end) {
+      const pct = Math.round((drillSes.rightCount / drillSes.qs.length) * 100);
+      return `<section class="w gap eng-wrap">
+        <div class="row"><button type="button" class="b s" data-a="eng" data-v="home">← 영어 홈으로</button></div>
+        <div class="study eng-card">
+          <span class="eng-tag eap">${bank.title} 완료</span>
+          <h1>${drillSes.qs.length}문제 중 ${drillSes.rightCount}개 (${pct}%)</h1>
+          <p class="mu">${pct >= 80 ? '탄탄해요! 실제 EAP 에세이에서도 감점을 잘 피할 수 있어요.' : '틀린 규칙을 한 번 더 익히고 새 조합으로 다시 풀어 보세요.'}</p>
+          <div class="row">
+            <button type="button" class="b p" data-a="eng" data-v="drill:${bank.id}">새 조합으로 다시 풀기</button>
+            <button type="button" class="b" data-a="eng" data-v="home">영어 홈으로</button>
+          </div>
+        </div>
+      </section>`;
+    }
+    const q = drillSes.qs[drillSes.i], done = drillSes.pick >= 0;
+    const isRight = done && q.opts[drillSes.pick]?.r;
+    const pct = Math.round(((drillSes.i + (done ? 1 : 0)) / drillSes.qs.length) * 100);
+    return `<section class="w gap eng-wrap">
+      <div class="hd2"><button type="button" class="b s" data-a="eng" data-v="home">← 영어 홈</button><span class="sm mu">${bank.title} · <b>${drillSes.i + 1} / ${drillSes.qs.length}</b></span></div>
+      <div class="qbar" aria-hidden="true"><i style="width:${pct}%"></i></div>
+      <div class="study eng-card gap">
+        <div class="qq" lang="en">${q.q}</div>
+        <p class="mu">${q.ko}</p>
+        <div class="opt">
+          ${q.opts.map((o, idx) => `<button type="button" data-a="eng" data-v="dpick:${idx}" lang="en"${done ? ' disabled' : ''} class="${done ? (o.r ? 'r' : drillSes.pick === idx ? 'x' : '') : ''}">${esc(o.t)}</button>`).join('')}
+        </div>
+        ${done ? `<div class="ans ${isRight ? 'r' : 'x'}" role="status"><p><b>${isRight ? '정답이에요!' : '아쉬워요. 초록색 정답을 확인하세요.'}</b></p><p>${q.why}</p></div>
+          <div><button type="button" class="b p" data-a="eng" data-v="dnext">${drillSes.i + 1 < drillSes.qs.length ? '다음 문제' : '결과 보기'}</button></div>` : ''}
+      </div>
+    </section>`;
+  }
+
+  function renderReading() {
+    const p = READING_PASSAGES.find(x => x.id === ST.readId) || READING_PASSAGES[0];
+    const ans = readAns[p.id] || {};
+    const answered = Object.keys(ans).length;
+    const rightCnt = p.qs.filter((q, i) => ans[i] === q.a).length;
+    return `<section class="w gap eng-wrap">
+      <div class="hd2">
+        <button type="button" class="b s" data-a="eng" data-v="home">← 영어 홈</button>
+        <span class="sm mu">IELTS Reading · ${answered}/${p.qs.length} 풀음${answered ? ` (맞힘 ${rightCnt})` : ''}</span>
+      </div>
+      <div class="eng-read-layout">
+        <article class="eng-passage">
+          <span class="eng-tag ielts">${esc(p.level)}</span>
+          <h2 lang="en" style="margin:6px 0 12px">${esc(p.title)}</h2>
+          ${p.paras.map(pr => `<p lang="en"><b class="eng-plbl">${pr.lbl}</b> ${pr.sents.map(s => `<span class="${readEv === s.id ? 'eng-ev' : ''}">${esc(s.t)}</span>`).join(' ')}</p>`).join('')}
+        </article>
+        <div class="gap">
+          ${p.qs.map((q, qi) => {
+            const picked = ans[qi];
+            const done = picked !== undefined;
+            const ok = done && picked === q.a;
+            return `<div class="eng-card gap" style="gap:10px">
+              <div class="hd2"><span class="eng-tag ielts">Q${qi + 1} · ${q.type}</span>${done ? `<button type="button" class="b s" data-a="eng" data-v="rev:${q.ev}">근거 문장 보기</button>` : ''}</div>
+              <p class="qq" style="font-size:16.5px" lang="en">${esc(q.q)}</p>
+              <p class="sm mu">${esc(q.ko)}</p>
+              <div class="opt">
+                ${q.opts.map((o, oi) => `<button type="button" data-a="eng" data-v="rpick:${p.id}:${qi}:${oi}" lang="en"${done ? ' disabled' : ''} class="${done ? (oi === q.a ? 'r' : picked === oi ? 'x' : '') : ''}">${esc(o)}</button>`).join('')}
+              </div>
+              ${done ? `<div class="ans ${ok ? 'r' : 'x'}"><p><b>${ok ? '정답이에요!' : `정답: ${esc(q.opts[q.a])}`}</b></p><p>${q.why}</p></div>` : ''}
+            </div>`;
+          }).join('')}
+          ${answered === p.qs.length ? `<div class="row"><button type="button" class="b" data-a="eng" data-v="rreset:${p.id}">이 지문 다시 풀기</button><button type="button" class="b p" data-a="eng" data-v="home">다른 지문 고르기</button></div>` : ''}
+        </div>
+      </div>
+    </section>`;
+  }
+
+  function fmtT(sec) {
+    const m = Math.floor(sec / 60), s = sec % 60;
+    return `${m}:${String(s).padStart(2, '0')}`;
+  }
+
+  function renderWriting() {
+    const w = WRITING_PROMPTS.find(x => x.id === ST.writeId) || WRITING_PROMPTS[0];
+    const draft = ST.drafts[w.id] || '';
+    const wc = draft.trim() ? draft.trim().split(/\s+/).filter(Boolean).length : 0;
+    const pct = Math.min(100, Math.round((wc / w.minWords) * 100));
+    const tSec = writeTimer ? writeTimer.leftSec : w.mins * 60;
+
+    return `<section class="w gap eng-wrap">
+      <div class="hd2">
+        <button type="button" class="b s" data-a="eng" data-v="home">← 영어 홈</button>
+        <div class="row" style="gap:8px">
+          <span class="eng-timer" id="eng-tmr">⏱ ${fmtT(tSec)}</span>
+          <button type="button" class="b s" data-a="eng" data-v="wtmr">${writeTimer?.running ? '일시정지' : '타이머 시작'}</button>
+        </div>
+      </div>
+
+      <div class="eng-card gap">
+        <div class="hd2"><span class="eng-tag ${w.track.toLowerCase()}">${w.track} Writing</span><span class="sm mu">목표 ${w.minWords}단어 이상 · ${w.mins}분</span></div>
+        <h2>${w.title}</h2>
+        ${w.svg || ''}
+        <p class="en" lang="en">${esc(w.prompt)}</p>
+        <p class="sm mu">${esc(w.ko)}</p>
+        <ul class="sm mu" style="margin:0;padding-left:18px;display:grid;gap:4px">${w.tips.map(t => `<li>${t}</li>`).join('')}</ul>
+      </div>
+
+      <div class="eng-card gap">
+        <div class="hd2">
+          <b>내 답안 작성</b>
+          <span class="sm" id="eng-wc"><b>${wc}</b> / ${w.minWords} 단어 ${wc >= w.minWords ? '✓ 목표 달성' : ''}</span>
+        </div>
+        <div class="qbar" aria-hidden="true"><i id="eng-wbar" style="width:${pct}%"></i></div>
+        <textarea id="eng-ta" rows="10" lang="en" placeholder="Write your academic response here in English..." style="width:100%;padding:12px;border-radius:12px;border:1.5px solid var(--ln,rgba(128,128,128,.25));background:transparent;color:inherit;font:inherit;line-height:1.65;resize:vertical">${esc(draft)}</textarea>
+        <div class="row" style="gap:8px">
+          <button type="button" class="b p" data-a="eng" data-v="wcheck">무료 자동 학술 진단</button>
+          <button type="button" class="b" data-a="eng" data-v="wmodel">${writeShowModel ? '모범 답안 숨기기' : '모범 답안 보기'}</button>
+          <button type="button" class="b s" data-a="eng" data-v="wclear">초안 비우기</button>
+        </div>
+      </div>
+
+      ${writeDiag ? `<div class="eng-card gap eng-diag" role="status">
+        <h3>자동 학술 진단 결과</h3>
+        <div class="eng-stats">
+          <div><b>${writeDiag.wc}단어</b><span>${writeDiag.wc >= w.minWords ? '목표 분량 충족' : `${w.minWords - writeDiag.wc}단어 더 필요`}</span></div>
+          <div><b>${writeDiag.usedLinkers.length}종</b><span>학술 연결어</span></div>
+          <div><b>${writeDiag.avgLen}단어</b><span>문장 평균 길이</span></div>
+        </div>
+        ${writeDiag.issues.length ? `<div class="gap" style="gap:6px"><b style="color:#b45309">⚠ 구어체 · 축약형 감지 (${writeDiag.issues.length}건)</b>${writeDiag.issues.map(it => `<p class="sm">• <b>${it.label}</b>: <code>${esc(it.hits.join(', '))}</code> → 추천: <b>${it.sug}</b></p>`).join('')}</div>` : '<p class="sm" style="color:#15803d"><b>✓ 구어체·축약형 감점 요소가 발견되지 않았어요!</b></p>'}
+        ${writeDiag.hasFirstPerson ? '<p class="sm" style="color:#b45309">⚠ <b>EAP 주의:</b> 1·2인칭 대명사(I, we, you)가 감지됐어요. 객관적 3인칭·수동태로 바꿔 보세요.</p>' : ''}
+        ${w.needCite ? `<p class="sm" style="color:${writeDiag.hasCite ? '#15803d' : '#b45309'}">${writeDiag.hasCite ? '✓ Harvard 본문 인용 형식이 잘 들어갔어요!' : '⚠ Harvard 본문 인용 예: (Davies, 2023)을 최소 1개 이상 넣어 보세요.'}</p>` : ''}
+        <p class="sm mu">${writeDiag.usedLinkers.length ? `사용한 연결어: <b>${writeDiag.usedLinkers.join(', ')}</b>` : '연결어(However, Consequently, Furthermore, Whereas 등)를 3개 이상 넣으면 논리 점수가 올라가요.'}</p>
+      </div>` : ''}
+
+      ${writeShowModel ? `<div class="sum sec"><h3>모범 답안 예시 (Band 7.5+ / EAP A 수준)</h3><p lang="en" style="line-height:1.7">${esc(w.model)}</p></div>` : ''}
+    </section>`;
+  }
+
+  function view() {
+    ST = loadSt();
+    if (ST.mode === 'drill') return renderDrill();
+    if (ST.mode === 'read') return renderReading();
+    if (ST.mode === 'write') return renderWriting();
+    return renderHome();
+  }
+
+  function act(v, renderFn) {
+    const parts = String(v || '').split(':'), cmd = parts[0];
+    if (cmd === 'home') { stopTimer(); ST.mode = 'home'; writeDiag = null; writeShowModel = false; saveSt(); renderFn(); scrollTo(0, 0); return; }
+    if (cmd === 'track') { ST.track = parts[1] || 'all'; saveSt(); renderFn(); return; }
+    if (cmd === 'drill') { stopTimer(); startDrill(parts[1]); renderFn(); scrollTo(0, 0); return; }
+    if (cmd === 'dpick') {
+      if (!drillSes || drillSes.pick >= 0) return;
+      const idx = +parts[1];
+      drillSes.pick = idx;
+      const ok = !!drillSes.qs[drillSes.i].opts[idx]?.r;
+      ST.solved++; if (ok) { ST.right++; drillSes.rightCount++; }
+      saveSt(); renderFn(); return;
+    }
+    if (cmd === 'dnext') {
+      if (!drillSes) return;
+      if (drillSes.i + 1 < drillSes.qs.length) { drillSes.i++; drillSes.pick = -1; }
+      else {
+        drillSes.end = true;
+        const pct = Math.round((drillSes.rightCount / drillSes.qs.length) * 100);
+        ST.doneDrills[drillSes.id] = Math.max(ST.doneDrills[drillSes.id] || 0, pct);
+        saveSt();
+      }
+      renderFn(); scrollTo(0, 0); return;
+    }
+    if (cmd === 'read') { stopTimer(); ST.mode = 'read'; ST.readId = parts[1] || 'vf'; readEv = null; saveSt(); renderFn(); scrollTo(0, 0); return; }
+    if (cmd === 'rpick') {
+      const pid = parts[1], qi = +parts[2], oi = +parts[3];
+      const p = READING_PASSAGES.find(x => x.id === pid); if (!p) return;
+      readAns[pid] = readAns[pid] || {};
+      if (readAns[pid][qi] !== undefined) return;
+      readAns[pid][qi] = oi;
+      readEv = p.qs[qi].ev;
+      ST.solved++; if (oi === p.qs[qi].a) ST.right++;
+      saveSt();
+      const y = window.scrollY; renderFn(); window.scrollTo(0, y); return;
+    }
+    if (cmd === 'rev') { readEv = parts[1]; const y = window.scrollY; renderFn(); window.scrollTo(0, y); return; }
+    if (cmd === 'rreset') { delete readAns[parts[1]]; readEv = null; renderFn(); scrollTo(0, 0); return; }
+    if (cmd === 'write') {
+      stopTimer();
+      ST.mode = 'write'; ST.writeId = parts[1] || 'ielts_t1';
+      const w = WRITING_PROMPTS.find(x => x.id === ST.writeId) || WRITING_PROMPTS[0];
+      writeTimer = { leftSec: w.mins * 60, running: false, tid: null };
+      writeDiag = null; writeShowModel = false; saveSt(); renderFn(); scrollTo(0, 0); return;
+    }
+    if (cmd === 'wtmr') {
+      const w = WRITING_PROMPTS.find(x => x.id === ST.writeId) || WRITING_PROMPTS[0];
+      if (!writeTimer) writeTimer = { leftSec: w.mins * 60, running: false, tid: null };
+      if (writeTimer.running) { stopTimer(); renderFn(); return; }
+      writeTimer.running = true;
+      writeTimer.tid = setInterval(() => {
+        if (!writeTimer || !writeTimer.running) return;
+        writeTimer.leftSec = Math.max(0, writeTimer.leftSec - 1);
+        const el = document.getElementById('eng-tmr');
+        if (el) el.textContent = '⏱ ' + fmtT(writeTimer.leftSec);
+        if (writeTimer.leftSec <= 0) stopTimer();
+      }, 1000);
+      renderFn(); return;
+    }
+    if (cmd === 'wcheck') {
+      const w = WRITING_PROMPTS.find(x => x.id === ST.writeId) || WRITING_PROMPTS[0];
+      const ta = document.getElementById('eng-ta');
+      if (ta) { ST.drafts[w.id] = ta.value; saveSt(); }
+      writeDiag = analyzeWriting(ST.drafts[w.id] || '', w);
+      renderFn(); return;
+    }
+    if (cmd === 'wmodel') { writeShowModel = !writeShowModel; const y = window.scrollY; renderFn(); window.scrollTo(0, y); return; }
+    if (cmd === 'wclear') {
+      const w = WRITING_PROMPTS.find(x => x.id === ST.writeId) || WRITING_PROMPTS[0];
+      ST.drafts[w.id] = ''; writeDiag = null; saveSt(); renderFn(); return;
+    }
+  }
+
+  function onInput(ta) {
+    const w = WRITING_PROMPTS.find(x => x.id === ST.writeId) || WRITING_PROMPTS[0];
+    ST.drafts[w.id] = ta.value;
+    saveSt();
+    const wc = ta.value.trim() ? ta.value.trim().split(/\s+/).filter(Boolean).length : 0;
+    const el = document.getElementById('eng-wc');
+    if (el) el.innerHTML = `<b>${wc}</b> / ${w.minWords} 단어 ${wc >= w.minWords ? '✓ 목표 달성' : ''}`;
+    const bar = document.getElementById('eng-wbar');
+    if (bar) bar.style.width = Math.min(100, Math.round((wc / w.minWords) * 100)) + '%';
+  }
+
+  window.ENG_MOD = { view, act, onInput, stopTimer, analyzeWriting, EAP_DRILLS, READING_PASSAGES, WRITING_PROMPTS };
+})();
