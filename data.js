@@ -23284,7 +23284,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
 
 })();
 ;
-/* === ENG_FINAL_V10 ENG_AI_WRITE_V1 ENG_SPEECH_STT_V1 ENG_NATIVE_MP3_V1: EAP & IELTS Complete + Leave Guard + Tab-Close Reset + Harvard Builder + Phrasebank + Daily Quest === */
+/* === ENG_FINAL_V11 ENG_AI_RETRY_V1 ENG_AI_WRITE_V1 ENG_SPEECH_STT_V1 ENG_NATIVE_MP3_V1: EAP & IELTS Complete + Leave Guard + Tab-Close Reset + Harvard Builder + Phrasebank + Daily Quest === */
 (function () {
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -24700,66 +24700,78 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (wc < 30) {
       return { ok: false, err: `현재 ${wc}단어예요. 최소 30단어 이상 작성한 뒤 AI 채점을 요청해 주세요.` };
     }
-    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    const tid = ctrl ? setTimeout(() => ctrl.abort(), 30000) : null;
-    try {
-      const res = await fetch(AI_PROXY_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          track: payload.track || 'IELTS',
-          prompt: String(payload.prompt || ''),
-          title: String(payload.title || ''),
-          minWords: Number(payload.minWords || 150),
-          essay
-        }),
-        signal: ctrl ? ctrl.signal : undefined
-      });
-      if (tid) clearTimeout(tid);
-      const raw = await res.text();
-      let data = null;
-      try { data = JSON.parse(raw); } catch (_) {}
-      if (!res.ok) {
-        const msg = (data && data.error) ? String(data.error) : `서버 응답 오류 (HTTP ${res.status})`;
-        return { ok: false, err: msg };
-      }
-      if (!data || typeof data !== 'object') {
-        return { ok: false, err: 'AI 응답 형식을 해석하지 못했어요. 잠시 후 다시 시도해 주세요.' };
-      }
-      if (data.error) return { ok: false, err: String(data.error) };
-      const sc = data.scores && typeof data.scores === 'object' ? data.scores : {};
-      const toArr = v => Array.isArray(v) ? v.map(x => String(x || '').trim()).filter(Boolean) : (v ? [String(v).trim()] : []);
-      const upgrades = Array.isArray(data.upgrades)
-        ? data.upgrades.filter(u => u && (u.before || u.after)).map(u => ({
-            before: String(u.before || ''),
-            after: String(u.after || ''),
-            whyKo: String(u.whyKo || u.why || '')
-          }))
-        : [];
-      return {
-        ok: true,
-        data: {
-          band: data.band != null ? String(data.band) : '-',
-          eapGrade: data.eapGrade != null ? String(data.eapGrade) : '-',
-          scores: {
-            TA: sc.TA != null ? String(sc.TA) : '-',
-            CC: sc.CC != null ? String(sc.CC) : '-',
-            LR: sc.LR != null ? String(sc.LR) : '-',
-            GRA: sc.GRA != null ? String(sc.GRA) : '-'
-          },
-          summaryKo: String(data.summaryKo || ''),
-          strengthsKo: toArr(data.strengthsKo),
-          fixesKo: toArr(data.fixesKo),
-          upgrades
+    const bodyStr = JSON.stringify({
+      track: payload.track || 'IELTS',
+      prompt: String(payload.prompt || ''),
+      title: String(payload.title || ''),
+      minWords: Number(payload.minWords || 150),
+      essay
+    });
+    const maxAttempts = 2;
+    let lastErr = 'AI 서버 연결에 실패했어요. 잠시 후 다시 시도해 주세요.';
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const tid = ctrl ? setTimeout(() => ctrl.abort(), 30000) : null;
+      let retryable = false;
+      try {
+        const res = await fetch(AI_PROXY_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: bodyStr,
+          signal: ctrl ? ctrl.signal : undefined
+        });
+        if (tid) clearTimeout(tid);
+        const raw = await res.text();
+        let data = null;
+        try { data = JSON.parse(raw); } catch (_) {}
+        if (!res.ok) {
+          lastErr = (data && data.error) ? String(data.error) : `서버 응답 오류 (HTTP ${res.status})`;
+          retryable = res.status >= 500 || res.status === 408;
+        } else if (!data || typeof data !== 'object') {
+          lastErr = 'AI 응답 형식을 해석하지 못했어요. 잠시 후 다시 시도해 주세요.';
+          retryable = true;
+        } else if (data.error) {
+          lastErr = String(data.error);
+          retryable = /비어|오류|JSON|empty|timeout|unavailable/i.test(lastErr);
+        } else {
+          const sc = data.scores && typeof data.scores === 'object' ? data.scores : {};
+          const toArr = v => Array.isArray(v) ? v.map(x => String(x || '').trim()).filter(Boolean) : (v ? [String(v).trim()] : []);
+          const upgrades = Array.isArray(data.upgrades)
+            ? data.upgrades.filter(u => u && (u.before || u.after)).map(u => ({
+                before: String(u.before || ''),
+                after: String(u.after || ''),
+                whyKo: String(u.whyKo || u.why || '')
+              }))
+            : [];
+          return {
+            ok: true,
+            data: {
+              band: data.band != null ? String(data.band) : '-',
+              eapGrade: data.eapGrade != null ? String(data.eapGrade) : '-',
+              scores: {
+                TA: sc.TA != null ? String(sc.TA) : '-',
+                CC: sc.CC != null ? String(sc.CC) : '-',
+                LR: sc.LR != null ? String(sc.LR) : '-',
+                GRA: sc.GRA != null ? String(sc.GRA) : '-'
+              },
+              summaryKo: String(data.summaryKo || ''),
+              strengthsKo: toArr(data.strengthsKo),
+              fixesKo: toArr(data.fixesKo),
+              upgrades
+            }
+          };
         }
-      };
-    } catch (e) {
-      if (tid) clearTimeout(tid);
-      if (e && e.name === 'AbortError') {
-        return { ok: false, err: 'AI 채점 응답 시간이 초과되었어요(30초). 네트워크 상태를 확인하고 다시 시도해 주세요.' };
+      } catch (e) {
+        if (tid) clearTimeout(tid);
+        retryable = true;
+        lastErr = (e && e.name === 'AbortError')
+          ? 'AI 채점 응답 시간이 초과되었어요(30초). 네트워크 상태를 확인하고 다시 시도해 주세요.'
+          : 'AI 서버 연결에 실패했어요. 잠시 후 다시 시도해 주세요.';
       }
-      return { ok: false, err: 'AI 서버 연결에 실패했어요. 잠시 후 다시 시도해 주세요.' };
+      if (!retryable || attempt >= maxAttempts) break;
+      await new Promise(r => setTimeout(r, 800));
     }
+    return { ok: false, err: lastErr };
   }
 
   function renderAiCard(st) {
