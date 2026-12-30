@@ -244,8 +244,8 @@ body:not(.rdy){background:#1d2b4f}body:not(.rdy)>#app,body:not(.rdy)>footer{visi
 .rp-chk{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 10px;border-radius:9px;background:var(--land);border:1px solid var(--line);font-size:13.5px}
 .rp-chk.ok{border-color:color-mix(in srgb,var(--c,var(--pri)) 45%,var(--line))}
 .rp-warn{padding:10px 13px;border-radius:10px;background:light-dark(#fdf0cf,#3d3315);color:light-dark(#6b4f00,#f2d27c);font-size:13.5px}
-/* === IEN_UI_V2 === */
-/* Modern cohesive design system — light & dark, desktop / iPad / mobile */
+/* === IEN_UI_V2_1 === */
+/* Modern cohesive design system — audited for iOS Safari, dark/light contrast, and zero specificity regressions */
 :root{
   --sea:light-dark(#152344,#101930);
   --land:light-dark(#f4f6fb,#0b0f18);
@@ -272,7 +272,8 @@ body:not(.rdy){background:#1d2b4f}body:not(.rdy)>#app,body:not(.rdy)>footer{visi
   --rc:18px;
 }
 
-/* Typography: Pretendard Bold for crisp hierarchy; DoHyeon reserved for brand & splash */
+/* Typography: Pretendard Bold for crisp hierarchy; DoHyeon reserved for brand & splash.
+   Headings inherit container color so dark overlays (.lkp, .hero, .lkb) stay crisp white in light mode. */
 body{
   background:var(--land);
   color:var(--ink);
@@ -284,7 +285,6 @@ body{
 h1,h2,h3{
   font-family:"IENReadB","IENRead","IENSym","IENReadX","Apple SD Gothic Neo","Noto Sans KR",sans-serif;
   letter-spacing:-.025em;
-  color:var(--ink);
 }
 h1{font-size:clamp(26px,3.8vw,36px);line-height:1.26;font-weight:800}
 h2{font-size:clamp(20px,2.4vw,23px);line-height:1.34;font-weight:750;letter-spacing:-.02em}
@@ -293,15 +293,13 @@ h3{font-size:17.5px;line-height:1.42;font-weight:700;letter-spacing:-.015em}
 .sm{font-size:15px;line-height:1.58}
 .mu{color:var(--soft)}
 
-/* Frosted glass navigation bar (preserves exact 53px desktop / 94px mobile heights) */
+/* Solid opaque navigation bar (prevents iOS 26 Safari translucent top-bar blur artifact; preserves exact 53px/94px heights) */
 nav{
-  background:light-dark(rgba(21,35,68,.94),rgba(14,22,42,.92));
-  -webkit-backdrop-filter:blur(16px) saturate(160%);
-  backdrop-filter:blur(16px) saturate(160%);
+  background:var(--sea);
   border-bottom:1px solid rgba(255,255,255,.10);
-  box-shadow:0 4px 20px rgba(8,14,30,.18);
+  box-shadow:0 4px 18px rgba(8,14,30,.18);
 }
-.brand{font-size:19.5px;letter-spacing:.01em}
+.brand{letter-spacing:.01em}
 .brand img{border-radius:7px;box-shadow:0 2px 6px rgba(0,0,0,.22)}
 nav button{
   position:relative;
@@ -311,7 +309,7 @@ nav button{
   border-bottom:3px solid transparent;
   transition:color .15s,border-color .15s,background-color .15s;
 }
-nav button:hover{color:#fff}
+@media(hover:hover){nav button:hover{color:#fff}}
 nav button[aria-current=page]{
   color:#fff;
   font-weight:700;
@@ -328,7 +326,6 @@ nav button[aria-current=page]{
 }
 .hero .w{padding-top:26px;gap:28px}
 .hero .gap{padding-block:16px 36px;gap:14px}
-.hero h1,.hero h2{color:#fff}
 .hero .trk{
   background:rgba(255,255,255,.06);
   border:1px solid rgba(255,255,255,.11);
@@ -340,12 +337,16 @@ nav button[aria-current=page]{
 @media(max-width:720px){
   .hero .trk{margin-top:6px;padding:16px 16px 18px}
 }
-.trk .hd{font-size:15px;font-weight:600;margin-bottom:7px}
-.trk .se{gap:10px}
-.trk .se div{gap:3px;border-top:1px solid rgba(255,255,255,.18);padding-top:6px}
-.trk i{height:16px;border-radius:4px;background:rgba(255,255,255,.14)}
-.trk i.h{background:color-mix(in srgb,var(--c) 52%,rgba(255,255,255,.14))}
-.trk i.f{background:var(--c)}
+.hero .trk .hd{font-size:15px;font-weight:600;margin-bottom:7px}
+.hero .trk .se{gap:10px}
+.hero .trk .se div{gap:3px;border-top:1px solid rgba(255,255,255,.18);padding-top:6px}
+.hero .trk i{height:16px;border-radius:4px;background:rgba(255,255,255,.14)}
+.hero .trk i.h{background:color-mix(in srgb,var(--c) 52%,rgba(255,255,255,.14))}
+.hero .trk i.f{background:var(--c)}
+.hero .b.s:not(.q):not(.p):not(.sw){
+  border-color:rgba(255,255,255,.18);
+  color:#fff;
+}
 .hgo .b.p{
   background:linear-gradient(180deg,#ffe055 0%,#ffd226 100%);
   color:#152344;
@@ -354,7 +355,6 @@ nav button[aria-current=page]{
   font-weight:800;
   letter-spacing:-.015em;
 }
-.hgo .b.p:hover:not(:disabled){background:linear-gradient(180deg,#ffe87a 0%,#ffd93b 100%)}
 .hgo .b:not(.p){
   background:rgba(255,255,255,.11);
   border:1px solid rgba(255,255,255,.16);
@@ -362,12 +362,15 @@ nav button[aria-current=page]{
   color:#eef3ff;
   font-size:15px;
 }
-.hgo .b:not(.p):hover:not(:disabled){background:rgba(255,255,255,.20)}
+@media(hover:hover){
+  .hgo .b.p:hover:not(:disabled){background:linear-gradient(180deg,#ffe87a 0%,#ffd93b 100%)}
+  .hgo .b:not(.p):hover:not(:disabled){background:rgba(255,255,255,.20)}
+}
 
 /* Main content spacing */
 main section.w,#app>section.w{padding-block:28px 40px}
 
-/* Unified Card Architecture — eliminates cluttered/floating sections */
+/* Unified Card Architecture */
 .mock,.start,.sum,.mis,.gset,.hwx,.fmb,.rep,.rp-card,.rp-ban,.vlp,.maj,.fob,.ex,.flip,.more,.aim2>div,.wge>div{
   border-radius:var(--rc);
   border:1px solid var(--line);
@@ -433,7 +436,7 @@ main section.w,#app>section.w{padding-block:28px 40px}
   box-shadow:var(--card-sh);
 }
 
-/* Home & Today grid cards */
+/* Home & Today grid spacing */
 .home{gap:24px 32px}
 .home>.side{gap:16px}
 .side{gap:16px}
@@ -479,6 +482,9 @@ main section.w,#app>section.w{padding-block:28px 40px}
   box-shadow:inset 0 0 0 1px var(--line);
 }
 .bar div{
+  padding:0 4px;
+  overflow:hidden;
+  text-overflow:ellipsis;
   font-size:14.5px;
   font-weight:750;
   letter-spacing:-.01em;
@@ -492,15 +498,17 @@ main section.w,#app>section.w{padding-block:28px 40px}
 .tk i{border-radius:999px}
 .mock .tk{background:var(--tint)}
 
-/* Unit rows */
+/* Unit rows (spaced cleanly both inside and outside .units/.gap grids, and layered inside parent cards) */
 .units{gap:8px 24px}
 .un{
   background:var(--card);
   border:1px solid var(--line);
   border-radius:14px;
   padding:12px 14px;
-  margin-bottom:0;
 }
+.un+.un{margin-top:8px}
+.units>.un+.un,.gap>.un+.un{margin-top:0}
+.mock .un,.start .un,.more .un,.sum .un,.rp-card .un{background:var(--card2)}
 @media(hover:hover){
   .un.tap:hover{
     background:var(--card2);
@@ -508,7 +516,7 @@ main section.w,#app>section.w{padding-block:28px 40px}
   }
 }
 
-/* Buttons, chips, and interactive controls */
+/* Buttons, chips, and interactive controls (strictly preserving .sw, .q, .nx, .kn, .fcb variants) */
 .mock,.start,.sum,.mis,.hwx,.gset,.ppn,.nt2,.rem,.plan .now,.wdet,.ank-row,.rp-card,.rp-ban,.fmb,.more{
   --b1:light-dark(#e8eefb,#24304b);
   --b2:light-dark(#f3f5fa,#20293c);
@@ -516,7 +524,7 @@ main section.w,#app>section.w{padding-block:28px 40px}
   --b2h:light-dark(#e7ebf5,#2a354d);
   --lift:0 0 0 1px var(--line);
 }
-.b{
+.b:not(.sw):not(.q):not(.nx):not(.fcb){
   min-height:46px;
   padding:9px 18px;
   border-radius:var(--r);
@@ -529,13 +537,19 @@ main section.w,#app>section.w{padding-block:28px 40px}
   color:var(--prt);
   box-shadow:0 2px 8px light-dark(rgba(29,50,99,.24),rgba(0,0,0,.35));
 }
-.b.s{
+.b.s:not(.sw):not(.q):not(.nx):not(.kn):not(.p){
   min-height:42px;
   padding:7px 14px;
   font-size:15px;
   font-weight:600;
   border-color:var(--line);
 }
+.b.q,.b.s.q{
+  border-color:transparent;
+  background:none;
+  box-shadow:none;
+}
+.b.sw{border-color:transparent}
 .chip{
   min-height:40px;
   padding:5px 15px;
@@ -552,15 +566,15 @@ main section.w,#app>section.w{padding-block:28px 40px}
   box-shadow:0 2px 8px light-dark(rgba(29,50,99,.22),rgba(0,0,0,.35));
 }
 
-/* Inputs, selects, textareas */
-input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{
+/* Inputs, selects, textareas (zero-specificity :where() so .pq/.fst/.set compact controls stay exact) */
+:where(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){
   background:light-dark(#ffffff,#101622);
   border:1.5px solid var(--line2);
   border-radius:12px;
   padding:8px 13px;
   transition:border-color .15s,box-shadow .15s;
 }
-input:not([type=checkbox]):not([type=radio]):not([type=range]):focus,select:focus,textarea:focus{
+:where(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea):focus{
   border-color:var(--pri);
   box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 20%,transparent);
   outline:none;
@@ -575,9 +589,11 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):focus,select:focu
   font-size:16.5px;
   box-shadow:0 1px 2px light-dark(rgba(15,23,42,.04),transparent);
 }
-.opt button:hover:not(:disabled){
-  background:var(--card2);
-  border-color:var(--pri);
+@media(hover:hover){
+  .opt button:not(.r):not(.x):not(.sel):not([aria-pressed=true]):hover:not(:disabled){
+    background:var(--card2);
+    border-color:var(--pri);
+  }
 }
 .flip{
   padding:32px 24px;
@@ -593,9 +609,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):focus,select:focu
 }
 
 /* Growth report cards & KPIs */
-.rp-mi,.rp-kpi,.rp-ai,.rp-u,.rp-chk{
-  border-radius:13px;
-}
+.rp-mi,.rp-kpi,.rp-ai,.rp-u,.rp-chk{border-radius:13px}
 .rp-mi,.rp-u,.rp-chk{background:var(--card2)}
 .rp-kpi,.rp-ai{background:var(--tint)}
 .rp-svg{border-radius:14px;border-color:var(--line)}
