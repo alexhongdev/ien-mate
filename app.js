@@ -539,7 +539,7 @@ function track() {
 const ug = u => (u.graph ? [u.graph] : []).concat(u.gx || []), gun = k => UNITS.filter(u => ug(u).includes(k)); // 단원의 그래프, 그래프의 단원
 const gsub = k => GRAPHS[k].base ? (GRAPHS[k].base === 1 ? 'base' : GRAPHS[k].base) : (gun(k)[0] || { s: ALLU.some(u => ug(u).includes(k)) ? '' : 'econ' }).s;
 const glist = g => [...new Set(UNITS.flatMap(ug).concat(Object.keys(GRAPHS)))].filter(k => gsub(k) === g);
-const gbox = id => { const g = GRAPHS[id]; if (!g || !g.s?.length) return ''; const i = Math.min(gi[id] || 0, g.s.length - 1), s = g.s[i]; return `<div class="gap">${drawGraph(g, i)}<div class="row">${g.s.map((x, j) => `<button class="chip" data-a="scene" data-v="${id}:${j}" aria-pressed="${j === i}">${esc(x.b)}</button>`).join('')}</div><p>${esc(s.ko)}</p><p class="en" lang="en">${esc(s.en)}</p></div>`; };
+const gbox = id => { const g = GRAPHS[id]; if (!g || !g.s?.length) return ''; const i = Math.min(gi[id] || 0, g.s.length - 1), s = g.s[i]; return `<div class="gap" data-gbox="${id}">${drawGraph(g, i)}<div class="row">${g.s.map((x, j) => `<button type="button" class="chip" data-a="scene" data-v="${id}:${j}" aria-pressed="${j === i}">${esc(x.b)}</button>`).join('')}</div><p>${esc(s.ko)}</p><p class="en" lang="en">${esc(s.en)}</p></div>`; };
 
 const why1 = (id, en) => (WMEAN[id + '|' + whyK(en)] || '').replace(/\^\(([^)]*)\)/g, '<sup>$1</sup>'), whyX = x => x.us.map(u => why1(u.id, x.en)).find(Boolean) || ''; // 단어 풀이
 const wordsDl = (a, id) => `<dl class="terms">${a.map(([x, y]) => { const w = why1(id, x); return `<div><dt lang="en" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>${x}</span>${sayB(x, '듣기')}</dt><dd>${y}${w ? `<p class="mu sm">${w}</p>` : ''}</dd></div>`; }).join('')}</dl>`;
@@ -5185,6 +5185,50 @@ const V = {
     return `<div class="hero"><div class="w"><div class="gap"><h1>${n ? revTxt(t) : U.length ? '오늘 복습 끝' : '복습'}</h1><p>${n ? (devOn ? `약 ${mint(t)}분이에요. DEV 모드에서는 복습을 건너뛰고 바로 단원을 볼 수 있어요.` : `약 ${mint(t)}분이에요. 강제 모드를 꺼도 오늘 몫을 마쳐야 새 단원이 열려요.`) : `내일은 약 ${Math.round(F7[1]) || 0}분이 기다리고 있어요.`}</p>${over > 0 ? `<p class="sm">밀린 ${over}개는 며칠에 나눠서 나와요. 한꺼번에 하지 않아도 돼요.</p>` : ''}${nw > 0 ? `<p class="sm">아직 안 본 새 카드 ${nw}장은 매일 조금씩 섞여 나와요.</p>` : ''}${n ? '<div><button class="b p" data-a="rev" data-v="all">복습 시작하기</button></div>' : over > 0 || nw > 0 ? `<div><button class="b" data-a="rev" data-v="more">${over > 0 ? '밀린 것' : '새 카드'} 더 하기</button></div>` : ''}</div>
     <div class="week" role="img" aria-label="앞으로 7일 복습 시간: ${F7.map((v, i) => wd(i) + ' ' + Math.round(v) + '분').join(', ')}">${F7.map((v, i) => `<div><span class="sm">${Math.round(v)}분</span><i style="height:${Math.max(3, v / mx * 100)}px"></i><span class="sm">${wd(i)}</span></div>`).join('')}</div></div></div>
     <section class="w gap" style="gap:36px"><div><h2>오늘 다시 볼 것</h2>${row('card', '카드', '영어 단어, 시험 문장 빈칸, 그래프 그려 보기')}${row('core', '막혔던 핵심 질문', '왜 그런지 말로 답하기')}${row('unit', '단원 떠올리기', '안 보고 쓰기, 핵심 질문, 3문제')}${row('wrong', '틀렸던 문제', '숫자를 바꿔서 다시 풀기')}${hd ? `<div class="un"><span class="num">${hd}</span><div><h3>시험형 문제에서 놓친 부분</h3><p class="sm mu">노트에 다시 쓰고 채점 기준과 비교하기</p></div><button class="b s" data-a="hrev">이것만</button></div>` : ''}${pd ? `<div class="un"><span class="num">${pd}</span><div><h3>기출에서 잃은 문제</h3><p class="sm mu">시험지에서 그 문제만 다시 풀기</p></div><button class="b s" data-a="go" data-v="paper">보기</button></div>` : ''}</div>
+    ${(() => {
+      /* === TMR_REVIEW_PREVIEW === */
+      const d1 = day(1);
+      const tUnits = UNITS.filter(u => okd(u) && S.units[u.id]?.rd === d1);
+      const tCards = Object.entries(S.cards).filter(([, c]) => c && c[0] === d1);
+      const tWrong = Object.entries(S.wrong).filter(([k, w]) => w && w.due === d1 && BY[k.split(':')[0]]);
+      const tCore = Object.entries(S.cq).filter(([k, c]) => c && c.due === d1 && BY[k.split('~')[0]]);
+      const cVoc = tCards.filter(([k]) => k[0] === 'v').length;
+      const cSen = tCards.filter(([k]) => k[0] === 's').length;
+      const cGrp = tCards.filter(([k]) => k[0] === 'g').length;
+      const totalTmr = tUnits.length + tCards.length + tWrong.length + tCore.length;
+      const uNames = arr => {
+        const ids = [...new Set(arr.filter(Boolean))];
+        if (!ids.length) return '';
+        const shown = ids.slice(0, 5).map(id => BY[id] ? `<span class="nm ${BY[id].s}">${BY[id].t}</span>` : '').filter(Boolean);
+        return shown.join(', ') + (ids.length > 5 ? ` 외 ${ids.length - 5}단원` : '');
+      };
+      const cardUids = tCards.flatMap(([k]) => {
+        const p = k.split(':');
+        if (p[0] === 'g') return gun(p[1]).map(u => u.id);
+        return BY[p[1]] ? [p[1]] : [];
+      });
+      const wrongUids = tWrong.map(([k]) => k.split(':')[0]);
+      const coreUids = tCore.map(([k]) => k.split('~')[0]);
+      const rows = [];
+      if (tUnits.length) rows.push(`<div class="tmr-row"><span class="tmr-cnt">${tUnits.length}</span><div><b>단원 떠올리기</b><p class="sm mu">${uNames(tUnits.map(u => u.id))}</p></div></div>`);
+      if (tCards.length) {
+        const parts = [cVoc && `단어 ${cVoc}`, cSen && `문장 ${cSen}`, cGrp && `그래프 ${cGrp}`].filter(Boolean).join(' · ');
+        rows.push(`<div class="tmr-row"><span class="tmr-cnt">${tCards.length}</span><div><b>카드 복습</b> <span class="sm mu">(${parts})</span>${cardUids.length ? `<p class="sm mu">${uNames(cardUids)}</p>` : ''}</div></div>`);
+      }
+      if (tCore.length) rows.push(`<div class="tmr-row"><span class="tmr-cnt">${tCore.length}</span><div><b>막혔던 핵심 질문</b><p class="sm mu">${uNames(coreUids)}</p></div></div>`);
+      if (tWrong.length) rows.push(`<div class="tmr-row"><span class="tmr-cnt">${tWrong.length}</span><div><b>틀렸던 문제</b><p class="sm mu">${uNames(wrongUids)}</p></div></div>`);
+      let nextMsg = '';
+      if (!totalTmr) {
+        const futureDates = [
+          ...UNITS.filter(u => okd(u) && S.units[u.id]?.rd > d1).map(u => S.units[u.id].rd),
+          ...Object.values(S.cards).filter(c => c && c[0] > d1).map(c => c[0]),
+          ...Object.values(S.wrong).filter(w => w && w.due > d1).map(w => w.due),
+          ...Object.values(S.cq).filter(c => c && c.due > d1).map(c => c.due)
+        ].sort();
+        nextMsg = futureDates.length ? ` 가장 가까운 다음 복습은 <b>${whenT(futureDates[0])}</b>(${md(futureDates[0])})에 예정돼 있어요.` : '';
+      }
+      return `<div class="tmr-box gap"><div class="hd2"><h2>내일 기다리는 복습</h2><span class="sm mu">${md(d1)} · 약 ${Math.round(F7[1]) || 0}분</span></div>${totalTmr ? `<div class="tmr-list">${rows.join('')}</div>${over > 0 ? `<p class="sm mu">밀린 복습 일부(${over}개 중 하루 몫)도 함께 나눠서 나올 수 있어요.</p>` : ''}` : `<p class="sm mu">내일 새로 돌아오는 복습은 없어요.${over > 0 ? ` 대신 밀린 복습 일부가 나눠서 나와요.` : nextMsg}</p>`}</div>`;
+    })()}
     ${odBox(ks)}
     <div class="duo"><div class="mock gap"><h2>약한 단원 집중 복습</h2>${wk.length ? `<p>${wk.map(u => `<span class="nm ${u.s}">${u.t}</span>`).join(', ')}</p><p class="sm mu">정답률이 가장 낮은 단원이에요. 복습 날짜가 아니어도 할 수 있어요.</p><div><button class="b" data-a="rev" data-v="weak">${wk.length}단원 복습하기</button></div>` : '<p class="mu">단원을 통과하면 약한 단원을 골라 줘요.</p>'}</div>
     <div class="mock gap"><h2>한 장 총정리</h2><p>배운 단원의 핵심, 공식, 실수만 모았어요. 시험 전에는 내용을 가리고 떠올려 보세요.</p><div><button class="b" data-a="go" data-v="sum">총정리 보기</button></div></div></div>
@@ -5386,7 +5430,25 @@ const ACT = {
   },
   why(v) { const [k, c] = v.split('|'), i = S.why.findIndex(x => x.k === k && x.d === day()), o = i < 0 ? null : S.why.splice(i, 1)[0]; if (!o || o.c !== c) S.why = S.why.concat({ d: day(), k, c }).slice(-300); save(); const q = ses && ses.qs.find(x => x.key === k); if (!q) return; app.querySelectorAll('[data-why]').forEach(e => { if (e.dataset.why === k) e.innerHTML = whyIn(q); }); [...app.querySelectorAll('[data-a=why]')].find(e => e.dataset.v === v)?.focus({ preventScroll: true }); },
   whyw(v) { wd = { q: '', s: v, u: '', o: 'unit', h: 'ko' }; go('words'); },
-  scene(v) { const [g, i] = v.split(':'); gi[g] = +i; const o = [...app.querySelectorAll('details')].map(d => d.open); render(); app.querySelectorAll('details').forEach((d, n) => { d.open = !!o[n]; }); [...app.querySelectorAll('[data-a=scene]')].find(b => b.dataset.v === v)?.focus({ preventScroll: true }); },
+  /* === GRAPH_NO_SCROLL_JUMP === */
+  scene(v, el) {
+    const [g, i] = v.split(':'); gi[g] = +i;
+    const box = (el && el.closest('[data-gbox]')) || app.querySelector(`[data-gbox="${g}"]`);
+    if (box) {
+      const y = window.scrollY, oldTop = el ? el.getBoundingClientRect().top : null;
+      box.outerHTML = gbox(g);
+      const nb = [...app.querySelectorAll('[data-a=scene]')].find(b => b.dataset.v === v);
+      if (nb) {
+        if (oldTop != null) {
+          const dy = nb.getBoundingClientRect().top - oldTop;
+          if (Math.abs(dy) > 1) window.scrollTo({ top: y + dy, behavior: 'instant' });
+        }
+        nb.focus({ preventScroll: true });
+      }
+      return;
+    }
+    const o = [...app.querySelectorAll('details')].map(d => d.open); render(); app.querySelectorAll('details').forEach((d, n) => { d.open = !!o[n]; }); [...app.querySelectorAll('[data-a=scene]')].find(b => b.dataset.v === v)?.focus({ preventScroll: true });
+  },
   graph(v) { const d = glist(gsub(v)).indexOf(v) > glist(gsub(gsel)).indexOf(gsel) ? '다음' : '이전'; gsel = v; render(); [...app.querySelectorAll('.gpick button:not([disabled])')].sort((a, b) => (b.textContent === d) - (a.textContent === d))[0]?.focus({ preventScroll: true }); },
   ws(v) { wd.s = v; wd.u = []; wxA = 0; wxSaid = ''; wxB = null; wdraw('ws', v); }, wh(v) { wd.h = v; wdraw('wh', v); }, wo(v) { wd.o = v; wdraw('wo', v); }, wf(v) { wd.f = v; wxA = 0; wxSaid = ''; wxB = null; wdraw('wf', v); }, none() {},
   gsub(v) { gsel = glist(v)[0]; render(); app.querySelector(`[data-a=gsub][data-v=${v}]`)?.focus({ preventScroll: true }); },
