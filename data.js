@@ -136,6 +136,7 @@
   ob.observe(app, { childList: true, subtree: true });
 })();
 ;
+// IEN_SAFE8_V1
 /* 과목과 단원 내용. 새 과목(화학, 생명과학, Technical Maths, Further Maths)은
    SUBJECTS에 한 줄, UNITS에 단원들을 추가하면 화면 전체에 나타난다.
    q: [영어 문제, 한국어 풀이, [정답, 오답, 오답, 오답], 해설]  (정답은 항상 첫 번째, 화면에서 섞인다)
@@ -314,7 +315,7 @@ var UNITS = [
   terms:[['fixed / variable cost','고정비 / 변동비'],['marginal cost','한계비용'],['diminishing returns','수확체감'],['economies of scale','규모의 경제']],
   sent:'The firm maximises profit at the output where marginal cost equals marginal revenue.',
   gen:['avgCost'],
-  q:[['A firm maximises profit where…','기업의 이윤이 최대인 곳은?',['MC = MR','MC = AC','AR = AC','MR = 0'],'AR = AC는 정상이윤, MR = 0은 수입 최대 지점이에요.'],
+  q:[['For a differentiable profit function, which condition is necessary at an interior profit maximum?','이윤함수가 미분 가능할 때 생산량 범위 내부에서 이윤이 최대이기 위한 필요조건은?',['MC = MR','MC = AC','AR = AC','MR = 0'],'이윤의 변화율은 MR − MC예요. 내부 최대점에서는 이 값이 0이에요. 이윤이 실제로 최대인지 확인하려면 전후의 변화와 다른 후보도 살펴봐요.'],
      ['Which is a fixed cost for a bakery?','빵집의 고정비는?',['Monthly rent','Flour','Packaging','Hourly overtime pay'],'빵을 몇 개 만들든 월세는 같아요.'],
      ['Diminishing returns occur in…','수확체감이 나타나는 기간은?',['the short run','the long run','neither period','the very long run only'],'고정된 요소가 하나라도 있어야 생기니까 단기예요.'],
      ['A larger firm buys materials in bulk at a lower price. This is…','큰 기업이 대량 구매로 싸게 사는 것은?',['a purchasing economy of scale','a diseconomy of scale','diminishing returns','an external cost'],'구매의 규모의 경제예요.']] },
@@ -325,7 +326,7 @@ var UNITS = [
   terms:[['price taker','가격 수용자'],['homogeneous','동질적인'],['normal profit','정상이윤'],['supernormal profit','초과이윤'],['barriers to entry','진입 장벽']],
   sent:'In the long run, new firms enter the market until only normal profit is made.',
   q:[['Why is a firm in perfect competition a price taker?','완전경쟁 기업이 가격 수용자인 이유는?',['It is small and sells an identical product','It has high barriers to entry','It sets the price above rivals','It has a unique product'],'하나만 비싸게 팔면 모두 다른 곳에서 사요.'],
-     ['Firms make supernormal profit in the short run. What happens next?','단기에 초과이윤이 나면 다음에는?',['New firms enter and price falls','Firms leave and price rises','Demand falls to zero','Costs become fixed'],'진입 장벽이 없어서 공급이 늘고 가격이 내려가요.'],
+     ['In perfect competition with free entry and unchanged downward-sloping demand, firms earn supernormal profit. What tends to happen as the market adjusts?','진입이 자유로운 완전경쟁시장에서 우하향하는 수요곡선이 그대로일 때 초과이윤이 생기면 어떤 변화가 예상될까요?',['New firms enter and price falls','Firms leave and price rises','Demand falls to zero','Costs become fixed'],'진입 장벽이 없어서 공급이 늘고 가격이 내려가요.'],
      ['Which is true for a firm in perfect competition?','완전경쟁 기업에 대해 맞는 것은?',['P = AR = MR','P &gt; MR','MR &lt; AR','P &lt; AR'],'하나를 더 팔 때마다 같은 시장 가격을 받아요.'],
      ['In long-run equilibrium, the firm produces where…','장기 균형에서 기업은 어디서 생산할까요?',['price equals minimum average cost','price is above average cost','marginal cost is zero','average cost is rising'],'P = MC = 최소 AC가 되어 효율적이에요.'],
      ["A firm in perfect competition raises its price slightly above the market price. What happens?", "완전경쟁 기업이 시장 가격보다 조금 비싸게 팔면?", ["It loses all of its customers", "It loses only a few customers", "Its profit rises a little", "Other firms raise their prices"], "똑같은 상품을 다른 곳에서 더 싸게 살 수 있고, 모두가 그 사실을 알아요."]] },
@@ -1526,6 +1527,7 @@ Object.assign(GRAPHS, {
 var PRE = { m1: ['f7', 'f10'], m2: ['f1', 'f7'], m3: ['f4'], m4: ['f2', 'f6'], m5: ['f5', 'f9'], m6: ['f12'], m7: ['f2', 'f12'], m8: ['f9'], m9: ['f11'], m10: ['f4', 'f9'], m11: ['f8', 'f10'], m12: ['f2', 'f4'] };
 
 ;
+// IEN_SAFE8_V1
 /* NCUK IFY Integrated Maths 실라버스(신입생 배포용)에 맞춘 수학 본 과정.
    1학기: 대수, 도형의 방정식, 지수·로그, 함수, 삼각함수, 기초 미적분, 기초 통계와 확률 (S1 Test 40%)
    2학기 Paper 1: 심화 미분·적분, 수치해석 (30%)   Paper 2: 조건부 확률, 분포, 회귀, 신뢰구간, 가설검정 (30%) */
@@ -1572,7 +1574,7 @@ const N = [
   body: [`z = ${F('x − μ', 'σ')}는 평균에서 표준편차 몇 개만큼 떨어졌는지를 말해요.`, '±1σ 안에 약 68%, ±2σ 안에 약 95%, ±3σ 안에 약 99.7%가 있어요.', '확률은 곡선 아래 넓이예요. 오른쪽 꼬리는 1에서 빼요.'],
   terms: [['normal distribution', '정규분포'], ['mean μ', '평균'], ['standard deviation σ', '표준편차'], ['standardise', '표준화하다'], ['bell-shaped', '종 모양의']],
   sent: 'Standardise the value first, then find the area under the normal curve.', gen: ['nZ', 'nLess', 'nMore', 'nInv'],
-  q: [['X ~ N(50, 16). What is the standard deviation?', 'X ~ N(50, 16)의 표준편차는?', ['4', '16', '8', '50'], 'N(μ, σ²)의 두 번째 수는 분산이에요. √16 = 4.'], ['About what percentage of data lies within 2 standard deviations of the mean?', '평균에서 표준편차 2개 안에 있는 자료는 약 몇 %?', ['95%', '68%', '99.7%', '50%'], '1개 안은 68%, 2개 안은 95%, 3개 안은 99.7%예요.']] },
+  q: [['X ~ N(50, 16). What is the standard deviation?', 'X ~ N(50, 16)의 표준편차는?', ['4', '16', '8', '50'], 'N(μ, σ²)의 두 번째 수는 분산이에요. √16 = 4.'], ['For a normal distribution, approximately what percentage lies within two standard deviations of the mean?', '정규분포에서 평균으로부터 두 표준편차 이내에 들어가는 비율은 약 몇 %일까요?', ['95%', '68%', '99.7%', '50%'], '1개 안은 68%, 2개 안은 95%, 3개 안은 99.7%예요.']] },
 { id: 'n4', paper: 1, t: '부분적분', en: 'Integration by parts',
   body: ["∫ u v′ dx = uv − ∫ u′ v dx", 'u는 로그 → 다항식 → 삼각 → 지수 순서로 먼저 고르면 거의 맞아요.', '∫ ln x dx는 1 × ln x로 보고 풀어요.'],
   terms: [['integration by parts', '부분적분'], ['product', '곱'], ['choose u', 'u를 고르다'], ['exact value', '정확한 값']],
@@ -1582,12 +1584,12 @@ const N = [
   body: ['r은 −1부터 1까지예요. ±1에 가까울수록 직선에 가까워요.', `회귀직선 y = a + bx에서 b = ${F('S<sub>xy</sub>', 'S<sub>xx</sub>')}, a = ȳ − b x̄`, '잔차 = 실제 값 − 예측값. 회귀직선은 잔차의 제곱을 가장 작게 만들어요.'],
   terms: [['correlation coefficient', '상관계수'], ['regression line', '회귀직선'], ['residual', '잔차'], ['explanatory variable', '설명변수'], ['response variable', '반응변수']],
   sent: 'For every extra hour of study, the model predicts an increase of 0.6 marks.', gen: ['gB', 'gA', 'gRes', 'gR'],
-  q: [['r = −0.95. How would you describe the correlation?', 'r = −0.95인 상관관계는?', ['Strong negative', 'Weak negative', 'Strong positive', 'No correlation'], '크기가 1에 가까우니 강하고, 부호가 −라 음의 상관이에요.'], ['A regression line always passes through…', '회귀직선이 항상 지나는 점은?', ['the mean point (x̄, ȳ)', 'the origin (0, 0)', 'the first data point', 'the largest data point'], 'a = ȳ − b x̄로 만들기 때문에 평균점을 반드시 지나요.']] },
+  q: [['r = −0.95. How would you describe the correlation?', 'r = −0.95인 상관관계는?', ['Strong negative', 'Weak negative', 'Strong positive', 'No correlation'], '크기가 1에 가까우니 강하고, 부호가 −라 음의 상관이에요.'], ['An ordinary least-squares regression line fitted with an intercept always passes through…', '절편을 포함해 최소제곱법으로 구한 회귀직선이 항상 지나는 점은?', ['the mean point (x̄, ȳ)', 'the origin (0, 0)', 'the first data point', 'the largest data point'], 'a = ȳ − b x̄로 만들기 때문에 평균점을 반드시 지나요.']] },
 { id: 'n5', paper: 1, t: '뉴턴–랩슨 방법', en: 'Newton–Raphson method', graph: 'newton',
   body: ['f(a)와 f(b)의 부호가 다르고 연속이면 그 사이에 근이 있어요.', `xₙ₊₁ = xₙ − ${F('f(xₙ)', 'f′(xₙ)')}. 접선을 타고 근으로 다가가요.`, 'f′(x)가 0에 가까운 곳에서 시작하면 실패해요.'],
   terms: [['iteration', '반복'], ['root', '근'], ['change of sign', '부호의 변화'], ['converge', '수렴하다'], ['starting value', '시작값']],
   sent: 'There is a change of sign and f is continuous, so there is a root between 2 and 3.', gen: ['wCub', 'wSqrt', 'wExp', 'wSign'],
-  q: [['Why does Newton–Raphson fail when f′(x₀) = 0?', 'f′(x₀) = 0이면 왜 실패할까요?', ['The tangent never meets the x-axis', 'The function has no roots', 'The root is exactly x₀', 'The function is not continuous'], '접선이 수평이라 x축과 만나지 않아요. 공식에서는 0으로 나누게 돼요.']] },
+  q: [['If f(x₀) ≠ 0 and f′(x₀) = 0, why is the Newton–Raphson step undefined?', 'f(x₀) ≠ 0이고 f′(x₀) = 0일 때 뉴턴법의 다음 값을 구할 수 없는 이유는?', ['The tangent never meets the x-axis', 'The function has no roots', 'The root is exactly x₀', 'The function is not continuous'], '접선이 수평이라 x축과 만나지 않아요. 공식에서는 0으로 나누게 돼요.']] },
 { id: 'n11', paper: 2, t: '표본과 신뢰구간', en: 'Sampling and confidence intervals', graph: 'ci',
   body: [`표본평균의 표준오차는 ${F('σ', '√n')}. 표본이 클수록 작아져요.`, `95% 신뢰구간은 x̄ ± 1.96 × ${F('σ', '√n')}`, '99%는 2.576을 써서 더 넓어요. 확신이 커지면 구간도 넓어져요.'],
   terms: [['population / sample', '모집단 / 표본'], ['sample mean', '표본평균'], ['standard error', '표준오차'], ['confidence interval', '신뢰구간'], ['stratified sampling', '층화추출']],
@@ -5831,6 +5833,7 @@ b34: ['점수는 아는 것 → 적용 → 이유 → 판단의 네 층으로 �
 };
 
 ;
+// IEN_SAFE8_V1
 /* 이과 과목의 공통 도구와 Technical Maths 새 단원.
    NU(과목, 단원들): 단원 하나 = { id, sem, t, en, b 핵심, w 단어, st 외울 문장, L 설명, ex 예제, miss 실수, q 문제(첫 보기가 정답), gen, core, pre, g 그래프 } */
 Object.assign(SUBJECTS, { tech: { ko: '수학(Technical)', en: 'Technical Maths' }, fm: { ko: '수학(Further)', en: 'Further Maths' }, chem: { ko: '화학', en: 'Chemistry' }, bio: { ko: '생물', en: 'Biology' } });
@@ -5872,7 +5875,7 @@ NU('tech', [
   ex: [['The 3rd term of an arithmetic sequence is 11 and the 7th term is 27. Find a and d.', '두 항으로 a와 d 찾기', [['a + 2d = 11, a + 6d = 27', 'n − 1번 더한다는 것을 기억해요.'], ['4d = 16, d = 4', '두 식을 빼요.'], ['a = 11 − 8 = 3', '앞의 식에 넣어요.']]],
     ['Find the sum to infinity of 12 + 9 + 6.75 + …', '수렴하는지 먼저 확인', [['r = 9 ÷ 12 = 0.75', '뒤를 앞으로 나눠요.'], ['|0.75| < 1, so it converges.', '이 한 줄에도 점수가 있어요.'], [`S = ${F(12, '1 − 0.75')} = 48`, '공식에 넣어요.']]]],
   miss: ['n번째 항에 nd를 더하는 실수. 첫 항은 아직 한 번도 안 더했으니 (n − 1)d예요.', '공비를 구할 때 앞을 뒤로 나누는 실수.', '|r|이 1보다 큰데 무한급수 공식을 쓰는 실수.'],
-  q: [['Which sequence is geometric?', '등비수열은?', ['5, 10, 20, 40', '5, 10, 15, 20', '1, 4, 9, 16', '20, 15, 10, 5'], '매번 2를 곱해요.'], ['A geometric series converges when…', '등비급수가 수렴하는 조건은?', ['−1 < r < 1', 'r > 1', 'a < 1', 'r is a whole number'], '더하는 수가 점점 0에 가까워져야 해요.'], [`Evaluate Σ (2k + 1) from k = 1 to k = 3.`, '시그마의 값은?', ['15', '7', '12', '18'], '3 + 5 + 7 = 15.'], ['What is the 10th term of 3, 7, 11, 15, …?', '10번째 항은?', ['39', '43', '40', '35'], '3 + 9 × 4 = 39.'], ['The common ratio of 80, −40, 20, −10 is…', '공비는?', ['−½', '½', '−2', '−120'], '−40 ÷ 80 = −½. 부호가 번갈아 바뀌면 공비가 음수예요.'], ['Why is the sum to infinity of 2 + 6 + 18 + … not defined?', '무한히 더한 값이 없는 이유는?', ['The common ratio is greater than 1', 'The first term is even', 'The terms are positive', 'It is an arithmetic series'], '항이 점점 커져서 합도 끝없이 커져요.']],
+  q: [['Which sequence is geometric?', '등비수열은?', ['5, 10, 20, 40', '5, 10, 15, 20', '1, 4, 9, 16', '20, 15, 10, 5'], '매번 2를 곱해요.'], ['An infinite geometric series with non-zero first term and real common ratio r converges exactly when…', '첫째항이 0이 아니고 공비 r이 실수인 무한등비급수의 수렴 조건은?', ['−1 < r < 1', 'r > 1', 'a < 1', 'r is a whole number'], '공비의 절댓값이 1보다 작으면 rⁿ이 0으로 수렴해 부분합이 a/(1 − r)에 가까워져요.'], [`Evaluate Σ (2k + 1) from k = 1 to k = 3.`, '시그마의 값은?', ['15', '7', '12', '18'], '3 + 5 + 7 = 15.'], ['What is the 10th term of 3, 7, 11, 15, …?', '10번째 항은?', ['39', '43', '40', '35'], '3 + 9 × 4 = 39.'], ['The common ratio of 80, −40, 20, −10 is…', '공비는?', ['−½', '½', '−2', '−120'], '−40 ÷ 80 = −½. 부호가 번갈아 바뀌면 공비가 음수예요.'], ['Why is the sum to infinity of 2 + 6 + 18 + … not defined?', '무한히 더한 값이 없는 이유는?', ['The common ratio is greater than 1', 'The first term is even', 'The terms are positive', 'It is an arithmetic series'], '항이 점점 커져서 합도 끝없이 커져요.']],
   core: ['더하는 줄은 등차, 곱하는 줄은 등비예요. 곱하는 수가 1보다 작으면 끝없이 더해도 한 값에 모여요.', [0, '10번째 항을 구할 때 공차를 왜 9번만 더할까요?', '첫 항은 이미 있으니 한 번도 안 더했어요. 둘째 항에서 한 번, 열째 항에서 아홉 번이에요.'], [2, '½ + ¼ + ⅛ + …이 1을 못 넘는 이유는?', '언제나 남은 것의 반만 더하니 남은 조각이 0에 가까워질 뿐 다 채우지는 못해요.']] },
 { id: 't2', sem: 1, t: '이항전개', en: 'Binomial expansion', gen: ['tBin'], pre: ['f6'],
   b: ['(a + b)ⁿ의 계수는 파스칼 삼각형이나 ⁿCᵣ로 구해요.', 'r번째 다음 항은 ⁿCᵣ aⁿ⁻ʳ bʳ이에요. 두 지수를 더하면 언제나 n이에요.', 'n이 자연수가 아니면 (1 + x)ⁿ = 1 + nx + n(n − 1)x²/2! + …이고, |x| < 1일 때만 맞아요.'],
@@ -6026,6 +6029,7 @@ NU('tech', [
 }
 
 ;
+// IEN_SAFE8_V1
 /* Further Maths. 실라버스의 주제 1~18을 단원 16개로 (모델링 16~18은 하나로 합침) */
 {
 const { R, m, F, M, pick, sg } = NG;
@@ -6056,7 +6060,7 @@ NU('fm', [
   ex: [['Prove by induction that 1 + 2 + … + n = ½n(n + 1).', '네 단계 모두 쓰기', [['n = 1: LHS = 1, RHS = ½ × 1 × 2 = 1. True.', '첫 단계.'], ['Assume 1 + … + k = ½k(k + 1).', '가정.'], ['1 + … + k + (k + 1) = ½k(k + 1) + (k + 1) = ½(k + 1)(k + 2)', '한 항을 더하고 묶어요.'], ['This is the formula for n = k + 1. So it is true for all n ≥ 1.', '결론.']]],
     ['Prove that 4ⁿ − 1 is divisible by 3 for all n ≥ 1.', '나누어떨어짐', [['n = 1: 3 is divisible by 3.', '첫 단계.'], ['Assume 4ᵏ = 3a + 1.', '가정을 식으로.'], ['4ᵏ⁺¹ − 1 = 4(3a + 1) − 1 = 12a + 3 = 3(4a + 1)', '3이 묶여요.'], ['So it is true for all n ≥ 1 by induction.', '결론.']]]],
   miss: ['k + 1번째를 그냥 맞다고 쓰는 실수. 가정에서 끌어내야 해요.', '첫 단계를 빼먹는 실수.', '숫자 몇 개를 넣어 보고 증명했다고 하는 실수.'],
-  q: [['What is the first step of a proof by induction?', '귀납법의 첫 단계는?', ['Show the statement is true for n = 1', 'Assume it is true for n = k + 1', 'Find a counterexample', 'Assume the statement is false'], '첫 도미노예요.'], ['In a proof by contradiction, you begin by…', '귀류법의 시작은?', ['assuming the statement is false', 'testing several values', 'assuming the statement is true', 'drawing a graph'], '틀렸다고 놓고 모순을 찾아요.'], ['Which number is a counterexample to “all prime numbers are odd”?', '반례는?', ['2', '9', '1', '15'], '2는 짝수인 소수예요.'], ['How many counterexamples are needed to disprove a statement?', '반례는 몇 개 필요할까요?', ['One', 'Two', 'At least ten', 'Infinitely many'], '하나면 충분해요.'], ['Why is testing n = 1, 2 and 3 not a proof?', '몇 개를 확인한 것이 증명이 아닌 이유는?', ['Other values may fail', 'The values are too small', 'Proofs cannot use numbers', 'It uses induction'], '확인 안 한 값이 끝없이 많아요.'], ['In the inductive step, the assumption is used to…', '가정은 어디에 쓸까요?', ['prove the case n = k + 1', 'prove the case n = 1', 'show the statement is false', 'find k'], 'k에서 k + 1로 넘어가는 다리예요.']],
+  q: [['To prove a statement for all integers n ≥ 1 by induction starting at 1, what is the base step?', 'n ≥ 1인 모든 정수에 대해 1부터 귀납법을 적용할 때 기초 단계는?', ['Show the statement is true for n = 1', 'Assume it is true for n = k + 1', 'Find a counterexample', 'Assume the statement is false'], '시작값 1에서 명제가 참인지 확인해요. 이후 k에서 참이라고 가정하고 k + 1에서도 참임을 보여요.'], ['In a proof by contradiction, you begin by…', '귀류법의 시작은?', ['assuming the statement is false', 'testing several values', 'assuming the statement is true', 'drawing a graph'], '틀렸다고 놓고 모순을 찾아요.'], ['Which number is a counterexample to “all prime numbers are odd”?', '반례는?', ['2', '9', '1', '15'], '2는 짝수인 소수예요.'], ['How many counterexamples are needed to disprove a statement?', '반례는 몇 개 필요할까요?', ['One', 'Two', 'At least ten', 'Infinitely many'], '하나면 충분해요.'], ['Why is testing n = 1, 2 and 3 not a proof?', '몇 개를 확인한 것이 증명이 아닌 이유는?', ['Other values may fail', 'The values are too small', 'Proofs cannot use numbers', 'It uses induction'], '확인 안 한 값이 끝없이 많아요.'], ['In the inductive step, the assumption is used to…', '가정은 어디에 쓸까요?', ['prove the case n = k + 1', 'prove the case n = 1', 'show the statement is false', 'find k'], 'k에서 k + 1로 넘어가는 다리예요.']],
   core: ['끝없는 경우를 “첫 번째 + 다음으로 넘어가기” 두 가지로 끝내요.', [0, '첫 단계를 확인하지 않으면 왜 안 될까요?', '다음으로 넘어가는 힘이 있어도 첫 도미노가 안 넘어지면 아무것도 안 넘어져요.'], [2, '귀류법에서 모순이 나오면 무엇이 틀린 걸까요?', '처음에 놓은 “결론이 틀렸다”는 가정이 틀린 거예요. 그래서 결론이 맞아요.']] },
 { id: 'x2', sem: 1, t: '복소수의 기초', en: 'Complex numbers', gen: ['xCm', 'xMd'],
   b: ['i² = −1이에요. a + bi에서 a는 실수부, b는 허수부예요.', '나눗셈은 켤레복소수를 위아래에 곱해요.', '아르강 그림에서 크기는 √(a² + b²), 편각은 양의 실수축에서 잰 각이에요. 실수 계수 방정식의 복소근은 켤레로 짝지어 나와요.'],
@@ -6202,7 +6206,7 @@ NU('fm', [
   ex: [['Find (1 + i)⁸.', '극형식으로', [['r = √2, θ = π/4', '크기와 각.'], ['r⁸ = 16, 8θ = 2π', '드무아브르.'], ['16', 'cos 2π = 1.']]],
     ['Solve z³ = 8i.', '각에 2πk 더하기', [['8i = 8e<sup>iπ/2</sup>', '크기 8, 각 90°.'], ['r = 2, θ = π/6, 5π/6, 3π/2', '3으로 나누고 120°씩.'], ['z = √3 + i, −√3 + i, −2i', '답 세 개.']]]],
   miss: ['근을 하나만 쓰는 실수.', '2πk를 n으로 나눈 다음에 더하는 실수. 먼저 더하고 나눠요.', 'sin 앞의 i를 빠뜨리는 실수.'],
-  q: [['e<sup>iπ</sup> = …', '값은?', ['−1', '1', 'i', '0'], 'cos π + i sin π = −1.'], ['How many solutions does z⁵ = 3 have?', '해는 몇 개?', ['5', '1', '2', '3'], 'n제곱근은 n개예요.'], ['(cos 20° + i sin 20°)³ = …', '계산하면?', ['cos 60° + i sin 60°', 'cos³ 20° + i sin³ 20°', '3cos 20° + 3i sin 20°', 'cos 8000°'], '각이 세 배예요.'], ['The cube roots of 1 form…', '1의 세제곱근은 어떤 모양일까요?', ['an equilateral triangle', 'a square', 'a straight line', 'a circle of radius 3'], '120°씩 떨어져 있어요.'], ['The sum of the n roots of unity is…', '모두 더하면?', ['0', '1', 'n', 'i'], '고르게 퍼져 있어 서로 지워져요.'], ['When two complex numbers are multiplied, their arguments are…', '곱하면 편각은?', ['added', 'multiplied', 'subtracted', 'unchanged'], '지수법칙과 같아요.']],
+  q: [['e<sup>iπ</sup> = …', '값은?', ['−1', '1', 'i', '0'], 'cos π + i sin π = −1.'], ['How many solutions does z⁵ = 3 have?', '해는 몇 개?', ['5', '1', '2', '3'], 'n제곱근은 n개예요.'], ['(cos 20° + i sin 20°)³ = …', '계산하면?', ['cos 60° + i sin 60°', 'cos³ 20° + i sin³ 20°', '3cos 20° + 3i sin 20°', 'cos 8000°'], '각이 세 배예요.'], ['The cube roots of 1 form…', '1의 세제곱근은 어떤 모양일까요?', ['an equilateral triangle', 'a square', 'a straight line', 'a circle of radius 3'], '120°씩 떨어져 있어요.'], ['For an integer n > 1, the sum of all n complex nth roots of unity is…', '정수 n > 1일 때 zⁿ = 1의 복소수 해 n개를 모두 더하면?', ['0', '1', 'n', 'i'], 'zⁿ − 1에서 바로 아래 차수의 계수가 0이므로 근의 합도 0이에요. n = 1이면 근이 1뿐이에요.'], ['When two complex numbers are multiplied, their arguments are…', '곱하면 편각은?', ['added', 'multiplied', 'subtracted', 'unchanged'], '지수법칙과 같아요.']],
   core: ['곱하면 각이 더해져요. 그래서 거듭제곱은 각을 n배 하는 거예요.', [0, 'e<sup>iθ</sup>로 쓰면 왜 곱셈이 쉬워질까요?', '지수끼리 더하면 되니까 각을 더하는 것으로 끝나요.'], [2, 'z³ = 8의 근이 왜 세 개일까요?', '세 배 했을 때 같은 자리로 돌아오는 각이 0°, 120°, 240° 세 개이기 때문이에요.']] },
 { id: 'x14', sem: 2, t: '이차곡선', en: 'Conic sections', gen: ['xPar'],
   b: ['포물선 y² = 4ax: 초점 (a, 0), 준선 x = −a', '타원 x²/a² + y²/b² = 1: 이심률 e < 1, b² = a²(1 − e²)', '쌍곡선 x²/a² − y²/b² = 1: e > 1, 점근선 y = ±(b/a)x'],
@@ -6640,6 +6644,7 @@ NU('bio', [
 }
 
 ;
+// IEN_SAFE8_V1
 /* 이과와 수학 단원 더하기: Technical 4, Further 4, 화학 5, 생물 7. 형식은 techmaths.js의 NU와 같다 */
 {
 const { R, m, F, M, pick, sg } = NG;
@@ -6708,7 +6713,7 @@ NU('tech', [
   ex: [['log₁₀ y = 2 log₁₀ x + 0.3. Express y in terms of x.', '되돌리기', [['n = 2', '기울기.'], ['a = 10<sup>0.3</sup> = 2.00', '절편을 되돌려요.'], ['y = 2x²', '답.']]],
     ['A graph of ln N against t has gradient 0.05 and intercept 4.6. Find N in terms of t.', '자연로그', [['N = e<sup>4.6</sup> × e<sup>0.05t</sup>', '지수로 되돌려요.'], ['N ≈ 99.5e<sup>0.05t</sup>', '처음 값이 약 100이에요.']]]],
   miss: ['절편을 a로 바로 쓰는 실수. 로그를 되돌려야 해요.', '지수 모델인데 x에도 로그를 씌우는 실수.', '로그의 밑을 섞는 실수.'],
-  q: [['Which graph is a straight line if y = ax<sup>n</sup>?', '직선이 되는 그래프는?', ['log y against log x', 'log y against x', 'y against log x', 'y against x²'], '거듭제곱이면 양쪽 로그예요.'], ['For y = kb<sup>x</sup>, the gradient of log y against x is…', '기울기는?', ['log b', 'b', 'log k', 'k'], 'x 앞에 곱해진 수예요.'], ['The intercept of a log₁₀ y – log₁₀ x graph is 2. Find a.', 'a는?', ['100', '2', '20', '0.01'], '10² = 100.'], ['A straight line on a log–log graph shows that…', '직선이면 무엇을 알 수 있을까요?', ['the data follow a power law', 'y is constant', 'the data are random', 'the model is exponential'], 'y = axⁿ 꼴이에요.']],
+  q: [['Which graph is a straight line if y = ax<sup>n</sup>?', '직선이 되는 그래프는?', ['log y against log x', 'log y against x', 'y against log x', 'y against x²'], '거듭제곱이면 양쪽 로그예요.'], ['For y = kb<sup>x</sup>, the gradient of log y against x is…', '기울기는?', ['log b', 'b', 'log k', 'k'], 'x 앞에 곱해진 수예요.'], ['For y = axⁿ with a, x > 0, a plot of log₁₀ y against log₁₀ x has vertical intercept 2. Find a.', 'y = axⁿ에서 두 축에 상용로그를 취한 그래프의 세로축 절편이 2일 때 a는?', ['100', '2', '20', '0.01'], 'log₁₀ y = n log₁₀ x + log₁₀ a이므로 절편은 log₁₀ a = 2예요. 따라서 a = 100이에요.'], ['A straight line on a log–log graph shows that…', '직선이면 무엇을 알 수 있을까요?', ['the data follow a power law', 'y is constant', 'the data are random', 'the model is exponential'], 'y = axⁿ 꼴이에요.']],
   core: ['휘어진 자료를 로그로 펴서 직선으로 만들고, 기울기와 절편에서 식을 읽어요.', [0, '왜 굳이 직선으로 바꿀까요?', '곡선끼리는 구별이 어렵지만 직선인지 아닌지는 바로 보이고, 기울기와 절편으로 상수까지 구할 수 있기 때문이에요.'], [2, '절편이 0.3이면 a가 왜 0.3이 아닐까요?', '절편은 log a라서, a = 10⁰·³ ≈ 2로 되돌려야 해요.']] },
 { id: 't16', sem: 1, t: '도함수로 곡선 그리기', en: 'Curve sketching with derivatives', gen: ['tStat', 'tInfl'], pre: ['m10', 'm15'], g: 'gderiv',
   b: ['f′(x) = 0인 곳이 정류점이에요. f″ > 0이면 극소, f″ < 0이면 극대예요.', 'f″(x) = 0이면서 부호가 바뀌는 곳이 변곡점이에요.', '그릴 때는 절편, 정류점, 양 끝의 모습, 점근선을 표시해요.'],
@@ -8547,6 +8552,7 @@ BU('bio', [
 }
 
 ;
+// IEN_SAFE8_V1
 /* 경영 기초 zb1–zb6, 본 과정과의 연결, 기초 그림 */
 {
 const { M, F } = NG;
@@ -8559,7 +8565,7 @@ BU('biz', [
     ['목표는 여러 가지', ['막 문을 연 가게는 <b>살아남는 것</b>이 먼저예요. 자리를 잡으면 이익이나 성장을 바라고, 어떤 곳은 환경이나 동네를 돕는 것이 목표예요.', '시험에서는 “이 회사가 지금 어떤 상황인가?”에 맞춰 목표를 골라야 점수를 받아요.']]],
   ex: [['A baker buys ingredients for £2 and sells a cake for £12. What is the value added?', '부가가치', [['£12 − £2 = £10', '판 값에서 재료값을 빼요.'], ['This is not all profit: rent and wages must be paid.', '이익과 달라요.']]], ['Suggest an objective for a café in its first year.', '상황에 맞추기', [['Survival,', '첫해예요.'], ['because it has few regular customers and high start-up costs.', '까닭을 상황에서 찾아요.']]]],
   miss: ['부가가치와 이익을 같은 말로 쓰는 실수.', '모든 회사의 목표가 이익이라고 쓰는 실수.', '상황을 안 보고 외운 것만 쓰는 실수.'],
-  q: [['Which one is a service?', '서비스는?', ['a haircut|머리 자르기', 'a phone|휴대폰', 'a loaf of bread|빵 한 덩이'], '손에 잡히지 않아요.'], ['The most likely objective of a new business is…', '새 가게의 가장 그럴듯한 목표는?', ['survival|살아남기', 'global expansion|세계 진출', 'paying dividends|배당 주기'], '처음 몇 년이 가장 위험해요.'], ['A person who takes the risk of starting a business is…', '위험을 안고 사업을 시작하는 사람은?', ['an entrepreneur|창업가', 'an employee|직원', 'a customer|손님'], '실패하면 돈을 잃어요.'], ['Value added is…', '부가가치는?', ['selling price minus cost of materials|판 값에서 재료값을 뺀 것', 'selling price plus tax|판 값에 세금을 더한 것', 'the number of customers|손님 수'], '아직 다른 비용은 안 뺐어요.']],
+  q: [['Which one is a service?', '서비스는?', ['a haircut|머리 자르기', 'a phone|휴대폰', 'a loaf of bread|빵 한 덩이'], '손에 잡히지 않아요.'], ['The most likely objective of a new business is…', '새 가게의 가장 그럴듯한 목표는?', ['survival|살아남기', 'global expansion|세계 진출', 'paying dividends|배당 주기'], '처음 몇 년이 가장 위험해요.'], ['A person who takes the risk of starting a business is…', '위험을 안고 사업을 시작하는 사람은?', ['an entrepreneur|창업가', 'an employee|직원', 'a customer|손님'], '실패하면 돈을 잃어요.'], ['For one product, value added is…', '제품 한 개의 부가가치는?', ['selling price minus the cost of bought-in goods and services|판매가에서 외부 구입 중간재와 서비스 비용을 뺀 값', 'selling price plus tax|판 값에 세금을 더한 것', 'the number of customers|손님 수'], '판매가에서 외부에서 구입한 중간재와 서비스 비용을 빼요. 임금 등도 차감한 이윤과 구분해요.']],
   P: [['survival', 'staying in business in the short term', '살아남기', '당분간 문을 닫지 않기'], ['growth', 'increasing sales or the size of the business', '성장', '매출이나 규모를 키우기'], ['profit', 'revenue minus total costs', '이익', '매출에서 총비용을 뺀 것'], ['social enterprise', 'a business with a social or environmental aim', '사회적 기업', '사회나 환경을 위한 목표를 가진 사업'], ['stakeholder', 'anyone affected by the business', '이해관계자', '사업의 영향을 받는 모든 사람'], ['mission statement', 'a short summary of the overall purpose', '사명 선언문', '존재하는 까닭을 짧게 적은 글'], ['market', 'where buyers and sellers meet', '시장', '사는 사람과 파는 사람이 만나는 곳']],
   core: ['사업은 재료를 사람들이 돈을 낼 만한 것으로 바꾸는 일이에요.', [1, '4,500원짜리 커피에서 원두가 300원이면 4,200원이 모두 이익일까요?', '아니에요. 부가가치일 뿐이고 임대료, 월급, 전기료를 빼야 이익이에요.']] },
 { id: 'zb2', t: '회사의 주인은 누구?', en: 'Who owns the business?', g: 'jown',
@@ -8963,6 +8969,7 @@ Q Which sentence belongs in the discussion? | 토의에 들어갈 문장은? | T
 `);
 
 ;
+// IEN_SAFE8_V1
 /* 생물을 경제, 경영과 같은 깊이로. 형식은 deepchem.js의 DEEP */
 DEEP('bi1', `
 S 모양이 기능을 정한다 :: 구형 단백질은 공처럼 말려서 물을 좋아하는 부분이 밖에 있어요. 그래서 물에 녹고 효소, 항체, 헤모글로빈처럼 일을 해요. 섬유형 단백질은 길게 꼬인 밧줄이라 물에 안 녹고 튼튼해요. 콜라겐은 세 가닥이 꼬여 힘줄과 피부를 받쳐요. ¶ 시험에서 “구조가 기능에 어떻게 알맞은가”를 물으면 <b>구조 하나에 기능 하나</b>를 짝지어 쓰세요. “가지가 많다, 그래서 효소가 붙을 끝이 많아 빨리 분해된다”처럼요.
@@ -9033,7 +9040,7 @@ M 배율을 올리면 해상도도 좋아진다고 쓰는 실수.
 T 현미경을 비교할 때는 resolution, magnification, 살아 있는 표본, 비용 네 기준으로 나란히 쓰세요.
 T 분획 문제는 세 조건(차갑게, 등장, 완충)마다 까닭을 하나씩 짝지으세요. 까닭 없이 이름만 쓰면 반만 맞아요.
 W coverslip=덮개 유리; stain=염색하다; specimen=표본; objective lens=대물렌즈; calibrate=보정하다; supernatant / pellet=상층액 / 가라앉은 덩어리; vacuum=진공; cell fractionation=세포 분획; field of view=시야
-Q Specimens for a light microscope must be thin so that… | 표본이 얇아야 하는 까닭은? | light can pass through ; they stay alive ; they do not move ; the lens is not broken | 빛이 지나가야 보여요.
+Q Why are tissue sections usually thin in transmitted-light microscopy? | 투과광 현미경에서 조직 절편을 보통 얇게 만드는 이유는? | light can pass through ; they stay alive ; they do not move ; the lens is not broken | 빛이 지나가야 보여요.
 Q Which stain shows starch grains blue-black? | 녹말을 청남색으로 물들이는 것은? | iodine solution ; Benedict’s solution ; biuret reagent ; ethanol | 양파나 감자에 써요.
 Q After the first centrifugation, the mitochondria are in the… | 첫 원심분리 뒤 미토콘드리아는 어디에? | supernatant ; pellet ; filter paper ; coverslip | 핵이 먼저 가라앉고 더 빠르게 돌려야 내려와요.
 Q A biological drawing should NOT include… | 생물 그림에 넣지 않는 것은? | shading ; a magnification ; labels ; clear lines | 또렷한 선만 써요.
@@ -9232,7 +9239,7 @@ Q Two unaffected parents have an affected child. The condition is… | 정상인
 Q A 9 : 3 : 4 ratio in the F2 generation suggests… | 9 : 3 : 4는 무엇을 뜻할까? | epistasis ; linkage only ; codominance ; a mutation | 한 유전자가 다른 것을 가려요.
 Q Parents with groups A (Iᴬi) and B (Iᴮi) could have a child with… | A형과 B형 부모의 아이는? | any of the four blood groups ; only A or B ; only AB ; only O | A, B, AB, O가 모두 가능해요.
 Q Linked genes are… | 연관된 유전자는? | on the same chromosome ; always dominant ; on different chromosomes ; found only in males | 함께 물려받기 쉬워요.
-Q Of 400 plants, 36 show the recessive phenotype. The value of q is… | 400그루 중 36그루가 열성이면 q는? | 0.30 ; 0.09 ; 0.91 ; 0.70 | q² = 0.09의 루트예요.
+Q Assume Hardy–Weinberg equilibrium at a two-allele locus with complete dominance. Of 400 plants, 36 show the recessive phenotype. The value of q is… | 두 대립유전자와 완전 우성, 하디·바인베르크 평형을 가정해요. 400그루 중 열성 표현형이 36그루일 때 열성 대립유전자 빈도 q의 추정값은? | 0.30 ; 0.09 ; 0.91 ; 0.70 | q² = 0.09의 루트예요.
 `);
 DEEP('bi20', `
 S 숫자로 다양성 재기 :: 종이 몇이나 있는지뿐 아니라 고르게 있는지도 봐요. 한 종이 90%인 밭보다 다섯 종이 20%씩인 숲이 다양해요. 심프슨 지수 D = 1 − Σ(n/N)²로 재고, 1에 가까울수록 다양해요. ¶ 방형구를 <b>무작위로</b> 놓아 세고, 움직이는 동물은 잡아서 표시하고 다시 잡는 방법을 써요. 표시된 비율로 전체 수를 어림해요.
@@ -9262,7 +9269,7 @@ Q Which test would you use to compare the mean mass of two groups of mice? | 두
 Q “As A increases, B increases” shows… | 이 문장이 보여 주는 것은? | a positive correlation ; that A causes B ; no relationship ; a negative correlation | 원인인지는 아직 몰라요.
 Q A transect is most useful when… | 띠 조사가 가장 쓸모 있는 때는? | the environment changes across an area ; the area is completely uniform ; animals move quickly ; there is only one plant | 바닷가나 숲 가장자리예요.
 Q Increasing the sample size usually makes the mean… | 표본을 키우면 평균은? | more reliable ; larger ; smaller ; less useful | 우연의 영향이 줄어요.
-Q Degrees of freedom for a chi-squared test with four categories are… | 종류가 넷이면 자유도는? | 3 ; 4 ; 5 ; 2 | 하나를 빼요.
+Q In a χ² goodness-of-fit test with four categories and fully specified expected proportions, how many degrees of freedom are there? | 기대 비율이 미리 정해진 네 범주의 카이제곱 적합도 검정에서 자유도는? | 3 ; 4 ; 5 ; 2 | 총개수가 고정돼 있고 표본에서 추정한 모수가 없으므로 자유도는 4 − 1 = 3이에요.
 `);
 DEEP('bi14', `
 S 유전자 지문 :: 사람의 DNA에는 짧은 말이 되풀이되는 곳이 있고, 몇 번 되풀이되는지가 저마다 달라요. 이 부분을 PCR로 늘려 크기를 재면 막대 무늬가 나와요. 여러 곳을 함께 보면 다른 사람과 모두 같을 확률이 아주 작아요. ¶ 친자 확인에서는 아이의 막대 하나하나가 <b>엄마나 아빠에게 있어야</b> 해요. 엄마에게 없는 막대가 아빠 후보에게도 없으면 친아버지가 아니에요. 이 논리를 글로 쓰는 문제가 나와요.
@@ -9781,6 +9788,7 @@ for (const id in N) { HV[id] = N[id]; HQ[id] = hqAt(id, 1); }
 }
 
 ;
+// IEN_SAFE8_V1
 /* Technical Maths를 앱만 보고도 이해할 수 있게 채운다. DM은 DEEP(deepchem.js)과 같은 형식이고 수식 줄임말을 먼저 푼다.
    {위//아래} 분수, ^(..) 위첨자, _(..) 아래첨자, [[..]] 한 줄 수식 */
 var DM = (id, t) => {
@@ -10008,7 +10016,7 @@ W even function / odd function=짝함수 / 홀함수; inverse function=역함수
 Q y = f(x) passes through (6, 2). y = f(2x) passes through… | f(2x)가 지나는 점은? | (3, 2) ; (12, 2) ; (6, 4) ; (6, 1) | 2x = 6이에요.
 Q Which function is even? | 짝함수는? | cos x ; sin x ; x³ ; eˣ | 좌우 대칭이에요.
 Q y = eˣ is translated 2 units down. The asymptote is… | 새 점근선은? | y = −2 ; y = 0 ; x = −2 ; y = 2 | 점근선도 함께 내려가요.
-Q The graph of y = f⁻¹(x) is the reflection of y = f(x) in… | 역함수 그래프는 어디에 비출까? | y = x ; the x-axis ; the y-axis ; y = −x | x와 y가 서로 바뀌어요.
+Q An invertible function has the point (2, 5) on its graph. Which point must lie on its inverse graph? | 일대일 대응인 함수의 그래프 위에 (2, 5)가 있어요. 역함수 그래프 위의 점은? | (5, 2) ; (−5, 2) ; (5, −2) ; (−2, −5) | f(2) = 5이면 f⁻¹(5) = 2예요. 역함수에서는 입력과 출력의 자리가 바뀌어요.
 Q For y = 2f(x) − 3, the point (1, 4) moves to… | (1, 4)는 어디로? | (1, 5) ; (2, 1) ; (1, 2) ; (−2, 8) | 2 × 4 − 3이에요.
 `);
 DM('t15', `
@@ -10061,6 +10069,7 @@ Q A ball is thrown at 10 m/s at 53.1° (sin = 0.8). The time to the highest poin
 `);
 
 ;
+// IEN_SAFE8_V1
 /* Further Maths를 앱만 보고도 이해할 수 있게 채운다. 형식은 deeptech.js의 DM */
 DM('x1', `
 S 합 증명을 한 줄씩 따라가기 :: 1² + 2² + … + n² = {1//6}n(n + 1)(2n + 1)을 증명해요. ¶ ① n = 1: 왼쪽 1, 오른쪽 {1//6} × 1 × 2 × 3 = 1. 맞아요. ② n = k일 때 맞다고 해요. ③ k + 1까지의 합은 {1//6}k(k + 1)(2k + 1) + (k + 1)²이에요. ¶ 여기서 전개하지 말고 <b>{1//6}(k + 1)을 묶어요</b>. 남는 것은 k(2k + 1) + 6(k + 1) = 2k² + 7k + 6 = (k + 2)(2k + 3)이에요. ¶ {1//6}(k + 1)(k + 2)(2k + 3)은 공식에 k + 1을 넣은 모양과 똑같아요. 도착했어요.
@@ -10376,7 +10385,7 @@ M 답을 식으로만 끝내고 상황의 말로 바꾸지 않는 실수.
 T 단위를 처음 정할 때와 답할 때 두 번 쓰세요. 모델링 문제는 단위에 점수가 있는 때가 많아요.
 T 한계를 물으면 이 상황에만 맞는 말을 쓰세요. “It may not be accurate”는 점수가 없어요.
 W define variables=변수를 정하다; steady state=변하지 않는 상태; prediction=예측; light string=무게를 무시한 줄; logistic model=로지스틱 모델; overfitting=지나치게 맞추기; validate=맞는지 확인하다
-Q dP/dt = 0.1P(1 − P/500). The population settles at… | 인구는 어디에서 멈출까? | 500 ; 0.1 ; 50 ; 5000 | 변화가 0이 되는 곳이에요.
+Q For dP/dt = 0.1P(1 − P/500) with P(0) > 0, what value does P approach as t increases without bound? | 초기 인구가 양수일 때 시간이 충분히 지나면 P는 어디에 가까워질까요? | 500 ; 0.1 ; 50 ; 5000 | 0과 500이 평형점이에요. 0과 500 사이에서는 증가하고 500보다 크면 감소하므로 양수에서 시작하면 500에 가까워져요.
 Q A good set of residuals looks like… | 좋은 잔차의 모습은? | small random scatter about zero ; a U shape ; a straight line upwards ; all positive values | 무늬가 없어야 해요.
 Q Modelling a car as a particle ignores… | 차를 점으로 보면 무시하는 것은? | its size and rotation ; its mass ; its speed ; its position | 질량은 남아 있어요.
 Q Between two models that fit equally well, choose… | 똑같이 잘 맞으면? | the simpler one ; the one with more terms ; the newer one ; either at random | 새 자료를 더 잘 맞혀요.
@@ -10384,6 +10393,7 @@ Q “The model is only valid for t ≤ 10” is a statement about its… | 이 �
 `);
 
 ;
+// IEN_SAFE8_V1
 /* Integrated Maths 보강: 왜 그런지, 답안 요령, 용어, 개념 확인 문제. 형식은 deeptech.js의 DM */
 DM('m1', `
 S 근의 공식은 어디서 나왔을까 :: x² + 6x + 2 = 0을 봐요. 한 변이 x인 정사각형에 3x짜리 띠 두 개를 붙이면 (x + 3)²에서 모서리 9만 모자라요. 그래서 (x + 3)² = 7, x = −3 ± √7이에요. ¶ 이것을 <b>완전제곱</b>이라고 해요. a, b, c 문자로 똑같이 하면 근의 공식이 나와요. 외운 공식이 사실은 정사각형 맞추기였던 거예요. ¶ 그래프로는 (x + 3)² − 7의 꼭짓점이 (−3, −7)이라는 것까지 한 번에 알려 줘요.
@@ -10410,7 +10420,7 @@ T 지수에 x가 있으면 “take logs of both sides”를 쓰고 시작하세�
 W power=거듭제곱; root=거듭제곱근; negative index=음의 지수; fractional index=분수 지수; laws of logarithms=로그 법칙; reject=버리다; exponential equation=지수방정식
 Q log₃ 81 = … | log₃ 81은? | 4 ; 27 ; 3 ; 9 | 3⁴ = 81이에요.
 Q log a − log b equals… | 로그의 빼기는? | log(a/b) ; log(a − b) ; log a ÷ log b ; log(ab) | 횟수의 빼기는 나누기예요.
-Q Why is x = −2 rejected as a solution of log₂ x + log₂(x + 2) = 3? | x = −2 같은 음수를 버리는 까닭은? | The log of a negative number is not defined. ; It is not an integer. ; It is too small. ; Logs are always even. | log 안은 양수여야 해요.
+Q Combining the logs in log₂ x + log₂(x + 2) = 3 gives x(x + 2) = 8. Why must x = −4 be rejected? | 로그를 합쳐 얻은 방정식의 후보 중 x = −4를 제외하는 이유는? | The log of a negative number is not defined. ; It is not an integer. ; It is too small. ; Logs are always even. | (x − 2)(x + 4) = 0이므로 후보는 2와 −4예요. 원래 식은 x와 x + 2가 모두 양수여야 하므로 2만 가능해요.
 `);
 DM('m4', `
 S 나머지정리는 왜 맞을까 :: 17 ÷ 5는 몫 3, 나머지 2라서 17 = 5 × 3 + 2예요. 다항식도 똑같이 f(x) = (x − 2)Q(x) + R이에요. ¶ 여기에 x = 2를 넣으면 (x − 2)가 0이 되어 몫이 무엇이든 사라지고 f(2) = R만 남아요. <b>나누지 않고도 나머지를 아는 까닭</b>이에요. ¶ R = 0이면 딱 나누어떨어져서 (x − 2)가 인수예요. 그래프로는 x = 2에서 축과 만난다는 뜻이고요.
@@ -10482,7 +10492,7 @@ T 순서가 여러 가지인지 꼭 세세요. 빨강 하나, 파랑 하나는 �
 W event=사건; outcome=결과; sample space=표본공간; complement=여사건; tree diagram=나무그림; with replacement=다시 넣고; permutation / combination=순열 / 조합
 Q P(A) = 0.7. P(not A) = … | A가 아닐 확률은? | 0.3 ; 0.7 ; 1.7 ; 0 | 1에서 빼요.
 Q Two independent events have probabilities 0.5 and 0.4. P(both) = … | 둘 다 일어날 확률은? | 0.2 ; 0.9 ; 0.1 ; 0.7 | 독립이면 곱해요.
-Q The probability of at least one six in two throws of a die is… | 두 번 던져 적어도 한 번 6이 나올 확률은? | 11/36 ; 1/3 ; 1/36 ; 25/36 | 1 − (5/6)²이에요.
+Q A fair six-sided die is rolled twice independently. The probability of at least one six is… | 공정한 육면체 주사위를 독립적으로 두 번 던질 때 6이 한 번 이상 나올 확률은? | 11/36 ; 1/3 ; 1/36 ; 25/36 | 두 번 모두 6이 아닐 확률은 25/36이에요. 1 − 25/36 = 11/36이에요.
 `);
 DM('m10', `
 S 속도계는 순간을 어떻게 알까 :: 한 시간에 60 km를 갔다면 평균 속도는 60이에요. 하지만 속도계는 지금 이 순간을 보여 줘요. 1분, 1초, 0.1초 동안의 평균으로 <b>구간을 점점 줄이면</b> 한 값에 가까워지는데, 그것이 순간 속도예요. ¶ 그래프에서는 두 점을 이은 선이 한 점에서의 접선으로 다가가요. ¶ x²에서 (x + h)² − x² = 2xh + h², h로 나누면 2x + h. h를 0으로 보내면 2x만 남아요. 이것이 거듭제곱 규칙의 시작이에요.
@@ -10606,7 +10616,7 @@ S 국을 저어서 한 숟갈 :: 국의 간을 볼 때 다 마시지 않고 한 
 T 구간을 구했으면 주장한 값이 그 안에 있는지 보고 “there is no evidence against the claim”처럼 조심스럽게 쓰세요.
 T 표본을 뽑는 방법을 물으면 명단 → 번호 → 난수 순서로 실제로 할 일을 쓰세요.
 W simple random sampling=단순 무작위 표집; systematic sampling=일정한 간격 표집; quota sampling=할당 표집; margin of error=오차 한계; critical value 1.96=임계값 1.96; sampling frame=표본을 뽑을 명단; census=전수조사
-Q To halve the width of a confidence interval, the sample size must be… | 구간의 폭을 반으로 줄이려면? | four times as large ; twice as large ; half as large ; ten times as large | √n이라서예요.
+Q For a normal mean with known σ and fixed confidence level, to halve the width of the z-interval, the sample size must be… | 모표준편차와 신뢰수준이 고정된 정규모집단 평균의 z 신뢰구간 폭을 반으로 줄이려면? | four times as large ; twice as large ; half as large ; ten times as large | 구간 폭은 2zσ/√n이에요. √n이 두 배가 되려면 n은 네 배가 돼야 해요.
 Q Choosing every 10th name on a list is… | 열 번째마다 뽑는 것은? | systematic sampling ; stratified sampling ; quota sampling ; a census | 일정한 간격이에요.
 Q The standard error of the mean is… | 표준오차는? | σ/√n ; σ/n ; σ² ; nσ | 표본평균의 흔들림이에요.
 `);
@@ -10808,6 +10818,7 @@ for (const id in N) { HV[id] = N[id]; HQ[id] = hqAt(id, 1); }
 }
 
 ;
+// IEN_SAFE8_V1
 /* 화학 한 단계 더: 헷갈리는 짝, 끝까지 푸는 예제, 확인 문제. 형식은 deepchem.js */
 DM('c1', `
 S 이온화 에너지 그래프를 끝까지 읽기 :: 차례 이온화 에너지가 578, 1817, 2745, 11578 kJ mol⁻¹인 원소가 있어요. 셋째와 넷째 사이에서 네 배 넘게 뛰었죠. <b>크게 뛰기 전까지의 개수가 바깥 전자의 수</b>라 13족, 곧 알루미늄이에요. ¶ 왜 뛸까요? 넷째 전자는 한 층 안쪽에 있어서 핵에 훨씬 가깝고 가려지지도 않거든요. ¶ 조금씩 계속 커지는 것은 다른 까닭이에요. 전자를 하나 뗄 때마다 이온의 양전하가 커져서 남은 전자를 더 세게 붙잡아요. “조금씩”과 “갑자기”를 따로 설명해야 점수가 다 나와요.
@@ -10906,7 +10917,7 @@ E 25.0 cm³ of 0.100 mol dm⁻³ HCl is mixed with 15.0 cm³ of 0.100 mol dm⁻�
 W pH scale=pH 척도; excess acid=남은 산; total volume=합친 부피; half-neutralisation point=반만 중화된 점
 Q For a weak acid, [H⁺] is approximately… | 약산의 [H⁺]는? | √(Ka × c) ; Ka × c ; c ; Ka/c | HA와 A⁻의 관계에서 나와요.
 Q 0.010 mol dm⁻³ HCl is diluted 10 times. Its pH changes from 2 to… | 열 배로 묽히면 pH는? | 3 ; 1 ; 20 ; 12 | 자릿수가 하나 내려가요.
-Q After mixing, equal moles of strong acid and strong base were present. The pH at 25 °C is… | 같은 몰의 센산과 센염기를 섞으면? | 7 ; 0 ; 14 ; 1 | 남은 것이 없어요.
+Q Equal amounts in moles of HCl and NaOH react completely in dilute aqueous solution at 25 °C. The final pH is approximately… | 묽은 수용액에서 같은 몰수의 HCl과 NaOH가 완전히 반응했을 때 25 °C에서의 pH는 약 얼마일까요? | 7 ; 0 ; 14 ; 1 | HCl과 NaOH는 1 대 1로 반응해요. 과량의 산이나 염기가 없으므로 25 °C에서 pH는 약 7이에요.
 `);
 DM('c16', `
 S 어느 쪽이 산화될까, 표를 읽는 한 가지 법 :: 표준 전극 전위를 위아래로 적고 <b>값이 더 양수인 쪽이 환원</b>, 덜 양수인 쪽이 산화라고 정해요. E°cell = 양수인 쪽 − 음수인 쪽이라 언제나 양수가 나와요. ¶ 계수를 곱해도 E°는 곱하지 않아요. 전압은 몇 몰이 흐르든 같으니까요. 건전지를 큰 것으로 바꿔도 1.5 V인 것과 같아요. ¶ 전기분해는 반대예요. 저절로 안 일어나는 것을 전원으로 억지로 시키는 거예요.
@@ -10958,6 +10969,7 @@ Q In a report, a table must always have… | 표에 꼭 있어야 하는 것은?
 `);
 
 ;
+// IEN_SAFE8_V1
 /* 생물 한 단계 더: 헷갈리는 짝, 끝까지 쓰는 답안, 확인 문제. 형식은 deepchem.js */
 DM('bi1', `
 S 헷갈리는 짝: 녹말, 글리코젠, 셀룰로스 :: 셋 다 포도당으로 만들어요. 다른 것은 <b>α인지 β인지, 가지가 있는지</b>예요. ¶ 녹말은 α라서 둥글게 말려 작은 자리에 많이 들어가요. 글리코젠은 α에 가지가 아주 많아 끝이 많으니 빨리 분해돼요. 움직이는 동물에게 딱 맞죠. 셀룰로스는 β라서 하나 걸러 뒤집히며 곧게 뻗고, 옆 사슬과 수소 결합으로 묶여 밧줄이 돼요. ¶ 답안은 “구조 → 그래서 → 기능”을 한 줄씩 짝지어 쓰세요. 구조만 늘어놓으면 절반만 받아요.
@@ -11099,8 +11111,8 @@ DM('bi13', `
 S 하디–바인베르크를 푸는 순서 :: 언제나 <b>열성인 사람의 비율 q²</b>에서 시작해요. 우성은 AA인지 Aa인지 겉으로 모르니까요. ¶ ① q² → ② 루트를 씌워 q → ③ p = 1 − q → ④ 보인자 2pq. ¶ 우성 형질의 비율을 주면 먼저 1에서 빼서 q²을 만들어요. 84%가 우성이면 q² = 0.16, q = 0.4, p = 0.6, 보인자는 0.48이에요. ¶ 이 식이 맞으려면 집단이 크고, 돌연변이, 이주, 선택이 없고, 무작위로 짝지어야 해요.
 E In a dihybrid cross, 160 offspring are 95, 28, 27 and 10. Use χ² to test the 9 : 3 : 3 : 1 ratio. (critical value 7.82) :: 카이제곱 끝까지 :: expected: 90, 30, 30, 10 ~ 160을 16으로 나눠 곱해요. ;; χ² = {25//90} + {4//30} + {9//30} + 0 = 0.71 ~ (관찰 − 기대)² ÷ 기대예요. ;; 0.71 &lt; 7.82, so the difference is not significant; the results fit the ratio ~ 우연으로 볼 수 있어요.
 W allele frequency=대립유전자 빈도; carrier=보인자; expected ratio=기대 비율; degrees of freedom=자유도
-Q 9% of a population shows a recessive trait. The frequency of the recessive allele is… | 열성 대립유전자의 빈도는? | 0.3 ; 0.09 ; 0.91 ; 0.7 | √0.09예요.
-Q With four phenotype classes, a χ² test has … degrees of freedom. | 표현형이 넷이면 자유도는? | 3 ; 4 ; 1 ; 2 | 하나를 빼요.
+Q Assume Hardy–Weinberg equilibrium at a two-allele locus with complete dominance. 9% of a population shows a recessive trait. The frequency of the recessive allele is… | 두 대립유전자와 완전 우성, 하디·바인베르크 평형을 가정해요. 열성 대립유전자의 빈도는? | 0.3 ; 0.09 ; 0.91 ; 0.7 | √0.09예요.
+Q A χ² goodness-of-fit test compares four phenotype classes with a fixed 9 : 3 : 3 : 1 ratio. How many degrees of freedom are there? | 기대 비율이 미리 정해진 네 범주의 카이제곱 적합도 검정에서 자유도는? | 3 ; 4 ; 1 ; 2 | 총개수가 고정돼 있고 표본에서 추정한 모수가 없으므로 자유도는 4 − 1 = 3이에요.
 Q A man passes his X chromosome to… | 아버지의 X는 누구에게? | all his daughters ; all his sons ; half his sons ; no children | 아들에게는 Y를 줘요.
 `);
 DM('bi20', `
@@ -11268,6 +11280,7 @@ Q Carbon leakage happens when… | 탄소 누출은? | production moves to count
 `);
 
 ;
+// IEN_SAFE8_V1
 /* 경영 한 단계 더: 헷갈리는 짝, 끝까지 쓰는 답안, 확인 문제. 형식은 deepchem.js */
 DM('b11', `
 S 부가가치와 이윤을 한 잔의 커피로 :: 커피를 £3.50에 팔고 원두와 우유와 컵이 £0.70이면 부가가치는 £2.80이에요. 하지만 여기서 임대료, 월급, 전기료를 내야 하니 <b>이윤은 훨씬 작아요</b>. ¶ 부가가치를 키우는 길은 둘이에요. 값을 더 받을 까닭을 만들거나(브랜드, 편안한 자리, 맞춤), 재료값을 줄이거나. 재료값을 줄이다 맛이 나빠지면 값도 못 받아요. ¶ 답안에서는 “얼마나 늘었나”와 “손님이 그 값을 낼까”를 함께 쓰세요.
@@ -11338,7 +11351,7 @@ S 가격을 정할 때 보는 세 개의 선 :: 아래 선은 <b>비용</b>(이�
 E A firm sells 5,000 units at £20 with unit cost £12. It cuts the price to £18 and sales rise to 6,000. Was this a good decision? (6 marks) :: 매출과 이윤이 다르게 말할 때 :: Revenue rises from £100,000 to £108,000. ~ 매출만 보면 좋아 보여요. ;; Profit falls from 5,000 × 8 = £40,000 to 6,000 × 6 = £36,000. ~ 하나당 남는 돈이 줄었어요. ;; It reduced profit, but may be acceptable if the aim is market share. ~ 목표에 따라 판단해요.
 W perceived value=느끼는 가치; psychological pricing=심리적 가격 (£9.99); dynamic pricing=변하는 가격; above / below the line=대중 매체 / 직접 촉진
 Q Cost is £25 and the mark-up is 60%. The price is… | 가격은? | £40 ; £35 ; £85 ; £15 | 25 × 1.6이에요.
-Q A product sold for £50 costs £30. The profit margin is… | 이윤율(margin)은? | 40% ; 66.7% ; 20% ; 60% | 판 값으로 나눠요.
+Q A product sells for £50 and costs £30 to produce. What is the gross profit margin? | 판매가 50파운드, 매출원가 30파운드일 때 매출총이익률은? | 40% ; 66.7% ; 20% ; 60% | 매출총이익은 50 − 30 = 20파운드예요. 매출총이익률은 20/50 = 40%예요. 원가 기준으로 계산한 마크업은 20/30 ≈ 66.7%예요.
 Q Penetration pricing is most suitable when… | 침투 가격이 알맞은 때는? | the market is price-sensitive and has many rivals ; the product is unique ; supply is very limited ; customers link price with quality | 싸게 들어가 자리를 잡아요.
 `);
 DM('b20', `
@@ -14736,6 +14749,7 @@ for (const id in GEO) { const u = UNITS.find(x => x.id === id), L = GEO[id] = GE
 }
 
 ;
+// IEN_SAFE8_V1
 /* 시험 수준의 어려운 객관식. 계산, 자료 읽기, 두 가지를 함께 따지는 상황 문제
    단원 | 영어 문제 | 정답 ; 오답 ; 오답 ; 오답 | 한국어 문제 | 풀이.  u.hx: 어려운 문제가 시작되는 번호 */
 {
@@ -14807,7 +14821,7 @@ b16 | A firm’s sales rise from £6m to £6.6m while its market grows from £30
 b16 | A positioning map shows no brands in the “high price, low quality” area. What should a firm conclude? | The gap probably exists because customers do not want it ; The gap is the best place to launch a new product ; The gap proves that the market is saturated ; The gap shows that rivals have not noticed a profit | 비싸고 품질이 낮은 자리가 비어 있어요. | 빈자리라고 모두 기회는 아니에요. 살 사람이 있는지 조사해야 해요.
 b16 | A mass-market firm considers entering a niche. Which fact would make this less attractive? | The niche is too small to give economies of scale ; Customers in the niche accept higher prices ; Few rivals serve the niche at the moment ; The niche is growing faster than the mass market | 틈새시장이 덜 매력적인 까닭은? | 나머지 셋은 모두 좋은 점이에요.
 b17 | A survey of 200 people outside a gym finds that 70% would buy a sports drink. Why should the firm be careful? | The sample is biased towards people who exercise ; The sample is random, so the result is too low ; The data is secondary, so it is out of date ; The data is qualitative, so it cannot be a percentage | 체육관 앞에서 한 조사가 조심스러운 까닭은? | 운동하는 사람만 물었으니 시장 전체보다 높게 나와요.
-b17 | A quota sample must match a town that is 40% under 30. The firm interviews 150 people, and 45 are under 30. What should it do? | Interview 25 more people who are under 30 ; Interview 15 more people who are under 30 ; Interview 60 more people who are under 30 ; Stop, because 45 is more than 40 | 할당 표본을 맞추려면? | 지금은 30%예요. (45 + x) ÷ (150 + x) = 0.4면 x = 25예요. 전체도 함께 늘어나요.
+b17 | A sample must be 40% under 30. Of 150 people interviewed, 45 are under 30. Keeping all responses and adding only people under 30, how can the firm meet its quota exactly? | Interview 25 more people who are under 30 ; Interview 15 more people who are under 30 ; Interview 60 more people who are under 30 ; Stop, because 45 is more than 40 | 기존 응답을 모두 유지하고 30세 미만만 추가해 40%를 맞추려면? | 지금은 30%예요. (45 + x) ÷ (150 + x) = 0.4면 x = 25예요. 전체도 함께 늘어나요.
 b17 | A firm knows that sales fell by 12% but does not know why. Which research should come next? | A focus group with former customers ; A larger table of the sales figures ; A government report on population ; A count of the products left in stock | 왜 떨어졌는지 알려면? | 까닭은 질적 조사로 물어야 해요. 숫자를 더 모아도 이유는 안 나와요.
 b18 | A firm’s only cash cow loses sales quickly, and it has two question marks. What is the main danger? | There will not be enough cash to invest in the question marks ; The question marks will become dogs because they earn too much ; The cash cow will become a star because growth is rising ; The firm will have too much cash and too few products | 하나뿐인 캐시카우가 줄면? | 새 제품을 키울 돈이 거기서 나와요.
 b18 | Sales are still rising, but by less each year, and new rivals keep entering. Which decision fits best? | Differentiate the brand before the market becomes saturated ; Stop all promotion, because sales are still rising ; Withdraw the product, because it is in decline ; Use a very high price, because there are no rivals | 성장이 느려지고 경쟁자가 늘 때는? | 성장기에서 성숙기로 가는 때예요. 다름을 만들어야 해요.
@@ -14969,7 +14983,7 @@ bi12 | A person has glucose in the urine although the glomerulus is healthy. Whi
 bi12 | After a long run without water, which set of changes occurs? | More ADH, more aquaporins and less urine ; Less ADH, fewer aquaporins and less urine ; More ADH, fewer aquaporins and more urine ; Less ADH, more aquaporins and more urine | 물 없이 오래 달린 뒤에는? | 혈액의 물 퍼텐셜이 낮아져 ADH가 늘어요.
 bi12 | The kidneys filter 180 dm³ a day and produce 1.8 dm³ of urine. What percentage of the filtrate is reabsorbed? | 99% ; 1% ; 90% ; 98.2% | 재흡수되는 비율은? | (180 − 1.8) ÷ 180 = 99%예요.
 bi13 | A colour-blind man and a woman who is not a carrier have children. Which statement is correct? | All daughters are carriers and no sons are colour-blind ; All sons are colour-blind and no daughters are carriers ; Half of the sons are colour-blind ; Half of the daughters are colour-blind | 자녀에 대해 맞는 말은? | X 연관이에요. 아버지의 X는 딸에게만 가요.
-bi13 | In a population, 9% of people show a recessive condition. What percentage are carriers? | 42% ; 91% ; 21% ; 49% | 보인자의 비율은? | q = 0.3, p = 0.7, 2pq = 0.42예요.
+bi13 | Assume Hardy–Weinberg equilibrium at a two-allele locus with complete dominance. In a population, 9% of people show a recessive condition. What percentage are carriers? | 42% ; 91% ; 21% ; 49% | 두 대립유전자와 완전 우성, 하디·바인베르크 평형을 가정해요. 이형접합자의 비율은? | q = 0.3, p = 0.7, 2pq = 0.42예요.
 bi13 | Two plants heterozygous for two unlinked genes are crossed and give 320 offspring. How many are expected to show both recessive features? | 20 ; 60 ; 80 ; 180 | 두 형질 모두 열성인 자손의 수는? | 1/16 × 320 = 20이에요.
 bi20 | A few birds are blown to an island and start a new population. A rare allele becomes common there. What is this called? | The founder effect ; Stabilising selection ; Convergent evolution ; Gene flow | 드문 대립유전자가 흔해진 까닭은? | 처음 온 몇 마리의 유전자가 전체를 대표하게 돼요.
 bi20 | Babies with very low or very high birth mass survive less often. What happens to the range of birth mass over time? | It becomes narrower, because of stabilising selection ; It becomes wider, because of disruptive selection ; Its mean rises, because of directional selection ; It does not change, because mutation stops | 출생 몸무게의 범위는? | 양 끝이 불리하면 가운데로 모여요.
@@ -18003,6 +18017,7 @@ W free trade area / customs union=자유무역지역 / 관세동맹 ; trade crea
 `);
 
 ;
+// IEN_SAFE8_V1
 /* 나눈 화학·생물 단원의 새 글. 기호는 split.js의 text()를 보세요 */
 CH('c19', 'c1', '전자 배치와 이온화 에너지', 'Electron configuration and ionisation energy', { S: '2 3 7 8', X: '1 3 4', Q: '2 3 4 7 8 11 12 14 15', T: '5 6 7 9 10 11 12 15 17 18 19', G: 'nc1b', K: '2 3 4 6', g: 'gion hshell', H: 'hc55 hc26:1,2', E: 'sx1 sx16 sv8' }, `
 G 전자는 낮은 방부터 차곡차곡 차요. 하나를 떼는 데 드는 에너지를 보면 그 방의 모양이 드러나요.
@@ -18136,7 +18151,7 @@ S 산화물의 성질도 규칙이 있어요 :: 왼쪽 금속의 산화물(Na₂
 S 이온의 크기를 견주기 :: 양이온은 전자를 잃어 <b>껍질이 하나 줄고</b> 작아져요. 음이온은 전자가 늘어 서로 밀어서 커져요. ¶ N³⁻, O²⁻, F⁻, Na⁺, Mg²⁺, Al³⁺는 전자가 모두 10개예요. 전자 수가 같으니 <b>양성자가 많을수록 작아요.</b> 그래서 Al³⁺가 가장 작아요.
 X Explain why the melting point of silicon is much higher than that of phosphorus. :: 녹는점 견주기 :: Silicon has a giant covalent structure. ~ 구조의 이름부터 써요. ;; Many strong covalent bonds must be broken to melt it. ~ 무엇을 끊는지 써요. ;; Phosphorus consists of simple P₄ molecules. ~ ;; Only weak London forces between the molecules are overcome. ~ 그래서 에너지가 적게 들어요.
 Q Which ion is the smallest? | 가장 작은 이온은? | Al³⁺ ; Mg²⁺ ; Na⁺ ; F⁻ | 전자 수가 같으니 양성자가 가장 많은 쪽이에요.
-Q Which oxide dissolves in water to give a solution of about pH 1? | 물에 녹아 pH가 1쯤 되는 산화물은? | SO₃ ; MgO ; Na₂O ; Al₂O₃ | 황산이 돼요.
+Q Which oxide reacts with water to form sulfuric acid? | 물과 반응해 황산을 만드는 산화물은? | SO₃ ; MgO ; Na₂O ; Al₂O₃ | SO₃ + H₂O → H₂SO₄예요. 용액의 pH는 농도에 따라 달라져요.
 Q Why does sulfur have a higher melting point than phosphorus? | 황이 인보다 녹는점이 높은 까닭은? | S₈ molecules have more electrons than P₄ ; Sulfur is a giant covalent structure ; Sulfur has metallic bonds ; Phosphorus has hydrogen bonds | 런던 힘이 더 세요.
 K Silicon has the highest melting point in Period 3. | Argon has the highest melting point in Period 3. | 거대 공유 구조예요.
 K Metal oxides on the left of Period 3 are basic. | Metal oxides on the left of Period 3 are acidic. | Na₂O와 MgO예요.
@@ -18234,7 +18249,7 @@ B pH = −log[H⁺]이고, 1이 줄면 H⁺가 10배예요.
 B 센 산은 모두 갈라지고, 약한 산은 조금만 갈라져요.
 B 염기의 pH는 물의 이온곱 Kw로 H⁺를 구한 다음 계산해요.
 S 묽히면 pH는 얼마나 바뀔까 :: 센 산을 10배 묽히면 H⁺가 10분의 1이 되어 <b>pH가 1 커져요.</b> ¶ 약산을 10배 묽히면 조금 더 갈라져서 H⁺가 10분의 1까지는 안 줄어요. pH는 <b>0.5쯤</b>만 커져요. [H⁺] = √(Ka × 농도)라서 √10배만 줄거든요. ¶ 아무리 묽혀도 산이 pH 7을 넘지는 않아요. 물이 내놓는 H⁺가 있으니까요.
-Q A weak acid is diluted 100 times. Its pH increases by about… | 약산을 100배 묽히면 pH는 얼마나 커질까요? | 1 ; 2 ; 0.1 ; 100 | √100 = 10이라 H⁺가 10분의 1이 돼요.
+Q A weak monoprotic acid is diluted 100-fold. Assuming low dissociation and negligible water ionisation throughout, its pH increases by about… | 묽히기 전후 모두 이온화도가 작고 물의 이온화를 무시할 수 있을 때 일양성자 약산을 100배 묽히면 pH 증가량은? | 1 ; 2 ; 0.1 ; 100 | 수소 이온 농도는 약 √(KₐC)예요. C가 100분의 1이 되면 수소 이온 농도는 10분의 1이 되고 pH는 약 1 증가해요.
 Q Find the pH of 0.010 mol dm⁻³ Ba(OH)₂ at 25 °C. | 이 용액의 pH는? | 12.30 ; 12.00 ; 1.70 ; 11.70 | OH⁻가 두 배인 0.020이에요.
 K Strong acids are fully dissociated in water. | Strong acids are only partly dissociated in water. | 모두 갈라져요.
 `);
@@ -18413,7 +18428,7 @@ B 자연선택은 이미 있는 변이 가운데 유리한 것을 남겨요.
 E The frequency of the recessive phenotype is equal to q squared.
 S 하디–바인베르크가 맞으려면 :: 집단이 크고, 아무하고나 짝짓고, 돌연변이와 이주가 없고, <b>자연선택이 없어야</b> 해요. 실제로 다 맞는 일은 거의 없어요. ¶ 그래도 쓸모가 있어요. 계산값과 실제가 <b>다르면 무언가 일어나고 있다</b>는 신호거든요. ¶ 보인자의 수를 물으면 q² → q → p → 2pq 순서로 가고, 마지막에 <b>집단의 수를 곱해요.</b>
 S χ² 표를 채우는 순서 :: ① 귀무가설을 써요. “차이는 우연이다.” ② 기대값을 비율로 구해요. 240마리, 3 : 1이면 180과 60이에요. ③ 칸마다 (실제 − 기대)² ÷ 기대를 구해 더해요. ④ 자유도는 <b>종류의 수 − 1</b>이에요. ⑤ 임계값과 견줘요. ¶ 크면 귀무가설을 <b>버리고</b> “우연으로 보기 어렵다”고 써요. 작으면 <b>버리지 못한다</b>고 써요. ‘증명했다’고 쓰지 않아요.
-Q In a population q = 0.2. What percentage are carriers? | q가 0.2일 때 보인자는 몇 %일까요? | 32% ; 4% ; 20% ; 64% | 2 × 0.8 × 0.2 = 0.32예요.
+Q Assume Hardy–Weinberg equilibrium at a two-allele locus with complete dominance. In a population q = 0.2. What percentage are carriers? | 두 대립유전자와 완전 우성, 하디·바인베르크 평형을 가정해요. 열성 대립유전자 빈도 q가 0.2일 때 이형접합자의 비율은? | 32% ; 4% ; 20% ; 64% | 2 × 0.8 × 0.2 = 0.32예요.
 Q Which condition is needed for the Hardy–Weinberg principle? | 하디–바인베르크에 필요한 조건은? | No natural selection ; A small population ; Frequent mutation ; Mating only between relatives | 비율을 바꾸는 것이 없어야 해요.
 Q A cross should give 3 : 1. Of 80 offspring, how many are expected to show the recessive phenotype? | 80마리 가운데 열성은 몇 마리로 기대할까요? | 20 ; 60 ; 40 ; 27 | 네 몫 가운데 하나예요.
 Q χ² = 2.1 and the critical value is 3.84. What should be concluded? | χ²이 2.1, 임계값이 3.84라면? | The difference could be due to chance ; The null hypothesis is rejected ; The experiment has failed ; The ratio has been proved correct | 임계값보다 작아요.
@@ -18435,7 +18450,7 @@ E A carrier is heterozygous and does not show the recessive condition.
 S 답안에 꼭 들어갈 다섯 줄 :: 교배 문제는 답만 맞으면 점수를 다 못 받아요. <b>① 기호의 뜻(A = …, a = …) ② 부모의 유전자형 ③ 생식세포 ④ 자식의 유전자형 ⑤ 표현형의 비율</b>을 차례로 써요. ¶ 성염색체면 <b>Xᴴ, Xʰ, Y</b>처럼 X에 작은 글자로 붙이고, Y에는 아무것도 안 붙여요. ¶ 확률을 물으면 “딸 가운데”인지 “아이 가운데”인지 꼭 확인하세요.
 Q A carrier woman (XᴴXʰ) and a normal man have children. What is the probability that a son is affected? | 보인자 여자와 정상 남자의 아들이 병에 걸릴 확률은? | 1/2 ; 1/4 ; 0 ; 1 | 아들만 놓고 보면 절반이에요.
 Q A test cross gives offspring in the ratio 1 : 1. The unknown parent is… | 검정 교배에서 1 : 1이 나오면 모르는 쪽 부모는? | heterozygous ; homozygous dominant ; homozygous recessive ; haploid | Aa × aa예요.
-Q A 9 : 3 : 3 : 1 ratio is expected from… | 9 : 3 : 3 : 1은 어떤 교배에서 나올까요? | AaBb × AaBb ; AABB × aabb ; Aa × Aa ; AaBb × aabb | 두 유전자가 모두 이형이에요.
+Q For two independently assorting genes with complete dominance and no interaction, which cross gives an expected 9 : 3 : 3 : 1 phenotypic ratio? | 두 유전자가 독립적으로 분리되고 각각 완전 우성이며 상호작용이 없을 때 9 : 3 : 3 : 1의 표현형 비가 예상되는 교배는? | AaBb × AaBb ; AABB × aabb ; Aa × Aa ; AaBb × aabb | 두 부모 모두 AaBb예요. 형질마다 3 대 1이므로 두 비를 조합하면 9 대 3 대 3 대 1이에요.
 C 0 :: 교배 답안에서 점수를 받으려면 비율 말고 무엇을 써야 할까요? :: 기호의 뜻, 부모의 유전자형, 생식세포, 자식의 유전자형까지 차례로 써야 해요.
 K Sex-linked recessive conditions are more common in males. | Sex-linked recessive conditions are more common in females. | X가 하나뿐이에요.
 `);
