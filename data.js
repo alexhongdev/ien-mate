@@ -26928,16 +26928,16 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
           <p class="sm mu" style="margin-top:4px">${esc(cf.tip)}</p>
         </div>`; })()}
         <div class="eng-daily" style="border-color:rgba(37,99,235,.32)">
-          <div class="hd2">
+          <div class="eng-stable-status" style="gap:8px">
             <span class="sm"><b>🧱 영어 25분=1칸 공부 (${getKanDone()}/${getKanGoal()}칸)</b> <span class="mu">· 25분 집중 + 5분 휴식</span></span>
-            <div class="row" style="gap:4px;align-items:center">
+            <div class="eng-kan-goal" style="gap:4px">
               <span class="sm mu">하루 목표</span>
               <button type="button" class="b s" style="padding:2px 8px" data-a="eng" data-v="kangoal:-1">−</button>
               <b class="sm">${getKanGoal()}칸</b>
               <button type="button" class="b s" style="padding:2px 8px" data-a="eng" data-v="kangoal:1">+</button>
             </div>
           </div>
-          <div class="row" style="gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap">
+          <div class="eng-actions eng-cols-4" style="margin-top:8px">
             <span class="eng-timer" id="eng-kantmr">${kanTmr.phase === 'study' ? '⏱ 집중 ' : '☕ 휴식 '}${fmtT(kanTmr.leftSec)}</span>
             <button type="button" class="b s p" data-a="eng" data-v="kantoggle">${kanTmr.running ? '⏸ 일시정지' : (kanTmr.phase === 'study' ? '▶ 25분 집중 시작' : '▶ 5분 휴식 시작')}</button>
             ${kanTmr.phase === 'rest' ? '<button type="button" class="b s" data-a="eng" data-v="kanskiprest">휴식 건너뛰기</button>' : '<button type="button" class="b s" data-a="eng" data-v="kanplus">+1칸 완료 체크</button>'}
@@ -27279,7 +27279,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         </div>
         <div class="qbar" aria-hidden="true"><i id="eng-wbar" style="width:${pct}%"></i></div>
         <textarea id="eng-ta" rows="10" lang="en" placeholder="Write your academic response here in English..." style="width:100%;padding:12px;border-radius:12px;border:1.5px solid var(--ln,rgba(128,128,128,.25));background:transparent;color:inherit;font:inherit;line-height:1.65;resize:vertical">${esc(draft)}</textarea>
-        <div class="row" style="gap:8px">
+        <div class="eng-actions eng-cols-4">
           <button type="button" class="b p" data-a="eng" data-v="wai" ${writeAi?.loading ? 'disabled' : ''}>${writeAi?.loading ? '🤖 AI 분석 중...' : '🤖 AI 채점관 정밀 첨삭'}</button>
           <button type="button" class="b" data-a="eng" data-v="wcheck">빠른 로컬 진단</button>
           <button type="button" class="b" data-a="eng" data-v="wmodel">${writeShowModel ? '모범 답안 숨기기' : '모범 답안 보기'}</button>
@@ -27332,20 +27332,19 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       </div>
 
       <div class="eng-card gap">
-        <div class="hd2">
-          <span class="eng-tag ielts">${listenSub === 'dict' ? listenItem.kind : lec.title}</span>
-          <div class="row" style="gap:6px">
-            <button type="button" class="chip" data-a="eng" data-v="lrate:0.82" aria-pressed="${listenRate < 0.9}">0.8× 천천히</button>
-            <button type="button" class="chip" data-a="eng" data-v="lrate:0.98" aria-pressed="${listenRate >= 0.9}">1.0× 시험속도</button>
-          </div>
+        <!-- IEN_SAFE12_V1 -->
+        <div class="eng-actions eng-speed" role="group" aria-label="듣기 속도">
+          <button type="button" class="chip" data-a="eng" data-v="lrate:0.82" aria-pressed="${listenRate < 0.9}">0.8× 천천히</button>
+          <button type="button" class="chip" data-a="eng" data-v="lrate:0.98" aria-pressed="${listenRate >= 0.9}">1.0× 시험속도</button>
         </div>
         ${!hasTts ? '<p class="sm" style="color:#b45309">이 브라우저에서는 음성 합성(TTS)을 지원하지 않아요. 대본 보기로 연습할 수 있어요.</p>' : ''}
-        <div class="row" style="gap:10px">
+        <div class="eng-actions ${listenSub === 'dict' ? 'eng-cols-3' : 'eng-cols-4'}" role="group" aria-label="듣기 조작">
           <button type="button" class="b p" data-a="eng" data-v="lplay">🔊 영국식 발음 듣기</button>
           ${listenSub === 'dict' ? `<button type="button" class="b" data-a="eng" data-v="lnext">♾ 새 랜덤 받아쓰기</button>` : `<button type="button" class="b" data-a="eng" data-v="lecnext">고정 강의 (${lecIdx + 1}/${EAP_LECTURES.length})</button><button type="button" class="b p" data-a="eng" data-v="lecnew">♾ 새 강의 무한 생성</button>`}
           <button type="button" class="b s" data-a="eng" data-v="lscript">${listenShowScript ? '대본 숨기기' : '대본 보기'}</button>
         </div>
 
+        <span class="eng-tag ielts">${esc(listenSub === 'dict' ? listenItem.kind : lec.title)}</span>
         ${listenSub === 'dict' ? `
           <p class="mu">${listenItem.prompt}</p>
           <div class="row" style="gap:8px">
@@ -27385,16 +27384,16 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       </div>
 
       <div class="eng-card gap">
-        <div class="hd2">
-          <span class="eng-tag eap">${speakPart === 'p1' ? 'Part 1 · ' + item.topic : speakPart === 'p2' ? 'Part 2 · 2분 큐카드' : 'Part 3 · ' + item.topic}</span>
-          <div class="row" style="gap:6px"><button type="button" class="b s" data-a="eng" data-v="snext">다음 주제</button><button type="button" class="b s p" data-a="eng" data-v="snew">♾ 새 주제 무한 생성</button></div>
+        <div class="eng-actions" role="group" aria-label="스피킹 주제">
+          <button type="button" class="b s" data-a="eng" data-v="snext">다음 주제</button><button type="button" class="b s p" data-a="eng" data-v="snew">♾ 새 주제 무한 생성</button>
         </div>
+        <span class="eng-tag eap">${speakPart === 'p1' ? 'Part 1 · ' + esc(item.topic) : speakPart === 'p2' ? 'Part 2 · 2분 큐카드' : 'Part 3 · ' + esc(item.topic)}</span>
 
         ${speakPart === 'p2' ? `
           <h2 lang="en">${esc(item.title)}</h2>
           <p class="sm mu">You should say:</p>
           <ul lang="en" style="margin:0;padding-left:20px;display:grid;gap:4px">${item.bullets.map(b => `<li>${esc(b)}</li>`).join('')}</ul>
-          <div class="row" style="gap:8px;align-items:center;margin-top:4px">
+          <div class="eng-actions eng-cols-4" style="margin-top:4px">
             <span class="eng-timer" id="eng-stmr">⏱ ${tLbl} · ${fmtT(tSec)}</span>
             <button type="button" class="b s" data-a="eng" data-v="stmr:prep">1분 준비 시작</button>
             <button type="button" class="b s" data-a="eng" data-v="stmr:speak">2분 말하기 시작</button>
@@ -27406,7 +27405,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         `}
 
         <div class="eng-rec gap" style="gap:8px;padding-top:10px;border-top:1px solid var(--ln,rgba(128,128,128,.16))">
-          <div class="row" style="gap:8px;align-items:center">
+          <div class="eng-actions eng-long-actions">
             <button type="button" class="b ${recState.recording ? '' : 'p'}" data-a="eng" data-v="srec">${recState.recording ? '⏹ 녹음 중지 · 들어보기' : '🎙 내 답변 녹음하기'}</button>
             <button type="button" class="b" data-a="eng" data-v="sexpr">${speakShowExpr ? '핵심 표현 숨기기' : 'Band 7.5+ 표현 보기'}</button>
           </div>
@@ -27416,7 +27415,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         </div>
 
         <div class="gap" style="gap:8px;padding-top:10px;border-top:1px solid var(--ln,rgba(128,128,128,.16))">
-          <div class="row" style="gap:8px;align-items:center">
+          <div class="eng-actions eng-long-actions">
             <button type="button" class="b ${sttState.active ? '' : 'p'}" data-a="eng" data-v="sstt">${sttState.active ? '⏹ 받아쓰기 중지 · WPM 분석' : '🗣 실시간 영어 받아쓰기 · WPM 측정'}</button>
             ${(sttState.finalTxt || sttState.stats) && !sttState.active ? '<button type="button" class="b s" data-a="eng" data-v="ssttclear">결과 지우기</button>' : ''}
           </div>
@@ -27451,9 +27450,9 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (awlSub === 'quiz' && !awlQuiz) awlQuiz = mkAwlQuiz();
 
     return `<section class="w gap eng-wrap">
-      <div class="hd2">
+      <div class="eng-stable-head">
         <button type="button" class="b s" data-a="enghome">← 영어 홈</button>
-        <div class="row" role="group" aria-label="AWL 모드">
+        <div class="eng-actions eng-cols-3" role="group" aria-label="AWL 모드">
           <button type="button" class="chip" data-a="eng" data-v="asub:card" aria-pressed="${awlSub === 'card'}">플래시카드 (${mastered}/${pool.length})</button>
           <button type="button" class="chip" data-a="eng" data-v="asub:quiz" aria-pressed="${awlSub === 'quiz'}">무제한 동의어 퀴즈</button>
           <button type="button" class="chip" data-a="eng" data-v="dict">📖 사전 검색</button>
@@ -27461,9 +27460,9 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       </div>
 
       <div class="eng-card gap" style="padding:14px 16px">
-        <div class="hd2">
+        <div class="gap" style="gap:8px">
           <span class="sm"><b>오늘의 단어 목표: ${doneToday} / ${goalN}개</b> (${pctToday}%)</span>
-          <div class="row" style="gap:5px" role="group" aria-label="하루 단어 개수">
+          <div class="eng-actions eng-cols-6" role="group" aria-label="하루 단어 개수">
             ${[10, 15, 20, 30, 40, 60].map(n => `<button type="button" class="chip" data-a="eng" data-v="awlgoal:${n}" aria-pressed="${goalN === n}">${n}개</button>`).join('')}
           </div>
         </div>
@@ -27929,7 +27928,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         <h2>5분 발표 실전 타이머 &amp; 자가 녹음</h2>
         <div class="row" style="align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,${warn ? '#d97706' : 'var(--pri)'} 10%,transparent)">
           <b id="eng-ptmr" style="font-size:28px;font-variant-numeric:tabular-nums">⏱ ${fmtT(presTimer.leftSec)}</b>
-          <div class="row" style="gap:6px">
+          <div class="eng-actions" style="width:min(100%,320px)">
             <button type="button" class="b p" data-a="eng" data-v="ptog">${presTimer.running ? '⏸ 일시정지' : '▶ 5분 시작'}</button>
             <button type="button" class="b s" data-a="eng" data-v="prst">초기화</button>
           </div>
@@ -27968,7 +27967,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         <h2>원문을 내 말로 패러프레이징해 보세요</h2>
         <div class="sum sec"><p class="sm mu">원문 (${s.author}, ${s.year})</p><p lang="en" style="font-size:17px;line-height:1.6">“${esc(s.text)}”</p></div>
         <textarea id="eng-pta" rows="4" lang="en" placeholder="문장 구조와 어휘를 바꾸고 (${s.author}, ${s.year}) 인용까지 넣어 써 보세요..." style="width:100%;padding:12px;border-radius:12px;border:1.5px solid var(--ln,rgba(128,128,128,.25));background:transparent;color:inherit;font:inherit;line-height:1.6">${esc(paraDraft)}</textarea>
-        <div class="row" style="gap:8px">
+        <div class="eng-actions eng-long-actions">
           <button type="button" class="b p" data-a="eng" data-v="pscheck">유사도 · 표절 위험 검사</button>
           <button type="button" class="b" data-a="eng" data-v="psmodel">${paraShowModel ? '모범 답안 숨기기' : '모범 패러프레이징 보기'}</button>
         </div>
