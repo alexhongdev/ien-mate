@@ -12,7 +12,7 @@ const DSUB = ['math', 'econ', 'biz'], ALLS = Object.keys(SUBJECTS), U0 = ALLU.ma
 const TS = [['m1', 'm2', 'm4', 'm18', 'm13', 'm5', 'm15', 't14', 'm3', 't15', 't1', 't2', 'm9', 'm14', 't3', 'm10', 'm16', 't16', 'm11', 'm12', 'm17'], ['t4', 't5', 'n1', 'n5', 't6', 'n2', 't7', 't8', 'n3', 'n4', 't9', 't10', 't11', 'm6', 'm7', 't12', 't17', 't13']];
 let SK = DSUB, MS = 'math', GSUB = [], FB = [], FE = [], ACTU = new Set(), pick3 = null;
 const subsOk = a => Array.isArray(a) && a.length === 3 && new Set(a).size === 3 && a.every(x => SUBJECTS[x]) && !(a.includes('math') && a.includes('tech'));
-const HQK = () => HK.filter(id => HQ[id].p.every(p => ACTU.has(p.u))), ES = () => ESSAYS.filter(x => SK.includes(x.s));
+const HQK = () => HK.filter(id => (!HQ[id].s || SK.includes(HQ[id].s)) && HQ[id].p.every(p => ACTU.has(p.u) && (!HQ[id].s || BY[p.u]?.s === HQ[id].s))), ES = () => ESSAYS.filter(x => SK.includes(x.s));
 const BKS = { ebase: 'econ', zbase: 'biz', fbase: 'fm', cbase: 'chem', bbase: 'bio' }, bkey = s => s === MS ? 'base' : Object.keys(BKS).find(k => BKS[k] === s) || 'base'; // 기초 묶음의 이름과 과목
 // 목표는 지금 예상 성적보다 낮을 수 없다. 예상을 올리면 목표도 따라 올라간다
 const tarOf = (c, t) => GR.indexOf(t) < GR.indexOf(c) ? c : t, tarG = c => GR.slice(GR.indexOf(c)).map(x => [x, `${x} ${PC[x]}`]);
@@ -22,7 +22,7 @@ function useSubs() {
   const c = S.cfg, a = c && subsOk(c.subs) ? c.subs : !c && subsOk(pick3) ? pick3 : DSUB, t = a.includes('tech'); SK = ALLS.filter(x => a.includes(x));
   for (const [u, s, m, p] of U0) { const i = s === 'math' && t ? (m ? TS.findIndex(L => L.includes(u.id)) + 1 : 0) : -1, on = i > 0 || i === 0 && !m; u.s = on ? 'tech' : s; u.sem = on ? i : m; u.paper = on ? 0 : p; }
   const L = ALLU.filter(u => SK.includes(u.s)), T = TS.flat(), at = u => u.s === 'tech' && u.sem ? T.indexOf(u.id) : -1; if (t) { const ix = L.flatMap((u, i) => u.s === 'tech' && u.sem ? [i] : []), so = ix.map(i => L[i]).sort((x, y) => at(x) - at(y)); ix.forEach((i, k) => { L[i] = so[k]; }); }
-  UNITS.length = 0; UNITS.push(...L); ACTU = new Set(L.map(u => u.id)); for (const id of HK) HQ[id].s = BY[HQ[id].p[0].u].s;
+  UNITS.length = 0; UNITS.push(...L); ACTU = new Set(L.map(u => u.id)); /* === CROSS_SUBJ_SHIELD_V1 === */ for (const id of HK) { const _h = HQ[id], _ds = _h.s; if (_ds && SUBJECTS[_ds]) { const _fb = ALLU.find(u => u.s === _ds && u.sem > 0) || ALLU.find(u => u.s === _ds); for (const _p of _h.p) { if (!BY[_p.u] || BY[_p.u].s !== _ds) { if (_fb) _p.u = _fb.id; } } } else if (BY[_h.p[0]?.u]) { _h.s = BY[_h.p[0].u].s; } }
   MS = t ? 'tech' : a.includes('math') ? 'math' : ''; FB = L.filter(u => u.s === MS && !u.sem); FE = L.filter(u => u.s === 'econ' && !u.sem);
   GSUB = SK.flatMap(k => [[k, SUBJECTS[k].ko, k]].concat(k === MS || Object.values(BKS).includes(k) ? [[bkey(k), k === MS ? '수학 기초' : SUBJECTS[k].ko + ' 기초', k]] : [])); // 고른 과목 순서대로, 과목 바로 뒤에 그 과목의 기초
   if (c) for (const s of SK) { c.cur[s] = c.cur[s] || 'C'; c.tar[s] = c.tar[s] || 'A'; c.adj[s] = c.adj[s] || 1; c.tar[s] = tarOf(c.cur[s], c.tar[s]); }
@@ -4642,7 +4642,7 @@ if (!document.getElementById('anki-css')) {
 }
 /* === TAB_TERMS_RENAME_V1 === */
 /* === NAV_PRIORITY_V1: 1순위 영어(EAP/IELTS) -> 2순위 IFY 과목 -> 3순위 전공 용어 === */
-const TABS = { today: '오늘', eng: '영어', review: '복습', units: '단원', mx: '모의고사', paper: '기출', write: '쓰기', graphs: '자료실', words: '용어', goal: '목표' };
+const TABS = { today: '오늘', eng: '영어', review: '복습', units: '단원', mx: '모의고사', paper: '기출', write: '쓰기', graphs: '자료실', goal: '목표' };
 const nav = () => { const rv = revSplit(); return `<nav aria-label="메뉴"><div class="w"><b class="brand" data-a="home" role="button" tabindex="0" aria-label="오늘 탭 맨 위로"><img src="icon.svg" alt="" width="26" height="26">IEN Mate</b><div class="nav-tabs">${Object.entries(TABS).filter(([k]) => k !== 'write' || ES().length).map(([k, t]) => `<button data-a="go" data-v="${k}"${(view === k || k === 'today' && /^(work|wguide|rec|fm|lock|lap)$/.test(view) || k === 'paper' && view === 'hand' || k === 'today' && /^(prep|how)$/.test(view) || k === 'review' && view === 'sum' || k === 'units' && view === 'hub' || k === 'goal' && view === 'report') ? ' aria-current="page"' : ''}${k === 'review' && rv.n ? ` aria-label="복습 ${esc(rv.txt)}" title="${esc(rv.txt)}"` : ''}>${t}${k === 'review' && rv.n ? `<span class="rv-pc"> ${rv.s}</span><span class="rdot rv-mo" aria-hidden="true"></span>` : k === 'today' && wkRem().length ? '<span class="rdot" role="img" aria-label="과제 알림 있음"></span>' : ''}</button>`).join('')}</div><button class="rfb" data-a="refr" aria-label="새로고침" title="새로고침">${RFI}<span>새로고침</span></button></div></nav>`; };
 const RFI = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5A8 8 0 1 0 18 17.3"/><path d="M20.5 5.5v6h-6"/></svg>';
 const sel = (id, v, a) => `<select id="${id}" name="${id}">${a.map(([k, t]) => `<option value="${esc(k)}"${k === v ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>`;

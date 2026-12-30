@@ -22080,6 +22080,7 @@ if (typeof HV !== 'undefined' && typeof HQ !== 'undefined' && typeof hqAt === 'f
 
 })();
 ;
+/* === FM_UNIT_FIX_V1 === */
 /* 7과목 전체 모의고사 신유형 문제 은행 (mockextra.js)
    - Integrated Maths (math): mxv_m1 (오류 찾기·교정), mxv_m2 (정규·이항분포 통합 모델링)
    - Technical Maths (tech): mxv_t1 (수치해석·오차 분석), mxv_t2 (공학 1계 미분방정식 모델링)
@@ -22147,14 +22148,14 @@ const added = {
       'tech', '[신유형] 수치적분 오차 분석 & 정밀도 개선',
       `An engineer approximates $I = \\int_{${a}}^{${b}} \\sqrt{x^2 + 4}\\,dx$ using the trapezium rule with $n = ${n}$ strips (step size $h = ${h}$).`,
       '사다리꼴 공식 계산, 곡률(이계도함수)을 이용한 과대·과소 추정 판별, 개선 방안을 묻는 공학 수치해석 문제예요.',
-      P(pickU('n1', 't1'), `Write down the trapezium rule formula for $n = ${n}$ strips and compute the estimate to 3 decimal places.`, `$n = ${n}$ 등분 사다리꼴 공식으로 적분 근삿값을 소수 셋째 자리까지 구하세요.`,
+      P(pickU('t11', 't1'), `Write down the trapezium rule formula for $n = ${n}$ strips and compute the estimate to 3 decimal places.`, `$n = ${n}$ 등분 사다리꼴 공식으로 적분 근삿값을 소수 셋째 자리까지 구하세요.`,
         [1, '공식 적용', `$I \\approx \\frac{h}{2}[y_0 + 2(y_1 + y_2 + y_3) + y_4]$ with $h = ${h}$.`],
         [2, '함숫값 계산', 'Evaluate $y_k = \\sqrt{x_k^2 + 4}$ accurately at all 5 nodes.'],
         [1, '최종 근삿값', 'Combine terms correctly and round to 3 d.p.']),
-      P(pickU('n1', 't1'), 'Determine whether this trapezium rule estimate is an overestimate or an underestimate, justifying your answer using concavity.', '이 근삿값이 과대추정인지 과소추정인지 오목·볼록성으로 근거를 대세요.',
+      P(pickU('t11', 't1'), 'Determine whether this trapezium rule estimate is an overestimate or an underestimate, justifying your answer using concavity.', '이 근삿값이 과대추정인지 과소추정인지 오목·볼록성으로 근거를 대세요.',
         [2, '이계도함수/볼록성', 'For $f(x) = (x^2+4)^{1/2}$, $f\'\'(x) = 4(x^2+4)^{-3/2} > 0$, so the curve is concave upwards (convex).'],
         [1, '판정', 'Chords lie above a concave-up curve, so the trapezium rule gives an overestimate.']),
-      P(pickU('n1', 't1'), 'Suggest two ways to obtain a more accurate numerical estimate without finding an analytical antiderivative.', '부정적분을 구하지 않고 수치적분 정확도를 높이는 방법 2가지를 쓰세요.',
+      P(pickU('t11', 't1'), 'Suggest two ways to obtain a more accurate numerical estimate without finding an analytical antiderivative.', '부정적분을 구하지 않고 수치적분 정확도를 높이는 방법 2가지를 쓰세요.',
         [1, '방법 2가지', 'Increase the number of strips $n$ (decrease $h$), or use Simpson’s rule (parabolic arcs).'])
     );
   },
@@ -22463,9 +22464,9 @@ const addedV2 = {
       'fm', '[신유형] 쌍곡선함수 정의 & 대수적 방정식 풀이',
       `Using the exponential definition sinh x = (eˣ − e⁻ˣ)/2, solve sinh x = ${k}.`,
       `지수 정의 sinh x = (eˣ − e⁻ˣ)/2를 이용해 방정식 sinh x = ${k}를 푸세요.`,
-      P(pickU('f8', 'f1'), `Rewrite the equation as a quadratic in u = eˣ.`, `u = eˣ에 대한 이차방정식으로 정리하세요.`,
+      P(pickU('x6', 'x1'), `Rewrite the equation as a quadratic in u = eˣ.`, `u = eˣ에 대한 이차방정식으로 정리하세요.`,
         [2, '이차방정식 변환', `eˣ − e⁻ˣ = ${2 * k} ⇒ u² − ${2 * k}u − 1 = 0`]),
-      P(pickU('f8', 'f1'), `Solve for x in exact logarithmic form and explain why one root of u is rejected.`, `u의 한 근을 버리는 이유를 설명하고 x를 정확한 로그 형태로 구하세요.`,
+      P(pickU('x6', 'x1'), `Solve for x in exact logarithmic form and explain why one root of u is rejected.`, `u의 한 근을 버리는 이유를 설명하고 x를 정확한 로그 형태로 구하세요.`,
         [3, '양수 근 선택 & 로그', `u = ${k} ± √${k * k + 1}. Since u = eˣ > 0 and ${k} − √${k * k + 1} < 0, reject the negative root ⇒ x = ln(${k} + √${k * k + 1}) ≈ ${root}`])
     );
   },
@@ -22478,10 +22479,10 @@ const addedV2 = {
       'fm', '[신유형] 2계 선형 상미분방정식 초기값 문제',
       `Consider the differential equation d²y/dx² ${b} dy/dx + ${c}y = 0 with y(0) = 0 and y'(0) = ${r2 - r1}.`,
       `초기조건 y(0) = 0, y'(0) = ${r2 - r1}을 만족하는 2계 미분방정식 d²y/dx² ${b} dy/dx + ${c}y = 0을 푸세요.`,
-      P(pickU('f12', 'f1'), `Form the auxiliary equation and write down the general solution.`, `보조방정식을 세우고 일반해를 구하세요.`,
+      P(pickU('x7', 'x1'), `Form the auxiliary equation and write down the general solution.`, `보조방정식을 세우고 일반해를 구하세요.`,
         [2, '보조방정식', `m² ${b}m + ${c} = 0 ⇒ (m − ${r1})(m − ${r2}) = 0 ⇒ m = ${r1}, ${r2}`],
         [1, '일반해', `y = A e^(${r1}x) + B e^(${r2}x)`]),
-      P(pickU('f12', 'f1'), `Use the initial conditions to find the particular solution.`, `초기조건을 대입해 특수해를 구하세요.`,
+      P(pickU('x7', 'x1'), `Use the initial conditions to find the particular solution.`, `초기조건을 대입해 특수해를 구하세요.`,
         [3, '상수 결정', `y(0) = A + B = 0 ⇒ A = −B; y'(0) = ${r1}A + ${r2}B = (${r2 - r1})B = ${r2 - r1} ⇒ B = 1, A = −1 ⇒ y = e^(${r2}x) − e^(${r1}x)`])
     );
   },
@@ -22494,9 +22495,9 @@ const addedV2 = {
       'fm', '[신유형] 매클로린 급수 전개 & 수렴 범위 오차 분석',
       `Expand f(x) = ln(1 + ${a}x) up to the term in x³ and state the range of x for which the series is valid.`,
       `f(x) = ln(1 + ${a}x)를 x³항까지 매클로린 전개하고 수렴 범위를 구하세요.`,
-      P(pickU('f9', 'f1'), `Write the Maclaurin expansion up to x³ and state the validity interval.`, `x³항까지 전개식과 수렴 구간을 쓰세요.`,
+      P(pickU('x7', 'x1'), `Write the Maclaurin expansion up to x³ and state the validity interval.`, `x³항까지 전개식과 수렴 구간을 쓰세요.`,
         [3, '급수 전개 & 수렴 구간', `ln(1 + ${a}x) ≈ ${a}x − (${a * a}/2)x² + (${a * a * a}/3)x³, valid for −1/${a} < x ≤ 1/${a}`]),
-      P(pickU('f9', 'f1'), `Use your expansion to estimate ln(${(1 + a * xVal).toFixed(1)}) and compare with the calculator value.`, `x = 0.1을 대입해 ln(${(1 + a * xVal).toFixed(1)})를 근사하고 실제값과 비교하세요.`,
+      P(pickU('x7', 'x1'), `Use your expansion to estimate ln(${(1 + a * xVal).toFixed(1)}) and compare with the calculator value.`, `x = 0.1을 대입해 ln(${(1 + a * xVal).toFixed(1)})를 근사하고 실제값과 비교하세요.`,
         [2, '근사값·오차', `Approximation ≈ ${approx}, exact ≈ ${exact} (error ≈ ${Math.abs(exact - approx).toFixed(5)})`])
     );
   },
@@ -22686,6 +22687,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
 
 })();
 ;
+/* === FM_UNIT_FIX_V1 === */
 /* 7과목 전체 손으로 푸는 시험형 문제 대개편 신유형 은행 (handextra.js)
    과목당 3가지 핵심 시험 유형 × 7과목 = 21개 랜덤 생성 문제 (pad_* 접두사)
    - Integrated Maths (math): pad_m1 (증명·유도), pad_m2 (그래프·해석), pad_m3 (최적화·응용)
@@ -23152,7 +23154,7 @@ const addedV2 = {
       'fm', '[극좌표·적분] 극곡선 r = a cos θ 넓이 계산',
       `A polar curve is given by r = ${a} cos θ for −π/2 ≤ θ ≤ π/2.`,
       `극곡선 r = ${a} cos θ (−π/2 ≤ θ ≤ π/2)가 둘러싸는 넓이를 구하세요.`,
-      P(pickU('f10', 'f1'), `Use A = ½ ∫ r² dθ and the double-angle identity cos²θ = ½(1 + cos 2θ) to find the exact area.`, `넓이 공식과 반각/배각 공식을 이용해 정확한 넓이를 구하세요.`,
+      P(pickU('x5', 'x1'), `Use A = ½ ∫ r² dθ and the double-angle identity cos²θ = ½(1 + cos 2θ) to find the exact area.`, `넓이 공식과 반각/배각 공식을 이용해 정확한 넓이를 구하세요.`,
         [4, '극좌표 적분', `A = ½ ∫(−π/2 to π/2) ${a * a} cos²θ dθ = (${a * a}/4) [θ + ½ sin 2θ](−π/2 to π/2) = (${a * a}π)/4`])
     );
   },
@@ -23162,7 +23164,7 @@ const addedV2 = {
       'fm', '[선형대수] 2×2 행렬 고윳값(Eigenvalues) 계산',
       `Find the eigenvalues of the upper-triangular matrix M = [[${l1}, 2], [0, ${l2}]].`,
       `행렬 M = [[${l1}, 2], [0, ${l2}]]의 특성방정식과 고윳값을 구하세요.`,
-      P(pickU('f6', 'f1'), `Solve det(M − λI) = 0 to find both eigenvalues and verify their sum equals tr(M).`, `특성방정식 det(M − λI) = 0을 풀고 고윳값의 합이 대각합(trace)과 같음을 확인하세요.`,
+      P(pickU('x3', 'x1'), `Solve det(M − λI) = 0 to find both eigenvalues and verify their sum equals tr(M).`, `특성방정식 det(M − λI) = 0을 풀고 고윳값의 합이 대각합(trace)과 같음을 확인하세요.`,
         [3, '특성방정식·검산', `(${l1} − λ)(${l2} − λ) = 0 ⇒ λ₁ = ${l1}, λ₂ = ${l2}. Check: λ₁ + λ₂ = ${l1 + l2} = tr(M), λ₁λ₂ = ${l1 * l2} = det(M).`])
     );
   },
