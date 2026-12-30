@@ -615,36 +615,379 @@ const KNACT = {
   kngo() { if (!knS || !knS.size) return; S.kn = UNITS.filter(u => knS.has(u.id)).map(u => u.id); knS = null; save(); KNACT.knnx(); },
   knnx() { const q = knQ(); q.length ? knStart(q[0]) : go('units'); }, kn1(v) { if (knOk(v) && knT(v) < KNT) knStart(v); }
 };
-/* ---------- 수학 시작 위치 찾기 ---------- */
-// 기초 단원을 순서대로 두 문제씩 묻는다. 둘 다 맞히면 아는 단원, 못 맞힌 단원이 둘이 되면 멈춘다.
-// 단원마다 [쉬운 유형들, 어려운 유형들]에서 하나씩 뽑고, 바로 전에 나온 유형은 피한다. 답 하나짜리만 묻는 화면이라 여러 단계 문제는 '이름.몇째'로 한 단계만 떼어 쓴다. 여기 없는 단원은 기본 문제 네 개를 둘씩 나눈다
+/* ---------- 수학 시작 위치 찾기 (PLACE_V2_ADAPTIVE) ---------- */
+// 적응형 이진 탐색 + 영역별 구멍 진단 + 무제한 파라미터 생성기(PL_GEN_V2)
 const PLG = {
   f11: [['bAngle', 'zAng', 'zIso', 'plLine', 'bTri', 'plTriH', 'zsCub.0'], ['bPyth', 'bPyth2', 'zPyt', 'zSim', 'zSemi', 'plCirc', 'zsCub.1', 'zsCone.0', 'zsCyl.0']],
   f13: [['uLen', 'plTime', 'plEst'], ['uArea', 'uSf', 'plKmh']], f14: [['uFn', 'plFh', 'plFpt'], ['uFnx', 'plFc', 'plFd']], f15: [['uTab', 'plTop', 'plPart'], ['uRate', 'plTank', 'plPred']], f16: [['uIneq', 'plInt'], ['uIneqN', 'plCount']],
   tb1: [['uAlgF', 'plOver'], ['uAlgE', 'plOver2']], tb2: [['uCsq', 'uMinv', 'plVx'], ['plMin', 'plLead']], tb3: [['uTrE', 'plTr30'], ['uTrS', 'plTh']], tb4: [['uIdx', 'plNeg'], ['uLogv', 'plFi']], tb5: [['uDif', 'plDk', 'plVel'], ['uInt', 'plFlat', 'plArea']]
 };
-const plMk = (id, n) => { const [g, i] = n.split('.'), q = make(id + ':g:' + g), p = i && q.parts[i]; if (!p) return q; const { parts, pr, ...o } = q; return { ...o, q: q.q + ' ' + p.q, ko: p.ko, a: p.a, how: p.how, num: 1, ...(p.tol ? { tol: p.tol } : {}) }; };
-const ask2 = i => { const u = FB[i], b = u.gen.slice(0, 4), L = PLG[u.id] || [b.slice(0, 2), b.slice(2)], old = LS('oreumak-pl') || {}, was = old[u.id] || [], now = L.map(a => { const c = a.filter(x => !was.includes(x)); return mix(c.length ? c : a)[0]; }); LS('oreumak-pl', { ...old, [u.id]: now }); return now.map(n => plMk(u.id, n)); };
+const _plR = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const _plP = a => a[Math.floor(Math.random() * a.length)];
+const _plNz = (a, b) => { let v = 0; while (!v) v = _plR(a, b); return v; };
+const _plSgn = (n, x) => (n === 1 ? '+' + x : n === -1 ? '−' + x : n > 0 ? '+' + n + x : '−' + Math.abs(n) + x);
+const _plCst = n => (n === 0 ? '' : n > 0 ? ' + ' + n : ' − ' + Math.abs(n));
+const _plSub = { 2: '₂', 3: '₃', 5: '₅', 10: '₁₀' };
+const PL_GEN_V2 = {
+  plv_neg() {
+    const a = _plR(-9, 9), b = _plR(2, 6), c = _plR(-7, -2), d = _plNz(-8, 8);
+    const ans = a - b * c + d;
+    return { q: `Calculate ${a} − ${b} × (${c})${_plCst(d)}`, ko: `${a} − ${b} × (${c})${_plCst(d)}의 값을 구하세요.`, a: ans, how: `곱셈부터 계산하면 −${b} × (${c}) = ${-b * c}이고, ${a} + ${-b * c}${_plCst(d)} = ${ans}이에요.`, num: 1 };
+  },
+  plv_frac() {
+    const d = _plP([2, 3, 4, 5, 6, 8]), k = _plR(2, 6), n1 = _plR(1, d - 1), n2 = _plR(1, 9);
+    const ans = k * n1 + n2;
+    return { q: `Calculate ${k * d} × (${n1}/${d}) + ${n2}`, ko: `${k * d} × (${n1}/${d}) + ${n2}의 값을 구하세요.`, a: ans, how: `${k * d} ÷ ${d} = ${k}이므로 ${k} × ${n1} + ${n2} = ${ans}이에요.`, num: 1 };
+  },
+  plv_pct() {
+    const p = _plP([5, 10, 15, 20, 25, 30, 40, 50]), base = _plR(4, 25) * 20, up = _plP([1, -1]);
+    const ans = Math.round(base * (100 + up * p) / 100);
+    return { q: `${up > 0 ? 'Increase' : 'Decrease'} ${base} by ${p}%.`, ko: `${base}를 ${p}% ${up > 0 ? '늘린' : '줄인'} 값을 구하세요.`, a: ans, how: `${base} × ${(100 + up * p) / 100} = ${ans}이에요.`, num: 1 };
+  },
+  plv_ratio() {
+    let a = _plR(2, 7), b = _plR(2, 7); while (a === b) b = _plR(2, 7);
+    const k = _plR(3, 14), tot = (a + b) * k, ans = Math.max(a, b) * k;
+    return { q: `Divide ${tot} in the ratio ${a} : ${b}. Find the larger share.`, ko: `${tot}을 ${a} : ${b}로 나눌 때 큰 쪽의 값을 구하세요.`, a: ans, how: `전체 ${a + b}칸 중 1칸은 ${tot} ÷ ${a + b} = ${k}이고, 큰 쪽은 ${Math.max(a, b)} × ${k} = ${ans}이에요.`, num: 1 };
+  },
+  plv_idx() {
+    const m = _plR(3, 9), n = _plR(2, 7), k = _plR(1, m + n - 1), ans = m + n - k;
+    return { q: `Write x<sup>${m}</sup> × x<sup>${n}</sup> ÷ x<sup>${k}</sup> as x<sup>p</sup>. Find p.`, ko: `x<sup>${m}</sup> × x<sup>${n}</sup> ÷ x<sup>${k}</sup>를 x<sup>p</sup> 꼴로 쓸 때 p의 값을 구하세요.`, a: ans, how: `곱셈은 지수를 더하고 나눗셈은 빼므로 ${m} + ${n} − ${k} = ${ans}이에요.`, num: 1 };
+  },
+  plv_sub() {
+    const a = _plR(2, 5), b = _plNz(-6, 6), c = _plNz(-9, 9), x = _plNz(-4, 4), y = _plNz(-5, 5);
+    const ans = a * x * x + b * y + c;
+    return { q: `Given x = ${x} and y = ${y}, find ${a}x² ${b > 0 ? '+ ' + b : '− ' + Math.abs(b)}y${_plCst(c)}.`, ko: `x = ${x}, y = ${y}일 때 ${a}x² ${b > 0 ? '+ ' + b : '− ' + Math.abs(b)}y${_plCst(c)}의 값을 구하세요.`, a: ans, how: `x² = ${x * x}이므로 ${a}(${x * x}) + (${b})(${y}) + (${c}) = ${ans}이에요.`, num: 1 };
+  },
+  plv_exp() {
+    const a = _plR(2, 6), b = _plR(1, 5), c = _plNz(-6, 6), d = _plNz(-5, 5), e = _plR(1, 5), f = _plNz(-6, 6);
+    const ans = a * b + d * e;
+    const t2 = d > 0 ? `+ ${d}` : `− ${Math.abs(d)}`;
+    return { q: `Expand and simplify ${a}(${b === 1 ? '' : b}x${_plCst(c)}) ${t2}(${e === 1 ? '' : e}x${_plCst(f)}). What is the coefficient of x?`, ko: `${a}(${b === 1 ? '' : b}x${_plCst(c)}) ${t2}(${e === 1 ? '' : e}x${_plCst(f)})를 전개해 정리할 때 x의 계수를 구하세요.`, a: ans, how: `x항만 모으면 ${a * b}x + (${d * e}x) = ${ans}x이므로 계수는 ${ans}이에요.`, num: 1 };
+  },
+  plv_lin() {
+    const x = _plNz(-7, 8), a = _plR(2, 6); let c = _plR(1, 5); while (c === a) c = _plR(1, 5);
+    const b = _plNz(-5, 5), d = a * (x + b) - c * x;
+    return { q: `Solve ${a}(x${_plCst(b)}) = ${c === 1 ? '' : c}x${_plCst(d)}`, ko: `방정식 ${a}(x${_plCst(b)}) = ${c === 1 ? '' : c}x${_plCst(d)}에서 x를 구하세요.`, a: x, how: `${a}x${_plCst(a * b)} = ${c}x${_plCst(d)}를 정리하면 ${a - c}x = ${d - a * b}이므로 x = ${x}이에요.`, num: 1 };
+  },
+  plv_sim() {
+    const x = _plNz(-4, 7), y = _plNz(-4, 7), a = _plR(2, 5), s = x + y, t = a * x + y;
+    return { q: `Solve simultaneously: x + y = ${s} and ${a}x + y = ${t}. Find x.`, ko: `연립방정식 x + y = ${s}, ${a}x + y = ${t}에서 x의 값을 구하세요.`, a: x, how: `둘째 식에서 첫째 식을 빼면 ${a - 1}x = ${t - s}이므로 x = ${x}이에요.`, num: 1 };
+  },
+  plv_quad() {
+    const r1 = _plR(1, 9), r2 = -_plR(1, 8), b = -(r1 + r2), c = r1 * r2;
+    const bx = b === 0 ? '' : ' ' + _plSgn(b, 'x');
+    return { q: `Find the positive solution of x²${bx}${_plCst(c)} = 0.`, ko: `이차방정식 x²${bx}${_plCst(c)} = 0의 양수 해를 구하세요.`, a: r1, how: `(x − ${r1})(x + ${-r2}) = 0으로 인수분해되므로 양수 해는 ${r1}이에요.`, num: 1 };
+  },
+  plv_grad() {
+    const m = _plP([-4, -3, -2, -1, 1, 2, 3, 4, 5]), dx = _plR(2, 6), x1 = _plR(-4, 4), y1 = _plR(-6, 6);
+    const x2 = x1 + dx, y2 = y1 + m * dx;
+    return { q: `Find the gradient of the straight line through (${x1}, ${y1}) and (${x2}, ${y2}).`, ko: `두 점 (${x1}, ${y1})과 (${x2}, ${y2})를 지나는 직선의 기울기를 구하세요.`, a: m, how: `기울기는 (${y2} − (${y1})) ÷ (${x2} − (${x1})) = ${m * dx} ÷ ${dx} = ${m}이에요.`, num: 1 };
+  },
+  plv_geo() {
+    if (Math.random() < 0.5) {
+      const [p, q, r] = _plP([[3, 4, 5], [5, 12, 13], [8, 15, 17]]), k = _plR(1, 4);
+      const a = p * k, b = q * k, c = r * k;
+      return { q: `A right-angled triangle has shorter sides ${a} cm and ${b} cm. Find the hypotenuse in cm.`, ko: `직각삼각형의 두 짧은 변이 ${a} cm, ${b} cm일 때 빗변의 길이(cm)를 구하세요.`, a: c, how: `√(${a}² + ${b}²) = √(${a * a + b * b}) = ${c} cm이에요.`, num: 1 };
+    }
+    const A = _plR(25, 85), B = _plR(25, 145 - A), C = 180 - A - B;
+    return { q: `Two interior angles of a triangle are ${A}° and ${B}°. Find the third angle in degrees.`, ko: `삼각형의 두 내각이 ${A}°와 ${B}°일 때 나머지 한 각(°)을 구하세요.`, a: C, how: `삼각형 내각의 합은 180°이므로 180 − ${A} − ${B} = ${C}°이에요.`, num: 1 };
+  },
+  plv_unit() {
+    if (Math.random() < 0.5) {
+      const k = _plR(2, 12), kmh = k * 18, ans = k * 5;
+      return { q: `Convert ${kmh} km/h to m/s.`, ko: `${kmh} km/h를 m/s로 바꾸세요.`, a: ans, how: `km/h를 3.6으로 나누면 ${kmh} ÷ 3.6 = ${ans} m/s이에요.`, num: 1 };
+    }
+    const v = _plR(4, 15) * 5, t = _plR(2, 6), ans = v * t;
+    return { q: `A train travels at ${v} km/h for ${t} hours. Find the distance in km.`, ko: `기차가 시속 ${v} km로 ${t}시간 달릴 때 이동 거리(km)를 구하세요.`, a: ans, how: `거리 = 속력 × 시간 = ${v} × ${t} = ${ans} km이에요.`, num: 1 };
+  },
+  plv_fn() {
+    const a = _plR(2, 6), b = _plNz(-9, 9), x = _plNz(-5, 7), y = a * x + b;
+    if (Math.random() < 0.5) return { q: `Given f(x) = ${a}x${_plCst(b)}, find f(${x}).`, ko: `f(x) = ${a}x${_plCst(b)}일 때 f(${x})의 값을 구하세요.`, a: y, how: `x에 ${x}를 대입하면 ${a}(${x})${_plCst(b)} = ${y}이에요.`, num: 1 };
+    return { q: `Given f(x) = ${a}x${_plCst(b)}, find f<sup>−1</sup>(${y}).`, ko: `f(x) = ${a}x${_plCst(b)}일 때 역함수 f<sup>−1</sup>(${y})의 값을 구하세요.`, a: x, how: `${a}x${_plCst(b)} = ${y}를 풀면 ${a}x = ${y - b}이므로 x = ${x}이에요.`, num: 1 };
+  },
+  plv_stat() {
+    const mu = _plR(10, 40), d1 = _plR(-6, 6), d2 = _plR(-6, 6), d3 = _plR(-6, 6), d4 = _plR(-6, 6), d5 = -(d1 + d2 + d3 + d4);
+    const arr = [mu + d1, mu + d2, mu + d3, mu + d4, mu + d5];
+    return { q: `Find the mean of: ${arr.join(', ')}.`, ko: `다음 다섯 수의 평균을 구하세요: ${arr.join(', ')}`, a: mu, how: `다섯 수의 합은 ${mu * 5}이고 5로 나누면 평균은 ${mu}이에요.`, num: 1 };
+  },
+  plv_ineq() {
+    const a = _plR(2, 6), x0 = _plR(-4, 9), b = _plNz(-8, 8), r = _plR(1, a), c = a * x0 + b + r;
+    return { q: `Find the largest integer x satisfying ${a}x${_plCst(b)} < ${c}.`, ko: `부등식 ${a}x${_plCst(b)} < ${c}를 만족하는 가장 큰 정수 x를 구하세요.`, a: x0, how: `${a}x < ${c - b}에서 x < ${(c - b) / a}이므로 가장 큰 정수는 ${x0}이에요.`, num: 1 };
+  },
+  plv_tb1() {
+    const b = _plR(2, 7), c = _plNz(-5, 8), a = _plNz(-9, 9), ans = b * c - a;
+    return { q: `Solve (x${_plCst(a)}) / ${b} = ${c} for x.`, ko: `(x${_plCst(a)}) / ${b} = ${c}에서 x를 구하세요.`, a: ans, how: `양변에 ${b}를 곱하면 x${_plCst(a)} = ${b * c}이므로 x = ${ans}이에요.`, num: 1 };
+  },
+  plv_tb2() {
+    const h = _plNz(-6, 6), k = _plR(-10, 12), b = -2 * h, c = h * h + k;
+    return { q: `Find the minimum value of y = x² ${_plSgn(b, 'x')}${_plCst(c)}.`, ko: `이차함수 y = x² ${_plSgn(b, 'x')}${_plCst(c)}의 최솟값을 구하세요.`, a: k, how: `완전제곱식으로 바꾸면 (x${_plCst(-h)})²${_plCst(k)}이므로 최솟값은 ${k}이에요.`, num: 1 };
+  },
+  plv_tb3() {
+    const a = _plR(2, 10) * 2, b = _plR(2, 10) * 2, ans = (a + b) / 2;
+    return { q: `Evaluate ${a} sin(30°) + ${b} cos(60°).`, ko: `${a} sin(30°) + ${b} cos(60°)의 값을 구하세요.`, a: ans, how: `sin(30°) = 0.5, cos(60°) = 0.5이므로 ${a / 2} + ${b / 2} = ${ans}이에요.`, num: 1 };
+  },
+  plv_tb4() {
+    const base = _plP([2, 3, 5, 10]), k = _plR(2, 4), m = _plR(1, 3), ans = k + m, sb = _plSub[base] || base;
+    return { q: `Evaluate log${sb}(${Math.pow(base, k)}) + log${sb}(${Math.pow(base, m)}).`, ko: `log${sb}(${Math.pow(base, k)}) + log${sb}(${Math.pow(base, m)})의 값을 구하세요.`, a: ans, how: `log${sb}(${Math.pow(base, k)}) = ${k}, log${sb}(${Math.pow(base, m)}) = ${m}이므로 합은 ${ans}이에요.`, num: 1 };
+  },
+  plv_tb5() {
+    if (Math.random() < 0.5) {
+      const a = _plR(1, 5), b = _plNz(-6, 6), c = _plNz(-9, 9), x0 = _plR(-3, 5), ans = 2 * a * x0 + b;
+      return { q: `Find the gradient of y = ${a === 1 ? '' : a}x² ${_plSgn(b, 'x')}${_plCst(c)} at x = ${x0}.`, ko: `곡선 y = ${a === 1 ? '' : a}x² ${_plSgn(b, 'x')}${_plCst(c)} 위의 x = ${x0}에서의 기울기를 구하세요.`, a: ans, how: `dy/dx = ${2 * a}x${_plCst(b)}에 x = ${x0}을 대입하면 ${ans}이에요.`, num: 1 };
+    }
+    const a = _plR(1, 6), u = _plR(2, 6), ans = a * u * u;
+    return { q: `Evaluate ∫<sub>0</sub><sup>${u}</sup> ${2 * a}x dx.`, ko: `정적분 ∫<sub>0</sub><sup>${u}</sup> ${2 * a}x dx의 값을 구하세요.`, a: ans, how: `[${a === 1 ? '' : a}x²]<sub>0</sub><sup>${u}</sup> = ${a} × ${u}² = ${ans}이에요.`, num: 1 };
+  }
+};
+if (typeof GEN === 'object' && GEN) Object.assign(GEN, PL_GEN_V2);
+
+const PL_DOMS = [
+  { id: 'num', t: '연산·수', desc: '음수·분수·비율·지수' },
+  { id: 'alg', t: '대수·식', desc: '문자식·전개·인수분해' },
+  { id: 'eq', t: '방정식·부등식', desc: '일차·연립·이차·부등식' },
+  { id: 'geo', t: '기하·측정', desc: '도형·피타고라스·단위' },
+  { id: 'fn', t: '함수·자료', desc: '좌표·직선·함수·통계' },
+  { id: 'tm', t: 'TM 브리지', desc: 'Technical Maths 핵심 연결' }
+];
+const plDom = u => {
+  if (!u) return 'num';
+  if (/^tb\d/.test(u.id)) return 'tm';
+  const s = (u.t || '') + ' ' + (u.en || '');
+  if (/부등식|방정식|연립|이차|inequal|equation|simultaneous|quadratic/i.test(s) || /^f(8|9|10|16)$/.test(u.id)) return 'eq';
+  if (/도형|각|삼각|피타고라스|원|넓이|부피|단위|속력|측정|기하|geom|pythag|unit|measure/i.test(s) || /^f(11|13)$/.test(u.id)) return 'geo';
+  if (/좌표|직선|그래프|함수|표|통계|평균|자료|확률|graph|function|stat|data|prob|line/i.test(s) || /^f(12|14|15)$/.test(u.id)) return 'fn';
+  if (/문자|대입|전개|인수분해|유리식|식|algebra|expand|factor|substit/i.test(s) || /^f(5|6|7)$/.test(u.id)) return 'alg';
+  return 'num';
+};
+const plDomName = id => (PL_DOMS.find(d => d.id === id) || PL_DOMS[0]).t;
+const plExtraFor = u => {
+  if (!u) return [];
+  if (/^tb[1-5]$/.test(u.id)) return ['plv_' + u.id];
+  const s = (u.t || '') + ' ' + (u.en || ''), out = [];
+  if (/음수|계산 순서|negative|bodmas|integer/i.test(s)) out.push('plv_neg');
+  if (/분수|fraction/i.test(s)) out.push('plv_frac');
+  if (/백분율|퍼센트|percent/i.test(s)) out.push('plv_pct');
+  if (/비율|비례|ratio/i.test(s)) out.push('plv_ratio');
+  if (/지수|거듭제곱|근호|ind(ex|ices)|power/i.test(s)) out.push('plv_idx');
+  if (/문자|대입|식|algebra|substit/i.test(s)) out.push('plv_sub');
+  if (/전개|인수분해|expand|factor/i.test(s)) out.push('plv_exp');
+  if (/일차|방정식|linear/i.test(s)) out.push('plv_lin');
+  if (/연립|simultaneous/i.test(s)) out.push('plv_sim');
+  if (/이차|quadratic/i.test(s)) out.push('plv_quad');
+  if (/기울기|직선|좌표|gradient|line/i.test(s)) out.push('plv_grad');
+  if (/도형|각|삼각|피타고라스|geom|pythag/i.test(s)) out.push('plv_geo');
+  if (/단위|속력|넓이|부피|측정|unit|speed|measure/i.test(s)) out.push('plv_unit');
+  if (/함수|function/i.test(s)) out.push('plv_fn');
+  if (/표|통계|평균|자료|확률|stat|data|prob/i.test(s)) out.push('plv_stat');
+  if (/부등식|inequal/i.test(s)) out.push('plv_ineq');
+  return out;
+};
+const plMk = (id, n) => {
+  const [g, i] = n.split('.'), q = make(id + ':g:' + g);
+  if (!q) return null;
+  if (i != null && q.parts && q.parts[i]) {
+    const p = q.parts[i], { parts, pr, ...o } = q;
+    return { ...o, q: q.q + ' ' + p.q, ko: p.ko, a: p.a, how: p.how, num: 1, ...(p.tol ? { tol: p.tol } : {}) };
+  }
+  if (q.parts && q.parts.length) {
+    const p = q.parts[0], { parts, pr, ...o } = q;
+    return { ...o, q: q.q + ' ' + p.q, ko: p.ko, a: p.a, how: p.how, num: 1, ...(p.tol ? { tol: p.tol } : {}) };
+  }
+  return q;
+};
+const plPool = u => {
+  const seen = new Set(), pool = [];
+  const add = n => { const g = n.split('.')[0]; if (!seen.has(n) && GEN[g]) { seen.add(n); pool.push(n); } };
+  if (PLG[u.id]) PLG[u.id].flat().forEach(add);
+  (u.gen || []).forEach(add);
+  plExtraFor(u).forEach(add);
+  return pool;
+};
+const ask1 = (idx, used) => {
+  const u = FB[idx], pool = plPool(u), old = LS('oreumak-pl') || {}, was = old[u.id] || [];
+  const usedSet = used || new Set();
+  const fresh = pool.filter(x => !usedSet.has(u.id + ':' + x) && !was.includes(x));
+  const cand = fresh.length ? fresh : pool.filter(x => !usedSet.has(u.id + ':' + x));
+  const pick = mix(cand.length ? cand : pool)[0];
+  if (pick) {
+    LS('oreumak-pl', { ...old, [u.id]: [...was.slice(-4), pick] });
+    usedSet.add(u.id + ':' + pick);
+    const q = plMk(u.id, pick);
+    if (q) return q;
+  }
+  if (u.q && u.q.length) return make(u.id + ':' + Math.floor(Math.random() * u.q.length));
+  return plMk(u.id, 'plv_neg');
+};
+const ask2 = i => [ask1(i), ask1(i)];
 const startE = () => `<div class="start gap"><h3>경제가 처음이거나 어렵게 느껴진다면</h3><p>계산과 어려운 말 없이 시작하는 6단원이에요. 보기까지 한국어가 같이 나와요. 다 끝내면 본 과정도 단원마다 쉬운 단계부터 나와요.</p>${eb() ? '' : '<div><button class="b" data-a="ebase">기초부터 할래요</button></div>'}</div>`;
 const startB = s => { const L = B0(s), n = L.filter(okd).length; return L.length ? `<div class="start gap"><h3>${s === 'fm' ? '앞의 수학이 헷갈린다면' : bName(s) + ' 공부가 처음이라면'}</h3><p>${{ fm: 'Further를 시작하기 전에 다져 둘 것만 모은 6단원이에요. 판별식에서 i가 나오는 까닭, 연립방정식과 행렬, 벡터, e, 미분과 적분, Σ를 봐요.', chem: '계산이 어렵지 않은 6단원이에요. 입자, 원자, 결합, 반응식, 몰, 산과 염기 순서로 가요. 보기까지 한국어가 같이 나와요.', bio: '외울 것이 적은 6단원이에요. 세포, 효소, 몸, 유전, 식물, 실험 읽는 법을 봐요. 보기까지 한국어가 같이 나와요.', biz: '가게 이야기로 시작하는 6단원이에요. 회사의 주인, 손님, 돈, 사람을 보고 마지막에 답 쓰는 법을 배워요. 보기까지 한국어가 같이 나와요.' }[s] || ''}${n ? ` <b>${n}/${L.length}단원을 통과했어요.</b>` : ''}</p><div><button class="b" data-a="gbase" data-v="${s}">${bOn(s) ? '본 과정부터 할래요' : '기초부터 할래요'}</button></div></div>` : ''; };
-const start = () => `<div class="start gap"><h3>수학이 오랜만이거나 처음이라면</h3><p>음수 계산부터 부등식까지 ${FB.length}단원으로 다시 쌓을 수 있어요.${MS === 'tech' ? ' 마지막 다섯 단원은 Technical로 넘어가는 다리예요.' : ''} 어디서 시작할지 모르겠으면 짧은 문제로 찾아 드릴게요. 막히면 거기서 멈추니까 다 못 풀어도 괜찮아요.</p><div class="row"><button class="b p" data-a="place">내 시작점 찾기</button>${S.cfg.base ? '' : '<button class="b" data-a="base">처음부터 할래요</button>'}</div></div>`;
-function placeNext(right) {
-  if (!right) ses.miss = 1;
-  if (right && ses.i === 0) ses.i = 1;
-  else {
-    (ses.miss ? ses.no : ses.yes).push(FB[ses.f].id);
-    ses.miss = 0; ses.i = 0; ses.f++;
-    if (ses.no.length >= 2 || ses.f >= FB.length) {
-      for (const id of ses.yes) if (!okd(BY[id])) S.units[id] = { best: 0, n: 0, at: day(), ok: 1, skip: 1 };
-      S.cfg.base = ses.no.length ? 1 : 0; replan(); ses.step = 'end'; save();
-    } else ses.qs = ask2(ses.f);
-  }
+const start = () => `<div class="start gap"><h3>수학이 오랜만이거나 처음이라면</h3><p>음수 계산부터 부등식까지 ${FB.length}단원으로 다시 쌓을 수 있어요.${MS === 'tech' ? ' 마지막 다섯 단원은 Technical로 넘어가는 다리예요.' : ''} 적응형 진단으로 6~10문제 만에 정확한 시작점과 영역별 구멍을 찾아 드릴게요. 매번 새 숫자로 문제가 바뀌어요.</p><div class="row"><button class="b p" data-a="place">적응형 시작점 찾기</button>${S.cfg.base ? '' : '<button class="b" data-a="base">처음부터 할래요</button>'}</div></div>`;
+
+function plStart(tier) {
+  const N = FB.length; if (!N) return go('today');
+  const tmIdx = FB.findIndex(u => /^tb1$/.test(u.id));
+  const cur = tier === 'low' ? Math.min(N - 1, Math.max(0, Math.floor(N * 0.18)))
+    : tier === 'high' ? (MS === 'tech' && tmIdx >= 0 ? tmIdx : Math.min(N - 1, Math.floor(N * 0.78)))
+    : Math.floor((N - 1) / 2);
+  const used = new Set();
+  const q = ask1(cur, used);
+  ses = {
+    k: 'place', step: 'quiz', tier, phase: 'search',
+    lo: 0, hi: N - 1, cur, retry: -1, res: {}, sweepQueue: [],
+    qCount: 0, rightQ: 0, idkQ: 0, estQ: Math.min(10, Math.max(6, Math.ceil(Math.log2(N)) + 3)),
+    maxQ: Math.min(13, Math.max(9, Math.ceil(N * 0.6))),
+    used, notice: '', f: cur, i: 0, yes: [], no: [], qs: [q], t0: Date.now()
+  };
   render(); scrollTo(0, 0);
 }
-const place = q => `<div class="top"><div class="w"><button class="b s" data-a="quit">그만하기</button><span class="sm">${ses.f + 1} / ${FB.length}단계</span></div></div><section class="w"><div class="study ${MS}"><p class="sm mu">시작점 찾기 · <span class="nm">${BY[q.u].t}</span></p><div class="qq" lang="en">${q.q}</div><p class="mu">${q.ko}</p><form id="num" class="row"><input id="ans" inputmode="text" autocomplete="off" aria-label="답" placeholder="답" style="width:9em;font-size:20px"><button class="b p">다음</button></form><p class="sm mu" id="hint">음수는 -3, 분수는 3/4처럼 써요. ${/decimal place/.test(q.q) ? '계산기를 써도 돼요.' : '계산기 없이 해 보세요.'}${piH(q)}</p><div><button class="b s" data-a="idk">모르겠어요</button></div></div></section>`;
+function plFinish() {
+  const N = FB.length, cut = Math.max(0, Math.min(N, ses.lo));
+  const skipped = [], gaps = [], holeList = [];
+  for (let i = 0; i < N; i++) {
+    const u = FB[i], r = ses.res[i];
+    if (r === 'fail' || r === 'idk') {
+      gaps.push(u.id);
+      if (i < cut) holeList.push(u.id);
+    } else if (i < cut) {
+      skipped.push(u.id);
+    }
+  }
+  const mainStart = cut < N ? FB[cut].id : (holeList[0] || null);
+  const domains = PL_DOMS.map(d => {
+    const us = FB.map((u, i) => ({ u, i })).filter(x => plDom(x.u) === d.id);
+    if (!us.length) return null;
+    const testedPass = us.filter(x => ses.res[x.i] === 'pass');
+    const failed = us.filter(x => ses.res[x.i] === 'fail' || ses.res[x.i] === 'idk');
+    const estPass = us.filter(x => !ses.res[x.i] && x.i < cut);
+    const future = us.filter(x => !ses.res[x.i] && x.i >= cut);
+    const okCount = testedPass.length + estPass.length;
+    const status = failed.length ? 'gap' : (testedPass.length && okCount === us.length ? 'pass' : (okCount === us.length ? 'est' : (okCount > 0 ? 'part' : 'todo')));
+    return { ...d, total: us.length, okCount, failed: failed.map(x => x.u), future: future.map(x => x.u), status };
+  }).filter(Boolean);
+  ses.yes = skipped;
+  ses.no = mainStart ? [mainStart, ...gaps.filter(id => id !== mainStart)] : gaps;
+  ses.summary = { cut, skipped, gaps, holeList, mainStart, domains, totalQ: ses.qCount, rightQ: ses.rightQ, idkQ: ses.idkQ };
+  for (const id of skipped) if (!okd(BY[id])) S.units[id] = { best: 0, n: 0, at: day(), ok: 1, skip: 1 };
+  S.cfg.base = (mainStart || gaps.length) ? 1 : 0;
+  replan(); ses.step = 'end'; save();
+}
+function placeNext(right, kind) {
+  if (!ses || ses.k !== 'place' || ses.step !== 'quiz') return;
+  const cur = ses.cur, isIdk = kind === 'idk';
+  ses.qCount++;
+  if (right) ses.rightQ++;
+  if (isIdk) ses.idkQ++;
+  if (ses.qs[0]) sawQ(ses.qs[0]);
+
+  if (ses.phase === 'search') {
+    if (right) {
+      ses.res[cur] = 'pass';
+      ses.retry = -1;
+      ses.lo = Math.max(ses.lo, cur + 1);
+      ses.notice = cur < ses.hi ? '잘 풀었어요! 더 높은 단원으로 점프해요.' : '';
+    } else if (isIdk) {
+      ses.res[cur] = 'idk';
+      ses.retry = -1;
+      ses.hi = Math.min(ses.hi, cur - 1);
+      ses.notice = '안 배운 내용은 건너뛰고 아래 단계를 확인해요.';
+    } else if (ses.retry !== cur && ses.qCount < ses.maxQ) {
+      ses.retry = cur;
+      ses.notice = '실수일 수 있어요 — 같은 단원의 다른 문제로 한 번 더 확인할게요.';
+      ses.qs = [ask1(cur, ses.used)];
+      ses.f = cur; ses.i = 0;
+      render(); scrollTo(0, 0); return;
+    } else {
+      ses.res[cur] = 'fail';
+      ses.retry = -1;
+      ses.hi = Math.min(ses.hi, cur - 1);
+      ses.notice = '이 단원은 보강이 필요해요. 조금 더 기초 단계를 확인해요.';
+    }
+
+    if (ses.lo <= ses.hi && ses.qCount < ses.maxQ) {
+      const next = Math.floor((ses.lo + ses.hi) / 2);
+      ses.cur = next; ses.f = next; ses.i = 0;
+      ses.qs = [ask1(next, ses.used)];
+      render(); scrollTo(0, 0); return;
+    }
+
+    // 이진 탐색 수렴 → 통과 구간(< cut) 중 아직 미측정 영역의 대표 단원 최대 2개 구멍 점검
+    const cut = ses.lo, testedDoms = new Set(Object.keys(ses.res).map(i => plDom(FB[+i])));
+    const unprobed = [];
+    for (let i = cut - 1; i >= 0; i--) {
+      const d = plDom(FB[i]);
+      if (!testedDoms.has(d)) { testedDoms.add(d); unprobed.push(i); }
+      if (unprobed.length >= 2) break;
+    }
+    if (unprobed.length && ses.qCount < ses.maxQ) {
+      ses.phase = 'sweep';
+      ses.sweepQueue = unprobed;
+      const next = ses.sweepQueue.shift();
+      ses.cur = next; ses.f = next; ses.i = 0;
+      ses.notice = '거의 끝났어요! 건너뛴 영역에 숨은 구멍이 없는지 1~2문제만 확인할게요.';
+      ses.qs = [ask1(next, ses.used)];
+      render(); scrollTo(0, 0); return;
+    }
+    plFinish(); render(); scrollTo(0, 0); return;
+  }
+
+  // sweep 단계: 영역 구멍 확인
+  ses.res[cur] = right ? 'pass' : (isIdk ? 'idk' : 'fail');
+  if (ses.sweepQueue.length && ses.qCount < ses.maxQ) {
+    const next = ses.sweepQueue.shift();
+    ses.cur = next; ses.f = next; ses.i = 0;
+    ses.notice = right ? '이 영역도 탄탄하네요! 마지막 영역을 확인해요.' : '보강할 구멍을 하나 찾았어요. 남은 영역을 확인해요.';
+    ses.qs = [ask1(next, ses.used)];
+    render(); scrollTo(0, 0); return;
+  }
+  plFinish(); render(); scrollTo(0, 0);
+}
+
+function placeIntro() {
+  const isTM = MS === 'tech', N = FB.length;
+  return `<div class="top"><div class="w"><button class="b s" data-a="quit">닫기</button><span class="sm">${isTM ? 'Technical Maths (TM)' : 'Integrated Maths (IM)'}</span></div></div><section class="w"><div class="study ${MS} pl-wrap">
+    <div class="pl-head"><span class="pl-badge">${isTM ? 'TM 맞춤 진단' : 'IM 맞춤 진단'} · 기초 ${N}단원</span><h1>적응형 시작점 찾기</h1><p class="mu">모든 단원을 다 풀지 않아도 돼요. 맞히면 위로 점프하고 막히면 아래로 내려가 <b>6~10문제</b> 만에 정확한 시작점과 영역별 구멍을 찾아 드려요. 매번 숫자가 새로 바뀌어요.</p></div>
+    <div class="pl-tiers">
+      <button type="button" class="pl-tier" data-a="plgo" data-v="low"><b>기초부터 차근차근</b><span>수학이 오랜만이거나 기초 연산·대수부터 안전하게 점검하고 싶어요</span></button>
+      <button type="button" class="pl-tier hot" data-a="plgo" data-v="mid"><b>중간부터 빠르게 점프 <em>추천</em></b><span>중간 난이도에서 시작해 내 실력에 맞춰 위아래로 빠르게 찾아요</span></button>
+      <button type="button" class="pl-tier" data-a="plgo" data-v="high"><b>${isTM ? 'TM 브리지 · 본 과정 직전 확인' : '본 과정 직전 실력 확인'}</b><span>기초는 대부분 아는데 바로 본 과정${isTM ? ' 또는 TM 브리지' : ''}로 가도 될지 확인해요</span></button>
+    </div>
+    <p class="sm mu">모르는 문제는 찍지 말고 <b>‘아직 안 배웠어요’</b>를 눌러 주세요. 실수로 한 번 틀려도 같은 단원의 다른 문제로 한 번 더 확인해요.</p>
+  </div></section>`;
+}
+
+const place = q => {
+  const u = BY[q.u], dom = plDomName(plDom(u)), pct = Math.min(96, Math.max(8, Math.round((ses.qCount / Math.max(6, ses.estQ)) * 100)));
+  const isTmU = /^tb\d/.test(u.id);
+  const tierLbl = isTmU ? 'TM 브리지' : (ses.cur < FB.length * 0.35 ? '기초 초반' : ses.cur < FB.length * 0.7 ? '기초 중반' : '기초 후반');
+  const ansUi = q.opts
+    ? `<div class="opt">${q.opts.map((o, i) => `<button data-a="pick" data-v="${i}" lang="en">${o.t}</button>`).join('')}</div>`
+    : `<form id="num" class="row"><input id="ans" inputmode="text" autocomplete="off" aria-label="답" placeholder="답" style="width:9em;font-size:20px"><button class="b p">다음</button></form><p class="sm mu" id="hint">음수는 -3, 분수는 3/4처럼 써요. ${/decimal place/.test(q.q) ? '계산기를 써도 돼요.' : '계산기 없이 해 보세요.'}${piH(q)}</p>`;
+  return `<div class="top"><div class="w"><button class="b s" data-a="quit">그만하기</button><span class="sm">${ses.phase === 'sweep' ? '영역 구멍 점검' : '적응형 탐색'} · ${ses.qCount + 1}번</span></div></div><section class="w"><div class="study ${MS} pl-wrap">
+    <div class="gap" style="gap:8px"><div class="hd2"><p class="sm mu"><span class="pl-pill">${dom}</span> <span class="nm">${u.t}</span></p><span class="sm mu">${tierLbl}</span></div><div class="qbar" aria-hidden="true"><i style="width:${pct}%"></i></div></div>
+    ${ses.notice ? `<div class="pl-note" role="status">${ses.notice}</div>` : ''}
+    <div class="qq" lang="en">${q.q}</div>
+    <p class="mu">${q.ko}</p>
+    ${ansUi}
+    <div class="row" style="gap:8px"><button class="b s" data-a="idk">아직 안 배웠어요 / 몰라요</button></div>
+  </div></section>`;
+};
+
 function placed() {
-  const f = ses.no.length ? BY[ses.no[0]] : null;
-  return `<div class="top"><div class="w"><button class="b s" data-a="quit">닫기</button></div></div><section class="w"><div class="study ${MS}"><h1>${f ? `‘${f.t}’부터 시작해요` : '기초는 충분해요'}</h1><p>${f ? `${ses.yes.length ? ses.yes.length + '단원은 이미 알고 있어서 건너뛰었어요. ' : ''}여기서부터 한 칸씩 올라가면 돼요. 틀린 건 실력이 아니라 위치를 알려 준 거예요.` : '바로 ' + SUBJECTS[MS].en + ' 본 과정으로 가도 돼요. 오늘 계획도 본 과정으로 맞췄어요.'}</p>${ses.yes.length ? `<div class="sum sec"><h2>이미 아는 단원</h2><p>${ses.yes.map(i => BY[i].t).join(', ')}</p></div>` : ''}<div class="row">${f ? `<button class="b p" data-a="unit" data-v="${f.id}">지금 시작하기</button>` : ''}<button class="b" data-a="quit">오늘 화면으로</button></div></div></section>`;
+  const sm = ses.summary || { skipped: ses.yes || [], gaps: ses.no || [], holeList: [], mainStart: ses.no?.[0] || null, domains: [], totalQ: 0, rightQ: 0, idkQ: 0 };
+  const f = sm.mainStart ? BY[sm.mainStart] : null;
+  const stLbl = { pass: '탄탄함', est: '통과 추정', gap: '보강 필요', part: '일부 완료', todo: '앞으로 학습' };
+  const domCards = sm.domains.map(d => {
+    const p = Math.round((d.okCount / Math.max(1, d.total)) * 100);
+    const chips = d.failed.map(u => `<button type="button" class="b s pl-jump" data-a="unit" data-v="${u.id}">보강: ${u.t}</button>`).join('');
+    return `<div class="pl-dom ${d.status}"><div class="hd2"><b>${d.t}</b><span class="pl-st ${d.status}">${stLbl[d.status]}</span></div><p class="sm mu">${d.desc} · ${d.okCount}/${d.total}단원</p><div class="qbar" aria-hidden="true"><i style="width:${p}%"></i></div>${chips ? `<div class="row" style="gap:6px;margin-top:6px">${chips}</div>` : ''}</div>`;
+  }).join('');
+  return `<div class="top"><div class="w"><button class="b s" data-a="quit">닫기</button><span class="sm">${MS === 'tech' ? 'TM' : 'IM'} 진단 리포트</span></div></div><section class="w"><div class="study ${MS} pl-wrap">
+    <div class="pl-head"><span class="pl-badge">${MS === 'tech' ? 'Technical Maths' : 'Integrated Maths'} · ${sm.totalQ}문제 진단 완료</span><h1>${f ? `‘${f.t}’부터 시작하면 딱 맞아요` : '기초는 충분해요! 본 과정으로 가도 돼요'}</h1><p>${f ? `${sm.skipped.length ? `이미 아는 ${sm.skipped.length}단원은 건너뛰고 ` : ''}딱 필요한 지점부터 계획을 맞췄어요.${sm.holeList.length ? ` 중간에 발견된 구멍 단원(${sm.holeList.map(i => BY[i].t).join(', ')})을 먼저 메우면 훨씬 수월해요.` : ''}` : `바로 ${SUBJECTS[MS].en} 본 과정으로 들어가도 괜찮아요. 오늘 계획도 본 과정으로 맞췄어요.`}</p></div>
+    <div class="pl-stats"><div><b>${sm.totalQ}문제</b><span>푼 진단 문제</span></div><div><b>${sm.skipped.length}단원</b><span>건너뛴 기초</span></div><div><b>${sm.gaps.length}단원</b><span>보강 필요</span></div></div>
+    ${domCards ? `<div class="gap"><h2>영역별 기초 진단</h2><div class="pl-doms">${domCards}</div></div>` : ''}
+    ${sm.skipped.length ? `<div class="sum sec"><h2>이미 아는 단원 (${sm.skipped.length})</h2><p class="sm">${sm.skipped.map(i => BY[i].t).join(', ')}</p></div>` : ''}
+    <div class="row">${f ? `<button class="b p" data-a="unit" data-v="${f.id}">‘${f.t}’ 바로 시작하기</button>` : ''}<button class="b" data-a="plretry">새 문제로 다시 진단하기</button><button class="b" data-a="quit">오늘 화면으로</button></div>
+  </div></section>`;
 }
 
 /* ---------- 복습 ----------
@@ -4884,6 +5227,7 @@ const V = {
     const u = ses.u ? BY[ses.u] : null, cls = u ? u.s : '', top = `<div class="top"><div class="w"><button class="b s" data-a="quit">${ses.step === 'end' ? '닫기' : '그만하기'}</button><span class="clock" id="clock" aria-label="남은 시간"></span></div></div>`;
     if (ses.step === 'read' && ses.lv === 1) return top + easyRead(u);
     if (ses.step === 'read') return top + `<section class="w"><div class="study ${cls}"><div><p class="nm">${SUBJECTS[u.s].ko} · <span lang="en">${u.en}</span></p><h1>${u.t}</h1></div>${EASY[u.id] ? '<div><button class="b s" data-a="lv" data-v="1">쉬운 설명 보기</button></div>' : ''}${PRE[u.id] && PRE[u.id].some(i => !okd(BY[i])) ? `<p class="mu">먼저 알면 좋은 단원: ${PRE[u.id].filter(i => !okd(BY[i])).map(i => `<button class="b s" data-a="unit" data-v="${i}">${BY[i].t}</button>`).join(' ')}</p>` : ''}${deg().u[u.id] ? `<div class="maj"><p><b>${deg().t.split(' (')[0]}에서는</b> ${deg().u[u.id]}</p></div>` : ''}${u.sem && okd(u) && lpO().n > 1 ? `<div class="start gap"><p><b>지금은 ${lpNm()}이에요.</b> 설명을 다시 읽기 전에 문제부터 풀어 보세요. 지난 회독과 다른 문제가 나와요. 막히면 그때 아래 설명에서 그 부분만 읽으세요.</p><div><button class="b p" data-a="quiz">문제부터 풀기</button></div></div>` : ''}${lesson(u, `<div class="gap${ses.tmask ? ' tmasked' : ''}"><div class="hd2"><h2>시험지에 나오는 단어</h2><button type="button" class="chip" data-a="tmask" aria-pressed="${!!ses.tmask}">${ses.tmask ? '뜻 다시 보기' : '뜻 가리고 테스트'}</button></div>${fold(u) ? wordsDl(u.terms.slice(0, 6), u.id) + more(`단어 ${u.terms.length - 6}개 더 보기`, wordsDl(u.terms.slice(6), u.id)) : wordsDl(u.terms, u.id)}</div><div class="gap"><h2>이 문장은 손으로 써 보세요</h2><p class="en" lang="en">${esc(u.sent)}</p></div><div class="sum sec"><h2>한눈에 다시 보기</h2>${u.body.map(b => `<p>${b}</p>`).join('')}</div><div class="mchk gap"><h3>문제 풀기 전 개념 점검</h3><label class="ck"><input type="checkbox"> 핵심 개념과 원리를 내 말로 설명할 수 있어요</label><label class="ck"><input type="checkbox"> 시험 영어 용어${FML[u.id] ? '와 공식' : ''}을 확인했어요</label><label class="ck"><input type="checkbox"> 대표 예제와 자주 틀리는 포인트를 확인했어요</label></div><div class="row"><button class="b p" data-a="quiz">이해했어요, 문제 풀기</button>${wrFor(u.id).slice(0, 1).map(x => `<button class="b" data-a="wgo" data-v="${x.id}">이 단원으로 글쓰기</button>`).join('')}</div>${rpB('ls|' + u.id)}`)}</div></section>`;
+    if (ses.k === 'place' && ses.step === 'intro') return placeIntro();
     if (ses.k === 'place' && ses.step === 'end') return placed();
     if (ses.k === 'review' && ses.step === 'end') return reviewEnd();
     if (ses.k === 'test' && ses.step === 'end') return ses.kn ? knEnd() : testEnd();
@@ -4964,17 +5308,21 @@ const ACT = {
   },
   rev: v => startReview(v, v === 'all' ? S.plan.items.findIndex(i => i.k === 'review' && !i.done) : -1), rate: v => rate(+v), flip() { ses.open = 1; render(); },
   test: v => startTest(tsub, +v, S.plan.items.findIndex(i => i.k === 'test' && !i.done)), tsub(v) { tsub = v; render(); app.querySelector(`[data-a=tsub][data-v=${v}]`)?.focus({ preventScroll: true }); }, mock: () => go('mx'),
-  quiz() { ses.step = 'quiz'; render(); scrollTo(0, 0); }, ko() { const v = document.getElementById('ans')?.value; ses.ko = 1; render(); if (v) document.getElementById('ans').value = v; }, idk: () => ses.k === 'place' ? placeNext(false) : answer(false, null),
+  quiz() { ses.step = 'quiz'; render(); scrollTo(0, 0); }, ko() { const v = document.getElementById('ans')?.value; ses.ko = 1; render(); if (v) document.getElementById('ans').value = v; }, idk: () => ses.k === 'place' ? placeNext(false, 'idk') : answer(false, null),
   place() {
+    if (!FB.length) return go('today');
     const blocked = FB.find(needsReview);
     if (blocked) return reviewFirst(blocked.id, 'place');
-    ses = { k: 'place', step: 'quiz', f: 0, i: 0, yes: [], no: [], miss: 0, qs: ask2(0), t0: Date.now() }; render(); scrollTo(0, 0); },
+    ses = { k: 'place', step: 'intro', t0: Date.now() }; render(); scrollTo(0, 0);
+  },
+  plgo: v => plStart(v || 'mid'),
+  plretry() { ses = { k: 'place', step: 'intro', t0: Date.now() }; render(); scrollTo(0, 0); },
   base() { S.cfg.base = S.cfg.base ? 0 : 1; lapB('mb'); replan(); save(); if (view === 'units') go('today'); else render(); },
   ebase() { S.cfg.ebase = eb() ? 0 : 1; lapB('eb'); replan(); save(); if (view === 'units') go('today'); else { render(); app.querySelector('[data-a=ebase]')?.focus({ preventScroll: true }); } },
   gbase(v) { S.cfg.gb = { ...S.cfg.gb, [v]: bOn(v) ? 0 : 1 }; lapB('gb'); replan(); save(); if (view === 'units') go('today'); else { render(); app.querySelector(`[data-a=gbase][data-v=${v}]`)?.focus({ preventScroll: true }); } },
   easy() { S.cfg.easy = ez() ? 0 : 1; replan(); save(); render(); app.querySelector('[data-a=easy]')?.focus({ preventScroll: true }); },
   lv(v) { ses.lv = +v; ses.qs = quiz(BY[ses.u], ses.lv); ses.step = 'read'; render(); scrollTo(0, 0); },
-  pick: v => answer(ses.qs[ses.i].opts[+v].r, +v),
+  pick: v => ses.k === 'place' ? placeNext(ses.qs[ses.i].opts[+v].r, 'ans') : answer(ses.qs[ses.i].opts[+v].r, +v),
   next: () => step1(),
   /* === BOK_EASTER_EGG === */
   bok(v, el) {
@@ -5077,7 +5425,7 @@ function lvMsg(act) {
   const typed = !!document.getElementById('ans')?.value.trim(), n = ses.i + (ses.done ? 1 : 0);
   if (ses.k === 'fc') return null; // 누를 때마다 저장된다
   if (ses.k === 'voc') return ses.n || ses.d || typed ? ['단어를 외우던 중이에요', `지금 나가면 이번에 고른 단어 ${ses.ws.length}개는 외운 것으로 남지 않아요. 다음에 처음부터 다시 해요.`] : null;
-  if (ses.k === 'place') return ses.f || ses.i || typed ? ['시작점을 찾던 중이에요', '지금 나가면 여기까지 답한 것이 사라져서 처음부터 다시 해야 해요.'] : null;
+  if (ses.k === 'place') return ses.step === 'intro' ? null : (ses.qCount || typed ? ['시작점을 찾던 중이에요', '지금 나가면 여기까지 답한 것이 사라져서 처음부터 다시 해야 해요.'] : null);
   if (ses.kn) return !n && !typed ? null : ['확인 시험을 보던 중이에요', `${ses.qs.length}문제 중 ${n}문제를 풀었어요. 지금 나가면 이 단원은 넘어가지 않아요. 다음에는 새 문제로 처음부터 봐요.`];
   if (ses.k === 'test') return ['시험을 보던 중이에요', `${ses.qs.length}문제 중 ${n}문제를 풀었어요. 지금 나가면 이번 점수는 남지 않고, 이어서 볼 수도 없어요.`];
   if (!n && !typed && !(ses.qs[ses.i]?.pr || []).length && !ses.open) return null;
@@ -5140,7 +5488,7 @@ app.addEventListener('submit', e => {
     if (isNaN(x)) { document.getElementById('hint').textContent = '숫자로 써 주세요. 음수는 -3, 분수는 3/4처럼 써요.'; return; }
     const ok = Math.abs(x - w.a) <= (w.tol || .011);
     if (q.parts) { q.pr.push({ right: ok, got: t }); return q.pr.length < q.parts.length ? render() : answer(q.pr.every(r => r.right), null); }
-    ses.k === 'place' ? placeNext(ok) : answer(ok, t);
+    ses.k === 'place' ? placeNext(ok, 'ans') : answer(ok, t);
   } else {
     if (sdr) return; const first = !S.cfg; setCfg(); go(first ? 'today' : 'goal');
   }
