@@ -5186,14 +5186,16 @@ const V = {
     <div class="week" role="img" aria-label="앞으로 7일 복습 시간: ${F7.map((v, i) => wd(i) + ' ' + Math.round(v) + '분').join(', ')}">${F7.map((v, i) => `<div><span class="sm">${Math.round(v)}분</span><i style="height:${Math.max(3, v / mx * 100)}px"></i><span class="sm">${wd(i)}</span></div>`).join('')}</div></div></div>
     <section class="w gap" style="gap:36px"><div><h2>오늘 다시 볼 것</h2>${row('card', '카드', '영어 단어, 시험 문장 빈칸, 그래프 그려 보기')}${row('core', '막혔던 핵심 질문', '왜 그런지 말로 답하기')}${row('unit', '단원 떠올리기', '안 보고 쓰기, 핵심 질문, 3문제')}${row('wrong', '틀렸던 문제', '숫자를 바꿔서 다시 풀기')}${hd ? `<div class="un"><span class="num">${hd}</span><div><h3>시험형 문제에서 놓친 부분</h3><p class="sm mu">노트에 다시 쓰고 채점 기준과 비교하기</p></div><button class="b s" data-a="hrev">이것만</button></div>` : ''}${pd ? `<div class="un"><span class="num">${pd}</span><div><h3>기출에서 잃은 문제</h3><p class="sm mu">시험지에서 그 문제만 다시 풀기</p></div><button class="b s" data-a="go" data-v="paper">보기</button></div>` : ''}</div>
     ${(() => {
-      /* === TMR_REVIEW_PREVIEW_V2 === */
+      /* === TMR_REVIEW_PREVIEW_V3 === */
       const d1 = day(1), C = cap();
       const tUnits = UNITS.filter(u => okd(u) && S.units[u.id]?.rd === d1);
-      const tCards = Object.entries(S.cards).filter(([, c]) => c && c[0] === d1);
+      // 실제로 한 번 이상 본 카드(!unseen)만 내일 복습으로 집계 (단원 완료 시 자동 생성된 미학습 새 카드 제외)
+      const tCards = Object.entries(S.cards).filter(([, c]) => c && c[0] === d1 && !unseen(c));
       const tWrong = Object.entries(S.wrong).filter(([k, w]) => w && w.due === d1 && BY[k.split(':')[0]]);
       const tCore = Object.entries(S.cq).filter(([k, c]) => c && c.due === d1 && BY[k.split('~')[0]]);
       const capU = Math.min(C.unit, tUnits.length), capC = Math.min(C.card, tCards.length), capW = Math.min(C.wrong, tWrong.length), capQ = Math.min(C.core, tCore.length);
       const totalTmr = capU + capC + capW + capQ;
+      const tmrMin = totalTmr ? Math.max(1, Math.round(capU * MIN.unit + capC * MIN.card + capW * MIN.wrong + capQ * MIN.core)) : 0;
       const uNames = arr => {
         const ids = [...new Set(arr.filter(Boolean))];
         if (!ids.length) return '';
@@ -5214,9 +5216,8 @@ const V = {
       const rows = [];
       if (capU) rows.push(`<div class="tmr-row"><span class="tmr-cnt">${capU}</span><div><b>단원 떠올리기</b>${tUnits.length > capU ? ` <span class="sm mu">(예정 ${tUnits.length}단원 중 내일 몫)</span>` : ''}<p class="sm mu">${uNames(tUnits.slice(0, capU).map(u => u.id))}</p></div></div>`);
       if (capC) {
-        const parts = [cVoc && `단원 용어 ${cVoc}`, cSen && `시험 문장 ${cSen}`, cGrp && `그래프 ${cGrp}`].filter(Boolean).join(' · ');
-        const extra = tCards.length > capC ? ` · 대기 중인 새 카드 ${tCards.length - capC}장은 며칠에 나눠서 나와요` : '';
-        rows.push(`<div class="tmr-row"><span class="tmr-cnt">${capC}</span><div><b>단원 카드 복습</b> <span class="sm mu">(${parts})</span><p class="sm mu">공부한 단원에서 자동 생성 · ${uNames(cardUids)}${extra}</p></div></div>`);
+        const parts = [cVoc && `단어 ${cVoc}`, cSen && `문장 ${cSen}`, cGrp && `그래프 ${cGrp}`].filter(Boolean).join(' · ');
+        rows.push(`<div class="tmr-row"><span class="tmr-cnt">${capC}</span><div><b>카드 복습</b> <span class="sm mu">(${parts})</span>${cardUids.length ? `<p class="sm mu">${uNames(cardUids)}</p>` : ''}</div></div>`);
       }
       if (capQ) rows.push(`<div class="tmr-row"><span class="tmr-cnt">${capQ}</span><div><b>막혔던 핵심 질문</b><p class="sm mu">${uNames(coreUids)}</p></div></div>`);
       if (capW) rows.push(`<div class="tmr-row"><span class="tmr-cnt">${capW}</span><div><b>틀렸던 문제</b><p class="sm mu">${uNames(wrongUids)}</p></div></div>`);
@@ -5224,13 +5225,13 @@ const V = {
       if (!totalTmr) {
         const futureDates = [
           ...UNITS.filter(u => okd(u) && S.units[u.id]?.rd > d1).map(u => S.units[u.id].rd),
-          ...Object.values(S.cards).filter(c => c && c[0] > d1).map(c => c[0]),
+          ...Object.values(S.cards).filter(c => c && c[0] > d1 && !unseen(c)).map(c => c[0]),
           ...Object.values(S.wrong).filter(w => w && w.due > d1).map(w => w.due),
           ...Object.values(S.cq).filter(c => c && c.due > d1).map(c => c.due)
         ].sort();
         nextMsg = futureDates.length ? ` 가장 가까운 다음 복습은 <b>${whenT(futureDates[0])}</b>(${md(futureDates[0])})에 예정돼 있어요.` : '';
       }
-      return `<div class="tmr-box gap"><div class="hd2"><h2>내일 기다리는 복습</h2><span class="sm mu">${md(d1)} · 약 ${Math.round(F7[1]) || 0}분</span></div>${totalTmr ? `<div class="tmr-list">${rows.join('')}</div>${over > 0 ? `<p class="sm mu">밀린 복습 일부(${over}개 중 하루 몫)도 함께 나눠서 나올 수 있어요.</p>` : ''}` : `<p class="sm mu">내일 새로 돌아오는 복습은 없어요.${over > 0 ? ` 대신 밀린 복습 일부가 나눠서 나와요.` : nextMsg}</p>`}</div>`;
+      return `<div class="tmr-box gap"><div class="hd2"><h2>내일 기다리는 복습</h2><span class="sm mu">${md(d1)} · 약 ${tmrMin}분</span></div>${totalTmr ? `<div class="tmr-list">${rows.join('')}</div>${over > 0 ? `<p class="sm mu">밀린 복습 일부(${over}개 중 하루 몫)도 함께 나눠서 나올 수 있어요.</p>` : ''}` : `<p class="sm mu">내일 새로 돌아오는 복습은 없어요.${over > 0 ? ` 대신 밀린 복습 일부가 나눠서 나와요.` : nextMsg}</p>`}</div>`;
     })()}
     ${odBox(ks)}
     <div class="duo"><div class="mock gap"><h2>약한 단원 집중 복습</h2>${wk.length ? `<p>${wk.map(u => `<span class="nm ${u.s}">${u.t}</span>`).join(', ')}</p><p class="sm mu">정답률이 가장 낮은 단원이에요. 복습 날짜가 아니어도 할 수 있어요.</p><div><button class="b" data-a="rev" data-v="weak">${wk.length}단원 복습하기</button></div>` : '<p class="mu">단원을 통과하면 약한 단원을 골라 줘요.</p>'}</div>
