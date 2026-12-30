@@ -23281,7 +23281,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
 
 })();
 ;
-/* === ENG_PHASE3_V1: EAP & IELTS Complete (Phase 1 + 2 + 3 AWL & Goals) === */
+/* === ENG_PHASE4_V1: EAP & IELTS Complete + Paraphrase Checker + Mini Mock + Wrong Queue === */
 (function () {
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -24003,6 +24003,41 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   const EAP_GRADES = ['D', 'C', 'B', 'A', 'A*'];
   const IELTS_BANDS = ['5.0', '5.5', '6.0', '6.5', '7.0', '7.5', '8.0', '8.5'];
 
+
+  /* ---------- 3D. PHASE 4: PARAPHRASE SIMILARITY CHECKER (TURNITIN-STYLE) ---------- */
+  const STOP_W = new Set(['the','a','an','and','or','but','in','on','at','to','for','of','with','by','from','as','is','are','was','were','be','been','being','has','have','had','that','this','these','those','it','its','can','may','might','will','would','should','not','no','than','more','most','very','also','into','over','about']);
+  const PARA_SOURCES = [
+    { id: 'ps1', author: 'Chen', year: '2023', text: 'Rapid urbanisation has placed unprecedented strain on municipal water supplies.', model: 'According to Chen (2023), fast city expansion has created severe pressure on local water infrastructure.' },
+    { id: 'ps2', author: 'Okafor', year: '2024', text: 'Although electric vehicles emit no tailpipe pollutants, battery manufacturing remains energy-intensive.', model: 'Okafor (2024) notes that producing electric car batteries still demands considerable power, even though the vehicles release zero exhaust fumes.' },
+    { id: 'ps3', author: 'Park', year: '2022', text: 'Sleep deprivation impairs both working memory and emotional regulation in adolescents.', model: 'Insufficient rest negatively affects teenagers\x27 capacity to retain short-term information and control emotions (Park, 2022).' },
+    { id: 'ps4', author: 'Davies', year: '2023', text: 'Remote work can reduce commuting stress, yet it may weaken informal collaboration among colleagues.', model: 'While working from home tends to lower travel-related stress, it could limit spontaneous teamwork among staff (Davies, 2023).' },
+    { id: 'ps5', author: 'Hussain', year: '2024', text: 'Subsidising public transit is often more cost-effective than expanding urban motorways.', model: 'Hussain (2024) suggests that funding mass transport frequently provides better economic value than widening city highways.' },
+    { id: 'ps6', author: 'Patel', year: '2022', text: 'Automated algorithms increasingly influence hiring decisions across multinational corporations.', model: 'Across global firms, recruitment outcomes are progressively shaped by automated software systems (Patel, 2022).' }
+  ];
+
+  function checkParaphrase(srcObj, userText) {
+    const tok = s => (s || '').toLowerCase().replace(/[^a-z0-9'\s-]/g, ' ').split(/\s+/).filter(Boolean);
+    const sAll = tok(srcObj.text), uAll = tok(userText);
+    const sContent = [...new Set(sAll.filter(w => w.length > 2 && !STOP_W.has(w)))];
+    const uSet = new Set(uAll);
+    const copied = sContent.filter(w => uSet.has(w));
+    const overlapPct = sContent.length ? Math.round((copied.length / sContent.length) * 100) : 0;
+
+    // Longest consecutive copied phrase (n-gram match)
+    let maxRun = 0, runPhrase = '';
+    for (let i = 0; i < sAll.length; i++) {
+      for (let j = 0; j < uAll.length; j++) {
+        let k = 0;
+        while (i + k < sAll.length && j + k < uAll.length && sAll[i + k] === uAll[j + k]) k++;
+        if (k > maxRun) { maxRun = k; runPhrase = sAll.slice(i, i + k).join(' '); }
+      }
+    }
+    const hasCite = new RegExp(srcObj.author + '.*' + srcObj.year + '|' + srcObj.year + '.*' + srcObj.author, 'i').test(userText || '');
+    const tooShort = uAll.length < Math.max(6, Math.floor(sAll.length * 0.5));
+    const risk = (overlapPct >= 55 || maxRun >= 5) ? 'high' : (overlapPct >= 30 || maxRun >= 3) ? 'mid' : 'safe';
+    return { wc: uAll.length, overlapPct, copied, maxRun, runPhrase, hasCite, tooShort, risk };
+  }
+
   /* ---------- 4. PERSISTENT STATE (Isolated from S; separate DEV key) ---------- */
   const isDev = () => { try { return sessionStorage.getItem('oreumak-dev-on') === '1'; } catch (e) { return false; } };
   const stKey = () => isDev() ? 'oreumak-eng-dev' : 'oreumak-eng';
@@ -24021,10 +24056,12 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         drafts: o.drafts || {},
         doneDrills: o.doneDrills || {},
         awlOk: o.awlOk || {},
-        goal: o.goal || { eapCur: 'C', eapTar: 'B', ieltsCur: '5.5', ieltsTar: '6.5' }
+        goal: o.goal || { eapCur: 'C', eapTar: 'B', ieltsCur: '5.5', ieltsTar: '6.5' },
+        wrong: Array.isArray(o.wrong) ? o.wrong : [],
+        mockBest: o.mockBest || null
       };
     } catch (e) {
-      return { track: 'all', mode: 'home', drillId: 'tone', readId: 'vf', writeId: 'ielts_t1', solved: 0, right: 0, drafts: {}, doneDrills: {}, awlOk: {}, goal: { eapCur: 'C', eapTar: 'B', ieltsCur: '5.5', ieltsTar: '6.5' } };
+      return { track: 'all', mode: 'home', drillId: 'tone', readId: 'vf', writeId: 'ielts_t1', solved: 0, right: 0, drafts: {}, doneDrills: {}, awlOk: {}, goal: { eapCur: 'C', eapTar: 'B', ieltsCur: '5.5', ieltsTar: '6.5' }, wrong: [], mockBest: null };
     }
   }
   let ST = loadSt();
@@ -24051,18 +24088,37 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   let awlSub = 'card'; // 'card' | 'quiz'
   let awlIdx = 0, awlOpen = false;
   let awlQuiz = null; // { target, opts, pick }
+  // Phase 4: Paraphrase checker, Mini Mock, Wrong queue, & Speaking memo preservation
+  let speakMemo = '';
+  let paraIdx = 0, paraDraft = '', paraRes = null, paraShowModel = false;
+  let mockSes = null; // { qs, i, ans, leftSec, tid, end }
+  let wrongSes = null; // { i, pick, rightCount, total, end }
+
+  function addWrong(item) {
+    if (!item || !item.key) return;
+    ST.wrong = (ST.wrong || []).filter(x => x.key !== item.key);
+    ST.wrong.unshift(item);
+    ST.wrong = ST.wrong.slice(0, 50);
+    saveSt();
+  }
+  function dropWrong(key) {
+    ST.wrong = (ST.wrong || []).filter(x => x.key !== key);
+    saveSt();
+  }
 
   function stopSpeakTimer() { if (speakTimer && speakTimer.tid) { clearInterval(speakTimer.tid); speakTimer.tid = null; } if (speakTimer) speakTimer.running = false; }
-  function stopRecClean() {
-    try { if (recState.mr && recState.mr.state !== 'inactive') recState.mr.stop(); } catch (e) {}
+  function stopRecClean(silent) {
+    try { if (recState.mr) { if (silent) recState.mr.onstop = null; if (recState.mr.state !== 'inactive') recState.mr.stop(); } } catch (e) {}
     try { if (recState.stream) recState.stream.getTracks().forEach(t => t.stop()); } catch (e) {}
     recState.recording = false; recState.mr = null; recState.stream = null;
   }
+  function stopMockTimer() { if (mockSes && mockSes.tid) { clearInterval(mockSes.tid); mockSes.tid = null; } }
   function stopTimer() {
     if (writeTimer && writeTimer.tid) { clearInterval(writeTimer.tid); writeTimer.tid = null; }
     if (writeTimer) writeTimer.running = false;
     stopSpeakTimer();
-    stopRecClean();
+    stopMockTimer();
+    stopRecClean(true);
     try { if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
   }
 
@@ -24081,6 +24137,54 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       ...others.map(x => ({ t: x.syn, r: false }))
     ]);
     return { target, opts, pick: -1 };
+  }
+
+
+  function startMiniMock(renderFn) {
+    stopTimer();
+    const qs = [];
+    // 2x EAP (1 tone + 1 harvard)
+    const tq = _p(EAP_DRILLS.tone.qs), hq = _p(EAP_DRILLS.harvard.qs);
+    for (const [tag, x] of [['EAP Tone', tq], ['EAP Harvard', hq]]) {
+      const opts = shuffle(x.opts.map((t, i) => ({ t, r: i === x.a })));
+      qs.push({ kind: 'mcq', cat: tag, key: 'mk:' + tag + ':' + x.q.slice(0, 24), q: x.q, ko: x.ko, opts, why: x.why });
+    }
+    // 2x IELTS Reading (pick 1 passage, 2 questions)
+    const p = _p(READING_PASSAGES);
+    const pText = p.paras.map(pr => `<b>[${pr.lbl}]</b> ${pr.sents.map(s => esc(s.t)).join(' ')}`).join('<br><br>');
+    for (const rq of p.qs.slice(0, 2)) {
+      qs.push({ kind: 'mcq', cat: 'IELTS Reading', passage: pText, pTitle: p.title, key: 'rd:' + p.id + ':' + rq.q.slice(0, 24), q: rq.q, ko: rq.ko, opts: rq.opts.map((t, i) => ({ t, r: i === rq.a })), why: rq.why });
+    }
+    // 2x AWL Synonym
+    const awls = shuffle(AWL_WORDS).slice(0, 2);
+    for (const aw of awls) {
+      const others = shuffle(AWL_WORDS.filter(x => x.w !== aw.w)).slice(0, 3);
+      const opts = shuffle([{ t: aw.syn, r: true }, ...others.map(x => ({ t: x.syn, r: false }))]);
+      qs.push({ kind: 'mcq', cat: 'AWL 어휘', key: 'awl:' + aw.w, q: `Which academic synonym best matches <mark>${esc(aw.w)}</mark>?`, ko: `“${aw.ex}”`, opts, why: `${aw.w} = ${aw.ko} (${aw.syn})` });
+    }
+    // 2x IELTS Listening Dictation (unlimited random)
+    for (let k = 0; k < 2; k++) {
+      const li = genListenItem();
+      qs.push({ kind: 'listen', cat: 'IELTS Listening', item: li, q: li.prompt, ko: li.hint });
+    }
+    mockSes = { qs, i: 0, ans: [], leftSec: 600, tid: null, end: false };
+    ST.mode = 'mock'; saveSt();
+    mockSes.tid = setInterval(() => {
+      if (!mockSes || mockSes.end) return stopMockTimer();
+      mockSes.leftSec = Math.max(0, mockSes.leftSec - 1);
+      const el = document.getElementById('eng-mtmr');
+      if (el) el.textContent = '⏱ ' + fmtT(mockSes.leftSec);
+      if (mockSes.leftSec <= 0) { finishMiniMock(); renderFn(); }
+    }, 1000);
+  }
+  function finishMiniMock() {
+    stopMockTimer();
+    if (!mockSes || mockSes.end) return;
+    mockSes.end = true;
+    const right = mockSes.ans.filter(a => a && a.ok).length;
+    const pct = Math.round((right / mockSes.qs.length) * 100);
+    ST.mockBest = Math.max(ST.mockBest || 0, pct);
+    saveSt();
   }
 
   function startDrill(id) {
@@ -24120,6 +24224,30 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         <div class="eng-goal-bar">
           <span class="sm">🎯 목표: <b>EAP ${esc(ST.goal.eapCur)} → ${esc(ST.goal.eapTar)}</b> · <b>IELTS ${esc(ST.goal.ieltsCur)} → ${esc(ST.goal.ieltsTar)}</b></span>
           <button type="button" class="b s" data-a="eng" data-v="goal">목표 설정</button>
+        </div>
+      </div>
+
+      <div class="gap">
+        <div class="hd2"><h2>실전 모의 · 표절 체커 · 오답 노트</h2><span class="sm mu">10분 통합 테스트 · 무료 유사도 검사 · 틀린 문제 집중 복습</span></div>
+        <div class="eng-grid">
+          <div class="eng-card">
+            <div class="hd2"><span class="eng-tag ielts">Mini Mock</span><span class="sm mu">${ST.mockBest != null ? `최고 ${ST.mockBest}%` : '8문제 · 10분'}</span></div>
+            <h3>EAP · IELTS 10분 미니 모의시험</h3>
+            <p class="sm mu">EAP + Reading + AWL + 영국식 Listening을 한 세트로 풀고 예상 Band·등급 확인</p>
+            <button type="button" class="b p" data-a="eng" data-v="mock:start">10분 모의시험 시작</button>
+          </div>
+          <div class="eng-card">
+            <div class="hd2"><span class="eng-tag eap">Turnitin 대비</span><span class="sm mu">유사도 % 계산</span></div>
+            <h3>패러프레이징 유사도 체커</h3>
+            <p class="sm mu">원문을 직접 바꿔 쓰면 겹치는 단어 비율(%)과 3단어 이상 연속 복사를 즉시 경고해요</p>
+            <button type="button" class="b p" data-a="eng" data-v="para_sim">유사도 체커 열기</button>
+          </div>
+          <div class="eng-card">
+            <div class="hd2"><span class="eng-tag ielts">오답 노트</span><span class="sm mu">${(ST.wrong || []).length}문제 대기</span></div>
+            <h3>영어 오답 집중 복습</h3>
+            <p class="sm mu">${(ST.wrong || []).length ? `지금까지 틀린 영어 문제 ${(ST.wrong || []).length}개를 다시 풀고 맞히면 자동으로 졸업해요` : '드릴·독해·AWL·모의시험에서 틀린 문제가 여기 자동으로 모여요'}</p>
+            <button type="button" class="b ${(ST.wrong || []).length ? 'p' : ''}" data-a="eng" data-v="wrong"${(ST.wrong || []).length ? '' : ' disabled'}>${(ST.wrong || []).length ? `오답 ${(ST.wrong || []).length}문제 풀기` : '오답 없음'}</button>
+          </div>
         </div>
       </div>
 
@@ -24422,7 +24550,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
             <button type="button" class="b s" data-a="eng" data-v="stmr:speak">2분 말하기 시작</button>
             ${speakTimer?.running ? '<button type="button" class="b s" data-a="eng" data-v="stmr:stop">정지</button>' : ''}
           </div>
-          <textarea rows="3" placeholder="1분 준비 메모장 (키워드만 짧게 적어 보세요)" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--ln,rgba(128,128,128,.24));background:transparent;color:inherit;font:inherit"></textarea>
+          <textarea id="eng-smemo" rows="3" placeholder="1분 준비 메모장 (키워드만 짧게 적어 보세요)" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--ln,rgba(128,128,128,.24));background:transparent;color:inherit;font:inherit">${esc(speakMemo)}</textarea>
         ` : `
           <ol lang="en" style="margin:0;padding-left:20px;display:grid;gap:10px;font-size:16.5px;line-height:1.55">${item.qs.map(q => `<li>${esc(q)} <button type="button" class="b s" style="margin-left:6px;padding:2px 8px;font-size:12px" data-a="eng" data-v="sqplay:${encodeURIComponent(q)}">🔊 듣기</button></li>`).join('')}</ol>
         `}
@@ -24532,6 +24660,123 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     </div>`;
   }
 
+
+  function renderParaSim() {
+    const s = PARA_SOURCES[paraIdx % PARA_SOURCES.length];
+    const riskTxt = { safe: '🟢 안전 — 표절 위험 낮음', mid: '🟡 주의 — 패치라이팅 위험', high: '🔴 표절 위험 높음 — 구조와 어휘를 더 바꾸세요' };
+    return `<section class="w gap eng-wrap">
+      <div class="hd2">
+        <button type="button" class="b s" data-a="eng" data-v="home">← 영어 홈</button>
+        <button type="button" class="b s" data-a="eng" data-v="psnext">다른 원문 (${(paraIdx % PARA_SOURCES.length) + 1}/${PARA_SOURCES.length})</button>
+      </div>
+      <div class="eng-card gap">
+        <span class="eng-tag eap">Turnitin 대비 · 무료 유사도 체커</span>
+        <h2>원문을 내 말로 패러프레이징해 보세요</h2>
+        <div class="sum sec"><p class="sm mu">원문 (${s.author}, ${s.year})</p><p lang="en" style="font-size:17px;line-height:1.6">“${esc(s.text)}”</p></div>
+        <textarea id="eng-pta" rows="4" lang="en" placeholder="문장 구조와 어휘를 바꾸고 (${s.author}, ${s.year}) 인용까지 넣어 써 보세요..." style="width:100%;padding:12px;border-radius:12px;border:1.5px solid var(--ln,rgba(128,128,128,.25));background:transparent;color:inherit;font:inherit;line-height:1.6">${esc(paraDraft)}</textarea>
+        <div class="row" style="gap:8px">
+          <button type="button" class="b p" data-a="eng" data-v="pscheck">유사도 · 표절 위험 검사</button>
+          <button type="button" class="b" data-a="eng" data-v="psmodel">${paraShowModel ? '모범 답안 숨기기' : '모범 패러프레이징 보기'}</button>
+        </div>
+      </div>
+      ${paraRes ? `<div class="eng-card gap eng-diag" role="status">
+        <h3>${riskTxt[paraRes.risk]}</h3>
+        <div class="eng-stats">
+          <div><b>${paraRes.overlapPct}%</b><span>핵심 단어 중복률</span></div>
+          <div><b>${paraRes.maxRun}단어</b><span>최대 연속 복사</span></div>
+          <div><b>${paraRes.hasCite ? '✓ 포함' : '⚠ 누락'}</b><span>Harvard 인용</span></div>
+        </div>
+        ${paraRes.copied.length ? `<p class="sm">겹친 핵심 단어: <code>${esc(paraRes.copied.join(', '))}</code></p>` : '<p class="sm" style="color:#15803d"><b>✓ 원문 핵심 단어를 깔끔하게 새 어휘로 바꿨어요!</b></p>'}
+        ${paraRes.maxRun >= 3 ? `<p class="sm" style="color:#b45309">⚠ 3단어 이상 연속 복사 감지: <code>“${esc(paraRes.runPhrase)}”</code> — 문장 순서를 뒤집어 보세요.</p>` : ''}
+        ${paraRes.tooShort ? '<p class="sm" style="color:#b45309">⚠ 원문보다 너무 짧아요. 핵심 의미가 빠지지 않았는지 확인해 보세요.</p>' : ''}
+        ${!paraRes.hasCite ? `<p class="sm" style="color:#b45309">⚠ 패러프레이징 후에도 <b>(${s.author}, ${s.year})</b> 또는 <b>${s.author} (${s.year})</b> 인용이 필수예요.</p>` : ''}
+      </div>` : ''}
+      ${paraShowModel ? `<div class="sum sec"><h3>모범 패러프레이징 예시</h3><p lang="en" style="line-height:1.65">${esc(s.model)}</p></div>` : ''}
+    </section>`;
+  }
+
+  function renderMock() {
+    if (!mockSes) return renderHome();
+    if (mockSes.end) {
+      const right = mockSes.ans.filter(a => a && a.ok).length, tot = mockSes.qs.length;
+      const pct = Math.round((right / tot) * 100);
+      const estBand = pct >= 90 ? '7.5–8.0' : pct >= 75 ? '6.5–7.0' : pct >= 60 ? '6.0' : pct >= 45 ? '5.5' : '5.0';
+      const estEap = pct >= 85 ? 'A / A*' : pct >= 70 ? 'B' : pct >= 55 ? 'C' : 'D';
+      return `<section class="w gap eng-wrap">
+        <div class="row"><button type="button" class="b s" data-a="eng" data-v="home">← 영어 홈으로</button></div>
+        <div class="eng-card gap">
+          <span class="eng-tag ielts">10분 미니 모의시험 완료</span>
+          <h1>${tot}문제 중 ${right}개 (${pct}%)</h1>
+          <div class="eng-stats">
+            <div><b>Band ${estBand}</b><span>예상 IELTS</span></div>
+            <div><b>Grade ${estEap}</b><span>예상 EAP</span></div>
+            <div><b>${tot - right}개</b><span>오답 노트 저장</span></div>
+          </div>
+          <div class="gap" style="gap:8px">${mockSes.qs.map((q, i) => {
+            const a = mockSes.ans[i];
+            return `<div class="ans ${a?.ok ? 'r' : 'x'}"><p><b>Q${i + 1} [${q.cat}]</b> — ${a?.ok ? '정답' : '오답'}</p><p class="sm">${q.kind === 'listen' ? `정답: ${esc(q.item.ans)}` : q.why}</p></div>`;
+          }).join('')}</div>
+          <div class="row">
+            <button type="button" class="b p" data-a="eng" data-v="mock:start">새 세트로 다시 보기</button>
+            ${(ST.wrong || []).length ? `<button type="button" class="b" data-a="eng" data-v="wrong">오답 노트 바로 풀기</button>` : ''}
+            <button type="button" class="b" data-a="eng" data-v="home">영어 홈으로</button>
+          </div>
+        </div>
+      </section>`;
+    }
+    const q = mockSes.qs[mockSes.i];
+    const pct = Math.round((mockSes.i / mockSes.qs.length) * 100);
+    return `<section class="w gap eng-wrap">
+      <div class="hd2">
+        <button type="button" class="b s" data-a="eng" data-v="home">그만하기</button>
+        <span class="eng-timer" id="eng-mtmr">⏱ ${fmtT(mockSes.leftSec)}</span>
+        <span class="sm mu"><b>${mockSes.i + 1} / ${mockSes.qs.length}</b></span>
+      </div>
+      <div class="qbar" aria-hidden="true"><i style="width:${pct}%"></i></div>
+      <div class="eng-card gap">
+        <span class="eng-tag ${/EAP/.test(q.cat) ? 'eap' : 'ielts'}">${q.cat}</span>
+        ${q.passage ? `<div class="sum sec" lang="en" style="max-height:220px;overflow-y:auto;line-height:1.65"><p><b>${esc(q.pTitle)}</b></p><p class="sm">${q.passage}</p></div>` : ''}
+        ${q.kind === 'listen' ? `
+          <div class="row"><button type="button" class="b p" data-a="eng" data-v="mplay">🔊 영국식 발음 듣기</button><span class="sm mu">${q.item.kind}</span></div>
+          <p class="mu">${q.q}</p>
+          <div class="row" style="gap:8px">
+            <input id="eng-mans" type="text" autocomplete="off" lang="en" placeholder="들은 내용 입력" style="flex:1 1 200px;max-width:280px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--ln,rgba(128,128,128,.28));background:transparent;color:inherit;font-size:17px">
+            <button type="button" class="b p" data-a="eng" data-v="mlsub">다음 문제</button>
+          </div>
+          <p class="sm mu">${q.ko}</p>
+        ` : `
+          <div class="qq" lang="en">${q.q}</div>
+          <p class="sm mu">${q.ko}</p>
+          <div class="opt">${q.opts.map((o, oi) => `<button type="button" data-a="eng" data-v="mpick:${oi}" lang="en">${esc(o.t)}</button>`).join('')}</div>
+        `}
+      </div>
+    </section>`;
+  }
+
+  function renderWrong() {
+    const list = ST.wrong || [];
+    if (!wrongSes || !list.length) {
+      return `<section class="w gap eng-wrap">
+        <div class="row"><button type="button" class="b s" data-a="eng" data-v="home">← 영어 홈</button></div>
+        <div class="eng-card gap"><h1>영어 오답 노트 완료! 🎉</h1><p class="mu">틀렸던 영어 문제를 모두 졸업했어요.</p><div><button type="button" class="b p" data-a="eng" data-v="home">영어 홈으로</button></div></div>
+      </section>`;
+    }
+    const item = list[wrongSes.i % list.length];
+    const done = wrongSes.pick >= 0;
+    const isRight = done && item.opts[wrongSes.pick]?.r;
+    return `<section class="w gap eng-wrap">
+      <div class="hd2"><button type="button" class="b s" data-a="eng" data-v="home">← 영어 홈</button><span class="sm mu">남은 오답 <b>${list.length}문제</b></span></div>
+      <div class="eng-card gap">
+        <span class="eng-tag ielts">오답 복습 · ${esc(item.cat || '영어')}</span>
+        <div class="qq" lang="en">${item.q}</div>
+        <p class="sm mu">${item.ko}</p>
+        <div class="opt">${item.opts.map((o, oi) => `<button type="button" data-a="eng" data-v="wrpick:${oi}" lang="en"${done ? ' disabled' : ''} class="${done ? (o.r ? 'r' : wrongSes.pick === oi ? 'x' : '') : ''}">${esc(o.t)}</button>`).join('')}</div>
+        ${done ? `<div class="ans ${isRight ? 'r' : 'x'}" role="status"><p><b>${isRight ? '정답! 이 문제는 오답 노트에서 졸업했어요.' : '다시 한 번 확인하고 다음에 또 풀어 볼게요.'}</b></p><p>${item.why}</p></div>
+          <div><button type="button" class="b p" data-a="eng" data-v="wrnext">${list.length > (isRight ? 1 : 0) ? '다음 오답' : '완료'}</button></div>` : ''}
+      </div>
+    </section>`;
+  }
+
   function view() {
     ST = loadSt();
     if (ST.mode === 'drill') return renderDrill();
@@ -24541,6 +24786,9 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (ST.mode === 'speak') return renderSpeaking();
     if (ST.mode === 'awl') return renderAwl();
     if (ST.mode === 'goal') return renderGoal();
+    if (ST.mode === 'para_sim') return renderParaSim();
+    if (ST.mode === 'mock') return renderMock();
+    if (ST.mode === 'wrong') return renderWrong();
     return renderHome();
   }
 
@@ -24553,8 +24801,9 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       if (!drillSes || drillSes.pick >= 0) return;
       const idx = +parts[1];
       drillSes.pick = idx;
-      const ok = !!drillSes.qs[drillSes.i].opts[idx]?.r;
+      const dq = drillSes.qs[drillSes.i], ok = !!dq.opts[idx]?.r;
       ST.solved++; if (ok) { ST.right++; drillSes.rightCount++; }
+      else addWrong({ key: 'dr:' + drillSes.id + ':' + dq.q.slice(0, 24), cat: EAP_DRILLS[drillSes.id]?.title || 'EAP', q: dq.q, ko: dq.ko, opts: dq.opts, why: dq.why });
       saveSt(); renderFn(); return;
     }
     if (cmd === 'dnext') {
@@ -24577,6 +24826,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       readAns[pid][qi] = oi;
       readEv = p.qs[qi].ev;
       ST.solved++; if (oi === p.qs[qi].a) ST.right++;
+      else { const rq = p.qs[qi]; addWrong({ key: 'rd:' + pid + ':' + qi, cat: 'IELTS Reading', q: rq.q, ko: rq.ko, opts: rq.opts.map((t, i) => ({ t, r: i === rq.a })), why: rq.why }); }
       saveSt();
       const y = window.scrollY; renderFn(); window.scrollTo(0, y); return;
     }
@@ -24716,18 +24966,81 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       awlQuiz.pick = +parts[1];
       const ok = !!awlQuiz.opts[awlQuiz.pick]?.r;
       ST.solved++; if (ok) { ST.right++; ST.awlOk[awlQuiz.target.w] = 1; }
+      else addWrong({ key: 'awl:' + awlQuiz.target.w, cat: 'AWL 어휘', q: `Which academic synonym best matches <mark>${esc(awlQuiz.target.w)}</mark>?`, ko: `“${awlQuiz.target.ex}”`, opts: awlQuiz.opts, why: `${awlQuiz.target.w} = ${awlQuiz.target.ko} (${awlQuiz.target.syn})` });
       saveSt(); renderFn(); return;
     }
     if (cmd === 'aqnext') { awlQuiz = mkAwlQuiz(); renderFn(); return; }
     if (cmd === 'goal') { stopTimer(); ST.mode = 'goal'; saveSt(); renderFn(); scrollTo(0, 0); return; }
     if (cmd === 'gset') {
       const k = parts[1], val = parts[2];
-      if (k && val && ST.goal && k in ST.goal) { ST.goal[k] = val; saveSt(); renderFn(); }
+      if (k && val && ST.goal && k in ST.goal) {
+        ST.goal[k] = val;
+        if (EAP_GRADES.indexOf(ST.goal.eapTar) < EAP_GRADES.indexOf(ST.goal.eapCur)) ST.goal.eapTar = ST.goal.eapCur;
+        if (IELTS_BANDS.indexOf(ST.goal.ieltsTar) < IELTS_BANDS.indexOf(ST.goal.ieltsCur)) ST.goal.ieltsTar = ST.goal.ieltsCur;
+        saveSt(); renderFn();
+      }
       return;
+    }
+    /* --- Phase 4: Paraphrase checker, Mini Mock, Wrong queue --- */
+    if (cmd === 'para_sim') { stopTimer(); ST.mode = 'para_sim'; paraRes = null; paraShowModel = false; saveSt(); renderFn(); scrollTo(0, 0); return; }
+    if (cmd === 'psnext') { paraIdx = (paraIdx + 1) % PARA_SOURCES.length; paraDraft = ''; paraRes = null; paraShowModel = false; renderFn(); return; }
+    if (cmd === 'psmodel') { paraShowModel = !paraShowModel; renderFn(); return; }
+    if (cmd === 'pscheck') {
+      const ta = document.getElementById('eng-pta');
+      if (ta) paraDraft = ta.value;
+      paraRes = checkParaphrase(PARA_SOURCES[paraIdx % PARA_SOURCES.length], paraDraft);
+      renderFn(); return;
+    }
+    if (cmd === 'mock') { startMiniMock(renderFn); renderFn(); scrollTo(0, 0); return; }
+    if (cmd === 'mplay') {
+      const q = mockSes && mockSes.qs[mockSes.i];
+      if (q && q.kind === 'listen') speakUK(q.item.script, 0.95);
+      return;
+    }
+    if (cmd === 'mpick' || cmd === 'mlsub') {
+      if (!mockSes || mockSes.end) return;
+      const q = mockSes.qs[mockSes.i];
+      let ok = false;
+      if (cmd === 'mpick') {
+        const oi = +parts[1];
+        ok = !!q.opts[oi]?.r;
+        if (!ok) addWrong({ key: q.key, cat: q.cat, q: q.q, ko: q.ko, opts: q.opts, why: q.why });
+      } else {
+        const inp = document.getElementById('eng-mans');
+        const got = inp ? inp.value.trim() : '';
+        ok = got.length > 0 && q.item.norm(got) === q.item.norm(q.item.ans);
+      }
+      mockSes.ans.push({ ok });
+      ST.solved++; if (ok) ST.right++;
+      saveSt();
+      if (mockSes.i + 1 < mockSes.qs.length) { mockSes.i++; try { window.speechSynthesis?.cancel(); } catch (e) {} }
+      else finishMiniMock();
+      renderFn(); scrollTo(0, 0); return;
+    }
+    if (cmd === 'wrong') { stopTimer(); ST.mode = 'wrong'; wrongSes = { i: 0, pick: -1 }; saveSt(); renderFn(); scrollTo(0, 0); return; }
+    if (cmd === 'wrpick') {
+      const list = ST.wrong || [];
+      if (!wrongSes || wrongSes.pick >= 0 || !list.length) return;
+      wrongSes.pick = +parts[1];
+      const item = list[wrongSes.i % list.length];
+      const ok = !!item.opts[wrongSes.pick]?.r;
+      ST.solved++; if (ok) ST.right++;
+      wrongSes._lastOk = ok;
+      wrongSes._lastKey = item.key;
+      saveSt(); renderFn(); return;
+    }
+    if (cmd === 'wrnext') {
+      if (!wrongSes) return;
+      if (wrongSes._lastOk && wrongSes._lastKey) dropWrong(wrongSes._lastKey);
+      else wrongSes.i++;
+      wrongSes.pick = -1; wrongSes._lastOk = false; wrongSes._lastKey = '';
+      renderFn(); scrollTo(0, 0); return;
     }
   }
 
   function onInput(ta) {
+    if (ta.id === 'eng-smemo') { speakMemo = ta.value; return; }
+    if (ta.id === 'eng-pta') { paraDraft = ta.value; return; }
     const w = WRITING_PROMPTS.find(x => x.id === ST.writeId) || WRITING_PROMPTS[0];
     ST.drafts[w.id] = ta.value;
     saveSt();
@@ -24738,5 +25051,5 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (bar) bar.style.width = Math.min(100, Math.round((wc / w.minWords) * 100)) + '%';
   }
 
-  window.ENG_MOD = { view, act, onInput, stopTimer, goalCard, analyzeWriting, genListenItem, EAP_DRILLS, READING_PASSAGES, WRITING_PROMPTS, EAP_LECTURES, SPEAK_BANK, AWL_WORDS };
+  window.ENG_MOD = { view, act, onInput, stopTimer, goalCard, analyzeWriting, checkParaphrase, genListenItem, EAP_DRILLS, READING_PASSAGES, WRITING_PROMPTS, EAP_LECTURES, SPEAK_BANK, AWL_WORDS, PARA_SOURCES };
 })();
