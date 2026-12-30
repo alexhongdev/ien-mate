@@ -81,7 +81,7 @@ const devOn = (() => {
   let on = false;
   try { on = sessionStorage.getItem('oreumak-dev-on') === '1'; } catch (e) {}
   try { localStorage.removeItem('oreumak-dev-on'); } catch (e) {}
-  if (!on) for (const k of ['oreumak-dev', 'oreumak-wr-dev', 'ienpo-dev', 'ienlock-dev']) try { localStorage.removeItem(k); } catch (e) {}
+  if (!on) for (const k of ['oreumak-dev', 'oreumak-wr-dev', 'ienpo-dev', 'ienlock-dev', 'oreumak-pl-dev']) try { localStorage.removeItem(k); } catch (e) {}
   return on;
 })();
 const DEV_S = devOn ? 'oreumak-dev' : 'oreumak', DEV_WR = devOn ? 'oreumak-wr-dev' : 'oreumak-wr', DEV_PO = devOn ? 'ienpo-dev' : 'ienpo', DEV_LK = devOn ? 'ienlock-dev' : 'ienlock';
@@ -615,7 +615,7 @@ const KNACT = {
   kngo() { if (!knS || !knS.size) return; S.kn = UNITS.filter(u => knS.has(u.id)).map(u => u.id); knS = null; save(); KNACT.knnx(); },
   knnx() { const q = knQ(); q.length ? knStart(q[0]) : go('units'); }, kn1(v) { if (knOk(v) && knT(v) < KNT) knStart(v); }
 };
-/* ---------- 수학 시작 위치 찾기 (PLACE_V2_ADAPTIVE) ---------- */
+/* ---------- 수학 시작 위치 찾기 (PLACE_V2_ADAPTIVE_AUDITED) ---------- */
 // 적응형 이진 탐색 + 영역별 구멍 진단 + 무제한 파라미터 생성기(PL_GEN_V2)
 const PLG = {
   f11: [['bAngle', 'zAng', 'zIso', 'plLine', 'bTri', 'plTriH', 'zsCub.0'], ['bPyth', 'bPyth2', 'zPyt', 'zSim', 'zSemi', 'plCirc', 'zsCub.1', 'zsCone.0', 'zsCyl.0']],
@@ -804,13 +804,13 @@ const plPool = u => {
   return pool;
 };
 const ask1 = (idx, used) => {
-  const u = FB[idx], pool = plPool(u), old = LS('oreumak-pl') || {}, was = old[u.id] || [];
+  const u = FB[idx], pool = plPool(u), plKey = devOn ? 'oreumak-pl-dev' : 'oreumak-pl', old = LS(plKey) || {}, was = old[u.id] || [];
   const usedSet = used || new Set();
   const fresh = pool.filter(x => !usedSet.has(u.id + ':' + x) && !was.includes(x));
   const cand = fresh.length ? fresh : pool.filter(x => !usedSet.has(u.id + ':' + x));
   const pick = mix(cand.length ? cand : pool)[0];
   if (pick) {
-    LS('oreumak-pl', { ...old, [u.id]: [...was.slice(-4), pick] });
+    LS(plKey, { ...old, [u.id]: [...was.slice(-4), pick] });
     usedSet.add(u.id + ':' + pick);
     const q = plMk(u.id, pick);
     if (q) return q;
@@ -867,6 +867,7 @@ function plFinish() {
   ses.yes = skipped;
   ses.no = mainStart ? [mainStart, ...gaps.filter(id => id !== mainStart)] : gaps;
   ses.summary = { cut, skipped, gaps, holeList, mainStart, domains, totalQ: ses.qCount, rightQ: ses.rightQ, idkQ: ses.idkQ };
+  for (const id of gaps) if (S.units[id] && S.units[id].skip && !S.units[id].n) delete S.units[id];
   for (const id of skipped) if (!okd(BY[id])) S.units[id] = { best: 0, n: 0, at: day(), ok: 1, skip: 1 };
   S.cfg.base = (mainStart || gaps.length) ? 1 : 0;
   replan(); ses.step = 'end'; save();
@@ -4426,7 +4427,7 @@ const devNm = s => ({ math: 'IM', tech: 'TM', fm: 'FM' }[s] || SUBJECTS[s].ko.re
 const devBar = () => !devOn ? '' : `<div id="devbar" style="background:#1d2b4f;color:#fff;padding:calc(8px + var(--nt)) 12px 8px;font-size:13px;position:sticky;top:0;z-index:11;border-bottom:2px solid #f59e0b;box-shadow:0 4px 14px rgba(0,0,0,.22);touch-action:manipulation"><div class="w" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>DEV 모드 · 내 공부 기록 보호 중</b><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="b s" style="padding:4px 10px;font-size:12px;background:#ffd93b;color:#1d2b4f;border-color:#ffd93b;font-weight:700" data-a="devrep">성장 리포트 예시</button><button type="button" class="b s" style="padding:4px 10px;font-size:12px" data-a="devtog">${devOpen ? '도구 닫기' : '도구 열기'}</button><button type="button" class="b s" style="padding:4px 10px;font-size:12px;background:#ef4444;color:#fff;border:0" data-a="devoff">내 공부로 돌아가기</button></div></div>${!devOpen ? '' : `<div class="w" style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.2);display:grid;gap:8px"><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span style="opacity:.8">과목 프리셋:</span>${DEV_PRE.map(([t, a]) => `<button type="button" class="b s" style="padding:4px 8px;font-size:12px" data-a="devsub" data-v="${a.join(',')}">${t}</button>`).join('')}</div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span style="opacity:.8">개별 과목(3개):</span>${ALLS.map(s => `<button type="button" class="b s" style="padding:4px 8px;font-size:12px;${SK.includes(s) ? 'background:#f59e0b;color:#111;border-color:#f59e0b' : ''}" data-a="devpick" data-v="${s}">${devNm(s)}</button>`).join('')}</div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span style="opacity:.8">빠른 테스트:</span><button type="button" class="b s" style="padding:4px 8px;font-size:12px" data-a="devbrk" data-v="0">쉬는 시간 10초(팝업)</button><button type="button" class="b s" style="padding:4px 8px;font-size:12px" data-a="devbrk" data-v="1">단원 휴식 10초</button><button type="button" class="b s" style="padding:4px 8px;font-size:12px" data-a="devbrk" data-v="off">쉬는 시간 끄기</button><button type="button" class="b s" style="padding:4px 8px;font-size:12px" data-a="devrst">테스트 기록 초기화</button></div><div style="font-size:12px;opacity:.85">화면: ${esc(view)} · 과목: ${SK.join(', ')} · 알림: ${ntOn() ? '켜짐' : '꺼짐'} · 푸시서버: ${PU ? '연결됨' : '없음'}</div></div>`}</div>`;
 const DEVACT = {
   devtog() { devOpen = devOpen ? 0 : 1; render(); },
-  devoff() { for (const k of ['oreumak-dev-on', 'oreumak-dev', 'oreumak-wr-dev', 'ienpo-dev', 'ienlock-dev']) try { localStorage.removeItem(k); } catch (e) {} try { sessionStorage.removeItem('oreumak-dev-on'); sessionStorage.removeItem('oreumak-re'); sessionStorage.setItem('oreumak-top', '1'); history.scrollRestoration = 'manual'; history.replaceState(null, '', location.pathname + location.search + '#today'); } catch (e) {} brkClear(); document.body.classList.remove('rdy'); scrollTo(0, 0); location.reload(); },
+  devoff() { for (const k of ['oreumak-dev-on', 'oreumak-dev', 'oreumak-wr-dev', 'ienpo-dev', 'ienlock-dev', 'oreumak-pl-dev']) try { localStorage.removeItem(k); } catch (e) {} try { sessionStorage.removeItem('oreumak-dev-on'); sessionStorage.removeItem('oreumak-re'); sessionStorage.setItem('oreumak-top', '1'); history.scrollRestoration = 'manual'; history.replaceState(null, '', location.pathname + location.search + '#today'); } catch (e) {} brkClear(); document.body.classList.remove('rdy'); scrollTo(0, 0); location.reload(); },
   devsub(v) { const a = v.split(','); if (!subsOk(a)) return; if (!S.cfg) S.cfg = { subs: a, cur: {}, tar: {}, adj: {}, ex: {}, deg: 'none', sem: 1 }; else S.cfg.subs = a; S.mx = null; S.hv = null; useSubs(); replan(); save(); ses = null; render(); },
   devpick(v) {
     if (!SUBJECTS[v]) return;
@@ -5313,10 +5314,10 @@ const ACT = {
     if (!FB.length) return go('today');
     const blocked = FB.find(needsReview);
     if (blocked) return reviewFirst(blocked.id, 'place');
-    ses = { k: 'place', step: 'intro', t0: Date.now() }; render(); scrollTo(0, 0);
+    ses = { k: 'place', step: 'intro', qs: [], i: 0, t0: Date.now() }; render(); scrollTo(0, 0);
   },
   plgo: v => plStart(v || 'mid'),
-  plretry() { ses = { k: 'place', step: 'intro', t0: Date.now() }; render(); scrollTo(0, 0); },
+  plretry() { ses = { k: 'place', step: 'intro', qs: [], i: 0, t0: Date.now() }; render(); scrollTo(0, 0); },
   base() { S.cfg.base = S.cfg.base ? 0 : 1; lapB('mb'); replan(); save(); if (view === 'units') go('today'); else render(); },
   ebase() { S.cfg.ebase = eb() ? 0 : 1; lapB('eb'); replan(); save(); if (view === 'units') go('today'); else { render(); app.querySelector('[data-a=ebase]')?.focus({ preventScroll: true }); } },
   gbase(v) { S.cfg.gb = { ...S.cfg.gb, [v]: bOn(v) ? 0 : 1 }; lapB('gb'); replan(); save(); if (view === 'units') go('today'); else { render(); app.querySelector(`[data-a=gbase][data-v=${v}]`)?.focus({ preventScroll: true }); } },
@@ -5502,7 +5503,7 @@ document.addEventListener('keydown', e => {
     if (ses.open && /^[1234]$/.test(e.key)) { e.preventDefault(); fcRate(+e.key - 1); return; }
     if (ses.open && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); fcRate(2); return; }
   }
-  if (!ses || document.querySelector('#lvp,#ptp,#fop') || ses.step === 'end' || !ses.qs[ses.i]?.c || e.metaKey || e.ctrlKey || !ses.open || !/^[123]$/.test(e.key)) return;
+  if (!ses || document.querySelector('#lvp,#ptp,#fop') || ses.step === 'end' || !(ses.qs && ses.qs[ses.i]?.c) || e.metaKey || e.ctrlKey || !ses.open || !/^[123]$/.test(e.key)) return;
   e.preventDefault(); rate(3 - e.key); // 1 알고 있음, 2 애매함, 3 잘 모르겠음
 });
 addEventListener('hashchange', () => { const h = location.hash.slice(1) === 'ratio' ? 'goal' : location.hash.slice(1); if ((TABS[h] || h === 'report') && S.cfg && h !== view) lvAsk(() => go(h), () => { try { history.replaceState(null, '', '#' + view); } catch (e) {} }); });
