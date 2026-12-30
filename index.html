@@ -27,7 +27,7 @@
 --math:light-dark(#1f57ad,#93bdf5);--econ:light-dark(#a3243a,#f09aa8);--biz:light-dark(#735600,#dcbb62);--tech:light-dark(#1f57ad,#93bdf5);--fm:light-dark(#6a3fa8,#c4a8f2);--chem:light-dark(#8a3d0a,#f0ac7d);--bio:light-dark(#1c6b3a,#86d3a0);--good:light-dark(#dcefe2,#1f4a37);--bad:light-dark(#fae5e1,#4d2b2c);
 --gb:light-dark(#fff,#191c23);--l1:light-dark(#2a5caa,#5b8fd6);--l2:light-dark(#a12a3a,#cf5a6c);--l3:light-dark(#8f7300,#b8922e);--gk:light-dark(#83919a,#6d818c);--g1:light-dark(#d5e2ef,#20394f);--g2:light-dark(#f0d8d5,#4a2f31);--g0:light-dark(#eef1f3,#1c2c35);--g3:light-dark(#bdd0e4,#2a4a66)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-.hero,nav,.top{--ink:#fff;--soft:#c9d1e6;--line:#5a6a94;--gk:#8b99bf;--math:#a9ccff;--econ:#ffb3bd;--biz:#f2d27c;--tech:#a9ccff;--fm:#d9c4ff;--chem:#ffc299;--bio:#a5ecba;--pri:#fff;--prt:#1d2b4f;--land:var(--sea);--fill:transparent;color:var(--ink)}
+.hero,nav,.top,#devbar{--ink:#fff;--soft:#c9d1e6;--line:#5a6a94;--gk:#8b99bf;--math:#a9ccff;--econ:#ffb3bd;--biz:#f2d27c;--tech:#a9ccff;--fm:#d9c4ff;--chem:#ffc299;--bio:#a5ecba;--pri:#fff;--prt:#1d2b4f;--land:var(--sea);--fill:transparent;color:var(--ink)}
 *{box-sizing:border-box;min-width:0}
 /* 제목은 도현체, 본문은 프리텐다드(460, 700 굵기). X는 드문 한글, IENSym은 본문에 없는 기호만 담아서 필요할 때만 받는다. 폰트 파일은 oreumak-tts/fonts.py로 만든다 */
 @font-face{font-family:IENTitle;src:url(fonts/head.woff2) format('woff2'),url(https://cdn.jsdelivr.net/npm/@kfonts/bm-dohyeon@0.2.1/BMDOHYEON_ttf.woff2) format('woff2');font-weight:100 900;font-display:swap}
@@ -86,11 +86,11 @@ nav .w,.lpx,.ps,.mx,.en .tt,.hq .tt,.mxq .tt{overflow-y:hidden;overscroll-behavi
 </head>
 <body>
 <style>
-nav{position:fixed;top:0;left:0;right:0;z-index:10;padding-top:var(--nt);background:var(--sea);border-bottom:1px solid var(--line)}body:has(#app>nav){padding-top:calc(var(--nt) + 53px)}body.lkd:has(#app>nav),body:has(#devbar):has(#app>nav){padding-top:var(--nt)}.lkd nav,body:has(#devbar) nav{position:sticky;top:var(--nt);padding-top:0}.lkd nav{top:calc(56px + var(--nt))}nav .w{display:flex;align-items:center;gap:4px;padding-top:6px}
+nav{position:fixed;top:0;left:0;right:0;z-index:10;padding-top:var(--nt);background:var(--sea);border-bottom:1px solid var(--line)}body:has(#app>nav){padding-top:calc(var(--nt) + 53px)}body.lkd:has(#app>nav){padding-top:var(--nt)}body:has(#devbar),body:has(#devbar):has(#app>nav){padding-top:0}.lkd nav{position:sticky;top:calc(56px + var(--nt));padding-top:0}body:has(#devbar) nav{position:relative;top:auto;padding-top:0;z-index:9}body:has(#devbar) .mxh{position:relative;top:auto;z-index:2}nav .w{display:flex;align-items:center;gap:4px;padding-top:6px}
 .nav-tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1 1 auto;min-width:0}.nav-tabs::-webkit-scrollbar{display:none}
 .brand{display:inline-flex;align-items:center;gap:8px;flex:0 0 auto;width:max-content;min-width:max-content;font-size:20px;font-weight:400;letter-spacing:0;white-space:nowrap;margin-right:14px;padding-bottom:3px;color:#fff}.brand img{display:block;width:26px;height:26px;border-radius:6px;flex:none}
 @media(max-width:1024px){.brand{font-size:18px;margin-right:8px}nav button{padding:0 11px}}
-@media(max-width:760px){body:has(#app>nav){padding-top:calc(var(--nt) + 94px)}body:has(#app>nav) .mxh{top:calc(var(--nt) + 94px)}nav .w{flex-wrap:wrap;gap:0;padding-top:6px}.brand{order:1;margin-right:auto;padding:4px 0 8px;font-size:19px}.brand img{width:28px;height:28px}nav .rfb{order:2}.nav-tabs{order:3;flex:1 0 100%;width:100%;border-top:1px solid rgba(255,255,255,.14)}.nav-tabs button{min-height:42px;padding:0 11px;font-size:15px}}
+@media(max-width:760px){body:has(#app>nav){padding-top:calc(var(--nt) + 94px)}body:has(#devbar):has(#app>nav){padding-top:0}body:has(#app>nav) .mxh{top:calc(var(--nt) + 94px)}body:has(#devbar) .mxh{top:auto}nav .w{flex-wrap:wrap;gap:0;padding-top:6px}.brand{order:1;margin-right:auto;padding:4px 0 8px;font-size:19px}.brand img{width:28px;height:28px}nav .rfb{order:2}.nav-tabs{order:3;flex:1 0 100%;width:100%;border-top:1px solid rgba(255,255,255,.14)}.nav-tabs button{min-height:42px;padding:0 11px;font-size:15px}}
 nav button{flex:none;min-height:46px;padding:0 14px;border:0;background:none;color:var(--soft);font-weight:550;border-bottom:4px solid transparent}nav button[aria-current=page]{color:#fff;border-color:#fff}
 .hero{background:var(--sea)}.hero .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px;align-items:center;padding-top:20px}
 .hero .gap{padding-block:14px 34px}
@@ -172,7 +172,7 @@ footer{border-top:1px solid var(--line);margin-top:28px}footer .w{padding-block:
    .p 지금 할 일 하나(진한 색), .b 보조(옅은 남색), .b.s 작은 것(옅은 회색), .q 글자만, .chip 고르는 것(알약), .sw 켜고 끄기. 색이 있는 상자 안에서는 흰 바탕에 얇은 그림자로 띄운다 */
 :root{--b1:light-dark(#e6eaf5,#29314b);--b2:light-dark(#eff1f6,#262a35);--b1h:light-dark(#d9dff0,#333d5d);--b2h:light-dark(#e3e6ee,#313644);--lift:none;--r:11px}
 .mock,.start,.sum,.mis,.hwx,.gset,.ppn,.nt2,.rem,.plan .now,.wdet,.ank-row{--b1:light-dark(#fff,#363d55);--b2:light-dark(#fff,#333845);--b1h:light-dark(#e6ecf8,#414965);--b2h:light-dark(#e8ecf4,#3c4252);--lift:0 0 0 1px light-dark(rgba(29,43,79,.16),rgba(255,255,255,.06)),0 1px 2px light-dark(rgba(29,43,79,.10),rgba(0,0,0,.3))}
-.hero,nav,.top{--b1:rgba(255,255,255,.13);--b2:rgba(255,255,255,.13);--b1h:rgba(255,255,255,.22);--b2h:rgba(255,255,255,.22);--lift:none}
+.hero,nav,.top,#devbar{--b1:rgba(255,255,255,.13);--b2:rgba(255,255,255,.13);--b1h:rgba(255,255,255,.22);--b2h:rgba(255,255,255,.22);--lift:none}
 .b,.chip{border:1.5px solid transparent;border-radius:var(--r);line-height:1.35;transition:background-color .14s,box-shadow .14s,transform .09s;-webkit-tap-highlight-color:transparent}
 .b{min-height:48px;padding:9px 20px;background:var(--b1);color:var(--pri);box-shadow:var(--lift);font-weight:650;letter-spacing:-.01em}
 .b.s{min-height:44px;padding:7px 15px;background:var(--b2);border-color:transparent;color:var(--ink);font-weight:600;font-size:16px}
@@ -259,6 +259,6 @@ body:not(.rdy){background:#1d2b4f}body:not(.rdy)>#app,body:not(.rdy)>footer{visi
 <script>window.IEN_PUSH = 'https://ien-mate.algak809.workers.dev';
 window.IEN_FB = { apiKey: 'AIzaSyCqtWuejvQ5fBoJHH47FMc65pDFlmTsPgk', authDomain: 'ien-mate-ee413.firebaseapp.com', projectId: 'ien-mate-ee413', storageBucket: 'ien-mate-ee413.firebasestorage.app', messagingSenderId: '300007042276', appId: '1:300007042276:web:86423cd9d877b92550d0f1' };</script>
 <script src="data.js?v=8115c717"></script>
-<script src="app.js?v=dfbda013"></script>
+<script src="app.js?v=d3bb04f6"></script>
 </body>
 </html>

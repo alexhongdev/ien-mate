@@ -3731,7 +3731,7 @@ document.addEventListener('click', e => {
 });
 const DEV_PRE = [['IM·경제·경영', ['math', 'econ', 'biz']], ['TM·FM·화학', ['tech', 'fm', 'chem']], ['TM·화학·생물', ['tech', 'chem', 'bio']], ['IM·화학·생물', ['math', 'chem', 'bio']]];
 const devNm = s => ({ math: 'IM', tech: 'TM', fm: 'FM' }[s] || SUBJECTS[s].ko.replace(/\(.*/, ''));
-const devBar = () => !devOn ? '' : `<div id="devbar" style="background:#1d2b4f;color:#fff;padding:8px 12px;font-size:13px;position:sticky;top:0;z-index:8;border-bottom:2px solid #f59e0b"><div class="w" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>DEV 모드 · 내 공부 기록 보호 중</b><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="b s" style="padding:4px 10px;font-size:12px;background:#ffd93b;color:#1d2b4f;border-color:#ffd93b;font-weight:700" data-a="devrep">성장 리포트 예시</button><button type="button" class="b s" style="padding:4px 10px;font-size:12px" data-a="devtog">${devOpen ? '도구 닫기' : '도구 열기'}</button><button type="button" class="b s" style="padding:4px 10px;font-size:12px;background:#ef4444;color:#fff;border:0" data-a="devoff">내 공부로 돌아가기</button></div></div>${!devOpen ? '' : `<div class="w" style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.2);display:grid;gap:8px"><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span style="opacity:.8">과목 프리셋:</span>${DEV_PRE.map(([t, a]) => `<button type="button" class="b s" style="padding:4px 8px;font-size:12px" data-a="devsub" data-v="${a.join(',')}">${t}</button>`).join('')}</div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span style="opacity:.8">개별 과목(3개):</span>${ALLS.map(s => `<button type="button" class="b s" style="padding:4px 8px;font-size:12px;${SK.includes(s) ? 'background:#f59e0b;color:#111;border-color:#f59e0b' : ''}" data-a="devpick" data-v="${s}">${devNm(s)}</button>`).join('')}</div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span style="opacity:.8">빠른 테스트:</span><button type="button" class="b s" style="padding:4px 8px;font-size:12px" data-a="devbrk" data-v="0">쉬는 시간 10초(팝업)</button><button type="button" class="b s" style="padding:4px 8px;font-size:12px" data-a="devbrk" data-v="1">단원 휴식 10초</button><button type="button" class="b s" style="padding:4px 8px;font-size:12px" data-a="devbrk" data-v="off">쉬는 시간 끄기</button><button type="button" class="b s" style="padding:4px 8px;font-size:12px" data-a="devrst">테스트 기록 초기화</button></div><div style="font-size:12px;opacity:.85">화면: ${esc(view)} · 과목: ${SK.join(', ')} · 알림: ${ntOn() ? '켜짐' : '꺼짐'} · 푸시서버: ${PU ? '연결됨' : '없음'}</div></div>`}</div>`;
+const devBar = () => !devOn ? '' : `<div id="devbar" style="background:#1d2b4f;color:#fff;padding:calc(8px + var(--nt)) 12px 8px;font-size:13px;position:sticky;top:0;z-index:11;border-bottom:2px solid #f59e0b"><div class="w" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>DEV 모드 · 내 공부 기록 보호 중</b><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="b s" style="padding:4px 10px;font-size:12px;background:#ffd93b;color:#1d2b4f;border-color:#ffd93b;font-weight:700" data-a="devrep">성장 리포트 예시</button><button type="button" class="b s" style="padding:4px 10px;font-size:12px" data-a="devtog">${devOpen ? '도구 닫기' : '도구 열기'}</button><button type="button" class="b s" style="padding:4px 10px;font-size:12px;background:#ef4444;color:#fff;border:0" data-a="devoff">내 공부로 돌아가기</button></div></div>${!devOpen ? '' : `<div class="w" style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.2);display:grid;gap:8px"><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span style="opacity:.8">과목 프리셋:</span>${DEV_PRE.map(([t, a]) => `<button type="button" class="b s" style="padding:4px 8px;font-size:12px" data-a="devsub" data-v="${a.join(',')}">${t}</button>`).join('')}</div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span style="opacity:.8">개별 과목(3개):</span>${ALLS.map(s => `<button type="button" class="b s" style="padding:4px 8px;font-size:12px;${SK.includes(s) ? 'background:#f59e0b;color:#111;border-color:#f59e0b' : ''}" data-a="devpick" data-v="${s}">${devNm(s)}</button>`).join('')}</div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span style="opacity:.8">빠른 테스트:</span><button type="button" class="b s" style="padding:4px 8px;font-size:12px" data-a="devbrk" data-v="0">쉬는 시간 10초(팝업)</button><button type="button" class="b s" style="padding:4px 8px;font-size:12px" data-a="devbrk" data-v="1">단원 휴식 10초</button><button type="button" class="b s" style="padding:4px 8px;font-size:12px" data-a="devbrk" data-v="off">쉬는 시간 끄기</button><button type="button" class="b s" style="padding:4px 8px;font-size:12px" data-a="devrst">테스트 기록 초기화</button></div><div style="font-size:12px;opacity:.85">화면: ${esc(view)} · 과목: ${SK.join(', ')} · 알림: ${ntOn() ? '켜짐' : '꺼짐'} · 푸시서버: ${PU ? '연결됨' : '없음'}</div></div>`}</div>`;
 const DEVACT = {
   devtog() { devOpen = devOpen ? 0 : 1; render(); },
   devoff() { for (const k of ['oreumak-dev-on', 'oreumak-dev', 'oreumak-wr-dev', 'ienpo-dev', 'ienlock-dev']) try { localStorage.removeItem(k); } catch (e) {} brkClear(); location.reload(); },
@@ -3758,7 +3758,10 @@ const DEVACT = {
   },
   devrep() {
     if (!S.cfg) { S.cfg = { subs: SK.slice(), cur: {}, tar: {}, adj: {}, ex: {}, deg: 'none', sem: 1 }; useSubs(); }
+    S.cfg.cur = S.cfg.cur || {}; S.cfg.tar = S.cfg.tar || {}; S.cfg.adj = S.cfg.adj || {}; S.cfg.ex = S.cfg.ex || {};
+    S.lk = null; lkm = null; S.mx = null; S.hv = null; devOpen = 0;
     S.born = day(-35);
+    S.units = {}; S.stat = {}; S.cards = {}; S.hq = {}; S.wr = {};
     S.mxh = []; S.tests = []; S.snaps = []; S.wrong = {}; S.hl = {}; S.pp = [];
     const profiles = [
       { cur: 'C', tar: 'A*', curve: [53, 58, 63, 68, 72], mock: [54, 64, 73], hand: [58, 70] },
@@ -3819,7 +3822,7 @@ const DEVACT = {
       // Writing checklists
       const ess = ESSAYS.filter(x => x.s === s).slice(0, 2);
       ess.forEach((x, ei) => {
-        S.wr[x.id] = { d: day(-10 + ei * 5), p: 1, ck: { 0: 1, 1: 1, 2: 1, 3: ei ? 1 : 0 } };
+        S.wr[x.id] = { d: day(-10 + ei * 5), p: 1, ck: ei ? [0, 1, 2, 3] : [0, 1, 2] };
       });
       // 5-week timeline snapshots
       snapDays.forEach((dd, si) => {
@@ -3827,7 +3830,7 @@ const DEVACT = {
         S.snaps.push({ d: day(dd), s, p, g: band(p), w: snapWhys[si] });
       });
     });
-    save(); repSub = 'all'; repPt = -1; go('report');
+    useSubs(); replan(); save(); repSub = 'all'; repPt = -1; go('report');
   },
   devrst() { for (const k of ['oreumak-dev', 'oreumak-wr-dev', 'ienpo-dev', 'ienlock-dev']) try { localStorage.removeItem(k); } catch (e) {} location.reload(); }
 };
@@ -3881,7 +3884,7 @@ if (!document.getElementById('anki-css')) {
   document.head.appendChild(st);
 }
 const TABS = { today: '오늘', review: '복습', units: '단원', words: '단어', mx: '모의고사', paper: '기출', write: '쓰기', graphs: '자료실', goal: '목표' };
-const nav = () => { const rv = revSplit(); return `<nav aria-label="메뉴"><div class="w"><b class="brand"><img src="icon.svg" alt="" width="26" height="26">IEN Mate</b><div class="nav-tabs">${Object.entries(TABS).filter(([k]) => k !== 'write' || ES().length).map(([k, t]) => `<button data-a="go" data-v="${k}"${(view === k || k === 'today' && /^(work|wguide|rec|fm|lock|lap)$/.test(view) || k === 'paper' && view === 'hand' || k === 'today' && /^(prep|how)$/.test(view) || k === 'review' && view === 'sum' || k === 'units' && view === 'hub') ? ' aria-current="page"' : ''}${k === 'review' && rv.n ? ` aria-label="복습 ${esc(rv.txt)}" title="${esc(rv.txt)}"` : ''}>${t}${k === 'review' && rv.n ? `<span class="rv-pc"> ${rv.s}</span><span class="rdot rv-mo" aria-hidden="true"></span>` : k === 'today' && wkRem().length ? '<span class="rdot" role="img" aria-label="과제 알림 있음"></span>' : ''}</button>`).join('')}</div><button class="rfb" data-a="refr" aria-label="새로고침" title="새로고침">${RFI}<span>새로고침</span></button></div></nav>`; };
+const nav = () => { const rv = revSplit(); return `<nav aria-label="메뉴"><div class="w"><b class="brand"><img src="icon.svg" alt="" width="26" height="26">IEN Mate</b><div class="nav-tabs">${Object.entries(TABS).filter(([k]) => k !== 'write' || ES().length).map(([k, t]) => `<button data-a="go" data-v="${k}"${(view === k || k === 'today' && /^(work|wguide|rec|fm|lock|lap)$/.test(view) || k === 'paper' && view === 'hand' || k === 'today' && /^(prep|how)$/.test(view) || k === 'review' && view === 'sum' || k === 'units' && view === 'hub' || k === 'goal' && view === 'report') ? ' aria-current="page"' : ''}${k === 'review' && rv.n ? ` aria-label="복습 ${esc(rv.txt)}" title="${esc(rv.txt)}"` : ''}>${t}${k === 'review' && rv.n ? `<span class="rv-pc"> ${rv.s}</span><span class="rdot rv-mo" aria-hidden="true"></span>` : k === 'today' && wkRem().length ? '<span class="rdot" role="img" aria-label="과제 알림 있음"></span>' : ''}</button>`).join('')}</div><button class="rfb" data-a="refr" aria-label="새로고침" title="새로고침">${RFI}<span>새로고침</span></button></div></nav>`; };
 const RFI = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5A8 8 0 1 0 18 17.3"/><path d="M20.5 5.5v6h-6"/></svg>';
 const sel = (id, v, a) => `<select id="${id}" name="${id}">${a.map(([k, t]) => `<option value="${esc(k)}"${k === v ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
 // 과목 세 개 고르기. sdr: 고르는 중인 목록. 세 개가 되면 바로 바뀐다
@@ -3910,14 +3913,14 @@ const repFamNm = s => repFam(s) === 'math' ? '수학' : repFam(s) === 'sci' ? '�
 
 function repCalc(s) {
   const c = S.cfg || { cur: {}, tar: {} };
-  const cur = c.cur[s] || 'C', tar = c.tar[s] || 'A', startPct = GR_MID[cur] ?? 55;
+  const cur = (c.cur && c.cur[s]) || 'C', tar = (c.tar && c.tar[s]) || 'A', startPct = GR_MID[cur] ?? 55;
   const fam = repFam(s);
   const U = UNITS.filter(u => u.s === s && u.sem);
   const doneU = U.filter(okd), progU = U.filter(u => !okd(u) && S.units[u.id]);
   const unitComp = U.length ? Math.round((doneU.length + progU.length * 0.45) / U.length * 100) : 0;
   const covPct = U.length ? Math.round((doneU.length + progU.length) / U.length * 100) : 0;
   const todayMs = new Date(day() + 'T00:00').getTime();
-  const ageDays = d => !d ? 30 : Math.max(0, Math.round((todayMs - new Date(d + 'T00:00').getTime()) / 864e5));
+  const ageDays = d => { if (!d || typeof d !== 'string') return 30; const ms = new Date(d + 'T00:00').getTime(); return isNaN(ms) ? 30 : Math.max(0, Math.round((todayMs - ms) / 864e5)); };
   const decay = d => { const a = ageDays(d); return a <= 14 ? 1 : a <= 30 ? 0.75 : 0.5; };
 
   // Accuracy & wrong traps
@@ -3952,11 +3955,11 @@ function repCalc(s) {
   for (const id of HQK()) {
     if (HQ[id].s !== s || !S.hq[id] || !S.hq[id].h?.length) continue;
     const M = Math.max(1, hsum(HQ[id]));
-    for (const [d, sc] of S.hq[id].h) hands.push({ id, t: HQ[id].t, d, p: Math.round(sc / M * 100), sc, M, w: 1.2, isPP: 0 });
+    for (const row of S.hq[id].h) { if (!Array.isArray(row)) continue; const [d, sc] = row; hands.push({ id, t: HQ[id].t, d: d || day(), p: Math.round((+sc || 0) / M * 100), sc: +sc || 0, M, w: 1.2, isPP: 0 }); }
   }
   for (const pp of (S.pp || [])) {
     if (pp.s !== s || !pp.qs?.length) continue;
-    const fm = pp.qs.filter(full);
+    const fm = pp.qs.filter(q => q && full(q));
     const M = fm.reduce((a, q) => a + q.m, 0), G = fm.reduce((a, q) => a + (+q.g || 0), 0);
     if (M > 0) { ppN++; hands.push({ id: '', t: pp.n || '실제 기출', d: pp.d || day(), p: Math.round(G / M * 100), sc: G, M, w: 2.0, isPP: 1 }); }
   }
@@ -4005,7 +4008,10 @@ function repCalc(s) {
     const w = S.wr?.[x.id];
     if (!w) continue;
     if (w.e || w.p || w.d) wrDone++;
-    if (w.ck && typeof w.ck === 'object') {
+    if (Array.isArray(w.ck)) {
+      const totCk = (typeof wSci === 'function' && wSci(x) && x.pt?.length) ? x.pt.length : ((typeof CK !== 'undefined' && (CK[x.kind] || CK.e)?.length) || 4);
+      if (w.ck.length) { wrCkSum += Math.min(100, w.ck.length / Math.max(1, totCk) * 100); wrCkN++; }
+    } else if (w.ck && typeof w.ck === 'object') {
       const vals = Object.values(w.ck);
       if (vals.length) { wrCkSum += vals.filter(Boolean).length / vals.length * 100; wrCkN++; }
     }
@@ -4101,7 +4107,7 @@ function repCalc(s) {
     mocks, mockPct, hands, handPct, handMissN,
     cTot, cOk, srsPct, vTot, vOk, vocabPct, weakVocab: weakVocab.slice(0, 5),
     gTot, gOk, graphPct, weakGraphs: weakGraphs.slice(0, 4),
-    ess, wrDone, wrPct, sigs, examN
+    ess, wrDone, wrPct, sigs, examN, mockW: Math.round(W.m * 100)
   };
 }
 function snapRec(s, why) {
@@ -4244,7 +4250,7 @@ function repActions(s, r) {
   }
   acts.push({
     t: `${SUBJECTS[s].ko} 취약 단원 모의고사 1회 보기`,
-    d: r.mocks.length ? `현재 모의고사 평균 ${r.mockPct}%. 실전 점수가 예상 성적의 40%를 차지해요.` : '모의고사를 1회만 봐도 예상 성적 신뢰도가 확 올라가요.',
+    d: r.mocks.length ? `현재 모의고사 평균 ${r.mockPct}%. 실전 점수가 예상 성적의 ${r.mockW}%를 차지해요.` : '모의고사를 1회만 봐도 예상 성적 신뢰도가 확 올라가요.',
     btn: '모의고사 시작', a: 'rep_mock', v: s
   });
   const fam = repFam(s);
@@ -4508,7 +4514,7 @@ function render() {
   if (!S.cfg) view = 'setup'; if (S.tm) swStop();
   if (S.cfg) { fmSync(); plan(); if (!ses && !S.lk && lkAuto()) view = 'lkhome'; }
   if (S.lk && !ses && !(view in LKV)) view = 'lkhome'; if (!S.lk && /^lk(home|paper|quit)$/.test(view)) view = 'today'; if (!S.lk && !ses && view !== 'lkend') lke = null;
-  if (!ses && S.cfg && view !== 'setup' && fmMiss().length && !syHold()) app.innerHTML = devBar() + '<main>' + fmGate() + '</main>';
+  if (!ses && S.cfg && view !== 'setup' && !(devOn && view === 'report') && fmMiss().length && !syHold()) app.innerHTML = devBar() + '<main>' + fmGate() + '</main>';
   else app.innerHTML = devBar() + (ses ? lkBar() + (S.lk ? V.session().replace('>그만하기<', '>다른 공부로<') : V.session()) : (S.lk ? lkBar() : S.cfg ? nav() : '') + '<main>' + V[view]() + '</main>');
   if(inlineRest()){
     if(ses?.k==='learn'&&ses.step==='end')restBar();
@@ -4534,7 +4540,7 @@ const ACT = {
   ptab() { ptOpen(); }, refr() { refr(); },
   rep_sub(v) { repSub = v; repPt = -1; render(); scrollTo(0, 0); },
   rep_pt(v) { repPt = +v; render(); },
-  rep_mock(v) { if (SK.includes(v)) hws = v; go('mx'); },
+  rep_mock(v) { if (SK.includes(v)) { mxo.s = v; mxo.m = 'weak'; } go('mx'); },
   rep_hand(v) { if (SK.includes(v)) hs = v; go('hand'); },
   rep_vocab(v) { wd.s = SK.includes(v) ? v : 'all'; wd.u = ''; go('words'); },
   rep_graph(v) { if (GRAPHS[v]) gsel = v; refT = 'g'; go('graphs'); },
