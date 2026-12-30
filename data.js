@@ -23284,7 +23284,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
 
 })();
 ;
-/* === ENG_FINAL_V9 ENG_AI_WRITE_V1: EAP & IELTS Complete + Leave Guard + Tab-Close Reset + Harvard Builder + Phrasebank + Daily Quest === */
+/* === ENG_FINAL_V10 ENG_AI_WRITE_V1 ENG_SPEECH_STT_V1 ENG_NATIVE_MP3_V1: EAP & IELTS Complete + Leave Guard + Tab-Close Reset + Harvard Builder + Phrasebank + Daily Quest === */
 (function () {
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -24295,6 +24295,37 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     } catch (e) { return false; }
   }
 
+  let activeAudio = null;
+  function stopAudioClean() {
+    if (activeAudio) {
+      try { activeAudio.pause(); activeAudio.currentTime = 0; } catch (e) {}
+      activeAudio = null;
+    }
+  }
+  function playNativeOrUK(audioId, text, rate) {
+    stopAudioClean();
+    try { if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+    if (!audioId || typeof Audio === 'undefined') return speakUK(text, rate);
+    try {
+      const a = new Audio(`./audio/eng/${encodeURIComponent(audioId)}.mp3`);
+      a.playbackRate = rate || 0.95;
+      activeAudio = a;
+      let fellBack = false;
+      const fallback = () => {
+        if (fellBack) return;
+        fellBack = true;
+        if (activeAudio === a) activeAudio = null;
+        speakUK(text, rate);
+      };
+      a.onerror = fallback;
+      const pr = a.play();
+      if (pr && typeof pr.catch === 'function') pr.catch(fallback);
+      return true;
+    } catch (e) {
+      return speakUK(text, rate);
+    }
+  }
+
 
   /* ---------- 3C. PHASE 3: AWL ACADEMIC WORD LIST + GOAL TRACKER ---------- */
   const AWL_WORDS = [
@@ -24783,6 +24814,45 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   let speakPart = 'p2', speakIdx = 0, speakShowExpr = false;
   let speakTimer = null;  // { phase: 'prep'|'speak', leftSec, running, tid }
   let recState = { recording: false, url: '', err: '', mr: null, stream: null, chunks: [] };
+  let sttState = { active: false, rec: null, finalTxt: '', interimTxt: '', startAt: 0, elapsedSec: 0, err: '', stats: null };
+  function analyzeSpeech(txt, elapsedSec) {
+    const clean = String(txt || '').trim();
+    const words = clean ? clean.split(/\s+/).filter(Boolean) : [];
+    const wc = words.length;
+    const sec = Math.max(1, Math.round(elapsedSec || 0));
+    const wpm = wc ? Math.round(wc / Math.max(sec / 60, 0.08)) : 0;
+    const fillerRe = /\b(um+|uh+|er+|erm+|ah+|like|you\s+know|basically|actually)\b/gi;
+    const fillers = [];
+    let m;
+    while ((m = fillerRe.exec(clean)) !== null) fillers.push(m[0].toLowerCase());
+    const uniq = new Set(words.map(w => w.toLowerCase().replace(/[^a-z']/g, '')).filter(Boolean)).size;
+    const uniqPct = wc ? Math.round((uniq / wc) * 100) : 0;
+    let paceTip = '조금 더 길게(최소 20초 이상) 말해 보면 정확한 유창성 속도를 잴 수 있어요.';
+    if (wc >= 15) {
+      if (wpm >= 120 && wpm <= 165) paceTip = 'IELTS Band 7.0+에 이상적인 자연스러운 말하기 속도예요!';
+      else if (wpm < 100) paceTip = '조금 느린 편이에요. 머뭇거림을 줄이고 문장을 이어 말하는 연습을 해 보세요.';
+      else if (wpm < 120) paceTip = '안정적이지만 살짝 여유로운 속도예요. Part 2에서는 조금만 더 매끄럽게 이어가 보세요.';
+      else paceTip = '조금 빠른 편이에요. 핵심 단어에 강세를 주며 발음 명료도를 챙겨 보세요.';
+    }
+    return { wc, sec, wpm, fillerCnt: fillers.length, fillers: [...new Set(fillers)].slice(0, 6), uniqPct, paceTip };
+  }
+  function stopSttClean(silent) {
+    if (sttState.rec) {
+      try { sttState.rec.onend = null; sttState.rec.onerror = null; sttState.rec.onresult = null; sttState.rec.stop(); } catch (e) {}
+      sttState.rec = null;
+    }
+    if (sttState.active && sttState.startAt) {
+      sttState.elapsedSec = Math.max(1, Math.round((Date.now() - sttState.startAt) / 1000));
+    }
+    sttState.active = false;
+    const combined = (sttState.finalTxt + ' ' + sttState.interimTxt).trim();
+    if (combined) {
+      sttState.finalTxt = combined;
+      sttState.interimTxt = '';
+      sttState.stats = analyzeSpeech(combined, sttState.elapsedSec);
+    }
+    if (silent) { sttState.err = ''; }
+  }
   // Phase 3: AWL flashcards & quiz state
   let awlSub = 'card'; // 'card' | 'quiz'
   let awlIdx = 0, awlOpen = false;
@@ -25973,6 +26043,8 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     stopPresTimer();
     stopVgTimer();
     stopRecClean(true);
+    stopSttClean(true);
+    stopAudioClean();
     try { if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
   }
 
@@ -26743,6 +26815,26 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
           <p class="sm mu">${recState.recording ? '🔴 녹음 중이에요... 말을 마친 뒤 중지를 누르면 바로 재생할 수 있어요.' : '녹음 파일은 서버로 전송되지 않고 내 기기 브라우저 안에서만 임시 재생돼요.'}</p>
           ${recState.err ? `<p class="sm" style="color:#b45309">⚠ ${esc(recState.err)}</p>` : ''}
           ${recState.url ? `<audio controls src="${recState.url}" style="width:100%;max-width:420px"></audio>` : ''}
+        </div>
+
+        <div class="gap" style="gap:8px;padding-top:10px;border-top:1px solid var(--ln,rgba(128,128,128,.16))">
+          <div class="row" style="gap:8px;align-items:center">
+            <button type="button" class="b ${sttState.active ? '' : 'p'}" data-a="eng" data-v="sstt">${sttState.active ? '⏹ 받아쓰기 중지 · WPM 분석' : '🗣 실시간 영어 받아쓰기 · WPM 측정'}</button>
+            ${(sttState.finalTxt || sttState.stats) && !sttState.active ? '<button type="button" class="b s" data-a="eng" data-v="ssttclear">결과 지우기</button>' : ''}
+          </div>
+          <p class="sm mu" style="margin:0">${sttState.active ? '🎤 영어로 말씀해 주세요! 크롬·엣지에서 실시간으로 받아적고 WPM과 말 더듬기(um/uh)를 자동 측정해요.' : '크롬·엣지 브라우저 내장 음성 인식(무료)으로 말하기 속도(WPM)·말 더듬기·발화 길이를 자동 분석해요.'}</p>
+          ${sttState.err ? `<p class="sm" style="margin:0;color:#b45309">⚠ ${esc(sttState.err)}</p>` : ''}
+          ${(sttState.active || sttState.finalTxt || sttState.interimTxt) ? `<div id="eng-stt-live" lang="en" style="padding:10px 12px;border-radius:10px;border:1px solid var(--ln,rgba(128,128,128,.25));min-height:48px;line-height:1.6;font-size:14.5px">${esc(sttState.finalTxt)}${sttState.interimTxt ? ` <span class="mu">${esc(sttState.interimTxt)}</span>` : (!sttState.finalTxt ? '<span class="mu">Listening in English...</span>' : '')}</div>` : ''}
+          ${sttState.stats && !sttState.active ? `<div class="gap" style="gap:8px;padding:10px 12px;border-radius:10px;border:1.5px solid rgba(99,102,241,.4);background:rgba(99,102,241,.05)">
+            <div class="eng-stats">
+              <div><b>${sttState.stats.wpm} WPM</b><span>분당 단어 수</span></div>
+              <div><b>${sttState.stats.sec}초</b><span>발화 길이</span></div>
+              <div><b>${sttState.stats.wc}단어</b><span>총 단어 수</span></div>
+              <div><b>${sttState.stats.fillerCnt}회</b><span>말 더듬기 (um/uh 등)</span></div>
+            </div>
+            <p class="sm" style="margin:0"><b>유창성 피드백:</b> ${esc(sttState.stats.paceTip)} (어휘 다양성 ${sttState.stats.uniqPct}%)</p>
+            ${sttState.stats.fillerCnt > 0 ? `<p class="sm mu" style="margin:0">감지된 습관어/말 더듬기: <code>${esc(sttState.stats.fillers.join(', '))}</code></p>` : '<p class="sm" style="margin:0;color:#15803d">✓ 불필요한 말 더듬기(um/uh/like)가 감지되지 않았어요!</p>'}
+          </div>` : ''}
         </div>
       </div>
 
@@ -27644,8 +27736,14 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (cmd === 'lsub') { stopTimer(); listenSub = parts[1] || 'dict'; listenRes = null; listenShowScript = false; lecPick = -1; renderFn(); return; }
     if (cmd === 'lrate') { listenRateManual = true; listenRate = parseFloat(parts[1]) || 0.95; renderFn(); return; }
     if (cmd === 'lplay') {
-      const txt = listenSub === 'dict' ? (listenItem || (listenItem = genListenItem())).script : EAP_LECTURES[lecIdx % EAP_LECTURES.length].script;
-      speakUK(txt, listenRate); return;
+      if (listenSub === 'dict') {
+        const it = listenItem || (listenItem = genListenItem());
+        speakUK(it.script, listenRate);
+      } else {
+        const lec = dynLec || EAP_LECTURES[lecIdx % EAP_LECTURES.length];
+        playNativeOrUK(dynLec ? null : lec.id, lec.script, listenRate);
+      }
+      return;
     }
     if (cmd === 'lnext') { stopTimer(); listenItem = genListenItem(); listenRes = null; listenShowScript = false; renderFn(); return; }
     if (cmd === 'lscript') { listenShowScript = !listenShowScript; renderFn(); return; }
@@ -27663,7 +27761,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (cmd === 'lecpick') {
       if (lecPick >= 0) return;
       lecPick = +parts[1];
-      const lec = EAP_LECTURES[lecIdx % EAP_LECTURES.length];
+      const lec = dynLec || EAP_LECTURES[lecIdx % EAP_LECTURES.length];
       ST.solved++; if (lecPick === lec.a) ST.right++;
       saveSt(); renderFn(); return;
     }
@@ -27723,6 +27821,69 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         renderFn();
       });
       return;
+    }
+    if (cmd === 'sstt') {
+      if (sttState.active) { stopSttClean(false); renderFn(); return; }
+      const SR = (typeof window !== 'undefined') && (window.SpeechRecognition || window.webkitSpeechRecognition);
+      if (!SR) {
+        sttState.err = '이 브라우저에서는 실시간 영어 받아쓰기(Web Speech API)를 지원하지 않아요. 크롬·엣지에서 무료로 사용할 수 있고, 위 🎙 녹음 기능은 지금 브라우저에서도 바로 쓸 수 있어요.';
+        renderFn(); return;
+      }
+      try {
+        stopSttClean(true);
+        const rec = new SR();
+        rec.lang = 'en-GB';
+        rec.continuous = true;
+        rec.interimResults = true;
+        sttState.rec = rec;
+        sttState.active = true;
+        sttState.finalTxt = '';
+        sttState.interimTxt = '';
+        sttState.startAt = Date.now();
+        sttState.elapsedSec = 0;
+        sttState.err = '';
+        sttState.stats = null;
+        rec.onresult = ev => {
+          let fin = sttState.finalTxt, intr = '';
+          for (let i = ev.resultIndex; i < ev.results.length; i++) {
+            const tr = ev.results[i][0]?.transcript || '';
+            if (ev.results[i].isFinal) fin = (fin + ' ' + tr).trim();
+            else intr = (intr + ' ' + tr).trim();
+          }
+          sttState.finalTxt = fin;
+          sttState.interimTxt = intr;
+          const box = document.getElementById('eng-stt-live');
+          if (box) box.innerHTML = `${esc(fin)}${intr ? ` <span class="mu">${esc(intr)}</span>` : ''}`;
+        };
+        rec.onerror = ev => {
+          const code = ev?.error || '';
+          sttState.err = code === 'not-allowed'
+            ? '마이크 권한이 거부됐어요. 브라우저 주소창에서 마이크 권한을 허용해 주세요.'
+            : code === 'no-speech'
+              ? '음성이 감지되지 않았어요. 마이크 가까이에서 영어로 말해 보세요.'
+              : '음성 인식 중 일시적인 오류가 발생했어요. 다시 시도해 주세요.';
+          stopSttClean(false);
+          renderFn();
+        };
+        rec.onend = () => {
+          if (sttState.active) {
+            stopSttClean(false);
+            renderFn();
+          }
+        };
+        rec.start();
+        renderFn();
+      } catch (e) {
+        sttState.active = false;
+        sttState.err = '실시간 음성 인식을 시작하지 못했어요. 크롬·엣지 브라우저에서 다시 시도해 주세요.';
+        renderFn();
+      }
+      return;
+    }
+    if (cmd === 'ssttclear') {
+      stopSttClean(true);
+      sttState.finalTxt = ''; sttState.interimTxt = ''; sttState.stats = null; sttState.err = '';
+      renderFn(); return;
     }
     /* --- Phase 3: AWL & Goal actions --- */
     if (cmd === 'awl') { stopTimer(); setMode('awl'); awlSub = parts[1] || 'card'; awlOpen = false; if (awlSub === 'quiz') awlQuiz = mkAwlQuiz(); saveSt(); renderFn(); scrollTo(0, 0); return; }
@@ -27943,7 +28104,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (cmd === 'vgsubmit') { finishVgExam(); renderFn(); scrollTo(0, 0); return; }
     if (cmd === 'fmstart') { startFullMock(parts[1] || 'full4', renderFn); renderFn(); scrollTo(0, 0); return; }
     if (cmd === 'fmlplay') { const it = fullMock?.data?.lItems?.[+parts[1]]; if (it) speakUK(it.script, 0.96); return; }
-    if (cmd === 'fmlecplay') { const lc = fullMock?.data?.lecs?.[+parts[1]]; if (lc) speakUK(lc.script, 0.94); return; }
+    if (cmd === 'fmlecplay') { const lc = fullMock?.data?.lecs?.[+parts[1]]; if (lc) playNativeOrUK(lc.id && /^lec\d+$/.test(lc.id) ? lc.id : null, lc.script, 0.94); return; }
     if (cmd === 'fmlecpick') { if (fullMock) { fullMock.ans.lLec[+parts[1]] = +parts[2]; const y = window.scrollY; renderFn(); window.scrollTo(0, y); } return; }
     if (cmd === 'fmrpick') { if (fullMock) { fullMock.ans.rPick[parts[1]] = +parts[2]; const y = window.scrollY; renderFn(); window.scrollTo(0, y); } return; }
     if (cmd === 'fmeappick') { if (fullMock) { fullMock.ans.eapPick[+parts[1]] = +parts[2]; const y = window.scrollY; renderFn(); window.scrollTo(0, y); } return; }
