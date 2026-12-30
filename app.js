@@ -800,7 +800,7 @@ function startTest(s, n, idx = -1) { // 여러 단원을 섞어 푸는 점검. �
   });
 }
 // 도형과 그래프 문제만 모아서 8개. 고른 수학 과목과 기초에서 덜 푼 단원부터 섞는다
-/* === GEO_GRAPH_V2 (+12 dynamic SVG geometry & graph generators) === */
+/* === GEO_GRAPH_V2_FIXED (+12 dynamic SVG geometry & graph generators) === */
 (function () {
   if (typeof GEN === 'undefined' || typeof GEO === 'undefined' || typeof GKD === 'undefined') return;
   const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -816,20 +816,22 @@ function startTest(s, n, idx = -1) { // 여러 단원을 섞어 푸는 점검. �
     `<line class="gg ax" x1="16" y1="${oy}" x2="${w - 14}" y2="${oy}"/><line class="gg ax" x1="${ox}" y1="14" x2="${ox}" y2="${h - 14}"/><text x="${w - 20}" y="${oy - 6}" class="sy it">x</text><text x="${ox + 7}" y="22" class="sy it">y</text><text x="${ox - 12}" y="${oy + 14}" class="sm">O</text>`;
 
   const NEW_GEO = {
-    /* ===== 도형 (shape) +6 ===== */
+    /* ===== 평면도형 (plane) +5, 입체도형 (solid) +1 ===== */
     g_sector: () => {
       const r = ri(4, 10), th = pk([0.5, 0.8, 1.2, 1.5, 2.0]);
       const askArea = Math.random() < 0.5;
       const ans = askArea ? +(0.5 * r * r * th).toFixed(2) : +(r * th).toFixed(2);
+      const unit = askArea ? ' cm²' : ' cm';
       const cx = 110, cy = 150, R = 95, x2 = (cx + R * Math.cos(-th)).toFixed(1), y2 = (cy + R * Math.sin(-th)).toFixed(1);
       const svg = svgWrap(`<path class="gs sh" d="M${cx},${cy} L${cx + R},${cy} A${R},${R} 0 0,0 ${x2},${y2} Z"/><text x="${cx + 42}" y="${cy + 16}" class="gv">r = ${r} cm</text><text x="${cx + 26}" y="${cy - 18}" class="gv">${th} rad</text>`);
+      const ds = askArea
+        ? [`${+(r * r * th).toFixed(2)}${unit}`, `${+(r * th).toFixed(2)}${unit}`, `${+(0.5 * r * th).toFixed(2)}${unit}`, `${+(ans + r).toFixed(2)}${unit}`, `${+(ans + 2).toFixed(2)}${unit}`]
+        : [`${+(0.5 * r * r * th).toFixed(2)}${unit}`, `${+(2 * r * th).toFixed(2)}${unit}`, `${+(r + th).toFixed(2)}${unit}`, `${+(ans + 2).toFixed(2)}${unit}`, `${+(ans + r).toFixed(2)}${unit}`];
       return {
         q: `A sector of a circle has radius ${r} cm and angle ${th} rad. Find the ${askArea ? 'area (cm²)' : 'arc length (cm)'}.${svg}`,
         ko: `반지름 ${r} cm, 중심각 ${th} rad인 부채꼴의 ${askArea ? '넓이(cm²)' : '호의 길이(cm)'}를 구하세요.`,
         how: askArea ? `A = ½ r²θ = ½ × ${r}² × ${th} = ${ans} cm²` : `s = rθ = ${r} × ${th} = ${ans} cm`,
-        opts: mkO(`${ans}${askArea ? ' cm²' : ' cm'}`, askArea
-          ? [`${+(r * r * th).toFixed(2)} cm²`, `${+(r * th).toFixed(2)} cm²`, `${+(0.5 * r * th).toFixed(2)} cm²`]
-          : [`${+(0.5 * r * r * th).toFixed(2)} cm`, `${+(2 * r * th).toFixed(2)} cm`, `${+(r + th).toFixed(2)} cm`])
+        opts: mkO(`${ans}${unit}`, ds)
       };
     },
     g_sine: () => {
@@ -841,7 +843,7 @@ function startTest(s, n, idx = -1) { // 여러 단원을 섞어 푸는 점검. �
         q: `Find the exact area of the triangle shown (sides ${a} cm and ${b} cm, included angle ${deg}°).${svg}`,
         ko: `두 변이 ${a} cm, ${b} cm이고 끼인각이 ${deg}°인 삼각형의 넓이를 구하세요.`,
         how: `Area = ½ ab sin C = ½ × ${a} × ${b} × ${txtS} = ${area} cm²`,
-        opts: mkO(`${area} cm²`, [`${a * b} cm²`, `${+(a * b * sinV).toFixed(1)} cm²`, `${+(0.5 * a * b).toFixed(1) === area ? area + 4 : +(0.5 * a * b).toFixed(1)} cm²`])
+        opts: mkO(`${area} cm²`, [`${a * b} cm²`, `${+(a * b * sinV).toFixed(1)} cm²`, `${+(0.5 * a * b).toFixed(1)} cm²`, `${area + 4} cm²`, `${area + 6} cm²`])
       };
     },
     g_circle: () => {
@@ -851,7 +853,7 @@ function startTest(s, n, idx = -1) { // 여러 단원을 섞어 푸는 점검. �
         q: `A tangent from an external point P touches a circle of radius ${r} cm. The distance from P to the centre is ${d} cm. Find tangent length t.${svg}`,
         ko: `반지름 ${r} cm인 원의 중심에서 거리 ${d} cm 떨어진 외부 점 P에서 그은 접선 길이 t를 구하세요.`,
         how: `접선과 반지름은 수직(90°) ⇒ t = √(${d}² − ${r}²) = √${d * d - r * r} = ${t} cm`,
-        opts: mkO(`${t} cm`, [`${d - r} cm`, `${d + r} cm`, `${t + 2} cm`])
+        opts: mkO(`${t} cm`, [`${d - r} cm`, `${d + r} cm`, `${t + 2} cm`, `${t + 3} cm`])
       };
     },
     g_trap: () => {
@@ -862,7 +864,7 @@ function startTest(s, n, idx = -1) { // 여러 단원을 섞어 푸는 점검. �
         q: `Calculate the area of the trapezium with parallel sides ${a} cm and ${b} cm and height ${h} cm.${svg}`,
         ko: `윗변 ${a} cm, 아랫변 ${b} cm, 높이 ${h} cm인 사다리꼴의 넓이를 구하세요.`,
         how: `Area = ½(a + b)h = ½(${a} + ${b}) × ${h} = ${area} cm²`,
-        opts: mkO(`${area} cm²`, [`${(a + b) * h} cm²`, `${a * h} cm²`, `${b * h} cm²`])
+        opts: mkO(`${area} cm²`, [`${(a + b) * h} cm²`, `${a * h} cm²`, `${b * h} cm²`, `${area + h} cm²`])
       };
     },
     g_prism: () => {
@@ -873,7 +875,7 @@ function startTest(s, n, idx = -1) { // 여러 단원을 섞어 푸는 점검. �
         q: `Find the exact volume (in terms of π) of the cylinder with radius ${r} cm and height ${h} cm.${svg}`,
         ko: `반지름 ${r} cm, 높이 ${h} cm인 원기둥의 부피를 π로 나타내세요.`,
         how: `V = πr²h = π × ${r}² × ${h} = ${vol}π cm³`,
-        opts: mkO(`${vol}π cm³`, [`${2 * r * h}π cm³`, `${r * h}π cm³`, `${2 * vol}π cm³`])
+        opts: mkO(`${vol}π cm³`, [`${2 * r * h}π cm³`, `${r * h}π cm³`, `${2 * vol}π cm³`, `${(r + 1) * (r + 1) * h}π cm³`])
       };
     },
     g_chord: () => {
@@ -884,7 +886,7 @@ function startTest(s, n, idx = -1) { // 여러 단원을 섞어 푸는 점검. �
         q: `A chord AB lies at perpendicular distance ${d} cm from the centre of a circle of radius ${r} cm. Find the full length of chord AB.${svg}`,
         ko: `반지름 ${r} cm인 원에서 중심과 수직거리가 ${d} cm인 현 AB의 전체 길이를 구하세요.`,
         how: `현의 절반 = √(${r}² − ${d}²) = ${half} cm ⇒ 전체 현 길이 AB = 2 × ${half} = ${chord} cm`,
-        opts: mkO(`${chord} cm`, [`${half} cm`, `${r - d} cm`, `${chord + 2} cm`])
+        opts: mkO(`${chord} cm`, [`${half} cm`, `${r - d} cm`, `${chord + 2} cm`, `${chord + 4} cm`])
       };
     },
 
@@ -918,11 +920,17 @@ function startTest(s, n, idx = -1) { // 여러 단원을 섞어 푸는 점검. �
       const svg = svgWrap(`${axes(ox, oy)}<line class="ln dem" x1="${ox + x1 * sc}" y1="${oy - y1 * sc}" x2="${ox + x2 * sc}" y2="${oy - y2 * sc}"/><circle class="pt" cx="${ox}" cy="${oy - c * sc}" r="4"/><circle class="pt" cx="${ox + sc}" cy="${oy - (m + c) * sc}" r="4"/><text x="${ox + 7}" y="${oy - c * sc + 4}" class="gv">(0, ${c})</text><text x="${ox + sc + 6}" y="${oy - (m + c) * sc + 4}" class="gv">(1, ${m + c})</text>`);
       const mTxt = m === 1 ? 'x' : m === -1 ? '−x' : `${m}x`;
       const cTxt = c > 0 ? ` + ${c}` : ` − ${Math.abs(c)}`;
+      const cSw = c === 1 ? 'x' : c === -1 ? '−x' : `${c}x`;
       return {
         q: `A straight line passes through (0, ${c}) and (1, ${m + c}) as shown. Find its equation.${svg}`,
         ko: `두 점 (0, ${c})와 (1, ${m + c})를 지나는 직선의 방정식을 구하세요.`,
         how: `기울기 m = (${m + c} − ${c}) / (1 − 0) = ${m}, y절편 c = ${c} ⇒ y = ${mTxt}${cTxt}`,
-        opts: mkO(`y = ${mTxt}${cTxt}`, [`y = ${-m === 1 ? 'x' : -m === -1 ? '−x' : (-m) + 'x'}${cTxt}`, `y = ${mTxt}${c > 0 ? ' − ' + c : ' + ' + Math.abs(c)}`, `y = ${c}x ${m >= 0 ? '+ ' + m : '− ' + Math.abs(m)}`])
+        opts: mkO(`y = ${mTxt}${cTxt}`, [
+          `y = ${-m === 1 ? 'x' : -m === -1 ? '−x' : (-m) + 'x'}${cTxt}`,
+          `y = ${mTxt}${c > 0 ? ' − ' + c : ' + ' + Math.abs(c)}`,
+          `y = ${cSw} ${m >= 0 ? '+ ' + m : '− ' + Math.abs(m)}`,
+          `y = ${mTxt}${c > 0 ? ' + ' + (c + 2) : ' − ' + (Math.abs(c) + 2)}`
+        ])
       };
     },
     g_area: () => {
@@ -934,12 +942,14 @@ function startTest(s, n, idx = -1) { // 여러 단원을 섞어 푸는 점검. �
         q: `Find the shaded area under y = ${a === 1 ? '' : a}x + ${b} between x = 0 and x = ${u}.${svg}`,
         ko: `x = 0부터 x = ${u}까지 직선 y = ${a === 1 ? '' : a}x + ${b} 아래 색칠된 넓이를 구하세요.`,
         how: `∫₀^${u} (${a === 1 ? '' : a}x + ${b}) dx = ½(${y0} + ${yu}) × ${u} = ${area}`,
-        opts: mkO(`${area}`, [`${yu * u}`, `${y0 * u}`, `${area + u}`])
+        opts: mkO(`${area}`, [`${yu * u}`, `${y0 * u}`, `${area + u}`, `${area + 4}`, `${Math.max(1, area - 2)}`])
       };
     },
     g_trig: () => {
       const A = pk([2, 3, 4]), B = pk([1, 2, 3]);
       const period = B === 1 ? '360°' : B === 2 ? '180°' : '120°';
+      const altA = A === B ? A + 1 : B;
+      const altP = B === 1 ? '180°' : `${360 * B}°`;
       const ox = 40, oy = 100;
       let pts = [];
       for (let x = 0; x <= 230; x += 4) {
@@ -951,7 +961,7 @@ function startTest(s, n, idx = -1) { // 여러 단원을 섞어 푸는 점검. �
         q: `The graph shows y = ${A} sin(${B === 1 ? '' : B}x) for 0° ≤ x ≤ 360°. State its amplitude and period.${svg}`,
         ko: `그래프 y = ${A} sin(${B === 1 ? '' : B}x)의 진폭과 주기를 고르세요.`,
         how: `진폭 = |${A}| = ${A}, 주기 = 360° / ${B} = ${period}`,
-        opts: mkO(`진폭 ${A}, 주기 ${period}`, [`진폭 ${B}, 주기 ${period}`, `진폭 ${A}, 주기 ${360 * B}°`, `진폭 ${2 * A}, 주기 ${period}`])
+        opts: mkO(`진폭 ${A}, 주기 ${period}`, [`진폭 ${altA}, 주기 ${period}`, `진폭 ${A}, 주기 ${altP}`, `진폭 ${2 * A}, 주기 ${period}`, `진폭 ${A + 1}, 주기 ${altP}`])
       };
     },
     g_exp: () => {
@@ -967,7 +977,7 @@ function startTest(s, n, idx = -1) { // 여러 단원을 섞어 푸는 점검. �
         q: `An exponential curve y = a · bˣ passes through (0, ${a}) and (1, ${a * b}). Find a and b.${svg}`,
         ko: `지수곡선 y = a · bˣ가 (0, ${a})와 (1, ${a * b})를 지날 때 a와 b를 구하세요.`,
         how: `x = 0에서 y = a = ${a}; x = 1에서 ${a}b = ${a * b} ⇒ b = ${b}`,
-        opts: mkO(`a = ${a}, b = ${b}`, [`a = ${b}, b = ${a}`, `a = ${a}, b = ${a * b}`, `a = 1, b = ${a * b}`])
+        opts: mkO(`a = ${a}, b = ${b}`, [a === b ? `a = ${a + 1}, b = ${b}` : `a = ${b}, b = ${a}`, `a = ${a}, b = ${a * b}`, `a = 1, b = ${a * b}`, `a = ${a}, b = ${b + 1}`])
       };
     },
     g_trans: () => {
@@ -996,21 +1006,37 @@ function startTest(s, n, idx = -1) { // 여러 단원을 섞어 푸는 점검. �
   };
 
   Object.assign(GEN, NEW_GEO);
-  const reg = (u, kind, names) => {
-    if (!BY[u]) return;
-    GEO[u] = [...new Set([...(GEO[u] || []), ...names])];
-    GKD[kind] = GKD[kind] || {};
-    GKD[kind][u] = [...new Set([...(GKD[kind][u] || []), ...names])];
-    BY[u].gen = [...new Set([...(BY[u].gen || []), ...names])];
+  // 기초 단원(sem === 0, 예: f1 음수와 계산 순서)에는 절대 넣지 않고, 주제에 맞는 정규 수학 단원 + GKD(plane/solid/graph)에만 등록한다.
+  const mathUnits = (typeof ALLU !== 'undefined' ? ALLU : Object.values(BY)).filter(u => u && u.sem > 0 && /^(math|tech|fm)$/.test(u.s));
+  const findU = (re, kind) => {
+    const hit = mathUnits.find(u => re.test((u.en || '') + ' ' + (u.t || '')));
+    if (hit) return hit.id;
+    const pool = Object.keys(GKD[kind] || {}).filter(id => BY[id] && BY[id].sem > 0);
+    return pool[0] || (mathUnits[0] && mathUnits[0].id) || '';
   };
-  const shapes = ['g_sector', 'g_sine', 'g_circle', 'g_trap', 'g_prism', 'g_chord'];
-  const graphs = ['g_quad', 'g_grad', 'g_area', 'g_trig', 'g_exp', 'g_trans'];
-  for (const u of ['m1', 'm8', 't1', 'f1']) if (BY[u]) { reg(u, 'shape', shapes); break; }
-  for (const u of ['m4', 'm1', 't1', 'f1']) if (BY[u]) { reg(u, 'graph', graphs); break; }
-  if (BY['t1']) { reg('t1', 'shape', shapes); reg('t1', 'graph', graphs); }
-  if (BY['f1']) { reg('f1', 'shape', shapes); reg('f1', 'graph', graphs); }
+  const reg = (u, kind, name) => {
+    if (!u || !BY[u] || !BY[u].sem) return;
+    GEO[u] = [...new Set([...(GEO[u] || []), name])];
+    GKD[kind] = GKD[kind] || {};
+    GKD[kind][u] = [...new Set([...(GKD[kind][u] || []), name])];
+    BY[u].gen = [...new Set([...(BY[u].gen || []), name])];
+  };
+  const mapList = [
+    ['g_sector', 'plane', /radian|sector|circle|호도|부채꼴|원/i],
+    ['g_sine',   'plane', /trig|sine|triangle|삼각/i],
+    ['g_circle', 'plane', /circle|tangent|원/i],
+    ['g_trap',   'plane', /area|trapez|integr|넓이|적분/i],
+    ['g_chord',  'plane', /circle|chord|원/i],
+    ['g_prism',  'solid', /volume|solid|mensur|부피|입체|기둥/i],
+    ['g_quad',   'graph', /quadrat|parabol|이차/i],
+    ['g_grad',   'graph', /straight|line|coord|직선|좌표/i],
+    ['g_area',   'graph', /integr|area|적분/i],
+    ['g_trig',   'graph', /trig|삼각/i],
+    ['g_exp',    'graph', /expon|log|지수|로그/i],
+    ['g_trans',  'graph', /transform|curve|graph|변환|그래프/i],
+  ];
+  for (const [name, kind, re] of mapList) reg(findU(re, kind), kind, name);
 })();
-
 const geoU = () => Object.keys(GEO).filter(u => ACTU.has(u) && inR({ sem: BY[u].sem || 1 })).sort((a, b) => BY[a].sem - BY[b].sem || UNITS.indexOf(BY[a]) - UNITS.indexOf(BY[b])); // 배우는 순서대로. 기초가 먼저
 const geoK = k => GKD[k] ? Object.keys(GKD[k]).filter(u => ACTU.has(u) && inR({ sem: BY[u].sem || 1 })) : [];
 function startGeo(k) {
