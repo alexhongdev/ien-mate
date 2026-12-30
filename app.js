@@ -92,8 +92,10 @@ function svNote() {
   note(sv.st === 'cloud' ? `기록이 온라인에 저장돼 있어요${sv.at ? ` (${hm(new Date(sv.at))})` : ''}.${FBK ? ' 같은 구글 계정이면 다른 기기에서도 이어서 할 수 있어요.' : ''}` : sv.st === 'wait' ? '이 기기에는 저장했어요. 온라인에는 연결되는 대로 저절로 저장할게요.' : sv.bad ? '이 브라우저가 저장을 막고 있어요. 시크릿 창이면 일반 창에서 열어 주세요.' : WEB ? '기록은 이 기기에 저절로 저장돼요.' : '기록은 이 기기의 브라우저에만 저장돼요. 기록을 남기려면 새 주소(alexhongdev.github.io/ien-mate)에서 공부하세요.');
   const e = document.getElementById('svs'); if (e) e.innerHTML = svSt(); const q = document.getElementById('sva'); if (q) q.textContent = svAt();
 }
+const tabMark = () => { try { if (S.mx) sessionStorage.setItem('oreumak-mx-live', '1'); else sessionStorage.removeItem('oreumak-mx-live'); if (S.hv) sessionStorage.setItem('oreumak-hv-live', '1'); else sessionStorage.removeItem('oreumak-hv-live'); } catch (e) {} };
 function save() {
   if (gone) return;
+  tabMark();
   if (devOn) { S.rev = Math.max(Date.now(), S.rev + 1); sv.bad = LS(DEV_S, S) ? 0 : 1; return; }
   if (S._devDemo) return;
   own(S); stamp(); S.rev = Math.max(Date.now(), S.rev + 1); sv.bad = LS('oreumak', S) ? 0 : 1; mirror(); bakAuto(); ntSoon();
@@ -4845,7 +4847,7 @@ hot?.snapshot?.(() => ({ wv, wr, view, ses, gsel, gi, wd, form: ses && document.
 const boot = async d => {
   try {
     try { const r = JSON.parse(sessionStorage.getItem('oreumak-re')); sessionStorage.removeItem('oreumak-re'); if (r && !d && Date.now() - r.t < 6e4) d = r; } catch (e) {} // 새로고침하기 전에 보던 화면으로
-    useSubs(); await load(); d = d || {};
+    useSubs(); await load(); { let tr = 0; try { if (S.mx && !sessionStorage.getItem('oreumak-mx-live')) { S.mx = null; tr = 1; } if (S.hv && !sessionStorage.getItem('oreumak-hv-live')) { S.hv = null; tr = 1; } } catch (e) {} if (tr) save(); } d = d || {};
     const h0 = location.hash.slice(1) === 'ratio' ? 'goal' : location.hash.slice(1); if ((TABS[h0] || h0 === 'report') && (h0 !== 'write' || ES().length)) { view = h0; if (location.hash === '#ratio') try { history.replaceState(null, '', '#goal'); } catch (e) {} }
     if (S.cfg && d.view && V[d.view]) view = d.view;
     if (GRAPHS[d.gsel]) gsel = d.gsel; if (d.gi) gi = d.gi; if (d.wd) wd = Object.assign(wd, d.wd); if (S.cfg && d.ses) ses = d.ses; if (d.wr && (!d.wr.id || WR[d.wr.id])) wr = Object.assign(wr, d.wr);
