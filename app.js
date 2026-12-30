@@ -4069,8 +4069,9 @@ document.addEventListener('click', e => {
   if (!e.target.closest?.('.brand,.byl,footer .w>p:first-child')) return;
   const T = Date.now(); if (T - devTapT > 3000) devTap = 0; devTapT = T;
   if (++devTap < 5) return; devTap = 0;
-  if (devOn) { devOpen = devOpen ? 0 : 1; render(); return; }
-  try { const r = LS('oreumak'); LS('oreumak-dev', r && r.v ? cp(r) : cp(S)); sessionStorage.setItem('oreumak-dev-on', '1'); localStorage.removeItem('oreumak-dev-on'); } catch (e) {}
+  /* === DEV_SCROLL_TOP_FIX === */
+  if (devOn) { devOpen = devOpen ? 0 : 1; render(); if (devOpen) scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  try { const r = LS('oreumak'); LS('oreumak-dev', r && r.v ? cp(r) : cp(S)); sessionStorage.setItem('oreumak-dev-on', '1'); sessionStorage.setItem('oreumak-top', '1'); localStorage.removeItem('oreumak-dev-on'); } catch (e) {}
   location.reload();
 });
 const DEV_PRE = [['IM·경제·경영', ['math', 'econ', 'biz']], ['TM·FM·화학', ['tech', 'fm', 'chem']], ['TM·화학·생물', ['tech', 'chem', 'bio']], ['IM·화학·생물', ['math', 'chem', 'bio']]];
@@ -5208,7 +5209,7 @@ const boot = async d => {
     if (GRAPHS[d.gsel]) gsel = d.gsel; if (d.gi) gi = d.gi; if (d.wd) wd = Object.assign(wd, d.wd); if (S.cfg && d.ses) ses = d.ses; if (d.wr && (!d.wr.id || WR[d.wr.id])) wr = Object.assign(wr, d.wr);
     if (d.wv) wv = Object.assign(wv, d.wv);
     if (S.cfg) lkLoad(); lkRdy = 1; render();
-    try { if (sessionStorage.getItem('oreumak-top')) { sessionStorage.removeItem('oreumak-top'); scrollTo(0, 0); requestAnimationFrame(() => scrollTo(0, 0)); } } catch (e) {}
+    try { if (sessionStorage.getItem('oreumak-top')) { sessionStorage.removeItem('oreumak-top'); scrollTo(0, 0); requestAnimationFrame(() => scrollTo(0, 0)); setTimeout(() => scrollTo(0, 0), 80); } } catch (e) {}
   } catch (e) {
     console.error('boot error:', e);
     app.innerHTML = `<section class="w gap" style="padding:32px 16px;gap:14px"><h1>화면을 여는 중 오류가 났어요</h1><p class="mu">${esc(e?.message || String(e))}</p><div class="row">${devOn ? '<button type="button" class="b p" onclick="try{sessionStorage.removeItem(&#39;oreumak-dev-on&#39;);}catch(e){}localStorage.removeItem(&#39;oreumak-dev-on&#39;);localStorage.removeItem(&#39;oreumak-dev&#39;);location.reload()">DEV 모드 끄고 다시 열기</button>' : ''}<button type="button" class="b" onclick="try{sessionStorage.removeItem('oreumak-re');history.replaceState(null,'',location.pathname+location.search);}catch(e){}location.reload()">다시 열기</button></div></section>`;
