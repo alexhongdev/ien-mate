@@ -644,6 +644,109 @@ footer{
 footer .w{padding-block:28px 48px}
 footer details summary{font-weight:600;color:var(--ink)}
 
+/* === IEN_STUDY_V2 === */
+/* Cohesive Study, Concept Roadmap, Quiz Progress & Active-Recall styling across all 7 subjects */
+.stp{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--rc);
+  padding:22px 24px;
+  box-shadow:var(--card-sh);
+}
+@media(max-width:520px){.stp{padding:18px 16px}}
+.cmap{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--rc);
+  padding:16px 18px;
+  box-shadow:var(--card-sh);
+  gap:10px;
+}
+.cmap .chip{
+  min-height:34px;
+  padding:4px 12px;
+  font-size:13.5px;
+  border-radius:999px;
+}
+.cmap .chip.on{
+  background:color-mix(in srgb,var(--c,var(--pri)) 14%,var(--card));
+  border-color:color-mix(in srgb,var(--c,var(--pri)) 36%,var(--line));
+  color:var(--ink);
+}
+.cmap .chip.cur{
+  background:var(--c,var(--pri));
+  border-color:var(--c,var(--pri));
+  color:var(--land);
+  font-weight:700;
+}
+.cblue{
+  background:color-mix(in srgb,var(--c,var(--pri)) 6%,var(--card));
+  border:1px solid color-mix(in srgb,var(--c,var(--pri)) 24%,var(--line));
+  border-left:4px solid var(--c,var(--pri));
+  border-radius:var(--rc);
+  padding:18px 20px;
+  gap:10px;
+}
+.cbl{
+  margin:0;
+  padding-left:1.35em;
+  display:grid;
+  gap:7px;
+  font-size:16px;
+  line-height:1.6;
+}
+.cbl li::marker{color:var(--c,var(--pri));font-weight:700}
+.qbar{
+  height:7px;
+  border-radius:999px;
+  background:var(--tint);
+  overflow:hidden;
+}
+.qbar i{
+  display:block;
+  height:100%;
+  border-radius:999px;
+  background:var(--c,var(--pri));
+  transition:width .25s ease;
+}
+.mchk{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--rc);
+  padding:18px 20px;
+  box-shadow:var(--card-sh);
+  gap:6px;
+}
+.mchk .ck{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-height:40px;
+  padding:4px 0;
+  font-size:15.5px;
+  cursor:pointer;
+}
+.mchk .ck input{width:20px;height:20px;flex:none;margin:0}
+.tmasked .terms dd{
+  color:transparent;
+  background:var(--tint);
+  border-radius:6px;
+  padding:2px 8px;
+  user-select:none;
+  cursor:pointer;
+  transition:color .15s,background-color .15s;
+}
+.tmasked .terms dd:active,.tmasked .terms dd:focus{
+  color:var(--ink);
+  background:transparent;
+}
+@media(hover:hover){
+  .tmasked .terms dd:hover{
+    color:var(--ink);
+    background:transparent;
+  }
+}
+
 </style>
 <div id="ld" role="status"><div><img src="icon.svg" alt="" width="84" height="84"><b>IEN Mate</b><span class="ldc" aria-hidden="true"><i></i><i></i><i></i></span><p id="ldt"><span class="vh0">불러오는 중</span></p></div></div>
 <script>
@@ -659,6 +762,6 @@ footer details summary{font-weight:600;color:var(--ink)}
 <script>window.IEN_PUSH = 'https://ien-mate.algak809.workers.dev';
 window.IEN_FB = { apiKey: 'AIzaSyCqtWuejvQ5fBoJHH47FMc65pDFlmTsPgk', authDomain: 'ien-mate-ee413.firebaseapp.com', projectId: 'ien-mate-ee413', storageBucket: 'ien-mate-ee413.firebasestorage.app', messagingSenderId: '300007042276', appId: '1:300007042276:web:86423cd9d877b92550d0f1' };</script>
 <script src="data.js?v=990817fa"></script>
-<script src="app.js?v=617fdeb4"></script>
+<script src="app.js?v=543e23b8"></script>
 </body>
 </html>
