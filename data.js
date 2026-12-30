@@ -27195,6 +27195,15 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
 
   function renderReading() {
     const p = (ST.readId === 'dyn' && dynRead) ? dynRead : (READING_PASSAGES.find(x => x.id === ST.readId) || READING_PASSAGES[0]);
+    // IEN_SAFE11_V1: keep scroll within the same passage across app renders.
+    const prevPane = document.querySelector('.eng-read-layout > .eng-passage');
+    if (prevPane?.dataset?.readingId === p.id && prevPane.scrollTop > 0) {
+      const prevTop = prevPane.scrollTop;
+      queueMicrotask(() => {
+        const pane = document.querySelector('.eng-read-layout > .eng-passage');
+        if (pane?.dataset?.readingId === p.id && pane !== prevPane) pane.scrollTop = prevTop;
+      });
+    }
     const ans = readAns[p.id] || {};
     const answered = Object.keys(ans).length;
     const rightCnt = p.qs.filter((q, i) => ans[i] === q.a).length;
@@ -27207,7 +27216,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         </div>
       </div>
       <div class="eng-read-layout">
-        <article class="eng-passage">
+        <article class="eng-passage" data-reading-id="${esc(p.id)}" tabindex="0" aria-label="Reading passage">
           <span class="eng-tag ielts">${esc(p.level)}</span>
           <h2 lang="en" style="margin:6px 0 12px">${esc(p.title)}</h2>
           ${p.paras.map(pr => `<p lang="en"><b class="eng-plbl">${pr.lbl}</b> ${pr.sents.map(s => `<span class="${readEv === s.id ? 'eng-ev' : ''}">${esc(s.t)}</span>`).join(' ')}</p>`).join('')}
@@ -28253,8 +28262,24 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       saveSt();
       const y = window.scrollY; renderFn(); window.scrollTo(0, y); return;
     }
-    if (cmd === 'rev') { readEv = parts[1]; const y = window.scrollY; renderFn(); window.scrollTo(0, y); return; }
-    if (cmd === 'rreset') { delete readAns[parts[1]]; readEv = null; renderFn(); scrollTo(0, 0); return; }
+    if (cmd === 'rev') {
+      readEv = parts[1]; const y = window.scrollY; renderFn(); window.scrollTo(0, y);
+      queueMicrotask(() => {
+        const pane = document.querySelector('.eng-read-layout > .eng-passage');
+        const hit = pane?.querySelector('.eng-ev');
+        if (!hit || getComputedStyle(pane).position !== 'sticky') return;
+        const paneBox = pane.getBoundingClientRect(), hitBox = hit.getBoundingClientRect();
+        if (hitBox.top < paneBox.top + 12 || hitBox.bottom > paneBox.bottom - 12)
+          pane.scrollTop += hitBox.top - paneBox.top - 18;
+      });
+      return;
+    }
+    if (cmd === 'rreset') {
+      delete readAns[parts[1]]; readEv = null;
+      const pane = document.querySelector('.eng-read-layout > .eng-passage');
+      if (pane) pane.scrollTop = 0;
+      renderFn(); scrollTo(0, 0); return;
+    }
     if (cmd === 'write') {
       stopTimer();
       setMode('write'); ST.writeId = parts[1] || 'ielts_t1';
