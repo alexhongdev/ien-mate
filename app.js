@@ -4782,13 +4782,20 @@ document.addEventListener('touchend', () => rfEnd()); document.addEventListener(
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => ({ wv, wr, view, ses, gsel, gi, wd, form: ses && document.getElementById('ans')?.value || '', set: document.getElementById('setup') ? [...document.querySelectorAll('#setup select,#setup input')].map(e => [e.id, e.value]) : null }));
 const boot = async d => {
-  try { const r = JSON.parse(sessionStorage.getItem('oreumak-re')); sessionStorage.removeItem('oreumak-re'); if (r && !d && Date.now() - r.t < 6e4) d = r; } catch (e) {} // 새로고침하기 전에 보던 화면으로
-  useSubs(); await load(); d = d || {};
-  const h0 = location.hash.slice(1) === 'ratio' ? 'goal' : location.hash.slice(1); if ((TABS[h0] || h0 === 'report') && (h0 !== 'write' || ES().length)) { view = h0; if (location.hash === '#ratio') try { history.replaceState(null, '', '#goal'); } catch (e) {} }
-  if (S.cfg && d.view && V[d.view]) view = d.view;
-  if (GRAPHS[d.gsel]) gsel = d.gsel; if (d.gi) gi = d.gi; if (d.wd) wd = Object.assign(wd, d.wd); if (S.cfg && d.ses) ses = d.ses; if (d.wr && (!d.wr.id || WR[d.wr.id])) wr = Object.assign(wr, d.wr);
-  if (d.wv) wv = Object.assign(wv, d.wv);
-  if (S.cfg) lkLoad(); lkRdy = 1; render(); document.body.classList.add('rdy'); setTimeout(() => document.getElementById('ld')?.remove(), 400);
+  try {
+    try { const r = JSON.parse(sessionStorage.getItem('oreumak-re')); sessionStorage.removeItem('oreumak-re'); if (r && !d && Date.now() - r.t < 6e4) d = r; } catch (e) {} // 새로고침하기 전에 보던 화면으로
+    useSubs(); await load(); d = d || {};
+    const h0 = location.hash.slice(1) === 'ratio' ? 'goal' : location.hash.slice(1); if ((TABS[h0] || h0 === 'report') && (h0 !== 'write' || ES().length)) { view = h0; if (location.hash === '#ratio') try { history.replaceState(null, '', '#goal'); } catch (e) {} }
+    if (S.cfg && d.view && V[d.view]) view = d.view;
+    if (GRAPHS[d.gsel]) gsel = d.gsel; if (d.gi) gi = d.gi; if (d.wd) wd = Object.assign(wd, d.wd); if (S.cfg && d.ses) ses = d.ses; if (d.wr && (!d.wr.id || WR[d.wr.id])) wr = Object.assign(wr, d.wr);
+    if (d.wv) wv = Object.assign(wv, d.wv);
+    if (S.cfg) lkLoad(); lkRdy = 1; render();
+  } catch (e) {
+    console.error('boot error:', e);
+    app.innerHTML = `<section class="w gap" style="padding:32px 16px;gap:14px"><h1>화면을 여는 중 오류가 났어요</h1><p class="mu">${esc(e?.message || String(e))}</p><div class="row">${devOn ? '<button type="button" class="b p" onclick="localStorage.removeItem(&#39;oreumak-dev-on&#39;);localStorage.removeItem(&#39;oreumak-dev&#39;);location.reload()">DEV 모드 끄고 다시 열기</button>' : ''}<button type="button" class="b" onclick="location.reload()">다시 열기</button></div></section>`;
+  } finally {
+    document.body.classList.add('rdy'); setTimeout(() => document.getElementById('ld')?.remove(), 400);
+  }
   if (LS('oreumak-ng')) LS('oreumak-ng', { ...LS('oreumak-ng'), sig: '' }); if (ntHas && !ntOn()) ntSoon();
   if (ntHas && ntOn()) { if (!devOn) LS('oreumak-nt', { ...ntL(), sig: '' }); navigator.serviceWorker.register('sw.js').then(devOn ? () => {} : ntSync, () => {}); if (!devOn) ntTick(); if (!document.hidden) { awBack(); brkBack(); } if (!S.lk && pm.bs && pm.bu > Date.now()) brkArm(); } setInterval(() => { if (!devOn) ntTick(); }, 20000);
   if (d.form && document.getElementById('ans')) document.getElementById('ans').value = d.form;
