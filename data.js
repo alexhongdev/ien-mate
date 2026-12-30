@@ -25795,12 +25795,12 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     startKanTimer(renderFn);
     renderFn();
   }
-  /* IEN_SAFE10_V1 */
+  /* IEN_SAFE10_V2 */
   function kanMiniBar() {
     const done = getKanDone(), goal = getKanGoal();
     const isRest = kanTmr.phase === 'rest';
     const lbl = isRest ? '☕ 5분 휴식' : kanTmr.sprint5 ? (kanTmr.running ? '⚡ 5분 워밍업 중' : '⏸ 워밍업 일시정지') : (kanTmr.running ? '🍅 25분 집중 중' : '⏸ 일시정지됨');
-    return `<div class="eng-card" style="width:100%;padding:8px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0;box-shadow:0 2px 10px rgba(0,0,0,.07)">
+    return `<div style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
         <span class="eng-tag ${isRest ? 'eap' : 'ielts'}">${lbl}</span>
         <b id="eng-kanmini" style="font-variant-numeric:tabular-nums;font-size:16px">${fmtT(kanTmr.leftSec)}</b>
@@ -25812,7 +25812,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     </div>`;
   }
   function kanStickyWrap() {
-    return `<div class="w mxh" style="z-index:8;padding:6px max(4vw,16px);margin-bottom:6px">${kanMiniBar()}</div>`;
+    return `<style>.eng-kanfix{position:fixed;top:var(--sb,0px);left:0;right:0;z-index:9;background:var(--land,#fff);border-bottom:1px solid var(--line,rgba(128,128,128,.2));padding:8px max(4vw,16px);box-shadow:0 2px 10px rgba(0,0,0,.08)}body:has(#app>nav) .eng-kanfix{top:calc(var(--nt,0px) + 53px)}body.lkd:has(#app>nav) .eng-kanfix{top:calc(var(--nt,0px) + 109px)}body:has(#devbar) .eng-kanfix{top:auto;bottom:0;border-bottom:0;border-top:1px solid var(--line,rgba(128,128,128,.2))}@media(max-width:760px){body:has(#app>nav) .eng-kanfix{top:calc(var(--nt,0px) + 94px)}body:has(#devbar) .eng-kanfix{top:auto;bottom:0}}.eng-kanfix-sp{height:56px}body:has(#devbar) .eng-kanfix-sp{height:0}</style><div class="eng-kanfix"><div class="w" style="padding:0">${kanMiniBar()}</div></div><div class="eng-kanfix-sp" aria-hidden="true"></div>`;
   }
   if (typeof document !== 'undefined' && !window._ENG_VIS_HOOK) {
     window._ENG_VIS_HOOK = 1;
