@@ -792,6 +792,217 @@ function startTest(s, n, idx = -1) { // 여러 단원을 섞어 푸는 점검. �
   });
 }
 // 도형과 그래프 문제만 모아서 8개. 고른 수학 과목과 기초에서 덜 푼 단원부터 섞는다
+/* === GEO_GRAPH_V2 (+12 dynamic SVG geometry & graph generators) === */
+(function () {
+  if (typeof GEN === 'undefined' || typeof GEO === 'undefined' || typeof GKD === 'undefined') return;
+  const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const pk = a => a[Math.floor(Math.random() * a.length)];
+  const mkO = (ans, ds) => {
+    const uniq = [String(ans)];
+    for (const d of ds) { const s = String(d); if (!uniq.includes(s)) uniq.push(s); }
+    let k = 1; while (uniq.length < 4) { const s = String(ans) + ' (' + k++ + ')'; if (!uniq.includes(s)) uniq.push(s); }
+    return mix(uniq.slice(0, 4).map((t, i) => ({ t, r: !i })));
+  };
+  const svgWrap = (inner, w = 300, h = 190) => `<svg class="graph geo" viewBox="0 0 ${w} ${h}" role="img" aria-label="도형 및 그래프 그림">${inner}</svg>`;
+  const axes = (ox = 150, oy = 110, w = 300, h = 190) =>
+    `<line class="gg ax" x1="16" y1="${oy}" x2="${w - 14}" y2="${oy}"/><line class="gg ax" x1="${ox}" y1="14" x2="${ox}" y2="${h - 14}"/><text x="${w - 20}" y="${oy - 6}" class="sy it">x</text><text x="${ox + 7}" y="22" class="sy it">y</text><text x="${ox - 12}" y="${oy + 14}" class="sm">O</text>`;
+
+  const NEW_GEO = {
+    /* ===== 도형 (shape) +6 ===== */
+    g_sector: () => {
+      const r = ri(4, 10), th = pk([0.5, 0.8, 1.2, 1.5, 2.0]);
+      const askArea = Math.random() < 0.5;
+      const ans = askArea ? +(0.5 * r * r * th).toFixed(2) : +(r * th).toFixed(2);
+      const cx = 110, cy = 150, R = 95, x2 = (cx + R * Math.cos(-th)).toFixed(1), y2 = (cy + R * Math.sin(-th)).toFixed(1);
+      const svg = svgWrap(`<path class="gs sh" d="M${cx},${cy} L${cx + R},${cy} A${R},${R} 0 0,0 ${x2},${y2} Z"/><text x="${cx + 42}" y="${cy + 16}" class="gv">r = ${r} cm</text><text x="${cx + 26}" y="${cy - 18}" class="gv">${th} rad</text>`);
+      return {
+        q: `A sector of a circle has radius ${r} cm and angle ${th} rad. Find the ${askArea ? 'area (cm²)' : 'arc length (cm)'}.${svg}`,
+        ko: `반지름 ${r} cm, 중심각 ${th} rad인 부채꼴의 ${askArea ? '넓이(cm²)' : '호의 길이(cm)'}를 구하세요.`,
+        how: askArea ? `A = ½ r²θ = ½ × ${r}² × ${th} = ${ans} cm²` : `s = rθ = ${r} × ${th} = ${ans} cm`,
+        opts: mkO(`${ans}${askArea ? ' cm²' : ' cm'}`, askArea
+          ? [`${+(r * r * th).toFixed(2)} cm²`, `${+(r * th).toFixed(2)} cm²`, `${+(0.5 * r * th).toFixed(2)} cm²`]
+          : [`${+(0.5 * r * r * th).toFixed(2)} cm`, `${+(2 * r * th).toFixed(2)} cm`, `${+(r + th).toFixed(2)} cm`])
+      };
+    },
+    g_sine: () => {
+      const a = pk([6, 8, 10, 12]), b = pk([4, 6, 8, 10]);
+      const [deg, sinV, txtS] = pk([[30, 0.5, '½'], [90, 1, '1']]);
+      const area = +(0.5 * a * b * sinV).toFixed(1);
+      const svg = svgWrap(`<polygon class="gs sh" points="45,155 245,155 125,45"/><text x="135" y="173" class="gv">${a} cm</text><text x="58" y="96" class="gv">${b} cm</text><text x="72" y="144" class="gv">${deg}°</text>`);
+      return {
+        q: `Find the exact area of the triangle shown (sides ${a} cm and ${b} cm, included angle ${deg}°).${svg}`,
+        ko: `두 변이 ${a} cm, ${b} cm이고 끼인각이 ${deg}°인 삼각형의 넓이를 구하세요.`,
+        how: `Area = ½ ab sin C = ½ × ${a} × ${b} × ${txtS} = ${area} cm²`,
+        opts: mkO(`${area} cm²`, [`${a * b} cm²`, `${+(a * b * sinV).toFixed(1)} cm²`, `${+(0.5 * a * b).toFixed(1) === area ? area + 4 : +(0.5 * a * b).toFixed(1)} cm²`])
+      };
+    },
+    g_circle: () => {
+      const [r, t, d] = pk([[3, 4, 5], [5, 12, 13], [6, 8, 10], [8, 15, 17], [9, 12, 15]]);
+      const svg = svgWrap(`<circle class="gs no" cx="105" cy="95" r="56"/><line class="gl2" x1="105" y1="95" x2="105" y2="39"/><line class="gl2" x1="105" y1="39" x2="255" y2="95"/><line class="gl2 ds" x1="105" y1="95" x2="255" y2="95"/><rect class="gs no" x="105" y="39" width="10" height="10"/><text x="82" y="72" class="gv">${r}</text><text x="172" y="114" class="gv">${d}</text><text x="182" y="58" class="gv">t = ?</text>`);
+      return {
+        q: `A tangent from an external point P touches a circle of radius ${r} cm. The distance from P to the centre is ${d} cm. Find tangent length t.${svg}`,
+        ko: `반지름 ${r} cm인 원의 중심에서 거리 ${d} cm 떨어진 외부 점 P에서 그은 접선 길이 t를 구하세요.`,
+        how: `접선과 반지름은 수직(90°) ⇒ t = √(${d}² − ${r}²) = √${d * d - r * r} = ${t} cm`,
+        opts: mkO(`${t} cm`, [`${d - r} cm`, `${d + r} cm`, `${t + 2} cm`])
+      };
+    },
+    g_trap: () => {
+      const a = ri(4, 9), b = a + ri(4, 8), h = pk([4, 6, 8, 10]);
+      const area = ((a + b) * h) / 2;
+      const svg = svgWrap(`<polygon class="gs sh" points="90,45 210,45 255,145 45,145"/><line class="gl2 ds" x1="90" y1="45" x2="90" y2="145"/><text x="142" y="37" class="gv">${a} cm</text><text x="140" y="165" class="gv">${b} cm</text><text x="97" y="102" class="gv">h = ${h}</text>`);
+      return {
+        q: `Calculate the area of the trapezium with parallel sides ${a} cm and ${b} cm and height ${h} cm.${svg}`,
+        ko: `윗변 ${a} cm, 아랫변 ${b} cm, 높이 ${h} cm인 사다리꼴의 넓이를 구하세요.`,
+        how: `Area = ½(a + b)h = ½(${a} + ${b}) × ${h} = ${area} cm²`,
+        opts: mkO(`${area} cm²`, [`${(a + b) * h} cm²`, `${a * h} cm²`, `${b * h} cm²`])
+      };
+    },
+    g_prism: () => {
+      const r = ri(2, 6), h = ri(4, 10);
+      const vol = r * r * h;
+      const svg = svgWrap(`<ellipse class="gs sh" cx="150" cy="48" rx="58" ry="18"/><path class="gs sh" d="M92,48 L92,140 A58,18 0 0,0 208,140 L208,48"/><ellipse class="gs no ds" cx="150" cy="140" rx="58" ry="18"/><line class="gl2" x1="150" y1="48" x2="208" y2="48"/><text x="168" y="42" class="gv">r = ${r}</text><text x="218" y="100" class="gv">h = ${h}</text>`);
+      return {
+        q: `Find the exact volume (in terms of π) of the cylinder with radius ${r} cm and height ${h} cm.${svg}`,
+        ko: `반지름 ${r} cm, 높이 ${h} cm인 원기둥의 부피를 π로 나타내세요.`,
+        how: `V = πr²h = π × ${r}² × ${h} = ${vol}π cm³`,
+        opts: mkO(`${vol}π cm³`, [`${2 * r * h}π cm³`, `${r * h}π cm³`, `${2 * vol}π cm³`])
+      };
+    },
+    g_chord: () => {
+      const [d, half, r] = pk([[3, 4, 5], [5, 12, 13], [6, 8, 10], [8, 15, 17]]);
+      const chord = 2 * half;
+      const svg = svgWrap(`<circle class="gs no" cx="150" cy="95" r="68"/><line class="gl2" x1="94" y1="133" x2="206" y2="133"/><line class="gl2 ds" x1="150" y1="95" x2="150" y2="133"/><line class="gl2" x1="150" y1="95" x2="206" y2="133"/><text x="155" y="120" class="gv">${d}</text><text x="184" y="110" class="gv">r=${r}</text><text x="136" y="152" class="gv">AB = ?</text>`);
+      return {
+        q: `A chord AB lies at perpendicular distance ${d} cm from the centre of a circle of radius ${r} cm. Find the full length of chord AB.${svg}`,
+        ko: `반지름 ${r} cm인 원에서 중심과 수직거리가 ${d} cm인 현 AB의 전체 길이를 구하세요.`,
+        how: `현의 절반 = √(${r}² − ${d}²) = ${half} cm ⇒ 전체 현 길이 AB = 2 × ${half} = ${chord} cm`,
+        opts: mkO(`${chord} cm`, [`${half} cm`, `${r - d} cm`, `${chord + 2} cm`])
+      };
+    },
+
+    /* ===== 그래프 (graph) +6 ===== */
+    g_quad: () => {
+      const p = pk([-3, -2, 2, 3]), q = pk([-3, -2, 1, 2, 3]);
+      const ox = 150, oy = 110, sc = 18;
+      let pts = [];
+      for (let x = p - 3.2; x <= p + 3.2; x += 0.2) {
+        const y = 0.5 * (x - p) * (x - p) + q;
+        const sx = ox + x * sc, sy = oy - y * sc;
+        if (sy >= 12 && sy <= 182 && sx >= 14 && sx <= 286) pts.push(`${sx.toFixed(1)},${sy.toFixed(1)}`);
+      }
+      const vx = ox + p * sc, vy = oy - q * sc;
+      const svg = svgWrap(`${axes(ox, oy)}<polyline class="ln dem" points="${pts.join(' ')}"/><circle class="pt" cx="${vx}" cy="${vy}" r="4"/><text x="${vx + 7}" y="${vy + 14}" class="gv">(${p}, ${q})</text>`);
+      const pStr = p > 0 ? `(x − ${p})²` : `(x + ${Math.abs(p)})²`;
+      const qStr = q > 0 ? ` + ${q}` : ` − ${Math.abs(q)}`;
+      const wP = p > 0 ? `(x + ${p})²` : `(x − ${Math.abs(p)})²`;
+      const wQ = q > 0 ? ` − ${q}` : ` + ${Math.abs(q)}`;
+      return {
+        q: `The parabola shown has vertex (${p}, ${q}) and opens upwards with leading coefficient ½. Which equation matches the graph?${svg}`,
+        ko: `꼭짓점이 (${p}, ${q})이고 아래로 볼록(최고차항 계수 ½)인 포물선의 식을 고르세요.`,
+        how: `꼭짓점 형태 y = a(x − p)² + q에 (${p}, ${q}) 대입 ⇒ y = ½${pStr}${qStr}`,
+        opts: mkO(`y = ½${pStr}${qStr}`, [`y = ½${wP}${qStr}`, `y = ½${pStr}${wQ}`, `y = −½${pStr}${qStr}`])
+      };
+    },
+    g_grad: () => {
+      const m = pk([-2, -1, 1, 2, 3]), c = pk([-2, -1, 1, 2, 3]);
+      const ox = 150, oy = 105, sc = 20;
+      const x1 = -4, y1 = m * x1 + c, x2 = 4, y2 = m * x2 + c;
+      const svg = svgWrap(`${axes(ox, oy)}<line class="ln dem" x1="${ox + x1 * sc}" y1="${oy - y1 * sc}" x2="${ox + x2 * sc}" y2="${oy - y2 * sc}"/><circle class="pt" cx="${ox}" cy="${oy - c * sc}" r="4"/><circle class="pt" cx="${ox + sc}" cy="${oy - (m + c) * sc}" r="4"/><text x="${ox + 7}" y="${oy - c * sc + 4}" class="gv">(0, ${c})</text><text x="${ox + sc + 6}" y="${oy - (m + c) * sc + 4}" class="gv">(1, ${m + c})</text>`);
+      const mTxt = m === 1 ? 'x' : m === -1 ? '−x' : `${m}x`;
+      const cTxt = c > 0 ? ` + ${c}` : ` − ${Math.abs(c)}`;
+      return {
+        q: `A straight line passes through (0, ${c}) and (1, ${m + c}) as shown. Find its equation.${svg}`,
+        ko: `두 점 (0, ${c})와 (1, ${m + c})를 지나는 직선의 방정식을 구하세요.`,
+        how: `기울기 m = (${m + c} − ${c}) / (1 − 0) = ${m}, y절편 c = ${c} ⇒ y = ${mTxt}${cTxt}`,
+        opts: mkO(`y = ${mTxt}${cTxt}`, [`y = ${-m === 1 ? 'x' : -m === -1 ? '−x' : (-m) + 'x'}${cTxt}`, `y = ${mTxt}${c > 0 ? ' − ' + c : ' + ' + Math.abs(c)}`, `y = ${c}x ${m >= 0 ? '+ ' + m : '− ' + Math.abs(m)}`])
+      };
+    },
+    g_area: () => {
+      const a = pk([1, 2]), b = pk([2, 4]), u = pk([2, 4]);
+      const y0 = b, yu = a * u + b, area = ((y0 + yu) * u) / 2;
+      const ox = 55, oy = 155, sx = 42, sy = 10;
+      const svg = svgWrap(`${axes(ox, oy)}<polygon class="gs sh" points="${ox},${oy} ${ox},${oy - y0 * sy} ${ox + u * sx},${oy - yu * sy} ${ox + u * sx},${oy}"/><line class="ln dem" x1="${ox - 20}" y1="${oy - (b - a * 0.5) * sy}" x2="${ox + (u + 0.8) * sx}" y2="${oy - (a * (u + 0.8) + b) * sy}"/><text x="${ox + u * sx - 6}" y="${oy + 16}" class="gv">${u}</text><text x="${ox - 24}" y="${oy - y0 * sy + 4}" class="gv">${y0}</text><text x="${ox + u * sx + 6}" y="${oy - yu * sy + 4}" class="gv">(${u}, ${yu})</text>`);
+      return {
+        q: `Find the shaded area under y = ${a === 1 ? '' : a}x + ${b} between x = 0 and x = ${u}.${svg}`,
+        ko: `x = 0부터 x = ${u}까지 직선 y = ${a === 1 ? '' : a}x + ${b} 아래 색칠된 넓이를 구하세요.`,
+        how: `∫₀^${u} (${a === 1 ? '' : a}x + ${b}) dx = ½(${y0} + ${yu}) × ${u} = ${area}`,
+        opts: mkO(`${area}`, [`${yu * u}`, `${y0 * u}`, `${area + u}`])
+      };
+    },
+    g_trig: () => {
+      const A = pk([2, 3, 4]), B = pk([1, 2, 3]);
+      const period = B === 1 ? '360°' : B === 2 ? '180°' : '120°';
+      const ox = 40, oy = 100;
+      let pts = [];
+      for (let x = 0; x <= 230; x += 4) {
+        const rad = (x / 230) * 2 * Math.PI * B;
+        pts.push(`${ox + x},${(oy - 45 * Math.sin(rad)).toFixed(1)}`);
+      }
+      const svg = svgWrap(`${axes(ox, oy)}<polyline class="ln dem" points="${pts.join(' ')}"/><text x="${ox - 22}" y="${oy - 42}" class="gv">${A}</text><text x="${ox - 28}" y="${oy + 50}" class="gv">−${A}</text><text x="${ox + 206}" y="${oy + 16}" class="gv">360°</text>`);
+      return {
+        q: `The graph shows y = ${A} sin(${B === 1 ? '' : B}x) for 0° ≤ x ≤ 360°. State its amplitude and period.${svg}`,
+        ko: `그래프 y = ${A} sin(${B === 1 ? '' : B}x)의 진폭과 주기를 고르세요.`,
+        how: `진폭 = |${A}| = ${A}, 주기 = 360° / ${B} = ${period}`,
+        opts: mkO(`진폭 ${A}, 주기 ${period}`, [`진폭 ${B}, 주기 ${period}`, `진폭 ${A}, 주기 ${360 * B}°`, `진폭 ${2 * A}, 주기 ${period}`])
+      };
+    },
+    g_exp: () => {
+      const a = pk([2, 3, 5]), b = pk([2, 3]);
+      const ox = 95, oy = 155;
+      let pts = [];
+      for (let x = -1.5; x <= 2.1; x += 0.15) {
+        const sx = ox + x * 48, sy = oy - a * Math.pow(b, x) * 4.5;
+        if (sy >= 14 && sy <= 178) pts.push(`${sx.toFixed(1)},${sy.toFixed(1)}`);
+      }
+      const svg = svgWrap(`${axes(ox, oy)}<polyline class="ln dem" points="${pts.join(' ')}"/><circle class="pt" cx="${ox}" cy="${(oy - a * 4.5).toFixed(1)}" r="4"/><text x="${ox + 7}" y="${(oy - a * 4.5 + 4).toFixed(1)}" class="gv">(0, ${a})</text><text x="${ox + 52}" y="${(oy - a * b * 4.5 + 4).toFixed(1)}" class="gv">(1, ${a * b})</text>`);
+      return {
+        q: `An exponential curve y = a · bˣ passes through (0, ${a}) and (1, ${a * b}). Find a and b.${svg}`,
+        ko: `지수곡선 y = a · bˣ가 (0, ${a})와 (1, ${a * b})를 지날 때 a와 b를 구하세요.`,
+        how: `x = 0에서 y = a = ${a}; x = 1에서 ${a}b = ${a * b} ⇒ b = ${b}`,
+        opts: mkO(`a = ${a}, b = ${b}`, [`a = ${b}, b = ${a}`, `a = ${a}, b = ${a * b}`, `a = 1, b = ${a * b}`])
+      };
+    },
+    g_trans: () => {
+      const h = pk([-3, -2, 2, 3]), k = pk([-2, 2, 3]);
+      const ox = 150, oy = 115, sc = 16;
+      const curve = (dx, dy) => {
+        const pts = [];
+        for (let t = -2.6; t <= 2.6; t += 0.2) {
+          const sx = ox + (t + dx) * sc, sy = oy - (0.6 * t * t + dy) * sc;
+          if (sy >= 12 && sy <= 182 && sx >= 14 && sx <= 286) pts.push(`${sx.toFixed(1)},${sy.toFixed(1)}`);
+        }
+        return pts.join(' ');
+      };
+      const svg = svgWrap(`${axes(ox, oy)}<polyline class="ln old" points="${curve(0, 0)}"/><polyline class="ln dem" points="${curve(h, k)}"/><text x="${ox + h * sc + 6}" y="${oy - k * sc + 14}" class="gv">(${h}, ${k})</text>`);
+      const hIn = h > 0 ? `x − ${h}` : `x + ${Math.abs(h)}`;
+      const hWr = h > 0 ? `x + ${h}` : `x − ${Math.abs(h)}`;
+      const kOut = k > 0 ? ` + ${k}` : ` − ${Math.abs(k)}`;
+      const kWr = k > 0 ? ` − ${k}` : ` + ${Math.abs(k)}`;
+      return {
+        q: `The dashed curve y = f(x) with vertex (0, 0) is translated to the solid curve with vertex (${h}, ${k}). Write the transformed function.${svg}`,
+        ko: `점선 y = f(x)를 실선(꼭짓점 (${h}, ${k}))으로 평행이동한 식을 고르세요.`,
+        how: `x축으로 ${h}, y축으로 ${k} 평행이동 ⇒ y = f(${hIn})${kOut}`,
+        opts: mkO(`y = f(${hIn})${kOut}`, [`y = f(${hWr})${kOut}`, `y = f(${hIn})${kWr}`, `y = f(${hWr})${kWr}`])
+      };
+    }
+  };
+
+  Object.assign(GEN, NEW_GEO);
+  const reg = (u, kind, names) => {
+    if (!BY[u]) return;
+    GEO[u] = [...new Set([...(GEO[u] || []), ...names])];
+    GKD[kind] = GKD[kind] || {};
+    GKD[kind][u] = [...new Set([...(GKD[kind][u] || []), ...names])];
+    BY[u].gen = [...new Set([...(BY[u].gen || []), ...names])];
+  };
+  const shapes = ['g_sector', 'g_sine', 'g_circle', 'g_trap', 'g_prism', 'g_chord'];
+  const graphs = ['g_quad', 'g_grad', 'g_area', 'g_trig', 'g_exp', 'g_trans'];
+  for (const u of ['m1', 'm8', 't1', 'f1']) if (BY[u]) { reg(u, 'shape', shapes); break; }
+  for (const u of ['m4', 'm1', 't1', 'f1']) if (BY[u]) { reg(u, 'graph', graphs); break; }
+  if (BY['t1']) { reg('t1', 'shape', shapes); reg('t1', 'graph', graphs); }
+  if (BY['f1']) { reg('f1', 'shape', shapes); reg('f1', 'graph', graphs); }
+})();
+
 const geoU = () => Object.keys(GEO).filter(u => ACTU.has(u) && inR({ sem: BY[u].sem || 1 })).sort((a, b) => BY[a].sem - BY[b].sem || UNITS.indexOf(BY[a]) - UNITS.indexOf(BY[b])); // 배우는 순서대로. 기초가 먼저
 const geoK = k => GKD[k] ? Object.keys(GKD[k]).filter(u => ACTU.has(u) && inR({ sem: BY[u].sem || 1 })) : [];
 function startGeo(k) {
