@@ -1108,16 +1108,17 @@ function unitDone(u, r, a) {
 }
 function step1() { ses.ko = 0; ses.open = 0; ses.done = null; if (ses.i + 1 < ses.qs.length) { ses.i++; render(); scrollTo(0, 0); } else finish(); }
 
-/* ---------- 시험 시작 전 5초 준비 카운트다운 ---------- */
+/* === IFY_PREP60_V1: 시험 시작 전 60초(1분) 준비 · 긴장 완화 카운트다운 (건너뛰기 가능) === */
 let p5T = null;
-function prep5(title, sub, goFn) {
+function prep5(title, sub, goFn, sec = 60) {
   if (p5T) { clearInterval(p5T); p5T = null; }
   document.getElementById('p5p')?.remove();
-  let left = 5;
+  let left = sec;
+  const fmtP = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   const el = document.createElement('div');
   el.id = 'p5p'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', title + ' 준비 시간');
   el.style.cssText = 'position:fixed;inset:0;z-index:1005;background:rgba(15,23,42,.82);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:20px';
-  el.innerHTML = `<div style="background:var(--land);color:var(--ink);border:1px solid var(--line);border-radius:18px;max-width:400px;width:100%;padding:28px 24px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.45)"><p class="sm mu" style="margin:0 0 6px">${esc(title)}</p><h2 style="margin:0 0 10px;font-size:22px;color:var(--ink)">잠시 후 시험이 시작돼요</h2><p class="sm mu" style="margin:0 0 18px">${esc(sub || '노트, 펜, 계산기를 준비하세요. 카운트다운이 끝나면 타이머가 바로 시작돼요.')}</p><div id="p5n" class="tn" style="font-size:64px;font-weight:800;line-height:1;margin:8px 0 14px;color:var(--pri)">5</div><div style="height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin:0 0 22px"><div id="p5b" style="height:100%;width:100%;background:var(--pri);transition:width .95s linear"></div></div><div class="row" style="justify-content:center;gap:10px"><button type="button" class="b p" id="p5go">바로 시작</button><button type="button" class="b s" id="p5no">취소</button></div></div>`;
+  el.innerHTML = `<div style="background:var(--land);color:var(--ink);border:1px solid var(--line);border-radius:18px;max-width:400px;width:100%;padding:28px 24px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.45)"><p class="sm mu" style="margin:0 0 6px">${esc(title)}</p><h2 style="margin:0 0 10px;font-size:22px;color:var(--ink)">시험 전 1분 준비 시간</h2><p class="sm mu" style="margin:0 0 18px">${esc(sub || '노트, 펜, 계산기를 준비하고 심호흡하세요. 바로 시작 버튼을 누르면 건너뛸 수 있어요.')}</p><div id="p5n" class="tn" style="font-size:56px;font-weight:800;line-height:1;margin:8px 0 14px;color:var(--pri)">${fmtP(left)}</div><div style="height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin:0 0 22px"><div id="p5b" style="height:100%;width:100%;background:var(--pri);transition:width .95s linear"></div></div><div class="row" style="justify-content:center;gap:10px"><button type="button" class="b p" id="p5go">건너뛰고 바로 시작</button><button type="button" class="b s" id="p5no">취소</button></div></div>`;
   document.body.appendChild(el);
   const bar = el.querySelector('#p5b'), num = el.querySelector('#p5n');
   const close = () => { if (p5T) { clearInterval(p5T); p5T = null; } document.removeEventListener('keydown', onK); el.remove(); };
@@ -1127,12 +1128,12 @@ function prep5(title, sub, goFn) {
   el.querySelector('#p5go').onclick = fire;
   el.querySelector('#p5no').onclick = close;
   el.querySelector('#p5go').focus({ preventScroll: true });
-  requestAnimationFrame(() => { if (bar) bar.style.width = '80%'; });
+  requestAnimationFrame(() => { if (bar) bar.style.width = `${Math.max(0, Math.round(((left - 1) / sec) * 100))}%`; });
   p5T = setInterval(() => {
     left--;
     if (left <= 0) return fire();
-    if (num) num.textContent = String(left);
-    if (bar) bar.style.width = `${Math.max(0, (left - 1) * 20)}%`;
+    if (num) num.textContent = fmtP(left);
+    if (bar) bar.style.width = `${Math.max(0, Math.round(((left - 1) / sec) * 100))}%`;
   }, 1000);
 }
 function startTest(s, n, idx = -1) { // 여러 단원을 섞어 푸는 점검. 채점은 끝에 한 번에

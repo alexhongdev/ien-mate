@@ -23281,7 +23281,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
 
 })();
 ;
-/* === ENG_ULTIMATE_V4: EAP & IELTS Complete + Leave Guard + Tab-Close Reset + Harvard Builder + Phrasebank + Daily Quest === */
+/* === ENG_POLISH_V5: EAP & IELTS Complete + Leave Guard + Tab-Close Reset + Harvard Builder + Phrasebank + Daily Quest === */
 (function () {
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -24597,10 +24597,14 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         revLock: !!o.revLock,
         mockHist: Array.isArray(o.mockHist) ? o.mockHist.slice(0, 15) : [],
         examDate: typeof o.examDate === 'string' ? o.examDate : '',
-        myWords: Array.isArray(o.myWords) ? o.myWords.slice(0, 100) : []
+        myWords: Array.isArray(o.myWords) ? o.myWords.slice(0, 100) : [],
+        kanGoal: Math.max(1, Math.min(6, +o.kanGoal || 2)),
+        kanToday: o.kanToday && o.kanToday.d === td ? o.kanToday : { d: td, n: 0 },
+        mockAdapt: o.mockAdapt !== false,
+        vgAdapt: o.vgAdapt !== false
       };
     } catch (e) {
-      return { track: 'all', mode: curMode, drillId: 'tone', readId: 'vf', writeId: 'ielts_t1', solved: 0, right: 0, drafts: {}, doneDrills: {}, awlOk: {}, goal: { eapCur: 'C', eapTar: 'B', ieltsCur: '5.5', ieltsTar: '6.5' }, wrong: [], mockBest: null, daily: { d: td, q1: 0, q2: 0, q3: 0 }, awlGoal: 15, awlToday: { d: td, n: 0 }, revLock: false, mockHist: [], examDate: '', myWords: [] };
+      return { track: 'all', mode: curMode, drillId: 'tone', readId: 'vf', writeId: 'ielts_t1', solved: 0, right: 0, drafts: {}, doneDrills: {}, awlOk: {}, goal: { eapCur: 'C', eapTar: 'B', ieltsCur: '5.5', ieltsTar: '6.5' }, wrong: [], mockBest: null, daily: { d: td, q1: 0, q2: 0, q3: 0 }, awlGoal: 15, awlToday: { d: td, n: 0 }, revLock: false, mockHist: [], examDate: '', myWords: [], kanGoal: 2, kanToday: { d: td, n: 0 }, mockAdapt: true, vgAdapt: true };
     }
   }
   let ST = loadSt();
@@ -24955,6 +24959,46 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     };
   }
 
+
+  /* ---------- 3F. ENGLISH 25-MIN = 1 KAN + 5-MIN REST POMODORO SYSTEM ---------- */
+  var kanTmr = { phase: 'study', leftSec: 1500, running: false, tid: null };
+  function getKanGoal() { return Math.max(1, Math.min(6, Number(ST.kanGoal) || 2)); }
+  function getKanDone() {
+    if (!ST.kanToday || ST.kanToday.d !== todayStr()) ST.kanToday = { d: todayStr(), n: 0 };
+    return ST.kanToday.n || 0;
+  }
+  function addKanDone(delta) {
+    const cur = getKanDone();
+    ST.kanToday = { d: todayStr(), n: Math.max(0, Math.min(12, cur + delta)) };
+    saveSt();
+  }
+  function stopKanTimer() {
+    if (kanTmr.tid) { clearInterval(kanTmr.tid); kanTmr.tid = null; }
+    kanTmr.running = false;
+  }
+  function toggleKanTimer(renderFn) {
+    if (kanTmr.running) { stopKanTimer(); renderFn(); return; }
+    kanTmr.running = true;
+    kanTmr.tid = setInterval(() => {
+      kanTmr.leftSec = Math.max(0, kanTmr.leftSec - 1);
+      const el = document.getElementById('eng-kantmr');
+      if (el) el.textContent = (kanTmr.phase === 'study' ? '⏱ 집중 ' : '☕ 휴식 ') + fmtT(kanTmr.leftSec);
+      if (kanTmr.leftSec <= 0) {
+        if (kanTmr.phase === 'study') {
+          addKanDone(1);
+          kanTmr.phase = 'rest';
+          kanTmr.leftSec = 300; // 5-min rest
+        } else {
+          stopKanTimer();
+          kanTmr.phase = 'study';
+          kanTmr.leftSec = 1500;
+        }
+        renderFn();
+      }
+    }, 1000);
+    renderFn();
+  }
+
   /* ---------- 3D. SAFE CLOUD BACKUP EXPORT / MERGE / IMPORT ---------- */
   function exportCloud() {
     if (isDev()) return null;
@@ -24967,7 +25011,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       wrong: (s.wrong || []).slice(0, 60), goal: s.goal || { eapCur: '?', eapTar: 'A', ieltsCur: '?', ieltsTar: '7.0' },
       daily: s.daily || { d: todayStr(), q1: 0, q2: 0, q3: 0 },
       dailyWords: s.dailyWords || 20, mockHist: (s.mockHist || []).slice(0, 20),
-      myWords: (s.myWords || []).slice(0, 120), examDate: s.examDate || '', drafts
+      myWords: (s.myWords || []).slice(0, 120), examDate: s.examDate || '', kanGoal: getKanGoal(), kanToday: s.kanToday || { d: todayStr(), n: 0 }, drafts
     };
   }
   function mergeCloud(a, b) {
@@ -24995,6 +25039,8 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       mockHist: [...hm.values()].slice(0, 20),
       myWords: [...wm.values()].slice(0, 120),
       examDate: newer.examDate || older.examDate || '',
+      kanGoal: newer.kanGoal || older.kanGoal || 2,
+      kanToday: (newer.kanToday && newer.kanToday.d >= (older.kanToday?.d || '')) ? newer.kanToday : older.kanToday,
       drafts
     };
   }
@@ -25203,7 +25249,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     let ok = 0;
     vgSes.qs.forEach((q, i) => {
       if (vgSes.ans[i] === q.a) ok++;
-      else addWrong({ id: `vg_${vgSes.domain}_${q.q.slice(0, 20)}`, cat: q.cat, q: q.q, ko: q.ko, opts: q.opts, a: q.a, why: q.why });
+      else addWrong({ key: `vg:${vgSes.domain}:${q.q.slice(0, 24)}`, cat: q.cat, q: q.q, ko: q.ko, opts: q.opts, a: q.a, why: q.why });
     });
     const pct = Math.round((ok / vgSes.qs.length) * 100);
     const estCefr = pct >= 90 ? 'C2' : pct >= 78 ? 'C1' : pct >= 65 ? 'B2' : pct >= 50 ? 'B1' : pct >= 35 ? 'A2' : 'A1';
@@ -25662,6 +25708,8 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     stopSpeakTimer();
     stopMockTimer();
     stopFullMockTimer();
+    stopPresTimer();
+    stopVgTimer();
     stopRecClean(true);
     try { if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
   }
@@ -25951,6 +25999,23 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         </div>
         ${(() => { const dd = ddayInfo(); return dd ? `<div class="eng-goal-bar"><span class="sm">🗓 <b>영어 시험 ${dd.label}</b> (${esc(ST.examDate)}) · ${esc(dd.tip)}</span></div>` : ''; })()}
         ${(() => { const cf = cefrProfile(); return `<div class="eng-goal-bar"><span class="sm">🧭 <span class="eng-tag eap">${esc(cf.cefr)}</span> <b>${esc(cf.badge)}</b> · ${esc(cf.tip)}</span></div>`; })()}
+        <div class="eng-daily" style="border-color:rgba(37,99,235,.32)">
+          <div class="hd2">
+            <span class="sm"><b>🧱 영어 25분=1칸 공부 (${getKanDone()}/${getKanGoal()}칸)</b> <span class="mu">· 25분 집중 + 5분 휴식</span></span>
+            <div class="row" style="gap:4px;align-items:center">
+              <span class="sm mu">하루 목표</span>
+              <button type="button" class="b s" style="padding:2px 8px" data-a="eng" data-v="kangoal:-1">−</button>
+              <b class="sm">${getKanGoal()}칸</b>
+              <button type="button" class="b s" style="padding:2px 8px" data-a="eng" data-v="kangoal:1">+</button>
+            </div>
+          </div>
+          <div class="row" style="gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap">
+            <span class="eng-timer" id="eng-kantmr">${kanTmr.phase === 'study' ? '⏱ 집중 ' : '☕ 휴식 '}${fmtT(kanTmr.leftSec)}</span>
+            <button type="button" class="b s p" data-a="eng" data-v="kantoggle">${kanTmr.running ? '⏸ 일시정지' : (kanTmr.phase === 'study' ? '▶ 25분 집중 시작' : '▶ 5분 휴식 시작')}</button>
+            ${kanTmr.phase === 'rest' ? '<button type="button" class="b s" data-a="eng" data-v="kanskiprest">휴식 건너뛰기</button>' : '<button type="button" class="b s" data-a="eng" data-v="kanplus">+1칸 완료 체크</button>'}
+            <button type="button" class="b s" data-a="eng" data-v="kanreset">초기화</button>
+          </div>
+        </div>
         <div class="eng-daily">
           <div class="hd2"><span class="sm"><b>📅 오늘의 영어 5분 루틴 (${(ST.daily?.q1 ? 1 : 0) + (ST.daily?.q2 ? 1 : 0) + (ST.daily?.q3 ? 1 : 0)}/3)</b></span><span class="sm mu">${isDev() ? 'DEV 모드 · 복습 잠금 해제' : (revPending() ? '🔒 강제 복습 대기 중' : '✓ 오늘 복습 완료')}</span></div>
           <div class="row" style="gap:8px;margin-top:6px">
@@ -25960,6 +26025,48 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
           </div>
         </div>
         ${(() => { const lk = revPending(); if (lk) return `<div class="eng-lockbar"><div><span class="eng-tag ielts">🔒 강제 복습 잠금 중</span> <b>${esc(lk.reason)}</b></div><button type="button" class="b s p" data-a="eng" data-v="${lk.act}">${esc(lk.btn)}</button></div>`; const w = pickWeakness(); return `<div class="eng-weak"><div><span class="eng-tag eap">${w.tag}</span> <b>${esc(w.title)}</b><p class="sm mu" style="margin-top:4px">${esc(w.desc)}</p></div><button type="button" class="b s p" data-a="eng" data-v="${w.act}">${esc(w.btn)}</button></div>`; })()}
+      </div>
+
+      <div class="gap">
+        <div class="hd2"><h2>과제·시험 실전 도구함</h2><span class="sm mu">Harvard 참고문헌 생성기 · Band 7.5+ 표현 치트시트</span></div>
+        <div class="eng-grid">
+          <div class="eng-card">
+            <div class="hd2"><span class="eng-tag eap">Oxford 연동</span><span class="sm mu">무료 영영사전</span></div>
+            <h3>Oxford 영영사전 &amp; 단어장</h3>
+            <p class="sm mu">앱 안에서 IPA 발음·영영 뜻·예문을 찾고 내 단어장에 저장하거나 원클릭으로 Oxford Learner's Dictionary를 열어요</p>
+            <button type="button" class="b p" data-a="eng" data-v="dict">사전 검색 열기</button>
+          </div>
+          <div class="eng-card">
+            <div class="hd2"><span class="eng-tag eap">EAP 과제 필수</span><span class="sm mu">원클릭 복사</span></div>
+            <h3>Harvard 참고문헌 자동 생성기</h3>
+            <p class="sm mu">책·논문·웹사이트 정보만 넣으면 본문 인용과 Reference List 서식을 정확히 만들어 줘요</p>
+            <button type="button" class="b p" data-a="eng" data-v="cite">참고문헌 만들기</button>
+          </div>
+          <div class="eng-card">
+            <div class="hd2"><span class="eng-tag ielts">치트시트</span><span class="sm mu">30+ 고득점 표현</span></div>
+            <h3>학술 표현 · 연결어 치트시트</h3>
+            <p class="sm mu">서론·반론·그래프 묘사·Hedging·결론별 고득점 문장 템플릿을 바로 복사·발음 듣기</p>
+            <button type="button" class="b p" data-a="eng" data-v="phrases">표현 치트시트 열기</button>
+          </div>
+          <div class="eng-card">
+            <div class="hd2"><span class="eng-tag ielts">Band 계산기</span><span class="sm mu">1.0–9.0 · EAP 환산</span></div>
+            <h3>IELTS 점수 계산 &amp; EAP 환산기</h3>
+            <p class="sm mu">L·R·W·S 4영역 점수로 공식 반올림 Overall Band와 NCUK EAP 등급·영국 대학 커트라인을 바로 확인해요</p>
+            <button type="button" class="b p" data-a="eng" data-v="calc">점수 계산기 열기</button>
+          </div>
+          <div class="eng-card">
+            <div class="hd2"><span class="eng-tag eap">PEEL 빌더</span><span class="sm mu">5단락 에세이 뼈대</span></div>
+            <h3>EAP 에세이 구조 빌더</h3>
+            <p class="sm mu">주제와 핵심 근거 2~3개만 넣으면 NCUK EAP 기준 5단락 PEEL 아웃라인을 자동 생성하고 Writing으로 바로 넘겨요</p>
+            <button type="button" class="b p" data-a="eng" data-v="outline">에세이 뼈대 만들기</button>
+          </div>
+          <div class="eng-card">
+            <div class="hd2"><span class="eng-tag eap">EAP 발표</span><span class="sm mu">5분 타이머 · Q&amp;A 8선</span></div>
+            <h3>EAP 구두 발표 &amp; Q&amp;A 코치</h3>
+            <p class="sm mu">5분 발표 타이머 + 영국식 발음 Q&amp;A 방어 표현 8선 + 내 발표 목소리 녹음·다시 듣기까지 한 번에 연습해요</p>
+            <button type="button" class="b p" data-a="eng" data-v="pres">발표 코치 열기</button>
+          </div>
+        </div>
       </div>
 
       <div class="gap">
@@ -26110,41 +26217,6 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         </div>
       </div>
 
-      <div class="gap">
-        <div class="hd2"><h2>과제·시험 실전 도구함</h2><span class="sm mu">Harvard 참고문헌 생성기 · Band 7.5+ 표현 치트시트</span></div>
-        <div class="eng-grid">
-          <div class="eng-card">
-            <div class="hd2"><span class="eng-tag eap">EAP 과제 필수</span><span class="sm mu">원클릭 복사</span></div>
-            <h3>Harvard 참고문헌 자동 생성기</h3>
-            <p class="sm mu">책·논문·웹사이트 정보만 넣으면 본문 인용과 Reference List 서식을 정확히 만들어 줘요</p>
-            <button type="button" class="b p" data-a="eng" data-v="cite">참고문헌 만들기</button>
-          </div>
-          <div class="eng-card">
-            <div class="hd2"><span class="eng-tag ielts">치트시트</span><span class="sm mu">30+ 고득점 표현</span></div>
-            <h3>학술 표현 · 연결어 치트시트</h3>
-            <p class="sm mu">서론·반론·그래프 묘사·Hedging·결론별 고득점 문장 템플릿을 바로 복사·발음 듣기</p>
-            <button type="button" class="b p" data-a="eng" data-v="phrases">표현 치트시트 열기</button>
-          </div>
-          <div class="eng-card">
-            <div class="hd2"><span class="eng-tag ielts">Band 계산기</span><span class="sm mu">1.0–9.0 · EAP 환산</span></div>
-            <h3>IELTS 점수 계산 &amp; EAP 환산기</h3>
-            <p class="sm mu">L·R·W·S 4영역 점수로 공식 반올림 Overall Band와 NCUK EAP 등급·영국 대학 커트라인을 바로 확인해요</p>
-            <button type="button" class="b p" data-a="eng" data-v="calc">점수 계산기 열기</button>
-          </div>
-          <div class="eng-card">
-            <div class="hd2"><span class="eng-tag eap">PEEL 빌더</span><span class="sm mu">5단락 에세이 뼈대</span></div>
-            <h3>EAP 에세이 구조 빌더</h3>
-            <p class="sm mu">주제와 핵심 근거 2~3개만 넣으면 NCUK EAP 기준 5단락 PEEL 아웃라인을 자동 생성하고 Writing으로 바로 넘겨요</p>
-            <button type="button" class="b p" data-a="eng" data-v="outline">에세이 뼈대 만들기</button>
-          </div>
-          <div class="eng-card">
-            <div class="hd2"><span class="eng-tag eap">EAP 발표</span><span class="sm mu">5분 타이머 · Q&amp;A 8선</span></div>
-            <h3>EAP 구두 발표 &amp; Q&amp;A 코치</h3>
-            <p class="sm mu">5분 발표 타이머 + 영국식 발음 Q&amp;A 방어 표현 8선 + 내 발표 목소리 녹음·다시 듣기까지 한 번에 연습해요</p>
-            <button type="button" class="b p" data-a="eng" data-v="pres">발표 코치 열기</button>
-          </div>
-        </div>
-      </div>
     </section>`;
   }
 
@@ -26530,9 +26602,9 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
 
   function trackRow() {
     ST = loadSt();
-    const g = ST.goal, d = ST.daily || {};
-    const qDone = (d.q1 ? 1 : 0) + (d.q2 ? 1 : 0) + (d.q3 ? 1 : 0);
-    return `<div class="eng-trk" role="img" aria-label="영어 오늘 루틴 ${qDone}/3 완료"><div class="hd"><b class="nm">영어 (EAP · IELTS)</b><span>오늘 루틴 ${qDone} / 3 · 목표 EAP ${esc(fmtSc(g.eapTar))} · IELTS ${esc(fmtSc(g.ieltsTar))}</span></div><div class="se"><div style="flex:1"><i class="${d.q1 ? 'f' : ''}"></i><i class="${d.q2 ? 'f' : ''}"></i><i class="${d.q3 ? 'f' : ''}"></i></div></div></div>`;
+    const g = ST.goal, kGoal = getKanGoal(), kDone = getKanDone();
+    const boxes = Array.from({ length: kGoal }, (_, i) => `<i class="${i < kDone ? 'f' : ''}"></i>`).join('');
+    return `<div class="eng-trk" role="img" aria-label="영어 오늘 ${kDone}/${kGoal}칸 완료"><div class="hd"><b class="nm">영어 (EAP · IELTS)</b><span>오늘 ${kDone} / ${kGoal}칸 (25분=1칸) · 목표 EAP ${esc(fmtSc(g.eapTar))} · IELTS ${esc(fmtSc(g.ieltsTar))}</span></div><div class="se"><div style="flex:1">${boxes}</div></div></div>`;
   }
 
   function goalCard() {
@@ -27080,7 +27152,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
 
   function act(v, renderFn) {
     const parts = String(v || '').split(':'), cmd = parts[0];
-    if (['drill', 'read', 'listen', 'speak', 'write', 'para_sim', 'mock', 'fmstart'].includes(cmd) && revPending()) {
+    if (['drill', 'read', 'listen', 'speak', 'write', 'para_sim', 'mock', 'fmstart', 'vgstart'].includes(cmd) && revPending()) {
       setMode('home'); renderFn(); scrollTo(0, 0); return;
     }
     if (cmd === 'home') { stopTimer(); setMode('home'); writeDiag = null; writeShowModel = false; saveSt(); renderFn(); scrollTo(0, 0); return; }
@@ -27390,7 +27462,12 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       return;
     }
     if (cmd === 'mockhub') { stopTimer(); setMode('mockhub'); renderFn(); scrollTo(0, 0); return; }
-        if (cmd === 'fmskipprep') { if (fullMock && fullMock.onPrep) { fullMock.onPrep = false; fullMock.leftSec = fullMock.stages[0].sec; renderFn(); scrollTo(0, 0); } return; }
+            if (cmd === 'kangoal') { ST.kanGoal = Math.max(1, Math.min(6, getKanGoal() + (parseInt(parts[1], 10) || 0))); saveSt(); renderFn(); return; }
+    if (cmd === 'kantoggle') { toggleKanTimer(renderFn); return; }
+    if (cmd === 'kanskiprest') { stopKanTimer(); kanTmr.phase = 'study'; kanTmr.leftSec = 1500; renderFn(); return; }
+    if (cmd === 'kanplus') { addKanDone(1); renderFn(); return; }
+    if (cmd === 'kanreset') { stopKanTimer(); kanTmr.phase = 'study'; kanTmr.leftSec = 1500; renderFn(); return; }
+    if (cmd === 'fmskipprep') { if (fullMock && fullMock.onPrep) { fullMock.onPrep = false; fullMock.leftSec = fullMock.stages[0].sec; renderFn(); scrollTo(0, 0); } return; }
     if (cmd === 'mockadapt') { ST.mockAdapt = !isAdaptOn('mock'); saveSt(); renderFn(); return; }
     if (cmd === 'vgadapt') { ST.vgAdapt = !isAdaptOn('vg'); saveSt(); renderFn(); return; }
     if (cmd === 'vgstart') { startVg(parts[1] || 'vocab', parts[2] || 'quiz', parts[3] === '1', renderFn); renderFn(); scrollTo(0, 0); return; }
@@ -27401,7 +27478,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       vgSes.pick = +parts[1]; vgSes.totalDone++;
       const q = vgSes.qs[vgSes.i];
       if (vgSes.pick === q.a) { vgSes.rightCnt++; ST.right++; }
-      else addWrong({ id: `vg_${vgSes.domain}_${q.q.slice(0, 20)}`, cat: q.cat, q: q.q, ko: q.ko, opts: q.opts, a: q.a, why: q.why });
+      else addWrong({ key: `vg:${vgSes.domain}:${q.q.slice(0, 24)}`, cat: q.cat, q: q.q, ko: q.ko, opts: q.opts, a: q.a, why: q.why });
       ST.solved++; markDaily('q1'); saveSt(); renderFn(); return;
     }
     if (cmd === 'vgnext') {
@@ -27610,5 +27687,5 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     </div>`;
   }
 
-  window.ENG_MOD = { view, act, onInput, stopTimer, leaveMsg, resetActive, isMockActive, mockView, mockSection, setGoal, goalCard, goalInline, setupRows, goalControls, trackRow, calcBand, buildOutlineText, analyzeWriting, checkParaphrase, buildHarvard, genListenItem, EAP_DRILLS, READING_PASSAGES, WRITING_PROMPTS, EAP_LECTURES, SPEAK_BANK, AWL_WORDS, PARA_SOURCES, PHRASE_BANK, EAP_GRADES, IELTS_BANDS, oxfordUrl, revPending, ddayInfo, PRES_QA, genEapDrillQ, allWords, cefrProfile, genDynamicReading, genDynamicLecture, genDynamicCueCard, genDynamicWriting, exportCloud, mergeCloud, importCloud, genVocabQ, genGrammarQ, CEFR_LEVELS, isAdaptOn };
+  window.ENG_MOD = { view, act, onInput, stopTimer, leaveMsg, resetActive, isMockActive, mockView, mockSection, setGoal, goalCard, goalInline, setupRows, goalControls, trackRow, calcBand, buildOutlineText, analyzeWriting, checkParaphrase, buildHarvard, genListenItem, EAP_DRILLS, READING_PASSAGES, WRITING_PROMPTS, EAP_LECTURES, SPEAK_BANK, AWL_WORDS, PARA_SOURCES, PHRASE_BANK, EAP_GRADES, IELTS_BANDS, oxfordUrl, revPending, ddayInfo, PRES_QA, genEapDrillQ, allWords, cefrProfile, genDynamicReading, genDynamicLecture, genDynamicCueCard, genDynamicWriting, exportCloud, mergeCloud, importCloud, genVocabQ, genGrammarQ, CEFR_LEVELS, isAdaptOn, getKanGoal, getKanDone, addKanDone };
 })();
