@@ -747,13 +747,20 @@ footer details summary{font-weight:600;color:var(--ink)}
   }
 }
 
-/* === BOK_EASTER_EGG === */
-.bok-wrap{display:flex;justify-content:center;padding:26px 0 6px}
-.bok-btn{
-  background:none;border:0;padding:10px;border-radius:50%;cursor:pointer;
-  touch-action:manipulation;-webkit-tap-highlight-color:transparent;
-  opacity:.88;transition:transform .16s,opacity .16s;
+/* === BOK_EASTER_EGG_BR === */
+.bok-wrap{
+  position:fixed;
+  right:max(14px,env(safe-area-inset-right,0px));
+  bottom:calc(14px + env(safe-area-inset-bottom,0px));
+  z-index:40;padding:0;pointer-events:none;
 }
+.bok-btn{
+  pointer-events:auto;background:none;border:0;padding:4px;border-radius:50%;cursor:pointer;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  opacity:.82;transition:transform .16s,opacity .16s;
+  filter:drop-shadow(0 4px 10px rgba(0,0,0,.28));
+}
+.bok-btn svg{width:44px;height:44px;display:block}
 .bok-btn:active{transform:scale(.92)}
 @media(hover:hover){.bok-btn:hover{opacity:1;transform:translateY(-2px) scale(1.06)}}
 .bok-btn.wiggle{animation:bokw .32s ease}
