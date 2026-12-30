@@ -4621,7 +4621,8 @@ if (!document.getElementById('anki-css')) {
 `;
   document.head.appendChild(st);
 }
-const TABS = { today: '오늘', review: '복습', units: '단원', words: '단어', eng: '영어', mx: '모의고사', paper: '기출', write: '쓰기', graphs: '자료실', goal: '목표' };
+/* === TAB_TERMS_RENAME_V1 === */
+const TABS = { today: '오늘', review: '복습', units: '단원', words: '용어', eng: '영어', mx: '모의고사', paper: '기출', write: '쓰기', graphs: '자료실', goal: '목표' };
 const nav = () => { const rv = revSplit(); return `<nav aria-label="메뉴"><div class="w"><b class="brand" data-a="home" role="button" tabindex="0" aria-label="오늘 탭 맨 위로"><img src="icon.svg" alt="" width="26" height="26">IEN Mate</b><div class="nav-tabs">${Object.entries(TABS).filter(([k]) => k !== 'write' || ES().length).map(([k, t]) => `<button data-a="go" data-v="${k}"${(view === k || k === 'today' && /^(work|wguide|rec|fm|lock|lap)$/.test(view) || k === 'paper' && view === 'hand' || k === 'today' && /^(prep|how)$/.test(view) || k === 'review' && view === 'sum' || k === 'units' && view === 'hub' || k === 'goal' && view === 'report') ? ' aria-current="page"' : ''}${k === 'review' && rv.n ? ` aria-label="복습 ${esc(rv.txt)}" title="${esc(rv.txt)}"` : ''}>${t}${k === 'review' && rv.n ? `<span class="rv-pc"> ${rv.s}</span><span class="rdot rv-mo" aria-hidden="true"></span>` : k === 'today' && wkRem().length ? '<span class="rdot" role="img" aria-label="과제 알림 있음"></span>' : ''}</button>`).join('')}</div><button class="rfb" data-a="refr" aria-label="새로고침" title="새로고침">${RFI}<span>새로고침</span></button></div></nav>`; };
 const RFI = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5A8 8 0 1 0 18 17.3"/><path d="M20.5 5.5v6h-6"/></svg>';
 const sel = (id, v, a) => `<select id="${id}" name="${id}">${a.map(([k, t]) => `<option value="${esc(k)}"${k === v ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
@@ -5247,7 +5248,7 @@ const V = {
   ...LKVIEW, eng: () => window.ENG_MOD ? window.ENG_MOD.view() : '<section class="w gap"><h1>EAP &amp; IELTS</h1><p class="mu">영어 모듈을 불러오지 못했어요. 새로고침해 주세요.</p></section>', lap: () => lapView(), aim: () => aimView(), hub: () => hubView(), fm: () => fmView(), lock: () => lockView(), write: () => wrView(), wguide: () => wgView(), paper: () => ppView(), work: () => wkView(), hand: () => handView(), mx: () => mxView(), prep: () => prepView(), how: () => howView(), sum: () => sumView(), rec: () => recView(), report: () => { try { return repView(); } catch (e) { console.error('repView:', e); return `<section class="w gap" style="gap:16px">${backB()}<h1>성장 리포트</h1><p class="mu">리포트를 그리는 중 오류가 났어요: ${esc(e?.message || String(e))}</p></section>`; } },
   words() {
     const n = k => wordList(Object.assign({}, wd, { s: k, u: '', q: '' })).length, chip = (a, k, t, on) => `<button class="chip" data-a="${a}" data-v="${k}" aria-pressed="${on}">${t}</button>`;
-    return `<section class="w gap" style="gap:24px"><div class="gap" style="gap:6px"><h1>단어</h1><p class="mu">Anki처럼 망각곡선에 맞춰 외워요. ‘다시’를 누르면 같은 세션에서 몇 장 뒤에 바로 다시 나와요.</p></div>
+    return `<section class="w gap" style="gap:24px"><div class="gap" style="gap:6px"><h1>전공 용어</h1><p class="mu">Anki처럼 망각곡선에 맞춰 외워요. ‘다시’를 누르면 같은 세션에서 몇 장 뒤에 바로 다시 나와요.</p></div>
     ${ankiDecks()}
     <details class="more"><summary>세부 설정 · 단원 골라 외우기 · 알림</summary><div class="gap" style="gap:16px;margin-top:14px">
     <div class="gap" style="gap:12px"><h2>어느 단어를 볼까요?</h2>
@@ -5522,7 +5523,7 @@ function lvAsk(yes, no, act) { // 물어볼 것이 없으면 바로 나간다
 const wdraw = (a, v) => { render(); app.querySelector(`[data-a=${a}][data-v="${v}"]`)?.focus({ preventScroll: true }); };
 let mxI = 0;
 app.addEventListener('focusout', e => { if (e.target.id === 'fcq') e.target.value = document.getElementById('fcm').textContent; });
-app.addEventListener('input', e => { if (/^eng-(ta|smemo|pta|c-|ol-|dict-|fm-)/.test(e.target.id) && window.ENG_MOD) { window.ENG_MOD.onInput(e.target); return; } if (e.target.id === 'fcq') { const n = Math.min(Math.floor(+e.target.value), +e.target.max); if (n >= 1) { fp().n = n; document.getElementById('fcm').textContent = n; fcSet(); clearTimeout(mxI); mxI = setTimeout(save, 500); } return; } if (e.target.hasAttribute('data-hmemo') && S.hv) { S.hv.memo = e.target.value.slice(0, 1500); clearTimeout(mxI); mxI = setTimeout(save, 600); return; } if (e.target.dataset.ms && S.mx) { (S.mx.sa = S.mx.sa || {})[e.target.dataset.ms] = e.target.value.slice(0, 40); clearTimeout(mxI); mxI = setTimeout(save, 700); return; } if (e.target.dataset.w) return wrType(e.target); if (e.target.id === 'rq') { refQ = e.target.value; document.getElementById('rfl').innerHTML = refFl(); return; } if (e.target.id === 'wq') { wd.q = e.target.value; document.getElementById('wl').innerHTML = wordsHtml(); } });
+app.addEventListener('input', e => { if (/^eng-(ta|smemo|pta|c-|ol-|dict-|fm-|pres-)/.test(e.target.id) && window.ENG_MOD) { window.ENG_MOD.onInput(e.target); return; } if (e.target.id === 'fcq') { const n = Math.min(Math.floor(+e.target.value), +e.target.max); if (n >= 1) { fp().n = n; document.getElementById('fcm').textContent = n; fcSet(); clearTimeout(mxI); mxI = setTimeout(save, 500); } return; } if (e.target.hasAttribute('data-hmemo') && S.hv) { S.hv.memo = e.target.value.slice(0, 1500); clearTimeout(mxI); mxI = setTimeout(save, 600); return; } if (e.target.dataset.ms && S.mx) { (S.mx.sa = S.mx.sa || {})[e.target.dataset.ms] = e.target.value.slice(0, 40); clearTimeout(mxI); mxI = setTimeout(save, 700); return; } if (e.target.dataset.w) return wrType(e.target); if (e.target.id === 'rq') { refQ = e.target.value; document.getElementById('rfl').innerHTML = refFl(); return; } if (e.target.id === 'wq') { wd.q = e.target.value; document.getElementById('wl').innerHTML = wordsHtml(); } });
 app.addEventListener('click', e => {
   if((ses||S.lk||buOf())&&pmA?.state!=='running')prepareRestSound();
   const lb = e.target.closest('label.f'); if (lb && !e.target.closest('input,select,textarea,button')) { e.preventDefault(); return; } // 이름이나 옆의 빈 곳을 누르면 칸이 열리지 않게
@@ -5547,6 +5548,7 @@ app.addEventListener('change', e => {
     else if (S.cfg && document.getElementById('sok')) document.getElementById('sok').textContent = '저장했어요.';
     return;
   }
+  if (e.target.id === 'eng-dday' && window.ENG_MOD?.act) { window.ENG_MOD.act('dday:' + e.target.value, render); return; }
   const ec = /^eng-calc-([lrws])$/.exec(e.target.id);
   if (ec && window.ENG_MOD?.act) { window.ENG_MOD.act('calcset:' + ec[1] + ':' + e.target.value, render); return; }
   const cr = /^cur-(\w+)$/.exec(e.target.id); if (cr) tarFit(cr[1]);

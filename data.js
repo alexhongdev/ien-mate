@@ -23281,7 +23281,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
 
 })();
 ;
-/* === ENG_AUDIT_V1: EAP & IELTS Complete + Leave Guard + Tab-Close Reset + Harvard Builder + Phrasebank + Daily Quest === */
+/* === ENG_PHASE8_FINAL: EAP & IELTS Complete + Leave Guard + Tab-Close Reset + Harvard Builder + Phrasebank + Daily Quest === */
 (function () {
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -24232,10 +24232,11 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         awlGoal: Math.max(5, Math.min(AWL_WORDS.length, +o.awlGoal || 15)),
         awlToday: o.awlToday && o.awlToday.d === td ? o.awlToday : { d: td, n: 0 },
         revLock: !!o.revLock,
-        mockHist: Array.isArray(o.mockHist) ? o.mockHist.slice(0, 15) : []
+        mockHist: Array.isArray(o.mockHist) ? o.mockHist.slice(0, 15) : [],
+        examDate: typeof o.examDate === 'string' ? o.examDate : ''
       };
     } catch (e) {
-      return { track: 'all', mode: curMode, drillId: 'tone', readId: 'vf', writeId: 'ielts_t1', solved: 0, right: 0, drafts: {}, doneDrills: {}, awlOk: {}, goal: { eapCur: 'C', eapTar: 'B', ieltsCur: '5.5', ieltsTar: '6.5' }, wrong: [], mockBest: null, daily: { d: td, q1: 0, q2: 0, q3: 0 }, awlGoal: 15, awlToday: { d: td, n: 0 }, revLock: false, mockHist: [] };
+      return { track: 'all', mode: curMode, drillId: 'tone', readId: 'vf', writeId: 'ielts_t1', solved: 0, right: 0, drafts: {}, doneDrills: {}, awlOk: {}, goal: { eapCur: 'C', eapTar: 'B', ieltsCur: '5.5', ieltsTar: '6.5' }, wrong: [], mockBest: null, daily: { d: td, q1: 0, q2: 0, q3: 0 }, awlGoal: 15, awlToday: { d: td, n: 0 }, revLock: false, mockHist: [], examDate: '' };
     }
   }
   let ST = loadSt();
@@ -24304,6 +24305,33 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     return q.includes(' ') ? 'https://www.oxfordlearnersdictionaries.com/search/english/?q=' + encodeURIComponent(q) : 'https://www.oxfordlearnersdictionaries.com/definition/english/' + encodeURIComponent(q);
   };
   let dictState = { q: '', loading: false, res: null, err: '' };
+  // Phase 8 (Final): EAP Presentation 5-min Coach & English Exam D-Day Countdown
+  let presNote = '';
+  let presTimer = { leftSec: 300, running: false, tid: null };
+  function stopPresTimer() { if (presTimer.tid) { clearInterval(presTimer.tid); presTimer.tid = null; } presTimer.running = false; }
+  const PRES_QA = [
+    ['도입 · 주제 제시', 'Today, I would like to examine the extent to which [topic] affects [context].', '오늘 저는 [주제]가 [맥락]에 미치는 영향을 살펴보고자 합니다.'],
+    ['발표 구조 예고', 'My presentation is divided into three main sections: first..., second..., and finally...', '제 발표는 크게 세 부분으로 나뉩니다: 첫째..., 둘째..., 마지막으로...'],
+    ['슬라이드/그래프 전환', 'Turning now to the next slide, this chart illustrates a striking upward trend.', '다음 슬라이드로 넘어가면, 이 차트는 뚜렷한 상승 추세를 보여 줍니다.'],
+    ['핵심 강조', 'What is particularly noteworthy here is the causal link between X and Y.', '여기서 특히 주목할 점은 X와 Y 사이의 인과관계입니다.'],
+    ['결론 요약', 'To sum up, while certain limitations remain, the evidence strongly supports...', '요약하자면, 일부 한계가 남아 있지만 근거는 강하게 ...를 뒷받침합니다.'],
+    ['Q&A 감사 · 시간 벌기', 'That is a very insightful question. Let me address that from two perspectives.', '매우 날카로운 질문 감사합니다. 두 가지 관점에서 답변드리겠습니다.'],
+    ['Q&A 질문 재확인', 'If I understand your question correctly, you are asking whether...', '제가 질문을 정확히 이해했다면, ...인지 여쭤보시는 것이 맞을까요?'],
+    ['Q&A 모르는 내용 방어', 'That lies slightly beyond the scope of my current research, but it would be a valuable area for further study.', '그 부분은 제 현재 조사 범위를 다소 벗어나지만, 후속 연구로 매우 가치 있는 주제입니다.']
+  ];
+  function ddayInfo() {
+    if (!ST.examDate || !/^\d{4}-\d{2}-\d{2}$/.test(ST.examDate)) return null;
+    const [y, m, d] = ST.examDate.split('-').map(Number);
+    const now = new Date();
+    const todayMid = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const target = new Date(y, m - 1, d);
+    const diff = Math.round((target - todayMid) / 86400000);
+    if (diff < 0) return { label: `D+${Math.abs(diff)}`, tip: '설정한 시험일이 지났어요. 새 목표 날짜로 업데이트해 보세요.' };
+    if (diff === 0) return { label: 'D-Day', tip: '오늘이 시험 날이에요! 새로운 내용보다 표현 치트시트와 컨디션 관리에 집중하세요.' };
+    if (diff <= 14) return { label: `D-${diff}`, tip: '실전 마무리 구간! 모의고사 탭의 4영역 실전 모의시험과 오답 노트에 집중하세요.' };
+    if (diff <= 30) return { label: `D-${diff}`, tip: '핵심 집중 구간! EAP 드릴·Reading 근거 찾기·Writing 자동 진단을 매일 돌려 보세요.' };
+    return { label: `D-${diff}`, tip: '기초 다지기 구간! AWL 60단어와 영국식 Listening 받아쓰기로 체력을 쌓아 두세요.' };
+  }
   let fullMock = null; // { kind: 'full4'|'eapmock'|'sec_lr', stage: 0..N, leftSec, tid, data, ans, end, report }
   function stopFullMockTimer() { if (fullMock && fullMock.tid) { clearInterval(fullMock.tid); fullMock.tid = null; } }
   function revPending() {
@@ -24380,6 +24408,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   }
   function finishFullMock() {
     stopFullMockTimer();
+    stopPresTimer();
     if (!fullMock || fullMock.end) return;
     fullMock.end = true;
     const d = fullMock.data, a = fullMock.ans;
@@ -24665,6 +24694,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
           <span class="sm">🎯 목표: <b>EAP ${esc(fmtSc(ST.goal.eapCur))} → ${esc(fmtSc(ST.goal.eapTar))}</b> · <b>IELTS ${esc(fmtSc(ST.goal.ieltsCur))} → ${esc(fmtSc(ST.goal.ieltsTar))}</b></span>
           <button type="button" class="b s" data-a="eng" data-v="goal">목표 설정</button>
         </div>
+        ${(() => { const dd = ddayInfo(); return dd ? `<div class="eng-goal-bar"><span class="sm">🗓 <b>영어 시험 ${dd.label}</b> (${esc(ST.examDate)}) · ${esc(dd.tip)}</span></div>` : ''; })()}
         <div class="eng-daily">
           <div class="hd2"><span class="sm"><b>📅 오늘의 영어 5분 루틴 (${(ST.daily?.q1 ? 1 : 0) + (ST.daily?.q2 ? 1 : 0) + (ST.daily?.q3 ? 1 : 0)}/3)</b></span><span class="sm mu">${isDev() ? 'DEV 모드 · 복습 잠금 해제' : (revPending() ? '🔒 강제 복습 대기 중' : '✓ 오늘 복습 완료')}</span></div>
           <div class="row" style="gap:8px;margin-top:6px">
@@ -24810,6 +24840,12 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
             <h3>EAP 에세이 구조 빌더</h3>
             <p class="sm mu">주제와 핵심 근거 2~3개만 넣으면 NCUK EAP 기준 5단락 PEEL 아웃라인을 자동 생성하고 Writing으로 바로 넘겨요</p>
             <button type="button" class="b p" data-a="eng" data-v="outline">에세이 뼈대 만들기</button>
+          </div>
+          <div class="eng-card">
+            <div class="hd2"><span class="eng-tag eap">EAP 발표</span><span class="sm mu">5분 타이머 · Q&amp;A 8선</span></div>
+            <h3>EAP 구두 발표 &amp; Q&amp;A 코치</h3>
+            <p class="sm mu">5분 발표 타이머 + 영국식 발음 Q&amp;A 방어 표현 8선 + 내 발표 목소리 녹음·다시 듣기까지 한 번에 연습해요</p>
+            <button type="button" class="b p" data-a="eng" data-v="pres">발표 코치 열기</button>
           </div>
         </div>
       </div>
@@ -25148,6 +25184,10 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
           <div><p class="sm"><b>IELTS 현재 예상 Band</b> <span class="mu">(최저 1.0 ~ 최고 9.0)</span></p><div class="row eng-band-grid" style="gap:6px;margin-top:6px">${mkBtns('ieltsCur', IELTS_BANDS, g.ieltsCur)}</div></div>
           <div><p class="sm"><b>IELTS 목표 Band</b> <span class="mu">(최저 1.0 ~ 최고 9.0)</span></p><div class="row eng-band-grid" style="gap:6px;margin-top:6px">${mkBtns('ieltsTar', IELTS_BANDS, g.ieltsTar)}</div></div>
         </div>
+        <div class="gap" style="gap:6px;margin-top:4px">
+          <label class="f"><b>영어 시험 목표 날짜 (IELTS / EAP 마감일 · 선택)</b><input id="eng-dday" type="date" value="${esc(ST.examDate || '')}"></label>
+          <p class="sm mu">날짜를 넣으면 영어 홈 상단에 <b>D-Day 카운트다운</b>과 남은 기간별 추천 전략이 자동으로 표시돼요.</p>
+        </div>
         <div class="sum sec">
           <h3>NCUK 협력 대학 영어 조건 참고</h3>
           <p class="sm">일반적으로 <b>EAP Grade C ≈ IELTS 6.0</b>(대부분의 학부 기본 조건), <b>Grade B ≈ IELTS 6.5</b>(러셀그룹 상위 대학·경영/공학 다수), <b>Grade A ≈ IELTS 7.0</b>(법학·약학·의학 등) 수준에 해당해요. 최종 요건은 지원 대학 홈페이지에서 꼭 확인하세요.</p>
@@ -25444,6 +25484,41 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     </section>`;
   }
 
+  function renderPres() {
+    const warn = presTimer.leftSec <= 60;
+    return `<section class="w gap eng-wrap">
+      <div class="hd2"><button type="button" class="b s" data-a="enghome">← 영어 홈</button><span class="sm mu">EAP 5분 구두 발표 코치</span></div>
+      <div class="eng-card gap">
+        <span class="eng-tag eap">NCUK EAP Presentation</span>
+        <h2>5분 발표 실전 타이머 &amp; 자가 녹음</h2>
+        <div class="row" style="align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,${warn ? '#d97706' : 'var(--pri)'} 10%,transparent)">
+          <b id="eng-ptmr" style="font-size:28px;font-variant-numeric:tabular-nums">⏱ ${fmtT(presTimer.leftSec)}</b>
+          <div class="row" style="gap:6px">
+            <button type="button" class="b p" data-a="eng" data-v="ptog">${presTimer.running ? '⏸ 일시정지' : '▶ 5분 시작'}</button>
+            <button type="button" class="b s" data-a="eng" data-v="prst">초기화</button>
+          </div>
+        </div>
+        <p class="sm mu">${warn ? '⚠ 1분 이하 남았어요! 핵심 결론(To sum up...)으로 마무리하고 Q&A를 받으세요.' : '권장 배분: 도입 45초 → 본론 3분 30초 → 결론 45초 (총 5분).'}</p>
+        <div class="row" style="gap:8px">
+          <button type="button" class="b ${recState.recording ? 'p' : ''}" data-a="eng" data-v="srec">${recState.recording ? '⏹ 발표 녹음 중지' : '🎙 내 발표 녹음하기'}</button>
+          ${recState.url ? `<audio controls src="${recState.url}" style="height:36px;max-width:100%"></audio>` : ''}
+        </div>
+        ${recState.err ? `<p class="sm" style="color:#b45309">${esc(recState.err)}</p>` : ''}
+        <label class="f">내 발표 키워드 큐카드 (Cue Card)<textarea id="eng-pres-note" rows="4" lang="en" placeholder="1. Hook & Thesis&#10;2. Main Point 1 + Evidence&#10;3. Main Point 2 + Evidence&#10;4. Conclusion & Recommendation">${esc(presNote)}</textarea></label>
+      </div>
+      <div class="eng-card gap">
+        <h3>발표 전환 &amp; Q&amp;A 방어 필수 표현 8선</h3>
+        <div class="gap" style="gap:10px">
+          ${PRES_QA.map(([tag, en, ko]) => `<div class="sum sec gap" style="gap:4px">
+            <div class="hd2"><span class="eng-tag ielts">${esc(tag)}</span><button type="button" class="b s" data-a="eng" data-v="aplay:${esc(en)}">🔊 발음 듣기</button></div>
+            <p lang="en"><b>${esc(en)}</b></p>
+            <p class="sm mu">${esc(ko)}</p>
+          </div>`).join('')}
+        </div>
+      </div>
+    </section>`;
+  }
+
   function renderParaSim() {
     const s = PARA_SOURCES[paraIdx % PARA_SOURCES.length];
     const riskTxt = { safe: '🟢 안전 — 표절 위험 낮음', mid: '🟡 주의 — 패치라이팅 위험', high: '🔴 표절 위험 높음 — 구조와 어휘를 더 바꾸세요' };
@@ -25636,6 +25711,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (ST.mode === 'dict') return renderDict();
     if (ST.mode === 'mockhub') return renderMockHub();
     if (ST.mode === 'fullmock') return renderFullMock();
+    if (ST.mode === 'pres') return renderPres();
     return renderHome();
   }
 
@@ -25968,7 +26044,23 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       }
       return;
     }
-  }
+    /* --- Phase 8 (Final): Presentation Coach & D-Day --- */
+    if (cmd === 'pres') { stopTimer(); setMode('pres'); renderFn(); scrollTo(0, 0); return; }
+    if (cmd === 'ptog') {
+      if (presTimer.running) { stopPresTimer(); renderFn(); return; }
+      presTimer.running = true;
+      presTimer.tid = setInterval(() => {
+        if (!presTimer.running) return stopPresTimer();
+        presTimer.leftSec = Math.max(0, presTimer.leftSec - 1);
+        const el = document.getElementById('eng-ptmr');
+        if (el) el.textContent = '⏱ ' + fmtT(presTimer.leftSec);
+        if (presTimer.leftSec <= 0) { stopPresTimer(); renderFn(); }
+      }, 1000);
+      renderFn(); return;
+    }
+    if (cmd === 'prst') { stopPresTimer(); presTimer.leftSec = 300; renderFn(); return; }
+    if (cmd === 'dday') { ST.examDate = parts[1] || ''; saveSt(); renderFn(); return; }
+    }
 
   function onInput(ta) {
     if (ta.id === 'eng-smemo') { speakMemo = ta.value; return; }
@@ -25978,6 +26070,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (ta.id && ta.id.startsWith('eng-fm-ld-') && fullMock) { fullMock.ans.lDict[+ta.id.slice(10)] = ta.value; return; }
     if (ta.id === 'eng-fm-w' && fullMock) { fullMock.ans.wText = ta.value; const el = document.getElementById('eng-fm-wc'); if (el) { const wc = ta.value.trim() ? ta.value.trim().split(/\s+/).filter(Boolean).length : 0; el.innerHTML = `현재 <b>${wc}</b>단어 (권장 ${fullMock.data.wPrompt.minWords}단어 이상)`; } return; }
     if (ta.id === 'eng-fm-sn' && fullMock) { fullMock.ans.spNotes = ta.value; return; }
+    if (ta.id === 'eng-pres-note') { presNote = ta.value; return; }
     if (ta.id && ta.id.startsWith('eng-c-')) { citeForm[ta.id.slice(6)] = ta.value; copyMsg = ''; const box = document.querySelector('.eng-diag'); if (box) { const out = buildHarvard(citeForm); const ps = box.querySelectorAll('p[lang="en"]'); if (ps[0]) ps[0].innerHTML = `<b>${esc(out.inText)}</b> 또는 <b>${esc(out.authProm)}</b>`; if (ps[1]) ps[1].innerHTML = out.refHtml; } return; }
     const w = WRITING_PROMPTS.find(x => x.id === ST.writeId) || WRITING_PROMPTS[0];
     ST.drafts[w.id] = ta.value;
@@ -26039,5 +26132,5 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     </div>`;
   }
 
-  window.ENG_MOD = { view, act, onInput, stopTimer, leaveMsg, resetActive, isMockActive, mockView, mockSection, setGoal, goalCard, goalInline, setupRows, goalControls, trackRow, calcBand, buildOutlineText, analyzeWriting, checkParaphrase, buildHarvard, genListenItem, EAP_DRILLS, READING_PASSAGES, WRITING_PROMPTS, EAP_LECTURES, SPEAK_BANK, AWL_WORDS, PARA_SOURCES, PHRASE_BANK, EAP_GRADES, IELTS_BANDS, oxfordUrl, revPending };
+  window.ENG_MOD = { view, act, onInput, stopTimer, leaveMsg, resetActive, isMockActive, mockView, mockSection, setGoal, goalCard, goalInline, setupRows, goalControls, trackRow, calcBand, buildOutlineText, analyzeWriting, checkParaphrase, buildHarvard, genListenItem, EAP_DRILLS, READING_PASSAGES, WRITING_PROMPTS, EAP_LECTURES, SPEAK_BANK, AWL_WORDS, PARA_SOURCES, PHRASE_BANK, EAP_GRADES, IELTS_BANDS, oxfordUrl, revPending, ddayInfo, PRES_QA };
 })();
