@@ -24850,6 +24850,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         kanToday: o.kanToday && o.kanToday.d === td ? o.kanToday : { d: td, n: 0 },
         kanSec: Number.isFinite(+o.kanSec) && +o.kanSec > 0 && +o.kanSec <= 1500 ? Math.round(+o.kanSec) : 1500,
         kanPhase: o.kanPhase === 'rest' ? 'rest' : 'study',
+        kanSprint5: o.kanSprint5 === true && o.kanPhase !== 'rest' && +o.kanSec > 0 && +o.kanSec <= 300,
         kanStreak: o.kanStreak && typeof o.kanStreak === 'object' ? { days: Math.max(0, +o.kanStreak.days || 0), lastDay: String(o.kanStreak.lastDay || '') } : { days: 0, lastDay: '' },
         mockAdapt: o.mockAdapt !== false,
         vgAdapt: o.vgAdapt !== false,
@@ -25508,7 +25509,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
 
 
   /* ---------- 3F. ENGLISH 25-MIN = 1 KAN + 5-MIN MICRO SPRINT + STREAK + 10S GRACE (ENG_FINAL_V8) ---------- */
-  var kanTmr = { phase: ST.kanPhase || 'study', leftSec: ST.kanSec || 1500, running: false, userPaused: false, tid: null, tickN: 0, sprint5: false, hiddenAt: 0, returnedMsg: '' };
+  var kanTmr = { phase: ST.kanPhase || 'study', leftSec: ST.kanSec || 1500, running: false, userPaused: false, tid: null, tickN: 0, sprint5: !!ST.kanSprint5, hiddenAt: null, awayTimer: null, returnedMsg: '' };
   function yestStr() { const d = new Date(Date.now() - 864e5); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   function getStreak() {
     const s = ST.kanStreak || { days: 0, lastDay: '' };
@@ -25539,6 +25540,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     kanTmr.phase = 'study';
     kanTmr.sprint5 = true;
     kanTmr.leftSec = 300;
+    syncKanPersist();
     kanTmr.returnedMsg = '';
     startKanTimer(renderFn);
     if (typeof window !== 'undefined' && typeof window.toast === 'function') window.toast('⚡ 딱 5분 워밍업 시작! 부담 없이 5분만 집중해 봐요.');
@@ -25575,9 +25577,22 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   function syncKanPersist() {
     ST.kanSec = Math.max(1, Math.min(1500, kanTmr.leftSec || 1500));
     ST.kanPhase = kanTmr.phase === 'rest' ? 'rest' : 'study';
+    ST.kanSprint5 = !!kanTmr.sprint5;
     saveSt();
   }
+  function clearKanAway() {
+    if (kanTmr.awayTimer != null) clearTimeout(kanTmr.awayTimer);
+    kanTmr.awayTimer = null;
+    kanTmr.hiddenAt = null;
+  }
+  function pauseIfAway() {
+    if (!kanTmr.running || kanTmr.hiddenAt == null || Date.now() - kanTmr.hiddenAt < 10000) return false;
+    stopKanTimer(false);
+    kanTmr.returnedMsg = '돌아왔어요! ' + fmtT(kanTmr.leftSec) + ' 남았어요. 이어서 할까요?';
+    return true;
+  }
   function stopKanTimer(manualPause) {
+    clearKanAway();
     if (kanTmr.tid) { clearInterval(kanTmr.tid); kanTmr.tid = null; }
     if (kanTmr.running) syncKanPersist();
     kanTmr.running = false;
@@ -25588,6 +25603,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     kanTmr.running = true;
     kanTmr.userPaused = false;
     kanTmr.tid = setInterval(() => {
+      if (!kanTmr.running || pauseIfAway()) return;
       kanTmr.leftSec = Math.max(0, kanTmr.leftSec - 1);
       kanTmr.tickN = (kanTmr.tickN + 1) % 10;
       if (kanTmr.tickN === 0) syncKanPersist();
@@ -25647,17 +25663,16 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   }
   if (typeof document !== 'undefined' && !window._ENG_VIS_HOOK) {
     window._ENG_VIS_HOOK = 1;
+    window.addEventListener?.('pagehide', pauseKan);
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
-        if (kanTmr.running) kanTmr.hiddenAt = Date.now();
-      } else if (kanTmr.hiddenAt) {
-        const awaySec = Math.round((Date.now() - kanTmr.hiddenAt) / 1000);
-        kanTmr.hiddenAt = 0;
-        if (awaySec > 10 && kanTmr.running) {
-          stopKanTimer(false);
-          const m = Math.floor(kanTmr.leftSec / 60), s = kanTmr.leftSec % 60;
-          kanTmr.returnedMsg = `돌아왔어요! 아까 멈춘 ${m}분 ${s}초부터 바로 이어서 할까요?`;
-        }
+        if (!kanTmr.running || kanTmr.hiddenAt != null) return;
+        kanTmr.hiddenAt = Date.now();
+        kanTmr.awayTimer = setTimeout(pauseIfAway, 10000);
+        syncKanPersist();
+      } else {
+        pauseIfAway();
+        clearKanAway();
       }
     });
   }
@@ -25667,7 +25682,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (isDev()) return null;
     const s = loadSt();
     const drafts = {};
-    for (const [k, v] of Object.entries(s.drafts || {})) if (typeof v === 'string' && v.trim()) drafts[k] = v.slice(0, 3500);
+    for (const [k, v] of Object.entries(s.drafts || {})) if (typeof v === 'string' && v.trim()) drafts[k] = v; /* IEN_SAFE4_V1 */
     return {
       v: 3, ts: Date.now(), track: s.track, solved: s.solved || 0, right: s.right || 0,
       doneDrills: s.doneDrills || {}, awlOk: s.awlOk || {}, mockBest: s.mockBest,
@@ -26343,6 +26358,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   }
 
   function resetActive() {
+    pauseKan();
     stopTimer();
     drillSes = null;
     mockSes = null;
@@ -28368,9 +28384,9 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (cmd === 'mockhub') { stopTimer(); setMode('mockhub'); renderFn(); scrollTo(0, 0); return; }
             if (cmd === 'kangoal') { ST.kanGoal = Math.max(1, Math.min(16, getKanGoal() + (parseInt(parts[1], 10) || 0))); saveSt(); renderFn(); return; }
     if (cmd === 'kantoggle') { toggleKanTimer(renderFn); return; }
-    if (cmd === 'kanskiprest') { stopKanTimer(); kanTmr.phase = 'study'; kanTmr.leftSec = 1500; renderFn(); return; }
+    if (cmd === 'kanskiprest') { stopKanTimer(); kanTmr.phase = 'study'; kanTmr.leftSec = 1500; kanTmr.sprint5 = false; kanTmr.returnedMsg = ''; syncKanPersist(); renderFn(); return; }
     if (cmd === 'kanplus') { addKanDone(1); renderFn(); return; }
-    if (cmd === 'kanreset') { stopKanTimer(); kanTmr.phase = 'study'; kanTmr.leftSec = 1500; renderFn(); return; }
+    if (cmd === 'kanreset') { stopKanTimer(); kanTmr.phase = 'study'; kanTmr.leftSec = 1500; kanTmr.sprint5 = false; kanTmr.returnedMsg = ''; syncKanPersist(); renderFn(); return; }
     if (cmd === 'fmskipprep') { if (fullMock && fullMock.onPrep) { fullMock.onPrep = false; fullMock.leftSec = fullMock.stages[0].sec; renderFn(); scrollTo(0, 0); } return; }
     if (cmd === 'mockadapt') { ST = loadSt(); ST.mockAdapt = !isAdaptOn('mock'); saveSt(); renderFn(); return; }
     if (cmd === 'vgadapt') { ST = loadSt(); ST.vgAdapt = !isAdaptOn('vg'); saveSt(); renderFn(); return; }

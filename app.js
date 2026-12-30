@@ -81,7 +81,7 @@ const devOn = (() => {
   let on = false;
   try { on = sessionStorage.getItem('oreumak-dev-on') === '1'; } catch (e) {}
   try { localStorage.removeItem('oreumak-dev-on'); } catch (e) {}
-  if (!on) for (const k of ['oreumak-dev', 'oreumak-wr-dev', 'ienpo-dev', 'ienlock-dev', 'oreumak-pl-dev', 'oreumak-eng-dev']) try { localStorage.removeItem(k); } catch (e) {}
+  // DEV data is cleared on explicit exit/reset only. Another tab may be using it.
   return on;
 })();
 const DEV_S = devOn ? 'oreumak-dev' : 'oreumak', DEV_WR = devOn ? 'oreumak-wr-dev' : 'oreumak-wr', DEV_PO = devOn ? 'ienpo-dev' : 'ienpo', DEV_LK = devOn ? 'ienlock-dev' : 'ienlock';
@@ -4381,10 +4381,10 @@ function poBeep(n){
     o.onended=()=>{o.disconnect();g.disconnect();};
   }catch(e){}
 }
-const brkArm = () => { if (S.lk || !pm.bs || pm.bu <= Date.now() || !ntOn()) return; return inPut('brk', { id: pm.bs, at: pm.bu, t: '쉬는 시간이 끝났어요', b: pm.unit ? '다음 공부를 시작할 시간이에요.' : '다시 공부할 시간이에요.' }); };
-const brkGo = () => { if (S.lk || !pm.bs || pm.bu <= Date.now() || !ntOn() || !PU || !ntL().ep || LS('oreumak-brk-out') === pm.bu) return; const T = Date.now(), t = [pm.bu], o = { ep: ntL().ep, k: T, t }; LS('oreumak-brk-out', pm.bu); awPost('/away', { k: T, t }); try { fetch(PU + '/away', { method: 'POST', body: JSON.stringify(o), keepalive: true }).catch(() => {}); } catch (e) {} brkArm(); };
-const brkBack = () => { const had = LS('oreumak-brk-out'); if (!had) return; try { localStorage.removeItem('oreumak-brk-out'); } catch (e) {} const now = Date.now(); inPut('bk', now); navigator.serviceWorker?.ready?.then(g => g.getNotifications({ tag: 'rest' })).then(L => L.forEach(x => x.close())).catch(() => {}); if (!S.lk && PU && ntL().ep) try { fetch(PU + '/back', { method: 'POST', body: JSON.stringify({ ep: ntL().ep, k: now }), keepalive: true }).catch(() => {}); } catch (e) {} };
-const brkClear = () => { inPut('brk', null); brkBack(); };
+const brkArm = () => { if (devOn) return; /* IEN_SAFE4_V1 */ if (S.lk || !pm.bs || pm.bu <= Date.now() || !ntOn()) return; return inPut('brk', { id: pm.bs, at: pm.bu, t: '쉬는 시간이 끝났어요', b: pm.unit ? '다음 공부를 시작할 시간이에요.' : '다시 공부할 시간이에요.' }); };
+const brkGo = () => { if (devOn) return; if (S.lk || !pm.bs || pm.bu <= Date.now() || !ntOn() || !PU || !ntL().ep || LS('oreumak-brk-out') === pm.bu) return; const T = Date.now(), t = [pm.bu], o = { ep: ntL().ep, k: T, t }; LS('oreumak-brk-out', pm.bu); awPost('/away', { k: T, t }); try { fetch(PU + '/away', { method: 'POST', body: JSON.stringify(o), keepalive: true }).catch(() => {}); } catch (e) {} brkArm(); };
+const brkBack = () => { if (devOn) return; const had = LS('oreumak-brk-out'); if (!had) return; try { localStorage.removeItem('oreumak-brk-out'); } catch (e) {} const now = Date.now(); inPut('bk', now); navigator.serviceWorker?.ready?.then(g => g.getNotifications({ tag: 'rest' })).then(L => L.forEach(x => x.close())).catch(() => {}); if (!S.lk && PU && ntL().ep) try { fetch(PU + '/back', { method: 'POST', body: JSON.stringify({ ep: ntL().ep, k: now }), keepalive: true }).catch(() => {}); } catch (e) {} };
+const brkClear = () => { if (devOn) return; inPut('brk', null); brkBack(); };
 function poBreak(unit=false){
   if(pm.bs||buOf()||lkm)return;
   const T=Date.now(),cycle=!unit||pm.w>=PMW||pm.g>=PMW;
@@ -4437,7 +4437,7 @@ document.addEventListener('click', e => {
   if (devOn) { devOpen = devOpen ? 0 : 1; render(); if (devOpen) scrollTo({ top: 0, behavior: 'smooth' }); return; }
   const pw = prompt('DEV 비밀번호를 입력하세요.');
   if (pw === null || hsh(pw.trim().toLowerCase()) !== '1991mg6') return;
-  try { const r = LS('oreumak'); LS('oreumak-dev', r && r.v ? cp(r) : cp(S)); sessionStorage.setItem('oreumak-dev-on', '1'); sessionStorage.setItem('oreumak-top', '1'); localStorage.removeItem('oreumak-dev-on'); history.scrollRestoration = 'manual'; } catch (e) {}
+  window.ENG_MOD?.pauseKan?.(); try { const r = LS('oreumak'); LS('oreumak-dev', r && r.v ? cp(r) : cp(S)); sessionStorage.setItem('oreumak-dev-on', '1'); sessionStorage.setItem('oreumak-top', '1'); localStorage.removeItem('oreumak-dev-on'); history.scrollRestoration = 'manual'; } catch (e) {}
   document.body.classList.remove('rdy');
   scrollTo(0, 0);
   location.reload();
@@ -4448,7 +4448,7 @@ const devNm = s => ({ math: 'IM', tech: 'TM', fm: 'FM' }[s] || SUBJECTS[s].ko.re
 const devBar = () => !devOn ? '' : `<div id="devbar" style="background:#1d2b4f;color:#fff;padding:calc(8px + var(--nt)) 12px 8px;font-size:13px;position:sticky;top:0;z-index:11;border-bottom:2px solid #f59e0b;box-shadow:0 4px 14px rgba(0,0,0,.22);touch-action:manipulation"><div class="w" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>DEV 모드 · 내 공부 기록 보호 중</b><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="b s" style="padding:4px 10px;font-size:12px;background:#ffd93b;color:#1d2b4f;border-color:#ffd93b;font-weight:700" data-a="devrep">성장 리포트 예시</button><button type="button" class="b s" style="padding:4px 10px;font-size:12px" data-a="devtog">${devOpen ? '도구 닫기' : '도구 열기'}</button><button type="button" class="b s" style="padding:4px 10px;font-size:12px;background:#ef4444;color:#fff;border:0" data-a="devoff">내 공부로 돌아가기</button></div></div>${!devOpen ? '' : `<div class="w" style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.2);display:grid;gap:8px"><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span style="opacity:.8">과목 프리셋:</span>${DEV_PRE.map(([t, a]) => `<button type="button" class="b s" style="padding:4px 8px;font-size:12px" data-a="devsub" data-v="${a.join(',')}">${t}</button>`).join('')}</div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span style="opacity:.8">개별 과목(3개):</span>${ALLS.map(s => `<button type="button" class="b s" style="padding:4px 8px;font-size:12px;${SK.includes(s) ? 'background:#f59e0b;color:#111;border-color:#f59e0b' : ''}" data-a="devpick" data-v="${s}">${devNm(s)}</button>`).join('')}</div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span style="opacity:.8">빠른 테스트:</span><button type="button" class="b s" style="padding:4px 8px;font-size:12px" data-a="devbrk" data-v="0">쉬는 시간 10초(팝업)</button><button type="button" class="b s" style="padding:4px 8px;font-size:12px" data-a="devbrk" data-v="1">단원 휴식 10초</button><button type="button" class="b s" style="padding:4px 8px;font-size:12px" data-a="devbrk" data-v="off">쉬는 시간 끄기</button><button type="button" class="b s" style="padding:4px 8px;font-size:12px" data-a="devrst">테스트 기록 초기화</button></div><div style="font-size:12px;opacity:.85">화면: ${esc(view)} · 과목: ${SK.join(', ')} · 알림: ${ntOn() ? '켜짐' : '꺼짐'} · 푸시서버: ${PU ? '연결됨' : '없음'}</div></div>`}</div>`;
 const DEVACT = {
   devtog() { devOpen = devOpen ? 0 : 1; render(); },
-  devoff() { for (const k of ['oreumak-dev-on', 'oreumak-dev', 'oreumak-wr-dev', 'ienpo-dev', 'ienlock-dev', 'oreumak-pl-dev', 'oreumak-eng-dev']) try { localStorage.removeItem(k); } catch (e) {} try { sessionStorage.removeItem('oreumak-dev-on'); sessionStorage.removeItem('oreumak-re'); sessionStorage.setItem('oreumak-top', '1'); history.scrollRestoration = 'manual'; history.replaceState(null, '', location.pathname + location.search + '#today'); } catch (e) {} brkClear(); document.body.classList.remove('rdy'); scrollTo(0, 0); location.reload(); },
+  devoff() { window.ENG_MOD?.pauseKan?.(); for (const k of ['oreumak-dev-on', 'oreumak-dev', 'oreumak-wr-dev', 'ienpo-dev', 'ienlock-dev', 'oreumak-pl-dev', 'oreumak-eng-dev']) try { localStorage.removeItem(k); } catch (e) {} try { sessionStorage.removeItem('oreumak-dev-on'); sessionStorage.removeItem('oreumak-re'); sessionStorage.setItem('oreumak-top', '1'); history.scrollRestoration = 'manual'; history.replaceState(null, '', location.pathname + location.search + '#today'); } catch (e) {} document.body.classList.remove('rdy'); scrollTo(0, 0); location.reload(); },
   devsub(v) { const a = v.split(','); if (!subsOk(a)) return; if (!S.cfg) S.cfg = { subs: a, cur: {}, tar: {}, adj: {}, ex: {}, deg: 'none', sem: 1 }; else S.cfg.subs = a; S.mx = null; S.hv = null; useSubs(); replan(); save(); ses = null; render(); },
   devpick(v) {
     if (!SUBJECTS[v]) return;
@@ -4567,7 +4567,7 @@ const DEVACT = {
     try { save(); } catch (e) { console.error('devrep save:', e); }
     repSub = 'all'; repPt = -1; go('report');
   },
-  devrst() { for (const k of ['oreumak-dev', 'oreumak-wr-dev', 'ienpo-dev', 'ienlock-dev', 'oreumak-pl-dev', 'oreumak-eng-dev']) try { localStorage.removeItem(k); } catch (e) {} try { sessionStorage.removeItem('oreumak-re'); sessionStorage.setItem('oreumak-top', '1'); history.scrollRestoration = 'manual'; } catch (e) {} brkClear(); document.body.classList.remove('rdy'); scrollTo(0, 0); location.reload(); },
+  devrst() { window.ENG_MOD?.pauseKan?.(); for (const k of ['oreumak-dev', 'oreumak-wr-dev', 'ienpo-dev', 'ienlock-dev', 'oreumak-pl-dev', 'oreumak-eng-dev']) try { localStorage.removeItem(k); } catch (e) {} try { sessionStorage.removeItem('oreumak-re'); sessionStorage.setItem('oreumak-top', '1'); history.scrollRestoration = 'manual'; } catch (e) {} document.body.classList.remove('rdy'); scrollTo(0, 0); location.reload(); },
   devfix(v) {
     if (devOn) return;
     if (v === 'bak') {
@@ -5342,6 +5342,7 @@ function render() {
   if (S.lk && !ses && !(view in LKV)) view = 'lkhome'; if (!S.lk && /^lk(home|paper|quit)$/.test(view)) view = 'today'; if (!S.lk && !ses && view !== 'lkend') lke = null;
   let _gate = false;
   try { _gate = !ses && S.cfg && view !== 'setup' && !(devOn && view === 'report') && fmMiss().length && !syHold(); } catch (e) { console.error('fmMiss:', e); }
+  if (_gate || ses || (view !== 'eng' && !(view === 'mx' && window.ENG_MOD?.isMockActive?.()))) window.ENG_MOD?.pauseKan?.();
   if (_gate) app.innerHTML = devBar() + '<main>' + fmGate() + '</main>';
   else { let _bh = ''; try { _bh = ses ? lkBar() + (S.lk ? V.session().replace('>그만하기<', '>다른 공부로<') : V.session()) : (S.lk ? lkBar() : S.cfg ? nav() : '') + '<main>' + (typeof V[view] === 'function' ? V[view]() : V.today()) + '</main>'; } catch (e) { console.error('render:', view, e); _bh = (S.cfg ? nav() : '') + `<main><section class="w gap" style="gap:16px"><h1>화면을 불러오지 못했어요</h1><p class="mu">${esc(e?.message || String(e))}</p><pre class="sm mu" style="white-space:pre-wrap;font-size:11px;opacity:.75">${esc((e?.stack || '').split('\n').slice(0, 4).join('\n'))}</pre><div class="row"><button class="b p" data-a="go" data-v="today">오늘 화면으로</button></div></section></main>`; } app.innerHTML = devBar() + _bh; }
   if(inlineRest()){
