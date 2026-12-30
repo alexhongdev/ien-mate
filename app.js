@@ -69,7 +69,7 @@ const fresh = () => ({ v: 1, rev: 0, cfg: null, units: {}, wrong: {}, log: {}, c
 let lkRdy = 0, S = fresh(), view = 'today', ses = null, gsel = 'hpow', gi = {}, ask = 0, said = '', wd = { q: '', s: 'all', u: '', o: 'unit', h: '' }, tsub = 'all', dbRef = null, canCloud = false;
 
 /* ---------- 저장 ---------- */
-const note = t => { document.getElementById('save').textContent = t; };
+const note = t => { const e = document.getElementById('save'); if (e) e.textContent = t; };
 /* 저장은 세 겹이다. 1) localStorage 2) IndexedDB 거울 (localStorage가 지워지거나 꽉 찼을 때) 3) 온라인.
    sy: 온라인과 마지막으로 같았던 rev {id 사용자, r}. S.rev가 이보다 크면 아직 안 올린 것이 있다. 그 사이 다른 기기의 기록이 올라왔으면 덮어쓰지 않고 합친다(mg)
    sv: st 지금 상태(cloud 온라인, wait 다시 시도 중, local 이 기기만), at 마지막으로 온라인에 저장한 때. noW: 이 사람은 온라인에 쓸 수 없다 */
@@ -529,7 +529,7 @@ const wordsDl = (a, id) => `<dl class="terms">${a.map(([x, y]) => { const w = wh
 // 쉬운 단계의 설명: 이야기, 이것만, 단어 다섯 개
 const easyRead = u => { const E = EASY[u.id], pre = (PRE[u.id] || []).filter(i => !okd(BY[i])); return `<section class="w"><div class="study ${u.s}"><div><p class="nm">${SUBJECTS[u.s].ko} · 쉬운 단계</p><h1>${u.t}</h1></div>${okd(u) ? '' : `<div>${knB(u)}</div>`}${pre.length ? `<p class="mu">먼저 알면 좋은 단원: ${pre.map(i => `<button class="b s" data-a="unit" data-v="${i}">${BY[i].t}</button>`).join(' ')}</p>` : ''}
   <div class="sec"><h2>이야기로 시작해요</h2>${E.st.map(p => `<p>${p}</p>`).join('')}</div><div class="sum sec"><h2>오늘은 이것만 알면 돼요</h2><ul>${E.know.map(x => `<li>${x}</li>`).join('')}</ul></div>
-  ${E.g ? `<div class="sec"><h2>그림 한 장</h2>${drawGraph(GRAPHS[E.g[0]], E.g[1])}<p>${GRAPHS[E.g[0]].s[E.g[1]].ko}</p></div>` : ''}<div class="gap"><h2>먼저 외울 단어 다섯 개</h2>${wordsDl(E.w.map(i => u.terms[i]), u.id)}</div>
+  ${E.g && GRAPHS[E.g[0]]?.s?.[E.g[1]] ? `<div class="sec"><h2>그림 한 장</h2>${drawGraph(GRAPHS[E.g[0]], E.g[1])}<p>${GRAPHS[E.g[0]].s[E.g[1]].ko}</p></div>` : ''}<div class="gap"><h2>먼저 외울 단어 다섯 개</h2>${wordsDl(E.w.map(i => u.terms[i]), u.id)}</div>
   <div class="row"><button class="b p" data-a="quiz">쉬운 문제 풀기</button><button class="b" data-a="lv" data-v="2">시험 수준 설명 보기</button></div></div></section>`; };
 // 수학이 아닌 과목은 처음 만날 때 심화 설명을 접어 둔다
 const fold = u => EASY[u.id] && ez() && !okd(u);
@@ -996,7 +996,7 @@ const RACT = {
     S.level = N; S.levelDay = day(); S.cfg.fix = 1; S.plan.less = 0; lapN = 0; lapMsg = `하루 ${N}칸으로 바꿨어요. 오늘 계획에도 넣었어요.`; cmark(was); save(); const y = scrollY; render(); scrollTo(0, y); lapMsg = ''; document.getElementById('lby')?.focus({ preventScroll: true }); },
   lapgo() { lapN = 0; lapOp = 1; go('units'); document.getElementById('lap')?.scrollIntoView(); },
   lap(v) { const [k, x] = v.split(':'); lapSet({ [k]: +x }); save(); render(); app.querySelector(/^[meg]b$/.test(k) ? `[data-a=lap][data-v^="${k}:"]` : `[data-a=lap][data-v="${v}"]`)?.focus({ preventScroll: true }); },
-  lapop() { lapOp = lapOp ? 0 : 1; lapN = 0; render(); app.querySelector('[data-a=lapop]')?.focus({ preventScroll: true }); }, ujump(v) { document.getElementById('u-' + v).scrollIntoView(); },
+  lapop() { lapOp = lapOp ? 0 : 1; lapN = 0; render(); app.querySelector('[data-a=lapop]')?.focus({ preventScroll: true }); }, ujump(v) { document.getElementById('u-' + v)?.scrollIntoView(); },
   lapn(v) { lapN = Math.min(30, Math.max(1, (lapN || S.level) + +v)); render(); const b = app.querySelector(`[data-a=lapn][data-v="${v}"]`); (b.disabled ? app.querySelector('[data-a=lapn]:not([disabled])') : b)?.focus({ preventScroll: true }); },
   recm(v) { rv = { m: v, d: '', said: '' }; render(); app.querySelector(`[data-a=recm]:not([disabled])`)?.focus({ preventScroll: true }); }, recd(v) { rv.d = v; rv.said = ''; render(); app.querySelector(`[data-a=recd][data-v="${v}"]`)?.focus({ preventScroll: true }); },
   cell(v) { if (clH.held) { clH.held = 0; return; } const was = cst(); if (!cellDo(+v)) return; cellEnd(was, v); },
@@ -1204,7 +1204,7 @@ const PACT = {
     for (const q of p.qs) if (lost(q) > 0 && !q.ok && !q.r) q.r = day(7);
     p.done = day(); save(); const rv = weak.filter(u => okd(BY[u])).length;
     pv.said = weak.length ? `${w ? `오늘 계획에 ‘${BY[w].t}’${add ? ' 단원을 넣었어요.' : '이 이미 있어요.'}` : ''}${rv ? ` 통과했던 약한 단원 ${rv}개는 오늘 복습에 나와요.` : ''} 잃은 문제는 일주일 뒤 기출 탭에 다시 나와요.` : '목표 등급의 기준보다 적게 받은 단원이 없어요. 잃은 문제만 일주일 뒤에 다시 풀어요.';
-    render(); document.getElementById('pd').scrollIntoView({ block: 'center' });
+    render(); document.getElementById('pd')?.scrollIntoView({ block: 'center' });
   }
 };
 function ppInput(e) { // 칸을 벗어날 때 저장하고, 다른 칸의 초점은 건드리지 않는다
@@ -1268,7 +1268,7 @@ const odBox = ks => `<details id="wrb" tabindex="-1"${wrO ? ' open' : ''}><summa
   <div>${ks.map(k => { const u = BY[k.split(':')[0]], w = S.wrong[k]; return `<div class="un ${u.s}"><span class="dot ${w.step ? 'half' : ''}"></span><div><p lang="en">${wrNm(k)}</p><p class="sm mu"><span class="nm">${nmW(u.s)}</span> · ${u.t} · ${+w.n}번 틀림 · 다음 복습 ${whenT(w.due)}</p>${wrAns(k)}</div><button class="b s" data-a="wrx" data-v="${esc(k)}" aria-label="이 오답 지우기">지우기</button></div>`; }).join('')}</div></div></details>`;
 const wrDel = L => { wrU = {}; for (const k of L) { wrU[k] = S.wrong[k]; delete S.wrong[k]; } wrO = 1; wrA = 0; save(); render(); document.getElementById('wrb')?.focus({ preventScroll: true }); };
 const svSt = () => sv.st === 'cloud' ? `<b>온라인에 저장되고 있어요.</b>${FBK ? ' 같은 구글 계정으로 로그인하면 다른 기기에서도 이어져요.' : ''}` : sv.st === 'wait' ? '<b>이 기기에는 저장했어요.</b> 온라인에는 연결되는 대로 저절로 저장할게요.' : WEB ? '<b>이 기기에 저절로 저장돼요.</b> 브라우저 기록을 지우거나 휴대폰을 바꾸면 사라져요.' : '<b>이 기기의 브라우저에만 저장돼요.</b> 브라우저를 닫으면 사라질 수도 있어요. 기록을 남기려면 <a href="https://alexhongdev.github.io/ien-mate/" target="_blank" rel="noopener">새 주소</a>에서 공부하세요.';
-const bakBox = () => { const L = BAK.map((x, i) => [x, i]).filter(([x]) => x.n > 0).reverse(), mLeft = FB.filter(u => !okd(u)).length; return `<details${bakO ? ' open' : ''} id="bkd"><summary>이전 기록 되살리기${L.length ? ` (${L.length})` : ''}</summary><div class="gap" style="gap:8px;padding-top:8px">${L.length ? `<p class="sm mu">로그인하거나 초기화하기 전에 이 기기에 저절로 남겨 둔 기록이에요. 되살리면 지금 기록에 더해지고, 지금 것은 안 없어져요.</p>${L.map(([x, i]) => { const o = JSON.parse(x.s), dev = !!(o._devDemo || (o.pp || []).some(p => p && /^devpp-/.test(p.id))), bn = Object.keys(o.units || {}).filter(id => o.units[id]?.ok && BY[id] && !BY[id].sem).length; return `<div class="un re" style="grid-template-columns:minmax(0,1fr) auto"><div><h3>${new Date(x.at).toLocaleString('ko-KR', { month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' })}${dev ? ' <span class="tag">DEV 예시 포함</span>' : ''}</h3><p class="sm mu">${x.w} · 통과한 단원 ${Object.values(o.units || {}).filter(u => u && u.ok).length}개${bn ? ` (기초 ${bn}개)` : ''}, 푼 문제 ${Object.keys(o.seen || {}).length}개</p></div><div class="row" style="gap:6px">${bn ? `<button type="button" class="b s" data-a="bkbase" data-v="${i}">기초만 되살리기</button>` : ''}${dev ? '' : `<button type="button" class="b s" data-a="bkup" data-v="${i}">되살리기</button>`}</div></div>`; }).join('')}` : '<p class="sm mu">이 기기에는 아직 자동 백업이 없어요. 다른 기기(컴퓨터·패드·폰)의 기록 저장도 확인해 볼 수 있어요.</p>'}${mLeft ? `<div class="row" style="padding-top:4px"><button type="button" class="b s" data-a="bkmathbase">수학 기초 ${FB.length}단원 완료로 복구</button></div>` : ''}</div></details>${bakM ? `<p class="sm" role="status">${bakM}</p>` : ''}`; };
+const bakBox = () => { const L = BAK.map((x, i) => [x, i]).filter(([x]) => x.n > 0).reverse(), mLeft = FB.filter(u => !okd(u)).length; return `<details${bakO ? ' open' : ''} id="bkd"><summary>이전 기록 되살리기${L.length ? ` (${L.length})` : ''}</summary><div class="gap" style="gap:8px;padding-top:8px">${L.length ? `<p class="sm mu">로그인하거나 초기화하기 전에 이 기기에 저절로 남겨 둔 기록이에요. 되살리면 지금 기록에 더해지고, 지금 것은 안 없어져요.</p>${L.map(([x, i]) => { let o; try { o = JSON.parse(x.s); } catch (e) { return ''; } if (!o || typeof o !== 'object') return ''; const dev = !!(o._devDemo || (o.pp || []).some(p => p && /^devpp-/.test(p.id))), bn = Object.keys(o.units || {}).filter(id => o.units[id]?.ok && BY[id] && !BY[id].sem).length; return `<div class="un re" style="grid-template-columns:minmax(0,1fr) auto"><div><h3>${new Date(x.at).toLocaleString('ko-KR', { month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' })}${dev ? ' <span class="tag">DEV 예시 포함</span>' : ''}</h3><p class="sm mu">${x.w} · 통과한 단원 ${Object.values(o.units || {}).filter(u => u && u.ok).length}개${bn ? ` (기초 ${bn}개)` : ''}, 푼 문제 ${Object.keys(o.seen || {}).length}개</p></div><div class="row" style="gap:6px">${bn ? `<button type="button" class="b s" data-a="bkbase" data-v="${i}">기초만 되살리기</button>` : ''}${dev ? '' : `<button type="button" class="b s" data-a="bkup" data-v="${i}">되살리기</button>`}</div></div>`; }).join('')}` : '<p class="sm mu">이 기기에는 아직 자동 백업이 없어요. 다른 기기(컴퓨터·패드·폰)의 기록 저장도 확인해 볼 수 있어요.</p>'}${mLeft ? `<div class="row" style="padding-top:4px"><button type="button" class="b s" data-a="bkmathbase">수학 기초 ${FB.length}단원 완료로 복구</button></div>` : ''}</div></details>${bakM ? `<p class="sm" role="status">${bakM}</p>` : ''}`; };
 let bakO = 0, bakM = '';
 const svBox = () => `<div class="sec gap" id="svbox" style="max-width:640px"><h2>기록 저장</h2><p id="svs">${svSt()}</p>${fbBox()}${bakBox()}</div>`;
 // WEB: 클로드 밖의 자기 주소에서 열었을 때. 기록이 브라우저를 닫아도 남는다. 사파리는 오래 안 열면 지울 수 있어 IOS에게는 홈 화면에 추가하라고 한다
@@ -2137,7 +2137,7 @@ function sumView() {
 const pzNote = () => { const x = pz && clOf(pz.id), q = document.getElementById('pq'), a = document.getElementById('pa'); if (x && q) x.q = q.value.trim(); if (x && a) x.a = a.value.trim(); if (x && (q || a)) save(); };
 const pzLog = s => { if (!S.tm) { const L = S.log[day()] = S.log[day()] || {}; L[s] = (L[s] || 0) + Math.min(30, Math.max(1, Math.round((Date.now() - pz.t0) / 6e4))); } };
 const YACT = {
-  hows(v) { hws = v; wdraw('hows', v); }, howd(v) { const i = +v; S.how = S.how.includes(i) ? S.how.filter(x => x !== i) : S.how.concat(i); save(); wdraw('howd', v); }, howu(v) { go('units'); document.getElementById('u-' + v).scrollIntoView(); },
+  hows(v) { hws = v; wdraw('hows', v); }, howd(v) { const i = +v; S.how = S.how.includes(i) ? S.how.filter(x => x !== i) : S.how.concat(i); save(); wdraw('howd', v); }, howu(v) { go('units'); document.getElementById('u-' + v)?.scrollIntoView(); },
   prep() { pz = null; go('prep'); }, pgo(id) { const u = clOf(id).u; pz = { id, st: 0, got: {}, qs: pvQ(u), t0: Date.now() }; go('prep'); }, pnow(u) { const x = S.cl.find(y => y.u === u && !y.post); YACT.pgo(x ? x.id : clNew(u)); },
   ppick(v) { const [i, j] = v.split('|'); pz.got[i] = +j; app.querySelectorAll(`[data-a=ppick][data-v^="${i}|"]`).forEach(b => { const on = b.dataset.v === v; b.classList.toggle('sel', on); b.setAttribute('aria-pressed', on); }); app.querySelector('[data-a=pnext]').disabled = Object.keys(pz.got).length < pz.qs.length; },
   pnext() { pzNote(); if (pz.st < PS.length - 1) { pz.st++; render(); scrollTo(0, 0); return; } const x = clOf(pz.id); x.pre = day(); pzLog(BY[x.u].s); pz = null; save(); go('prep'); },
@@ -3079,7 +3079,7 @@ const MACT = {
   tqck(v) { const [i, x] = v.split('|').map(Number), m = S.tqm = S.tqm || {}, k = tq.d[i][0]; tq.ck[i] = x; if (x) delete m[k]; else m[k] = 1; save(); mxY(`[data-a="tqck"][data-v="${v}"]`); },
   mxback() { const M = S.mx, f = M && M.fin; if (M && M.st === 'mark') M.off = 1; else S.mx = null; save(); if (f) return go('lap'); render(); scrollTo(0, 0); },
   mxflag(v) {
-    const M=S.mx; if(M.st!=='do') return;
+    const M=S.mx; if(!M||M.st!=='do') return;
     const a=M.flags||(M.flags={});
     if(a[v]) delete a[v]; else a[v]=true;
     const sel=`[data-a=mxflag][data-v="${v}"]`, b0=app.querySelector(sel), r0=b0?b0.getBoundingClientRect().top:null, y=scrollY;
@@ -3088,12 +3088,12 @@ const MACT = {
     scrollTo(0, Math.max(0, y + dy));
   },
   mxjump(v) {
-    const M=S.mx; if(M.st!=='do') return;
-    M.tab=mxSec(M).findIndex(x=>x.k===v.split('.')[0]);
+    const M=S.mx; if(!M||M.st!=='do') return;
+    M.tab=Math.max(0,mxSec(M).findIndex(x=>x.k===v.split('.')[0]));
     save(); render(); app.querySelector(`[data-a=mxflag][data-v="${v}"]`)?.scrollIntoView({block:'start'});
   },
   mxtab(v) { S.mx.tab = +v; save(); render(); scrollTo(0, 0); },
-  mxa(v) { const [i, j] = v.split('|').map(Number), A = S.mx.a; if (S.mx.st !== 'do') return; if (A[i] === j) delete A[i]; else A[i] = j; save(); app.querySelectorAll(`[data-a=mxa][data-v^="${i}|"]`).forEach(b => b.setAttribute('aria-pressed', A[i] === +b.dataset.v.split('|')[1])); const nb = app.querySelector(`.mx-nb[data-v="mc|${i + 1}"]`); if (nb) nb.classList.toggle('done', A[i] !== undefined); const pr = document.getElementById('mx-prog'); if (pr && S.mx.Q.mc) pr.textContent = `응답 ${Object.keys(A).length}/${S.mx.Q.mc.length}`; },
+  mxa(v) { if (!S.mx || S.mx.st !== 'do') return; const [i, j] = v.split('|').map(Number), A = S.mx.a; if (A[i] === j) delete A[i]; else A[i] = j; save(); app.querySelectorAll(`[data-a=mxa][data-v^="${i}|"]`).forEach(b => b.setAttribute('aria-pressed', A[i] === +b.dataset.v.split('|')[1])); const nb = app.querySelector(`.mx-nb[data-v="mc|${i + 1}"]`); if (nb) nb.classList.toggle('done', A[i] !== undefined); const pr = document.getElementById('mx-prog'); if (pr && S.mx.Q.mc) pr.textContent = `응답 ${Object.keys(A).length}/${S.mx.Q.mc.length}`; },
   mxpk(v) { const M = S.mx, i = +v; if (M.pk.includes(i)) M.pk = M.pk.filter(x => x !== i); else M.pk = M.pk.concat(i).slice(-mxPN(M)); save(); mxY(`[data-a=mxpk][data-v="${v}"]`); },
   mxck(v) { const [k, n] = v.split('|'), c = S.mx.ck; if (c[k] === +n) delete c[k]; else c[k] = +n; save(); app.querySelectorAll(`[data-a=mxck][data-v^="${k}|"]`).forEach(b => b.setAttribute('aria-pressed', c[k] === +b.dataset.v.split('|')[1])); mxSum(); },
   mxsub() { // 제출 전에 비운 것을 한 번 알려 준다
@@ -3371,7 +3371,7 @@ function ckSave() {
   S.pp = S.pp.concat({ id: 'p' + Date.now().toString(36), s: u.s, k: 'u', n: nm || u.t + ' 점검', d: day(), done: day(), qs: [{ n: '1', m, g, u: u.id, c: '', ...(g < m ? { r: day(7) } : {}) }] }).slice(-200);
   const c = upk(u.id), it = S.plan.items; hbs = '점검 결과를 넣었어요. 잘못 넣었으면 기출 탭의 ‘푼 시험지’에서 고치거나 지울 수 있어요.';
   if (c.st === 'no') { if (okd(u)) { S.units[u.id].rd = day(); S.units[u.id].rs = 0; } if (!it.some(i => i.u === u.id && !i.done)) it.push({ k: 'learn', s: u.s, u: u.id }); hbs = '점검 결과를 넣었어요. 이 단원을 오늘 계획에 넣었고, 잃은 문제는 일주일 뒤에 다시 풀어요.'; }
-  save(); const y = scrollY; render(); scrollTo(0, y); document.getElementById('cks').scrollIntoView({ block: 'center' });
+  save(); const y = scrollY; render(); scrollTo(0, y); document.getElementById('cks')?.scrollIntoView({ block: 'center' });
 }
 // 과목별 점검표: 확인한 단원, 점검할 단원, 다시 볼 단원
 const ckOf = s => { const A = UNITS.filter(u => u.s === s && u.sem), o = { all: A.length, ok: [], no: [], wait: [] }; for (const u of A) { const c = upk(u.id).st; if (c === 'ok') o.ok.push(u); else if (c === 'no') o.no.push(u); else if (okd(u)) o.wait.push(u); } return o; };
@@ -3380,7 +3380,7 @@ const ckTab = () => `<div class="gap" id="ckt"><div><h2>기출 점검표</h2><p 
 const ckNow = () => { const L = SK.map(s => [s, ckOf(s).wait.length]).filter(([s, n]) => n >= 3 && !S.pp.some(p => p.s === s && ppSum(p)[1] && p.d > day(-7))); return L.length ? `<div class="mock row" id="ckn" style="justify-content:space-between;max-width:none"><div style="flex:1 1 260px"><h2 style="font-size:21px">기출로 점검할 때예요</h2><p>${L.map(([s, n]) => `<span class="${s}"><b class="nm">${nmW(s)}</b></span> ${n}단원`).join(', ')}을 통과했지만 아직 Past Papers로 확인하지 않았어요.</p></div><button class="b" data-a="cktab">점검표 보기</button></div>` : ''; };
 const UACT = {
   hub(v) { hb = v; hbs = ''; go('hub'); }, hlearn(v) { ACT.unit(v); if (ses) ses.hub = 1; }, hquiz(v) { ACT.unit(v); if (ses) { ses.hub = 1; ACT.quiz(); } }, hrecall(v) { startReview(v); if (ses) ses.hub = 1; },
-  cktab() { pv = { id: '', del: 0, said: '' }; go('paper'); document.getElementById('ckt').scrollIntoView({ block: 'start' }); },
+  cktab() { pv = { id: '', del: 0, said: '' }; go('paper'); document.getElementById('ckt')?.scrollIntoView({ block: 'start' }); },
   async ckcopy() {
     const t = 'Past Papers에서 찾을 단원\n' + SK.map(s => { const c = ckOf(s), L = c.no.concat(c.wait); return L.length ? `\n[${SUBJECTS[s].en}]\n` + L.map(u => `- ${u.en} (${u.t})`).join('\n') : ''; }).filter(Boolean).join('\n') + '\n\n채점 기준(mark scheme)도 함께 받기'; let ok = 1;
     try { await navigator.clipboard.writeText(t); } catch (e) { ok = 0; const x = document.createElement('textarea'); x.value = t; document.body.append(x); x.select(); try { ok = document.execCommand('copy') ? 1 : 0; } catch (e) {} x.remove(); }
@@ -4579,7 +4579,7 @@ function render() {
   let _gate = false;
   try { _gate = !ses && S.cfg && view !== 'setup' && !(devOn && view === 'report') && fmMiss().length && !syHold(); } catch (e) { console.error('fmMiss:', e); }
   if (_gate) app.innerHTML = devBar() + '<main>' + fmGate() + '</main>';
-  else { let _bh = ''; try { _bh = ses ? lkBar() + (S.lk ? V.session().replace('>그만하기<', '>다른 공부로<') : V.session()) : (S.lk ? lkBar() : S.cfg ? nav() : '') + '<main>' + (typeof V[view] === 'function' ? V[view]() : V.today()) + '</main>'; } catch (e) { console.error('render:', view, e); _bh = (S.cfg ? nav() : '') + `<main><section class="w gap" style="gap:16px"><h1>화면을 불러오지 못했어요</h1><p class="mu">${esc(e?.message || String(e))}</p><pre class="sm mu" style="white-space:pre-wrap;font-size:11px;opacity:.75">${esc((e?.stack || '').split('\n').slice(0, 4).join('\n'))}</pre><pre class="sm mu" style="white-space:pre-wrap;font-size:11px;opacity:.75">${esc((e?.stack || '').split('\n').slice(0, 4).join('\n'))}</pre><div class="row"><button class="b p" data-a="go" data-v="today">오늘 화면으로</button></div></section></main>`; } app.innerHTML = devBar() + _bh; }
+  else { let _bh = ''; try { _bh = ses ? lkBar() + (S.lk ? V.session().replace('>그만하기<', '>다른 공부로<') : V.session()) : (S.lk ? lkBar() : S.cfg ? nav() : '') + '<main>' + (typeof V[view] === 'function' ? V[view]() : V.today()) + '</main>'; } catch (e) { console.error('render:', view, e); _bh = (S.cfg ? nav() : '') + `<main><section class="w gap" style="gap:16px"><h1>화면을 불러오지 못했어요</h1><p class="mu">${esc(e?.message || String(e))}</p><pre class="sm mu" style="white-space:pre-wrap;font-size:11px;opacity:.75">${esc((e?.stack || '').split('\n').slice(0, 4).join('\n'))}</pre><div class="row"><button class="b p" data-a="go" data-v="today">오늘 화면으로</button></div></section></main>`; } app.innerHTML = devBar() + _bh; }
   if(inlineRest()){
     if(ses?.k==='learn'&&ses.step==='end')restBar();
     else poRest();
@@ -4613,7 +4613,7 @@ const ACT = {
     const f = document.getElementById('fr'), i = +v; let r = f.value ? f.value.split(',').map(Number) : []; const n = document.getElementById('frn');
     if (r.includes(i)) r = r.filter(x => x !== i); else if (r.length > 5) { n.innerHTML = '<b>일주일에 하루는 공부하는 날이어야 해요.</b> 다른 요일을 먼저 빼세요.'; return; } else r.push(i);
     f.value = r.join(); n.textContent = rsNote(r); app.querySelectorAll('[data-a=fmrd]').forEach(b => b.setAttribute('aria-pressed', r.includes(+b.dataset.v))); },
-  sub3, subgo() { if (S.lk) return go('lkhome'); go('setup'); document.getElementById('sb3').scrollIntoView({ block: 'start' }); },
+  sub3, subgo() { if (S.lk) return go('lkhome'); go('setup'); document.getElementById('sb3')?.scrollIntoView({ block: 'start' }); },
   ...WACT, ...PACT, ...KACT, ...RACT, ...HACT, ...YACT, ...UACT, ...FACT, ...LACT, ...PACT2, ...REFACT, ...MACT, ...KNACT, ...GACT, ...NTACT, ...LPACT, ...FCACT, ...DEVACT,
   go: v => { if (v === 'paper') pv = { id: '', del: 0, said: '' }; go(v); }, start: v => begin(S.plan.items[+v], +v), quit() {
     if (ses && ses.kn && ses.step !== 'end' && !ses.i && knT(ses.kn)) { S.knt.c[ses.kn]--; save(); } // 한 문제도 안 풀고 나가면 본 것으로 세지 않는다
@@ -4674,7 +4674,7 @@ const ACT = {
   ws(v) { wd.s = v; wd.u = []; wxA = 0; wxSaid = ''; wxB = null; wdraw('ws', v); }, wh(v) { wd.h = v; wdraw('wh', v); }, wo(v) { wd.o = v; wdraw('wo', v); }, wf(v) { wd.f = v; wxA = 0; wxSaid = ''; wxB = null; wdraw('wf', v); }, none() {},
   gsub(v) { gsel = glist(v)[0]; render(); app.querySelector(`[data-a=gsub][data-v=${v}]`)?.focus({ preventScroll: true }); },
   unit(v) { const n = S.plan.items.findIndex(i => i.u === v && !i.done); begin({ k: 'learn', u: v }, n); },
-  swap(v) { const it = S.plan.items, i = it[+v], us = UNITS.filter(u => u.s === i.s && !u.sem === !BY[i.u].sem), at = us.findIndex(u => u.id === i.u); for (let k = 1; k <= us.length; k++) { const u = us[(at + k) % us.length]; if (!it.some(x => x.u === u.id || (x !== i && x.o === u.id)) && (!ld(u) || us.every(ld))) { i.o = i.o || i.u; i.u = u.id; if (i.u === i.o) delete i.o; break; } } save(); render(); },
+  swap(v) { const it = S.plan.items, i = it[+v]; if (!i || !BY[i.u]) return; const us = UNITS.filter(u => u.s === i.s && !u.sem === !BY[i.u].sem), at = us.findIndex(u => u.id === i.u); for (let k = 1; k <= us.length; k++) { const u = us[(at + k) % us.length]; if (!it.some(x => x.u === u.id || (x !== i && x.o === u.id)) && (!ld(u) || us.every(ld))) { i.o = i.o || i.u; i.u = u.id; if (i.u === i.o) delete i.o; break; } } save(); render(); },
   unswap(v) { // 한 줄만 원래 단원으로, 번호가 없으면 오늘 순서 전체를 추천 순서로
     const it = S.plan.items.filter(i => !i.done), back = i => { if (i.o) { i.u = i.o; delete i.o; } };
     if (v !== undefined) back(S.plan.items[+v]); else { it.some(i => i.o) ? it.forEach(back) : replan(); said = '처음 추천한 순서로 되돌렸어요.'; }
@@ -4738,8 +4738,8 @@ app.addEventListener('click', e => {
   if (!e.target.closest('button,a,input,label')) { const r = e.target.closest('.un.tap'), t = r && r.querySelector('button,input'); if (t) return t.click(); } // 단원은 줄 어디를 눌러도 열린다
   const b = e.target.closest('[data-a]'); if (b && !b.disabled) { if (mxOn() && b.dataset.a === 'go' && b.dataset.v === 'mx') return; if (wrOn() && b.dataset.a === 'go' && b.dataset.v === 'write') return; if (typeof ACT[b.dataset.a] !== 'function') return; const f = () => ACT[b.dataset.a](b.dataset.v, b); LVA[b.dataset.a] ? lvAsk(f, 0, b.dataset.a) : f(); } });
 app.addEventListener('change', e => {
-  if (e.target.id === 'vrt') { if (/^\d\d:\d\d$/.test(e.target.value)) { vrSet({ t: e.target.value }); document.getElementById('vrt')?.focus({ preventScroll: true }); } return; }
-  if (e.target.id === 'rdt') { if (/^\d\d:\d\d$/.test(e.target.value)) { S.rd = { ...S.rd, t: e.target.value }; save(); const y = scrollY; render(); scrollTo(0, y); document.getElementById('rdt')?.focus({ preventScroll: true }); } return; }
+  if (e.target.id === 'vrt') { if (/^\d\d:\d\d$/.test(e.target.value)) { e.target.blur?.(); vrSet({ t: e.target.value }); if (!matchMedia?.('(pointer:coarse)').matches) document.getElementById('vrt')?.focus({ preventScroll: true }); } return; }
+  if (e.target.id === 'rdt') { if (/^\d\d:\d\d$/.test(e.target.value)) { e.target.blur?.(); S.rd = { ...S.rd, t: e.target.value }; save(); const y = scrollY; render(); scrollTo(0, y); if (!matchMedia?.('(pointer:coarse)').matches) document.getElementById('rdt')?.focus({ preventScroll: true }); } return; }
   if (e.target.dataset.kn) { if (!knS) return; e.target.checked ? knS.add(e.target.dataset.kn) : knS.delete(e.target.dataset.kn); document.getElementById('knq').innerHTML = knBar(); return; }
   if (e.target.dataset.mk) { S.mx.ck[e.target.dataset.mk] = +e.target.value; save(); mxSum(); return; }
   if (e.target.id === 'lby') { e.target.blur?.(); lapSet({ by: e.target.value }); save(); const y = scrollY; render(); scrollTo(0, y); if (!matchMedia?.('(pointer:coarse)').matches) document.getElementById('lby')?.focus({ preventScroll: true }); return; }
@@ -4748,7 +4748,7 @@ app.addEventListener('change', e => {
   const xg = /^gex-(\w+)$/.exec(e.target.id); if (xg) { (S.cfg.ex = S.cfg.ex || {})[xg[1]] = e.target.value; replan(); save(); document.getElementById('exr').innerHTML = exRows(); document.getElementById('rtb').innerHTML = rtBar(); return; } // 날짜를 치는 도중에 칸이 다시 그려지지 않게 결과만 고친다
   const gr = /^g(cur|tar)-(\w+)$/.exec(e.target.id); if (gr) { const id = e.target.id, y = scrollY; e.target.blur?.(); S.cfg[gr[1]][gr[2]] = e.target.value; S.cfg.tar[gr[2]] = tarOf(S.cfg.cur[gr[2]], S.cfg.tar[gr[2]]); replan(); save(); render(); scrollTo(0, y); if (!matchMedia?.('(pointer:coarse)').matches) document.getElementById(id)?.focus({ preventScroll: true }); return; }
   if (e.target.id === 'fn') return tpDraw();
-  if (e.target.dataset.p) return ppInput(e.target); if (e.target.dataset.wk) return wkInput(e.target); if (e.target.dataset.ck) return ckInput(e.target); if (e.target.id === 'pn') { const p = ppOf(); p.n = e.target.value.trim() || p.n; e.target.value = p.n; save(); return; } if (e.target.id === 'deg') { document.getElementById('degn').innerHTML = degNote(DEG[e.target.value]); return; } if (e.target.id === 'dg') return ACT.deg(e.target.value); if (e.target.id === 'gs') { e.target.blur?.(); gsel = e.target.value; render(); if (!matchMedia?.('(pointer:coarse)').matches) document.getElementById('gs')?.focus({ preventScroll: true }); return; } const m = /^adj-(\w+)$/.exec(e.target.id); if (m) { S.cfg.adj[m[1]] = +e.target.value; replan(); save(); render(); document.getElementById(e.target.id)?.focus({ preventScroll: true }); } });
+  if (e.target.dataset.p) return ppInput(e.target); if (e.target.dataset.wk) return wkInput(e.target); if (e.target.dataset.ck) return ckInput(e.target); if (e.target.id === 'pn') { const p = ppOf(); p.n = e.target.value.trim() || p.n; e.target.value = p.n; save(); return; } if (e.target.id === 'deg') { document.getElementById('degn').innerHTML = degNote(DEG[e.target.value]); return; } if (e.target.id === 'dg') return ACT.deg(e.target.value); if (e.target.id === 'gs') { e.target.blur?.(); gsel = e.target.value; render(); if (!matchMedia?.('(pointer:coarse)').matches) document.getElementById('gs')?.focus({ preventScroll: true }); return; } const m = /^adj-(\w+)$/.exec(e.target.id); if (m) { S.cfg.adj[m[1]] = +e.target.value; replan(); save(); const y = scrollY; render(); scrollTo(0, y); if (!matchMedia?.('(pointer:coarse)').matches) document.getElementById(e.target.id)?.focus({ preventScroll: true }); } });
 // 설정 화면의 값을 읽어 저장한다. 처음이 아니면 고를 때마다 바로 저장한다
 function setCfg() {
     const g = id => { const e = document.getElementById(id); return e ? e.value : null; }, o = S.cfg || {};
