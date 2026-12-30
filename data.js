@@ -24499,6 +24499,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     } catch (e) { return null; }
   }
   function speakUK(text, rate) {
+    stopAudioClean();
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return false;
     try {
       window.speechSynthesis.cancel();
@@ -24515,26 +24516,29 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
 
   let activeAudio = null;
   function stopAudioClean() {
-    if (activeAudio) {
-      try { activeAudio.pause(); activeAudio.currentTime = 0; } catch (e) {}
-      activeAudio = null;
+    const a = activeAudio;
+    activeAudio = null;
+    if (a) {
+      a.onerror = a.onended = null;
+      try { a.pause(); a.currentTime = 0; } catch (e) {}
     }
   }
-  function playNativeOrUK(audioId, text, rate) {
+  function stopListeningPlayback() {
     stopAudioClean();
-    try { if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+    try { window.speechSynthesis?.cancel(); } catch (e) {}
+  }
+  function playNativeOrUK(audioId, text, rate) {
+    stopListeningPlayback();
     if (!audioId || typeof Audio === 'undefined') return speakUK(text, rate);
     try {
       const a = new Audio(`./audio/eng/${encodeURIComponent(audioId)}.mp3`);
       a.playbackRate = rate || 0.95;
       activeAudio = a;
-      let fellBack = false;
       const fallback = () => {
-        if (fellBack) return;
-        fellBack = true;
-        if (activeAudio === a) activeAudio = null;
+        if (activeAudio !== a) return;
         speakUK(text, rate);
       };
+      a.onended = () => { if (activeAudio === a) activeAudio = null; };
       a.onerror = fallback;
       const pr = a.play();
       if (pr && typeof pr.catch === 'function') pr.catch(fallback);
@@ -25151,7 +25155,8 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   let lecIdx = 0, lecPick = -1;
   let speakPart = 'p2', speakIdx = 0, speakShowExpr = false;
   let speakTimer = null;  // { phase: 'prep'|'speak', leftSec, running, tid }
-  let recState = { recording: false, url: '', err: '', mr: null, stream: null, chunks: [] };
+  let recState = { recording: false, pending: false, url: '', err: '', mr: null, stream: null };
+  let micRun = 0;
   let sttState = { active: false, rec: null, finalTxt: '', interimTxt: '', startAt: 0, elapsedSec: 0, err: '', stats: null };
   function analyzeSpeech(txt, elapsedSec) {
     const clean = String(txt || '').trim();
@@ -25601,6 +25606,30 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     };
   }
 
+  // IEN_SAFE16_V1: each speaking part has its own prompt and sentence starters.
+  const speakingStarts = {
+    p1: ['Most days, I...', 'The last time I tried it, ...', 'What I enjoy most is...'],
+    p2: ['The first thing that comes to mind is...', 'One detail I remember clearly is...', 'The reason it matters to me is...'],
+    p3: ['One way of looking at this is...', 'That depends largely on...', 'A possible drawback is...']
+  };
+  function newSpeakingTopic(part) {
+    if (part === 'p2') return genDynamicCueCard();
+    const personal = part === 'p1';
+    const topics = personal
+      ? ['reading for pleasure', 'cooking at home', 'studying with friends', 'taking photographs', 'listening to podcasts', 'walking outdoors']
+      : ['online learning', 'public transport', 'urban green space', 'adult education', 'digital privacy', 'renewable energy'];
+    const topic = _p(topics.filter(t => t !== dynSpeak?.topic));
+    const qs = personal ? [
+      'How much time do you spend ' + topic + ' each week?',
+      _p(['When did you first try ' + topic + '?', 'What do you enjoy about ' + topic + '?']),
+      _p(['Would you like to do it more often? Why?', 'Is it popular among your friends? Why?'])
+    ] : [
+      'How have attitudes towards ' + topic + ' changed in recent years?',
+      _p(['Why might older and younger people disagree about this?', 'Which groups benefit most from these changes?']),
+      _p(['What role should governments play in this area?', 'How might this change over the next decade?'])
+    ];
+    return { topic, qs, expr: speakingStarts[part] };
+  }
   function genDynamicCueCard() {
     const subjs = [
       ['an innovative technology you use for studying', 'what it is', 'when you first started using it', 'how it improves your daily routine'],
@@ -25615,6 +25644,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     return {
       title: `Describe ${pick[0]} ${ctx}.`,
       q: `Describe ${pick[0]} ${ctx}.`,
+      expr: speakingStarts.p2,
       bullets: [pick[1], pick[2], pick[3], 'and explain why it is meaningful to you.'],
       topic: '무제한 랜덤 주제',
       qs: [
@@ -26495,6 +26525,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       const el = document.getElementById('eng-fmtmr');
       if (el) el.textContent = '⏱ ' + fmtT(fullMock.leftSec);
       if (fullMock.leftSec <= 0) {
+        if (!fullMock.onPrep && !fullMock.onBreak) stopListeningPlayback();
         if (fullMock.onPrep) {
           fullMock.onPrep = false;
           fullMock.leftSec = fullMock.stages[0].sec;
@@ -26706,6 +26737,9 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
 
   function leaveMsg(act) {
     if (act === 'lkask') return null;
+    if (curMode === 'speak' && hasSpeakingWork()) {
+      return ['말하기 연습을 끝낼까요?', '현재 주제의 메모, 녹음과 받아쓰기 결과가 지워져요.', '그래도 나갈까요?', '나갈게요'];
+    }
     if (curMode === 'vgexam' && vgSes && vgSes.mode === 'exam' && !vgSes.end) {
       return ['단어·문법 실전 시험을 보던 중이에요', '지금 나가면 지금까지 풀던 답안은 저장되지 않고 초기화돼요.', '그래도 정말 나갈까요?', '나갈게요'];
     }
@@ -26745,16 +26779,95 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     readAns = {};
     readEv = null;
     clearListening();
+    clearSpeaking();
     paraRes = null;
     writeDiag = null; writeAi = null; mockAi = null;
     setMode('home');
   }
 
   function stopSpeakTimer() { if (speakTimer && speakTimer.tid) { clearExam(speakTimer.tid); speakTimer.tid = null; } if (speakTimer) speakTimer.running = false; }
-  function stopRecClean(silent) {
-    try { if (recState.mr) { if (silent) recState.mr.onstop = null; if (recState.mr.state !== 'inactive') recState.mr.stop(); } } catch (e) {}
-    try { if (recState.stream) recState.stream.getTracks().forEach(t => t.stop()); } catch (e) {}
-    recState.recording = false; recState.mr = null; recState.stream = null;
+  function releaseTracks(stream) {
+    for (const track of stream?.getTracks() || []) {
+      try { track.stop(); } catch (e) {}
+    }
+  }
+  function stopRecClean(discard) {
+    const { mr, stream } = recState;
+    if (discard) {
+      ++micRun;
+      if (mr) mr.onstop = mr.ondataavailable = mr.onerror = null;
+    }
+    recState.recording = recState.pending = false;
+    recState.mr = recState.stream = null;
+    try { if (mr && mr.state !== 'inactive') mr.stop(); } catch (e) {}
+    releaseTracks(stream);
+  }
+  function dropPlayback() {
+    if (recState.url) {
+      try { URL.revokeObjectURL(recState.url); } catch (e) {}
+      recState.url = '';
+    }
+  }
+  function hasSpeakingWork() {
+    return !!(speakMemo.trim() || recState.recording || recState.url ||
+      sttState.active || sttState.finalTxt || sttState.interimTxt);
+  }
+  function clearSpeaking() {
+    dropPlayback();
+    recState.err = '';
+    sttState.finalTxt = sttState.interimTxt = '';
+    sttState.stats = null;
+    speakMemo = '';
+    speakTimer = null;
+    speakShowExpr = false;
+    dynSpeak = null;
+  }
+  async function beginRecording(renderFn) {
+    const run = ++micRun;
+    recState.pending = true;
+    recState.err = '';
+    renderFn();
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (run !== micRun || curMode !== 'speak') { releaseTracks(stream); return; }
+      recState.stream = stream;
+      const mr = new MediaRecorder(stream);
+      const chunks = [];
+      recState.mr = mr;
+      mr.ondataavailable = ev => {
+        if (run === micRun && ev.data?.size) chunks.push(ev.data);
+      };
+      mr.onerror = () => {
+        if (run !== micRun) return;
+        stopRecClean(true);
+        recState.err = '녹음이 중단됐어요. 다시 시도해 주세요.';
+        renderFn();
+      };
+      mr.onstop = () => {
+        if (run !== micRun || curMode !== 'speak') return;
+        if (recState.mr === mr) stopRecClean(false);
+        try {
+          if (!chunks.length) throw Error('empty');
+          const blob = new Blob(chunks, { type: mr.mimeType || chunks[0].type || 'audio/webm' });
+          const url = URL.createObjectURL(blob);
+          dropPlayback();
+          recState.url = url;
+        } catch (e) {
+          recState.err = '새 녹음을 재생할 수 없어요. 다시 시도해 주세요.';
+        }
+        renderFn();
+      };
+      mr.start();
+      recState.pending = false;
+      recState.recording = true;
+    } catch (e) {
+      if (run !== micRun) return;
+      stopRecClean(true);
+      recState.err = stream ? '녹음을 시작하지 못했어요. 다시 시도해 주세요.'
+        : '마이크를 사용할 수 없어요. 마이크 연결과 브라우저 권한을 확인해 주세요.';
+    }
+    renderFn();
   }
   function stopMockTimer() { if (mockSes && mockSes.tid) { clearExam(mockSes.tid); mockSes.tid = null; } }
   function stopTimer() {
@@ -26767,8 +26880,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     stopVgTimer();
     stopRecClean(true);
     stopSttClean(true);
-    stopAudioClean();
-    try { if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+    stopListeningPlayback();
   }
 
   function shuffle(arr) {
@@ -26826,6 +26938,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   }
   function finishMiniMock() {
     stopMockTimer();
+    stopListeningPlayback();
     if (!mockSes || mockSes.end) return;
     mockSes.end = true;
     const right = mockSes.ans.filter(a => a && a.ok).length;
@@ -27544,10 +27657,10 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
 
         <div class="eng-rec gap" style="gap:8px;padding-top:10px;border-top:1px solid var(--ln,rgba(128,128,128,.16))">
           <div class="eng-actions eng-long-actions">
-            <button type="button" class="b ${recState.recording ? '' : 'p'}" data-a="eng" data-v="srec">${recState.recording ? '⏹ 녹음 중지 · 들어보기' : '🎙 내 답변 녹음하기'}</button>
+            <button type="button" class="b ${recState.recording ? '' : 'p'}" data-a="eng" data-v="srec">${recState.pending ? '마이크 요청 취소' : recState.recording ? '⏹ 녹음 중지 · 들어보기' : '🎙 내 답변 녹음하기'}</button>
             <button type="button" class="b" data-a="eng" data-v="sexpr">${speakShowExpr ? '핵심 표현 숨기기' : 'Band 7.5+ 표현 보기'}</button>
           </div>
-          <p class="sm mu">${recState.recording ? '🔴 녹음 중이에요... 말을 마친 뒤 중지를 누르면 바로 재생할 수 있어요.' : '녹음 파일은 서버로 전송되지 않고 내 기기 브라우저 안에서만 임시 재생돼요.'}</p>
+          <p class="sm mu">${recState.pending ? '마이크 허용을 기다리고 있어요.' : recState.recording ? '🔴 녹음 중이에요... 말을 마친 뒤 중지를 누르면 바로 재생할 수 있어요.' : '녹음 파일은 서버로 전송되지 않고 내 기기 브라우저 안에서만 임시 재생돼요.'}</p>
           ${recState.err ? `<p class="sm" style="color:#b45309">⚠ ${esc(recState.err)}</p>` : ''}
           ${recState.url ? `<audio controls src="${recState.url}" style="width:100%;max-width:420px"></audio>` : ''}
         </div>
@@ -27573,7 +27686,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         </div>
       </div>
 
-      ${speakShowExpr ? `<div class="sum sec"><h3>유용한 고득점 답변 시작 표현</h3><ul lang="en" style="margin:6px 0 0;padding-left:18px;display:grid;gap:5px">${item.expr.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+      ${speakShowExpr ? `<div class="sum sec"><h3>유용한 고득점 답변 시작 표현</h3><ul lang="en" style="margin:6px 0 0;padding-left:18px;display:grid;gap:5px">${(item.expr?.length ? item.expr : speakingStarts[speakPart]).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
     </section>`;
   }
 
@@ -28035,7 +28148,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       body = `<div class="gap">
         <div class="sum sec gap">
           <span class="eng-tag ielts">IELTS Speaking Part 2 Cue Card</span>
-          <p lang="en"><b>${esc(d.spItem.q)}</b></p>
+          <p lang="en"><b>${esc(d.spItem.title || d.spItem.q)}</b></p>
           <ul class="sm" lang="en">${d.spItem.bullets.map(b => `<li>${esc(b)}</li>`).join('')}</ul>
         </div>
         <label class="f">1-Minute Preparation Notes (keywords only)<textarea id="eng-fm-sn" rows="3" lang="en">${esc(a.spNotes || '')}</textarea></label>
@@ -28366,7 +28479,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (cmd === 'kan5m') { startMicro5m(renderFn); return; }
     if (cmd === 'kanresume') { kanTmr.returnedMsg = ''; startKanTimer(renderFn); renderFn(); return; }
     if (cmd === 'kandismiss') { kanTmr.returnedMsg = ''; renderFn(); return; }
-    if (cmd === 'home') { stopTimer(); clearListening(); setMode('home'); writeDiag = null; writeAi = null; writeShowModel = false; saveSt(); renderFn(); scrollTo(0, 0); return; }
+    if (cmd === 'home') { stopTimer(); clearListening(); clearSpeaking(); setMode('home'); writeDiag = null; writeAi = null; writeShowModel = false; saveSt(); renderFn(); scrollTo(0, 0); return; }
     if (cmd === 'track') { ST.track = parts[1] || 'all'; saveSt(); renderFn(); return; }
     if (cmd === 'drill') { stopTimer(); startDrill(parts[1]); renderFn(); scrollTo(0, 0); return; }
     if (cmd === 'dpick') {
@@ -28530,10 +28643,22 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       markDaily('q2'); renderFn(); return;
     }
     /* --- Phase 2: Speaking actions --- */
-    if (cmd === 'speak') { stopTimer(); setMode('speak'); speakPart = parts[1] || 'p2'; speakShowExpr = false; saveSt(); renderFn(); scrollTo(0, 0); return; }
-    if (cmd === 'spart') { stopTimer(); speakPart = parts[1] || 'p2'; speakIdx = 0; speakShowExpr = false; speakTimer = null; renderFn(); return; }
-    if (cmd === 'snew') { stopSpeakTimer(); dynSpeak = genDynamicCueCard(); speakMemo = ''; renderFn(); return; }
-    if (cmd === 'snext') { dynSpeak = null; stopTimer(); speakIdx++; speakShowExpr = false; speakTimer = null; renderFn(); return; }
+    if (['speak', 'spart', 'snew', 'snext'].includes(cmd)) {
+      const part = ['p1','p2','p3'].includes(parts[1]) ? parts[1] : 'p2';
+      if (cmd === 'spart' && part === speakPart) return;
+      if (curMode === 'speak' && hasSpeakingWork() &&
+          !window.confirm('주제를 바꾸면 이 주제의 메모, 녹음과 받아쓰기 결과가 지워져요. 바꿀까요?')) return;
+      const next = cmd === 'snew' ? newSpeakingTopic(speakPart) : null;
+      stopTimer();
+      clearSpeaking();
+      if (cmd === 'speak' || cmd === 'spart') { speakPart = part; speakIdx = 0; }
+      if (cmd === 'snext') speakIdx++;
+      dynSpeak = next;
+      if (cmd === 'speak') { setMode('speak'); saveSt(); }
+      renderFn();
+      if (cmd === 'speak') scrollTo(0, 0);
+      return;
+    }
     if (cmd === 'sexpr') { speakShowExpr = !speakShowExpr; renderFn(); return; }
     if (cmd === 'sqplay') { try { speakUK(decodeURIComponent(parts.slice(1).join(':')), 0.95); } catch (e) {} return; }
     if (cmd === 'stmr') {
@@ -28556,38 +28681,19 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       renderFn(); return;
     }
     if (cmd === 'srec') {
+      if (curMode !== 'speak') return;
+      if (recState.pending) { stopRecClean(true); renderFn(); return; }
       if (recState.recording) { stopRecClean(); renderFn(); return; }
       recState.err = '';
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
         recState.err = '이 브라우저에서는 마이크 녹음을 지원하지 않아요 (Chrome/Edge/Safari 최신 버전에서 가능해요).';
         renderFn(); return;
       }
-      navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
-        if (recState.url) { try { URL.revokeObjectURL(recState.url); } catch (e) {} recState.url = ''; }
-        const mr = new MediaRecorder(stream);
-        recState.chunks = [];
-        recState.stream = stream;
-        recState.mr = mr;
-        recState.recording = true;
-        mr.ondataavailable = ev => { if (ev.data && ev.data.size) recState.chunks.push(ev.data); };
-        mr.onstop = () => {
-          try {
-            const blob = new Blob(recState.chunks, { type: mr.mimeType || 'audio/webm' });
-            recState.url = URL.createObjectURL(blob);
-          } catch (e) {}
-          recState.recording = false;
-          renderFn();
-        };
-        mr.start();
-        renderFn();
-      }).catch(() => {
-        recState.err = '마이크 권한이 거부됐거나 마이크를 찾을 수 없어요. 브라우저 주소창에서 마이크 권한을 허용해 주세요.';
-        recState.recording = false;
-        renderFn();
-      });
+      beginRecording(renderFn);
       return;
     }
     if (cmd === 'sstt') {
+      if (curMode !== 'speak') return;
       if (sttState.active) { stopSttClean(false); renderFn(); return; }
       const SR = (typeof window !== 'undefined') && (window.SpeechRecognition || window.webkitSpeechRecognition);
       if (!SR) {
@@ -28609,6 +28715,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         sttState.err = '';
         sttState.stats = null;
         rec.onresult = ev => {
+          if (sttState.rec !== rec) return;
           let fin = sttState.finalTxt, intr = '';
           for (let i = ev.resultIndex; i < ev.results.length; i++) {
             const tr = ev.results[i][0]?.transcript || '';
@@ -28621,6 +28728,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
           if (box) box.innerHTML = `${esc(fin)}${intr ? ` <span class="mu">${esc(intr)}</span>` : ''}`;
         };
         rec.onerror = ev => {
+          if (sttState.rec !== rec) return;
           const code = ev?.error || '';
           sttState.err = code === 'not-allowed'
             ? '마이크 권한이 거부됐어요. 브라우저 주소창에서 마이크 권한을 허용해 주세요.'
@@ -28631,6 +28739,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
           renderFn();
         };
         rec.onend = () => {
+          if (sttState.rec !== rec) return;
           if (sttState.active) {
             stopSttClean(false);
             renderFn();
@@ -28639,7 +28748,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         rec.start();
         renderFn();
       } catch (e) {
-        sttState.active = false;
+        stopSttClean(true);
         sttState.err = '실시간 음성 인식을 시작하지 못했어요. 크롬·엣지 브라우저에서 다시 시도해 주세요.';
         renderFn();
       }
@@ -28902,6 +29011,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (cmd === 'fmspck') { if (fullMock) { const i = +parts[1]; fullMock.ans.spChecks[i] = fullMock.ans.spChecks[i] ? 0 : 1; const y = window.scrollY; renderFn(); window.scrollTo(0, y); } return; }
     if (cmd === 'fmnext') {
       if (!fullMock || fullMock.end || fullMock.onPrep) return;
+      stopListeningPlayback();
       fullMock.clockAt = Date.now();
       if (fullMock.stage + 1 < fullMock.stages.length) {
         if (fullMock.breakSec > 0 && !fullMock.onBreak) {
