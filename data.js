@@ -25737,6 +25737,8 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (!kanTmr.running || kanTmr.hiddenAt == null || Date.now() - kanTmr.hiddenAt < 10000) return false;
     stopKanTimer(false);
     kanTmr.returnedMsg = '돌아왔어요! ' + fmtT(kanTmr.leftSec) + ' 남았어요. 이어서 할까요?';
+    const btn = document.querySelector('ien-focus [data-v="kantoggle"]');
+    if (btn) btn.textContent = '계속하기';
     return true;
   }
   function stopKanTimer(manualPause) {
@@ -25795,19 +25797,47 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     startKanTimer(renderFn);
     renderFn();
   }
+  // IEN_SAFE10_V1. Measure the active header after each app render.
+  if (window.customElements && !window.customElements.get('ien-focus')) {
+    window.customElements.define('ien-focus', class extends HTMLElement {
+      connectedCallback() {
+        const headers = [...document.querySelectorAll('#app > nav,#app > #devbar,#app > .lkb')];
+        const measure = () => {
+          if (!this.isConnected) return;
+          let top = 0;
+          for (const h of headers) {
+            const css = getComputedStyle(h);
+            if (css.position === 'fixed' || css.position === 'sticky')
+              top = Math.max(top,(parseFloat(css.top)||0)+h.getBoundingClientRect().height);
+          }
+          const style = document.documentElement.style;
+          style.setProperty('--ien-top', Math.ceil(top)+'px');
+          style.setProperty('--ien-row', Math.ceil(this.getBoundingClientRect().height)+'px');
+        };
+        measure();
+        if (window.ResizeObserver) {
+          this.watch = new ResizeObserver(measure);
+          for (const el of [...headers,this]) this.watch.observe(el);
+        }
+      }
+      disconnectedCallback() {
+        this.watch?.disconnect();
+        if (!document.querySelector('ien-focus')) {
+          document.documentElement.style.removeProperty('--ien-top');
+          document.documentElement.style.removeProperty('--ien-row');
+        }
+      }
+    });
+  }
   function kanMiniBar() {
-    const done = getKanDone(), goal = getKanGoal();
-    const isRest = kanTmr.phase === 'rest';
-    return `<div class="eng-card" style="padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:4px">
-      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-        <span class="eng-tag ${isRest ? 'eap' : 'ielts'}">${isRest ? '☕ 5분 휴식' : kanTmr.running ? '🍅 자동 집중 중' : '⏸ 일시정지됨'}</span>
-        <b id="eng-kanmini" style="font-variant-numeric:tabular-nums;font-size:15px">${fmtT(kanTmr.leftSec)}</b>
-        <span class="sm mu">오늘 ${done}/${goal}칸 · 나가면 자동 일시정지·저장</span>
-      </div>
-      <div class="row" style="gap:6px">
-        <button type="button" class="b s" data-a="eng" data-v="kantoggle">${kanTmr.running ? '⏸ 잠시 멈춤' : '▶ 이어서 측정'}</button>
-      </div>
-    </div>`;
+    const rest = kanTmr.phase === 'rest';
+    const label = rest ? '휴식' : kanTmr.sprint5 ? '워밍업' : '집중';
+    return `<ien-focus role="group" aria-label="영어 집중 타이머"><div class="w">
+      <span class="eng-tag ${rest ? 'eap' : 'ielts'}">${label}</span>
+      <b id="eng-kanmini" role="timer" aria-label="남은 시간">${fmtT(kanTmr.leftSec)}</b>
+      <span class="sm mu">오늘 ${getKanDone()}/${getKanGoal()}칸</span>
+      <button type="button" class="b s" data-a="eng" data-v="kantoggle">${kanTmr.running ? '일시정지' : '계속하기'}</button>
+    </div></ien-focus>`;
   }
   if (typeof document !== 'undefined' && !window._ENG_VIS_HOOK) {
     window._ENG_VIS_HOOK = 1;
@@ -28154,7 +28184,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
 
   function view() {
     ST = activeState();
-    const _b = ST.mode === 'home' ? kanNudgeBanner() : (['drill','read','write','listen','speak','awl','wrong','mywords','para_sim'].includes(ST.mode) ? `<div class="w" style="margin-bottom:6px">${kanMiniBar()}</div>` : '');
+    const _b = ST.mode === 'home' ? kanNudgeBanner() : kanMiniBar();
     if (ST.mode === 'drill') return _b + renderDrill();
     if (ST.mode === 'read') return _b + renderReading();
     if (ST.mode === 'write') return _b + renderWriting();
@@ -28163,17 +28193,17 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (ST.mode === 'awl') return _b + renderAwl();
     if (ST.mode === 'goal') return renderGoal();
     if (ST.mode === 'para_sim') return _b + renderParaSim();
-    if (ST.mode === 'mock') return renderMock();
+    if (ST.mode === 'mock') return _b + renderMock();
     if (ST.mode === 'wrong') return _b + renderWrong();
-    if (ST.mode === 'cite') return renderCite();
-    if (ST.mode === 'phrases') return renderPhrases();
-    if (ST.mode === 'calc') return renderCalc();
-    if (ST.mode === 'outline') return renderOutline();
-    if (ST.mode === 'dict') return renderDict();
+    if (ST.mode === 'cite') return _b + renderCite();
+    if (ST.mode === 'phrases') return _b + renderPhrases();
+    if (ST.mode === 'calc') return _b + renderCalc();
+    if (ST.mode === 'outline') return _b + renderOutline();
+    if (ST.mode === 'dict') return _b + renderDict();
     if (ST.mode === 'mockhub') return renderMockHub();
-    if (ST.mode === 'fullmock') return renderFullMock();
-    if (ST.mode === 'pres') return renderPres();
-    if (ST.mode === 'vgexam') return renderVgExam();
+    if (ST.mode === 'fullmock') return _b + renderFullMock();
+    if (ST.mode === 'pres') return _b + renderPres();
+    if (ST.mode === 'vgexam') return _b + renderVgExam();
     if (ST.mode === 'mywords') return _b + renderMyWords();
     return _b + renderHome();
   }
@@ -28602,7 +28632,14 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     }
     if (cmd === 'mockhub') { stopTimer(); setMode('mockhub'); renderFn(); scrollTo(0, 0); return; }
             if (cmd === 'kangoal') { ST.kanGoal = Math.max(1, Math.min(16, getKanGoal() + (parseInt(parts[1], 10) || 0))); saveSt(); renderFn(); return; }
-    if (cmd === 'kantoggle') { toggleKanTimer(renderFn); return; }
+    if (cmd === 'kantoggle') {
+      const btn = document.querySelector('ien-focus [data-v="kantoggle"]');
+      if (!btn) { toggleKanTimer(renderFn); return; }
+      if (kanTmr.running) stopKanTimer(true);
+      else startKanTimer(renderFn);
+      btn.textContent = kanTmr.running ? '일시정지' : '계속하기';
+      return;
+    }
     if (cmd === 'kanskiprest') { stopKanTimer(); kanTmr.phase = 'study'; kanTmr.leftSec = 1500; kanTmr.sprint5 = false; kanTmr.returnedMsg = ''; syncKanPersist(); renderFn(); return; }
     if (cmd === 'kanplus') { addKanDone(1); renderFn(); return; }
     if (cmd === 'kanreset') { stopKanTimer(); kanTmr.phase = 'study'; kanTmr.leftSec = 1500; kanTmr.sprint5 = false; kanTmr.returnedMsg = ''; syncKanPersist(); renderFn(); return; }
@@ -28764,9 +28801,9 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     return (curMode === 'fullmock' && !!fullMock) || (curMode === 'mock' && !!mockSes) || (curMode === 'vgexam' && !!vgSes && vgSes.fromMock);
   }
   function mockView() {
-    if (curMode === 'fullmock' && fullMock) return renderFullMock();
-    if (curMode === 'mock' && mockSes) return renderMock().replace('data-a="enghome">← 영어 홈<', 'data-a="engmxback">← 모의고사 목록<');
-    if (curMode === 'vgexam' && vgSes && vgSes.fromMock) return renderVgExam();
+    if (curMode === 'fullmock' && fullMock) return kanMiniBar() + renderFullMock();
+    if (curMode === 'mock' && mockSes) return kanMiniBar() + renderMock().replace('data-a="enghome">← 영어 홈<', 'data-a="engmxback">← 모의고사 목록<');
+    if (curMode === 'vgexam' && vgSes && vgSes.fromMock) return kanMiniBar() + renderVgExam();
     return '';
   }
   function mockSection() {
