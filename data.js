@@ -22357,6 +22357,333 @@ const added = {
 Object.assign(HV, added);
 for (const id of Object.keys(added)) HQ[id] = hqAt(id, 1);
 
+/* === MOCKEXTRA_V2_UNLIMITED (+21 parametric generators across all 7 subjects) === */
+const addedV2 = {
+  /* ----- Integrated Maths: mxv_m3 ~ mxv_m5 ----- */
+  mxv_m3: r => {
+    const a = r(1, 4), b = r(2, 6), u = r(2, 4);
+    const area = a * u * u * u + b * u * u;
+    const avg = (area / u).toFixed(2).replace(/\.00$/, '');
+    return H(
+      'math', '[신유형] 정적분 넓이 & 평균값 응용',
+      `The velocity of a particle moving in a straight line is given by v(t) = ${3 * a}t² + ${2 * b}t m s⁻¹ for t ≥ 0.`,
+      `직선 위를 움직이는 입자의 속도가 v(t) = ${3 * a}t² + ${2 * b}t m s⁻¹ (t ≥ 0)일 때 다음을 구하세요.`,
+      P(pickU('m18', 'm1'), `Find the displacement of the particle between t = 0 and t = ${u} seconds using definite integration.`, `정적분을 이용해 t = 0부터 t = ${u}초 사이의 변위를 구하세요.`,
+        [2, '부정적분 계산', `∫(${3 * a}t² + ${2 * b}t) dt = ${a}t³ + ${b}t² (+ C)`],
+        [2, '상한·하한 대입', `[${a}t³ + ${b}t²]₀^${u} = ${a}(${u})³ + ${b}(${u})² − 0 = ${a * u * u * u} + ${b * u * u} = ${area} m`]),
+      P(pickU('m18', 'm1'), `Find the average velocity over [0, ${u}] and the acceleration at t = ${u}.`, `[0, ${u}] 구간 평균 속도와 t = ${u}에서의 가속도를 구하세요.`,
+        [2, '평균 속도', `Average velocity = ${area} / ${u} = ${avg} m s⁻¹`],
+        [2, '미분으로 가속도', `a(t) = dv/dt = ${6 * a}t + ${2 * b} ⇒ a(${u}) = ${6 * a * u + 2 * b} m s⁻²`])
+    );
+  },
+  mxv_m4: r => {
+    const a = r.p([12, 18, 24, 30, 36]), q = r.p([2, 3, 4]), d = r(3, 8);
+    const sInf = ((a * q) / (q - 1)).toFixed(2).replace(/\.00$/, '');
+    const s10 = 5 * (2 * a + 9 * d);
+    return H(
+      'math', '[신유형] 등비무한급수 수렴 & 등차수열 비교',
+      `A geometric progression has first term a = ${a} and common ratio r = 1/${q}. An arithmetic progression also has first term ${a} and common difference d = ${d}.`,
+      `첫째항이 ${a}이고 공비가 1/${q}인 등비수열과, 첫째항이 ${a}이고 공차가 ${d}인 등차수열을 비교하세요.`,
+      P(pickU('m10', 'm1'), `State why the geometric series converges and calculate its sum to infinity S∞.`, `등비급수가 수렴하는 조건을 쓰고 무한합 S∞를 구하세요.`,
+        [1, '수렴 조건', `|r| = 1/${q} < 1이므로 무한등비급수가 수렴한다.`],
+        [2, '무한합 공식', `S∞ = a / (1 − r) = ${a} / (1 − 1/${q}) = ${a} × ${q}/${q - 1} = ${sInf}`]),
+      P(pickU('m10', 'm1'), `Find the sum of the first 10 terms of the arithmetic progression and compare it with S∞.`, `등차수열의 첫 10항의 합 S₁₀을 구하고 S∞와 비교하세요.`,
+        [2, '등차수열 합 공식', `S₁₀ = (10/2)[2(${a}) + 9(${d})] = 5 × (${2 * a + 9 * d}) = ${s10}`],
+        [1, '비교 결론', `S₁₀ (${s10}) > S∞ (${sInf}) — 등차수열은 양의 공차로 계속 커져 발산한다.`])
+    );
+  },
+  mxv_m5: r => {
+    const pA = r.p([0.2, 0.3, 0.4]), pBA = r.p([0.7, 0.8, 0.9]), pBnotA = r.p([0.1, 0.2, 0.25]);
+    const pB = +(pA * pBA + (1 - pA) * pBnotA).toFixed(4);
+    const pAB = +((pA * pBA) / pB).toFixed(4);
+    return H(
+      'math', '[신유형] 조건부 확률 & 베이즈 정리 진단',
+      `In a quality inspection, ${(pA * 100).toFixed(0)}% of components come from Factory A and the rest from Factory B. A test flags ${(pBA * 100).toFixed(0)}% of Factory A items and ${(pBnotA * 100).toFixed(0)}% of Factory B items.`,
+      `부품의 ${(pA * 100).toFixed(0)}%는 A공장, 나머지는 B공장 제품이다. 검사에서 A공장은 ${(pBA * 100).toFixed(0)}%, B공장은 ${(pBnotA * 100).toFixed(0)}%가 표식(flag)을 받는다.`,
+      P(pickU('m25', 'm1'), `Calculate the overall probability P(Flag) that a randomly selected component is flagged.`, `임의로 고른 부품이 표식을 받을 전체 확률 P(Flag)를 구하세요.`,
+        [2, '전확률 공식', `P(Flag) = ${pA} × ${pBA} + ${(1 - pA).toFixed(1)} × ${pBnotA} = ${(pA * pBA).toFixed(3)} + ${((1 - pA) * pBnotA).toFixed(3)} = ${pB}`]),
+      P(pickU('m25', 'm1'), `Given that a component is flagged, find P(Factory A | Flag) to 3 significant figures.`, `표식을 받은 부품이 A공장 제품일 조건부 확률을 유효숫자 3자리로 구하세요.`,
+        [3, '베이즈 정리', `P(A | Flag) = (${pA} × ${pBA}) / ${pB} = ${pAB.toPrecision(3)}`])
+    );
+  },
+
+  /* ----- Technical Maths: mxv_t3 ~ mxv_t5 ----- */
+  mxv_t3: r => {
+    const V0 = r.p([12, 24, 30, 50]), tau = r.p([2, 4, 5, 10]);
+    const tHalf = +(tau * Math.LN2).toFixed(3);
+    const vTau = +(V0 * Math.exp(-1)).toFixed(2);
+    return H(
+      'tech', '[신유형] RC 방전 회로 지수 감쇠 모델링',
+      `The voltage across a discharging capacitor is modelled by V(t) = ${V0}e^(−t/${tau}) volts, where t is time in seconds.`,
+      `방전 중인 축전기 전압이 V(t) = ${V0}e^(−t/${tau}) V일 때 다음을 구하세요.`,
+      P(pickU('t10', 't1'), `Calculate the voltage at t = ${tau} s and the initial rate of decay dV/dt at t = 0.`, `t = ${tau}초에서의 전압과 t = 0에서의 초기 감소율 dV/dt를 구하세요.`,
+        [2, '시정수 전압', `V(${tau}) = ${V0}e⁻¹ ≈ ${vTau} V`],
+        [2, '초기 변화율', `dV/dt = −(${V0}/${tau})e^(−t/${tau}) ⇒ at t = 0, dV/dt = −${(V0 / tau).toFixed(2)} V s⁻¹`]),
+      P(pickU('t10', 't1'), `Find the exact time taken for the voltage to halve, and give the answer to 3 s.f.`, `전압이 절반(${V0 / 2} V)으로 줄어드는 정확한 시간과 유효숫자 3자리 값을 구하세요.`,
+        [3, '로그 풀이', `e^(−t/${tau}) = 0.5 ⇒ t = ${tau} ln 2 ≈ ${tHalf} s`])
+    );
+  },
+  mxv_t4: r => {
+    const ax = r(1, 4), ay = r(-3, 3), az = r(1, 4);
+    const bx = r(1, 3), by = r(1, 4), bz = r(-2, 2);
+    const dot = ax * bx + ay * by + az * bz;
+    const ma2 = ax * ax + ay * ay + az * az, mb2 = bx * bx + by * by + bz * bz;
+    const ang = (Math.acos(Math.max(-1, Math.min(1, dot / Math.sqrt(ma2 * mb2)))) * 180 / Math.PI).toFixed(1);
+    return H(
+      'tech', '[신유형] 3D 공학 벡터 내적 & 사잇각 계산',
+      `Two force vectors are given by a = (${ax}, ${ay}, ${az}) and b = (${bx}, ${by}, ${bz}).`,
+      `두 힘 벡터 a = (${ax}, ${ay}, ${az}), b = (${bx}, ${by}, ${bz})에 대해 다음을 구하세요.`,
+      P(pickU('t16', 't1'), `Compute the scalar (dot) product a · b and the magnitudes |a| and |b|.`, `내적 a · b와 각 벡터의 크기 |a|, |b|를 구하세요.`,
+        [2, '내적 계산', `a · b = (${ax})(${bx}) + (${ay})(${by}) + (${az})(${bz}) = ${dot}`],
+        [2, '크기 계산', `|a| = √${ma2}, |b| = √${mb2}`]),
+      P(pickU('t16', 't1'), `Find the angle θ between a and b in degrees to 1 decimal place.`, `두 벡터 사이의 각 θ를 도(°) 단위 소수 첫째 자리까지 구하세요.`,
+        [2, '사잇각 공식', `cos θ = ${dot} / √(${ma2 * mb2}) ⇒ θ ≈ ${ang}°`])
+    );
+  },
+  mxv_t5: r => {
+    const k = r(2, 5), c = r(1, 4);
+    const val = ((c / k) * Math.exp(k) - (c / (k * k)) * (Math.exp(k) - 1)).toFixed(3);
+    return H(
+      'tech', '[신유형] 부분적분 공학 신호 해석',
+      `Evaluate the integral I = ∫₀¹ ${c}x e^(${k}x) dx using integration by parts.`,
+      `부분적분을 이용해 I = ∫₀¹ ${c}x e^(${k}x) dx를 구하세요.`,
+      P(pickU('t14', 't1'), `Choose u and dv/dx clearly and find the indefinite integral.`, `u와 dv/dx를 설정하고 부정적분을 구하세요.`,
+        [2, '부분적분 설정', `u = ${c}x ⇒ du/dx = ${c}; dv/dx = e^(${k}x) ⇒ v = (1/${k})e^(${k}x)`],
+        [2, '부정적분 정리', `(${c}/${k})x e^(${k}x) − (${c}/${k * k})e^(${k}x) + C`]),
+      P(pickU('t14', 't1'), `Substitute limits 0 and 1 to give the numerical value to 3 decimal places.`, `0과 1을 대입해 소수 셋째 자리까지 값을 구하세요.`,
+        [2, '정적분 계산', `[((${c}/${k}) − (${c}/${k * k}))e^${k}] − [−${c}/${k * k}] ≈ ${val}`])
+    );
+  },
+
+  /* ----- Further Maths: mxv_f3 ~ mxv_f5 ----- */
+  mxv_f3: r => {
+    const k = r(2, 6);
+    const root = Math.log(k + Math.sqrt(k * k + 1)).toFixed(4);
+    return H(
+      'fm', '[신유형] 쌍곡선함수 정의 & 대수적 방정식 풀이',
+      `Using the exponential definition sinh x = (eˣ − e⁻ˣ)/2, solve sinh x = ${k}.`,
+      `지수 정의 sinh x = (eˣ − e⁻ˣ)/2를 이용해 방정식 sinh x = ${k}를 푸세요.`,
+      P(pickU('f8', 'f1'), `Rewrite the equation as a quadratic in u = eˣ.`, `u = eˣ에 대한 이차방정식으로 정리하세요.`,
+        [2, '이차방정식 변환', `eˣ − e⁻ˣ = ${2 * k} ⇒ u² − ${2 * k}u − 1 = 0`]),
+      P(pickU('f8', 'f1'), `Solve for x in exact logarithmic form and explain why one root of u is rejected.`, `u의 한 근을 버리는 이유를 설명하고 x를 정확한 로그 형태로 구하세요.`,
+        [3, '양수 근 선택 & 로그', `u = ${k} ± √${k * k + 1}. Since u = eˣ > 0 and ${k} − √${k * k + 1} < 0, reject the negative root ⇒ x = ln(${k} + √${k * k + 1}) ≈ ${root}`])
+    );
+  },
+  mxv_f4: r => {
+    const r1 = r(1, 3), r2 = r(4, 6);
+    const b = -(r1 + r2), c = r1 * r2;
+    const B = (r1 + r2 === 0) ? 0 : 1;
+    const A = -B;
+    return H(
+      'fm', '[신유형] 2계 선형 상미분방정식 초기값 문제',
+      `Consider the differential equation d²y/dx² ${b} dy/dx + ${c}y = 0 with y(0) = 0 and y'(0) = ${r2 - r1}.`,
+      `초기조건 y(0) = 0, y'(0) = ${r2 - r1}을 만족하는 2계 미분방정식 d²y/dx² ${b} dy/dx + ${c}y = 0을 푸세요.`,
+      P(pickU('f12', 'f1'), `Form the auxiliary equation and write down the general solution.`, `보조방정식을 세우고 일반해를 구하세요.`,
+        [2, '보조방정식', `m² ${b}m + ${c} = 0 ⇒ (m − ${r1})(m − ${r2}) = 0 ⇒ m = ${r1}, ${r2}`],
+        [1, '일반해', `y = A e^(${r1}x) + B e^(${r2}x)`]),
+      P(pickU('f12', 'f1'), `Use the initial conditions to find the particular solution.`, `초기조건을 대입해 특수해를 구하세요.`,
+        [3, '상수 결정', `y(0) = A + B = 0 ⇒ A = −B; y'(0) = ${r1}A + ${r2}B = (${r2 - r1})B = ${r2 - r1} ⇒ B = 1, A = −1 ⇒ y = e^(${r2}x) − e^(${r1}x)`])
+    );
+  },
+  mxv_f5: r => {
+    const a = r(2, 5);
+    const xVal = 0.1;
+    const approx = +(a * xVal - (a * a * xVal * xVal) / 2 + (a * a * a * xVal * xVal * xVal) / 3).toFixed(5);
+    const exact = +Math.log(1 + a * xVal).toFixed(5);
+    return H(
+      'fm', '[신유형] 매클로린 급수 전개 & 수렴 범위 오차 분석',
+      `Expand f(x) = ln(1 + ${a}x) up to the term in x³ and state the range of x for which the series is valid.`,
+      `f(x) = ln(1 + ${a}x)를 x³항까지 매클로린 전개하고 수렴 범위를 구하세요.`,
+      P(pickU('f9', 'f1'), `Write the Maclaurin expansion up to x³ and state the validity interval.`, `x³항까지 전개식과 수렴 구간을 쓰세요.`,
+        [3, '급수 전개 & 수렴 구간', `ln(1 + ${a}x) ≈ ${a}x − (${a * a}/2)x² + (${a * a * a}/3)x³, valid for −1/${a} < x ≤ 1/${a}`]),
+      P(pickU('f9', 'f1'), `Use your expansion to estimate ln(${(1 + a * xVal).toFixed(1)}) and compare with the calculator value.`, `x = 0.1을 대입해 ln(${(1 + a * xVal).toFixed(1)})를 근사하고 실제값과 비교하세요.`,
+        [2, '근사값·오차', `Approximation ≈ ${approx}, exact ≈ ${exact} (error ≈ ${Math.abs(exact - approx).toFixed(5)})`])
+    );
+  },
+
+  /* ----- Economics: mxv_e3 ~ mxv_e5 ----- */
+  mxv_e3: r => {
+    const p1 = r.p([10, 20, 25, 40]), pctP = r.p([10, 20]), pctQ = r.p([-5, -8, -30, -40]);
+    const ped = +(pctQ / pctP).toFixed(2);
+    const elastic = Math.abs(ped) > 1;
+    return H(
+      'econ', '[신유형] 가격탄력성(PED) 계산 & 기업 총수입(TR) 전략',
+      `A firm raises the price of its product from £${p1} by ${pctP}%, and quantity demanded changes by ${pctQ}%.`,
+      `기업이 가격을 £${p1}에서 ${pctP}% 인상하자 수요량이 ${pctQ}% 변했다. 다음을 분석하세요.`,
+      P(pickU('e3', 'e1'), `Calculate the PED and classify demand as price elastic or price inelastic.`, `수요의 가격탄력성(PED)을 계산하고 탄력적/비탄력적 여부를 판정하세요.`,
+        [2, 'PED 계산·분류', `PED = ${pctQ}% / +${pctP}% = ${ped}. Since |PED| ${elastic ? '> 1 (price elastic)' : '< 1 (price inelastic)'}.`]),
+      P(pickU('e3', 'e1'), `Explain the effect on total revenue (TR) and evaluate one limitation of using PED estimates for pricing.`, `총수입(TR) 변화를 설명하고 PED 추정의 한계 한 가지를 평가하세요.`,
+        [4, '총수입 & 평가', `${elastic ? 'Demand is elastic, so raising price reduces TR because % fall in Q exceeds % rise in P.' : 'Demand is inelastic, so raising price increases TR because % rise in P exceeds % fall in Q.'} Limitation: ceteris paribus rarely holds (rivals react, consumer incomes change, and PED varies along a linear demand curve).`])
+    );
+  },
+  mxv_e4: r => {
+    const pedX = r.p([0.4, 0.7, 0.8]), pedM = r.p([0.3, 0.5, 0.9]);
+    const sum = +(pedX + pedM).toFixed(1);
+    const ok = sum > 1;
+    return H(
+      'econ', '[신유형] 환율 평가절하 & 마셜-러너 조건·J-커브 평가',
+      `A country's currency depreciates by 12%. Economists estimate |PED of exports| = ${pedX} and |PED of imports| = ${pedM}.`,
+      `한 국가의 통화가 12% 절하되었다. 수출 수요 가격탄력성 절댓값이 ${pedX}, 수입 수요 가격탄력성 절댓값이 ${pedM}일 때 분석하세요.`,
+      P(pickU('e24', 'e1'), `Apply the Marshall-Lerner condition to predict the long-run effect on the current account balance.`, `마셜-러너 조건을 적용해 장기 경상수지 변화를 예측하세요.`,
+        [3, '마셜-러너 판정', `|PEDx| + |PEDm| = ${pedX} + ${pedM} = ${sum} ${ok ? '> 1 ⇒ condition is met; depreciation should improve the current account in the long run.' : '≤ 1 ⇒ condition is NOT met; depreciation is likely to worsen the current account.'}`]),
+      P(pickU('e24', 'e1'), `Explain why the short-run effect may differ (J-curve) and note one inflationary risk.`, `단기 효과(J-커브)가 장기과 다른 이유와 인플레이션 위험을 설명하세요.`,
+        [3, 'J-커브 & 수입물가', `In the short run, trade contracts and habits make demand inelastic so import spending rises before volumes adjust (J-curve). Higher import prices also trigger cost-push inflation.`])
+    );
+  },
+  mxv_e5: r => {
+    const pm = r.p([40, 50, 60]), pc = r.p([25, 30, 35]), qm = r.p([100, 120, 150]), qc = qm + r.p([40, 60, 80]);
+    const dwl = 0.5 * (pm - pc) * (qc - qm);
+    return H(
+      'econ', '[신유형] 독점 후생 손실(DWL) 계산 & 가격차별 조건',
+      `Under monopoly, price is £${pm} and output is ${qm} units. Under perfect competition, price would equal MC at £${pc} with output ${qc} units.`,
+      `독점 가격은 £${pm}(생산량 ${qm}), 완전경쟁 균형(P = MC)은 £${pc}(생산량 ${qc})일 때 후생 손실과 가격차별을 분석하세요.`,
+      P(pickU('e9', 'e1'), `Calculate the deadweight welfare loss (DWL) triangle caused by the monopoly.`, `독점으로 발생하는 사회적 후생 손실(DWL)을 계산하세요.`,
+        [2, 'DWL 삼각형 넓이', `DWL = ½ × (Pₘ − P_c) × (Q_c − Qₘ) = ½ × (${pm} − ${pc}) × (${qc} − ${qm}) = £${dwl}`]),
+      P(pickU('e9', 'e1'), `State two necessary conditions for third-degree price discrimination and evaluate whether it can benefit consumers.`, `3급 가격차별의 필수 조건 두 가지를 쓰고 소비자 후생에 이익이 될 수 있는지 평가하세요.`,
+        [4, '가격차별 조건·평가', `Conditions: (1) market power, (2) ability to segment markets with different PEDs and prevent arbitrage/resale. Evaluation: lower-income/elastic groups may access lower prices and output can expand closer to Qc, though monopolists capture consumer surplus from inelastic buyers.`])
+    );
+  },
+
+  /* ----- Business Studies: mxv_b3 ~ mxv_b5 ----- */
+  mxv_b3: r => {
+    const fc = r.p([24000, 36000, 48000]), p = r.p([30, 40, 50]), vc = p - r.p([12, 15, 20]);
+    const cm = p - vc, bep = Math.ceil(fc / cm), outQ = bep + r.p([400, 600, 800]);
+    const mos = outQ - bep, prof = outQ * cm - fc;
+    return H(
+      'biz', '[신유형] 손익분기점(BEP)·안전한계(MoS) & 수익성 진단',
+      `A manufacturer has fixed costs of £${fc.toLocaleString()}, variable cost £${vc}/unit, selling price £${p}/unit, and current sales of ${outQ.toLocaleString()} units.`,
+      `고정비 £${fc.toLocaleString()}, 변동비 £${vc}/개, 판매가 £${p}/개, 현재 판매량 ${outQ.toLocaleString()}개인 제조사를 분석하세요.`,
+      P(pickU('b12', 'b1'), `Calculate contribution per unit, break-even output (BEP), margin of safety (MoS), and current profit.`, `단위당 공헌이익, 손익분기점(BEP), 안전한계(MoS), 현재 이익을 구하세요.`,
+        [4, 'BEP·MoS·이익 계산', `Contribution = £${p} − £${vc} = £${cm}/unit; BEP = £${fc.toLocaleString()} / £${cm} = ${bep.toLocaleString()} units; MoS = ${outQ - bep} units; Profit = £${prof.toLocaleString()}.`]),
+      P(pickU('b12', 'b1'), `Evaluate two limitations of break-even analysis for management decision-making.`, `경영 의사결정에서 손익분기 분석의 한계 두 가지를 평가하세요.`,
+        [3, 'BEP 한계 평가', `Assumes all output is sold (zero inventory), constant selling price & linear VC (ignores bulk discounts/overtime), and becomes unreliable for multi-product firms.`])
+    );
+  },
+  mxv_b4: r => {
+    const cost = r.p([100000, 120000, 150000]);
+    const cf1 = Math.round(cost * 0.4), cf2 = Math.round(cost * 0.45), cf3 = Math.round(cost * 0.5);
+    const tot = cf1 + cf2 + cf3, netP = tot - cost;
+    const arr = +(((netP / 3) / cost) * 100).toFixed(1);
+    const rem = cost - cf1 - cf2;
+    const pbM = Math.round((rem / cf3) * 12);
+    return H(
+      'biz', '[신유형] 투자안 평가 (회수기간·ARR) 의사결정',
+      `A project costs £${cost.toLocaleString()} upfront and generates net cash inflows of £${cf1.toLocaleString()} (Yr 1), £${cf2.toLocaleString()} (Yr 2), and £${cf3.toLocaleString()} (Yr 3).`,
+      `초기 투자비 £${cost.toLocaleString()}이고 1~3년차 현금유입이 각각 £${cf1.toLocaleString()}, £${cf2.toLocaleString()}, £${cf3.toLocaleString()}인 투자안을 평가하세요.`,
+      P(pickU('b15', 'b1'), `Calculate the Payback Period (years and months) and the Accounting Rate of Return (ARR).`, `투자회수기간(년·개월)과 회계적 수익률(ARR)을 계산하세요.`,
+        [4, 'Payback & ARR', `After Yr 2 cumulative inflow = £${(cf1 + cf2).toLocaleString()}, remaining = £${rem.toLocaleString()} ⇒ Payback = 2 years ${pbM} months. Total net profit = £${netP.toLocaleString()}, avg annual profit = £${Math.round(netP / 3).toLocaleString()} ⇒ ARR = ${arr}%.`]),
+      P(pickU('b15', 'b1'), `Explain why NPV is often preferred over Payback and ARR when interest rates are high.`, `금리가 높을 때 회수기간·ARR보다 순현재가치(NPV)가 선호되는 이유를 설명하세요.`,
+        [3, '화폐의 시간가치', `NPV discounts future cash flows to account for the time value of money and opportunity cost of capital, whereas Payback ignores cash flows after payback and ARR ignores timing.`])
+    );
+  },
+  mxv_b5: r => {
+    const cap = r.p([2000, 2500, 4000]), outU = Math.round(cap * r.p([0.65, 0.72, 0.85, 0.96]));
+    const util = +((outU / cap) * 100).toFixed(1);
+    return H(
+      'biz', '[신유형] 설비 가동률(Capacity Utilisation) & 운영 전략',
+      `A factory has maximum capacity of ${cap.toLocaleString()} units/month and currently produces ${outU.toLocaleString()} units/month.`,
+      `월 최대 생산능력 ${cap.toLocaleString()}개, 현재 월 생산량 ${outU.toLocaleString()}개인 공장의 운영 상태를 진단하세요.`,
+      P(pickU('b20', 'b1'), `Calculate capacity utilisation (%) and diagnose the main operational risk at this level.`, `설비 가동률(%)을 구하고 현재 수준에서 발생하는 주요 운영 리스크를 진단하세요.`,
+        [3, '가동률 계산·진단', `Capacity utilisation = (${outU} / ${cap}) × 100 = ${util}%. ${util >= 90 ? 'Very high utilisation risks machine breakdowns, staff burnout, and inability to accept rush orders.' : 'Spare capacity increases fixed cost per unit, reducing competitiveness and profit margins.'}`]),
+      P(pickU('b20', 'b1'), `Recommend and evaluate one method to improve operational efficiency.`, `운영 효율을 높이기 위한 대안 한 가지를 제안하고 장단점을 평가하세요.`,
+        [3, '개선 전략 평가', `${util >= 90 ? 'Outsourcing/subcontracting or investing in new machinery (evaluates quality control vs capital cost).' : 'Boosting demand via targeted promotion, rationalising excess capacity, or leasing spare space (evaluates brand impact vs redundancy cost).'}`])
+    );
+  },
+
+  /* ----- Chemistry: mxv_c3 ~ mxv_c5 ----- */
+  mxv_c3: r => {
+    const pKa = r.p([3.75, 4.76, 4.87]), ha = r.p([0.2, 0.4, 0.5]), aMinus = r.p([0.1, 0.2, 0.4]);
+    const ph = +(pKa + Math.log10(aMinus / ha)).toFixed(2);
+    return H(
+      'chem', '[신유형] 완충용액(Buffer) pH 계산 & 산·염기 첨가 완충 원리',
+      `An acidic buffer solution contains ${ha} mol dm⁻³ of weak acid HA (pKa = ${pKa}) and ${aMinus} mol dm⁻³ of its conjugate base A⁻.`,
+      `약산 HA(pKa = ${pKa}) ${ha} mol dm⁻³와 짝염기 A⁻ ${aMinus} mol dm⁻³로 만든 완충용액을 분석하세요.`,
+      P(pickU('c18', 'c1'), `Calculate the pH of this buffer solution to 2 decimal places.`, `이 완충용액의 pH를 소수 둘째 자리까지 구하세요.`,
+        [3, 'Henderson-Hasselbalch', `pH = pKa + log([A⁻]/[HA]) = ${pKa} + log(${aMinus}/${ha}) = ${ph}`]),
+      P(pickU('c18', 'c1'), `Explain, with an equation, how this buffer resists pH change when a small amount of H⁺ is added.`, `소량의 H⁺를 넣었을 때 pH 변화가 억제되는 원리를 반응식과 함께 설명하세요.`,
+        [3, '완충 메커니즘', `Added H⁺ reacts with the large reservoir of conjugate base: A⁻ + H⁺ → HA. Equilibrium shifts left, removing most added H⁺ so the [HA]/[A⁻] ratio and pH change only slightly.`])
+    );
+  },
+  mxv_c4: r => {
+    const a0 = r.p([2.0, 3.0]), b0 = r.p([2.0, 3.0]), x = r.p([0.5, 0.8, 1.0]);
+    const eqA = +(a0 - x).toFixed(2), eqB = +(b0 - x).toFixed(2), eqC = +(2 * x).toFixed(2);
+    const kc = +((eqC * eqC) / (eqA * eqB)).toFixed(2);
+    return H(
+      'chem', '[신유형] 화학평형 Kc 계산 & 르샤틀리에 산업 조건',
+      `For the exothermic equilibrium A(g) + B(g) ⇌ 2C(g) (ΔH = −92 kJ mol⁻¹), ${a0} mol A and ${b0} mol B are mixed. At equilibrium, ${eqC} mol of C is formed.`,
+      `발열 평형 A(g) + B(g) ⇌ 2C(g) (ΔH = −92 kJ mol⁻¹)에서 A ${a0} mol, B ${b0} mol로 시작해 평형 시 C가 ${eqC} mol 생성되었다.`,
+      P(pickU('c16', 'c1'), `Calculate the equilibrium moles of A and B, and determine Kc (explaining why volume V cancels).`, `평형 시 A, B의 몰수와 Kc를 구하고 부피 V가 소거되는 이유를 쓰세요.`,
+        [3, 'ICE 표 & Kc', `Eq moles: A = ${eqA}, B = ${eqB}, C = ${eqC}. Since Δn(gas) = 2 − (1 + 1) = 0, V² cancels ⇒ Kc = (${eqC})² / (${eqA} × ${eqB}) = ${kc} (no units).`]),
+      P(pickU('c16', 'c1'), `Explain the compromise temperature chosen in industry for this exothermic reaction.`, `이 발열 반응에서 산업상 절충 온도를 쓰는 이유를 설명하세요.`,
+        [3, '속도 vs 수율 절충', `Low temperature favours exothermic forward yield (Le Chatelier) but gives a slow rate; high temperature speeds up rate but lowers equilibrium yield ⇒ a compromise moderate temperature + catalyst is used.`])
+    );
+  },
+  mxv_c5: r => {
+    const pair = r.p([
+      ['Zn²⁺/Zn', -0.76, 'Cu²⁺/Cu', 0.34, 'Zn(s) + Cu²⁺(aq) → Zn²⁺(aq) + Cu(s)'],
+      ['Mg²⁺/Mg', -2.37, 'Fe²⁺/Fe', -0.44, 'Mg(s) + Fe²⁺(aq) → Mg²⁺(aq) + Fe(s)'],
+      ['Fe²⁺/Fe', -0.44, 'Ag⁺/Ag', 0.80, 'Fe(s) + 2Ag⁺(aq) → Fe²⁺(aq) + 2Ag(s)']
+    ]);
+    const eCell = +(pair[3] - pair[1]).toFixed(2);
+    return H(
+      'chem', '[신유형] 표준전극전위(E°cell) & 자발성·산화환원 진단',
+      `Standard electrode potentials: ${pair[0]} = ${pair[1] > 0 ? '+' : ''}${pair[1]} V; ${pair[2]} = ${pair[3] > 0 ? '+' : ''}${pair[3]} V.`,
+      `표준전극전위 ${pair[0]} (${pair[1]} V), ${pair[2]} (${pair[3]} V)로 구성한 전지를 분석하세요.`,
+      P(pickU('c22', 'c1'), `Calculate E°cell, identify the anode/cathode, and write the overall spontaneous cell equation.`, `E°cell을 구하고 산화극/환원극과 자발적 전체 반응식을 쓰세요.`,
+        [3, 'E°cell & 반응식', `E°cell = E°(cathode) − E°(anode) = (${pair[3]}) − (${pair[1]}) = +${eCell} V (> 0, feasible). Anode (oxidation): ${pair[0]}; Cathode (reduction): ${pair[2]}. Equation: ${pair[4]}`]),
+      P(pickU('c22', 'c1'), `State two reasons why a reaction with positive E°cell might still not be observed in practice.`, `E°cell > 0이어도 실제로 반응이 관찰되지 않을 수 있는 이유 두 가지를 쓰세요.`,
+        [2, '동역학·비표준 조건', `(1) Very high activation energy (kinetically too slow); (2) Non-standard conditions (concentration ≠ 1.0 mol dm⁻³ or temperature ≠ 298 K).`])
+    );
+  },
+
+  /* ----- Biology: mxv_bi3 ~ mxv_bi5 ----- */
+  mxv_bi3: r => {
+    const vmax = r.p([80, 100, 120]), km = r.p([4, 6, 10]);
+    const kind = r.p(['competitive', 'non-competitive']);
+    return H(
+      'bio', '[신유형] 효소 반응속도론 (Vmax, Km) & 저해제 판별',
+      `An enzyme-catalysed reaction has Vmax = ${vmax} μmol min⁻¹ and Km = ${km} mmol dm⁻³. A ${kind} inhibitor is then added.`,
+      `Vmax = ${vmax} μmol min⁻¹, Km = ${km} mmol dm⁻³인 효소 반응에 ${kind === 'competitive' ? '경쟁적' : '비경쟁적'} 저해제를 넣었을 때 변화를 분석하세요.`,
+      P(pickU('bi5', 'bi1'), `Define Km and state the substrate concentration at which reaction rate reaches ${vmax / 2} μmol min⁻¹.`, `Km을 정의하고 반응 속도가 ${vmax / 2} μmol min⁻¹에 도달하는 기질 농도를 쓰세요.`,
+        [2, 'Km 정의·해석', `Km is the substrate concentration at which the reaction rate is ½Vmax (${vmax / 2} μmol min⁻¹) ⇒ [S] = ${km} mmol dm⁻³. Lower Km = higher affinity.`]),
+      P(pickU('bi5', 'bi1'), `Predict how Vmax and apparent Km change with this ${kind} inhibitor and explain the binding mechanism.`, `이 저해제 첨가 시 Vmax와 겉보기 Km 변화 및 결합 기전을 설명하세요.`,
+        [4, '저해제 기전 비교', kind === 'competitive'
+          ? `Competitive inhibitor binds reversibly to the active site (similar shape to substrate): apparent Km increases (lower apparent affinity), but Vmax stays ${vmax} μmol min⁻¹ because high [S] outcompetes the inhibitor.`
+          : `Non-competitive inhibitor binds to an allosteric site, changing active-site tertiary structure: Vmax decreases below ${vmax} μmol min⁻¹ (cannot be overcome by high [S]), while Km of remaining functional enzymes stays ${km} mmol dm⁻³.`])
+    );
+  },
+  mxv_bi4: r => {
+    const total = r.p([500, 1000, 2000]), q = r.p([0.2, 0.3, 0.4]);
+    const q2 = +(q * q).toFixed(2), p = +(1 - q).toFixed(1), pq2 = +(2 * p * q).toFixed(2);
+    const recN = Math.round(total * q2), hetN = Math.round(total * pq2);
+    return H(
+      'bio', '[신유형] 하디-바인베르크 집단유전학 계산 & 가정 검증',
+      `In a population of ${total} organisms, ${recN} individuals express a recessive phenotype (aa).`,
+      `총 ${total}개체 집단에서 열성 표현형(aa)이 ${recN}개체 관찰되었다. 대립유전자와 이형접합자 빈도를 구하세요.`,
+      P(pickU('bi16', 'bi1'), `Calculate allele frequencies q and p, and estimate the number of heterozygous carriers (Aa).`, `대립유전자 빈도 q, p와 이형접합 보인자(Aa) 개체 수를 계산하세요.`,
+        [4, 'Hardy-Weinberg 계산', `q² = ${recN}/${total} = ${q2} ⇒ q = ${q}; p = 1 − ${q} = ${p}; 2pq = 2(${p})(${q}) = ${pq2} ⇒ carriers ≈ ${hetN} individuals.`]),
+      P(pickU('bi16', 'bi1'), `State two assumptions required for Hardy-Weinberg equilibrium and explain what happens if selection favours Aa.`, `하디-바인베르크 평형 가정 두 가지와 이형접합자(Aa) 유리 선택 시 결과를 쓰세요.`,
+        [3, '가정 & 균형 선택', `Assumptions: large population, random mating, no mutation, no migration, no natural selection. If heterozygotes are favoured (heterozygote advantage), both alleles are maintained in the gene pool.`])
+    );
+  },
+  mxv_bi5: r => {
+    const factor = r.p(['CO₂ concentration', 'light intensity', 'temperature']);
+    return H(
+      'bio', '[신유형] 광합성 제한요인 & 산소해리곡선(보어 효과) 해석',
+      `A student investigates how ${factor} affects the rate of photosynthesis in pondweed, and also compares haemoglobin oxygen dissociation curves at high vs low pCO₂.`,
+      `${factor}이 광합성 속도에 미치는 영향과 pCO₂ 증가에 따른 헤모글로빈 산소해리곡선(보어 효과)을 분석하세요.`,
+      P(pickU('bi10', 'bi1'), `Explain why the rate of photosynthesis eventually plateaus as ${factor} increases.`, `${factor}을 계속 높여도 광합성 속도가 결국 일정해지는(plateau) 이유를 설명하세요.`,
+        [3, '제한요인 원리', `Initially ${factor} is the limiting factor so rate increases proportionally; at the plateau, another factor (such as light, CO₂, or temperature/enzyme activity) becomes limiting.`]),
+      P(pickU('bi8', 'bi1'), `Describe the Bohr shift at high pCO₂ in respiring muscles and explain its physiological advantage.`, `활발히 호흡하는 근육에서 높은 pCO₂가 일으키는 보어 이동과 생리적 이점을 설명하세요.`,
+        [3, '보어 효과', `High CO₂ forms carbonic acid, lowering blood pH and altering haemoglobin's tertiary structure ⇒ curve shifts right (lower O₂ affinity), releasing more O₂ to actively respiring muscle tissues for aerobic respiration.`])
+    );
+  }
+};
+
+Object.assign(HV, addedV2);
+for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
+
+
 })();
 ;
 /* 7과목 전체 손으로 푸는 시험형 문제 대개편 신유형 은행 (handextra.js)
@@ -22756,5 +23083,200 @@ const added = {
 
 Object.assign(HV, added);
 for (const id of Object.keys(added)) HQ[id] = hqAt(id, 1);
+
+/* === HANDEXTRA_V2_UNLIMITED (+14 parametric generators across all 7 subjects) === */
+const addedV2 = {
+  /* ----- Integrated Maths: pad_m4 ~ pad_m5 ----- */
+  pad_m4: r => {
+    const n = r.p([5, 6, 7]), k = r(2, 4);
+    const c1 = n * k, c2 = (n * (n - 1) / 2) * k * k;
+    return H(
+      'math', '[전개·근사] 이항전개 계수 & 소수 근사 계산',
+      `Expand (1 + ${k}x)^${n} in ascending powers of x up to the x² term.`,
+      `(1 + ${k}x)^${n}을 x²항까지 오름차순으로 전개하고 근사값을 구하세요.`,
+      P(pickU('m6', 'm1'), `Write the first three terms of (1 + ${k}x)^${n} in simplest form.`, `처음 세 항을 가장 간단한 형태로 구하세요.`,
+        [3, '이항정리 적용', `1 + C(${n},1)(${k}x) + C(${n},2)(${k}x)² = 1 + ${c1}x + ${c2}x²`]),
+      P(pickU('m6', 'm1'), `Substitute x = 0.01 to estimate (${(1 + 0.01 * k).toFixed(2)})^${n}.`, `x = 0.01을 대입해 (${(1 + 0.01 * k).toFixed(2)})^${n}을 근사하세요.`,
+        [2, '근사 대입', `1 + ${c1}(0.01) + ${c2}(0.0001) = ${(1 + c1 * 0.01 + c2 * 0.0001).toFixed(4)}`])
+    );
+  },
+  pad_m5: r => {
+    const a = r(1, 3), b = r(2, 5), x0 = r(1, 2);
+    const y0 = a * x0 * x0 * x0 - b * x0, m = 3 * a * x0 * x0 - b;
+    const cTan = y0 - m * x0;
+    return H(
+      'math', '[미분·기하] 곡선의 접선·법선 방정식',
+      `A curve has equation y = ${a}x³ − ${b}x. Find the equations of the tangent and normal at x = ${x0}.`,
+      `곡선 y = ${a}x³ − ${b}x 위의 x = ${x0}인 점에서 접선과 법선의 방정식을 구하세요.`,
+      P(pickU('m14', 'm1'), `Find the coordinates of the point and the gradient dy/dx at x = ${x0}.`, `접점의 좌표와 x = ${x0}에서의 기울기 dy/dx를 구하세요.`,
+        [2, '좌표·기울기', `y(${x0}) = ${y0} ⇒ (${x0}, ${y0}); dy/dx = ${3 * a}x² − ${b} ⇒ m = ${m}`]),
+      P(pickU('m14', 'm1'), `Write the equation of the tangent and the gradient of the normal.`, `접선의 방정식과 법선의 기울기를 구하세요.`,
+        [3, '접선·법선', `Tangent: y = ${m}x ${cTan >= 0 ? '+ ' + cTan : '− ' + Math.abs(cTan)}; Normal gradient = ${m === 0 ? 'undefined (vertical)' : '−1/' + m}`])
+    );
+  },
+
+  /* ----- Technical Maths: pad_t4 ~ pad_t5 ----- */
+  pad_t4: r => {
+    const a = r(2, 5), b = r(1, 3), c = r(1, 3), d = r(2, 5);
+    const det = a * d - b * c;
+    const detSafe = det === 0 ? (d + 1) * a - b * c : det;
+    const dUse = det === 0 ? d + 1 : d;
+    return H(
+      'tech', '[행렬·역행렬] 2×2 행렬식 & 역행렬 구하기',
+      `Given matrix A = [[${a}, ${b}], [${c}, ${dUse}]], find det(A) and A⁻¹.`,
+      `행렬 A = [[${a}, ${b}], [${c}, ${dUse}]]의 행렬식 det(A)와 역행렬 A⁻¹을 구하세요.`,
+      P(pickU('t15', 't1'), `Calculate det(A) and state why A is non-singular.`, `det(A)를 구하고 역행렬이 존재하는 이유를 쓰세요.`,
+        [2, '행렬식', `det(A) = (${a})(${dUse}) − (${b})(${c}) = ${detSafe} ≠ 0 ⇒ non-singular.`]),
+      P(pickU('t15', 't1'), `Write down A⁻¹ in exact fractional form.`, `A⁻¹을 정확한 분수 형태로 쓰세요.`,
+        [2, '역행렬 공식', `A⁻¹ = (1/${detSafe}) [[${dUse}, −${b}], [−${c}, ${a}]]`])
+    );
+  },
+  pad_t5: r => {
+    const [a, b, R] = r.p([[3, 4, 5], [5, 12, 13], [8, 15, 17], [6, 8, 10]]);
+    const alpha = (Math.atan2(b, a) * 180 / Math.PI).toFixed(1);
+    return H(
+      'tech', '[삼각합성] R cos(θ − α) 변환 & 최댓값·위상각',
+      `Express ${a} cos θ + ${b} sin θ in the form R cos(θ − α), where R > 0 and 0° < α < 90°.`,
+      `${a} cos θ + ${b} sin θ를 R cos(θ − α) 형태로 바꾸고 최댓값을 구하세요.`,
+      P(pickU('t8', 't1'), `Find the exact value of R and the angle α to 1 decimal place.`, `R의 정확한 값과 α를 소수 첫째 자리까지 구하세요.`,
+        [3, 'R과 α 계산', `R = √(${a}² + ${b}²) = ${R}; tan α = ${b}/${a} ⇒ α ≈ ${alpha}°`]),
+      P(pickU('t8', 't1'), `State the maximum value of the expression and the smallest positive θ where it occurs.`, `식의 최댓값과 최댓값이 나오는 가장 작은 양의 θ를 쓰세요.`,
+        [2, '최댓값·위상', `Maximum = ${R}, occurring when cos(θ − ${alpha}°) = 1 ⇒ θ = ${alpha}°`])
+    );
+  },
+
+  /* ----- Further Maths: pad_f4 ~ pad_f5 ----- */
+  pad_f4: r => {
+    const a = r(2, 6);
+    return H(
+      'fm', '[극좌표·적분] 극곡선 r = a cos θ 넓이 계산',
+      `A polar curve is given by r = ${a} cos θ for −π/2 ≤ θ ≤ π/2.`,
+      `극곡선 r = ${a} cos θ (−π/2 ≤ θ ≤ π/2)가 둘러싸는 넓이를 구하세요.`,
+      P(pickU('f10', 'f1'), `Use A = ½ ∫ r² dθ and the double-angle identity cos²θ = ½(1 + cos 2θ) to find the exact area.`, `넓이 공식과 반각/배각 공식을 이용해 정확한 넓이를 구하세요.`,
+        [4, '극좌표 적분', `A = ½ ∫(−π/2 to π/2) ${a * a} cos²θ dθ = (${a * a}/4) [θ + ½ sin 2θ](−π/2 to π/2) = (${a * a}π)/4`])
+    );
+  },
+  pad_f5: r => {
+    const l1 = r(1, 3), l2 = r(4, 6);
+    return H(
+      'fm', '[선형대수] 2×2 행렬 고윳값(Eigenvalues) 계산',
+      `Find the eigenvalues of the upper-triangular matrix M = [[${l1}, 2], [0, ${l2}]].`,
+      `행렬 M = [[${l1}, 2], [0, ${l2}]]의 특성방정식과 고윳값을 구하세요.`,
+      P(pickU('f6', 'f1'), `Solve det(M − λI) = 0 to find both eigenvalues and verify their sum equals tr(M).`, `특성방정식 det(M − λI) = 0을 풀고 고윳값의 합이 대각합(trace)과 같음을 확인하세요.`,
+        [3, '특성방정식·검산', `(${l1} − λ)(${l2} − λ) = 0 ⇒ λ₁ = ${l1}, λ₂ = ${l2}. Check: λ₁ + λ₂ = ${l1 + l2} = tr(M), λ₁λ₂ = ${l1 * l2} = det(M).`])
+    );
+  },
+
+  /* ----- Economics: pad_e4 ~ pad_e5 ----- */
+  pad_e4: r => {
+    const mpc = r.p([0.5, 0.6, 0.75, 0.8]), inj = r.p([20, 40, 50]);
+    const k = +(1 / (1 - mpc)).toFixed(2), dy = +(inj * k).toFixed(1);
+    return H(
+      'econ', '[거시·승수] 케인즈 승수효과 & 재정정책 파급 계산',
+      `In an economy, MPC = ${mpc} (assuming a simple closed economy with no taxes). Government spending increases by £${inj}bn.`,
+      `한계소비성향(MPC)이 ${mpc}인 단순 폐쇄경제에서 정부지출이 £${inj}bn 증가했다.`,
+      P(pickU('e17', 'e1'), `Calculate the Keynesian multiplier k and the total predicted change in real GDP.`, `케인즈 승수 k와 예상 실질 GDP 총증가액을 계산하세요.`,
+        [3, '승수 계산', `k = 1 / (1 − ${mpc}) = ${k}; ΔY = £${inj}bn × ${k} = £${dy}bn`]),
+      P(pickU('e17', 'e1'), `State two leakages in an open economy that would reduce the actual multiplier.`, `실제 개방경제에서 승수 크기를 줄이는 누출(leakage) 두 가지를 쓰세요.`,
+        [2, '누출 요인', `Higher marginal propensity to tax (MPT) and marginal propensity to import (MPM) increase MPW, reducing k = 1/MPW.`])
+    );
+  },
+  pad_e5: r => {
+    const aX = r.p([20, 30]), aY = r.p([10, 15]), bX = r.p([10, 12]), bY = r.p([10, 12]);
+    return H(
+      'econ', '[국제무역] 비교우위 & 기회비용 계산',
+      `With equal resources, Country A can produce ${aX} units of Good X or ${aY} units of Good Y. Country B can produce ${bX} units of X or ${bY} units of Y.`,
+      `같은 자원으로 A국은 X재 ${aX}개 또는 Y재 ${aY}개, B국은 X재 ${bX}개 또는 Y재 ${bY}개를 생산한다.`,
+      P(pickU('e22', 'e1'), `Calculate the opportunity cost of 1 unit of X in both countries and identify who has comparative advantage in X.`, `양국의 X재 1단위 기회비용을 구하고 어느 나라가 X재에 비교우위가 있는지 판정하세요.`,
+        [4, '기회비용·비교우위', `Country A: 1X costs ${(aY / aX).toFixed(2)}Y; Country B: 1X costs ${(bY / bX).toFixed(2)}Y. Since ${(aY / aX).toFixed(2)} < ${(bY / bX).toFixed(2)}, Country A has comparative advantage in X (and B in Y).`])
+    );
+  },
+
+  /* ----- Business Studies: pad_b4 ~ pad_b5 ----- */
+  pad_b4: r => {
+    const dA = r(2, 4), dB = r(3, 6), dC = r(2, 4), dD = r(2, 5);
+    const p1 = dA + dB + dD, p2 = dA + dC + dD;
+    const crit = Math.max(p1, p2), flt = Math.abs(p1 - p2);
+    return H(
+      'biz', '[운영·일정] 임계경로분석(CPA) 최단기간 & 여유시간',
+      `A project has Task A (${dA} wks), followed in parallel by Task B (${dB} wks) and Task C (${dC} wks), then final Task D (${dD} wks) after both B and C finish.`,
+      `작업 A(${dA}주) 후 B(${dB}주)와 C(${dC}주)가 병렬 진행되고, 둘 다 끝난 뒤 D(${dD}주)가 진행되는 프로젝트의 CPA를 분석하세요.`,
+      P(pickU('b21', 'b1'), `Find the minimum project duration, identify the critical path, and calculate total float on the non-critical task.`, `최단 완료 기간, 임계경로, 비임계 작업의 총여유시간(total float)을 구하세요.`,
+        [4, 'CPA 계산', `Path A→B→D = ${p1} wks; Path A→C→D = ${p2} wks. Minimum duration = ${crit} wks; Critical path = ${p1 >= p2 ? 'A→B→D' : 'A→C→D'}; Total float on ${p1 >= p2 ? 'C' : 'B'} = ${flt} wks.`])
+    );
+  },
+  pad_b5: r => {
+    const staff = r.p([80, 100, 120]), left = r.p([12, 18, 24]), outU = staff * r.p([25, 30, 40]);
+    const turn = +((left / staff) * 100).toFixed(1), prod = +(outU / staff).toFixed(1);
+    return H(
+      'biz', '[인사·HR] 이직률 & 노동생산성 지표 진단',
+      `A business employs an average of ${staff} staff. During the year, ${left} employees left and total output was ${outU.toLocaleString()} units.`,
+      `평균 직원 ${staff}명, 연간 퇴사자 ${left}명, 연간 총생산량 ${outU.toLocaleString()}개인 기업의 HR 지표를 분석하세요.`,
+      P(pickU('b8', 'b1'), `Calculate labour turnover (%) and labour productivity (units per employee).`, `이직률(%)과 1인당 노동생산성을 계산하세요.`,
+        [3, 'HR 지표 공식', `Labour turnover = (${left}/${staff}) × 100 = ${turn}%; Labour productivity = ${outU}/${staff} = ${prod} units/employee.`]),
+      P(pickU('b8', 'b1'), `Suggest one financial and one non-financial method to improve retention.`, `직원 유지를 높일 금전적·비금전적 방법 각 한 가지를 제안하세요.`,
+        [2, '동기부여 전략', `Financial: performance-related pay / profit sharing; Non-financial: job enrichment, training & clear progression, or flexible working.`])
+    );
+  },
+
+  /* ----- Chemistry: pad_c4 ~ pad_c5 ----- */
+  pad_c4: r => {
+    const p = 100000, T = r.p([300, 350, 400]), Vcm3 = r.p([240, 360, 480]), mass = r.p([0.58, 0.72, 0.88]);
+    const V = Vcm3 * 1e-6, n = (p * V) / (8.314 * T), mr = +(mass / n).toFixed(1);
+    return H(
+      'chem', '[기체·몰질량] 이상기체 방정식 pV = nRT & 분자량 추론',
+      `A ${mass} g sample of volatile liquid vaporises completely to occupy ${Vcm3} cm³ at ${p / 1000} kPa and ${T} K (R = 8.314 J K⁻¹ mol⁻¹).`,
+      `휘발성 액체 ${mass} g이 ${p / 1000} kPa, ${T} K에서 ${Vcm3} cm³ 기체가 되었을 때 몰질량 Mr을 구하세요.`,
+      P(pickU('c3', 'c1'), `Convert pressure and volume to SI units, calculate moles n, and determine Mr to 1 d.p.`, `압력·부피를 SI 단위로 환산해 몰수 n과 몰질량 Mr을 구하세요.`,
+        [4, 'SI 환산 & pV=nRT', `p = ${p} Pa, V = ${V.toExponential(2)} m³ ⇒ n = pV/(RT) = ${n.toExponential(3)} mol ⇒ Mr = ${mass}/n ≈ ${mr} g mol⁻¹.`])
+    );
+  },
+  pad_c5: r => {
+    const k = r.p([0.04, 0.08, 0.12]), cA = r.p([0.2, 0.3]), cB = r.p([0.5, 0.4]);
+    const rate = +(k * cA * cA * cB).toFixed(5);
+    return H(
+      'chem', '[반응속도] 속도식 차수 판정 & 속도상수 단위',
+      `A reaction has rate equation: rate = k[A]²[B] with k = ${k} mol⁻² dm⁶ s⁻¹.`,
+      `반응속도식이 rate = k[A]²[B] (k = ${k} mol⁻² dm⁶ s⁻¹)일 때 다음을 구하세요.`,
+      P(pickU('c15', 'c1'), `State the overall order of reaction and calculate the initial rate when [A] = ${cA} and [B] = ${cB} mol dm⁻³.`, `전체 반응 차수를 쓰고 [A] = ${cA}, [B] = ${cB}일 때 초기 반응속도를 구하세요.`,
+        [3, '차수 & 초기속도', `Overall order = 2 + 1 = 3rd order. Rate = ${k} × (${cA})² × ${cB} = ${rate} mol dm⁻³ s⁻¹.`]),
+      P(pickU('c15', 'c1'), `Explain what happens to the rate if [A] is doubled while [B] is halved.`, `[A]를 2배, [B]를 절반으로 바꿀 때 반응속도 변화를 설명하세요.`,
+        [2, '비례 변화', `Factor = 2² × ½ = 2 ⇒ rate doubles.`])
+    );
+  },
+
+  /* ----- Biology: pad_bi4 ~ pad_bi5 ----- */
+  pad_bi4: r => {
+    const n = r.p([80, 100, 120]), obs1 = Math.round(n * 0.75) - r(2, 5), obs2 = n - obs1;
+    const exp1 = n * 0.75, exp2 = n * 0.25;
+    const chi2 = +(((obs1 - exp1) ** 2) / exp1 + ((obs2 - exp2) ** 2) / exp2).toFixed(2);
+    const sig = chi2 > 3.84;
+    return H(
+      'bio', '[유전·통계] 카이제곱(χ²) 3:1 유전비 적합도 검정',
+      `A monohybrid cross yields ${obs1} dominant and ${obs2} recessive offspring (total ${n}). Critical value at p = 0.05 (df = 1) is 3.84.`,
+      `단성잡종 교배 결과 우성 ${obs1}개체, 열성 ${obs2}개체(총 ${n}개체)가 나왔다. 3:1 비율에 대해 χ² 검정을 수행하세요 (임계값 3.84).`,
+      P(pickU('bi15', 'bi1'), `Calculate expected numbers (3:1), compute χ², and state whether to accept or reject the null hypothesis.`, `기댓값(3:1)과 χ² 값을 계산하고 귀무가설 채택/기각 결론을 내리세요.`,
+        [4, 'χ² 계산 & 결론', `Expected = ${exp1} and ${exp2}; χ² = (${obs1}−${exp1})²/${exp1} + (${obs2}−${exp2})²/${exp2} = ${chi2}. Since ${chi2} ${sig ? '> 3.84, reject H₀ (significant difference).' : '< 3.84, accept H₀ (difference due to chance alone).'}`])
+    );
+  },
+  pad_bi5: r => {
+    const stage = r.p(['depolarisation', 'repolarisation']);
+    return H(
+      'bio', '[신경·항상성] 활동전위 이온 이동 & 시냅스 단방향성',
+      `Explain the ion movements during ${stage} of an action potential, and why nerve impulses travel in only one direction across a cholinergic synapse.`,
+      `활동전위의 ${stage === 'depolarisation' ? '탈분극' : '재분극'} 단계 이온 이동과 시냅스 단방향 전달 이유를 설명하세요.`,
+      P(pickU('bi12', 'bi1'), `Describe the membrane channel and ion movement during ${stage}.`, `${stage === 'depolarisation' ? '탈분극' : '재분극'} 시 막 통로와 이온 이동을 쓰세요.`,
+        [3, '이온 통로 기전', stage === 'depolarisation'
+          ? `Voltage-gated Na⁺ channels open ⇒ Na⁺ diffuses rapidly into the axon down its electrochemical gradient, raising membrane potential from −70 mV to +40 mV.`
+          : `Voltage-gated Na⁺ channels close and K⁺ channels open ⇒ K⁺ diffuses out of the axon, restoring negative internal potential (briefly hyperpolarising below −70 mV).`]),
+      P(pickU('bi12', 'bi1'), `Explain why transmission across a synapse is unidirectional.`, `시냅스 전달이 한 방향으로만 일어나는 이유를 쓰세요.`,
+        [2, '단방향성 이유', `Neurotransmitter vesicles (ACh) are only present in the presynaptic knob, and complementary receptors are only located on the postsynaptic membrane.`])
+    );
+  }
+};
+
+Object.assign(HV, addedV2);
+for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
+
 
 })();

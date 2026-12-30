@@ -2724,6 +2724,67 @@ function addWriting(){
     'If five stop actively seeking work, they may become economically inactive.|구직 중단과 비경제활동인구의 관계',
     'There are now five unemployed people in a labour force of 95, so the rate is about 5.26%.|분모까지 바꿔 계산',
     'Employment remains at 90, so the lower rate reflects withdrawal rather than job creation.|취업자 수 비교와 해석']);
+  /* === EXTRA_WRITING_V2 (+12 NCUK structured writing prompts) === */
+  drill('econ','e14','최저임금 인상의 고용 효과','Explain why raising the national minimum wage may not always cause unemployment.','최저임금 인상이 항상 실업을 늘리지 않을 수 있는 이유를 설명하세요.','Workers get more money so they work harder.','수요·공급 탄력성과 수요 독점(monopsony) 등 시장 구조를 근거로 들어야 해요.',[
+    'A minimum wage is a legally enforced price floor set above the free-market wage.|최저임금을 법적 가격하한으로 정의',
+    'If the labour market is a monopsony, a minimum wage can raise both wages and employment simultaneously.|수요독점 노동시장에서 임금·고용 동시 상승',
+    'If demand for labour is wage-inelastic (e.g. labour is a small share of total cost), job losses are minimal.|노동수요가 비탄력적일 때 고용 감소 미미',
+    'Higher wages can boost worker morale, retention, and productivity, offsetting higher wage costs.|생산성·이직률 개선으로 비용 상쇄',
+    'Higher disposable income for low-paid workers increases consumption and aggregate demand.|저소득층 소비 증가 → 총수요(AD) 확대']);
+  drill('econ','e18','금리 인상이 인플레이션을 잡는 경로','Explain how an increase in interest rates can reduce demand-pull inflation.','기준금리 인상이 수요견인 인플레이션을 낮추는 전달 경로를 설명하세요.','High interest rates make prices go down.','소비·투자·환율 경로와 AD 곡선 이동을 단계별로 연결하세요.',[
+    'Demand-pull inflation occurs when aggregate demand grows faster than aggregate supply near full capacity.|수요견인 인플레이션 정의',
+    'Higher interest rates raise borrowing costs and reward saving, reducing household consumption (C).|대출비용 증가·저축 유인 → 소비(C) 감소',
+    'Firms face higher financing costs, delaying capital projects and reducing investment (I).|기업 차입비용 상승 → 투자(I) 감소',
+    'Hot money inflows appreciate the currency, making exports dearer and imports cheaper, lowering net exports (X − M).|환율 상승 → 순수출(X−M) 감소',
+    'Aggregate demand shifts left, easing upward pressure on the general price level.|AD 좌측 이동 → 물가 상승 압력 완화']);
+  drill('econ','e21','관세 부과의 국내 후생 영향','Explain how imposing a tariff on imported goods affects domestic consumers and producers.','수입 관세 부과가 국내 소비자와 생산자에게 미치는 영향을 설명하세요.','Tariffs protect local firms and make imports expensive.','가격 상승, 국내 생산량 증가, 소비자 잉여 감소, 사중손실을 연결하세요.',[
+    'A tariff is a tax placed on imported goods, raising the domestic price above the world price.|관세 정의와 국내 가격 상승',
+    'Domestic producers expand output along their supply curve, gaining higher producer surplus and revenue.|국내 생산량 확대 및 생산자 잉여 증가',
+    'Domestic consumers pay a higher price and buy less overall, reducing consumer surplus.|소비자 가격 상승·소비량 축소 → 소비자 잉여 감소',
+    'The government collects tariff revenue equal to the tariff per unit times remaining imports.|정부 관세 수입 발생',
+    'Production and consumption inefficiencies create a net deadweight welfare loss for society.|생산·소비 왜곡으로 순후생손실(DWL) 발생']);
+  drill('biz','b10','현금흐름과 이익의 차이','Explain why a profitable business can still fail due to cash flow problems.','흑자 기업이 현금흐름 문제로 도산할 수 있는 이유를 설명하세요.','They spent too much money on equipment.','발생주의 이익과 실제 현금 유입 시점(외상매출·재고·과잉거래)의 차이를 설명하세요.',[
+    'Profit records revenue when sales are made, whereas cash flow tracks actual money entering and leaving the bank.|이익(발생주의)과 현금흐름의 차이 정의',
+    'Offering long trade credit (e.g. 60–90 days) to customers delays cash inflows while bills fall due immediately.|외상매출 기간이 길어 현금 유입 지연',
+    'Holding excessive inventory ties up working capital that cannot be used to pay wages or suppliers.|과다 재고에 운전자본이 묶임',
+    'Rapid expansion (overtrading) forces upfront spending on stock and staff before sales cash arrives.|과잉거래(overtrading)로 선지출 급증',
+    'Without sufficient liquidity or overdraft facilities, the firm becomes insolvent despite reporting an accounting profit.|유동성 부족 → 흑자 도산(insolvency)']);
+  drill('biz','b14','가격 스키밍 vs 침투 가격 전략','Explain when a firm should use price skimming rather than penetration pricing for a new product.','신제품 출시 시 침투가격 대신 스키밍 가격을 써야 하는 조건을 설명하세요.','Skimming makes more money quickly.','제품 혁신성, 브랜드 충성도, PED, R&D 회수 필요성을 연결하세요.',[
+    'Price skimming sets a high initial price to target early adopters before lowering it over time.|스키밍 가격 정의',
+    'It works best when the product has strong USP, patent protection, and few close substitutes (inelastic demand).|독보적 USP·특허·비탄력적 수요 조건',
+    'High initial margins help recover heavy R&D and launch marketing costs rapidly.|막대한 R&D·출시 비용 조기 회수',
+    'High price signals premium quality and prestige, reinforcing brand positioning.|고가격 → 프리미엄 브랜드 이미지 강화',
+    'By contrast, penetration pricing suits mass markets with strong rivals where rapid market share is vital.|경쟁 치열한 대중시장(침투가격)과 대조']);
+  drill('biz','b19','린 생산(JIT)의 장단점','Explain the benefits and risks of adopting Just-in-Time (JIT) inventory management.','적시생산(JIT) 재고관리 도입의 장점과 리스크를 설명하세요.','JIT saves storage space but can run out of stock.','재고유지비·현금흐름 개선과 공급망 차질·대량구매 할인 상실을 균형 있게 쓰세요.',[
+    'JIT orders raw materials only as needed for production, minimising buffer stock.|JIT 정의와 안전재고 최소화',
+    'It cuts warehousing, insurance, and obsolescence costs while freeing up working capital.|보관·폐기 비용 절감 및 현금흐름 개선',
+    'However, any supplier delay or transport strike can halt the entire production line.|공급망 지연 시 생산 전면 중단 위험',
+    'Frequent small deliveries forfeit bulk-buying discounts and raise administration/delivery costs.|소량 빈번 발주로 대량구매 할인 상실',
+    'Success depends on reliable local suppliers, accurate demand forecasting, and flexible staff.|성공 조건(신뢰 공급처·정확한 예측)']);
+  drill('chem','c12','촉매가 반응속도를 높이는 원리','Explain, using the Maxwell-Boltzmann distribution, how a catalyst increases the rate of a reaction.','맥스웰-볼츠만 분포를 이용해 촉매가 반응속도를 높이는 원리를 설명하세요.','A catalyst makes particles move faster.','입자 에너지는 그대로이고 활성화에너지(Ea)가 낮아진다는 점을 정확히 쓰세요.',[
+    'A catalyst provides an alternative reaction pathway with a lower activation energy (Ea).|대체 반응 경로와 낮은 활성화에너지(Ea)',
+    'The shape and peak of the Maxwell-Boltzmann energy distribution curve remain unchanged at constant temperature.|일정 온도에서 분포 곡선 모양은 불변',
+    'Lowering Ea shifts the activation energy line to the left on the distribution graph.|Ea 기준선이 그래프 왼쪽으로 이동',
+    'A much larger proportion (area under curve) of colliding molecules now have energy ≥ Ea.|E ≥ Ea인 입자 비율(곡선 아래 면적) 대폭 증가',
+    'Therefore, the frequency of successful collisions per unit time increases, speeding up the reaction.|단위시간당 유효충돌 빈도 증가 → 속도 상승']);
+  drill('chem','c19','이온결합 vs 공유결합 녹는점 차이','Explain why sodium chloride has a much higher melting point than simple molecular iodine.','염화나트륨(NaCl)의 녹는점이 분자성 아이오딘(I₂)보다 훨씬 높은 이유를 설명하세요.','Ionic bonds are stronger than covalent bonds.','공유결합을 끊는 게 아니라 약한 분자간 힘(London forces)을 끊는다는 핵심을 쓰세요.',[
+    'Sodium chloride has a giant ionic lattice held together by strong electrostatic attractions between oppositely charged ions (Na⁺ and Cl⁻).|NaCl의 거대 이온격자와 강한 정전기적 인력',
+    'Melting NaCl requires a large amount of thermal energy to overcome these strong ionic bonds throughout the lattice.|격자 전체 이온결합 극복에 막대한 에너지 필요',
+    'Iodine (I₂) consists of simple covalent molecules with strong intramolecular covalent bonds but weak intermolecular London dispersion forces.|I₂의 단순 분자 구조와 약한 런던 분산력',
+    'Melting iodine only breaks the weak intermolecular forces between I₂ molecules, not the strong I–I covalent bonds.|녹일 때 공유결합이 아닌 약한 분자간 힘만 끊음',
+    'Much less energy is needed to overcome London forces, giving iodine a far lower melting point.|에너지 소요량 차이 → 녹는점 큰 차이']);
+  drill('bio','bi6','능동수송과 촉진확산의 비교','Compare and contrast facilitated diffusion and active transport across a cell surface membrane.','세포막을 통한 촉진확산과 능동수송의 공통점과 차이점을 비교하세요.','Active transport uses energy and diffusion does not.','농도 기울기 방향, ATP 사용, 운반체 단백질 특이성을 모두 포함하세요.',[
+    'Both mechanisms use specific transmembrane carrier proteins (and facilitated diffusion also uses channel proteins) to move polar or charged solutes.|특이적 막단백질 사용(공통점)',
+    'Facilitated diffusion is passive: solutes move down their concentration gradient (high to low) without ATP.|촉진확산: 농도 기울기 순행, ATP 불필요',
+    'Active transport moves solutes against their concentration gradient (low to high), requiring ATP hydrolysis.|능동수송: 농도 기울기 역행, ATP 가수분해 필요',
+    'ATP phosphorylation changes the tertiary shape of the carrier protein to release the solute on the opposite side.|ATP가 운반체 3차 구조 변형 유도',
+    'Therefore, respiratory inhibitors (e.g. cyanide) stop active transport but do not directly halt facilitated diffusion.|호흡 저해제 영향 차이로 결론']);
+  drill('bio','bi11','DNA 반보존적 복제 과정','Describe the mechanism of semi-conservative DNA replication, naming the key enzymes involved.','DNA 반보존적 복제 과정을 핵심 효소 이름과 함께 설명하세요.','DNA splits and copies itself into two strands.','헬리케이스, 상보적 염기쌍, DNA 중합효소(5′→3′), 인산다이에스터 결합을 순서대로 쓰세요.',[
+    'DNA helicase unwinds the double helix by breaking hydrogen bonds between complementary bases.|DNA helicase: 수소결합 절단 및 이중나선 풀기',
+    'Both original strands act as templates for the synthesis of new complementary strands.|양쪽 원본 가닥이 주형(template) 역할',
+    'Free activated DNA nucleotides align via complementary base pairing (A–T, C–G) forming hydrogen bonds.|상보적 염기쌍(A-T, C-G) 수소결합 정렬',
+    'DNA polymerase catalyses condensation reactions forming phosphodiester bonds along the sugar-phosphate backbone.|DNA polymerase: 인산다이에스터 결합 형성',
+    'Each resulting DNA molecule contains one original parental strand and one newly synthesised strand (semi-conservative).|원본 1가닥 + 새 1가닥 = 반보존적 복제']);
   drill('biz','b17','표본의 편향','Explain why a survey of loyal customers may overestimate demand for a new product.','단골 대상 조사가 신제품 수요를 과대평가할 수 있는 이유를 설명하세요.','The survey is bad.','표본과 전체 시장의 차이가 실제 결정에 어떻게 영향을 주는지 빠졌어요.',[
     'The target market includes occasional buyers.|목표 시장의 범위',
     'A loyalty list excludes many of these buyers.|누락된 집단',
