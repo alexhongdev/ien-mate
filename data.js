@@ -23284,7 +23284,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
 
 })();
 ;
-/* === ENG_FINAL_V8: EAP & IELTS Complete + Leave Guard + Tab-Close Reset + Harvard Builder + Phrasebank + Daily Quest === */
+/* === ENG_FINAL_V9 ENG_AI_WRITE_V1: EAP & IELTS Complete + Leave Guard + Tab-Close Reset + Harvard Builder + Phrasebank + Daily Quest === */
 (function () {
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -24659,6 +24659,119 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   let readEv = null;   // active highlighted sentence id
   let writeShowModel = false;
   let writeDiag = null;
+  const AI_PROXY_URL = 'https://ien-mate-ai.algak809.workers.dev';
+  let writeAi = null; // { loading, err, data, id }
+  let mockAi = null;  // { loading, err, data }
+
+  async function requestAiGrade(payload) {
+    const essay = String(payload.essay || '').trim();
+    const wc = essay ? essay.split(/\s+/).filter(Boolean).length : 0;
+    if (wc < 30) {
+      return { ok: false, err: `현재 ${wc}단어예요. 최소 30단어 이상 작성한 뒤 AI 채점을 요청해 주세요.` };
+    }
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const tid = ctrl ? setTimeout(() => ctrl.abort(), 30000) : null;
+    try {
+      const res = await fetch(AI_PROXY_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          track: payload.track || 'IELTS',
+          prompt: String(payload.prompt || ''),
+          title: String(payload.title || ''),
+          minWords: Number(payload.minWords || 150),
+          essay
+        }),
+        signal: ctrl ? ctrl.signal : undefined
+      });
+      if (tid) clearTimeout(tid);
+      const raw = await res.text();
+      let data = null;
+      try { data = JSON.parse(raw); } catch (_) {}
+      if (!res.ok) {
+        const msg = (data && data.error) ? String(data.error) : `서버 응답 오류 (HTTP ${res.status})`;
+        return { ok: false, err: msg };
+      }
+      if (!data || typeof data !== 'object') {
+        return { ok: false, err: 'AI 응답 형식을 해석하지 못했어요. 잠시 후 다시 시도해 주세요.' };
+      }
+      if (data.error) return { ok: false, err: String(data.error) };
+      const sc = data.scores && typeof data.scores === 'object' ? data.scores : {};
+      const toArr = v => Array.isArray(v) ? v.map(x => String(x || '').trim()).filter(Boolean) : (v ? [String(v).trim()] : []);
+      const upgrades = Array.isArray(data.upgrades)
+        ? data.upgrades.filter(u => u && (u.before || u.after)).map(u => ({
+            before: String(u.before || ''),
+            after: String(u.after || ''),
+            whyKo: String(u.whyKo || u.why || '')
+          }))
+        : [];
+      return {
+        ok: true,
+        data: {
+          band: data.band != null ? String(data.band) : '-',
+          eapGrade: data.eapGrade != null ? String(data.eapGrade) : '-',
+          scores: {
+            TA: sc.TA != null ? String(sc.TA) : '-',
+            CC: sc.CC != null ? String(sc.CC) : '-',
+            LR: sc.LR != null ? String(sc.LR) : '-',
+            GRA: sc.GRA != null ? String(sc.GRA) : '-'
+          },
+          summaryKo: String(data.summaryKo || ''),
+          strengthsKo: toArr(data.strengthsKo),
+          fixesKo: toArr(data.fixesKo),
+          upgrades
+        }
+      };
+    } catch (e) {
+      if (tid) clearTimeout(tid);
+      if (e && e.name === 'AbortError') {
+        return { ok: false, err: 'AI 채점 응답 시간이 초과되었어요(30초). 네트워크 상태를 확인하고 다시 시도해 주세요.' };
+      }
+      return { ok: false, err: 'AI 서버 연결에 실패했어요. 잠시 후 다시 시도해 주세요.' };
+    }
+  }
+
+  function renderAiCard(st) {
+    if (!st) return '';
+    if (st.loading) {
+      return `<div class="eng-card gap" role="status" style="border:1.5px solid rgba(99,102,241,.45);background:rgba(99,102,241,.07)">
+        <div class="hd2"><h3>🤖 AI 채점관(Gemini) 정밀 분석 중...</h3><span class="sm mu">약 5~10초 소요</span></div>
+        <p class="sm mu" style="margin:0">IELTS/EAP 4대 영역(TA · CC · LR · GRA)과 문장 업그레이드 포인트를 꼼꼼히 읽고 있어요.</p>
+      </div>`;
+    }
+    if (st.err) {
+      return `<div class="eng-card gap" role="alert" style="border:1.5px solid rgba(217,119,6,.45);background:rgba(217,119,6,.07)">
+        <div class="hd2"><h3>⚠ AI 채점 안내</h3></div>
+        <p class="sm" style="margin:0;color:#b45309">${esc(st.err)}</p>
+        <p class="sm mu" style="margin:0">잠시 후 다시 눌러보거나, 빠른 로컬 진단을 함께 활용해 보세요.</p>
+      </div>`;
+    }
+    const d = st.data;
+    if (!d) return '';
+    return `<div class="eng-card gap" role="status" style="border:1.5px solid rgba(99,102,241,.5);background:rgba(99,102,241,.05)">
+      <div class="hd2">
+        <h3>🤖 AI 채점관 정밀 첨삭 리포트</h3>
+        <div class="row" style="gap:6px">
+          <span class="eng-tag ielts">Band ${esc(d.band)}</span>
+          <span class="eng-tag eap">EAP ${esc(d.eapGrade)}</span>
+        </div>
+      </div>
+      <div class="eng-stats">
+        <div><b>${esc(d.scores.TA)}</b><span>TA (과제 수행)</span></div>
+        <div><b>${esc(d.scores.CC)}</b><span>CC (논리·응집)</span></div>
+        <div><b>${esc(d.scores.LR)}</b><span>LR (학술 어휘)</span></div>
+        <div><b>${esc(d.scores.GRA)}</b><span>GRA (문법·구문)</span></div>
+      </div>
+      ${d.summaryKo ? `<p class="sm" style="margin:0;line-height:1.65"><b>총평:</b> ${esc(d.summaryKo)}</p>` : ''}
+      ${d.strengthsKo.length ? `<div class="gap" style="gap:4px"><b class="sm" style="color:#15803d">✓ 잘한 점</b><ul class="sm" style="margin:0;padding-left:18px;display:grid;gap:4px">${d.strengthsKo.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+      ${d.fixesKo.length ? `<div class="gap" style="gap:4px"><b class="sm" style="color:#b45309">✎ 꼭 고칠 점</b><ul class="sm" style="margin:0;padding-left:18px;display:grid;gap:4px">${d.fixesKo.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+      ${d.upgrades.length ? `<div class="gap" style="gap:8px"><b class="sm">✨ Band 7.5+ 문장 업그레이드</b>${d.upgrades.map(u => `<div style="padding:10px 12px;border-radius:10px;border:1px solid rgba(128,128,128,.22);display:grid;gap:4px">
+        ${u.before ? `<div class="sm mu" lang="en" style="text-decoration:line-through">${esc(u.before)}</div>` : ''}
+        ${u.after ? `<div class="sm" lang="en" style="font-weight:600;color:#4f46e5">→ ${esc(u.after)}</div>` : ''}
+        ${u.whyKo ? `<div class="sm mu">${esc(u.whyKo)}</div>` : ''}
+      </div>`).join('')}</div>` : ''}
+    </div>`;
+  }
   let writeTimer = null; // { leftSec, running, tid }
   // Phase 2: Listening & Speaking state
   let listenSub = 'dict'; // 'dict' | 'lec'
@@ -25527,7 +25640,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   }
 
   function startFullMock(kind, renderFn) {
-    stopTimer(); stopVgTimer();
+    stopTimer(); stopVgTimer(); mockAi = null;
     const adapt = isAdaptOn('mock'), cf = cefrProfile();
     const isIeltsFull = kind === 'ielts_full', isIeltsHalf = kind === 'ielts_half';
     const isEapFull = kind === 'eap_full', isEapHalf = kind === 'eap_half';
@@ -25840,7 +25953,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     listenRes = null;
     lecPick = -1;
     paraRes = null;
-    writeDiag = null;
+    writeDiag = null; writeAi = null; mockAi = null;
     setMode('home');
   }
 
@@ -26499,7 +26612,8 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         <div class="qbar" aria-hidden="true"><i id="eng-wbar" style="width:${pct}%"></i></div>
         <textarea id="eng-ta" rows="10" lang="en" placeholder="Write your academic response here in English..." style="width:100%;padding:12px;border-radius:12px;border:1.5px solid var(--ln,rgba(128,128,128,.25));background:transparent;color:inherit;font:inherit;line-height:1.65;resize:vertical">${esc(draft)}</textarea>
         <div class="row" style="gap:8px">
-          <button type="button" class="b p" data-a="eng" data-v="wcheck">무료 자동 학술 진단</button>
+          <button type="button" class="b p" data-a="eng" data-v="wai" ${writeAi?.loading ? 'disabled' : ''}>${writeAi?.loading ? '🤖 AI 분석 중...' : '🤖 AI 채점관 정밀 첨삭'}</button>
+          <button type="button" class="b" data-a="eng" data-v="wcheck">빠른 로컬 진단</button>
           <button type="button" class="b" data-a="eng" data-v="wmodel">${writeShowModel ? '모범 답안 숨기기' : '모범 답안 보기'}</button>
           <button type="button" class="b s" data-a="eng" data-v="wclear">초안 비우기</button>
         </div>
@@ -26523,6 +26637,8 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         ${w.needCite ? `<p class="sm" style="color:${writeDiag.hasCite ? '#15803d' : '#b45309'}">${writeDiag.hasCite ? '✓ Harvard 본문 인용 형식이 잘 들어갔어요!' : '⚠ Harvard 본문 인용 예: (Davies, 2023)을 최소 1개 이상 넣어 보세요.'}</p>` : ''}
         <p class="sm mu">${writeDiag.usedLinkers.length ? `사용한 연결어: <b>${writeDiag.usedLinkers.join(', ')}</b>` : '연결어(However, Consequently, Furthermore, Whereas 등)를 3개 이상 넣으면 논리 점수가 올라가요.'}</p>
       </div>` : ''}
+
+      ${renderAiCard(writeAi)}
 
       ${writeShowModel ? `<div class="sum sec"><h3>모범 답안 예시 (Band 7.5+ / EAP A 수준)</h3><p lang="en" style="line-height:1.7">${esc(w.model)}</p></div>` : ''}
     </section>`;
@@ -26967,11 +27083,15 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
               <div><b>R ${rp.rBand}</b><span>Reading (${rp.rOk}/${rp.rTot})</span></div>
             </div>
           `}
+          ${rp.diag && (fullMock.ans?.wText || '').trim() ? `<div class="row" style="gap:8px;margin-top:4px">
+            <button type="button" class="b p" data-a="eng" data-v="fmai" ${mockAi?.loading ? 'disabled' : ''}>${mockAi?.loading ? '🤖 AI 채점관 분석 중...' : '🤖 내 모의고사 에세이 AI 정밀 첨삭 받기'}</button>
+          </div>` : ''}
           <div class="row" style="gap:8px">
             <button type="button" class="b p" data-a="engmxback">모의고사 목록으로</button>
             <button type="button" class="b" data-a="eng" data-v="home">영어 홈으로</button>
           </div>
         </div>
+        ${renderAiCard(mockAi)}
       </section>`;
     }
 
@@ -27415,7 +27535,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (cmd === 'kan5m') { startMicro5m(renderFn); return; }
     if (cmd === 'kanresume') { kanTmr.returnedMsg = ''; startKanTimer(renderFn); renderFn(); return; }
     if (cmd === 'kandismiss') { kanTmr.returnedMsg = ''; renderFn(); return; }
-    if (cmd === 'home') { stopTimer(); setMode('home'); writeDiag = null; writeShowModel = false; saveSt(); renderFn(); scrollTo(0, 0); return; }
+    if (cmd === 'home') { stopTimer(); setMode('home'); writeDiag = null; writeAi = null; writeShowModel = false; saveSt(); renderFn(); scrollTo(0, 0); return; }
     if (cmd === 'track') { ST.track = parts[1] || 'all'; saveSt(); renderFn(); return; }
     if (cmd === 'drill') { stopTimer(); startDrill(parts[1]); renderFn(); scrollTo(0, 0); return; }
     if (cmd === 'dpick') {
@@ -27458,7 +27578,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       setMode('write'); ST.writeId = parts[1] || 'ielts_t1';
       const w = ((ST.writeId === 'dyn_bar' || ST.writeId === 'dyn_essay') && dynWrite) ? dynWrite : (WRITING_PROMPTS.find(x => x.id === ST.writeId) || WRITING_PROMPTS[0]);
       writeTimer = { leftSec: w.mins * 60, running: false, tid: null };
-      writeDiag = null; writeShowModel = false; saveSt(); renderFn(); scrollTo(0, 0); return;
+      writeDiag = null; writeAi = null; writeShowModel = false; saveSt(); renderFn(); scrollTo(0, 0); return;
     }
     if (cmd === 'wtmr') {
       const w = ((ST.writeId === 'dyn_bar' || ST.writeId === 'dyn_essay') && dynWrite) ? dynWrite : (WRITING_PROMPTS.find(x => x.id === ST.writeId) || WRITING_PROMPTS[0]);
@@ -27484,7 +27604,40 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (cmd === 'wmodel') { writeShowModel = !writeShowModel; const y = window.scrollY; renderFn(); window.scrollTo(0, y); return; }
     if (cmd === 'wclear') {
       const w = ((ST.writeId === 'dyn_bar' || ST.writeId === 'dyn_essay') && dynWrite) ? dynWrite : (WRITING_PROMPTS.find(x => x.id === ST.writeId) || WRITING_PROMPTS[0]);
-      ST.drafts[w.id] = ''; writeDiag = null; saveSt(); renderFn(); return;
+      ST.drafts[w.id] = ''; writeDiag = null; writeAi = null; saveSt(); renderFn(); return;
+    }
+    if (cmd === 'wai') {
+      if (writeAi && writeAi.loading) return;
+      const w = ((ST.writeId === 'dyn_bar' || ST.writeId === 'dyn_essay') && dynWrite) ? dynWrite : (WRITING_PROMPTS.find(x => x.id === ST.writeId) || WRITING_PROMPTS[0]);
+      const ta = document.getElementById('eng-ta');
+      if (ta) { ST.drafts[w.id] = ta.value; saveSt(); }
+      const essayText = ST.drafts[w.id] || '';
+      writeDiag = analyzeWriting(essayText, w);
+      markDaily('q3');
+      writeAi = { loading: true, err: '', data: null, id: w.id };
+      renderFn();
+      const reqId = w.id;
+      requestAiGrade({ track: w.track, prompt: w.prompt, title: w.title, minWords: w.minWords, essay: essayText }).then(res => {
+        if (!writeAi || writeAi.id !== reqId) return;
+        writeAi = res.ok ? { loading: false, err: '', data: res.data, id: reqId } : { loading: false, err: res.err, data: null, id: reqId };
+        if (ST.mode === 'write') renderFn();
+      });
+      return;
+    }
+    if (cmd === 'fmai') {
+      if (mockAi && mockAi.loading) return;
+      if (!fullMock || !fullMock.end || !fullMock.data?.wPrompt) return;
+      const wp = fullMock.data.wPrompt;
+      const essayText = fullMock.ans?.wText || '';
+      mockAi = { loading: true, err: '', data: null };
+      renderFn();
+      const refMock = fullMock;
+      requestAiGrade({ track: wp.track, prompt: wp.prompt, title: wp.title, minWords: wp.minWords, essay: essayText }).then(res => {
+        if (fullMock !== refMock || !fullMock?.end) return;
+        mockAi = res.ok ? { loading: false, err: '', data: res.data } : { loading: false, err: res.err, data: null };
+        renderFn();
+      });
+      return;
     }
     /* --- Phase 2: Listening actions --- */
     if (cmd === 'listen') { stopTimer(); setMode('listen'); listenSub = parts[1] || 'dict'; if (!listenItem) listenItem = genListenItem(); listenRes = null; listenShowScript = false; saveSt(); renderFn(); scrollTo(0, 0); return; }
@@ -27689,7 +27842,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       ST.writeId = wId;
       ST.drafts[wId] = txt;
       markDaily('q3');
-      setMode('write'); writeDiag = null; writeShowModel = false; saveSt(); renderFn(); scrollTo(0, 0); return;
+      setMode('write'); writeDiag = null; writeAi = null; writeShowModel = false; saveSt(); renderFn(); scrollTo(0, 0); return;
     }
     /* --- Phase 7: Review Lock, Daily AWL Goal, Oxford/Free Dictionary, Multi-Format Mock Center --- */
     if (cmd === 'revlock') { ST.revLock = !ST.revLock; saveSt(); renderFn(); return; }
