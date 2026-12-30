@@ -1,4 +1,5 @@
 {
+if (typeof window.drawGraph === 'function') { const _dg0 = window.drawGraph; window.drawGraph = function(g, i) { if (!g || !Array.isArray(g.s) || !g.s.length) return ''; const idx = Math.max(0, Math.min(g.s.length - 1, +i || 0)), sc = g.s[idx]; if (!sc) return ''; const sg = Array.isArray(sc.p) ? g : { ...g, s: g.s.map((x, k) => k === idx ? { ...(x || {}), p: Array.isArray(x?.p) ? x.p : [] } : x) }; try { return _dg0(sg, idx); } catch (e) { console.error('drawGraph:', e); return ''; } }; }
 const app = document.getElementById('app'), ALLU = UNITS.slice(), BY = Object.fromEntries(ALLU.map(u => [u.id, u]));
 { const q = k => { const [u, a, b] = k.split(':'); return a === 'e' ? EASY[u] && EASY[u].q[b] : BY[u] && BY[u].q[a]; }; for (const k in OPTFIX) { const x = q(k); if (x) for (const i in OPTFIX[k]) x[2][i] = OPTFIX[k][i]; } for (const k in QNEW) { const x = q(k); if (x) QNEW[k].forEach((v, i) => x[i] = v); } } // optfix.js
 const GR = ['U', 'E', 'D', 'C', 'B', 'A', 'A*'], PT = { U: 0, E: 16, D: 24, C: 32, B: 40, A: 48, 'A*': 56 }, PC = { U: '35% 미만', E: '35–39%', D: '40–49%', C: '50–59%', B: '60–69%', A: '70–79%', 'A*': '80% 이상' };
@@ -229,7 +230,6 @@ async function load() {
   if (m && m.v && !(local && local.rev >= m.rev)) local = m;
   if (local && local.v) { adopt(local); own(S); if (!LS('oreumak-wr')) { const w = await idGet('txt'); try { if (w) { txt = JSON.parse(w) || {}; wrLocal(); } } catch (e) {} } }
   if (S.cfg) try { navigator.storage?.persist?.().catch(() => {}); } catch (e) {} // 브라우저가 자리가 모자랄 때 지우지 않게 부탁한다
-if (typeof window.drawGraph === 'function') { const _dg0 = window.drawGraph; window.drawGraph = function(g, i) { if (!g || !Array.isArray(g.s) || !g.s.length) return ''; const idx = Math.max(0, Math.min(g.s.length - 1, +i || 0)), sc = g.s[idx]; if (!sc) return ''; const sg = Array.isArray(sc.p) ? g : { ...g, s: g.s.map((x, k) => k === idx ? { ...(x || {}), p: Array.isArray(x?.p) ? x.p : [] } : x) }; try { return _dg0(sg, idx); } catch (e) { console.error('drawGraph:', e); return ''; } }; }
   const only = () => { noW = 1; sv.st = 'local'; svNote(); };
   if (FBK ? !LS('oreumak-in') : !window.claude || !claude.use) return only();
   await cloudOn(FBK ? async n => (await fbLoad()).use(n) : n => claude.use(n), only);
@@ -390,7 +390,7 @@ const goal = () => Math.max(1, S.level - (S.plan && S.plan.date === day() && S.p
 function plan() {
   if (!S.cfg) return;
   seed(); lpChk(); delete S.rw; delete S.th; delete S.rwN; // 없앤 보상
-  if (!S.plan || S.plan.date !== day()) {
+  if (!S.plan || !Array.isArray(S.plan.items) || S.plan.date !== day()) {
     soloChk();
     autoFo();
     // 최근 7일 중 5일을 채웠으면 하루 한 칸 늘린다
@@ -408,7 +408,7 @@ function plan() {
   if (!ses) wkPlan();
 }
 function replan() {
-  const keep = S.plan ? S.plan.items.filter(i => i.done) : [];
+  const keep = S.plan && Array.isArray(S.plan.items) ? S.plan.items.filter(i => i.done) : [];
   seed(); soloChk();
   const less = S.plan && S.plan.date === day() ? S.plan.less : 0;
   if (total(todo()) && !keep.some(i => i.k === 'review')) keep.push({ k: 'review' });
@@ -1040,6 +1040,7 @@ function wkSplit(id) {
 }
 // 마감이 가까운 과제부터 하루 두 개까지. 단계 날짜가 일주일 안이거나 지났으면 오늘 계획에 한 칸 넣는다
 function wkPlan() {
+  if (!S.plan || !Array.isArray(S.plan.items)) return;
   const it = S.plan.items, n = it.length; let ch = 0;
   for (let i = n - 1; i >= 0; i--) if (it[i].k === 'work' && !it[i].done && !wkOn(it[i].w)) { it.splice(i, 1); ch = 1; }
   const L = Object.keys(S.wk).filter(wkOn).map(w => [w, S.wk[w], wkStep(S.wk[w])]).filter(([, o, k]) => k >= 0 && wgap(o.st[k][1]) <= 7).sort((a, b) => a[1].st[a[2]][1].localeCompare(b[1].st[b[2]][1])).slice(0, 2);
@@ -4531,10 +4532,17 @@ const clkP = (e, h) => { if (e._h !== h) { e._h = h; e.innerHTML = h; } }; // �
 function clock() { const e = document.getElementById('clock'); if (ses) poSet(); if (!e || !ses || ses.k === 'place') return; if (poOn() && ses.k !== 'test') { const t = ses.step === 'end' ? '' : mss(poLeft()); e.title = '쉬는 시간까지'; e.setAttribute('aria-label', '쉬는 시간까지 남은 시간'); clkP(e, t && `<small>쉬는 시간까지</small> ${t}`); return; } if (ses.k !== 'test') { const t = ses.step === 'end' ? '' : mss(Math.max(0, (Date.now() - ses.t0) / 1000)); e.title = '지난 시간'; e.setAttribute('aria-label', '지난 시간'); clkP(e, t && `<small>지난 시간</small> ${t}`); return; } const l = (ses.lim || BLOCK) * 60 - Math.floor((Date.now() - ses.t0) / 1000); clkP(e, ses.step === 'end' ? '' : l > 0 ? Math.floor(l / 60) + ':' + String(l % 60).padStart(2, '0') : '시간 됐어요'); }
 function render() {
   if (!S.cfg) view = 'setup'; if (S.tm) swStop();
-  if (S.cfg) { fmSync(); plan(); if (!ses && !S.lk && lkAuto()) view = 'lkhome'; }
+  if (S.cfg) {
+    try { fmSync(); } catch (e) { console.error('fmSync:', e); }
+    try { plan(); } catch (e) { console.error('plan:', e); }
+    if (!S.plan || !Array.isArray(S.plan.items)) S.plan = { date: day(), less: 0, ord: 2, items: [] };
+    try { if (!ses && !S.lk && lkAuto()) view = 'lkhome'; } catch (e) { console.error('lkAuto:', e); }
+  }
   if (S.lk && !ses && !(view in LKV)) view = 'lkhome'; if (!S.lk && /^lk(home|paper|quit)$/.test(view)) view = 'today'; if (!S.lk && !ses && view !== 'lkend') lke = null;
-  if (!ses && S.cfg && view !== 'setup' && !(devOn && view === 'report') && fmMiss().length && !syHold()) app.innerHTML = devBar() + '<main>' + fmGate() + '</main>';
-  else { let _bh = ''; try { _bh = ses ? lkBar() + (S.lk ? V.session().replace('>그만하기<', '>다른 공부로<') : V.session()) : (S.lk ? lkBar() : S.cfg ? nav() : '') + '<main>' + (typeof V[view] === 'function' ? V[view]() : V.today()) + '</main>'; } catch (e) { console.error('render:', view, e); _bh = (S.cfg ? nav() : '') + `<main><section class="w gap" style="gap:16px"><h1>화면을 불러오지 못했어요</h1><p class="mu">${esc(e?.message || String(e))}</p><div class="row"><button class="b p" data-a="go" data-v="today">오늘 화면으로</button></div></section></main>`; } app.innerHTML = devBar() + _bh; }
+  let _gate = false;
+  try { _gate = !ses && S.cfg && view !== 'setup' && !(devOn && view === 'report') && fmMiss().length && !syHold(); } catch (e) { console.error('fmMiss:', e); }
+  if (_gate) app.innerHTML = devBar() + '<main>' + fmGate() + '</main>';
+  else { let _bh = ''; try { _bh = ses ? lkBar() + (S.lk ? V.session().replace('>그만하기<', '>다른 공부로<') : V.session()) : (S.lk ? lkBar() : S.cfg ? nav() : '') + '<main>' + (typeof V[view] === 'function' ? V[view]() : V.today()) + '</main>'; } catch (e) { console.error('render:', view, e); _bh = (S.cfg ? nav() : '') + `<main><section class="w gap" style="gap:16px"><h1>화면을 불러오지 못했어요</h1><p class="mu">${esc(e?.message || String(e))}</p><pre class="sm mu" style="white-space:pre-wrap;font-size:11px;opacity:.75">${esc((e?.stack || '').split('\n').slice(0, 4).join('\n'))}</pre><pre class="sm mu" style="white-space:pre-wrap;font-size:11px;opacity:.75">${esc((e?.stack || '').split('\n').slice(0, 4).join('\n'))}</pre><div class="row"><button class="b p" data-a="go" data-v="today">오늘 화면으로</button></div></section></main>`; } app.innerHTML = devBar() + _bh; }
   if(inlineRest()){
     if(ses?.k==='learn'&&ses.step==='end')restBar();
     else poRest();
