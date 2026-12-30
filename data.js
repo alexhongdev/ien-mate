@@ -24834,6 +24834,27 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   // mode는 메모리에만 유지 → 앱/창을 닫고 다시 열면 풀던 영어 세션은 자동 초기화(home)됨
   let curMode = 'home';
   const CEFR_LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+  // IEN_SAFE13_V1 — read legacy answer indices without changing the stored key.
+  function repairWrong(item) {
+    if (!item || !Array.isArray(item.opts)) return item;
+    const a = item.a;
+    if (!Number.isInteger(a) || a < 0 || a >= item.opts.length) return item;
+    if (!item.opts.every(t => typeof t === 'string')) return item;
+    return { ...item, opts: item.opts.map((t,i) => ({ t, r:i === a })) };
+  }
+  function reviewQueue() {
+    return (ST.wrong || []).filter(x =>
+      x?.key && typeof x.q === 'string' && x.q.trim() &&
+      Array.isArray(x.opts) && x.opts.length >= 2 &&
+      x.opts.every(o => typeof o?.t === 'string' && o.t.trim()) &&
+      x.opts.some(o => o.r === true || o.r === 1));
+  }
+  function wrongId(group, q) {
+    // Same question and answer, even when options are shuffled.
+    const answer = Number.isInteger(q.a) && typeof q.opts[q.a] === 'string'
+      ? q.opts[q.a] : q.opts.find(o => o?.r)?.t;
+    return group + ':v13:' + JSON.stringify([q.q,answer]);
+  }
   function loadSt() {
     const td = todayStr();
     try {
@@ -24853,7 +24874,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         doneDrills: o.doneDrills || {},
         awlOk: o.awlOk || {},
         goal: o.goal || { eapCur: 'C', eapTar: 'B', ieltsCur: '5.5', ieltsTar: '6.5' },
-        wrong: Array.isArray(o.wrong) ? o.wrong : [],
+        wrong: Array.isArray(o.wrong) ? o.wrong.map(repairWrong) : [],
         mockBest: o.mockBest ?? null,
         daily: dl,
         awlGoal: Math.max(5, Math.min(AWL_WORDS.length, +o.awlGoal || 15)),
@@ -24893,7 +24914,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     for (const [k,v] of Object.entries(s.goal || {})) items.set('g:'+k,v);
     for (const k of Object.keys(s.awlOk || {})) items.set('a:'+k,1);
     for (const x of s.myWords || []) if (x?.w) items.set('w:'+x.w.toLowerCase(),x);
-    for (const x of s.wrong || []) if (x?.key) items.set('r:'+x.key,x);
+    for (const x of s.wrong || []) if (x?.key) items.set('r:'+x.key,repairWrong(x));
     return items;
   }
   const counterKeys = ['solved','right','awlToday','kanToday'];
@@ -25155,13 +25176,13 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
 
   function addWrong(item) {
     if (!item || !item.key) return;
-    ST.wrong = (ST.wrong || []).filter(x => x.key !== item.key);
-    ST.wrong.unshift(item);
+    ST.wrong = (ST.wrong || []).filter(x => x?.key !== item.key);
+    ST.wrong.unshift(repairWrong(item));
     ST.wrong = ST.wrong.slice(0, 50);
     saveSt();
   }
   function dropWrong(key) {
-    ST.wrong = (ST.wrong || []).filter(x => x.key !== key);
+    ST.wrong = (ST.wrong || []).filter(x => x?.key !== key);
     saveSt();
   }
   // Phase 5: Harvard generator & Phrasebank state
@@ -25236,7 +25257,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   function stopFullMockTimer() { if (fullMock && fullMock.tid) { clearExam(fullMock.tid); fullMock.tid = null; } }
   function revPending() {
     if (isDev()) return null;
-    const wn = (ST.wrong || []).length;
+    const wn = reviewQueue().length;
     if (wn > 0) return { reason: `밀린 영어 오답 ${wn}개를 먼저 풀어야 학습·모의시험이 열려요. (Harvard·표현·사전·계산기·에세이 빌더는 언제든 사용 가능)`, btn: `오답 ${wn}개 먼저 풀기`, act: 'wrong' };
     const needAwl = Math.min(5, ST.awlGoal || 15);
     const doneAwl = (ST.awlToday && ST.awlToday.d === todayStr()) ? (ST.awlToday.n || 0) : 0;
@@ -26155,7 +26176,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     let ok = 0;
     vgSes.qs.forEach((q, i) => {
       if (vgSes.ans[i] === q.a) ok++;
-      else addWrong({ key: `vg:${vgSes.domain}:${q.q.slice(0, 24)}`, cat: q.cat, q: q.q, ko: q.ko, opts: q.opts, a: q.a, why: q.why });
+      else addWrong({ key: wrongId('vg:' + vgSes.domain, q), cat: q.cat, q: q.q, ko: q.ko, opts: q.opts, a: q.a, why: q.why });
     });
     const pct = Math.round((ok / vgSes.qs.length) * 100);
     const estCefr = pct >= 90 ? 'C2' : pct >= 78 ? 'C1' : pct >= 65 ? 'B2' : pct >= 50 ? 'B1' : pct >= 35 ? 'A2' : 'A1';
@@ -26510,7 +26531,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     saveSt();
   }
   function pickWeakness() {
-    const wrongN = (ST.wrong || []).length;
+    const wrongN = reviewQueue().length;
     if (wrongN >= 3) return { tag: '오답 최우선', title: `밀린 영어 오답 ${wrongN}개부터 털어내기`, desc: '틀렸던 문제를 다시 맞혀 졸업시키는 게 점수 상승이 가장 빨라요.', btn: '오답 노트 열기', act: 'wrong' };
     const drillKeys = Object.keys(EAP_DRILLS);
     let lowId = null, lowScore = 101;
@@ -26584,7 +26605,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         return ['IELTS Reading을 풀던 중이에요', `지금 나가면 여기까지 풀던 문제(${cnt}/${p.qs.length})는 저장되지 않아요.`, '그래도 정말 나갈까요?', '나갈게요'];
       }
     }
-    if (curMode === 'wrong' && wrongSes && (ST.wrong || []).length && (wrongSes.i > 0 || wrongSes.pick >= 0)) {
+    if (curMode === 'wrong' && wrongSes && reviewQueue().length && (wrongSes.i > 0 || wrongSes.pick >= 0)) {
       return ['영어 오답 노트를 풀던 중이에요', '지금 나가면 진행 중이던 오답 풀이가 초기화돼요.', '그래도 정말 나갈까요?', '나갈게요'];
     }
     if (curMode === 'listen' && ((listenSub === 'dict' && (document.getElementById('eng-lans')?.value?.trim() || listenRes)) || (listenSub === 'lec' && lecPick >= 0))) {
@@ -26657,13 +26678,13 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     const tq = _p(EAP_DRILLS.tone.qs), hq = _p(EAP_DRILLS.harvard.qs);
     for (const [tag, x] of [['EAP Tone', tq], ['EAP Harvard', hq]]) {
       const opts = shuffle(x.opts.map((t, i) => ({ t, r: i === x.a })));
-      qs.push({ kind: 'mcq', cat: tag, key: 'mk:' + tag + ':' + x.q.slice(0, 24), q: x.q, ko: x.ko, opts, why: x.why });
+      qs.push({ kind: 'mcq', cat: tag, key: wrongId('mk:' + tag, x), q: x.q, ko: x.ko, opts, why: x.why });
     }
     // 2x IELTS Reading (pick 1 passage, 2 questions)
     const p = _p(READING_PASSAGES);
     const pText = p.paras.map(pr => `<b>[${pr.lbl}]</b> ${pr.sents.map(s => esc(s.t)).join(' ')}`).join('<br><br>');
     for (const rq of p.qs.slice(0, 2)) {
-      qs.push({ kind: 'mcq', cat: 'IELTS Reading', passage: pText, pTitle: p.title, key: 'rd:' + p.id + ':' + rq.q.slice(0, 24), q: rq.q, ko: rq.ko, opts: rq.opts.map((t, i) => ({ t, r: i === rq.a })), why: rq.why });
+      qs.push({ kind: 'mcq', cat: 'IELTS Reading', passage: pText, pTitle: p.title, key: wrongId('rd:' + p.id, rq), q: rq.q, ko: rq.ko, opts: rq.opts.map((t, i) => ({ t, r: i === rq.a })), why: rq.why });
     }
     // 2x AWL Synonym
     const awls = shuffle(AWL_WORDS).slice(0, 2);
@@ -27019,10 +27040,10 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
             <button type="button" class="b p" data-a="eng" data-v="para_sim">유사도 체커 열기</button>
           </div>
           <div class="eng-card">
-            <div class="hd2"><span class="eng-tag ielts">오답 노트</span><span class="sm mu">${(ST.wrong || []).length}문제 대기</span></div>
+            <div class="hd2"><span class="eng-tag ielts">오답 노트</span><span class="sm mu">${reviewQueue().length}문제 대기</span></div>
             <h3>영어 오답 집중 복습</h3>
-            <p class="sm mu">${(ST.wrong || []).length ? `지금까지 틀린 영어 문제 ${(ST.wrong || []).length}개를 다시 풀고 맞히면 자동으로 졸업해요` : '드릴·독해·AWL·모의시험에서 틀린 문제가 여기 자동으로 모여요'}</p>
-            <button type="button" class="b ${(ST.wrong || []).length ? 'p' : ''}" data-a="eng" data-v="wrong"${(ST.wrong || []).length ? '' : ' disabled'}>${(ST.wrong || []).length ? `오답 ${(ST.wrong || []).length}문제 풀기` : '오답 없음'}</button>
+            <p class="sm mu">${reviewQueue().length ? `지금까지 틀린 영어 문제 ${reviewQueue().length}개를 다시 풀고 맞히면 자동으로 졸업해요` : '드릴·독해·AWL·모의시험에서 틀린 문제가 여기 자동으로 모여요'}</p>
+            <button type="button" class="b ${reviewQueue().length ? 'p' : ''}" data-a="eng" data-v="wrong"${reviewQueue().length ? '' : ' disabled'}>${reviewQueue().length ? `오답 ${reviewQueue().length}문제 풀기` : '오답 없음'}</button>
           </div>
         </div>
       </div>
@@ -28011,7 +28032,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
           }).join('')}</div>
           <div class="row">
             <button type="button" class="b p" data-a="eng" data-v="mock:start">새 세트로 다시 보기</button>
-            ${(ST.wrong || []).length ? `<button type="button" class="b" data-a="eng" data-v="wrong">오답 노트 바로 풀기</button>` : ''}
+            ${reviewQueue().length ? `<button type="button" class="b" data-a="eng" data-v="wrong">오답 노트 바로 풀기</button>` : ''}
             <button type="button" class="b" data-a="eng" data-v="home">영어 홈으로</button>
           </div>
         </div>
@@ -28047,16 +28068,17 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   }
 
   function renderWrong() {
-    const list = ST.wrong || [];
-    if (!wrongSes || !list.length) {
+    const list = reviewQueue();
+    if (!wrongSes || (!list.length && !wrongSes.answered)) {
       return `<section class="w gap eng-wrap">
         <div class="row"><button type="button" class="b s" data-a="enghome">← 영어 홈</button></div>
         <div class="eng-card gap"><h1>영어 오답 노트 완료! 🎉</h1><p class="mu">틀렸던 영어 문제를 모두 졸업했어요.</p><div><button type="button" class="b p" data-a="eng" data-v="home">영어 홈으로</button></div></div>
       </section>`;
     }
-    const item = list[wrongSes.i % list.length];
-    const done = wrongSes.pick >= 0;
-    const isRight = done && item.opts[wrongSes.pick]?.r;
+    const item = wrongSes.answered || list[wrongSes.i % list.length];
+    const done = !!wrongSes.answered;
+    const isRight = done && !!item.opts[wrongSes.pick]?.r;
+    wrongSes.shown = item;
     return `<section class="w gap eng-wrap">
       <div class="hd2"><button type="button" class="b s" data-a="enghome">← 영어 홈</button><span class="sm mu">남은 오답 <b>${list.length}문제</b></span></div>
       <div class="eng-card gap">
@@ -28065,7 +28087,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         <p class="sm mu">${item.ko}</p>
         <div class="opt">${item.opts.map((o, oi) => `<button type="button" data-a="eng" data-v="wrpick:${oi}" lang="en"${done ? ' disabled' : ''} class="${done ? (o.r ? 'r' : wrongSes.pick === oi ? 'x' : '') : ''}">${esc(o.t)}</button>`).join('')}</div>
         ${done ? `<div class="ans ${isRight ? 'r' : 'x'}" role="status"><p><b>${isRight ? '정답! 이 문제는 오답 노트에서 졸업했어요.' : '다시 한 번 확인하고 다음에 또 풀어 볼게요.'}</b></p><p>${item.why}</p></div>
-          <div><button type="button" class="b p" data-a="eng" data-v="wrnext">${list.length > (isRight ? 1 : 0) ? '다음 오답' : '완료'}</button></div>` : ''}
+          <div><button type="button" class="b p" data-a="eng" data-v="wrnext">${list.length ? '다음 오답' : '완료'}</button></div>` : ''}
       </div>
     </section>`;
   }
@@ -28234,7 +28256,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       drillSes.pick = idx;
       const dq = drillSes.qs[drillSes.i], ok = !!dq.opts[idx]?.r;
       ST.solved++; if (ok) { ST.right++; drillSes.rightCount++; }
-      else addWrong({ key: 'dr:' + drillSes.id + ':' + dq.q.slice(0, 24), cat: EAP_DRILLS[drillSes.id]?.title || 'EAP', q: dq.q, ko: dq.ko, opts: dq.opts, why: dq.why });
+      else addWrong({ key: wrongId('dr:' + drillSes.id, dq), cat: EAP_DRILLS[drillSes.id]?.title || 'EAP', q: dq.q, ko: dq.ko, opts: dq.opts, why: dq.why });
       saveSt(); renderFn(); return;
     }
     if (cmd === 'dnext') {
@@ -28575,21 +28597,29 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     }
     if (cmd === 'wrong') { stopTimer(); setMode('wrong'); wrongSes = { i: 0, pick: -1 }; saveSt(); renderFn(); scrollTo(0, 0); return; }
     if (cmd === 'wrpick') {
-      const list = ST.wrong || [];
-      if (!wrongSes || wrongSes.pick >= 0 || !list.length) return;
-      wrongSes.pick = +parts[1];
-      const item = list[wrongSes.i % list.length];
-      const ok = !!item.opts[wrongSes.pick]?.r;
-      ST.solved++; if (ok) ST.right++;
-      wrongSes._lastOk = ok;
-      wrongSes._lastKey = item.key;
-      saveSt(); renderFn(); return;
+      const list = reviewQueue();
+      if (!wrongSes || wrongSes.answered || !list.length) return;
+      const item = list[wrongSes.i % list.length], pick = Number(parts[1]);
+      if (!Number.isInteger(pick) || !item.opts[pick]) return;
+      const shown = wrongSes.shown;
+      if (shown && (shown.key !== item.key || shown.q !== item.q ||
+          JSON.stringify(shown.opts) !== JSON.stringify(item.opts))) {
+        renderFn(); return;
+      }
+      wrongSes.pick = pick;
+      wrongSes.answered = item;
+      ST.solved++;
+      if (item.opts[pick].r) {
+        ST.right++;
+        dropWrong(item.key);
+      } else saveSt();
+      renderFn(); return;
     }
     if (cmd === 'wrnext') {
-      if (!wrongSes) return;
-      if (wrongSes._lastOk && wrongSes._lastKey) dropWrong(wrongSes._lastKey);
-      else wrongSes.i++;
-      wrongSes.pick = -1; wrongSes._lastOk = false; wrongSes._lastKey = '';
+      if (!wrongSes?.answered) return;
+      if (!wrongSes.answered.opts[wrongSes.pick].r) wrongSes.i++;
+      wrongSes.pick = -1;
+      wrongSes.shown = wrongSes.answered = null;
       renderFn(); scrollTo(0, 0); return;
     }
     /* --- Phase 5: Harvard Generator & Phrasebank --- */
@@ -28719,7 +28749,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       vgSes.pick = +parts[1]; vgSes.totalDone++;
       const q = vgSes.qs[vgSes.i];
       if (vgSes.pick === q.a) { vgSes.rightCnt++; ST.right++; }
-      else addWrong({ key: `vg:${vgSes.domain}:${q.q.slice(0, 24)}`, cat: q.cat, q: q.q, ko: q.ko, opts: q.opts, a: q.a, why: q.why });
+      else addWrong({ key: wrongId('vg:' + vgSes.domain, q), cat: q.cat, q: q.q, ko: q.ko, opts: q.opts, a: q.a, why: q.why });
       ST.solved++; markDaily('q1'); saveSt(); renderFn(); return;
     }
     if (cmd === 'vgnext') {
@@ -28937,7 +28967,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     const left = Math.max(0, goal - done);
     const awlGoal = ST.awlGoal || 15;
     const awlDone = (ST.awlToday && ST.awlToday.d === todayStr()) ? (ST.awlToday.n || 0) : 0;
-    const wn = (ST.wrong || []).length;
+    const wn = reviewQueue().length;
     return { goal, done, left, awlGoal, awlDone, awlLeft: Math.max(0, awlGoal - awlDone), wrongN: wn, cefr: cefrProfile().code, running: kanTmr.running, leftSec: kanTmr.leftSec };
   }
   function todayCard() {
