@@ -23281,7 +23281,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
 
 })();
 ;
-/* === ENG_PHASE2_V1: EAP & IELTS Module (Phase 1 + Phase 2 Listening & Speaking) === */
+/* === ENG_PHASE3_V1: EAP & IELTS Complete (Phase 1 + 2 + 3 AWL & Goals) === */
 (function () {
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -23972,6 +23972,37 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     } catch (e) { return false; }
   }
 
+
+  /* ---------- 3C. PHASE 3: AWL ACADEMIC WORD LIST + GOAL TRACKER ---------- */
+  const AWL_WORDS = [
+    { w: 'substantial', ko: '상당한, 크기가 큰', syn: 'considerable / significant', cat: '증가·정도', ex: 'Renewable energy attracted substantial public investment.' },
+    { w: 'mitigate', ko: '완화하다, 줄이다', syn: 'alleviate / reduce', cat: '원인·대응', ex: 'Green roofs can help mitigate the urban heat island effect.' },
+    { w: 'exacerbate', ko: '악화시키다', syn: 'worsen / intensify', cat: '원인·대응', ex: 'Rising fuel prices exacerbated household living costs.' },
+    { w: 'unprecedented', ko: '전례 없는', syn: 'unparalleled / never seen before', cat: '증가·정도', ex: 'Cities are experiencing unprecedented demographic shifts.' },
+    { w: 'viable', ko: '실행 가능한, 타당한', syn: 'feasible / practical', cat: '주장·평가', ex: 'Nuclear fusion is not yet a commercially viable alternative.' },
+    { w: 'detrimental', ko: '해로운, 불리한', syn: 'harmful / adverse', cat: '주장·평가', ex: 'Chronic sleep deprivation is detrimental to academic focus.' },
+    { w: 'disparity', ko: '격차, 불균형', syn: 'inequality / gap', cat: '비교·대조', ex: 'Regional funding disparities persist across secondary schools.' },
+    { w: 'empirical', ko: '실증적인, 경험적 근거의', syn: 'evidence-based / observed', cat: '연구·근거', ex: 'The argument lacks strong empirical support.' },
+    { w: 'corroborate', ko: '뒷받침하다, 입증하다', syn: 'confirm / substantiate', cat: '연구·근거', ex: 'Recent clinical trials corroborate the earlier hypothesis.' },
+    { w: 'ubiquitous', ko: '어디에나 있는', syn: 'omnipresent / pervasive', cat: '증가·정도', ex: 'Smartphones have become ubiquitous in university lecture halls.' },
+    { w: 'contentious', ko: '논쟁의 여지가 있는', syn: 'controversial / disputed', cat: '주장·평가', ex: 'Tuition fee reform remains a highly contentious issue.' },
+    { w: 'proponent', ko: '지지자, 옹호자', syn: 'advocate / supporter', cat: '주장·평가', ex: 'Proponents argue that remote work boosts employee retention.' },
+    { w: 'caveat', ko: '주의할 점, 단서', syn: 'qualification / warning', cat: '연구·근거', ex: 'One crucial caveat is the relatively small sample size.' },
+    { w: 'prevalent', ko: '널리 퍼진, 지배적인', syn: 'widespread / common', cat: '증가·정도', ex: 'Flexible working arrangements are increasingly prevalent.' },
+    { w: 'allocate', ko: '할당하다, 배분하다', syn: 'distribute / assign', cat: '원인·대응', ex: 'Governments must allocate scarce budgets efficiently.' },
+    { w: 'fluctuate', ko: '변동하다, 오르내리다', syn: 'vary / oscillate', cat: '증가·정도', ex: 'Global commodity prices fluctuated sharply in 2025.' },
+    { w: 'negligible', ko: '무시해도 될 만큼 작은', syn: 'insignificant / minimal', cat: '증가·정도', ex: 'The tax change had a negligible effect on consumer demand.' },
+    { w: 'consequently', ko: '그 결과, 따라서', syn: 'as a result / therefore', cat: '원인·대응', ex: 'Demand surged; consequently, housing prices climbed.' },
+    { w: 'conversely', ko: '반대로, 역으로', syn: 'on the other hand / in contrast', cat: '비교·대조', ex: 'Urban rents rose; conversely, rural property values stagnated.' },
+    { w: 'predominantly', ko: '주로, 대개', syn: 'mainly / largely', cat: '연구·근거', ex: 'Early marine research focused predominantly on surface plastic.' },
+    { w: 'incentivise', ko: '장려하다, 동기를 부여하다', syn: 'encourage / motivate', cat: '원인·대응', ex: 'Subsidies can incentivise firms to adopt cleaner technology.' },
+    { w: 'plausible', ko: '그럴듯한, 타당해 보이는', syn: 'credible / reasonable', cat: '주장·평가', ex: 'AI can generate plausible references that do not exist.' },
+    { w: 'stagnate', ko: '정체되다', syn: 'remain flat / plateau', cat: '증가·정도', ex: 'Wage growth stagnated despite record corporate profits.' },
+    { w: 'foster', ko: '촉진하다, 기르다', syn: 'promote / cultivate', cat: '원인·대응', ex: 'Seminar discussions foster critical thinking among students.' }
+  ];
+  const EAP_GRADES = ['D', 'C', 'B', 'A', 'A*'];
+  const IELTS_BANDS = ['5.0', '5.5', '6.0', '6.5', '7.0', '7.5', '8.0', '8.5'];
+
   /* ---------- 4. PERSISTENT STATE (Isolated from S; separate DEV key) ---------- */
   const isDev = () => { try { return sessionStorage.getItem('oreumak-dev-on') === '1'; } catch (e) { return false; } };
   const stKey = () => isDev() ? 'oreumak-eng-dev' : 'oreumak-eng';
@@ -23988,10 +24019,12 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         solved: o.solved || 0,
         right: o.right || 0,
         drafts: o.drafts || {},
-        doneDrills: o.doneDrills || {}
+        doneDrills: o.doneDrills || {},
+        awlOk: o.awlOk || {},
+        goal: o.goal || { eapCur: 'C', eapTar: 'B', ieltsCur: '5.5', ieltsTar: '6.5' }
       };
     } catch (e) {
-      return { track: 'all', mode: 'home', drillId: 'tone', readId: 'vf', writeId: 'ielts_t1', solved: 0, right: 0, drafts: {}, doneDrills: {} };
+      return { track: 'all', mode: 'home', drillId: 'tone', readId: 'vf', writeId: 'ielts_t1', solved: 0, right: 0, drafts: {}, doneDrills: {}, awlOk: {}, goal: { eapCur: 'C', eapTar: 'B', ieltsCur: '5.5', ieltsTar: '6.5' } };
     }
   }
   let ST = loadSt();
@@ -24014,6 +24047,10 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   let speakPart = 'p2', speakIdx = 0, speakShowExpr = false;
   let speakTimer = null;  // { phase: 'prep'|'speak', leftSec, running, tid }
   let recState = { recording: false, url: '', err: '', mr: null, stream: null, chunks: [] };
+  // Phase 3: AWL flashcards & quiz state
+  let awlSub = 'card'; // 'card' | 'quiz'
+  let awlIdx = 0, awlOpen = false;
+  let awlQuiz = null; // { target, opts, pick }
 
   function stopSpeakTimer() { if (speakTimer && speakTimer.tid) { clearInterval(speakTimer.tid); speakTimer.tid = null; } if (speakTimer) speakTimer.running = false; }
   function stopRecClean() {
@@ -24033,6 +24070,17 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     const a = arr.slice();
     for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
     return a;
+  }
+
+
+  function mkAwlQuiz() {
+    const target = _p(AWL_WORDS);
+    const others = shuffle(AWL_WORDS.filter(x => x.w !== target.w)).slice(0, 3);
+    const opts = shuffle([
+      { t: target.syn, r: true },
+      ...others.map(x => ({ t: x.syn, r: false }))
+    ]);
+    return { target, opts, pick: -1 };
   }
 
   function startDrill(id) {
@@ -24067,7 +24115,29 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         <div class="eng-stats">
           <div><b>${ST.solved}문제</b><span>푼 영어 문제</span></div>
           <div><b>${ST.solved ? acc + '%' : '—'}</b><span>정답률</span></div>
-          <div><b>${draftCnt}편</b><span>작성 중인 글</span></div>
+          <div><b>${Object.keys(ST.awlOk || {}).length}/${AWL_WORDS.length}</b><span>AWL 학술 단어</span></div>
+        </div>
+        <div class="eng-goal-bar">
+          <span class="sm">🎯 목표: <b>EAP ${esc(ST.goal.eapCur)} → ${esc(ST.goal.eapTar)}</b> · <b>IELTS ${esc(ST.goal.ieltsCur)} → ${esc(ST.goal.ieltsTar)}</b></span>
+          <button type="button" class="b s" data-a="eng" data-v="goal">목표 설정</button>
+        </div>
+      </div>
+
+      <div class="gap">
+        <div class="hd2"><h2>AWL 핵심 학술 단어 &amp; 패러프레이징</h2><span class="sm mu">EAP 에세이 · IELTS Band 7+ 필수 어휘 ${AWL_WORDS.length}개</span></div>
+        <div class="eng-grid">
+          <div class="eng-card">
+            <div class="hd2"><span class="eng-tag eap">AWL 카드</span><span class="sm mu">${Object.keys(ST.awlOk || {}).length}/${AWL_WORDS.length} 암기</span></div>
+            <h3>학술 단어 플래시카드</h3>
+            <p class="sm mu">영국식 발음 + 한국어 뜻 + 학술 동의어(Paraphrase) + 예문까지 한 번에 외우기</p>
+            <button type="button" class="b p" data-a="eng" data-v="awl:card">플래시카드 시작</button>
+          </div>
+          <div class="eng-card">
+            <div class="hd2"><span class="eng-tag ielts">Paraphrase</span><span class="sm mu">무제한 랜덤 퀴즈</span></div>
+            <h3>학술 동의어 매칭 퀴즈</h3>
+            <p class="sm mu">IELTS Reading·Writing 핵심인 학술 동의어 짝을 무한 랜덤으로 훈련해요</p>
+            <button type="button" class="b p" data-a="eng" data-v="awl:quiz">동의어 퀴즈 풀기</button>
+          </div>
         </div>
       </div>
 
@@ -24372,6 +24442,96 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     </section>`;
   }
 
+
+  function renderAwl() {
+    const mastered = Object.keys(ST.awlOk || {}).length;
+    const item = AWL_WORDS[awlIdx % AWL_WORDS.length];
+    const isOk = !!ST.awlOk[item.w];
+    if (awlSub === 'quiz' && !awlQuiz) awlQuiz = mkAwlQuiz();
+
+    return `<section class="w gap eng-wrap">
+      <div class="hd2">
+        <button type="button" class="b s" data-a="eng" data-v="home">← 영어 홈</button>
+        <div class="row" role="group" aria-label="AWL 모드">
+          <button type="button" class="chip" data-a="eng" data-v="asub:card" aria-pressed="${awlSub === 'card'}">플래시카드 (${mastered}/${AWL_WORDS.length})</button>
+          <button type="button" class="chip" data-a="eng" data-v="asub:quiz" aria-pressed="${awlSub === 'quiz'}">무제한 동의어 퀴즈</button>
+        </div>
+      </div>
+
+      ${awlSub === 'card' ? `
+        <div class="eng-card gap" style="text-align:center;padding:24px 20px">
+          <div class="hd2"><span class="eng-tag eap">${esc(item.cat)}</span><span class="sm mu">${(awlIdx % AWL_WORDS.length) + 1} / ${AWL_WORDS.length}${isOk ? ' · ✓ 외움' : ''}</span></div>
+          <p class="big" lang="en" style="font-size:28px;margin:10px 0 4px">${esc(item.w)}</p>
+          <div style="margin-bottom:8px"><button type="button" class="b s" data-a="eng" data-v="aplay:${esc(item.w)}">🔊 영국식 발음 듣기</button></div>
+          ${awlOpen ? `
+            <div class="sum sec" style="text-align:left">
+              <p><b>뜻:</b> ${esc(item.ko)}</p>
+              <p><b>학술 동의어 (Paraphrase):</b> <span lang="en">${esc(item.syn)}</span></p>
+              <p class="sm mu" lang="en" style="margin-top:6px">“${esc(item.ex)}”</p>
+            </div>
+            <div class="row" style="justify-content:center;gap:8px;margin-top:8px">
+              <button type="button" class="b" data-a="eng" data-v="arate:0">다시 볼래요</button>
+              <button type="button" class="b p" data-a="eng" data-v="arate:1">✓ 외웠어요</button>
+            </div>
+          ` : `
+            <p class="sm mu">뜻과 동의어를 먼저 떠올린 뒤 뒤집어 보세요.</p>
+            <div><button type="button" class="b p" data-a="eng" data-v="aflip">뜻 · 동의어 확인하기</button></div>
+          `}
+        </div>
+      ` : `
+        <div class="eng-card gap">
+          <div class="hd2"><span class="eng-tag ielts">AWL 동의어 퀴즈</span><span class="sm mu">${esc(awlQuiz.target.cat)}</span></div>
+          <p class="qq" lang="en">Which academic synonym best matches <mark>${esc(awlQuiz.target.w)}</mark>?</p>
+          <p class="sm mu">“${esc(awlQuiz.target.ex)}”</p>
+          <div class="opt">
+            ${awlQuiz.opts.map((o, oi) => `<button type="button" data-a="eng" data-v="aqpick:${oi}" lang="en"${awlQuiz.pick >= 0 ? ' disabled' : ''} class="${awlQuiz.pick >= 0 ? (o.r ? 'r' : awlQuiz.pick === oi ? 'x' : '') : ''}">${esc(o.t)}</button>`).join('')}
+          </div>
+          ${awlQuiz.pick >= 0 ? `
+            <div class="ans ${awlQuiz.opts[awlQuiz.pick]?.r ? 'r' : 'x'}" role="status">
+              <p><b>${awlQuiz.opts[awlQuiz.pick]?.r ? '정답이에요!' : '초록색 동의어를 확인하세요.'}</b></p>
+              <p><b>${esc(awlQuiz.target.w)}</b> = ${esc(awlQuiz.target.ko)} (${esc(awlQuiz.target.syn)})</p>
+            </div>
+            <div><button type="button" class="b p" data-a="eng" data-v="aqnext">다음 랜덤 단어</button></div>
+          ` : ''}
+        </div>
+      `}
+    </section>`;
+  }
+
+  function renderGoal() {
+    const g = ST.goal;
+    const mkBtns = (key, arr, cur) => arr.map(v => `<button type="button" class="chip" data-a="eng" data-v="gset:${key}:${v}" aria-pressed="${cur === v}">${v}</button>`).join('');
+    return `<section class="w gap eng-wrap">
+      <div class="hd2"><button type="button" class="b s" data-a="eng" data-v="home">← 영어 홈</button><span class="sm mu">EAP &amp; IELTS 목표</span></div>
+      <div class="eng-card gap">
+        <span class="eng-tag eap">목표 설정</span>
+        <h2>내 영어 목표 (NCUK EAP · IELTS)</h2>
+        <p class="sm mu">여기서 고른 목표는 상단 <b>목표 탭</b>에도 함께 표시돼요.</p>
+        <div class="gap" style="gap:10px">
+          <div><p class="sm"><b>EAP 현재 예상 등급</b></p><div class="row" style="gap:6px;margin-top:6px">${mkBtns('eapCur', EAP_GRADES, g.eapCur)}</div></div>
+          <div><p class="sm"><b>EAP 목표 등급</b></p><div class="row" style="gap:6px;margin-top:6px">${mkBtns('eapTar', EAP_GRADES, g.eapTar)}</div></div>
+          <div><p class="sm"><b>IELTS 현재 예상 Band</b></p><div class="row" style="gap:6px;margin-top:6px">${mkBtns('ieltsCur', IELTS_BANDS, g.ieltsCur)}</div></div>
+          <div><p class="sm"><b>IELTS 목표 Band</b></p><div class="row" style="gap:6px;margin-top:6px">${mkBtns('ieltsTar', IELTS_BANDS, g.ieltsTar)}</div></div>
+        </div>
+        <div class="sum sec">
+          <h3>NCUK 협력 대학 영어 조건 참고</h3>
+          <p class="sm">일반적으로 <b>EAP Grade C ≈ IELTS 6.0</b>(대부분의 학부 기본 조건), <b>Grade B ≈ IELTS 6.5</b>(러셀그룹 상위 대학·경영/공학 다수), <b>Grade A ≈ IELTS 7.0</b>(법학·약학·의학 등) 수준에 해당해요. 최종 요건은 지원 대학 홈페이지에서 꼭 확인하세요.</p>
+        </div>
+        <div><button type="button" class="b p" data-a="eng" data-v="home">저장하고 영어 홈으로</button></div>
+      </div>
+    </section>`;
+  }
+
+  function goalCard() {
+    ST = loadSt();
+    const g = ST.goal, awlN = Object.keys(ST.awlOk || {}).length;
+    return `<div class="eng-card gap" style="margin-top:8px">
+      <div class="hd2"><h2>영어 목표 (EAP · IELTS)</h2><button type="button" class="b s" data-a="go" data-v="eng">영어 탭 열기</button></div>
+      <p><b>EAP</b> ${esc(g.eapCur)} → <b>${esc(g.eapTar)}</b> · <b>IELTS</b> Band ${esc(g.ieltsCur)} → <b>${esc(g.ieltsTar)}</b></p>
+      <p class="sm mu">푼 영어 문제 ${ST.solved}개 · AWL 학술 단어 ${awlN}/${AWL_WORDS.length}개 암기 · 기존 3과목 점수와 별도로 관리돼요.</p>
+    </div>`;
+  }
+
   function view() {
     ST = loadSt();
     if (ST.mode === 'drill') return renderDrill();
@@ -24379,6 +24539,8 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (ST.mode === 'write') return renderWriting();
     if (ST.mode === 'listen') return renderListening();
     if (ST.mode === 'speak') return renderSpeaking();
+    if (ST.mode === 'awl') return renderAwl();
+    if (ST.mode === 'goal') return renderGoal();
     return renderHome();
   }
 
@@ -24536,6 +24698,33 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       });
       return;
     }
+    /* --- Phase 3: AWL & Goal actions --- */
+    if (cmd === 'awl') { stopTimer(); ST.mode = 'awl'; awlSub = parts[1] || 'card'; awlOpen = false; if (awlSub === 'quiz') awlQuiz = mkAwlQuiz(); saveSt(); renderFn(); scrollTo(0, 0); return; }
+    if (cmd === 'asub') { stopTimer(); awlSub = parts[1] || 'card'; awlOpen = false; if (awlSub === 'quiz' && !awlQuiz) awlQuiz = mkAwlQuiz(); renderFn(); return; }
+    if (cmd === 'aflip') { awlOpen = true; renderFn(); return; }
+    if (cmd === 'aplay') { speakUK(parts[1] || '', 0.9); return; }
+    if (cmd === 'arate') {
+      const item = AWL_WORDS[awlIdx % AWL_WORDS.length];
+      if (parts[1] === '1') ST.awlOk[item.w] = 1;
+      else delete ST.awlOk[item.w];
+      awlIdx = (awlIdx + 1) % AWL_WORDS.length;
+      awlOpen = false;
+      saveSt(); renderFn(); return;
+    }
+    if (cmd === 'aqpick') {
+      if (!awlQuiz || awlQuiz.pick >= 0) return;
+      awlQuiz.pick = +parts[1];
+      const ok = !!awlQuiz.opts[awlQuiz.pick]?.r;
+      ST.solved++; if (ok) { ST.right++; ST.awlOk[awlQuiz.target.w] = 1; }
+      saveSt(); renderFn(); return;
+    }
+    if (cmd === 'aqnext') { awlQuiz = mkAwlQuiz(); renderFn(); return; }
+    if (cmd === 'goal') { stopTimer(); ST.mode = 'goal'; saveSt(); renderFn(); scrollTo(0, 0); return; }
+    if (cmd === 'gset') {
+      const k = parts[1], val = parts[2];
+      if (k && val && ST.goal && k in ST.goal) { ST.goal[k] = val; saveSt(); renderFn(); }
+      return;
+    }
   }
 
   function onInput(ta) {
@@ -24549,5 +24738,5 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (bar) bar.style.width = Math.min(100, Math.round((wc / w.minWords) * 100)) + '%';
   }
 
-  window.ENG_MOD = { view, act, onInput, stopTimer, analyzeWriting, genListenItem, EAP_DRILLS, READING_PASSAGES, WRITING_PROMPTS, EAP_LECTURES, SPEAK_BANK };
+  window.ENG_MOD = { view, act, onInput, stopTimer, goalCard, analyzeWriting, genListenItem, EAP_DRILLS, READING_PASSAGES, WRITING_PROMPTS, EAP_LECTURES, SPEAK_BANK, AWL_WORDS };
 })();
