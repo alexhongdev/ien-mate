@@ -4835,7 +4835,7 @@ const V = {
     <div class="gap"><h2>점수가 나오는 곳</h2><p class="sm mu">${SK.some(s => /econ|biz/.test(s)) ? '경제와 경영은 2025년 9월 NCUK 안내 기준이에요. ' : ''}${SK.includes('biz') ? '경영의 프로젝트와 일지가 각각 몇 %인지는 안내에 없어서 합쳐서 표시했어요. ' : ''}${SK.some(s => /tech|fm|chem|bio/.test(s)) ? 'Technical, Further, 화학, 생물은 IEN 신입생 실라버스 기준이에요.' : ''}</p><div class="gap">${SK.map(s => `<div class="${s}"><p class="nm">${nmW(s)}</p><div class="bar" style="gap:2px;height:34px" aria-hidden="true">${EXAM[s].map(([, n]) => `<div class="sm" style="width:${n}%">${n}%</div>`).join('')}</div><p class="sm mu">${EXAM[s].map(([t, n]) => t + ' ' + n + '%').join(', ')}</p></div>`).join('')}</div></div>
     <div class="gap" id="sets"><h2>공부 설정</h2><div class="duo">${setBox()}${rdBox()}</div>${fmCard()}</div>
     <div class="row"><button class="b" data-a="go" data-v="setup">과목, 성적, 공부량 바꾸기</button></div>
-    ${svBox()}${resetBox()}<div class="bok-wrap"><button type="button" class="bok-btn" data-a="bok" aria-label="복주머니"><svg viewBox="0 0 64 64" width="54" height="54" aria-hidden="true"><path d="M23 14 C23 8 28 7 32 10 C36 7 41 8 41 14 L38 20 L26 20 Z" fill="#c92a3e"/><path d="M16 24 C11 32 10 47 18 54 C24 59 40 59 46 54 C54 47 53 32 48 24 C45 20 19 20 16 24 Z" fill="#d93246" stroke="#9e1b2c" stroke-width="1.6"/><path d="M22 20 Q32 25 42 20" fill="none" stroke="#ffd84d" stroke-width="3.2" stroke-linecap="round"/><path d="M25 21 Q18 27 16 33 M39 21 Q46 27 48 33" fill="none" stroke="#ffd84d" stroke-width="2.2" stroke-linecap="round"/><circle cx="16" cy="34" r="2.6" fill="#ffd84d"/><circle cx="48" cy="34" r="2.6" fill="#ffd84d"/><circle cx="32" cy="40" r="11.5" fill="#ffd84d" opacity=".95"/><text x="32" y="45" text-anchor="middle" font-size="14" font-weight="800" fill="#a81d2f">福</text></svg></button></div></section>`;
+    ${svBox()}${resetBox()}</section>`;
   },
   session() {
     if (ses.k === 'fc') return fcView(); if (ses.k === 'voc') return vocView();
@@ -4884,7 +4884,7 @@ function render() {
     const e=app.querySelector('#clock');
     if(e){e.removeAttribute('id');e.className='sm';e.setAttribute('role','status');e.removeAttribute('aria-label');e.textContent='쉬는 시간이 끝났어요';}
   }
-  document.body.classList.toggle('lkd', !!document.getElementById('lkb')); if ((lkm || buOf()) && !document.getElementById('lkp')) lkPop();
+  document.body.classList.toggle('lkd', !!document.getElementById('lkb')); document.body.classList.toggle('is-goal', !ses && !_gate && view === 'goal'); if ((lkm || buOf()) && !document.getElementById('lkp')) lkPop();
   { // 화학을 공부하는 화면에는 주기율표 단추를 붙인다
     const c = app.querySelector('.study.chem'); if (c && !app.querySelector('[data-a=ptab]')) { const h = '<button class="b s" data-a="ptab">주기율표</button>', k = c.querySelector(':scope > .row > [data-a=wback], :scope > .row > [data-a=hlist], :scope > .row > [data-a=pquit], :scope > .row > [data-a=mxback]'); // 뒤로 단추가 언제나 왼쪽 위
       if (k) k.insertAdjacentHTML('afterend', h); else c.insertAdjacentHTML('afterbegin', `<div>${h}</div>`); } }
@@ -5062,6 +5062,8 @@ app.addEventListener('click', e => {
   const pk = e.target.closest('[data-a=peek]'); if (pk) { const on = pk.classList.toggle('on'); pk.setAttribute('aria-expanded', on); if (on && canSay && pk.dataset.v) sayGo(pk.dataset.v); return; }
   if (!e.target.closest('button,a,input,label')) { const r = e.target.closest('.un.tap'), t = r && r.querySelector('button,input'); if (t) return t.click(); } // 단원은 줄 어디를 눌러도 열린다
   const b = e.target.closest('[data-a]'); if (b && !b.disabled) { if (mxOn() && b.dataset.a === 'go' && b.dataset.v === 'mx') return; if (wrOn() && b.dataset.a === 'go' && b.dataset.v === 'write') return; if (typeof ACT[b.dataset.a] !== 'function') return; const f = () => ACT[b.dataset.a](b.dataset.v, b); LVA[b.dataset.a] ? lvAsk(f, 0, b.dataset.a) : f(); } });
+/* === BOK_EASTER_EGG_FOOTER === */
+document.addEventListener('click', e => { const b = e.target.closest?.('footer [data-a=bok]'); if (b) ACT.bok('', b); });
 app.addEventListener('change', e => {
   if (e.target.id === 'vrt') { if (/^\d\d:\d\d$/.test(e.target.value)) { e.target.blur?.(); vrSet({ t: e.target.value }); if (!matchMedia?.('(pointer:coarse)').matches) document.getElementById('vrt')?.focus({ preventScroll: true }); } return; }
   if (e.target.id === 'rdt') { if (/^\d\d:\d\d$/.test(e.target.value)) { e.target.blur?.(); S.rd = { ...S.rd, t: e.target.value }; save(); const y = scrollY; render(); scrollTo(0, y); if (!matchMedia?.('(pointer:coarse)').matches) document.getElementById('rdt')?.focus({ preventScroll: true }); } return; }
