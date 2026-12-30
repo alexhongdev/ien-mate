@@ -23284,7 +23284,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
 
 })();
 ;
-/* === ENG_FINAL_V11 ENG_AI_RETRY_V1 ENG_AI_WRITE_V1 ENG_SPEECH_STT_V1 ENG_NATIVE_MP3_V1: EAP & IELTS Complete + Leave Guard + Tab-Close Reset + Harvard Builder + Phrasebank + Daily Quest === */
+/* === ENG_FINAL_V12 ENG_LEC16_V1 ENG_AI_RETRY_V1 ENG_AI_WRITE_V1 ENG_SPEECH_STT_V1 ENG_NATIVE_MP3_V1: EAP & IELTS Complete + Leave Guard + Tab-Close Reset + Harvard Builder + Phrasebank + Daily Quest === */
 (function () {
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -24221,6 +24221,198 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       opts: ['Inventing plausible-looking academic references that do not exist', 'Writing sentences with too many spelling errors', 'Taking several hours to generate a single paragraph', 'Refusing to use British English spelling'],
       a: 0,
       why: 'Despite its fluency 뒤에 실존하지 않는 참고문헌을 진짜처럼 만들어 낸다(fabricates academic references)고 경고해요.'
+    },
+    {
+      id: 'lec5',
+      title: 'Business · Diseconomies of Scale',
+      signposts: ['Beyond a certain threshold', 'As a result'],
+      script: 'Growing firms initially enjoy lower average costs through bulk purchasing and specialised machinery. Beyond a certain threshold, however, expanding a corporation adds layers of middle management and slows internal communication. As a result, unit costs begin to rise again—a phenomenon economists call diseconomies of scale.',
+      q: 'What causes average unit costs to rise under diseconomies of scale?',
+      ko: '강의에서 규모의 비경제(diseconomies of scale)가 단가를 다시 올리는 이유는?',
+      opts: [
+        'Suppliers refuse to offer bulk discounts to large firms',
+        'Extra management layers and slower internal communication',
+        'Machinery stops working after a company goes public',
+        'Customers prefer paying higher prices for niche products'
+      ],
+      a: 1,
+      why: 'Beyond a certain threshold 뒤에 중간 관리층 증가와 내부 소통 지연(adds layers of middle management and slows internal communication)이 원인으로 제시돼요.'
+    },
+    {
+      id: 'lec6',
+      title: 'Chemistry · How Catalysts Work',
+      signposts: ['Crucially', 'In other words'],
+      script: 'Industrial chemical plants rely heavily on catalysts to accelerate reactions at lower temperatures. Crucially, a catalyst provides an alternative reaction pathway with a lower activation energy, yet it is neither consumed nor alters the overall enthalpy change. In other words, it speeds up equilibrium without changing the final energy difference between reactants and products.',
+      q: 'Which property remains unchanged when a catalyst is added to a reaction?',
+      ko: '촉매를 추가해도 변하지 않는 물리적 성질은 무엇인가?',
+      opts: [
+        'The activation energy required to start the reaction',
+        'The rate at which equilibrium is reached',
+        'The overall enthalpy change between reactants and products',
+        'The operating temperature needed in industrial plants'
+      ],
+      a: 2,
+      why: 'Crucially 문장에서 촉매는 활성화 에너지를 낮추지만 전체 엔탈피 변화(overall enthalpy change)는 바꾸지 않는다고 명확히 말해요.'
+    },
+    {
+      id: 'lec7',
+      title: 'Biology · Antibiotic Resistance',
+      signposts: ['When patients stop early', 'Over time'],
+      script: 'Antibiotics target bacterial infections effectively, yet misuse has accelerated drug resistance worldwide. When patients stop early simply because symptoms fade, the most resilient bacteria survive the partial dose and reproduce. Over time, natural selection allows these resistant strains to dominate, rendering standard treatments far less effective.',
+      q: 'Why does stopping an antibiotic course early worsen resistance?',
+      ko: '증상이 나아졌다고 항생제를 중간에 끊으면 내성이 심해지는 이유는?',
+      opts: [
+        'It eliminates only viruses rather than bacteria',
+        'It lowers the body temperature required for recovery',
+        'It prevents pharmacies from restocking standard drugs',
+        'The hardiest bacteria survive and pass on resistant traits'
+      ],
+      a: 3,
+      why: 'When patients stop early 뒤에 가장 강한 세균이 살아남아 번식(the most resilient bacteria survive... and reproduce)하면서 내성균이 우세해진다고 설명해요.'
+    },
+    {
+      id: 'lec8',
+      title: 'Statistics · Correlation vs. Causation',
+      signposts: ['A classic pitfall is', 'Instead'],
+      script: 'Students frequently observe two variables moving together in a dataset and conclude that one causes the other. A classic pitfall is overlooking a confounding variable—for instance, summer heat simultaneously drives up both ice-cream sales and swimming accidents. Instead, researchers must run controlled experiments or adjust for hidden third factors before claiming causality.',
+      q: 'In the lecturer\'s example, what actually explains the link between ice-cream sales and swimming accidents?',
+      ko: '강연자의 예시에서 아이스크림 판매량과 물놀이 사고의 상관관계를 실제로 설명하는 요인은?',
+      opts: [
+        'A hidden third variable—warm summer weather',
+        'Poor safety labelling on ice-cream packaging',
+        'Data entry errors in municipal hospital records',
+        'A direct causal effect of sugar intake on swimming'
+      ],
+      a: 0,
+      why: 'A classic pitfall is 뒤에 여름 더위(summer heat)라는 교란 변수(confounding variable)가 두 지표를 동시에 올린다고 설명해요.'
+    },
+    {
+      id: 'lec9',
+      title: 'Economics · Moral Hazard in Banking',
+      signposts: ['The core problem is', 'Consequently'],
+      script: 'When major financial institutions grow so interconnected that their collapse would freeze the wider economy, governments often feel compelled to rescue them. The core problem is moral hazard: if executives expect public bailouts during a crisis, they face weaker incentives to avoid reckless lending. Consequently, regulators impose strict capital buffers on systemically important banks.',
+      q: 'Why do regulators require large banks to hold stricter capital buffers?',
+      ko: '규제 당국이 대형 은행에 엄격한 자본 완충(capital buffers)을 요구하는 이유는?',
+      opts: [
+        'To reduce the number of retail branches in rural towns',
+        'To counter reckless risk-taking encouraged by expected bailouts',
+        'To guarantee higher interest rates for student savings accounts',
+        'To replace central banks with private insurance firms'
+      ],
+      a: 1,
+      why: '구제금융(bailouts) 기대로 인한 도덕적 해이·무모한 대출(reckless lending)을 막기 위해 자본 규제를 부과한다고 해요.'
+    },
+    {
+      id: 'lec10',
+      title: 'Environment · The Jevons Paradox',
+      signposts: ['Counter-intuitively', 'Therefore'],
+      script: 'Engineers naturally assume that making engines or lighting more energy-efficient will automatically shrink total fuel consumption. Counter-intuitively, the Jevons Paradox shows that efficiency lowers the effective cost per unit of use, which often stimulates greater overall demand. Therefore, climate policy typically pairs technical efficiency standards with carbon pricing or usage caps.',
+      q: 'According to the Jevons Paradox, why might greater energy efficiency fail to cut total consumption?',
+      ko: '제번스의 역설에 따르면 에너지 효율 개선이 총소비 감소로 이어지지 않을 수 있는 이유는?',
+      opts: [
+        'Efficient devices break down twice as quickly as older ones',
+        'Consumers refuse to buy appliances with energy labels',
+        'Lower per-unit running costs encourage people to use more overall',
+        'Governments always abolish efficiency standards after one year'
+      ],
+      a: 2,
+      why: 'Counter-intuitively 뒤에 효율이 높아지면 단위 사용 비용이 낮아져 오히려 전체 수요를 자극한다(stimulates greater overall demand)고 설명해요.'
+    },
+    {
+      id: 'lec11',
+      title: 'Public Health · Herd Immunity',
+      signposts: ['Importantly', 'In this way'],
+      script: 'Vaccination programmes protect not only the individuals who receive an injection, but also the wider community. Importantly, once immunisation coverage surpasses a pathogen\'s threshold, transmission chains break down before reaching vulnerable groups such as newborns or chemotherapy patients. In this way, collective uptake serves as an indirect shield for people who cannot medically be vaccinated.',
+      q: 'Who benefits indirectly once community vaccination exceeds the herd-immunity threshold?',
+      ko: '집단면역 기준치를 넘으면 간접적인 보호를 받는 대상은 누구인가?',
+      opts: [
+        'Only healthcare workers employed in private clinics',
+        'Travellers who have already recovered from the illness',
+        'Pharmaceutical companies manufacturing new vaccines',
+        'Vulnerable people who cannot medically receive the vaccine'
+      ],
+      a: 3,
+      why: '신생아·항암 환자처럼 의학적으로 접종이 불가능한 취약계층(people who cannot medically be vaccinated)을 간접 보호한다고 강조해요.'
+    },
+    {
+      id: 'lec12',
+      title: 'Business · Just-in-Time Supply Chains',
+      signposts: ['However, the trade-off is', 'Accordingly'],
+      script: 'Just-in-time manufacturing allows carmakers and retailers to minimise warehouse space by scheduling components to arrive hours before assembly. However, the trade-off is acute fragility: a single port strike or extreme weather event can halt an entire factory line within days. Accordingly, many multinational firms now keep modest buffer stocks for critical semiconductors.',
+      q: 'What major vulnerability of just-in-time manufacturing does the speaker highlight?',
+      ko: '강연자가 지적하는 적시생산(Just-in-Time) 방식의 가장 큰 취약점은?',
+      opts: [
+        'Minor supply disruptions can rapidly halt entire production lines',
+        'Factories are forced to rent oversized warehouses permanently',
+        'Workers have too much spare inventory to sort each morning',
+        'Components become outdated before they leave the supplier'
+      ],
+      a: 0,
+      why: 'However, the trade-off is 뒤에 항만 파업이나 기상 이변 하나로 며칠 만에 전체 생산라인이 멈출 수 있는 취약성(acute fragility)을 지적해요.'
+    },
+    {
+      id: 'lec13',
+      title: 'Mathematics · Survivorship Bias',
+      signposts: ['Yet the mathematician realised', 'Similarly'],
+      script: 'During the Second World War, military engineers examined returning bombers and initially planned to add armour where bullet holes clustered on the wings. Yet the mathematician Abraham Wald realised those planes had survived; the missing data lay in aircraft hit in the engines that never made it home. Similarly, business studies that inspect only successful startups systematically underestimate failure risk.',
+      q: 'Why did Abraham Wald advise reinforcing areas with the fewest bullet holes on returning planes?',
+      ko: '에이브러햄 발트가 귀환한 폭격기에서 총탄 자국이 가장 적은 부위를 보강하라고 조언한 이유는?',
+      opts: [
+        'Those areas were made of cheaper aluminium than the wings',
+        'Aircraft struck in those vital areas had crashed and were missing from the sample',
+        'Enemy pilots deliberately avoided aiming at the engines',
+        'Adding armour to the wings violated international aviation rules'
+      ],
+      a: 1,
+      why: '엔진 등 치명적 부위에 맞은 비행기는 아예 귀환하지 못해 데이터에서 누락됐기 때문(never made it home)이라고 설명해요.'
+    },
+    {
+      id: 'lec14',
+      title: 'Urban Studies · Induced Traffic Demand',
+      signposts: ['Within a few years', 'Hence'],
+      script: 'Expanding congested motorways from four lanes to six seems like an intuitive cure for commuter delays. Within a few years, however, the extra road capacity lowers travel times just enough to entice rail passengers and off-peak drivers back onto the highway, restoring the original bottleneck. Hence, transport economists argue that congestion pricing and frequent rail services outperform road widening.',
+      q: 'What typically happens a few years after a congested motorway is widened?',
+      ko: '혼잡한 고속도로를 확장하고 몇 년이 지나면 보통 어떤 일이 벌어지는가?',
+      opts: [
+        'Rail ticket prices automatically fall by half',
+        'Commuters permanently switch to cycling and walking',
+        'Additional drivers are attracted onto the road, recreating congestion',
+        'Vehicle emissions drop to zero across the metropolitan area'
+      ],
+      a: 2,
+      why: 'Within a few years 뒤에 철도 이용객과 비첨두 시간 운전자가 다시 도로로 유입되어 원래의 병목 현상이 되살아난다(restoring the original bottleneck)고 해요.'
+    },
+    {
+      id: 'lec15',
+      title: 'Education · Retrieval Practice',
+      signposts: ['In reality', 'Consequently'],
+      script: 'Many foundation students prepare for exams by repeatedly highlighting notes and re-reading textbook chapters, which creates a comforting sense of familiarity. In reality, cognitive psychology experiments demonstrate that actively pulling information from memory without looking—known as retrieval practice—produces far stronger long-term retention. Consequently, brief daily self-quizzing outperforms marathon passive review sessions.',
+      q: 'According to cognitive psychology research, why is re-reading notes less effective than self-quizzing?',
+      ko: '인지심리학 연구에 따르면 단순 반복 읽기가 자가 퀴즈보다 덜 효과적인 이유는?',
+      opts: [
+        'Textbooks rarely cover the topics tested in university exams',
+        'Highlighting ink makes printed pages harder to scan quickly',
+        'Self-quizzing takes five times longer than re-reading chapters',
+        'Passive re-reading creates familiarity rather than durable memory retrieval'
+      ],
+      a: 3,
+      why: '반복 읽기는 익숙함의 착각(comforting sense of familiarity)만 줄 뿐, 보지 않고 떠올리는 인출 연습(retrieval practice)이 장기 기억에 훨씬 강하다고 해요.'
+    },
+    {
+      id: 'lec16',
+      title: 'Ethics · Algorithmic Bias in Recruitment',
+      signposts: ['The hidden flaw is', 'To address this'],
+      script: 'Large employers increasingly deploy automated screening software to filter thousands of graduate CVs rapidly. The hidden flaw is that machine-learning models trained on a decade of past hiring decisions can quietly absorb and reproduce historical gender or socioeconomic biases. To address this, independent audits and human oversight remain essential whenever automated tools influence career outcomes.',
+      q: 'How can automated CV screening tools unintentionally perpetuate discrimination?',
+      ko: '자동 이력서 심사 도구가 의도치 않게 차별을 되풀이할 수 있는 경로는?',
+      opts: [
+        'By learning and reproducing biases embedded in historical hiring data',
+        'By deleting all applications submitted in PDF format',
+        'By interviewing candidates strictly in alphabetical order',
+        'By refusing to process applications from UK universities'
+      ],
+      a: 0,
+      why: 'The hidden flaw is 뒤에 과거 10년 치 채용 데이터에 담긴 편향을 모델이 그대로 학습해 재현하기 때문이라고 설명해요.'
     }
   ];
 
@@ -25097,27 +25289,153 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       ]
     };
   }
+  let lastDynLecType = -1;
   function genDynamicLecture() {
     const th = _p(DYN_READ_THEMES);
     const reg = _p(DYN_REGIONS), yr = _r(2022, 2026), pct = _r(18, 48);
-    const sgn = _p(['Crucially', 'However', 'In contrast', 'Turning now to the key limitation']);
-    const script = `Good morning everyone. Today's seminar examines ${th.subj} in ${th.sector}. A ${yr} study in ${reg} demonstrated improvements of around ${pct} percent in ${th.metric}. ${sgn}, researchers warn that ${th.barrier} still slows down nationwide implementation. Therefore, experts advocate ${th.policy} as the most practical next step.`;
-    const rawOpts = [
+    // Pick one of 6 distinct academic question types without repeating the previous type
+    const types = [0, 1, 2, 3, 4, 5].filter(t => t !== lastDynLecType);
+    const kind = _p(types);
+    lastDynLecType = kind;
+
+    if (kind === 0) {
+      // Type 0: Expert Policy Recommendation
+      const sgn = _p(['Therefore', 'To address this gap', 'Accordingly', 'For this reason']);
+      const script = `Welcome to today's seminar on ${th.subj} in ${th.sector}. While a ${yr} evaluation in ${reg} recorded a ${pct} percent gain in ${th.metric}, outcomes remained uneven across smaller institutions because of ${th.barrier}. ${sgn}, policy analysts strongly recommend ${th.policy} to ensure sustainable, equitable progress.`;
+      const sh = shuffle([
+        { t: th.policy.charAt(0).toUpperCase() + th.policy.slice(1), r: true },
+        { t: `Suspending all ${th.sector} programmes in ${reg} until ${yr + 3}`, r: false },
+        { t: `Replacing ${th.metric} benchmarks with voluntary self-reports`, r: false },
+        { t: `Cutting public investment by ${pct}% across smaller institutions`, r: false }
+      ]);
+      return {
+        title: `♾ 랜덤 강의 · 정책 권고 (${th.topic})`,
+        script,
+        signposts: ['While', sgn],
+        q: `What practical measure do policy analysts recommend for ${th.subj}?`,
+        ko: `정책 분석가들이 ${th.subj}의 지속 가능한 발전을 위해 권고하는 핵심 방안은?`,
+        opts: sh.map(x => x.t),
+        a: sh.findIndex(x => x.r),
+        why: `신호어 '${sgn}' 뒤에 전문가들이 '${th.policy}'를 권고한다고 명시돼 있어요.`
+      };
+    }
+
+    if (kind === 1) {
+      // Type 1: Empirical Gain & Measured Outcome
+      const sgn = _p(['Specifically', 'Notably', 'In particular', 'Most strikingly']);
+      const script = `In this lecture, we review longitudinal evidence on ${th.subj} across ${reg}. ${sgn}, institutions that piloted reforms in ${yr} achieved an average ${pct} percent improvement in ${th.metric}. Although ${th.barrier} still requires attention, these findings confirm that targeted intervention yields measurable benefits in ${th.sector}.`;
+      const sh = shuffle([
+        { t: `A ${pct}% improvement in ${th.metric}`, r: true },
+        { t: `Complete elimination of ${th.barrier} within six months`, r: false },
+        { t: `A ${pct}% reduction in ${th.sector} staffing levels`, r: false },
+        { t: `Mandatory adoption of ${th.policy} in every region`, r: false }
+      ]);
+      return {
+        title: `♾ 랜덤 강의 · 실증 성과 (${th.topic})`,
+        script,
+        signposts: [sgn, 'Although'],
+        q: `What measurable outcome was reported by the ${yr} pilot studies in ${reg}?`,
+        ko: `${yr}년 ${reg} 시범 연구에서 보고된 구체적인 측정 성과는 무엇인가?`,
+        opts: sh.map(x => x.t),
+        a: sh.findIndex(x => x.r),
+        why: `신호어 '${sgn}' 뒤에 '${th.metric}' 지표가 평균 ${pct}% 개선됐다고 나와요.`
+      };
+    }
+
+    if (kind === 2) {
+      // Type 2: Methodology / Sample Limitation
+      const methodFlaw = _p([
+        { en: 'the dataset relied mainly on large urban institutions and excluded rural sites', ko: '데이터가 대도시 기관 위주라 지방·농촌 사례가 빠졌기 때문' },
+        { en: 'participants were tracked for only nine months rather than across multiple years', ko: '추적 기간이 9개월에 불과해 장기 효과를 확인하지 못했기 때문' },
+        { en: 'the findings depended heavily on voluntary self-reported questionnaires', ko: '객관적 측정 대신 자발적 자가 설문에 크게 의존했기 때문' }
+      ]);
+      const sgn = _p(['However, a methodological caveat is that', 'Yet researchers caution that', 'Crucially, critics point out that']);
+      const script = `Recent headlines celebrated a ${yr} report from ${reg} showing a ${pct} percent rise in ${th.metric} linked to ${th.subj}. ${sgn} ${methodFlaw.en}. Consequently, scholars advise treating the headline figure as preliminary until broader peer-reviewed trials confirm it.`;
+      const sh = shuffle([
+        { t: methodFlaw.en.charAt(0).toUpperCase() + methodFlaw.en.slice(1), r: true },
+        { t: `The ${yr} report failed to mention ${th.subj} at all`, r: false },
+        { t: `No improvement in ${th.metric} was observed in ${reg}`, r: false },
+        { t: `Journal editors refused to allow ${th.policy} to be discussed`, r: false }
+      ]);
+      return {
+        title: `♾ 랜덤 강의 · 연구 한계 (${th.topic})`,
+        script,
+        signposts: [sgn, 'Consequently'],
+        q: `Why do scholars advise treating the ${yr} headline figure as preliminary?`,
+        ko: `학자들이 ${yr}년 연구의 수치 결과를 아직 예비 결과로 신중히 봐야 한다고 조언하는 이유는?`,
+        opts: sh.map(x => x.t),
+        a: sh.findIndex(x => x.r),
+        why: `'${sgn}' 뒤에 ${methodFlaw.ko}이라고 연구 방법론의 한계를 짚어줘요.`
+      };
+    }
+
+    if (kind === 3) {
+      // Type 3: Unintended Side Effect / Trade-off
+      const sideEff = _p([
+        { en: 'smaller providers struggled with steep compliance and maintenance overheads', ko: '소규모 기관들이 높은 규정 준수·유지 비용 부담을 겪었다' },
+        { en: 'regional disparities widened between well-funded hubs and peripheral areas', ko: '예산이 넉넉한 거점과 주변 지역 간 격차가 오히려 벌어졌다' },
+        { en: 'staff reported acute workload fatigue during the rapid transition phase', ko: '급격한 전환 과정에서 실무진의 업무 피로가 크게 누적됐다' }
+      ]);
+      const sgn = _p(['An unintended consequence, however, was that', 'Yet an overlooked trade-off emerged:', 'Unexpectedly, follow-up audits revealed that']);
+      const script = `Policymakers in ${reg} rapidly expanded ${th.subj} across ${th.sector} in ${yr}, lifting ${th.metric} by nearly ${pct} percent. ${sgn} ${sideEff.en}. To balance efficiency with fairness, newer frameworks now pair rollout targets with ${th.policy}.`;
+      const sh = shuffle([
+        { t: sideEff.en.charAt(0).toUpperCase() + sideEff.en.slice(1), r: true },
+        { t: `Average ${th.metric} fell by ${pct}% immediately after rollout`, r: false },
+        { t: `All ${th.sector} funding in ${reg} was cancelled permanently`, r: false },
+        { t: `Researchers stopped tracking ${th.subj} after ${yr}`, r: false }
+      ]);
+      return {
+        title: `♾ 랜덤 강의 · 의도치 않은 부작용 (${th.topic})`,
+        script,
+        signposts: [sgn, 'To balance'],
+        q: `What unintended side effect emerged after the rapid expansion in ${reg}?`,
+        ko: `${reg}에서 정책을 빠르게 확대한 뒤 나타난 의도치 않은 부작용은?`,
+        opts: sh.map(x => x.t),
+        a: sh.findIndex(x => x.r),
+        why: `'${sgn}' 뒤에 ${sideEff.ko}는 부작용이 언급됐어요.`
+      };
+    }
+
+    if (kind === 4) {
+      // Type 4: Contrasting Two Implementation Approaches
+      const sgn = _p(['In contrast', 'By comparison', 'On the other hand']);
+      const script = `Two competing strategies have shaped ${th.subj} in ${th.sector}. Uniform top-down mandates often trigger resistance when local teams face ${th.barrier}. ${sgn}, phased regional pilots coupled with ${th.policy} allowed organisations in ${reg} to adapt gradually and raise ${th.metric} by ${pct} percent. Therefore, the lecturer favours incremental trials over sudden nationwide decrees.`;
+      const sh = shuffle([
+        { t: 'Phased pilots let local organisations adapt gradually and raise performance', r: true },
+        { t: 'Top-down mandates completely eliminated all local barriers overnight', r: false },
+        { t: `Phased trials require zero funding in ${reg}`, r: false },
+        { t: `Incremental rollouts avoid measuring ${th.metric} altogether`, r: false }
+      ]);
+      return {
+        title: `♾ 랜덤 강의 · 접근법 대조 (${th.topic})`,
+        script,
+        signposts: [sgn, 'Therefore'],
+        q: `Why does the lecturer favour phased regional pilots over sudden top-down mandates?`,
+        ko: `강연자가 일괄 하향식 지시보다 단계적 시범 도입을 선호하는 이유는?`,
+        opts: sh.map(x => x.t),
+        a: sh.findIndex(x => x.r),
+        why: `'${sgn}' 뒤에 단계적 시범 도입이 현장 조직의 점진적 적응과 성과 향상을 가능하게 했다고 대조해 설명해요.`
+      };
+    }
+
+    // Type 5: Core Structural Barrier (only 1/6 of the time!)
+    const sgn = _p(['Crucially', 'However', 'Turning now to the primary bottleneck']);
+    const script = `Today's seminar examines ${th.subj} in ${th.sector}. A ${yr} study in ${reg} demonstrated improvements of around ${pct} percent in ${th.metric}. ${sgn}, researchers warn that ${th.barrier} remains the main structural obstacle to wider adoption. Therefore, experts advocate ${th.policy} as the most practical next step.`;
+    const sh = shuffle([
       { t: th.barrier.charAt(0).toUpperCase() + th.barrier.slice(1), r: true },
       { t: `A ${pct}% drop in university research funding`, r: false },
       { t: `Strict bans on ${th.policy} in ${reg}`, r: false },
       { t: `Lack of measurable results in ${yr}`, r: false }
-    ];
-    const sh = shuffle(rawOpts);
+    ]);
     return {
-      title: `♾ 랜덤 강의 · ${th.topic}`,
+      title: `♾ 랜덤 강의 · 구조적 장벽 (${th.topic})`,
       script,
       signposts: [sgn, 'Therefore'],
-      q: `According to the lecturer, what still slows down nationwide implementation of ${th.subj}?`,
-      ko: `강연자에 따르면 ${th.subj}의 전국적 도입을 여전히 늦추는 요인은 무엇인가?`,
+      q: `According to the lecturer, what remains the main structural obstacle to wider adoption of ${th.subj}?`,
+      ko: `강연자에 따르면 ${th.subj} 확산의 가장 큰 구조적 장벽은 무엇인가?`,
       opts: sh.map(x => x.t),
       a: sh.findIndex(x => x.r),
-      why: `신호어 '${sgn}' 바로 뒤에 '${th.barrier}'가 핵심 한계로 제시됐어요.`
+      why: `신호어 '${sgn}' 바로 뒤에 '${th.barrier}'가 핵심 장벽으로 제시됐어요.`
     };
   }
 
