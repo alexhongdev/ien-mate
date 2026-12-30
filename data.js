@@ -25795,19 +25795,24 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     startKanTimer(renderFn);
     renderFn();
   }
+  /* IEN_SAFE10_V1 */
   function kanMiniBar() {
     const done = getKanDone(), goal = getKanGoal();
     const isRest = kanTmr.phase === 'rest';
-    return `<div class="eng-card" style="padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:4px">
+    const lbl = isRest ? '☕ 5분 휴식' : kanTmr.sprint5 ? (kanTmr.running ? '⚡ 5분 워밍업 중' : '⏸ 워밍업 일시정지') : (kanTmr.running ? '🍅 25분 집중 중' : '⏸ 일시정지됨');
+    return `<div class="eng-card" style="width:100%;padding:8px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0;box-shadow:0 2px 10px rgba(0,0,0,.07)">
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-        <span class="eng-tag ${isRest ? 'eap' : 'ielts'}">${isRest ? '☕ 5분 휴식' : kanTmr.running ? '🍅 자동 집중 중' : '⏸ 일시정지됨'}</span>
-        <b id="eng-kanmini" style="font-variant-numeric:tabular-nums;font-size:15px">${fmtT(kanTmr.leftSec)}</b>
-        <span class="sm mu">오늘 ${done}/${goal}칸 · 나가면 자동 일시정지·저장</span>
+        <span class="eng-tag ${isRest ? 'eap' : 'ielts'}">${lbl}</span>
+        <b id="eng-kanmini" style="font-variant-numeric:tabular-nums;font-size:16px">${fmtT(kanTmr.leftSec)}</b>
+        <span class="sm mu">오늘 ${done}/${goal}칸</span>
       </div>
       <div class="row" style="gap:6px">
         <button type="button" class="b s" data-a="eng" data-v="kantoggle">${kanTmr.running ? '⏸ 잠시 멈춤' : '▶ 이어서 측정'}</button>
       </div>
     </div>`;
+  }
+  function kanStickyWrap() {
+    return `<div class="w mxh" style="z-index:8;padding:6px max(4vw,16px);margin-bottom:6px">${kanMiniBar()}</div>`;
   }
   if (typeof document !== 'undefined' && !window._ENG_VIS_HOOK) {
     window._ENG_VIS_HOOK = 1;
@@ -28154,26 +28159,26 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
 
   function view() {
     ST = activeState();
-    const _b = ST.mode === 'home' ? kanNudgeBanner() : (['drill','read','write','listen','speak','awl','wrong','mywords','para_sim'].includes(ST.mode) ? `<div class="w" style="margin-bottom:6px">${kanMiniBar()}</div>` : '');
+    const _b = ST.mode === 'home' ? kanNudgeBanner() : kanStickyWrap();
     if (ST.mode === 'drill') return _b + renderDrill();
     if (ST.mode === 'read') return _b + renderReading();
     if (ST.mode === 'write') return _b + renderWriting();
     if (ST.mode === 'listen') return _b + renderListening();
     if (ST.mode === 'speak') return _b + renderSpeaking();
     if (ST.mode === 'awl') return _b + renderAwl();
-    if (ST.mode === 'goal') return renderGoal();
+    if (ST.mode === 'goal') return _b + renderGoal();
     if (ST.mode === 'para_sim') return _b + renderParaSim();
-    if (ST.mode === 'mock') return renderMock();
+    if (ST.mode === 'mock') return _b + renderMock();
     if (ST.mode === 'wrong') return _b + renderWrong();
-    if (ST.mode === 'cite') return renderCite();
-    if (ST.mode === 'phrases') return renderPhrases();
-    if (ST.mode === 'calc') return renderCalc();
-    if (ST.mode === 'outline') return renderOutline();
-    if (ST.mode === 'dict') return renderDict();
-    if (ST.mode === 'mockhub') return renderMockHub();
-    if (ST.mode === 'fullmock') return renderFullMock();
-    if (ST.mode === 'pres') return renderPres();
-    if (ST.mode === 'vgexam') return renderVgExam();
+    if (ST.mode === 'cite') return _b + renderCite();
+    if (ST.mode === 'phrases') return _b + renderPhrases();
+    if (ST.mode === 'calc') return _b + renderCalc();
+    if (ST.mode === 'outline') return _b + renderOutline();
+    if (ST.mode === 'dict') return _b + renderDict();
+    if (ST.mode === 'mockhub') return _b + renderMockHub();
+    if (ST.mode === 'fullmock') return _b + renderFullMock();
+    if (ST.mode === 'pres') return _b + renderPres();
+    if (ST.mode === 'vgexam') return _b + renderVgExam();
     if (ST.mode === 'mywords') return _b + renderMyWords();
     return _b + renderHome();
   }
@@ -28764,9 +28769,9 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     return (curMode === 'fullmock' && !!fullMock) || (curMode === 'mock' && !!mockSes) || (curMode === 'vgexam' && !!vgSes && vgSes.fromMock);
   }
   function mockView() {
-    if (curMode === 'fullmock' && fullMock) return renderFullMock();
-    if (curMode === 'mock' && mockSes) return renderMock().replace('data-a="enghome">← 영어 홈<', 'data-a="engmxback">← 모의고사 목록<');
-    if (curMode === 'vgexam' && vgSes && vgSes.fromMock) return renderVgExam();
+    if (curMode === 'fullmock' && fullMock) return kanStickyWrap() + renderFullMock();
+    if (curMode === 'mock' && mockSes) return kanStickyWrap() + renderMock().replace('data-a="enghome">← 영어 홈<', 'data-a="engmxback">← 모의고사 목록<');
+    if (curMode === 'vgexam' && vgSes && vgSes.fromMock) return kanStickyWrap() + renderVgExam();
     return '';
   }
   function mockSection() {
