@@ -238,6 +238,12 @@ body:not(.rdy){background:#1d2b4f}body:not(.rdy)>#app,body:not(.rdy)>footer{visi
 .rp-ai>div{flex:1 1 220px}
 .rp-sigs{display:grid;gap:8px}
 .rp-sig{display:grid;grid-template-columns:6.8em minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14.5px}
+.rp-range{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:8px;background:var(--tint);font-size:13.5px;font-weight:600}
+.rp-conf{display:grid;gap:10px;padding:14px 16px;border-radius:12px;background:var(--tint)}
+.rp-chks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:8px}
+.rp-chk{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 10px;border-radius:9px;background:var(--land);border:1px solid var(--line);font-size:13.5px}
+.rp-chk.ok{border-color:color-mix(in srgb,var(--c,var(--pri)) 45%,var(--line))}
+.rp-warn{padding:10px 13px;border-radius:10px;background:light-dark(#fdf0cf,#3d3315);color:light-dark(#6b4f00,#f2d27c);font-size:13.5px}
 </style>
 <div id="ld" role="status"><div><img src="icon.svg" alt="" width="84" height="84"><b>IEN Mate</b><span class="ldc" aria-hidden="true"><i></i><i></i><i></i></span><p id="ldt"><span class="vh0">불러오는 중</span></p></div></div>
 <script>
@@ -253,6 +259,6 @@ body:not(.rdy){background:#1d2b4f}body:not(.rdy)>#app,body:not(.rdy)>footer{visi
 <script>window.IEN_PUSH = 'https://ien-mate.algak809.workers.dev';
 window.IEN_FB = { apiKey: 'AIzaSyCqtWuejvQ5fBoJHH47FMc65pDFlmTsPgk', authDomain: 'ien-mate-ee413.firebaseapp.com', projectId: 'ien-mate-ee413', storageBucket: 'ien-mate-ee413.firebasestorage.app', messagingSenderId: '300007042276', appId: '1:300007042276:web:86423cd9d877b92550d0f1' };</script>
 <script src="data.js?v=8115c717"></script>
-<script src="app.js?v=3a8e3a7a"></script>
+<script src="app.js?v=dfbda013"></script>
 </body>
 </html>

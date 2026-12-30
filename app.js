@@ -3759,7 +3759,7 @@ const DEVACT = {
   devrep() {
     if (!S.cfg) { S.cfg = { subs: SK.slice(), cur: {}, tar: {}, adj: {}, ex: {}, deg: 'none', sem: 1 }; useSubs(); }
     S.born = day(-35);
-    S.mxh = []; S.tests = []; S.snaps = []; S.wrong = {}; S.hl = {};
+    S.mxh = []; S.tests = []; S.snaps = []; S.wrong = {}; S.hl = {}; S.pp = [];
     const profiles = [
       { cur: 'C', tar: 'A*', curve: [53, 58, 63, 68, 72], mock: [54, 64, 73], hand: [58, 70] },
       { cur: 'D', tar: 'A',  curve: [45, 51, 56, 61, 65], mock: [48, 59, 66], hand: [52, 65] },
@@ -3807,6 +3807,8 @@ const DEVACT = {
       });
       S.tests.push({ d: day(-16), s, n: 10, r: Math.round(pf.mock[0] / 10) });
       S.tests.push({ d: day(-5), s, n: 10, r: Math.round(pf.mock[2] / 10) });
+      // Sample Past Paper (실제 기출 1회)
+      S.pp.push({ id: 'devpp-' + s, s, n: '2025 Past Paper 1 (예시)', d: day(-4), done: day(-4), qs: [{ n: '1', m: 20, g: Math.round(20 * pf.mock[2] / 100), u: U[0]?.id || '', c: '', ok: 1 }, { n: '2', m: 20, g: Math.round(20 * (pf.mock[2] - 4) / 100), u: U[1]?.id || '', c: '', ok: 0 }] });
       // Hand-written exams
       const hids = HQK().filter(id => HQ[id].s === s).slice(0, 2);
       hids.forEach((id, hi) => {
@@ -3909,9 +3911,14 @@ const repFamNm = s => repFam(s) === 'math' ? '수학' : repFam(s) === 'sci' ? '�
 function repCalc(s) {
   const c = S.cfg || { cur: {}, tar: {} };
   const cur = c.cur[s] || 'C', tar = c.tar[s] || 'A', startPct = GR_MID[cur] ?? 55;
+  const fam = repFam(s);
   const U = UNITS.filter(u => u.s === s && u.sem);
   const doneU = U.filter(okd), progU = U.filter(u => !okd(u) && S.units[u.id]);
   const unitComp = U.length ? Math.round((doneU.length + progU.length * 0.45) / U.length * 100) : 0;
+  const covPct = U.length ? Math.round((doneU.length + progU.length) / U.length * 100) : 0;
+  const todayMs = new Date(day() + 'T00:00').getTime();
+  const ageDays = d => !d ? 30 : Math.max(0, Math.round((todayMs - new Date(d + 'T00:00').getTime()) / 864e5));
+  const decay = d => { const a = ageDays(d); return a <= 14 ? 1 : a <= 30 ? 0.75 : 0.5; };
 
   // Accuracy & wrong traps
   let qTot = 0, qRight = 0;
@@ -3927,33 +3934,39 @@ function repCalc(s) {
   const traps = unitStats.filter(x => x.wc > 0 || (x.tot >= 2 && x.acc < 70))
     .sort((a, b) => (b.wc - a.wc) || ((a.acc ?? 100) - (b.acc ?? 100))).slice(0, 3);
 
-  // Mock exams (S.mxh + S.tests)
+  // Mock exams (S.mxh + S.tests) with time-decay
   const mocks = [];
-  for (const x of (S.mxh || [])) if (x.s === s && x.m > 0) mocks.push({ d: x.d || day(), p: Math.round(x.g / x.m * 100), w: 2, label: '모의고사' });
+  for (const x of (S.mxh || [])) if (x.s === s && x.m > 0) mocks.push({ d: x.d || day(), p: Math.round(x.g / x.m * 100), w: 2.2, label: '모의고사' });
   for (const x of (S.tests || [])) if (x.s === s && x.n > 0) mocks.push({ d: x.d || day(), p: Math.round(x.r / x.n * 100), w: 1, label: '짧은 모의시험' });
   mocks.sort((a, b) => a.d.localeCompare(b.d));
   let mockPct = null;
   if (mocks.length) {
     let ws = 0, wt = 0;
-    mocks.forEach((m, i) => { const w = m.w * (1 + i * 0.25); ws += m.p * w; wt += w; });
+    mocks.forEach((m, i) => { const w = m.w * decay(m.d) * (1 + i * 0.2); ws += m.p * w; wt += w; });
     mockPct = Math.round(ws / wt);
   }
 
-  // Hand-written exams (S.hq) & Past Papers (S.pp)
+  // Hand-written exams (S.hq) & Real Past Papers (S.pp, higher weight!) with time-decay
   const hands = [];
+  let ppN = 0;
   for (const id of HQK()) {
     if (HQ[id].s !== s || !S.hq[id] || !S.hq[id].h?.length) continue;
     const M = Math.max(1, hsum(HQ[id]));
-    for (const [d, sc] of S.hq[id].h) hands.push({ id, t: HQ[id].t, d, p: Math.round(sc / M * 100), sc, M });
+    for (const [d, sc] of S.hq[id].h) hands.push({ id, t: HQ[id].t, d, p: Math.round(sc / M * 100), sc, M, w: 1.2, isPP: 0 });
   }
   for (const pp of (S.pp || [])) {
     if (pp.s !== s || !pp.qs?.length) continue;
     const fm = pp.qs.filter(full);
     const M = fm.reduce((a, q) => a + q.m, 0), G = fm.reduce((a, q) => a + (+q.g || 0), 0);
-    if (M > 0) hands.push({ id: '', t: pp.n || '기출', d: pp.d || day(), p: Math.round(G / M * 100), sc: G, M });
+    if (M > 0) { ppN++; hands.push({ id: '', t: pp.n || '실제 기출', d: pp.d || day(), p: Math.round(G / M * 100), sc: G, M, w: 2.0, isPP: 1 }); }
   }
   hands.sort((a, b) => a.d.localeCompare(b.d));
-  const handPct = hands.length ? Math.round(hands.reduce((a, x) => a + x.p, 0) / hands.length) : null;
+  let handPct = null;
+  if (hands.length) {
+    let ws = 0, wt = 0;
+    hands.forEach((h, i) => { const w = h.w * decay(h.d) * (1 + i * 0.15); ws += h.p * w; wt += w; });
+    handPct = Math.round(ws / wt);
+  }
   const handMissN = Object.keys(S.hl || {}).filter(k => { const id = k.split('.')[0]; return HQ[id] && HQ[id].s === s; }).length;
 
   // SRS Cards (vocab + graphs + sentences)
@@ -3999,42 +4012,91 @@ function repCalc(s) {
   }
   const wrPct = wrCkN ? Math.round(wrCkSum / wrCkN) : (ess.length && wrDone ? Math.round(wrDone / ess.length * 100) : null);
 
-  // Unit & Accuracy combined signal (scaled smoothly so partial completion + high accuracy works fairly)
+  // Combine Hand/PP + Writing for Social/Science coursework reflection
+  const descPct = (fam === 'soc' && wrPct != null && handPct != null) ? Math.round(handPct * 0.65 + wrPct * 0.35)
+    : (fam === 'soc' && handPct == null && wrPct != null) ? wrPct : handPct;
+
+  // Subject-specific NCUK-aligned weights
+  const W = fam === 'math'
+    ? { m: 0.45, h: 0.30, u: 0.15, s: 0.10, lbl: '수학 NCUK 시험 비중 (모의고사 45% · 손풀이/기출 30% · 단원/정답률 15% · 복습 10%)' }
+    : fam === 'sci'
+      ? { m: 0.35, h: 0.30, u: 0.20, s: 0.15, lbl: '과학 NCUK 평가 비중 (모의고사 35% · 손풀이/기출 30% · 단원/정답률 20% · 용어/복습 15%)' }
+      : { m: 0.30, h: 0.35, u: 0.20, s: 0.15, lbl: '사회 NCUK 평가 비중 (모의고사 30% · 서술형/쓰기/기출 35% · 단원/그래프 20% · 복습 15%)' };
+
   const unitSig = (accPct != null || doneU.length + progU.length > 0)
     ? Math.round((accPct != null ? accPct * 0.65 : startPct * 0.65) + Math.min(100, unitComp * 0.8 + 20) * 0.35)
     : null;
 
-  // Weighted prediction (Mock 40%, Hand 25%, Unit/Acc 20%, SRS 15%)
   const sigs = [];
-  if (mockPct != null) sigs.push({ k: '모의고사', p: mockPct, w: 0.40 });
-  if (handPct != null) sigs.push({ k: '손풀이·기출', p: handPct, w: 0.25 });
-  if (unitSig != null) sigs.push({ k: '단원·정답률', p: unitSig, w: 0.20 });
-  if (srsPct != null) sigs.push({ k: '복습 유지율', p: srsPct, w: 0.15 });
+  if (mockPct != null) sigs.push({ k: '모의고사', p: mockPct, w: W.m });
+  if (descPct != null) sigs.push({ k: fam === 'soc' ? '서술형·쓰기' : '손풀이·기출', p: descPct, w: W.h });
+  if (unitSig != null) sigs.push({ k: '단원·정답률', p: unitSig, w: W.u });
+  if (srsPct != null) sigs.push({ k: '복습 유지율', p: srsPct, w: W.s });
 
   const examN = mocks.length + hands.length;
   let predPct = startPct;
   if (sigs.length) {
     const wSum = sigs.reduce((a, x) => a + x.w, 0);
     const raw = sigs.reduce((a, x) => a + x.p * x.w, 0) / wSum;
-    // Evidence factor: smoothly blends from starting grade into real performance as evidence grows
-    const ev = Math.min(1, examN * 0.32 + (doneU.length + progU.length) * 0.12 + (qTot >= 10 ? 0.25 : qTot * 0.02));
+    const ev = Math.min(1, examN * 0.30 + ppN * 0.20 + (doneU.length + progU.length) * 0.10 + (qTot >= 10 ? 0.22 : qTot * 0.02));
     predPct = Math.round(startPct * (1 - ev) + raw * ev);
   }
   predPct = Math.max(10, Math.min(98, predPct));
   const predGr = band(predPct);
 
-  // Reliability tier: 0=초기 추정, 1=참고용, 2=실전 근접
-  const rel = (examN >= 3 && (doneU.length + progU.length) >= Math.max(3, Math.ceil(U.length * 0.35))) ? 2
-    : (examN >= 1 || doneU.length + progU.length >= 3 || qTot >= 15) ? 1 : 0;
+  // Recency check (most recent mock/hand/pp date)
+  const allExams = mocks.map(x => ({ d: x.d, p: x.p })).concat(hands.map(x => ({ d: x.d, p: x.p }))).sort((a, b) => a.d.localeCompare(b.d));
+  const lastExamAge = allExams.length ? ageDays(allExams[allExams.length - 1].d) : 999;
+  const freshExam = lastExamAge <= 14;
+
+  // Score consistency (volatility / std dev across recent exams)
+  let vol = null;
+  if (allExams.length >= 2) {
+    const rec = allExams.slice(-6).map(x => x.p);
+    const avg = rec.reduce((a, b) => a + b, 0) / rec.length;
+    vol = Math.round(Math.sqrt(rec.reduce((a, b) => a + (b - avg) ** 2, 0) / rec.length));
+  }
+  const volTxt = vol == null ? '측정 전' : vol <= 5 ? `안정적 (±${vol}%p)` : vol <= 10 ? `보통 (±${vol}%p)` : `기복 큼 (±${vol}%p)`;
+
+  // 4-Pillar Reliability Score (0-100%)
+  const pMock = Math.min(30, mocks.length * 10);
+  const pHand = Math.min(25, hands.length * 9 + ppN * 6);
+  const pCov = Math.min(30, Math.round(covPct * 0.5));
+  const pFresh = freshExam ? 15 : allExams.length ? (lastExamAge <= 30 ? 7 : 0) : 0;
+  let relScore = Math.min(100, pMock + pHand + pCov + pFresh);
+  // Coverage guard: if syllabus coverage < 30%, cap reliability at 58%
+  if (covPct < 30) relScore = Math.min(relScore, 58);
+
+  const rel = relScore >= 75 ? 2 : relScore >= 40 ? 1 : 0;
   const relTxt = ['초기 추정', '참고용', '실전 근접'][rel];
 
-  const giCur = GR.indexOf(cur), giPred = GR.indexOf(predGr), giTar = GR.indexOf(tar);
+  // Uncertainty margin (±%p) based on reliability & consistency
+  const baseMargin = Math.round(11 - relScore * 0.085);
+  const margin = Math.max(2, Math.min(12, baseMargin + (vol != null && vol > 8 ? 2 : 0)));
+  const lowPct = Math.max(10, predPct - margin), highPct = Math.min(98, predPct + margin);
+  const lowGr = band(lowPct), highGr = band(highPct);
+  const rangeTxt = lowGr === highGr ? `안정적 ${predGr}` : `${lowGr}~${highGr} 구간`;
+
+  const relChecks = [
+    { k: '모의고사 (3회+)', ok: mocks.length >= 3, v: `${mocks.length}회` },
+    { k: '손풀이·기출 (3회+)', ok: hands.length >= 3, v: `${hands.length}회${ppN ? ` (기출 ${ppN})` : ''}` },
+    { k: '범위 진도 (50%+)', ok: covPct >= 50, v: `${covPct}%` },
+    { k: '최근 14일 실전', ok: freshExam, v: allExams.length ? (freshExam ? `${lastExamAge}일 전` : `${lastExamAge}일 전 (오래됨)`) : '없음' }
+  ];
+  const warns = [];
+  if (covPct < 30) warns.push(`아직 전체 단원의 ${covPct}%만 다뤘어요. 안 배운 범위 때문에 실제 시험과 차이가 클 수 있어요.`);
+  if (allExams.length && !freshExam) warns.push(`최근 실전 시험 기록이 ${lastExamAge}일 전이라 신뢰도가 낮아졌어요. 모의고사나 손풀이를 1회 더 보면 정확해져요.`);
+  if (vol != null && vol > 10) warns.push(`최근 시험 점수 기복(±${vol}%p)이 커요. 취약 단원을 잡으면 예상 범위가 훨씬 좁아져요.`);
+
+  const giCur = GR.indexOf(cur), giPred = GR.indexOf(predGr);
   const deltaGr = giPred - giCur, deltaPct = predPct - startPct;
   const nextGr = giPred < GR.length - 1 ? GR[giPred + 1] : null;
   const gapPct = nextGr ? Math.max(1, GR_CUT[nextGr] - predPct) : 0;
 
   return {
-    s, cur, tar, startPct, predPct, predGr, rel, relTxt, deltaGr, deltaPct, nextGr, gapPct,
+    s, cur, tar, startPct, predPct, predGr, rel, relTxt, relScore, margin, lowPct, highPct, lowGr, highGr, rangeTxt,
+    vol, volTxt, covPct, ppN, freshExam, lastExamAge, relChecks, warns, weightLbl: W.lbl,
+    deltaGr, deltaPct, nextGr, gapPct,
     U, doneU, progU, unitComp, unitStats, traps, qTot, qRight, accPct,
     mocks, mockPct, hands, handPct, handMissN,
     cTot, cOk, srsPct, vTot, vOk, vocabPct, weakVocab: weakVocab.slice(0, 5),
@@ -4042,7 +4104,6 @@ function repCalc(s) {
     ess, wrDone, wrPct, sigs, examN
   };
 }
-
 function snapRec(s, why) {
   if (!S.cfg || !SK.includes(s)) return;
   const r = repCalc(s), d = day();
@@ -4224,7 +4285,7 @@ function repCard() {
       <button class="b p" data-a="go" data-v="report">리포트 열기</button>
     </div>
     <div class="rp-mini">${rs.map(r => `<div class="rp-mi ${r.s}">
-      <div class="row" style="justify-content:space-between;gap:6px"><span class="nm sm">${nmW(r.s)}</span><span class="rp-rel r${r.rel}">${r.relTxt}</span></div>
+      <div class="row" style="justify-content:space-between;gap:6px"><span class="nm sm">${nmW(r.s)}</span><span class="rp-rel r${r.rel}">${r.relTxt} ${r.relScore}%</span></div>
       <b class="tn">${r.cur} → ${r.predGr} <span class="sm mu" style="font-weight:500">(${r.predPct}%)</span></b>
       <span class="sm mu">목표 ${r.tar} · ${r.deltaPct > 0 ? `+${r.deltaPct}%p 성장` : r.deltaPct < 0 ? `${r.deltaPct}%p` : '출발선 유지'}</span>
     </div>`).join('')}</div>
@@ -4256,7 +4317,7 @@ function repView() {
         </div>
         <div class="rp-kpis">
           ${rs.map(r => `<div class="rp-kpi ${r.s}">
-            <div class="row" style="justify-content:space-between"><span class="nm sm">${nmW(r.s)}</span><span class="rp-rel r${r.rel}">${r.relTxt}</span></div>
+            <div class="row" style="justify-content:space-between"><span class="nm sm">${nmW(r.s)}</span><span class="rp-rel r${r.rel}">${r.relTxt} ${r.relScore}%</span></div>
             <b class="tn">${r.predGr} <span class="sm mu" style="font-weight:500">${r.predPct}%</span></b>
             <span class="sm mu">시작 ${r.cur} → 목표 ${r.tar}</span>
           </div>`).join('')}
@@ -4282,7 +4343,7 @@ function repView() {
   return `<section class="w gap ${r.s}" style="gap:24px">
     ${backB()}
     <div class="gap" style="gap:6px">
-      <div class="row" style="justify-content:space-between;gap:8px"><h1><span class="nm">${SUBJECTS[r.s].ko}</span> 리뷰</h1><span class="rp-rel r${r.rel}">신뢰도: ${r.relTxt}</span></div>
+      <div class="row" style="justify-content:space-between;gap:8px"><h1><span class="nm">${SUBJECTS[r.s].ko}</span> 리뷰</h1><span class="rp-rel r${r.rel}">신뢰도 ${r.relScore}% · ${r.relTxt}</span></div>
       <p class="mu">시작 성적 <b>${r.cur}</b>에서 지금까지 얼마나 성장했는지와 현재 예상 등급이에요.</p>
     </div>
     ${tabs}
@@ -4290,7 +4351,8 @@ function repView() {
       <div class="row" style="justify-content:space-between;align-items:flex-end;gap:10px">
         <div>
           <p class="sm mu">현재 예상 NCUK 등급</p>
-          <p style="font-size:40px;font-weight:750;line-height:1.1" class="tn">${r.predGr} <span style="font-size:20px;font-weight:500" class="mu">${r.predPct}%</span></p>
+          <p style="font-size:40px;font-weight:750;line-height:1.1" class="tn">${r.predGr} <span style="font-size:20px;font-weight:500" class="mu">${r.predPct}% ±${r.margin}%p</span></p>
+          <div class="row" style="gap:6px;margin-top:6px"><span class="rp-range">예상 범위: ${r.rangeTxt}</span><span class="rp-range">점수 일관성: ${r.volTxt}</span></div>
         </div>
         <div class="row" style="gap:6px">
           ${r.deltaGr > 0 ? `<span class="rp-up">시작보다 +${r.deltaGr}등급</span>` : r.deltaPct > 0 ? `<span class="rp-up">+${r.deltaPct}%p 성장</span>` : r.deltaPct < 0 ? `<span class="rp-dn">${r.deltaPct}%p</span>` : '<span class="rp-rel r0">시작과 동일</span>'}
@@ -4299,8 +4361,14 @@ function repView() {
       </div>
       <div class="mx-bands" aria-label="NCUK 등급 구간">${bands.map(([gr, cut]) => `<div class="mx-bd${r.predGr === gr ? ' on' : ''}">${gr}<small>${cut}</small></div>`).join('')}</div>
       <div class="rp-sigs">
-        <p class="sm mu">예상 성적 구성 신호 (모의고사 40% · 손풀이 25% · 단원/정답률 20% · 복습 15%)</p>
+        <p class="sm mu">${r.weightLbl}</p>
         ${r.sigs.length ? r.sigs.map(x => `<div class="rp-sig"><span>${x.k}</span><span class="tk"><i style="width:${x.p}%"></i></span><b class="tn">${x.p}%</b></div>`).join('') : '<p class="sm mu">아직 풀이 기록이 없어서 처음 입력한 시작 성적(' + r.cur + ')을 기준으로 보여 드려요.</p>'}
+      </div>
+      <div class="rp-conf">
+        <div class="row" style="justify-content:space-between;gap:8px"><b class="sm">예상 성적 신뢰도 ${r.relScore}% (${r.relTxt})</b><span class="sm mu">4가지 기준이 찰수록 오차(±%p)가 줄어요</span></div>
+        <div class="tk" style="height:8px"><i style="width:${r.relScore}%"></i></div>
+        <div class="rp-chks">${r.relChecks.map(c => `<div class="rp-chk${c.ok ? ' ok' : ''}"><span>${c.ok ? '✓ ' : ''}${c.k}</span><b class="tn">${c.v}</b></div>`).join('')}</div>
+        ${r.warns.map(w => `<div class="rp-warn">⚠️ ${w}</div>`).join('')}
       </div>
     </div>
     <div class="rp-card">
