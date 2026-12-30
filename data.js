@@ -23281,7 +23281,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
 
 })();
 ;
-/* === ENG_UPGRADE_V2: EAP & IELTS Complete + Leave Guard + Tab-Close Reset + Harvard Builder + Phrasebank + Daily Quest === */
+/* === ENG_MASTER_V3: EAP & IELTS Complete + Leave Guard + Tab-Close Reset + Harvard Builder + Phrasebank + Daily Quest === */
 (function () {
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -23543,6 +23543,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   const READING_PASSAGES = [
     {
       id: 'vf',
+      cefr: 'B2',
       title: 'Urban Vertical Farming and Food Security',
       level: 'IELTS Band 6.5–7.5 · EAP',
       paras: [
@@ -23616,6 +23617,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     },
     {
       id: 'slp',
+      cefr: 'B2–C1',
       title: 'The Sleep Architecture of Adolescents',
       level: 'IELTS Band 6.5–7.5 · EAP',
       paras: [
@@ -23688,6 +23690,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     },
     {
       id: 'mp',
+      cefr: 'C1–C2',
       title: 'Microplastics in Deep-Sea Ecosystems',
       level: 'IELTS Band 7.0+ · EAP',
       paras: [
@@ -23736,6 +23739,190 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
           why: '국제 조약이나 2020년 이후 감소율에 대한 언급은 지문에 전혀 없어요 → NOT GIVEN.'
         }
       ]
+    },
+    {
+      id: 'mb',
+      cefr: 'B2–C1',
+      title: 'The Gut Microbiome and Antibiotic Stewardship',
+      level: 'IELTS Band 6.5–7.5 · CEFR B2–C1',
+      paras: [
+        {
+          lbl: 'A',
+          sents: [
+            { id: 'mb1', t: 'Trillions of microorganisms inhabiting the human digestive tract play a crucial role in nutrient absorption and immune regulation.' },
+            { id: 'mb2', t: 'While broad-spectrum antibiotics have saved countless lives since the mid-twentieth century, clinical studies show that a single five-day course can reduce gut bacterial diversity by up to 40 percent.' },
+            { id: 'mb3', t: 'In healthy adults, most microbial populations recover within two months, yet certain beneficial strains may disappear permanently.' }
+          ]
+        },
+        {
+          lbl: 'B',
+          sents: [
+            { id: 'mb4', t: 'Over-prescription in primary care and routine use in livestock farming have accelerated antimicrobial resistance worldwide.' },
+            { id: 'mb5', t: 'Health economists warn that resistant infections could cost the global economy over one trillion dollars annually by 2050 if current prescribing habits continue unchecked.' },
+            { id: 'mb6', t: 'Consequently, many hospitals have adopted narrow-spectrum therapies alongside rapid diagnostic tests that distinguish bacterial from viral illnesses within minutes.' }
+          ]
+        },
+        {
+          lbl: 'C',
+          sents: [
+            { id: 'mb7', t: 'Researchers are also exploring fibre-rich diets and targeted probiotics to help patients restore microbial balance after treatment.' },
+            { id: 'mb8', t: 'Nevertheless, microbiologists caution that commercial probiotic supplements vary widely in efficacy and should not be viewed as a substitute for prudent antibiotic stewardship.' }
+          ]
+        }
+      ],
+      qs: [
+        { type: 'T/F/NG', q: 'A short course of broad-spectrum antibiotics can substantially decrease gut microbial diversity.', ko: '짧은 광범위 항생제 복용만으로도 장내 미생물 다양성이 크게 줄어들 수 있다.', opts: ['TRUE', 'FALSE', 'NOT GIVEN'], a: 0, ev: 'mb2', why: '5일간의 광범위 항생제 복용으로 장내 세균 다양성이 최대 40%까지 감소할 수 있다고 명시돼 있어요 (TRUE).' },
+        { type: 'T/F/NG', q: 'All beneficial gut bacteria always return to their original levels within two months.', ko: '모든 유익한 장내 세균은 2개월 안에 항상 원래 수준으로 돌아온다.', opts: ['TRUE', 'FALSE', 'NOT GIVEN'], a: 1, ev: 'mb3', why: '대부분은 2개월 내 회복되지만 특정 유익균은 영구적으로 사라질 수 있다고 했으므로 FALSE예요.' },
+        { type: 'T/F/NG', q: 'Rapid diagnostic tests are more expensive in Europe than in Asia.', ko: '신속 진단 검사는 아시아보다 유럽에서 더 비싸다.', opts: ['TRUE', 'FALSE', 'NOT GIVEN'], a: 2, ev: 'mb6', why: '유럽과 아시아의 검사 비용 비교는 지문에 전혀 언급되지 않았어요 (NOT GIVEN).' },
+        { type: 'Multiple Choice', q: 'What do microbiologists emphasise regarding commercial probiotic supplements?', ko: '미생물학자들은 시판 프로바이오틱스 보충제에 대해 무엇을 강조하는가?', opts: ['They guarantee full microbial recovery', 'Their effectiveness varies and cannot replace careful antibiotic use', 'They should replace fibre-rich diets completely', 'They eliminate antimicrobial resistance in livestock'], a: 1, ev: 'mb8', why: '시판 프로바이오틱스는 효과가 제각각이며 신중한 항생제 관리(stewardship)를 대체할 수 없다고 경고해요.' }
+      ]
+    },
+    {
+      id: 'ut',
+      cefr: 'B1–B2',
+      title: 'Congestion Pricing and Sustainable Urban Mobility',
+      level: 'IELTS Band 5.5–6.5 · CEFR B1–B2',
+      paras: [
+        {
+          lbl: 'A',
+          sents: [
+            { id: 'ut1', t: 'Severe traffic congestion costs major metropolitan areas billions of hours in lost productivity and elevates urban air pollution.' },
+            { id: 'ut2', t: 'To curb private car dependency, cities such as London, Stockholm, and Singapore have implemented congestion pricing zones that charge drivers entering central districts during peak hours.' },
+            { id: 'ut3', t: 'Following Stockholm\'s permanent adoption of the charge in 2007, inner-city traffic volumes fell by roughly 20 percent and carbon emissions declined noticeably.' }
+          ]
+        },
+        {
+          lbl: 'B',
+          sents: [
+            { id: 'ut4', t: 'Despite measurable environmental benefits, congestion charges frequently provoke initial public opposition, particularly among suburban commuters.' },
+            { id: 'ut5', t: 'Critics contend that flat daily fees disproportionately burden lower-income drivers who lack convenient rail or bus connections.' },
+            { id: 'ut6', t: 'However, surveys indicate that public approval tends to rise significantly once residents observe faster bus journeys and see toll revenues reinvested in public transit.' }
+          ]
+        }
+      ],
+      qs: [
+        { type: 'T/F/NG', q: 'Stockholm experienced a roughly one-fifth drop in central traffic after introducing congestion pricing.', ko: '스톡홀름은 혼잡통행료 도입 후 도심 교통량이 약 5분의 1 감소했다.', opts: ['TRUE', 'FALSE', 'NOT GIVEN'], a: 0, ev: 'ut3', why: '스톡홀름 도심 교통량이 약 20%(5분의 1) 감소했다고 명시돼 있어요 (TRUE).' },
+        { type: 'T/F/NG', q: 'Public support for congestion charges usually remains unchanged even after transit improvements.', ko: '대중교통 개선 이후에도 혼잡통행료에 대한 시민 지지도는 대개 변하지 않는다.', opts: ['TRUE', 'FALSE', 'NOT GIVEN'], a: 1, ev: 'ut6', why: '버스 속도 향상과 수익의 대중교통 재투자를 체감하면 지지도가 크게 오른다고 했으므로 FALSE예요.' },
+        { type: 'T/F/NG', q: 'Singapore charges electric vehicles half the standard congestion fee.', ko: '싱가포르는 전기차에 기본 혼잡통행료의 절반만 부과한다.', opts: ['TRUE', 'FALSE', 'NOT GIVEN'], a: 2, ev: 'ut2', why: '싱가포르의 전기차 할인 규정은 지문에 없어요 (NOT GIVEN).' },
+        { type: 'Multiple Choice', q: 'Why do critics object to flat daily congestion fees?', ko: '비판론자들이 정액 일일 혼잡통행료에 반대하는 이유는?', opts: ['They slow down inner-city buses', 'They place a heavier relative burden on lower-income commuters without transit options', 'They increase carbon emissions in suburbs', 'They cannot be collected electronically'], a: 1, ev: 'ut5', why: '대중교통이 불편한 저소득층 통근자에게 상대적으로 더 큰 부담을 준다는 점이 핵심 비판이에요.' }
+      ]
+    },
+    {
+      id: 'sw',
+      cefr: 'B2',
+      title: 'Solar-Powered Desalination and Global Water Scarcity',
+      level: 'IELTS Band 6.0–7.0 · CEFR B2',
+      paras: [
+        {
+          lbl: 'A',
+          sents: [
+            { id: 'sw1', t: 'More than two billion people currently live in regions experiencing acute freshwater stress, a figure projected to climb as droughts intensify.' },
+            { id: 'sw2', t: 'Reverse-osmosis desalination plants convert seawater into drinking water by forcing it through semi-permeable membranes at high pressure.' },
+            { id: 'sw3', t: 'Historically, these facilities relied heavily on fossil fuels, making desalinated water both carbon-intensive and costly for developing nations.' }
+          ]
+        },
+        {
+          lbl: 'B',
+          sents: [
+            { id: 'sw4', t: 'Recent advances in photovoltaic panels and energy-recovery devices have lowered the electricity cost of solar desalination by nearly 35 percent over the past decade.' },
+            { id: 'sw5', t: 'Nevertheless, engineers must still address concentrated brine discharge, which can harm coastal marine habitats if released without adequate dilution.' },
+            { id: 'sw6', t: 'Emerging zero-liquid-discharge systems aim to extract valuable minerals such as magnesium and lithium from waste brine, turning an ecological liability into an industrial resource.' }
+          ]
+        }
+      ],
+      qs: [
+        { type: 'T/F/NG', q: 'Traditional desalination plants depended largely on fossil-fuel energy.', ko: '전통적인 담수화 플랜트는 주로 화석연료 에너지에 의존했다.', opts: ['TRUE', 'FALSE', 'NOT GIVEN'], a: 0, ev: 'sw3', why: '역사적으로 화석연료에 크게 의존했다고 명시돼 있어요 (TRUE).' },
+        { type: 'T/F/NG', q: 'Solar desalination completely eliminates the environmental risk of waste brine.', ko: '태양광 담수화는 농축 염수 배출의 환경 위험을 완전히 없애준다.', opts: ['TRUE', 'FALSE', 'NOT GIVEN'], a: 1, ev: 'sw5', why: '그럼에도 농축 염수(brine) 배출 문제를 여전히 해결해야 한다고 했으므로 FALSE예요.' },
+        { type: 'T/F/NG', q: 'Israel currently operates the largest solar desalination facility in the world.', ko: '이스라엘은 현재 세계 최대의 태양광 담수화 시설을 운영하고 있다.', opts: ['TRUE', 'FALSE', 'NOT GIVEN'], a: 2, ev: 'sw4', why: '특정 국가(이스라엘) 언급은 지문에 전혀 없어요 (NOT GIVEN).' },
+        { type: 'Multiple Choice', q: 'How do zero-liquid-discharge systems tackle brine waste?', ko: '무방류(zero-liquid-discharge) 시스템은 염수 폐기물을 어떻게 다루는가?', opts: ['By pumping brine into deep freshwater aquifers', 'By recovering useful minerals like magnesium and lithium from it', 'By banning reverse-osmosis membranes', 'By shipping brine to arid inland deserts'], a: 1, ev: 'sw6', why: '폐염수에서 마그네슘·리튬 같은 유용 광물을 추출해 산업 자원으로 전환해요.' }
+      ]
+    },
+    {
+      id: 'bg',
+      cefr: 'B2–C1',
+      title: 'Bioplastics and the Limits of Compostable Packaging',
+      level: 'IELTS Band 6.5–7.5 · CEFR B2–C1',
+      paras: [
+        {
+          lbl: 'A',
+          sents: [
+            { id: 'bg1', t: 'In response to mounting plastic waste, retailers have rapidly adopted plant-based bioplastics derived from maize starch or sugarcane.' },
+            { id: 'bg2', t: 'Although consumers often assume that all bioplastics decompose naturally in backyard soil or oceans, polylactic acid (PLA)—the most common variety—requires industrial composting facilities maintained above 58 degrees Celsius.' },
+            { id: 'bg3', t: 'When discarded in standard landfills or marine environments, PLA can persist for years in much the same way as conventional petroleum-based polymers.' }
+          ]
+        },
+        {
+          lbl: 'B',
+          sents: [
+            { id: 'bg4', t: 'Furthermore, mixing PLA cups with conventional PET bottles in municipal recycling streams can contaminate entire batches of recycled plastic.' },
+            { id: 'bg5', t: 'Life-cycle assessments therefore suggest that reducing single-use packaging and expanding reusable container schemes yield far greater environmental gains than merely swapping materials.' }
+          ]
+        }
+      ],
+      qs: [
+        { type: 'T/F/NG', q: 'PLA bioplastics readily break down in ordinary home compost bins.', ko: 'PLA 바이오플라스틱은 일반 가정용 퇴비통에서 쉽게 분해된다.', opts: ['TRUE', 'FALSE', 'NOT GIVEN'], a: 1, ev: 'bg2', why: 'PLA는 58도 이상의 산업용 퇴비화 시설이 필요하다고 했으므로 FALSE예요.' },
+        { type: 'T/F/NG', q: 'Mixing PLA with PET bottles can spoil conventional plastic recycling batches.', ko: 'PLA를 PET 병과 섞으면 기존 플라스틱 재활용 묶음을 오염시킬 수 있다.', opts: ['TRUE', 'FALSE', 'NOT GIVEN'], a: 0, ev: 'bg4', why: '재활용 공정 전체를 오염시킬 수 있다고 명시돼 있어요 (TRUE).' },
+        { type: 'T/F/NG', q: 'Sugarcane-based bioplastics are cheaper to produce than maize-based ones.', ko: '사탕수수 기반 바이오플라스틱은 옥수수 기반보다 생산비가 저렴하다.', opts: ['TRUE', 'FALSE', 'NOT GIVEN'], a: 2, ev: 'bg1', why: '두 원료 간 생산비 비교는 지문에 없어요 (NOT GIVEN).' },
+        { type: 'Multiple Choice', q: 'What do life-cycle assessments recommend as a more effective solution?', ko: '전과정 평가(LCA)는 더 효과적인 해결책으로 무엇을 권고하는가?', opts: ['Replacing all PET bottles with PLA immediately', 'Cutting single-use packaging and scaling up reusable container systems', 'Sending all bioplastics to marine zones', 'Raising landfill temperatures above 58 degrees Celsius'], a: 1, ev: 'bg5', why: '단순 소재 교체보다 일회용 포장 감축과 다회용 용기 확대가 훨씬 큰 환경 효과를 낸다고 해요.' }
+      ]
+    },
+    {
+      id: 'rn',
+      cefr: 'B1–B2',
+      title: 'Telemedicine in Ageing Rural Communities',
+      level: 'IELTS Band 5.5–6.5 · CEFR B1–B2',
+      paras: [
+        {
+          lbl: 'A',
+          sents: [
+            { id: 'rn1', t: 'Rural districts across Europe and East Asia face a dual demographic challenge: rapidly ageing populations and persistent shortages of local physicians.' },
+            { id: 'rn2', t: 'Video consultations and wearable heart-rate monitors allow elderly patients with chronic conditions to receive timely medical reviews without travelling long distances.' },
+            { id: 'rn3', t: 'A 2024 pilot programme in northern Scotland reported a 28 percent reduction in avoidable emergency hospital admissions among participating seniors.' }
+          ]
+        },
+        {
+          lbl: 'B',
+          sents: [
+            { id: 'rn4', t: 'Yet unequal broadband coverage and low digital confidence remain major hurdles for older adults living alone.' },
+            { id: 'rn5', t: 'To bridge this divide, several municipalities have equipped local pharmacies and community centres with private tele-health booths staffed by trained assistants.' }
+          ]
+        }
+      ],
+      qs: [
+        { type: 'T/F/NG', q: 'The Scottish telemedicine pilot lowered preventable emergency hospital visits among older participants.', ko: '스코틀랜드 원격의료 시범사업은 고령 참여자의 예방 가능한 응급 입원을 줄였다.', opts: ['TRUE', 'FALSE', 'NOT GIVEN'], a: 0, ev: 'rn3', why: '예방 가능한 응급 입원이 28% 감소했다고 보고됐어요 (TRUE).' },
+        { type: 'T/F/NG', q: 'Older rural residents rarely experience difficulties with internet access or digital tools.', ko: '농촌 고령 주민들은 인터넷 접속이나 디지털 기기 사용에 어려움을 거의 겪지 않는다.', opts: ['TRUE', 'FALSE', 'NOT GIVEN'], a: 1, ev: 'rn4', why: '불균등한 광대역 통신망과 낮은 디지털 자신감이 주요 장애물이라고 했으므로 FALSE예요.' },
+        { type: 'T/F/NG', q: 'Wearable monitors used in the pilot were manufactured in East Asia.', ko: '시범사업에 쓰인 웨어러블 기기는 동아시아에서 제조됐다.', opts: ['TRUE', 'FALSE', 'NOT GIVEN'], a: 2, ev: 'rn2', why: '기기 제조 지역은 지문에 언급되지 않았어요 (NOT GIVEN).' },
+        { type: 'Multiple Choice', q: 'How are some local governments helping seniors overcome digital barriers?', ko: '일부 지자체는 고령층의 디지털 장벽을 어떻게 돕고 있는가?', opts: ['By replacing all local pharmacies with hospitals', 'By setting up assisted tele-health booths in pharmacies and community centres', 'By mandating daily home visits from surgeons', 'By discontinuing video consultations'], a: 1, ev: 'rn5', why: '지역 약국과 주민센터에 직원이 돕는 원격진료 부스를 설치해 격차를 해소하고 있어요.' }
+      ]
+    },
+    {
+      id: 'ce',
+      cefr: 'C1–C2',
+      title: 'Behavioural Nudges and Public Policy Design',
+      level: 'IELTS Band 7.0–8.5 · CEFR C1–C2',
+      paras: [
+        {
+          lbl: 'A',
+          sents: [
+            { id: 'ce1', t: 'Classical economic theory assumes that individuals weigh costs and benefits rationally, yet behavioural research demonstrates that everyday decisions are heavily shaped by cognitive shortcuts and choice architecture.' },
+            { id: 'ce2', t: 'A "nudge" alters the way options are presented—such as making pension enrolment the default—without forbidding any alternative or imposing financial penalties.' },
+            { id: 'ce3', t: 'Following the United Kingdom\'s automatic workplace pension enrolment reform, participation among eligible private-sector employees jumped from under 50 percent to nearly 88 percent.' }
+          ]
+        },
+        {
+          lbl: 'B',
+          sents: [
+            { id: 'ce4', t: 'However, recent meta-analyses reveal that while nudges are inexpensive to deploy, their average effect sizes are often modest and can fade over time if underlying structural barriers persist.' },
+            { id: 'ce5', t: 'Policy scholars therefore argue that behavioural interventions work best as complements to—rather than replacements for—direct regulation and fiscal incentives.' }
+          ]
+        }
+      ],
+      qs: [
+        { type: 'T/F/NG', q: 'Nudges rely on banning undesirable choices or fining non-compliant citizens.', ko: '넛지는 바람직하지 않은 선택지를 금지하거나 벌금을 부과하는 데 의존한다.', opts: ['TRUE', 'FALSE', 'NOT GIVEN'], a: 1, ev: 'ce2', why: '어떤 대안도 금지하거나 금전적 벌금을 부과하지 않는다고 명시돼 있어요 (FALSE).' },
+        { type: 'T/F/NG', q: 'Automatic enrolment substantially increased UK private-sector pension participation.', ko: '자동 가입 제도는 영국 민간 부문 연금 가입률을 크게 높였다.', opts: ['TRUE', 'FALSE', 'NOT GIVEN'], a: 0, ev: 'ce3', why: '50% 미만에서 거의 88%로 급증했다고 명시돼 있어요 (TRUE).' },
+        { type: 'T/F/NG', q: 'Behavioural policy units now operate in more than 100 countries.', ko: '행동경제학 정책 부서는 현재 100개국 이상에서 운영 중이다.', opts: ['TRUE', 'FALSE', 'NOT GIVEN'], a: 2, ev: 'ce4', why: '운영 국가 수는 지문에 언급되지 않았어요 (NOT GIVEN).' },
+        { type: 'Multiple Choice', q: 'What conclusion do policy scholars draw about behavioural nudges?', ko: '정책 학자들이 행동 넛지에 대해 내리는 결론은?', opts: ['They should completely replace taxes and legislation', 'They are most effective when paired with regulation and financial incentives', 'They are too costly for national governments', 'They permanently solve structural inequality on their own'], a: 1, ev: 'ce5', why: '직접 규제와 재정적 인센티브를 대체하는 것이 아니라 보완할 때 가장 효과적이라고 결론지어요.' }
+      ]
     }
   ];
 
@@ -23762,6 +23949,64 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     <text x="351" y="168" text-anchor="middle" font-size="11" fill="currentColor">Sweden</text>
     <rect x="275" y="176" width="10" height="8" rx="2" fill="#64748b"/><text x="289" y="184" font-size="10" fill="currentColor">2015</text>
     <rect x="330" y="176" width="10" height="8" rx="2" fill="#2563eb"/><text x="344" y="184" font-size="10" fill="currentColor">2025</text>
+  </svg>`;
+
+
+  const PIE_SVG = `<svg viewBox="0 0 560 220" role="img" aria-label="Household Energy Consumption 2005 vs 2025 Pie Charts" style="width:100%;max-width:560px;height:auto;display:block;margin:10px auto;border-radius:12px;background:rgba(127,127,127,.06);padding:8px">
+    <text x="280" y="20" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">UK Household Energy Use by Source (2005 vs 2025)</text>
+    <g transform="translate(150,115)">
+      <circle r="54" fill="none" stroke="#64748b" stroke-width="26" stroke-dasharray="176 340" transform="rotate(-90)"/>
+      <circle r="54" fill="none" stroke="#2563eb" stroke-width="26" stroke-dasharray="102 340" stroke-dashoffset="-176" transform="rotate(-90)"/>
+      <circle r="54" fill="none" stroke="#16a34a" stroke-width="26" stroke-dasharray="34 340" stroke-dashoffset="-278" transform="rotate(-90)"/>
+      <circle r="54" fill="none" stroke="#f59e0b" stroke-width="26" stroke-dasharray="28 340" stroke-dashoffset="-312" transform="rotate(-90)"/>
+      <text y="5" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">2005</text>
+    </g>
+    <g transform="translate(360,115)">
+      <circle r="54" fill="none" stroke="#64748b" stroke-width="26" stroke-dasharray="102 340" transform="rotate(-90)"/>
+      <circle r="54" fill="none" stroke="#2563eb" stroke-width="26" stroke-dasharray="116 340" stroke-dashoffset="-102" transform="rotate(-90)"/>
+      <circle r="54" fill="none" stroke="#16a34a" stroke-width="26" stroke-dasharray="95 340" stroke-dashoffset="-218" transform="rotate(-90)"/>
+      <circle r="54" fill="none" stroke="#f59e0b" stroke-width="26" stroke-dasharray="27 340" stroke-dashoffset="-313" transform="rotate(-90)"/>
+      <text y="5" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">2025</text>
+    </g>
+    <g font-size="10.5" fill="currentColor">
+      <rect x="445" y="68" width="10" height="10" rx="2" fill="#64748b"/><text x="460" y="77">Gas 52%→30%</text>
+      <rect x="445" y="92" width="10" height="10" rx="2" fill="#2563eb"/><text x="460" y="101">Grid 30%→34%</text>
+      <rect x="445" y="116" width="10" height="10" rx="2" fill="#16a34a"/><text x="460" y="125">Solar 10%→28%</text>
+      <rect x="445" y="140" width="10" height="10" rx="2" fill="#f59e0b"/><text x="460" y="149">Other 8%→8%</text>
+    </g>
+  </svg>`;
+
+  const TABLE_HTML = `<div style="overflow-x:auto;margin:10px 0"><table style="width:100%;border-collapse:collapse;font-size:13.5px;text-align:center">
+    <thead><tr style="background:rgba(37,99,235,.12)">
+      <th style="padding:8px;border:1px solid rgba(128,128,128,.25);text-align:left">UK University</th>
+      <th style="padding:8px;border:1px solid rgba(128,128,128,.25)">Print Loans (2015)</th>
+      <th style="padding:8px;border:1px solid rgba(128,128,128,.25)">Print Loans (2025)</th>
+      <th style="padding:8px;border:1px solid rgba(128,128,128,.25)">E-Book Downloads (2025)</th>
+      <th style="padding:8px;border:1px solid rgba(128,128,128,.25)">Satisfaction</th>
+    </tr></thead>
+    <tbody>
+      <tr><td style="padding:7px;border:1px solid rgba(128,128,128,.2);text-align:left"><b>Manchester</b></td><td style="padding:7px;border:1px solid rgba(128,128,128,.2)">420,000</td><td style="padding:7px;border:1px solid rgba(128,128,128,.2)">185,000</td><td style="padding:7px;border:1px solid rgba(128,128,128,.2)">910,000</td><td style="padding:7px;border:1px solid rgba(128,128,128,.2)">91%</td></tr>
+      <tr><td style="padding:7px;border:1px solid rgba(128,128,128,.2);text-align:left"><b>Leeds</b></td><td style="padding:7px;border:1px solid rgba(128,128,128,.2)">360,000</td><td style="padding:7px;border:1px solid rgba(128,128,128,.2)">160,000</td><td style="padding:7px;border:1px solid rgba(128,128,128,.2)">780,000</td><td style="padding:7px;border:1px solid rgba(128,128,128,.2)">88%</td></tr>
+      <tr><td style="padding:7px;border:1px solid rgba(128,128,128,.2);text-align:left"><b>Sheffield</b></td><td style="padding:7px;border:1px solid rgba(128,128,128,.2)">310,000</td><td style="padding:7px;border:1px solid rgba(128,128,128,.2)">140,000</td><td style="padding:7px;border:1px solid rgba(128,128,128,.2)">720,000</td><td style="padding:7px;border:1px solid rgba(128,128,128,.2)">89%</td></tr>
+      <tr><td style="padding:7px;border:1px solid rgba(128,128,128,.2);text-align:left"><b>Birmingham</b></td><td style="padding:7px;border:1px solid rgba(128,128,128,.2)">390,000</td><td style="padding:7px;border:1px solid rgba(128,128,128,.2)">175,000</td><td style="padding:7px;border:1px solid rgba(128,128,128,.2)">845,000</td><td style="padding:7px;border:1px solid rgba(128,128,128,.2)">86%</td></tr>
+    </tbody>
+  </table></div>`;
+
+  const PROC_SVG = `<svg viewBox="0 0 580 170" role="img" aria-label="Closed-Loop Glass Bottle Recycling Process" style="width:100%;max-width:580px;height:auto;display:block;margin:10px auto;border-radius:12px;background:rgba(127,127,127,.06);padding:8px">
+    <text x="290" y="20" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">Closed-Loop Glass Bottle Recycling Process (5 Stages)</text>
+    <g font-size="10.5" text-anchor="middle" fill="currentColor">
+      <rect x="14" y="48" width="92" height="66" rx="10" fill="rgba(37,99,235,.16)" stroke="#2563eb"/><text x="60" y="74" font-weight="700">1. Collection</text><text x="60" y="92" font-size="9.5">Kerbside bins</text>
+      <path d="M108 81 L126 81" stroke="#2563eb" stroke-width="2" marker-end="url(#arw)"/><polygon points="122,76 130,81 122,86" fill="#2563eb"/>
+      <rect x="130" y="48" width="92" height="66" rx="10" fill="rgba(37,99,235,.16)" stroke="#2563eb"/><text x="176" y="74" font-weight="700">2. Sorting</text><text x="176" y="92" font-size="9.5">By colour &amp; wash</text>
+      <path d="M224 81 L242 81" stroke="#2563eb" stroke-width="2"/><polygon points="238,76 246,81 238,86" fill="#2563eb"/>
+      <rect x="246" y="48" width="92" height="66" rx="10" fill="rgba(22,163,74,.16)" stroke="#16a34a"/><text x="292" y="74" font-weight="700">3. Crushing</text><text x="292" y="92" font-size="9.5">Into fine cullet</text>
+      <path d="M340 81 L358 81" stroke="#16a34a" stroke-width="2"/><polygon points="354,76 362,81 354,86" fill="#16a34a"/>
+      <rect x="362" y="48" width="92" height="66" rx="10" fill="rgba(245,158,11,.18)" stroke="#d97706"/><text x="408" y="74" font-weight="700">4. Melting</text><text x="408" y="92" font-size="9.5">Furnace 1,500°C</text>
+      <path d="M456 81 L474 81" stroke="#d97706" stroke-width="2"/><polygon points="470,76 478,81 470,86" fill="#d97706"/>
+      <rect x="478" y="48" width="88" height="66" rx="10" fill="rgba(124,58,237,.16)" stroke="#7c3aed"/><text x="522" y="74" font-weight="700">5. Moulding</text><text x="522" y="92" font-size="9.5">New bottles</text>
+      <path d="M522 116 L522 146 L60 146 L60 120" fill="none" stroke="#7c3aed" stroke-width="1.6" stroke-dasharray="5 3"/><polygon points="56,124 60,116 64,124" fill="#7c3aed"/>
+      <text x="290" y="160" font-size="9.5" opacity=".8">Continuous Closed-Loop Reuse Cycle</text>
+    </g>
   </svg>`;
 
   const WRITING_PROMPTS = [
@@ -23801,6 +24046,45 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       ko: '원격 근무가 직원 생산성을 어느 정도 높이는지 학술적 어조(PEEL 구조)로 쓰고, Harvard 본문 인용 예: (Davies, 2023)을 최소 1개 이상 포함해 200단어 이상 작성하세요.',
       tips: ['1인칭(I, we)과 축약형(don\'t, can\'t) 금지!', 'PEEL 구조: Point(주장) → Evidence(인용 근거) → Explanation(설명) → Link(연결)', 'Hedging 표현(may, appears to, tends to)으로 객관성 유지'],
       model: 'Remote working arrangements appear to enhance individual productivity in tasks requiring deep concentration, although their overall effectiveness depends heavily on organisational support. According to Davies (2023), eliminating daily commuting significantly reduces employee fatigue and increases focused working hours. Consequently, staff in analytical or administrative roles frequently report higher output when working from home. Nevertheless, reduced face-to-face interaction may hinder spontaneous problem-solving and mentor-led training for junior employees. Therefore, a hybrid model tends to deliver more sustainable productivity gains than fully remote policies.'
+    },
+    {
+      id: 'ielts_t1_pie',
+      track: 'IELTS',
+      title: 'IELTS Task 1 · 파이차트 (영국 가정 에너지원 변화)',
+      minWords: 150,
+      mins: 20,
+      needCite: false,
+      svg: PIE_SVG,
+      prompt: 'The two pie charts compare the proportions of energy consumed by UK households from four sources in 2005 and 2025. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.',
+      ko: '2005년과 2025년 영국 가정의 에너지원 비중 변화(가스·전력망·태양광·기타)를 파이차트를 보고 150단어 이상으로 비교 요약하세요.',
+      tips: ['Overview: 가스 비중 급감(52%→30%)과 태양광 급증(10%→28%)이 가장 큰 변화임을 요약', '비율 표현 다양화: accounted for, constituted, made up, nearly tripled', '변화 없는 항목(Other 8%)도 간결하게 언급'],
+      model: 'Overall, the two pie charts illustrate a pronounced shift away from natural gas towards solar energy in UK households between 2005 and 2025, whereas the share of other sources remained unchanged. In 2005, gas accounted for over half of domestic energy consumption at 52%, compared with 30% from the electricity grid and just 10% from solar power. By 2025, however, gas usage had dropped sharply to 30%, while solar power nearly tripled to 28% and grid electricity rose slightly to 34%.'
+    },
+    {
+      id: 'ielts_t1_table',
+      track: 'IELTS',
+      title: 'IELTS Task 1 · 데이터 표 (영국 대학 도서관 대출 변화)',
+      minWords: 150,
+      mins: 20,
+      needCite: false,
+      svg: TABLE_HTML,
+      prompt: 'The table shows annual print book loans in 2015 and 2025, alongside 2025 e-book downloads and student satisfaction rates at four UK universities. Summarise the main features and make comparisons where relevant.',
+      ko: '영국 4개 대학(맨체스터·리즈·셰필드·버밍엄)의 종이책 대출 감소와 전자책 다운로드·만족도를 표에서 읽어 150단어 이상으로 요약하세요.',
+      tips: ['모든 숫자를 나열하지 말고 최댓값(Manchester)·최솟값(Sheffield)·공통 추세(종이책 절반 이하 감소) 중심으로 묶기', '전자책이 종이책의 약 5배에 달한다는 배수 비교 활용', '만족도(86~91%)는 별도 문장으로 깔끔히 정리'],
+      model: 'Overall, print book borrowing declined by more than half across all four UK universities between 2015 and 2025, while digital e-book downloads in 2025 outnumbered physical loans by roughly five to one. Manchester recorded the highest figures in every category, despite its print loans falling from 420,000 to 185,000, alongside 910,000 e-book downloads and a 91% satisfaction rate. By contrast, Sheffield registered the lowest borrowing volumes, yet maintained strong student satisfaction at 89%.'
+    },
+    {
+      id: 'ielts_t1_proc',
+      track: 'IELTS',
+      title: 'IELTS Task 1 · 프로세스 다이어그램 (유리병 순환 재활용)',
+      minWords: 150,
+      mins: 20,
+      needCite: false,
+      svg: PROC_SVG,
+      prompt: 'The diagram illustrates the five-stage closed-loop process by which used glass bottles are recycled into new bottles. Summarise the information by selecting and reporting the main features.',
+      ko: '폐유리병이 수거→분류·세척→파쇄(cullet)→1,500°C 용융→성형 과정을 거쳐 새 병으로 순환되는 5단계 프로세스를 수동태와 순서 연결어로 150단어 이상 설명하세요.',
+      tips: ['프로세스 필수 문법: 현재 수동태(is collected, are sorted, is melted) 사용!', '순서 연결어: Initially, Subsequently, Following this, Once crushed, Finally', 'Overview: 총 5단계의 연속 순환(closed-loop) 공정임을 명시'],
+      model: 'The diagram depicts the five-stage closed-loop cycle through which discarded glass bottles are transformed into new containers. Overall, the process is continuous, moving from household collection and cleaning to high-temperature melting and remoulding. Initially, used bottles are gathered from kerbside recycling bins and transported to a sorting facility, where they are separated by colour and washed. Subsequently, the clean glass is crushed into fine fragments known as cullet before being melted in a furnace at 1,500 degrees Celsius. Finally, the molten glass is moulded into new bottles, which re-enter the consumer cycle.'
     }
   ];
 
@@ -23829,7 +24113,22 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     const usedLinkers = LINKERS.filter(w => new RegExp('\\b' + w.replace(/\s+/g, '\\s+') + '\\b', 'i').test(low));
     const hasCite = /\([A-Z][a-zA-Z-]+(?:\s+et\s+al\.)?(?:\s+and\s+[A-Z][a-zA-Z-]+)?,\s*\d{4}(?:,\s*pp?\.\s*\d+(?:[-–]\d+)?)?\)|[A-Z][a-zA-Z-]+\s*\(\d{4}\)/.test(clean);
     const hasFirstPerson = promptObj.track === 'EAP' && /\b(I|me|my|we|our|you|your)\b/.test(clean);
-    return { wc, sents: sents.length, avgLen, issues, usedLinkers, hasCite, hasFirstPerson };
+    // 4-Criteria IELTS Writing Rubric Estimation (TA, CC, LR, GRA)
+    const uniqWords = new Set(words.map(w => w.toLowerCase().replace(/[^a-z]/g, '')).filter(w => w.length >= 4));
+    const longWords = words.filter(w => w.replace(/[^a-zA-Z]/g, '').length >= 7).length;
+    const lexRatio = wc ? uniqWords.size / wc : 0;
+    const complexHits = (clean.match(/\b(although|whereas|which|whose|despite|provided that|unless|while|not only|consequently|nevertheless)\b/gi) || []).length;
+    const toB = v => (Math.round(Math.max(4.0, Math.min(8.5, v)) * 2) / 2).toFixed(1);
+    let ta = 5.0;
+    if (wc >= promptObj.minWords) ta += 1.5; else if (wc >= Math.round(promptObj.minWords * 0.7)) ta += 0.5; else if (wc < 50) ta -= 1.0;
+    if (promptObj.needCite ? hasCite : /(overall|in conclusion|to summarise|on balance)/i.test(clean)) ta += 1.0;
+    if (hasFirstPerson) ta -= 0.5;
+    let cc = 5.0 + Math.min(2.0, usedLinkers.length * 0.45) + (sents.length >= 5 ? 0.5 : 0);
+    let lr = 5.0 + (lexRatio >= 0.45 ? 1.0 : lexRatio >= 0.35 ? 0.5 : 0) + (longWords >= Math.max(8, wc * 0.14) ? 1.0 : 0) - Math.min(1.5, issues.length * 0.4);
+    let gra = 5.0 + (avgLen >= 13 && avgLen <= 26 ? 1.0 : 0) + Math.min(1.5, complexHits * 0.45) - Math.min(1.0, issues.length * 0.3);
+    const rubric = { ta: toB(ta), cc: toB(cc), lr: toB(lr), gra: toB(gra) };
+    rubric.band = toB((+rubric.ta + +rubric.cc + +rubric.lr + +rubric.gra) / 4);
+    return { wc, sents: sents.length, avgLen, issues, usedLinkers, hasCite, hasFirstPerson, rubric };
   }
 
 
@@ -24317,6 +24616,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       const { mode, ...persist } = ST;
       localStorage.setItem(stKey(), JSON.stringify(persist));
     } catch (e) {}
+    if (!isDev() && typeof window !== 'undefined' && window.ENG_SYNC_PUSH) window.ENG_SYNC_PUSH();
   }
 
   // Ephemeral UI session state (not persisted)
@@ -24431,27 +24731,285 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (pct >= 30) return 'E';
     return 'U';
   }
+
+  /* ---------- 3C. CEFR ADAPTIVE ENGINE & UNLIMITED PROCEDURAL GENERATORS (NO MEMORISATION!) ---------- */
+  function cefrProfile() {
+    const g = ST.goal || {};
+    const ic = g.ieltsCur, ec = g.eapCur;
+    const band = ic && ic !== '?' ? parseFloat(ic) : null;
+    const eapMap = { 'U': 4.0, 'E': 4.5, 'D': 5.0, 'C': 5.5, 'B': 6.5, 'A': 7.5, 'A*': 8.0 };
+    const b = band != null && !isNaN(band) ? band : (ec && ec !== '?' && eapMap[ec] ? eapMap[ec] : null);
+    if (b == null) return { cefr: 'B2 (기본)', code: 'B2', rate: 0.92, recTag: 'B2', badge: '레벨 미정 · B2 기본 추천', tip: '목표 설정에서 현재 IELTS/EAP 점수를 입력하면 CEFR(A2~C2) 맞춤 속도·지문·어휘로 자동 조절돼요!' };
+    if (b <= 4.0) return { cefr: 'CEFR A2', code: 'A2', rate: 0.80, recTag: 'B1–B2', badge: 'CEFR A2 기초 다지기', tip: '듣기 속도를 0.80×로 자동 설정했어요. 기초 AWL 단어와 B1–B2 지문부터 정확도를 높여 보세요!' };
+    if (b <= 5.0) return { cefr: 'CEFR B1', code: 'B1', rate: 0.85, recTag: 'B1–B2', badge: 'CEFR B1 중급 도약', tip: '듣기 0.85× 추천! B1–B2 지문과 EAP 어조·인용 드릴로 감점 요소를 먼저 잡으세요.' };
+    if (b <= 6.5) return { cefr: 'CEFR B2', code: 'B2', rate: 0.95, recTag: 'B2–C1', badge: 'CEFR B2 대학 진학권', tip: '실전 속도(0.95×)에 맞춰 B2–C1 지문, 패러프레이징, Task 1·2 4영역 루브릭을 집중 훈련하세요.' };
+    return { cefr: 'CEFR C1–C2', code: 'C1', rate: 1.02, recTag: 'C1–C2', badge: 'CEFR C1–C2 고득점권', tip: '원어민 실전 속도(1.02×)! C1–C2 추론 지문·무제한 랜덤 지문·하프/풀타임 마라톤으로 Band 7.5+를 굳히세요.' };
+  }
+
+  let dynRead = null, dynLec = null, dynSpeak = null, dynWrite = null, listenRateManual = false;
+
+  const DYN_READ_THEMES = [
+    { topic: 'Autonomous Electric Ferries in Coastal Cities', subj: 'autonomous electric ferries', metric: 'diesel fuel emissions', unit: '%', barrier: 'high battery replacement costs', policy: 'shared municipal charging piers', sector: 'maritime transport' },
+    { topic: 'AI-Assisted Early Flood Forecasting', subj: 'machine-learning flood models', metric: 'evacuation warning lead times', unit: 'hours', barrier: 'sparse rural river sensors', policy: 'open satellite hydrology networks', sector: 'disaster management' },
+    { topic: 'Modular Timber Construction in Urban Housing', subj: 'cross-laminated timber buildings', metric: 'embodied carbon footprints', unit: '%', barrier: 'strict legacy fire-safety codes', policy: 'updated performance-based building standards', sector: 'sustainable architecture' },
+    { topic: 'Precision Drip Irrigation in Arid Agriculture', subj: 'sensor-guided drip irrigation', metric: 'agricultural water consumption', unit: '%', barrier: 'upfront installation expenses for smallholders', policy: 'low-interest rural equipment grants', sector: 'agronomy' },
+    { topic: 'Micro-Grid Battery Storage for Island Communities', subj: 'community micro-grid batteries', metric: 'imported diesel generator use', unit: '%', barrier: 'grid-balancing technical expertise', policy: 'regional technician training hubs', sector: 'energy engineering' },
+    { topic: 'Wearable Gait Sensors in Post-Surgery Rehabilitation', subj: 'wearable gait-tracking sensors', metric: 'clinic readmission rates', unit: '%', barrier: 'patient data privacy concerns', policy: 'encrypted hospital-owned cloud portals', sector: 'clinical rehabilitation' },
+    { topic: 'Urban Sponge Parks and Stormwater Retention', subj: 'permeable sponge parks', metric: 'peak street runoff volumes', unit: '%', barrier: 'limited central-city land availability', policy: 'converting underused parking lots into rain gardens', sector: 'urban hydrology' },
+    { topic: 'Digital Twin Simulations in Supply Chain Logistics', subj: 'digital twin logistics models', metric: 'warehouse inventory bottlenecks', unit: '%', barrier: 'fragmented supplier software systems', policy: 'standardised cross-border data protocols', sector: 'operations management' }
+  ];
+  const DYN_REGIONS = ['Norway', 'South Korea', 'the United Kingdom', 'the Netherlands', 'Canada', 'Australia', 'Germany', 'Singapore'];
+  const DYN_AUTHORS = ['Prof. H. Bennett', 'Dr. S. Takahashi', 'Prof. M. Lindqvist', 'Dr. R. Patel', 'Prof. E. Gallagher', 'Dr. K. Morales'];
+
+  function genDynamicReading() {
+    const th = _p(DYN_READ_THEMES);
+    const reg = _p(DYN_REGIONS), otherReg = _p(DYN_REGIONS.filter(x => x !== reg));
+    const au = _p(DYN_AUTHORS);
+    const yr = _r(2021, 2025), pct = _r(22, 54), nCases = _r(18, 65), uid = 'dyn_' + Date.now().toString(36) + _r(10, 99);
+    const isHours = th.unit === 'hours';
+    const statPhrase = isHours ? `extended ${th.metric} by up to ${Math.round(pct / 3)} hours` : `reduced ${th.metric} by approximately ${pct} percent`;
+    const falseClaim = isHours ? `shortened ${th.metric} across all pilot sites` : `increased ${th.metric} by over ${pct + 10} percent`;
+    return {
+      id: uid,
+      cefr: 'B2–C1',
+      title: `${th.topic} (${yr} Study)`,
+      level: `무제한 동적 생성 · IELTS Band 6.5–7.5 · CEFR B2–C1`,
+      paras: [
+        {
+          lbl: 'A',
+          sents: [
+            { id: uid + '1', t: `Recent innovations in ${th.sector} have drawn growing attention from policymakers seeking resilient infrastructure.` },
+            { id: uid + '2', t: `A ${yr} field evaluation conducted across ${nCases} pilot sites in ${reg} found that ${th.subj} ${statPhrase} compared with conventional systems.` },
+            { id: uid + '3', t: `Led by ${au}, the research team noted that gains were most pronounced where local operators integrated real-time monitoring.` }
+          ]
+        },
+        {
+          lbl: 'B',
+          sents: [
+            { id: uid + '4', t: `Despite these encouraging results, widespread adoption remains constrained by ${th.barrier}.` },
+            { id: uid + '5', t: `Smaller municipalities often struggle to finance the transition without external co-funding, slowing deployment outside major economic hubs.` }
+          ]
+        },
+        {
+          lbl: 'C',
+          sents: [
+            { id: uid + '6', t: `To accelerate uptake, ${au} recommends investing in ${th.policy} alongside transparent performance audits.` },
+            { id: uid + '7', t: `Nevertheless, analysts emphasise that ${th.subj} should complement existing public infrastructure rather than replace long-term maintenance budgets.` }
+          ]
+        }
+      ],
+      qs: [
+        {
+          type: 'T/F/NG',
+          q: `The ${yr} evaluation in ${reg} indicated that ${th.subj} ${statPhrase}.`,
+          ko: `${reg}에서 진행된 ${yr}년 평가에서 ${th.subj}가 핵심 지표를 개선했다고 나타났다.`,
+          opts: ['TRUE', 'FALSE', 'NOT GIVEN'], a: 0, ev: uid + '2',
+          why: `문단 A에서 ${reg}의 ${nCases}개 시범 현장에서 해당 개선 수치(${isHours ? Math.round(pct / 3) + '시간 연장' : pct + '% 감소'})가 확인됐다고 명시돼 있어요 (TRUE).`
+        },
+        {
+          type: 'T/F/NG',
+          q: `According to the study, ${th.subj} ${falseClaim}.`,
+          ko: `연구에 따르면 ${th.subj}가 오히려 지표를 악화시켰다.`,
+          opts: ['TRUE', 'FALSE', 'NOT GIVEN'], a: 1, ev: uid + '2',
+          why: `지문은 반대로 개선 효과를 보고하고 있으므로 FALSE예요.`
+        },
+        {
+          type: 'T/F/NG',
+          q: `${otherReg} invested twice as much public funding in ${th.subj} as ${reg} did in ${yr}.`,
+          ko: `${otherReg}가 ${yr}년에 ${reg}보다 두 배 많은 공공 예산을 투입했다.`,
+          opts: ['TRUE', 'FALSE', 'NOT GIVEN'], a: 2, ev: uid + '5',
+          why: `${otherReg}와의 예산 규모 비교는 지문에 전혀 나오지 않았어요 (NOT GIVEN).`
+        },
+        {
+          type: 'Multiple Choice',
+          q: `What main obstacle currently limits wider adoption of ${th.subj}?`,
+          ko: `${th.subj}의 확산을 제한하는 주된 장애물은 무엇인가?`,
+          opts: [
+            th.barrier.charAt(0).toUpperCase() + th.barrier.slice(1),
+            `Complete lack of interest from policymakers in ${th.sector}`,
+            `Total failure of real-time monitoring tools`,
+            `Opposition from ${au}'s research team`
+          ],
+          a: 0, ev: uid + '4',
+          why: `문단 B에서 '${th.barrier}'가 광범위한 도입을 제약하는 핵심 장애물이라고 명시했어요.`
+        }
+      ]
+    };
+  }
+
+  function genDynamicLecture() {
+    const th = _p(DYN_READ_THEMES);
+    const reg = _p(DYN_REGIONS), yr = _r(2022, 2026), pct = _r(18, 48);
+    const sgn = _p(['Crucially', 'However', 'In contrast', 'Turning now to the key limitation']);
+    const script = `Good morning everyone. Today's seminar examines ${th.subj} in ${th.sector}. A ${yr} study in ${reg} demonstrated improvements of around ${pct} percent in ${th.metric}. ${sgn}, researchers warn that ${th.barrier} still slows down nationwide implementation. Therefore, experts advocate ${th.policy} as the most practical next step.`;
+    const rawOpts = [
+      { t: th.barrier.charAt(0).toUpperCase() + th.barrier.slice(1), r: true },
+      { t: `A ${pct}% drop in university research funding`, r: false },
+      { t: `Strict bans on ${th.policy} in ${reg}`, r: false },
+      { t: `Lack of measurable results in ${yr}`, r: false }
+    ];
+    const sh = shuffle(rawOpts);
+    return {
+      title: `♾ 랜덤 강의 · ${th.topic}`,
+      script,
+      signposts: [sgn, 'Therefore'],
+      q: `According to the lecturer, what still slows down nationwide implementation of ${th.subj}?`,
+      ko: `강연자에 따르면 ${th.subj}의 전국적 도입을 여전히 늦추는 요인은 무엇인가?`,
+      opts: sh.map(x => x.t),
+      a: sh.findIndex(x => x.r),
+      why: `신호어 '${sgn}' 바로 뒤에 '${th.barrier}'가 핵심 한계로 제시됐어요.`
+    };
+  }
+
+  function genDynamicCueCard() {
+    const subjs = [
+      ['an innovative technology you use for studying', 'what it is', 'when you first started using it', 'how it improves your daily routine'],
+      ['a quiet public place where you like to focus', 'where this place is located', 'how often you visit it', 'what makes its atmosphere productive'],
+      ['a challenging academic skill you recently developed', 'what the skill is', 'why you decided to learn it', 'what difficulties you overcame'],
+      ['an inspiring lecture, documentary, or podcast you encountered', 'what topic it covered', 'where you found it', 'what key insight stayed with you'],
+      ['a sustainable habit you would recommend to university students', 'what the habit involves', 'how easy or hard it is to maintain', 'what impact it has on the community'],
+      ['a cross-cultural misunderstanding or discovery you experienced', 'when and where it happened', 'who was involved', 'what you learned from the experience']
+    ];
+    const pick = _p(subjs);
+    const ctx = _p(['during your preparation for university', 'in the past two years', 'that influenced your future goals', 'that you would recommend to a friend']);
+    return {
+      title: `Describe ${pick[0]} ${ctx}.`,
+      q: `Describe ${pick[0]} ${ctx}.`,
+      bullets: [pick[1], pick[2], pick[3], 'and explain why it is meaningful to you.'],
+      topic: '무제한 랜덤 주제',
+      qs: [
+        `How do you think ${pick[0]} will change over the next ten years?`,
+        `Why do different generations often hold contrasting views on this topic?`,
+        `Should universities or governments play a larger role in supporting this area?`
+      ]
+    };
+  }
+
+  function genDynamicWriting(kind) {
+    if (kind === 'dyn_bar') {
+      const cs = shuffle(['UK', 'Germany', 'Korea', 'Sweden', 'Japan', 'Canada', 'France', 'Spain']).slice(0, 4);
+      const y1 = _r(2012, 2016), y2 = y1 + 10;
+      const v1 = cs.map(() => _r(12, 48));
+      const v2 = v1.map(v => Math.min(92, v + _r(14, 34)));
+      const metric = _p(['Electric Vehicle Market Share (%)', 'Remote Work Adoption Rate (%)', 'University Digital Course Enrolment (%)', 'Urban Recycling Rate (%)']);
+      const bars = cs.map((c, i) => {
+        const x = 68 + i * 116, h1 = Math.round(v1[i] * 1.4), h2 = Math.round(v2[i] * 1.4);
+        return `<rect x="${x}" y="${178 - h1}" width="32" height="${h1}" rx="4" fill="#94a3b8"/><text x="${x + 16}" y="${173 - h1}" text-anchor="middle" font-size="10" fill="currentColor">${v1[i]}%</text>
+          <rect x="${x + 36}" y="${178 - h2}" width="32" height="${h2}" rx="4" fill="#2563eb"/><text x="${x + 52}" y="${173 - h2}" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">${v2[i]}%</text>
+          <text x="${x + 34}" y="196" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">${c}</text>`;
+      }).join('');
+      const svg = `<svg viewBox="0 0 540 212" style="width:100%;max-width:540px;height:auto;display:block;margin:10px auto;border-radius:12px;background:rgba(127,127,127,.06);padding:8px">
+        <text x="270" y="18" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">${metric} (${y1} vs ${y2})</text>
+        <line x1="44" y1="178" x2="516" y2="178" stroke="currentColor" opacity=".3"/>${bars}
+        <rect x="370" y="26" width="10" height="10" rx="2" fill="#94a3b8"/><text x="385" y="35" font-size="10" fill="currentColor">${y1}</text>
+        <rect x="428" y="26" width="10" height="10" rx="2" fill="#2563eb"/><text x="443" y="35" font-size="10" fill="currentColor">${y2}</text>
+      </svg>`;
+      return {
+        id: 'dyn_bar', track: 'IELTS', title: `♾ 랜덤 Task 1 막대그래프 · ${metric}`, minWords: 150, mins: 20, needCite: false, svg,
+        prompt: `The bar chart compares ${metric.toLowerCase()} across four countries (${cs.join(', ')}) in ${y1} and ${y2}. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.`,
+        ko: `매번 새로 생성되는 수치입니다! ${cs.join('·')} 4개국의 ${y1}년 vs ${y2}년 변화를 Overview + 핵심 수치 비교로 150단어 이상 요약하세요.`,
+        tips: ['Overview 문단에 전체 상승 추세와 최고·최저 국가 명시', '정확한 수치(예: from A% to B%)와 비교 표현(whereas, in contrast, respectively) 사용'],
+        model: `Overall, all four nations saw substantial growth in ${metric.toLowerCase()} between ${y1} and ${y2}. ${cs[0]} rose from ${v1[0]}% to ${v2[0]}%, while ${cs[1]} climbed from ${v1[1]}% to ${v2[1]}%. Similarly, ${cs[2]} and ${cs[3]} recorded notable increases to ${v2[2]}% and ${v2[3]}% respectively.`
+      };
+    }
+    const topics = [
+      ['Should universities replace traditional timed written exams with continuous coursework assessment?', '대학이 전통적인 시간제한 필기시험을 상시 과제 평가로 대체해야 하는가?', 'EAP', true],
+      ['To what extent does generative AI help or hinder critical thinking among university students?', '생성형 AI가 대학생의 비판적 사고를 어느 정도 돕거나 저해하는가?', 'EAP', true],
+      ['Some argue governments should subsidise public transit to be completely free, while others believe fares are necessary to maintain quality. Discuss both views and give your opinion.', '대중교통 전면 무료화 찬반 양론을 다루고 본인 의견을 서술하세요.', 'IELTS', false],
+      ['In many countries, young adults are delaying home ownership and living in cities longer. What are the causes of this trend and is it positive or negative?', '청년층의 내 집 마련 지연과 도심 거주 장기화의 원인과 장단점을 논하세요.', 'IELTS', false]
+    ];
+    const tp = _p(topics), au = _p(['Turner', 'Patel', 'Kim', 'O\'Connor', 'Lindqvist']), yr = _r(2022, 2025);
+    return {
+      id: 'dyn_essay', track: tp[2], title: `♾ 랜덤 ${tp[2]} 에세이 논제`, minWords: tp[2] === 'EAP' ? 200 : 250, mins: tp[2] === 'EAP' ? 30 : 40, needCite: tp[3],
+      prompt: tp[3] ? `${tp[0]} Write a structured PEEL academic essay and include at least one Harvard citation (e.g., ${au}, ${yr}).` : tp[0],
+      ko: tp[1] + (tp[3] ? ` (Harvard 인용 예: (${au}, ${yr}) 포함)` : ''),
+      tips: tp[3] ? ['1·2인칭(I, we, you)과 축약형 금지', 'PEEL 구조 + Hedging(may, appears to, tends to) 활용'] : ['서론에 명확한 Thesis 제시', '양쪽 관점 균형 + 구체적 예시 + 결론 요약'],
+      model: `This issue has attracted considerable debate in contemporary policy and academic circles. While strong arguments exist on both sides, empirical evidence${tp[3] ? ` (${au}, ${yr})` : ''} suggests that balanced, evidence-based approaches tend to achieve the most sustainable outcomes.`
+    };
+  }
+
+  /* ---------- 3D. SAFE CLOUD BACKUP EXPORT / MERGE / IMPORT ---------- */
+  function exportCloud() {
+    if (isDev()) return null;
+    const s = loadSt();
+    const drafts = {};
+    for (const [k, v] of Object.entries(s.drafts || {})) if (typeof v === 'string' && v.trim()) drafts[k] = v.slice(0, 3500);
+    return {
+      v: 3, ts: Date.now(), track: s.track, solved: s.solved || 0, right: s.right || 0,
+      doneDrills: s.doneDrills || {}, awlOk: s.awlOk || {}, mockBest: s.mockBest,
+      wrong: (s.wrong || []).slice(0, 60), goal: s.goal || { eapCur: '?', eapTar: 'A', ieltsCur: '?', ieltsTar: '7.0' },
+      daily: s.daily || { d: todayStr(), q1: 0, q2: 0, q3: 0 },
+      dailyWords: s.dailyWords || 20, mockHist: (s.mockHist || []).slice(0, 20),
+      myWords: (s.myWords || []).slice(0, 120), examDate: s.examDate || '', drafts
+    };
+  }
+  function mergeCloud(a, b) {
+    if (!a) return b || null;
+    if (!b) return a;
+    const newer = (a.ts || 0) >= (b.ts || 0) ? a : b;
+    const older = newer === a ? b : a;
+    const doneDrills = { ...(older.doneDrills || {}) };
+    for (const [k, v] of Object.entries(newer.doneDrills || {})) doneDrills[k] = Math.max(doneDrills[k] || 0, v || 0);
+    const awlOk = { ...(older.awlOk || {}), ...(newer.awlOk || {}) };
+    const wm = new Map();
+    for (const w of [...(older.myWords || []), ...(newer.myWords || [])]) if (w && w.w) wm.set(w.w.toLowerCase(), w);
+    const hm = new Map();
+    for (const h of [...(newer.mockHist || []), ...(older.mockHist || [])]) if (h && h.d) hm.set(`${h.d}|${h.type}|${h.score}`, h);
+    const mb = (a.mockBest == null && b.mockBest == null) ? null : Math.max(a.mockBest || 0, b.mockBest || 0);
+    const drafts = { ...(older.drafts || {}), ...(newer.drafts || {}) };
+    return {
+      v: 3, ts: Math.max(a.ts || 0, b.ts || 0), track: newer.track || 'all',
+      solved: Math.max(a.solved || 0, b.solved || 0), right: Math.max(a.right || 0, b.right || 0),
+      doneDrills, awlOk, mockBest: mb,
+      wrong: (newer.wrong || []).slice(0, 60),
+      goal: Object.assign({ eapCur: '?', eapTar: 'A', ieltsCur: '?', ieltsTar: '7.0' }, older.goal || {}, newer.goal || {}),
+      daily: (newer.daily && newer.daily.d >= (older.daily?.d || '')) ? newer.daily : older.daily,
+      dailyWords: newer.dailyWords || older.dailyWords || 20,
+      mockHist: [...hm.values()].slice(0, 20),
+      myWords: [...wm.values()].slice(0, 120),
+      examDate: newer.examDate || older.examDate || '',
+      drafts
+    };
+  }
+  function importCloud(snap) {
+    if (isDev() || !snap || typeof snap !== 'object') return;
+    const cur = exportCloud();
+    const m = mergeCloud(snap, cur);
+    if (!m) return;
+    ST = Object.assign(loadSt(), m);
+    try { localStorage.setItem(stKey(), JSON.stringify(ST)); } catch (e) {}
+  }
+
   function startFullMock(kind, renderFn) {
     stopTimer();
-    const p = _p(READING_PASSAGES);
-    const wPrompt = WRITING_PROMPTS.find(x => x.id === (kind === 'eapmock' ? 'eap_peel' : 'ielts_t2')) || WRITING_PROMPTS[1];
-    const spItem = _p(SPEAK_BANK.p2);
+    const isIeltsFull = kind === 'ielts_full', isIeltsHalf = kind === 'ielts_half';
+    const isEapFull = kind === 'eap_full', isEapHalf = kind === 'eap_half';
+    const pPool = shuffle(READING_PASSAGES);
+    const pList = isIeltsFull ? [pPool[0], pPool[1], genDynamicReading()] : isIeltsHalf ? [pPool[0], genDynamicReading()] : [pPool[0]];
+    const p = pList[0];
+    const wPrompt = (isEapFull || isEapHalf || kind === 'eapmock')
+      ? (Math.random() < 0.5 ? WRITING_PROMPTS.find(x => x.id === 'eap_peel') : genDynamicWriting('dyn_essay'))
+      : _p([WRITING_PROMPTS[0], WRITING_PROMPTS[1], WRITING_PROMPTS[3], WRITING_PROMPTS[4], WRITING_PROMPTS[5], genDynamicWriting('dyn_bar')]);
+    const spItem = Math.random() < 0.5 ? genDynamicCueCard() : _p(SPEAK_BANK.p2);
     const lItems = [genListenItem(), genListenItem()];
-    const lecs = shuffle(EAP_LECTURES).slice(0, 2);
-    const eapQs = [
-      ...shuffle(EAP_DRILLS.tone.qs).slice(0, 3).map(q => ({ cat: 'Academic Tone', ...q, opts: shuffle(q.opts.map((t, i) => ({ t, r: i === q.a }))) })),
-      ...shuffle(EAP_DRILLS.harvard.qs).slice(0, 3).map(q => ({ cat: 'Harvard Referencing', ...q, opts: shuffle(q.opts.map((t, i) => ({ t, r: i === q.a }))) })),
-      ...shuffle(EAP_DRILLS.para.qs).slice(0, 3).map(q => ({ cat: 'Paraphrasing', ...q, opts: shuffle(q.opts.map((t, i) => ({ t, r: i === q.a }))) }))
-    ];
-    const isIeltsFull = kind === 'ielts_full', isEapFull = kind === 'eap_full';
-    const breakSec = isEapFull ? 600 : (isIeltsFull || kind === 'full4') ? 300 : 0;
+    const lecs = [shuffle(EAP_LECTURES)[0], genDynamicLecture()];
+    const mkEap = (id, cat) => [genEapDrillQ(id), genEapDrillQ(id), _p(EAP_DRILLS[id].qs)].map(q => ({ cat, ...q, opts: shuffle(q.opts.map((t, i) => ({ t, r: i === q.a }))) }));
+    const eapQs = [...mkEap('tone', 'Academic Tone'), ...mkEap('harvard', 'Harvard Referencing'), ...mkEap('para', 'Paraphrasing')];
+    const breakSec = isEapFull ? 600 : (isIeltsFull || isIeltsHalf || isEapHalf || kind === 'full4') ? 300 : 0;
     const stages = isIeltsFull
       ? [
           { id: 'L', name: '1교시 Listening (본시험 30분)', sec: 1800 },
-          { id: 'R', name: '2교시 Reading (본시험 60분)', sec: 3600 },
+          { id: 'R', name: '2교시 Reading 3지문 (본시험 60분)', sec: 3600 },
           { id: 'W', name: '3교시 Writing Task 1+2 (본시험 60분)', sec: 3600 },
           { id: 'S', name: '4교시 Speaking Part 1·2·3 (본시험 14분)', sec: 840 }
         ]
+      : isIeltsHalf
+        ? [
+            { id: 'L', name: '1교시 Listening (하프 15분)', sec: 900 },
+            { id: 'R', name: '2교시 Reading 2지문 (하프 30분)', sec: 1800 },
+            { id: 'W', name: '3교시 Writing (하프 30분)', sec: 1800 },
+            { id: 'S', name: '4교시 Speaking (하프 7분)', sec: 420 }
+          ]
       : isEapFull
         ? [
             { id: 'EAP', name: '1교시 Reading & EAP 핵심 (본시험 75분)', sec: 4500 },
@@ -24459,14 +25017,21 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
             { id: 'L', name: '3교시 Listening & Lecture (본시험 45분)', sec: 2700 },
             { id: 'S', name: '4교시 Speaking & Presentation Q&A (본시험 20분)', sec: 1200 }
           ]
+      : isEapHalf
+        ? [
+            { id: 'EAP', name: '1교시 Reading & EAP 핵심 (하프 35분)', sec: 2100 },
+            { id: 'W', name: '2교시 Academic Writing (하프 45분)', sec: 2700 },
+            { id: 'L', name: '3교시 Listening & Lecture (하프 25분)', sec: 1500 },
+            { id: 'S', name: '4교시 Speaking & 발표 Q&A (하프 15분)', sec: 900 }
+          ]
         : kind === 'full4'
           ? [{ id: 'L', name: '1교시 Listening', sec: 300 }, { id: 'R', name: '2교시 Reading', sec: 600 }, { id: 'W', name: '3교시 Writing', sec: 900 }, { id: 'S', name: '4교시 Speaking', sec: 240 }]
           : kind === 'eapmock'
             ? [{ id: 'EAP', name: 'Part 1: EAP 핵심 9문항', sec: 540 }, { id: 'W', name: 'Part 2: EAP 미니 에세이', sec: 420 }]
-            : [{ id: 'L', name: 'Part 1: Listening (4문항)', sec: 300 }, { id: 'R', name: 'Part 2: Reading (5문항)', sec: 420 }];
+            : [{ id: 'L', name: 'Part 1: Listening (4문항)', sec: 300 }, { id: 'R', name: 'Part 2: Reading', sec: 420 }];
     fullMock = {
       kind, stages, stage: 0, leftSec: stages[0].sec, breakSec, onBreak: false, tid: null, end: false, report: null,
-      data: { lItems, lecs, p, wPrompt, spItem, eapQs },
+      data: { lItems, lecs, p, pList, wPrompt, spItem, eapQs },
       ans: { lDict: ['', ''], lLec: [-1, -1], rPick: {}, eapPick: {}, wText: '', spChecks: [0, 0, 0, 0], spNotes: '' }
     };
     setMode('fullmock');
@@ -24504,17 +25069,23 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     fullMock.end = true;
     const d = fullMock.data, a = fullMock.ans;
     const norm = s => String(s || '').trim().toUpperCase().replace(/[^A-Z0-9.£]/g, '');
-    if (fullMock.kind === 'full4' || fullMock.kind === 'ielts_full' || fullMock.kind === 'sec_lr') {
+    if (fullMock.kind === 'full4' || fullMock.kind === 'ielts_full' || fullMock.kind === 'ielts_half' || fullMock.kind === 'sec_lr') {
       let lOk = 0;
       d.lItems.forEach((it, i) => { if (norm(a.lDict[i]) === norm(it.ans)) lOk++; });
       d.lecs.forEach((lc, i) => { if (a.lLec[i] === lc.a) lOk++; });
       const lPct = Math.round((lOk / 4) * 100), lBand = pctToBand(lPct);
-      let rOk = 0;
-      d.p.qs.forEach((q, i) => { if (a.rPick[i] === q.a) rOk++; });
-      const rPct = Math.round((rOk / d.p.qs.length) * 100), rBand = pctToBand(rPct);
+      let rOk = 0, rTot = 0;
+      (d.pList || [d.p]).forEach((psg, pi) => {
+        psg.qs.forEach((q, qi) => {
+          rTot++;
+          const key = pi === 0 && a.rPick[qi] !== undefined ? qi : `${pi}_${qi}`;
+          if (a.rPick[key] === q.a) rOk++;
+        });
+      });
+      const rPct = rTot ? Math.round((rOk / rTot) * 100) : 0, rBand = pctToBand(rPct);
       if (fullMock.kind === 'sec_lr') {
         const avgB = (Math.round((((+lBand) + (+rBand)) / 2) * 2) / 2).toFixed(1);
-        fullMock.report = { title: 'Listening + Reading 집중 모의 결과', lOk, rOk, rTot: d.p.qs.length, lBand, rBand, overall: avgB, eap: bandToEap(avgB) };
+        fullMock.report = { title: 'Listening + Reading 집중 모의 결과', lOk, rOk, rTot, lBand, rBand, overall: avgB, eap: bandToEap(avgB) };
         pushMockHist({ d: todayStr(), type: 'L+R 집중', score: `Band ${avgB}`, detail: `L ${lBand} · R ${rBand}` });
         markDaily('q2');
         return;
@@ -24533,8 +25104,8 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       const spCnt = a.spChecks.filter(Boolean).length;
       const sBand = spCnt >= 4 ? '7.5' : spCnt === 3 ? '7.0' : spCnt === 2 ? '6.5' : spCnt === 1 ? '5.5' : '5.0';
       const overall = calcBand(lBand, rBand, wBand, sBand);
-      fullMock.report = { title: fullMock.kind === 'ielts_full' ? 'IELTS 풀타임(2시간 40분) 실전 성적표' : 'IELTS 4영역 실전 모의 성적표', lOk, rOk, rTot: d.p.qs.length, lBand, rBand, wBand, sBand, overall, eap: bandToEap(overall), diag };
-      pushMockHist({ d: todayStr(), type: fullMock.kind === 'ielts_full' ? 'IELTS 풀타임(2h40m)' : 'IELTS 4영역', score: `Band ${overall}`, detail: `L ${lBand} · R ${rBand} · W ${wBand} · S ${sBand}` });
+      fullMock.report = { title: fullMock.kind === 'ielts_full' ? 'IELTS 풀타임(2시간 40분) 실전 성적표' : fullMock.kind === 'ielts_half' ? 'IELTS 하프(1시간 20분) 실전 성적표' : 'IELTS 4영역 실전 모의 성적표', lOk, rOk, rTot, lBand, rBand, wBand, sBand, overall, eap: bandToEap(overall), diag };
+      pushMockHist({ d: todayStr(), type: fullMock.kind === 'ielts_full' ? 'IELTS 풀타임(2h40m)' : fullMock.kind === 'ielts_half' ? 'IELTS 하프(1h20m)' : 'IELTS 4영역', score: `Band ${overall}`, detail: `L ${lBand} · R ${rBand} · W ${wBand} · S ${sBand}` });
       markDaily('q2'); markDaily('q3');
       return;
     }
@@ -24554,7 +25125,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     const totalPct = Math.min(100, part1Pct + part2Pct);
     const grade = pctToEapGrade(totalPct);
     fullMock.report = { title: fullMock.kind === 'eap_full' ? 'NCUK EAP 풀타임(4시간) 실전 성적표' : 'NCUK EAP 내신 종합 모의 성적표', eOk, eTot: d.eapQs.length, part1Pct, part2Pct, totalPct, grade, diag };
-    pushMockHist({ d: todayStr(), type: fullMock.kind === 'eap_full' ? 'NCUK EAP 풀타임(4h)' : 'NCUK EAP 종합', score: `${totalPct}% (${grade})`, detail: `객관식 ${eOk}/${d.eapQs.length} · 에세이 ${part2Pct}/40점` });
+    pushMockHist({ d: todayStr(), type: fullMock.kind === 'eap_full' ? 'NCUK EAP 풀타임(4h)' : fullMock.kind === 'eap_half' ? 'NCUK EAP 하프(2h)' : 'NCUK EAP 종합', score: `${totalPct}% (${grade})`, detail: `객관식 ${eOk}/${d.eapQs.length} · 에세이 ${part2Pct}/40점` });
     markDaily('q1'); markDaily('q3');
   }
   function setGoal(k, val) {
@@ -24919,10 +25490,17 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
 
   function startDrill(id) {
     const bank = EAP_DRILLS[id]; if (!bank) return;
-    // Mix 3 curated + 3 freshly generated procedural questions = unlimited variety every single run!
-    const curated = shuffle(bank.qs).slice(0, 3);
-    const proc = [genEapDrillQ(id), genEapDrillQ(id), genEapDrillQ(id)];
-    const qs = shuffle([...curated, ...proc]).map(q => {
+    // Fresh unique 6-question mix (4 procedural + 2 curated, deduplicated) so questions can never be memorised!
+    const seen = new Set(), picked = [];
+    for (let tries = 0; tries < 24 && picked.length < 4; tries++) {
+      const q = genEapDrillQ(id);
+      if (q && !seen.has(q.q)) { seen.add(q.q); picked.push(q); }
+    }
+    for (const q of shuffle(bank.qs)) {
+      if (picked.length >= 6) break;
+      if (!seen.has(q.q)) { seen.add(q.q); picked.push(q); }
+    }
+    const qs = shuffle(picked).map(q => {
       const tagged = q.opts.map((t, idx) => ({ t, r: idx === q.a }));
       return { ...q, opts: shuffle(tagged) };
     });
@@ -24959,6 +25537,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
           <button type="button" class="b s" data-a="eng" data-v="goal">목표 설정</button>
         </div>
         ${(() => { const dd = ddayInfo(); return dd ? `<div class="eng-goal-bar"><span class="sm">🗓 <b>영어 시험 ${dd.label}</b> (${esc(ST.examDate)}) · ${esc(dd.tip)}</span></div>` : ''; })()}
+        ${(() => { const cf = cefrProfile(); return `<div class="eng-goal-bar"><span class="sm">🧭 <span class="eng-tag eap">${esc(cf.cefr)}</span> <b>${esc(cf.badge)}</b> · ${esc(cf.tip)}</span></div>`; })()}
         <div class="eng-daily">
           <div class="hd2"><span class="sm"><b>📅 오늘의 영어 5분 루틴 (${(ST.daily?.q1 ? 1 : 0) + (ST.daily?.q2 ? 1 : 0) + (ST.daily?.q3 ? 1 : 0)}/3)</b></span><span class="sm mu">${isDev() ? 'DEV 모드 · 복습 잠금 해제' : (revPending() ? '🔒 강제 복습 대기 중' : '✓ 오늘 복습 완료')}</span></div>
           <div class="row" style="gap:8px;margin-top:6px">
@@ -25034,14 +25613,20 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       </div>` : ''}
 
       ${showIelts ? `<div class="gap">
-        <div class="hd2"><h2>IELTS Reading 실전</h2><span class="sm mu">T/F/NG · 정답 근거 문장 하이라이트</span></div>
+        <div class="hd2"><h2>IELTS Reading 실전 (${READING_PASSAGES.length}지문 + 무제한 랜덤)</h2><span class="sm mu">CEFR 수준 맞춤 · T/F/NG · 정답 근거 하이라이트</span></div>
         <div class="eng-grid">
-          ${READING_PASSAGES.map(p => `<div class="eng-card">
-            <div class="hd2"><span class="eng-tag ielts">Reading</span><span class="sm mu">${p.qs.length}문제</span></div>
+          <div class="eng-card" style="border-color:rgba(37,99,235,.45)">
+            <div class="hd2"><span class="eng-tag ielts">♾ 무제한 랜덤</span><span class="sm mu">매번 새 지문·수치</span></div>
+            <h3>문제 외우기 방지 · 무한 새 지문</h3>
+            <p class="sm mu">누를 때마다 8개 학술 분야·국가·수치·문제가 새로 조합돼 절대 겹치지 않아요</p>
+            <button type="button" class="b p" data-a="eng" data-v="read:dyn">♾ 새 지문 즉시 생성</button>
+          </div>
+          ${(() => { const cf = cefrProfile(); return READING_PASSAGES.map(p => { const rec = (p.cefr || '').includes(cf.code); return `<div class="eng-card">
+            <div class="hd2"><span class="eng-tag ielts">${esc(p.cefr || 'B2')}</span><span class="sm mu">${rec ? '★ 내 수준 추천 · ' : ''}${p.qs.length}문제</span></div>
             <h3 lang="en">${esc(p.title)}</h3>
             <p class="sm mu">${esc(p.level)}</p>
             <button type="button" class="b p" data-a="eng" data-v="read:${p.id}">지문 풀기</button>
-          </div>`).join('')}
+          </div>`; }).join(''); })()}
         </div>
       </div>` : ''}
 
@@ -25064,8 +25649,14 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       </div>
 
       <div class="gap">
-        <div class="hd2"><h2>Writing 실전 + 무료 자동 학술 진단</h2><span class="sm mu">구어체·축약형·단어수·연결어·인용 자동 체크</span></div>
+        <div class="hd2"><h2>Writing 실전 + 4영역 루브릭 자동 진단</h2><span class="sm mu">막대·파이·표·프로세스 4종 + 무제한 랜덤 생성</span></div>
         <div class="eng-grid">
+          <div class="eng-card" style="border-color:rgba(37,99,235,.45)">
+            <div class="hd2"><span class="eng-tag ielts">♾ 무제한 랜덤</span><span class="sm mu">실시간 SVG 차트</span></div>
+            <h3>무제한 새 그래프 · 에세이 출제</h3>
+            <p class="sm mu">국가·연도·수치가 매번 바뀌는 Task 1 차트와 새 Task 2/EAP 논제를 무한 생성해요</p>
+            <div class="row" style="gap:6px"><button type="button" class="b p" data-a="eng" data-v="write:dyn_bar">♾ 새 차트</button><button type="button" class="b" data-a="eng" data-v="write:dyn_essay">♾ 새 에세이</button></div>
+          </div>
           ${WRITING_PROMPTS.filter(w => tr === 'all' || w.track.toLowerCase() === tr).map(w => {
             const wc = ((ST.drafts[w.id] || '').trim().split(/\s+/).filter(Boolean)).length;
             return `<div class="eng-card">
@@ -25153,14 +25744,17 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   }
 
   function renderReading() {
-    const p = READING_PASSAGES.find(x => x.id === ST.readId) || READING_PASSAGES[0];
+    const p = (ST.readId === 'dyn' && dynRead) ? dynRead : (READING_PASSAGES.find(x => x.id === ST.readId) || READING_PASSAGES[0]);
     const ans = readAns[p.id] || {};
     const answered = Object.keys(ans).length;
     const rightCnt = p.qs.filter((q, i) => ans[i] === q.a).length;
     return `<section class="w gap eng-wrap">
       <div class="hd2">
         <button type="button" class="b s" data-a="enghome">← 영어 홈</button>
-        <span class="sm mu">IELTS Reading · ${answered}/${p.qs.length} 풀음${answered ? ` (맞힘 ${rightCnt})` : ''}</span>
+        <div class="row" style="gap:6px;align-items:center">
+          <span class="sm mu">${answered}/${p.qs.length} 풀음${answered ? ` (맞힘 ${rightCnt})` : ''}</span>
+          <button type="button" class="b s p" data-a="eng" data-v="read:dyn">♾ 완전 새 지문</button>
+        </div>
       </div>
       <div class="eng-read-layout">
         <article class="eng-passage">
@@ -25195,7 +25789,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   }
 
   function renderWriting() {
-    const w = WRITING_PROMPTS.find(x => x.id === ST.writeId) || WRITING_PROMPTS[0];
+    const w = ((ST.writeId === 'dyn_bar' || ST.writeId === 'dyn_essay') && dynWrite) ? dynWrite : (WRITING_PROMPTS.find(x => x.id === ST.writeId) || WRITING_PROMPTS[0]);
     const draft = ST.drafts[w.id] || '';
     const wc = draft.trim() ? draft.trim().split(/\s+/).filter(Boolean).length : 0;
     const pct = Math.min(100, Math.round((wc / w.minWords) * 100));
@@ -25234,7 +25828,13 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       </div>
 
       ${writeDiag ? `<div class="eng-card gap eng-diag" role="status">
-        <h3>자동 학술 진단 결과</h3>
+        <div class="hd2"><h3>4영역 루브릭 자동 학술 진단</h3>${writeDiag.rubric ? `<span class="eng-tag ielts">예상 Writing Band ${writeDiag.rubric.band}</span>` : ''}</div>
+        ${writeDiag.rubric ? `<div class="eng-stats">
+          <div><b>${writeDiag.rubric.ta}</b><span>Task Achievement</span></div>
+          <div><b>${writeDiag.rubric.cc}</b><span>Coherence &amp; Cohesion</span></div>
+          <div><b>${writeDiag.rubric.lr}</b><span>Lexical Resource</span></div>
+          <div><b>${writeDiag.rubric.gra}</b><span>Grammar Range</span></div>
+        </div>` : ''}
         <div class="eng-stats">
           <div><b>${writeDiag.wc}단어</b><span>${writeDiag.wc >= w.minWords ? '목표 분량 충족' : `${w.minWords - writeDiag.wc}단어 더 필요`}</span></div>
           <div><b>${writeDiag.usedLinkers.length}종</b><span>학술 연결어</span></div>
@@ -25254,7 +25854,8 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   function renderListening() {
     if (!listenItem) listenItem = genListenItem();
     const hasTts = typeof window !== 'undefined' && 'speechSynthesis' in window;
-    const lec = EAP_LECTURES[lecIdx % EAP_LECTURES.length];
+    if (!listenRateManual) listenRate = cefrProfile().rate;
+    const lec = dynLec || EAP_LECTURES[lecIdx % EAP_LECTURES.length];
     const hlScript = lec.script.replace(new RegExp('(' + lec.signposts.map(s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'gi'), '<mark class="eng-ev">$1</mark>');
 
     return `<section class="w gap eng-wrap">
@@ -25277,7 +25878,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         ${!hasTts ? '<p class="sm" style="color:#b45309">이 브라우저에서는 음성 합성(TTS)을 지원하지 않아요. 대본 보기로 연습할 수 있어요.</p>' : ''}
         <div class="row" style="gap:10px">
           <button type="button" class="b p" data-a="eng" data-v="lplay">🔊 영국식 발음 듣기</button>
-          ${listenSub === 'dict' ? `<button type="button" class="b" data-a="eng" data-v="lnext">새 랜덤 문제</button>` : `<button type="button" class="b" data-a="eng" data-v="lecnext">다음 강의 (${lecIdx + 1}/${EAP_LECTURES.length})</button>`}
+          ${listenSub === 'dict' ? `<button type="button" class="b" data-a="eng" data-v="lnext">♾ 새 랜덤 받아쓰기</button>` : `<button type="button" class="b" data-a="eng" data-v="lecnext">고정 강의 (${lecIdx + 1}/${EAP_LECTURES.length})</button><button type="button" class="b p" data-a="eng" data-v="lecnew">♾ 새 강의 무한 생성</button>`}
           <button type="button" class="b s" data-a="eng" data-v="lscript">${listenShowScript ? '대본 숨기기' : '대본 보기'}</button>
         </div>
 
@@ -25305,7 +25906,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
 
   function renderSpeaking() {
     const list = SPEAK_BANK[speakPart] || SPEAK_BANK.p2;
-    const item = list[speakIdx % list.length];
+    const item = dynSpeak || list[speakIdx % list.length];
     const tLbl = speakTimer ? (speakTimer.phase === 'prep' ? '준비 1분' : '말하기 2분') : '준비 1분';
     const tSec = speakTimer ? speakTimer.leftSec : 60;
 
@@ -25322,7 +25923,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       <div class="eng-card gap">
         <div class="hd2">
           <span class="eng-tag eap">${speakPart === 'p1' ? 'Part 1 · ' + item.topic : speakPart === 'p2' ? 'Part 2 · 2분 큐카드' : 'Part 3 · ' + item.topic}</span>
-          <button type="button" class="b s" data-a="eng" data-v="snext">다른 주제 (${(speakIdx % list.length) + 1}/${list.length})</button>
+          <div class="row" style="gap:6px"><button type="button" class="b s" data-a="eng" data-v="snext">다음 주제</button><button type="button" class="b s p" data-a="eng" data-v="snew">♾ 새 주제 무한 생성</button></div>
         </div>
 
         ${speakPart === 'p2' ? `
@@ -25646,7 +26247,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         <div class="eng-card gap">
           <span class="eng-tag ielts">공식 형식 성적표</span>
           <h2>${esc(rp.title)}</h2>
-          ${(fullMock.kind === 'full4' || fullMock.kind === 'ielts_full') ? `
+          ${(fullMock.kind === 'full4' || fullMock.kind === 'ielts_full' || fullMock.kind === 'ielts_half') ? `
             <div class="eng-stats">
               <div><b>Band ${rp.overall}</b><span>Overall Band</span></div>
               <div><b>${esc(rp.eap)}</b><span>NCUK EAP 환산</span></div>
@@ -25657,7 +26258,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
               <div><b>W ${rp.wBand}</b><span>Writing (${rp.diag.wc}단어)</span></div>
               <div><b>S ${rp.sBand}</b><span>Speaking 자가 채점</span></div>
             </div>
-          ` : (fullMock.kind === 'eapmock' || fullMock.kind === 'eap_full') ? `
+          ` : (fullMock.kind === 'eapmock' || fullMock.kind === 'eap_full' || fullMock.kind === 'eap_half') ? `
             <div class="eng-stats">
               <div><b>${rp.totalPct}%</b><span>종합 점수</span></div>
               <div><b>Grade ${rp.grade}</b><span>NCUK EAP 등급</span></div>
@@ -25712,12 +26313,19 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         </div>`).join('')}
       </div>`;
     } else if (stg.id === 'R') {
+      const pArr = d.pList || [d.p];
       body = `<div class="gap">
-        <h3>${esc(d.p.title)}</h3>
-        <div class="eng-passage">${d.p.paras.map(pr => `<p lang="en"><b>[${pr.lbl}]</b> ${pr.sents.map(s => esc(s.t)).join(' ')}</p>`).join('')}</div>
-        ${d.p.qs.map((q, qi) => `<div class="sum sec gap">
-          <p class="sm" lang="en"><b>Q${qi + 1}. ${esc(q.q)}</b></p>
-          <div class="opt">${q.opts.map((o, oi) => `<button type="button" data-a="eng" data-v="fmrpick:${qi}:${oi}" lang="en" aria-pressed="${a.rPick[qi] === oi}" class="${a.rPick[qi] === oi ? 'r' : ''}">${esc(o)}</button>`).join('')}</div>
+        ${pArr.map((psg, pi) => `<div class="gap" style="${pi > 0 ? 'margin-top:16px;padding-top:14px;border-top:2px solid var(--ln,rgba(128,128,128,.22))' : ''}">
+          <div class="hd2"><span class="eng-tag ielts">Passage ${pi + 1}/${pArr.length}</span><span class="sm mu">${esc(psg.cefr || 'B2–C1')}</span></div>
+          <h3 lang="en">${esc(psg.title)}</h3>
+          <div class="eng-passage">${psg.paras.map(pr => `<p lang="en"><b>[${pr.lbl}]</b> ${pr.sents.map(s => esc(s.t)).join(' ')}</p>`).join('')}</div>
+          ${psg.qs.map((q, qi) => {
+            const pk = `${pi}_${qi}`;
+            return `<div class="sum sec gap">
+              <p class="sm" lang="en"><b>P${pi + 1}-Q${qi + 1}. ${esc(q.q)}</b></p>
+              <div class="opt">${q.opts.map((o, oi) => `<button type="button" data-a="eng" data-v="fmrpick:${pk}:${oi}" lang="en" aria-pressed="${a.rPick[pk] === oi}" class="${a.rPick[pk] === oi ? 'r' : ''}">${esc(o)}</button>`).join('')}</div>
+            </div>`;
+          }).join('')}
         </div>`).join('')}
       </div>`;
     } else if (stg.id === 'EAP') {
@@ -26024,10 +26632,10 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       }
       renderFn(); scrollTo(0, 0); return;
     }
-    if (cmd === 'read') { stopTimer(); setMode('read'); ST.readId = parts[1] || 'vf'; readEv = null; saveSt(); renderFn(); scrollTo(0, 0); return; }
+    if (cmd === 'read') { stopTimer(); setMode('read'); ST.readId = parts[1] || 'vf'; if (ST.readId === 'dyn') { dynRead = genDynamicReading(); readAns[dynRead.id] = {}; } readEv = null; saveSt(); renderFn(); scrollTo(0, 0); return; }
     if (cmd === 'rpick') {
       const pid = parts[1], qi = +parts[2], oi = +parts[3];
-      const p = READING_PASSAGES.find(x => x.id === pid); if (!p) return;
+      const p = (dynRead && dynRead.id === pid) ? dynRead : READING_PASSAGES.find(x => x.id === pid); if (!p) return;
       readAns[pid] = readAns[pid] || {};
       if (readAns[pid][qi] !== undefined) return;
       readAns[pid][qi] = oi;
@@ -26042,12 +26650,12 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (cmd === 'write') {
       stopTimer();
       setMode('write'); ST.writeId = parts[1] || 'ielts_t1';
-      const w = WRITING_PROMPTS.find(x => x.id === ST.writeId) || WRITING_PROMPTS[0];
+      const w = ((ST.writeId === 'dyn_bar' || ST.writeId === 'dyn_essay') && dynWrite) ? dynWrite : (WRITING_PROMPTS.find(x => x.id === ST.writeId) || WRITING_PROMPTS[0]);
       writeTimer = { leftSec: w.mins * 60, running: false, tid: null };
       writeDiag = null; writeShowModel = false; saveSt(); renderFn(); scrollTo(0, 0); return;
     }
     if (cmd === 'wtmr') {
-      const w = WRITING_PROMPTS.find(x => x.id === ST.writeId) || WRITING_PROMPTS[0];
+      const w = ((ST.writeId === 'dyn_bar' || ST.writeId === 'dyn_essay') && dynWrite) ? dynWrite : (WRITING_PROMPTS.find(x => x.id === ST.writeId) || WRITING_PROMPTS[0]);
       if (!writeTimer) writeTimer = { leftSec: w.mins * 60, running: false, tid: null };
       if (writeTimer.running) { stopTimer(); renderFn(); return; }
       writeTimer.running = true;
@@ -26061,7 +26669,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       renderFn(); return;
     }
     if (cmd === 'wcheck') {
-      const w = WRITING_PROMPTS.find(x => x.id === ST.writeId) || WRITING_PROMPTS[0];
+      const w = ((ST.writeId === 'dyn_bar' || ST.writeId === 'dyn_essay') && dynWrite) ? dynWrite : (WRITING_PROMPTS.find(x => x.id === ST.writeId) || WRITING_PROMPTS[0]);
       const ta = document.getElementById('eng-ta');
       if (ta) { ST.drafts[w.id] = ta.value; saveSt(); }
       writeDiag = analyzeWriting(ST.drafts[w.id] || '', w); markDaily('q3');
@@ -26069,13 +26677,13 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     }
     if (cmd === 'wmodel') { writeShowModel = !writeShowModel; const y = window.scrollY; renderFn(); window.scrollTo(0, y); return; }
     if (cmd === 'wclear') {
-      const w = WRITING_PROMPTS.find(x => x.id === ST.writeId) || WRITING_PROMPTS[0];
+      const w = ((ST.writeId === 'dyn_bar' || ST.writeId === 'dyn_essay') && dynWrite) ? dynWrite : (WRITING_PROMPTS.find(x => x.id === ST.writeId) || WRITING_PROMPTS[0]);
       ST.drafts[w.id] = ''; writeDiag = null; saveSt(); renderFn(); return;
     }
     /* --- Phase 2: Listening actions --- */
     if (cmd === 'listen') { stopTimer(); setMode('listen'); listenSub = parts[1] || 'dict'; if (!listenItem) listenItem = genListenItem(); listenRes = null; listenShowScript = false; saveSt(); renderFn(); scrollTo(0, 0); return; }
     if (cmd === 'lsub') { stopTimer(); listenSub = parts[1] || 'dict'; listenRes = null; listenShowScript = false; lecPick = -1; renderFn(); return; }
-    if (cmd === 'lrate') { listenRate = parseFloat(parts[1]) || 0.95; renderFn(); return; }
+    if (cmd === 'lrate') { listenRateManual = true; listenRate = parseFloat(parts[1]) || 0.95; renderFn(); return; }
     if (cmd === 'lplay') {
       const txt = listenSub === 'dict' ? (listenItem || (listenItem = genListenItem())).script : EAP_LECTURES[lecIdx % EAP_LECTURES.length].script;
       speakUK(txt, listenRate); return;
@@ -26091,7 +26699,8 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       listenRes = { ok, got };
       renderFn(); return;
     }
-    if (cmd === 'lecnext') { stopTimer(); lecIdx = (lecIdx + 1) % EAP_LECTURES.length; lecPick = -1; listenShowScript = false; renderFn(); return; }
+    if (cmd === 'lecnext') { stopTimer(); dynLec = null; lecIdx = (lecIdx + 1) % EAP_LECTURES.length; lecPick = -1; listenShowScript = false; renderFn(); return; }
+    if (cmd === 'lecnew') { stopTimer(); dynLec = genDynamicLecture(); lecPick = -1; listenShowScript = false; renderFn(); return; }
     if (cmd === 'lecpick') {
       if (lecPick >= 0) return;
       lecPick = +parts[1];
@@ -26102,7 +26711,8 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     /* --- Phase 2: Speaking actions --- */
     if (cmd === 'speak') { stopTimer(); setMode('speak'); speakPart = parts[1] || 'p2'; speakShowExpr = false; saveSt(); renderFn(); scrollTo(0, 0); return; }
     if (cmd === 'spart') { stopTimer(); speakPart = parts[1] || 'p2'; speakIdx = 0; speakShowExpr = false; speakTimer = null; renderFn(); return; }
-    if (cmd === 'snext') { stopTimer(); speakIdx++; speakShowExpr = false; speakTimer = null; renderFn(); return; }
+    if (cmd === 'snew') { stopSpeakTimer(); dynSpeak = genDynamicCueCard(); speakMemo = ''; renderFn(); return; }
+    if (cmd === 'snext') { dynSpeak = null; stopTimer(); speakIdx++; speakShowExpr = false; speakTimer = null; renderFn(); return; }
     if (cmd === 'sexpr') { speakShowExpr = !speakShowExpr; renderFn(); return; }
     if (cmd === 'sqplay') { try { speakUK(decodeURIComponent(parts.slice(1).join(':')), 0.95); } catch (e) {} return; }
     if (cmd === 'stmr') {
@@ -26310,7 +26920,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (cmd === 'fmlplay') { const it = fullMock?.data?.lItems?.[+parts[1]]; if (it) speakUK(it.script, 0.96); return; }
     if (cmd === 'fmlecplay') { const lc = fullMock?.data?.lecs?.[+parts[1]]; if (lc) speakUK(lc.script, 0.94); return; }
     if (cmd === 'fmlecpick') { if (fullMock) { fullMock.ans.lLec[+parts[1]] = +parts[2]; const y = window.scrollY; renderFn(); window.scrollTo(0, y); } return; }
-    if (cmd === 'fmrpick') { if (fullMock) { fullMock.ans.rPick[+parts[1]] = +parts[2]; const y = window.scrollY; renderFn(); window.scrollTo(0, y); } return; }
+    if (cmd === 'fmrpick') { if (fullMock) { fullMock.ans.rPick[parts[1]] = +parts[2]; const y = window.scrollY; renderFn(); window.scrollTo(0, y); } return; }
     if (cmd === 'fmeappick') { if (fullMock) { fullMock.ans.eapPick[+parts[1]] = +parts[2]; const y = window.scrollY; renderFn(); window.scrollTo(0, y); } return; }
     if (cmd === 'fmspck') { if (fullMock) { const i = +parts[1]; fullMock.ans.spChecks[i] = fullMock.ans.spChecks[i] ? 0 : 1; const y = window.scrollY; renderFn(); window.scrollTo(0, y); } return; }
     if (cmd === 'fmnext') {
@@ -26384,7 +26994,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (ta.id === 'eng-fm-sn' && fullMock) { fullMock.ans.spNotes = ta.value; return; }
     if (ta.id === 'eng-pres-note') { presNote = ta.value; return; }
     if (ta.id && ta.id.startsWith('eng-c-')) { citeForm[ta.id.slice(6)] = ta.value; copyMsg = ''; const box = document.querySelector('.eng-diag'); if (box) { const out = buildHarvard(citeForm); const ps = box.querySelectorAll('p[lang="en"]'); if (ps[0]) ps[0].innerHTML = `<b>${esc(out.inText)}</b> 또는 <b>${esc(out.authProm)}</b>`; if (ps[1]) ps[1].innerHTML = out.refHtml; } return; }
-    const w = WRITING_PROMPTS.find(x => x.id === ST.writeId) || WRITING_PROMPTS[0];
+    const w = ((ST.writeId === 'dyn_bar' || ST.writeId === 'dyn_essay') && dynWrite) ? dynWrite : (WRITING_PROMPTS.find(x => x.id === ST.writeId) || WRITING_PROMPTS[0]);
     ST.drafts[w.id] = ta.value;
     saveSt();
     const wc = ta.value.trim() ? ta.value.trim().split(/\s+/).filter(Boolean).length : 0;
@@ -26423,6 +27033,18 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
           <button type="button" class="b p" data-a="eng" data-v="fmstart:eap_full"${lk ? ' disabled' : ''}>4시간 풀타임 시작</button>
         </div>
         <div class="eng-card">
+          <div class="hd2"><span class="eng-tag ielts">하프 모의고사</span><span class="sm mu">약 1시간 20분 · 쉬는시간 5분</span></div>
+          <h3>IELTS 하프 모의시험</h3>
+          <p class="sm mu">본시험의 절반 분량(L 15분·R 30분 2지문·W 30분·S 7분)으로 실전 감각을 집중 점검! 5분 휴식 건너뛰기 가능</p>
+          <button type="button" class="b p" data-a="eng" data-v="fmstart:ielts_half"${lk ? ' disabled' : ''}>1시간 20분 하프 시작</button>
+        </div>
+        <div class="eng-card">
+          <div class="hd2"><span class="eng-tag eap">하프 모의고사</span><span class="sm mu">약 2시간 · 쉬는시간 5분</span></div>
+          <h3>NCUK EAP 하프 모의시험</h3>
+          <p class="sm mu">실제 EAP의 절반 시간(R+EAP 35분·W 45분·L 25분·S+발표 15분)으로 4영역 완벽 예행연습! 5분 휴식 건너뛰기 가능</p>
+          <button type="button" class="b p" data-a="eng" data-v="fmstart:eap_half"${lk ? ' disabled' : ''}>2시간 하프 시작</button>
+        </div>
+        <div class="eng-card">
           <div class="hd2"><span class="eng-tag ielts">IELTS 압축 4영역</span><span class="sm mu">L·R·W·S · 약 34분</span></div>
           <h3>IELTS 4영역 실전 모의시험</h3>
           <p class="sm mu">1교시 Listening → 2교시 Reading → 3교시 Writing → 4교시 Speaking 순서로 보고 공식 4영역 Band 성적표 발급</p>
@@ -26456,5 +27078,5 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     </div>`;
   }
 
-  window.ENG_MOD = { view, act, onInput, stopTimer, leaveMsg, resetActive, isMockActive, mockView, mockSection, setGoal, goalCard, goalInline, setupRows, goalControls, trackRow, calcBand, buildOutlineText, analyzeWriting, checkParaphrase, buildHarvard, genListenItem, EAP_DRILLS, READING_PASSAGES, WRITING_PROMPTS, EAP_LECTURES, SPEAK_BANK, AWL_WORDS, PARA_SOURCES, PHRASE_BANK, EAP_GRADES, IELTS_BANDS, oxfordUrl, revPending, ddayInfo, PRES_QA, genEapDrillQ, allWords };
+  window.ENG_MOD = { view, act, onInput, stopTimer, leaveMsg, resetActive, isMockActive, mockView, mockSection, setGoal, goalCard, goalInline, setupRows, goalControls, trackRow, calcBand, buildOutlineText, analyzeWriting, checkParaphrase, buildHarvard, genListenItem, EAP_DRILLS, READING_PASSAGES, WRITING_PROMPTS, EAP_LECTURES, SPEAK_BANK, AWL_WORDS, PARA_SOURCES, PHRASE_BANK, EAP_GRADES, IELTS_BANDS, oxfordUrl, revPending, ddayInfo, PRES_QA, genEapDrillQ, allWords, cefrProfile, genDynamicReading, genDynamicLecture, genDynamicCueCard, genDynamicWriting, exportCloud, mergeCloud, importCloud };
 })();

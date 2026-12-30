@@ -129,8 +129,9 @@ const joinUp = (d, o) => sy() === null && !(d.vv || {})[DV()] ? mgFirst(o, d) : 
 async function push() {
   if (devOn || S._devDemo || !canCloud || noW || !dbRef) return;
   if (saving) { again = true; return; }
-  clearTimeout(pushT); saving = true; const r = S.rev, me = svFit(cp(own(S))); let x = '', got = 0, v = null;
-  const f = d => { got = d && d.v && d.rev !== sy() && d.rev !== pushed ? 1 : 0; v = got ? joinUp(d, me) : cp(me); if (got) v.rev = Math.max(d.rev, r) + 1; v.vv = { ...(d && d.vv || {}), ...(me.vv || {}), ...(d && d.vv || {}), [DV()]: r }; return svFit(v); };
+  /* === ENG_CLOUD_BACKUP_V1 === */
+  clearTimeout(pushT); saving = true; const r = S.rev, me = svFit(cp(own(S))); if (!devOn && window.ENG_MOD?.exportCloud) { const _ec = window.ENG_MOD.exportCloud(); if (_ec) me._eng = _ec; } let x = '', got = 0, v = null;
+  const f = d => { got = d && d.v && d.rev !== sy() && d.rev !== pushed ? 1 : 0; v = got ? joinUp(d, me) : cp(me); if (got) v.rev = Math.max(d.rev, r) + 1; v.vv = { ...(d && d.vv || {}), ...(me.vv || {}), ...(d && d.vv || {}), [DV()]: r }; if (!devOn && (me._eng || (d && d._eng))) v._eng = window.ENG_MOD?.mergeCloud ? window.ENG_MOD.mergeCloud(d && d._eng, me._eng) : (me._eng || d._eng); return svFit(v); };
   try { await Promise.race([dbRef.swap ? dbRef.swap(f) : dbRef.get().then(s => dbRef.set(f(s.exists ? s.data() : null))), new Promise((_, f) => setTimeout(f, 25000, { code: 'timeout' }))]); } catch (e) { x = e && e.code || 'unavailable'; }
   saving = false;
   if (!x) {
@@ -141,6 +142,7 @@ async function push() {
   if (/^(invalid_argument|not_granted|revoked|capability|quota)/.test(x)) { noW = 1; sv.st = 'local'; } else { sv.st = 'wait'; clearTimeout(pushT); pushT = setTimeout(push, Math.min(12e4, 4000 * 2 ** pushN++)); }
   svNote();
 }
+window.ENG_SYNC_PUSH = () => { if (devOn || !canCloud || noW || !dbRef) return; clearTimeout(pushT); pushT = setTimeout(push, 2500); };
 // 공부한 양. 기록이 줄어드는지 볼 때 쓴다
 const wt = o => o ? Object.keys(o.seen || {}).length + 5 * Object.values(o.units || {}).filter(u => u && u.ok).length + Object.keys(o.cards || {}).length + Object.values(o.log || {}).reduce((t, d) => t + Object.keys(d).reduce((q, k) => q + (typeof d[k] === 'number' ? d[k] : 0), 0), 0) : 0;
 /* 안전장치. 기록을 통째로 바꾸거나 합치기 전에 이 기기의 것을 따로 남긴다(IndexedDB의 bak, 많아야 여섯 개). 목표 탭의 '이전 기록 되살리기'에서 지금 기록에 더할 수 있다 */
@@ -219,7 +221,7 @@ function spMig() {
   for (const k in S.lp || {}) { const L = S.lp[k]; if (L.fa) L.fa = more(L.fa); if (L.wk) L.wk = more(L.wk); }
   if (S.fc) S.fc.ks = S.fc.ks.map(k => SPLIT.v[k] || k); if (S.mx && S.mx.Q.mc) for (const x of S.mx.Q.mc) x[0] = SPLIT.q[x[0]] || SPLIT.g[x[0]] || x[0];
 }
-const adopt = d => { const o = S.lk; S = Object.assign(fresh(), JSON.parse(JSON.stringify(d))); if (!d.sp) spMig(); exMig(); useSubs(); tidy(); if (lkRdy) lkSync(o); seenNow(); };
+const adopt = d => { const o = S.lk; if (!devOn && d && d._eng && window.ENG_MOD?.importCloud) window.ENG_MOD.importCloud(d._eng); S = Object.assign(fresh(), JSON.parse(JSON.stringify(d))); delete S._eng; if (!d.sp) spMig(); exMig(); useSubs(); tidy(); if (lkRdy) lkSync(o); seenNow(); };
 function tidy() { // 단원 구성이 바뀌면 없어진 단원과 문제의 기록을 지운다
   if (S.cfg && S.cfg.deg === 'both') S.cfg.deg = 'ba'; // 없어진 '지리학 고민 중'
   for (const k of ['units', 'stat']) for (const u in S[k]) if (!BY[u]) delete S[k][u];
@@ -268,7 +270,7 @@ async function cloudOn(use, only) {
       if (first) { sv.st = d ? 'cloud' : sv.st; svNote(); user.can?.('data.write').then(x => { if (x === false) { noW = 1; sv.st = 'local'; svNote(); } }).catch(() => {}); }
       if (!d) { if (first && S.rev) push(); return; }
       if (d.rev === pushed || saving) return; // 방금 내가 올린 것. 올리는 중에 온 것은 올리면서 합친다
-      if (d.rev === b) { if (S.rev > b) push(); return; }
+      if (d.rev === b) { if (!devOn && d._eng && window.ENG_MOD?.importCloud) window.ENG_MOD.importCloud(d._eng); if (S.rev > b) push(); return; }
       if (b === null) { if (d.rev === S.rev) { sySet(d.rev); return; } svTake(d, !S.rev ? '' : (d.vv || {})[DV()] ? 'join' : 'first'); sySet(d.rev); return; } // 이 기기에서 처음 만난 기록
       const mine = hasMine(d), up = d.rev > b; // 내가 올린 것이 안 들어 있거나 더 옛것이면 다른 기기가 덮어쓴 것이다. 합쳐서 되살린다
       if (S.rev > b || !mine || !up) svTake(d, 'join'); else svTake(d, '');
@@ -5564,6 +5566,7 @@ function setCfg() {
     const ex = { ...o.ex }; for (const s of SK) if (g('ex-' + s) !== null) ex[s] = g('ex-' + s);
     S.cfg = { ...o, subs: SK.slice(), cur, tar, deg: g('deg'), ex, max: 8, lv0: S.cfg && +g('level') === S.level ? S.cfg.lv0 : +g('level'), fix: +g('level') > 8 || (S.cfg || {}).fix ? 1 : 0, sem: (S.cfg || {}).sem || 1, base: g('base') === null ? o.base || 0 : +g('base'), ebase: g('eb') === null ? o.ebase ?? 1 : g('eb') === '2' ? 1 : 0, easy: g('eb') === '2' && !(S.cfg && eb()) ? 1 : o.easy ?? 1, adj: o.adj || Object.fromEntries(ALLS.map(s => [s, 1])), ...(o.aimd ? { aimd: o.aimd } : {}), ...(o.lap ? { lap: o.lap } : {}), rng: o.rng || 'all', gb: { ...o.gb, ...Object.fromEntries(SK.filter(k => g('gb-' + k) !== null).map(k => [k, +g('gb-' + k)])) } };
     if (+g('level') !== S.level || first) { S.level = +g('level'); S.levelDay = day(); }
+    if (window.ENG_MOD?.setGoal) { const eMap = [['eng-cur-eap','eapCur'],['eng-tar-eap','eapTar'],['eng-cur-ielts','ieltsCur'],['eng-tar-ielts','ieltsTar']]; for (const [id, k] of eMap) { const v = g(id); if (v !== null) window.ENG_MOD.setGoal(k, v); } }
     useSubs(); replan(); save();
 }
 app.addEventListener('submit', e => {
