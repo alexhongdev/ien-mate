@@ -5186,37 +5186,40 @@ const V = {
     <div class="week" role="img" aria-label="앞으로 7일 복습 시간: ${F7.map((v, i) => wd(i) + ' ' + Math.round(v) + '분').join(', ')}">${F7.map((v, i) => `<div><span class="sm">${Math.round(v)}분</span><i style="height:${Math.max(3, v / mx * 100)}px"></i><span class="sm">${wd(i)}</span></div>`).join('')}</div></div></div>
     <section class="w gap" style="gap:36px"><div><h2>오늘 다시 볼 것</h2>${row('card', '카드', '영어 단어, 시험 문장 빈칸, 그래프 그려 보기')}${row('core', '막혔던 핵심 질문', '왜 그런지 말로 답하기')}${row('unit', '단원 떠올리기', '안 보고 쓰기, 핵심 질문, 3문제')}${row('wrong', '틀렸던 문제', '숫자를 바꿔서 다시 풀기')}${hd ? `<div class="un"><span class="num">${hd}</span><div><h3>시험형 문제에서 놓친 부분</h3><p class="sm mu">노트에 다시 쓰고 채점 기준과 비교하기</p></div><button class="b s" data-a="hrev">이것만</button></div>` : ''}${pd ? `<div class="un"><span class="num">${pd}</span><div><h3>기출에서 잃은 문제</h3><p class="sm mu">시험지에서 그 문제만 다시 풀기</p></div><button class="b s" data-a="go" data-v="paper">보기</button></div>` : ''}</div>
     ${(() => {
-      /* === TMR_REVIEW_PREVIEW === */
-      const d1 = day(1);
+      /* === TMR_REVIEW_PREVIEW_V2 === */
+      const d1 = day(1), C = cap();
       const tUnits = UNITS.filter(u => okd(u) && S.units[u.id]?.rd === d1);
       const tCards = Object.entries(S.cards).filter(([, c]) => c && c[0] === d1);
       const tWrong = Object.entries(S.wrong).filter(([k, w]) => w && w.due === d1 && BY[k.split(':')[0]]);
       const tCore = Object.entries(S.cq).filter(([k, c]) => c && c.due === d1 && BY[k.split('~')[0]]);
-      const cVoc = tCards.filter(([k]) => k[0] === 'v').length;
-      const cSen = tCards.filter(([k]) => k[0] === 's').length;
-      const cGrp = tCards.filter(([k]) => k[0] === 'g').length;
-      const totalTmr = tUnits.length + tCards.length + tWrong.length + tCore.length;
+      const capU = Math.min(C.unit, tUnits.length), capC = Math.min(C.card, tCards.length), capW = Math.min(C.wrong, tWrong.length), capQ = Math.min(C.core, tCore.length);
+      const totalTmr = capU + capC + capW + capQ;
       const uNames = arr => {
         const ids = [...new Set(arr.filter(Boolean))];
         if (!ids.length) return '';
         const shown = ids.slice(0, 5).map(id => BY[id] ? `<span class="nm ${BY[id].s}">${BY[id].t}</span>` : '').filter(Boolean);
         return shown.join(', ') + (ids.length > 5 ? ` 외 ${ids.length - 5}단원` : '');
       };
-      const cardUids = tCards.flatMap(([k]) => {
+      const shownCards = tCards.slice(0, capC);
+      const cVoc = shownCards.filter(([k]) => k[0] === 'v').length;
+      const cSen = shownCards.filter(([k]) => k[0] === 's').length;
+      const cGrp = shownCards.filter(([k]) => k[0] === 'g').length;
+      const cardUids = shownCards.flatMap(([k]) => {
         const p = k.split(':');
         if (p[0] === 'g') return gun(p[1]).map(u => u.id);
         return BY[p[1]] ? [p[1]] : [];
       });
-      const wrongUids = tWrong.map(([k]) => k.split(':')[0]);
-      const coreUids = tCore.map(([k]) => k.split('~')[0]);
+      const wrongUids = tWrong.slice(0, capW).map(([k]) => k.split(':')[0]);
+      const coreUids = tCore.slice(0, capQ).map(([k]) => k.split('~')[0]);
       const rows = [];
-      if (tUnits.length) rows.push(`<div class="tmr-row"><span class="tmr-cnt">${tUnits.length}</span><div><b>단원 떠올리기</b><p class="sm mu">${uNames(tUnits.map(u => u.id))}</p></div></div>`);
-      if (tCards.length) {
-        const parts = [cVoc && `단어 ${cVoc}`, cSen && `문장 ${cSen}`, cGrp && `그래프 ${cGrp}`].filter(Boolean).join(' · ');
-        rows.push(`<div class="tmr-row"><span class="tmr-cnt">${tCards.length}</span><div><b>카드 복습</b> <span class="sm mu">(${parts})</span>${cardUids.length ? `<p class="sm mu">${uNames(cardUids)}</p>` : ''}</div></div>`);
+      if (capU) rows.push(`<div class="tmr-row"><span class="tmr-cnt">${capU}</span><div><b>단원 떠올리기</b>${tUnits.length > capU ? ` <span class="sm mu">(예정 ${tUnits.length}단원 중 내일 몫)</span>` : ''}<p class="sm mu">${uNames(tUnits.slice(0, capU).map(u => u.id))}</p></div></div>`);
+      if (capC) {
+        const parts = [cVoc && `단원 용어 ${cVoc}`, cSen && `시험 문장 ${cSen}`, cGrp && `그래프 ${cGrp}`].filter(Boolean).join(' · ');
+        const extra = tCards.length > capC ? ` · 대기 중인 새 카드 ${tCards.length - capC}장은 며칠에 나눠서 나와요` : '';
+        rows.push(`<div class="tmr-row"><span class="tmr-cnt">${capC}</span><div><b>단원 카드 복습</b> <span class="sm mu">(${parts})</span><p class="sm mu">공부한 단원에서 자동 생성 · ${uNames(cardUids)}${extra}</p></div></div>`);
       }
-      if (tCore.length) rows.push(`<div class="tmr-row"><span class="tmr-cnt">${tCore.length}</span><div><b>막혔던 핵심 질문</b><p class="sm mu">${uNames(coreUids)}</p></div></div>`);
-      if (tWrong.length) rows.push(`<div class="tmr-row"><span class="tmr-cnt">${tWrong.length}</span><div><b>틀렸던 문제</b><p class="sm mu">${uNames(wrongUids)}</p></div></div>`);
+      if (capQ) rows.push(`<div class="tmr-row"><span class="tmr-cnt">${capQ}</span><div><b>막혔던 핵심 질문</b><p class="sm mu">${uNames(coreUids)}</p></div></div>`);
+      if (capW) rows.push(`<div class="tmr-row"><span class="tmr-cnt">${capW}</span><div><b>틀렸던 문제</b><p class="sm mu">${uNames(wrongUids)}</p></div></div>`);
       let nextMsg = '';
       if (!totalTmr) {
         const futureDates = [
