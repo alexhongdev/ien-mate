@@ -229,6 +229,7 @@ async function load() {
   if (m && m.v && !(local && local.rev >= m.rev)) local = m;
   if (local && local.v) { adopt(local); own(S); if (!LS('oreumak-wr')) { const w = await idGet('txt'); try { if (w) { txt = JSON.parse(w) || {}; wrLocal(); } } catch (e) {} } }
   if (S.cfg) try { navigator.storage?.persist?.().catch(() => {}); } catch (e) {} // 브라우저가 자리가 모자랄 때 지우지 않게 부탁한다
+if (typeof window.drawGraph === 'function') { const _dg0 = window.drawGraph; window.drawGraph = function(g, i) { if (!g || !Array.isArray(g.s) || !g.s.length) return ''; const idx = Math.max(0, Math.min(g.s.length - 1, +i || 0)), sc = g.s[idx]; if (!sc) return ''; const sg = Array.isArray(sc.p) ? g : { ...g, s: g.s.map((x, k) => k === idx ? { ...(x || {}), p: Array.isArray(x?.p) ? x.p : [] } : x) }; try { return _dg0(sg, idx); } catch (e) { console.error('drawGraph:', e); return ''; } }; }
   const only = () => { noW = 1; sv.st = 'local'; svNote(); };
   if (FBK ? !LS('oreumak-in') : !window.claude || !claude.use) return only();
   await cloudOn(FBK ? async n => (await fbLoad()).use(n) : n => claude.use(n), only);
@@ -518,7 +519,7 @@ function track() {
 const ug = u => (u.graph ? [u.graph] : []).concat(u.gx || []), gun = k => UNITS.filter(u => ug(u).includes(k)); // 단원의 그래프, 그래프의 단원
 const gsub = k => GRAPHS[k].base ? (GRAPHS[k].base === 1 ? 'base' : GRAPHS[k].base) : (gun(k)[0] || { s: ALLU.some(u => ug(u).includes(k)) ? '' : 'econ' }).s;
 const glist = g => [...new Set(UNITS.flatMap(ug).concat(Object.keys(GRAPHS)))].filter(k => gsub(k) === g);
-const gbox = id => { const g = GRAPHS[id], i = Math.min(gi[id] || 0, g.s.length - 1), s = g.s[i]; return `<div class="gap">${drawGraph(g, i)}<div class="row">${g.s.map((x, j) => `<button class="chip" data-a="scene" data-v="${id}:${j}" aria-pressed="${j === i}">${esc(x.b)}</button>`).join('')}</div><p>${esc(s.ko)}</p><p class="en" lang="en">${esc(s.en)}</p></div>`; };
+const gbox = id => { const g = GRAPHS[id]; if (!g || !g.s?.length) return ''; const i = Math.min(gi[id] || 0, g.s.length - 1), s = g.s[i]; return `<div class="gap">${drawGraph(g, i)}<div class="row">${g.s.map((x, j) => `<button class="chip" data-a="scene" data-v="${id}:${j}" aria-pressed="${j === i}">${esc(x.b)}</button>`).join('')}</div><p>${esc(s.ko)}</p><p class="en" lang="en">${esc(s.en)}</p></div>`; };
 
 const why1 = (id, en) => (WMEAN[id + '|' + whyK(en)] || '').replace(/\^\(([^)]*)\)/g, '<sup>$1</sup>'), whyX = x => x.us.map(u => why1(u.id, x.en)).find(Boolean) || ''; // 단어 풀이
 const wordsDl = (a, id) => `<dl class="terms">${a.map(([x, y]) => { const w = why1(id, x); return `<div><dt lang="en" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>${x}</span>${sayB(x, '듣기')}</dt><dd>${y}${w ? `<p class="mu sm">${w}</p>` : ''}</dd></div>`; }).join('')}</dl>`;
@@ -657,16 +658,16 @@ function seed() { // 공부한 단원의 카드와 단원 복습 날짜를 만�
 }
 function card(key) { // 카드 앞뒤. 익숙해진 단어는 한국어에서 영어로 뒤집어 묻는다
   const [k, a, b] = key.split(':'), c = S.cards[key], st = c ? c[1] : 0;
-  if (k === 'v') { const u = BY[a], t = u && u.terms[+b]; return t && { u: a, kind: '단어', ask: st < 2 ? '무슨 뜻일까요?' : '영어로 뭐라고 할까요?', front: `<p class="big"${st < 2 ? ' lang="en"' : ''}>${st < 2 ? t[0] : t[1]}</p>`, back: `<p class="big"${st < 2 ? '' : ' lang="en"'}>${st < 2 ? t[1] : t[0]}</p>${why1(a, t[0]) ? `<p>${why1(a, t[0])}</p>` : ''}` }; }
+  if (k === 'v') { const u = BY[a], t = u && u.terms[+b]; return t && { u: a, kind: '단어', ask: st < 2 ? '무슨 뜻일까요?' : '영어로 뭐라고 할까요?', front: `<p class="big"${st < 2 ? ' lang="en"' : ''}>${st < 2 ? t[0] : t[1]}</p>${st < 2 && canSay ? `<div style="margin-top:10px">${sayB(t[0], '🔊 발음 듣기')}</div>` : ''}`, back: `<p class="big"${st < 2 ? '' : ' lang="en"'}>${st < 2 ? t[1] : t[0]}</p>${st >= 2 && canSay ? `<div style="margin-top:10px">${sayB(t[0], '🔊 발음 듣기')}</div>` : ''}${why1(a, t[0]) ? `<p>${why1(a, t[0])}</p>` : ''}` }; }
   if (k === 's') {
     const u = BY[a]; if (!u) return null;
     const w = u.sent.split(' '), key2 = u.terms.map(t => t[0]).join(' ').toLowerCase(), cl = x => x.replace(/[^A-Za-z-]/g, '');
     let n = -1; w.forEach((x, i) => { const v = cl(x), sc = v.length + (v.length > 3 && key2.includes(v.toLowerCase()) ? 10 : 0), o = n < 0 ? 0 : cl(w[n]).length + (cl(w[n]).length > 3 && key2.includes(cl(w[n]).toLowerCase()) ? 10 : 0); if (i && sc > o) n = i; });
     const v = cl(w[n]), sh = f => w.map((x, i) => i === n ? esc(x).replace(v, f) : esc(x)).join(' ');
-    return { u: a, kind: '시험 문장', ask: '빈칸을 채워 문장 전체를 소리 내어 말해 보세요.', front: `<p class="qq" lang="en">${sh(`<u>${v[0]}${'&nbsp;'.repeat(10)}</u>`)}</p>`, back: `<p class="qq" lang="en">${sh(`<b>${v}</b>`)}</p>` };
+    return { u: a, kind: '시험 문장', ask: '빈칸을 채워 문장 전체를 소리 내어 말해 보세요.', front: `<p class="qq" lang="en">${sh(`<u>${v[0]}${'&nbsp;'.repeat(10)}</u>`)}</p>`, back: `<p class="qq" lang="en">${sh(`<b>${v}</b>`)}</p>${canSay ? `<div style="margin-top:10px">${sayB(u.sent, '🔊 영어 듣기')}</div>` : ''}` };
   }
   const g = GRAPHS[a], s = g && g.s[+b], u = g && (gun(a).find(x => S.units[x.id]) || gun(a)[0]);
-  return s && u ? { u: u.id, kind: '그래프', ask: '종이에 그려 보세요. 어느 선이 어디로 가는지, 결과가 무엇인지 말한 다음에 확인하세요.', front: `<p class="big">${g.t}<br>${esc(s.b)}</p>`, back: `${drawGraph(g, +b)}<p>${esc(s.ko)}</p><p class="en" lang="en">${esc(s.en)}</p>` } : null;
+  return s && u ? { u: u.id, kind: '그래프', ask: '종이에 그려 보세요. 어느 선이 어디로 가는지, 결과가 무엇인지 말한 다음에 확인하세요.', front: `<p class="big">${g.t}<br>${esc(s.b)}</p>`, back: `${drawGraph(g, +b)}<p>${esc(s.ko)}</p><p class="en" lang="en">${esc(s.en)}</p>${s.en && canSay ? `<div style="margin-top:10px">${sayB(s.en, '🔊 영어 듣기')}</div>` : ''}` } : null;
 }
 // 본 적 있는 카드 두 장마다 새 카드 한 장. 밀린 카드가 하루 몫보다 많으면 새 카드는 잠시 멈춘다
 const unseen = c => c[1] === 0 && c[2] === 0;
@@ -1324,7 +1325,7 @@ const sayV = () => { let b = null, m = -1; for (const v of speechSynthesis.getVo
 const sayD = en => { if (!canTTS) return; try { const u = new SpeechSynthesisUtterance(sayT(en)), v = sayV(); if (v) u.voice = v; u.lang = v ? v.lang : 'en-GB'; u.rate = .9; speechSynthesis.speak(u); } catch (e) {} };
 let sayA = null, sayN = 0; if (canTTS) try { speechSynthesis.getVoices(); } catch (e) {} // 처음 부르면 목록이 비어 있는 기기가 있어 미리 부른다
 const sayGo = en => { // 새로 누르면 앞 소리는 멈춘다
-  const n = ++sayN; try { if (canTTS) speechSynthesis.cancel(); } catch (e) {} if (!WEB) return sayD(en);
+  const n = ++sayN; try { if (canTTS) speechSynthesis.cancel(); } catch (e) {} if (!WEB || en.length > 55 || /[.?!]\s*$/.test(sayT(en))) return sayD(en);
   let f = 0; const no = e => { if (f || n !== sayN || e?.name === 'AbortError') return; f = 1; clearTimeout(t); sayA.pause(); sayD(en); }, a = sayA = sayA || new Audio(), t = setTimeout(no, 4000);
   a.pause(); a.onerror = no; a.onplaying = () => clearTimeout(t); a.src = sayF(en); a.play().catch(no);
 };
@@ -4521,7 +4522,7 @@ const V = {
     if (q.c) return cardView(q);
     if (q.rc) return recallView(q);
     if (q.cq) return cqView(q);
-    return top + `<section class="w"><div class="study ${BY[q.u].s}"><p class="sm mu"><span class="nm">${ses.kn ? '확인 시험: ' + BY[ses.kn].t : ses.lq ? '아는 단원 확인' : ses.k === 'test' ? '모의시험' : BY[q.u].t}</span>${q.again ? ' · 다시 한 번' : ''} · ${ses.i + 1} / ${ses.qs.length}</p><div class="qq" lang="en">${q.q}</div>${ses.ko || d || !BY[q.u].sem || /:e:/.test(q.key) ? `<p class="mu">${q.ko}</p>` : '<div><button class="b s" data-a="ko">한국어로 보기</button></div>'}
+    return top + `<section class="w"><div class="study ${BY[q.u].s}"><p class="sm mu"><span class="nm">${ses.kn ? '확인 시험: ' + BY[ses.kn].t : ses.lq ? '아는 단원 확인' : ses.k === 'test' ? '모의시험' : BY[q.u].t}</span>${q.again ? ' · 다시 한 번' : ''} · ${ses.i + 1} / ${ses.qs.length}</p><div class="qq" lang="en">${q.q}</div>${ses.k === 'review' && canSay && /[A-Za-z]{2,}/.test(sayT(q.q)) ? `<div class="row" style="gap:8px">${sayB(sayT(q.q), '🔊 영어 듣기')}${!(ses.ko || d || !BY[q.u].sem || /:e:/.test(q.key)) ? '<button class="b s" data-a="ko">한국어로 보기</button>' : ''}</div>${ses.ko || d || !BY[q.u].sem || /:e:/.test(q.key) ? `<p class="mu">${q.ko}</p>` : ''}` : (ses.ko || d || !BY[q.u].sem || /:e:/.test(q.key) ? `<p class="mu">${q.ko}</p>` : '<div><button class="b s" data-a="ko">한국어로 보기</button></div>')}
     ${q.parts ? partsView(q, d, ses.k === 'test') : ''}${q.num || q.parts ? (d ? '' : `<form id="num" class="row"><input id="ans" inputmode="text" autocomplete="off" aria-label="답" placeholder="답" style="width:9em;font-size:20px"><button class="b p">확인</button></form><p class="sm mu" id="hint">음수는 -3, 분수는 3/4처럼 써요. 계산기를 써도 돼요.${piH(q)}</p>`) : `<div class="opt">${q.opts.map((o, i) => `<button data-a="pick" data-v="${i}" lang="en"${d ? ' disabled' : ''} class="${d ? (o.r ? 'r' : d.got === i ? 'x' : '') : ''}">${o.t}</button>`).join('')}</div>`}
     ${d ? `<div class="ans ${d.right ? 'r' : 'x'}" role="status"><p><b>${q.parts ? (d.right ? '모든 단계를 맞혔어요.' : `${q.parts.length}단계 중 ${q.pr.filter(r => r.right).length}단계를 맞혔어요. 모두 맞혀야 맞은 문제로 세요.`) : d.right ? '맞았어요.' : q.num ? `정답은 ${String(+q.a.toFixed(Math.abs(q.a) < .1 ? 5 : 3)).replace('-', '−')}${d.got != null ? ` (내 답 ${esc(d.got)})` : ''}` : '틀렸어요. 색이 칠해진 답을 확인하세요.'}</b></p>${q.how ? `<p>${q.how}</p>` : ''}</div>${d.right || q.again ? '' : whyBox(q)}<div><button class="b p" data-a="next" id="nx">${ses.i + 1 < ses.qs.length ? '다음 문제' : '결과 보기'}</button></div>${rpB('q|' + q.key)}` : '<div><button class="b s" data-a="idk">아직 모르겠어요</button></div>'}</div></section>`;
   }
@@ -4798,7 +4799,7 @@ const boot = async d => {
     if (S.cfg) lkLoad(); lkRdy = 1; render();
   } catch (e) {
     console.error('boot error:', e);
-    app.innerHTML = `<section class="w gap" style="padding:32px 16px;gap:14px"><h1>화면을 여는 중 오류가 났어요</h1><p class="mu">${esc(e?.message || String(e))}</p><div class="row">${devOn ? '<button type="button" class="b p" onclick="localStorage.removeItem(&#39;oreumak-dev-on&#39;);localStorage.removeItem(&#39;oreumak-dev&#39;);location.reload()">DEV 모드 끄고 다시 열기</button>' : ''}<button type="button" class="b" onclick="location.reload()">다시 열기</button></div></section>`;
+    app.innerHTML = `<section class="w gap" style="padding:32px 16px;gap:14px"><h1>화면을 여는 중 오류가 났어요</h1><p class="mu">${esc(e?.message || String(e))}</p><div class="row">${devOn ? '<button type="button" class="b p" onclick="localStorage.removeItem(&#39;oreumak-dev-on&#39;);localStorage.removeItem(&#39;oreumak-dev&#39;);location.reload()">DEV 모드 끄고 다시 열기</button>' : ''}<button type="button" class="b" onclick="try{sessionStorage.removeItem('oreumak-re');history.replaceState(null,'',location.pathname+location.search);}catch(e){}location.reload()">다시 열기</button></div></section>`;
   } finally {
     document.body.classList.add('rdy'); setTimeout(() => document.getElementById('ld')?.remove(), 400);
   }
