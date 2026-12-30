@@ -2284,7 +2284,10 @@ const padActions={
   padstar(id){
     const fav=S.padStars||(S.padStars={});
     if(fav[id]) delete fav[id];else fav[id]=1;
-    save(); const y=scrollY;render();scrollTo(0,y);
+    const sel=`[data-a=padstar][data-v="${id}"]`, b0=app.querySelector(sel), r0=b0?b0.getBoundingClientRect().top:null, y=scrollY;
+    save(); render();
+    const b1=app.querySelector(sel), dy=(r0!=null&&b1)?Math.round(b1.getBoundingClientRect().top-r0):0;
+    scrollTo(0, Math.max(0, y + dy));
   },
   padstep(v){
     const [i,k]=v.split('|'),o=S.hv.steps||(S.hv.steps={});
@@ -3073,7 +3076,10 @@ const MACT = {
     const M=S.mx; if(M.st!=='do') return;
     const a=M.flags||(M.flags={});
     if(a[v]) delete a[v]; else a[v]=true;
-    save(); render(); app.querySelector(`[data-a=mxflag][data-v="${v}"]`)?.scrollIntoView({block:'center'});
+    const sel=`[data-a=mxflag][data-v="${v}"]`, b0=app.querySelector(sel), r0=b0?b0.getBoundingClientRect().top:null, y=scrollY;
+    save(); render();
+    const b1=app.querySelector(sel), dy=(r0!=null&&b1)?Math.round(b1.getBoundingClientRect().top-r0):0;
+    scrollTo(0, Math.max(0, y + dy));
   },
   mxjump(v) {
     const M=S.mx; if(M.st!=='do') return;
@@ -4527,7 +4533,7 @@ function render() {
   if (S.cfg) { fmSync(); plan(); if (!ses && !S.lk && lkAuto()) view = 'lkhome'; }
   if (S.lk && !ses && !(view in LKV)) view = 'lkhome'; if (!S.lk && /^lk(home|paper|quit)$/.test(view)) view = 'today'; if (!S.lk && !ses && view !== 'lkend') lke = null;
   if (!ses && S.cfg && view !== 'setup' && !(devOn && view === 'report') && fmMiss().length && !syHold()) app.innerHTML = devBar() + '<main>' + fmGate() + '</main>';
-  else app.innerHTML = devBar() + (ses ? lkBar() + (S.lk ? V.session().replace('>그만하기<', '>다른 공부로<') : V.session()) : (S.lk ? lkBar() : S.cfg ? nav() : '') + '<main>' + V[view]() + '</main>');
+  else { let _bh = ''; try { _bh = ses ? lkBar() + (S.lk ? V.session().replace('>그만하기<', '>다른 공부로<') : V.session()) : (S.lk ? lkBar() : S.cfg ? nav() : '') + '<main>' + (typeof V[view] === 'function' ? V[view]() : V.today()) + '</main>'; } catch (e) { console.error('render:', view, e); _bh = (S.cfg ? nav() : '') + `<main><section class="w gap" style="gap:16px"><h1>화면을 불러오지 못했어요</h1><p class="mu">${esc(e?.message || String(e))}</p><div class="row"><button class="b p" data-a="go" data-v="today">오늘 화면으로</button></div></section></main>`; } app.innerHTML = devBar() + _bh; }
   if(inlineRest()){
     if(ses?.k==='learn'&&ses.step==='end')restBar();
     else poRest();
