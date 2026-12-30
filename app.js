@@ -4826,7 +4826,7 @@ const V = {
     <div class="gap"><h2>점수가 나오는 곳</h2><p class="sm mu">${SK.some(s => /econ|biz/.test(s)) ? '경제와 경영은 2025년 9월 NCUK 안내 기준이에요. ' : ''}${SK.includes('biz') ? '경영의 프로젝트와 일지가 각각 몇 %인지는 안내에 없어서 합쳐서 표시했어요. ' : ''}${SK.some(s => /tech|fm|chem|bio/.test(s)) ? 'Technical, Further, 화학, 생물은 IEN 신입생 실라버스 기준이에요.' : ''}</p><div class="gap">${SK.map(s => `<div class="${s}"><p class="nm">${nmW(s)}</p><div class="bar" style="gap:2px;height:34px" aria-hidden="true">${EXAM[s].map(([, n]) => `<div class="sm" style="width:${n}%">${n}%</div>`).join('')}</div><p class="sm mu">${EXAM[s].map(([t, n]) => t + ' ' + n + '%').join(', ')}</p></div>`).join('')}</div></div>
     <div class="gap" id="sets"><h2>공부 설정</h2><div class="duo">${setBox()}${rdBox()}</div>${fmCard()}</div>
     <div class="row"><button class="b" data-a="go" data-v="setup">과목, 성적, 공부량 바꾸기</button></div>
-    ${svBox()}${resetBox()}</section>`;
+    ${svBox()}${resetBox()}<div class="bok-wrap"><button type="button" class="bok-btn" data-a="bok" aria-label="복주머니"><svg viewBox="0 0 64 64" width="54" height="54" aria-hidden="true"><path d="M23 14 C23 8 28 7 32 10 C36 7 41 8 41 14 L38 20 L26 20 Z" fill="#c92a3e"/><path d="M16 24 C11 32 10 47 18 54 C24 59 40 59 46 54 C54 47 53 32 48 24 C45 20 19 20 16 24 Z" fill="#d93246" stroke="#9e1b2c" stroke-width="1.6"/><path d="M22 20 Q32 25 42 20" fill="none" stroke="#ffd84d" stroke-width="3.2" stroke-linecap="round"/><path d="M25 21 Q18 27 16 33 M39 21 Q46 27 48 33" fill="none" stroke="#ffd84d" stroke-width="2.2" stroke-linecap="round"/><circle cx="16" cy="34" r="2.6" fill="#ffd84d"/><circle cx="48" cy="34" r="2.6" fill="#ffd84d"/><circle cx="32" cy="40" r="11.5" fill="#ffd84d" opacity=".95"/><text x="32" y="45" text-anchor="middle" font-size="14" font-weight="800" fill="#a81d2f">福</text></svg></button></div></section>`;
   },
   session() {
     if (ses.k === 'fc') return fcView(); if (ses.k === 'voc') return vocView();
@@ -4924,6 +4924,32 @@ const ACT = {
   lv(v) { ses.lv = +v; ses.qs = quiz(BY[ses.u], ses.lv); ses.step = 'read'; render(); scrollTo(0, 0); },
   pick: v => answer(ses.qs[ses.i].opts[+v].r, +v),
   next: () => step1(),
+  /* === BOK_EASTER_EGG === */
+  bok(v, el) {
+    const now = Date.now();
+    if (!window._bokS || now - window._bokS.t > 1500) window._bokS = { n: 0, t: now };
+    window._bokS.n++; window._bokS.t = now;
+    if (el) { el.classList.remove('wiggle'); void el.offsetWidth; el.classList.add('wiggle'); }
+    if (window._bokS.n < 3) return;
+    window._bokS.n = 0;
+    document.getElementById('bok-fx')?.remove();
+    const wrap = document.createElement('div');
+    wrap.id = 'bok-fx'; wrap.className = 'bok-fx'; wrap.setAttribute('aria-live', 'polite');
+    const words = ['福', '복', 'Luck'];
+    const colors = ['#ffd84d', '#ff5a6e', '#ffbe3b', '#ff8594', '#ffe98a'];
+    let h = '<div class="bok-msg"><b>🧧 복이 쏟아졌어요!</b><span>2027년에는 계획한 일도, 목표 성적도 다 잘 될 거예요. 끝까지 파이팅!</span></div>';
+    for (let i = 0; i < 42; i++) {
+      const w = words[i % 3], left = (Math.random() * 94 + 2).toFixed(1);
+      const dur = (2.3 + Math.random() * 1.7).toFixed(2), del = (Math.random() * 1.3).toFixed(2);
+      const sz = w === 'Luck' ? (18 + Math.floor(Math.random() * 11)) : (22 + Math.floor(Math.random() * 16));
+      const c = colors[i % colors.length], rot = (170 + Math.floor(Math.random() * 21));
+      h += `<span class="bok-drop" style="left:${left}vw;font-size:${sz}px;color:${c};--dur:${dur}s;--del:${del}s;--rot:${rot}deg">${w}</span>`;
+    }
+    wrap.innerHTML = h;
+    document.body.appendChild(wrap);
+    clearTimeout(window._bokT);
+    window._bokT = setTimeout(() => wrap.remove(), 4800);
+  },
   rjump(v) { if (!ses || ses.step !== 'read') return; const i = +v; ses.rd = Math.max(ses.rd || 1, i + 1); render(); const el = app.querySelector(`.stp[data-st="${i}"]`); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); el.focus({ preventScroll: true }); } },
   tmask() { if (!ses) return; ses.tmask = !ses.tmask; render(); },
   reread() { if (!ses || !ses.u) return; ses.step = 'read'; ses.rd = 99; render(); scrollTo(0, 0); },
