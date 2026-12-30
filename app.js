@@ -1127,11 +1127,12 @@ function unitDone(u, r, a) {
 function step1() { ses.ko = 0; ses.open = 0; ses.done = null; if (ses.i + 1 < ses.qs.length) { ses.i++; render(); scrollTo(0, 0); } else finish(); }
 
 /* === IFY_PREP60_V1: 시험 시작 전 60초(1분) 준비 · 긴장 완화 카운트다운 (건너뛰기 가능) === */
-let p5T = null;
+let p5T = null, cancelPrep = null;
 function prep5(title, sub, goFn, sec = 60) {
-  if (p5T) { clearInterval(p5T); p5T = null; }
+  cancelPrep?.();
   document.getElementById('p5p')?.remove();
-  let left = sec;
+  const prepEnd = Date.now() + sec*1000;
+  let left = sec, closed = false;
   const fmtP = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   const el = document.createElement('div');
   el.id = 'p5p'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', title + ' 준비 시간');
@@ -1139,20 +1140,23 @@ function prep5(title, sub, goFn, sec = 60) {
   el.innerHTML = `<div style="background:var(--land);color:var(--ink);border:1px solid var(--line);border-radius:18px;max-width:400px;width:100%;padding:28px 24px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.45)"><p class="sm mu" style="margin:0 0 6px">${esc(title)}</p><h2 style="margin:0 0 10px;font-size:22px;color:var(--ink)">시험 전 1분 준비 시간</h2><p class="sm mu" style="margin:0 0 18px">${esc(sub || '노트, 펜, 계산기를 준비하고 심호흡하세요. 바로 시작 버튼을 누르면 건너뛸 수 있어요.')}</p><div id="p5n" class="tn" style="font-size:56px;font-weight:800;line-height:1;margin:8px 0 14px;color:var(--pri)">${fmtP(left)}</div><div style="height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin:0 0 22px"><div id="p5b" style="height:100%;width:100%;background:var(--pri);transition:width .95s linear"></div></div><div class="row" style="justify-content:center;gap:10px"><button type="button" class="b p" id="p5go">건너뛰고 바로 시작</button><button type="button" class="b s" id="p5no">취소</button></div></div>`;
   document.body.appendChild(el);
   const bar = el.querySelector('#p5b'), num = el.querySelector('#p5n');
-  const close = () => { if (p5T) { clearInterval(p5T); p5T = null; } document.removeEventListener('keydown', onK); el.remove(); };
-  const fire = () => { close(); goFn(); };
+  const close = () => { if (closed) return; closed = true; cancelPrep = null; document.removeEventListener('visibilitychange', tickPrep); if (p5T) { clearInterval(p5T); p5T = null; } document.removeEventListener('keydown', onK); el.remove(); };
+  const fire = () => { if (!closed) { close(); goFn(); } };
   const onK = e => { if (e.key === 'Escape') { e.preventDefault(); close(); } };
   document.addEventListener('keydown', onK);
   el.querySelector('#p5go').onclick = fire;
   el.querySelector('#p5no').onclick = close;
   el.querySelector('#p5go').focus({ preventScroll: true });
   requestAnimationFrame(() => { if (bar) bar.style.width = `${Math.max(0, Math.round(((left - 1) / sec) * 100))}%`; });
-  p5T = setInterval(() => {
-    left--;
+  const tickPrep = () => {
+    left = Math.min(sec, Math.ceil((prepEnd-Date.now())/1000));
     if (left <= 0) return fire();
     if (num) num.textContent = fmtP(left);
     if (bar) bar.style.width = `${Math.max(0, Math.round(((left - 1) / sec) * 100))}%`;
-  }, 1000);
+  };
+  cancelPrep = close;
+  document.addEventListener('visibilitychange',tickPrep);
+  p5T = setInterval(tickPrep,1000);
 }
 function startTest(s, n, idx = -1) { // 여러 단원을 섞어 푸는 점검. 채점은 끝에 한 번에
   const us = studied().filter(u => s === 'all' || u.s === s).map(u => [acc(u.id) + Math.random() * .5, newer(keysOf(u)).reverse()]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
@@ -3002,7 +3006,7 @@ if (typeof document !== 'undefined' && !document.getElementById('mx-css')) {
 const mxSet = (s, r, h) => { const [, m, L] = MXO[s][r], a = (L || MXP[s][0]).slice(); if (!L) { const x = MXP[s][h ? 1 : 0].slice(); x[6] = h ? m / 2 : m; return x; } if (h) for (const i of [0, 1, 2, 7]) a[i] = i === 2 ? (r === '1' ? 0 : a[i] && 1) : Math.round(a[i] / 2); a[6] = h ? m / 2 : m; return a; };
 function mxBuild(s, r, h, m = 'std') {
   if (m === 'speed') {
-    const mu = S.mxu || {}, poolU = UNITS.filter(u => u.s === s && mxIn(u, r)), allU = poolU.length ? poolU : UNITS.filter(u => u.s === s);
+    const mu = S.mxu || {}, poolU = UNITS.filter(u => u.s === s && mxIn(u, r)), allU = poolU;
     const pick = us => {
       const L = [], seenQ = new Set(), norm = t => String(t).trim().replace(/\s+/g, ' ');
       const cands = mix(us).flatMap(u => (u.q || []).map((_, i) => u.id + ':' + i)).sort((a, b) => (mu[a] || 0) - (mu[b] || 0));
@@ -3017,15 +3021,18 @@ function mxBuild(s, r, h, m = 'std') {
     };
     let L = pick(allU);
     if (L.length < 15) {
-      const more = pick(UNITS.filter(u => u.s === s));
-      const has = new Set(L.map(x => x[0]));
-      for (const e of more) if (L.length < 15 && !has.has(e[0])) { L.push(e); has.add(e[0]); }
+      const more = pick(poolU);
+      const keyOf = e => String(mxQ(e).q).trim().replace(/\s+/g,' ');
+      const has = new Set(L.map(keyOf));
+      for (const e of more) if (L.length < 15 && !has.has(keyOf(e))) { L.push(e); has.add(keyOf(e)); }
     }
     return { s, r, h: 0, m: 'speed', t0: Date.now(), st: 'do', tab: 0, used: 0, Q: { mc: mix(L) }, a: {}, sa: {}, pk: [], ck: {}, lim: Math.max(10, L.length) };
   }
   if (m === 'new') {
     const mu = S.mxu || {}, hsk = id => 12 * (1 + Math.floor(Math.random() * 8e4)) + (mu[id] || 0) % 12;
-    const allHQ = HQK().filter(id => !id.startsWith('pad') && HQ[id].s === s);
+    // IEN_SAFE7_V1. Apply the same scope to both question pools.
+    const allHQ = HQK().filter(id => !id.startsWith('pad') && HQ[id].s === s &&
+      hun(HQ[id]).some(u => mxIn(BY[u],r)) && hun(HQ[id]).every(u => mxOk(BY[u],r)));
     const mxvAll = mix(allHQ.filter(id => id.startsWith('mxv'))).sort((a, b) => (mu[a] || 0) - (mu[b] || 0));
     const inR = mix(allHQ.filter(id => !id.startsWith('mxv') && hun(HQ[id]).some(u => mxIn(BY[u], r)))).sort((a, b) => (mu[a] || 0) - (mu[b] || 0));
     const chosen = [];
@@ -3687,7 +3694,7 @@ function mxEnd() {
 function mxList() {
   if (!SK.includes(mxo.s)) mxo = { s: SK[0], r: '1', h: 0, m: 'std' }; const { s, r, h, m = 'std' } = mxo, chip = (a, v, t, on) => `<button class="chip" data-a="${a}" data-v="${v}" aria-pressed="${on}">${t}</button>`;
   const us = UNITS.filter(u => u.s === s && mxIn(u, r)), ok = us.filter(okd).length, P = mxDr(), L = mxSec(P), H = (S.mxh || []).filter(x => SK.includes(x.s)).slice(-8).reverse();
-  const modeDesc = { std: '공식 배점과 시간에 맞춘 실전 모의고사예요.', speed: '15분 동안 객관식 15문제를 빠르게 풀고 자동 채점해요.', weak: '정답률이 낮은 취약 단원을 우선으로 절반 길이 시험을 짜요.', new: '오류 찾기·자료 해석·복합 서술 문제만 모아 40분 집중 연습해요.' }[m] || '';
+  const modeDesc = { std: '공식 배점과 시간에 맞춘 실전 모의고사예요.', speed: '선택 범위에서 객관식 최대 15문제를 풀고 자동 채점해요.', weak: '정답률이 낮은 취약 단원을 우선으로 절반 길이 시험을 짜요.', new: '오류 찾기·자료 해석·복합 서술 문제만 모아 40분 집중 연습해요.' }[m] || '';
   return `<section class="w gap" style="gap:30px"><div class="gap" style="gap:6px"><h1>모의고사</h1><p class="mu">1순위 영어(IELTS · EAP) 실전 모의시험과 IFY 전 과목 모의고사를 모두 한곳에서 풀 수 있어요. 시작할 때마다 새 시험지가 생성돼요.</p></div>
   ${window.ENG_MOD?.mockSection ? window.ENG_MOD.mockSection() : ''}
   <div class="gap" style="gap:6px"><h2>IFY 전공 과목 모의고사</h2></div>
@@ -3762,7 +3769,7 @@ const mxY = (q) => { const y = scrollY; render(); scrollTo(0, y); app.querySelec
 const mxUse = () => { const Q = S.mx.Q, U = S.mxu = S.mxu || {}, G = [...(Q.mc || []).filter(x => x[2]).map(x => x[2].g), ...(Q.sh || []).map(x => x.g)]; for (const id of [...(Q.mc || []).filter(x => !x[2]).map(x => x[0]), ...(Q.hq || []).map(x => x[0]), ...(Q.sw || []), ...(Q.d || []).map(x => x.split('|')[0]), ...(Q.p || []), ...(Q.e || [])]) U[id] = (U[id] || 0) + 1; S.rq = (S.rq || []).filter(x => !G.includes(x)).concat(G).slice(-1500); }; // 나온 문제를 적어 둔다. 다음에는 안 나온 것부터 나온다
 const MACT = {
   mxs(v) { mxo = { s: v, r: '1', h: mxo.h, m: mxo.m || 'std' }; mxY(`[data-a=mxs][data-v=${v}]`); }, mxr(v) { mxo.r = v; mxY(`[data-a=mxr][data-v="${v}"]`); }, mxl(v) { mxo.h = +v; mxY(`[data-a=mxl][data-v="${v}"]`); }, mxm(v) { mxo.m = v; mxY(`[data-a=mxm][data-v="${v}"]`); },
-  mxnew() { const d = mxDr(); prep5(`${SUBJECTS[d.s].ko} ${mxMN(d.m)}`, `${mxTot(d)}점 · ${hm(d.lim)} · 노트, 펜, 계산기를 준비하세요.`, () => { S.mx = { ...mxDr(), t0: Date.now() }; mxD = {}; mxUse(); save(); render(); scrollTo(0, 0); }); }, geo: v => startGeo(v), mxgo() { delete S.mx.off; save(); render(); scrollTo(0, 0); },
+  mxnew() { const d = mxDr(); if (!(mxTot(d)>0)) return window.alert('이 범위에는 출제할 문제가 없어요. 범위를 바꿔 주세요.'); prep5(`${SUBJECTS[d.s].ko} ${mxMN(d.m)}`, `${mxTot(d)}점 · ${hm(d.lim)} · 노트, 펜, 계산기를 준비하세요.`, () => { S.mx = { ...d, t0: Date.now() }; mxD = {}; mxUse(); save(); render(); scrollTo(0, 0); }); }, geo: v => startGeo(v), mxgo() { delete S.mx.off; save(); render(); scrollTo(0, 0); },
   mxqgo(v) { const [k, n] = v.split('|'); document.getElementById(`mxq-${k}-${n}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
   tfgo(v) { const s = v || (SK.includes(mxo.s) ? mxo.s : SK[0]); prep5(`${SUBJECTS[s].ko} 참·거짓 함정 판별`, '10문항 · 오답 함정을 O/X로 빠르게 걸러내요.', () => { tfNew(s); render(); scrollTo(0, 0); }); },
   tfa(v) { if (!tf || tf.st !== 'do') return; const [i, b] = v.split('|').map(Number), val = !!b; if (tf.a[i] === val) delete tf.a[i]; else tf.a[i] = val; app.querySelectorAll(`[data-a=tfa][data-v^="${i}|"]`).forEach(el => el.setAttribute('aria-pressed', tf.a[i] === !!+el.dataset.v.split('|')[1])); const h = app.querySelector('.mxh .tn'); if (h) h.textContent = `${Object.keys(tf.a).length} / ${tf.items.length}`; },

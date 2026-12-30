@@ -7739,7 +7739,7 @@ Rubisco can also bind oxygen. | Rubisco binds only glucose. | 그래서 광호�
 The Calvin cycle uses ATP and reduced NADP. | The Calvin cycle produces oxygen. | 산소는 명반응이에요.
 Most TP is used to regenerate RuBP. | All TP leaves the cycle as glucose. | 여섯 중 다섯이 돌아가요.
 Chlorophyll absorbs mainly red and blue light. | Chlorophyll absorbs mainly green light. | 초록은 튕겨 내서 초록으로 보여요.`,
-bi8: `Glycolysis does not need oxygen. | The Krebs cycle takes place in the cytoplasm. | 크렙스 회로는 기질이에요.
+bi8: `Glycolysis does not need oxygen. | Glycolysis requires oxygen. | 해당 과정 자체에는 산소가 필요하지 않아요.
 Most ATP is made in oxidative phosphorylation. | Most ATP is made in glycolysis. | 해당 과정은 순 2개예요.
 Yeast produces ethanol in anaerobic respiration. | Human muscle produces ethanol in anaerobic respiration. | 사람은 젖산이에요.
 CO₂ is released in the link reaction. | CO₂ is released in glycolysis. | 해당 과정에서는 안 나와요.
@@ -7842,7 +7842,7 @@ Correlation does not prove causation. | A strong correlation proves causation. |
 const mix = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const T1 = ['Which statement is correct?', 'Which of these is true?', 'Only one statement is right. Which one?'], F1 = ['Which statement is NOT correct?', 'Which of these is false?', 'Three statements are right. Which one is wrong?'], one = a => a[Math.floor(Math.random() * a.length)];
 for (const id in BANK) {
-  const P = BANK[id].split('\n').map(l => { const x = l.split(' | ').map(s => s.trim()); return x.length > 3 ? null : x; }), u = UNITS.find(u => u.id === id); if (!u || P.some(x => !x)) throw new Error('bank ' + id);
+  /* IEN_SAFE7_V1 */ const P = BANK[id].split('\n').map(l => { const x = l.split(' | ').map(s => s.trim()); return x.length > 3 ? null : x; }), u = UNITS.find(u => u.id === id); if (!u || P.some(x => !x)) throw new Error('bank ' + id);
   P.forEach(x => { x[0] = x[0].replace(/\^\((.*?)\)/g, '<sup>$1</sup>'); x[1] = x[1].replace(/\^\((.*?)\)/g, '<sup>$1</sup>'); }); BANK[id] = P; let last = []; // 방금 쓴 줄은 바로 다시 안 쓴다
   const pick = n => { const a = mix(P.map((_, i) => i)), f = a.filter(i => !last.includes(i)), b = f.concat(a.filter(i => last.includes(i))).slice(0, n); last = b.slice(0, Math.max(1, P.length - 4)); return b; };
   GEN['sT' + id] = () => { const [k, ...r] = pick(4); return { q: one(T1), ko: '맞는 문장을 고르세요.', opts: mix([{ t: P[k][0], r: true }].concat(r.map(i => ({ t: P[i][1], r: false })))), how: P[k][2] + `<br><b>틀린 보기는 이렇게 고쳐요</b>${r.map(i => `<br><span lang="en">${P[i][0]}</span> ${P[i][2]}`).join('')}` }; };
@@ -24124,7 +24124,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     const toB = v => (Math.round(Math.max(4.0, Math.min(8.5, v)) * 2) / 2).toFixed(1);
     let ta = 5.0;
     if (wc >= promptObj.minWords) ta += 1.5; else if (wc >= Math.round(promptObj.minWords * 0.7)) ta += 0.5; else if (wc < 50) ta -= 1.0;
-    if (promptObj.needCite ? hasCite : /(overall|in conclusion|to summarise|on balance)/i.test(clean)) ta += 1.0;
+    if (promptObj.needCite ? hasCite : /\b(overall|in conclusion|to summarise|on balance)\b/i.test(clean)) ta += 1.0;
     if (hasFirstPerson) ta -= 0.5;
     let cc = 5.0 + Math.min(2.0, usedLinkers.length * 0.45) + (sents.length >= 5 ? 0.5 : 0);
     let lr = 5.0 + (lexRatio >= 0.45 ? 1.0 : lexRatio >= 0.35 ? 0.5 : 0) + (longWords >= Math.max(8, wc * 0.14) ? 1.0 : 0) - Math.min(1.5, issues.length * 0.4);
@@ -24163,7 +24163,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       const ord = dayNum === 1 || dayNum === 21 ? 'st' : dayNum === 2 || dayNum === 22 ? 'nd' : dayNum === 3 || dayNum === 23 ? 'rd' : 'th';
       const ans = `${dayNum} ${mon}`;
       const spoken = `Please submit your EAP formative draft no later than the ${dayNum}${ord} of ${mon}. Remember, the deadline is ${dayNum}${ord} ${mon}.`;
-      return { kind: '마감 날짜 (Date)', prompt: '제출 마감 날짜를 영어로 받아쓰세요 (예: 14 October)', script: spoken, ans, norm: s => s.toLowerCase().replace(/(st|nd|rd|th)/g, '').replace(/of/g, '').replace(/[^a-z0-9]/g, ''), hint: '14 October 또는 14th October 모두 정답이에요.' };
+      return { kind: '마감 날짜 (Date)', prompt: '제출 마감 날짜를 영어로 받아쓰세요 (예: 14 October)', script: spoken, ans, norm: s => s.toLowerCase().replace(/(\d)(?:st|nd|rd|th)\b/g, '$1').replace(/\bof\b/g, '').replace(/[^a-z0-9]/g, ''), hint: '14 October 또는 14th October 모두 정답이에요.' };
     }
     if (kind === 'price') {
       const lbs = _r(15, 240), pnc = _p([0, 25, 50, 75, 80, 95]);
@@ -25165,7 +25165,34 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   // Phase 8 (Final): EAP Presentation 5-min Coach & English Exam D-Day Countdown
   let presNote = '';
   let presTimer = { leftSec: 300, running: false, tid: null };
-  function stopPresTimer() { if (presTimer.tid) { clearInterval(presTimer.tid); presTimer.tid = null; } presTimer.running = false; }
+  // IEN_SAFE7_V1. Catch up after a throttled tab without replaying every tick.
+  const examClocks = new Map();
+  function clearExam(id) {
+    examClocks.delete(id);
+    clearInterval(id);
+  }
+  function runExam(state, advance, ms) {
+    state.clockAt = Date.now();
+    const tick = () => {
+      const now = Date.now();
+      if (now < state.clockAt) state.clockAt = now;
+      for (let i=0; i<16 && examClocks.has(id); i++) {
+        const elapsed = Math.floor((now - state.clockAt) / 1000);
+        if (elapsed < 1) break;
+        const step = Math.min(elapsed, Math.max(1,state.leftSec));
+        state.clockAt += step*1000;
+        advance(step);
+      }
+    };
+    const id = setInterval(tick,ms);
+    examClocks.set(id,tick);
+    return id;
+  }
+  function catchUpExams() { for (const tick of [...examClocks.values()]) tick(); }
+  document.addEventListener('visibilitychange',catchUpExams);
+  window.addEventListener?.('pageshow',catchUpExams);
+  window.addEventListener?.('focus',catchUpExams);
+  function stopPresTimer() { if (presTimer.tid) { clearExam(presTimer.tid); presTimer.tid = null; } presTimer.running = false; }
   const PRES_QA = [
     ['도입 · 주제 제시', 'Today, I would like to examine the extent to which [topic] affects [context].', '오늘 저는 [주제]가 [맥락]에 미치는 영향을 살펴보고자 합니다.'],
     ['발표 구조 예고', 'My presentation is divided into three main sections: first..., second..., and finally...', '제 발표는 크게 세 부분으로 나뉩니다: 첫째..., 둘째..., 마지막으로...'],
@@ -25191,7 +25218,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   }
   let fullMock = null;
     stopVgTimer(); vgSes = null; // { kind: 'full4'|'eapmock'|'sec_lr', stage: 0..N, leftSec, tid, data, ans, end, report }
-  function stopFullMockTimer() { if (fullMock && fullMock.tid) { clearInterval(fullMock.tid); fullMock.tid = null; } }
+  function stopFullMockTimer() { if (fullMock && fullMock.tid) { clearExam(fullMock.tid); fullMock.tid = null; } }
   function revPending() {
     if (isDev()) return null;
     const wn = (ST.wrong || []).length;
@@ -26027,7 +26054,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
 
   // Standalone Vocab/Grammar Quiz & Serious Exam Session + Smart Weakness 6-Q Mix
   var vgSes = null; // { domain: 'vocab'|'grammar'|'smart', mode: 'quiz'|'exam', fromMock, adapt, onPrep, leftSec, tid, qs, i, ans, pick, end, report }
-  function stopVgTimer() { if (vgSes?.tid) { clearInterval(vgSes.tid); vgSes.tid = null; } }
+  function stopVgTimer() { if (vgSes?.tid) { clearExam(vgSes.tid); vgSes.tid = null; } }
   function startVg(domain, mode, fromMock, renderFn) {
     stopTimer(); stopFullMockTimer(); stopVgTimer();
     const adapt = isAdaptOn('vg');
@@ -26058,9 +26085,9 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     };
     setMode('vgexam');
     if (mode === 'exam') {
-      vgSes.tid = setInterval(() => {
+      vgSes.tid = runExam(vgSes, elapsed => {
         if (!vgSes || vgSes.end) return stopVgTimer();
-        vgSes.leftSec = Math.max(0, vgSes.leftSec - 1);
+        vgSes.leftSec = Math.max(0, vgSes.leftSec - elapsed);
         const el = document.getElementById('eng-vgtmr');
         if (el) el.textContent = '⏱ ' + fmtT(vgSes.leftSec);
         if (vgSes.leftSec <= 0) {
@@ -26089,7 +26116,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     saveSt();
   }
   function renderVgExam() {
-    if (!vgSes) return _b + renderHome();
+    if (!vgSes) return renderHome();
     const backAct = vgSes.fromMock ? 'engmxback' : 'enghome';
     const backLbl = vgSes.fromMock ? '← 모의고사 목록' : '← 영어 홈';
     const titleMap = { vocab: '독립 단어', grammar: '독립 문법', smart: '약점 맞춤 처방' };
@@ -26228,7 +26255,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       ? [
           { id: 'L', name: '1교시 Listening (본시험 30분)', sec: 1800 },
           { id: 'R', name: '2교시 Reading 3지문 (본시험 60분)', sec: 3600 },
-          { id: 'W', name: '3교시 Writing Task 1+2 (본시험 60분)', sec: 3600 },
+          { id: 'W', name: '3교시 Writing (연습 1문항 60분)', sec: 3600 },
           { id: 'S', name: '4교시 Speaking Part 1·2·3 (본시험 14분)', sec: 840 }
         ]
       : isIeltsHalf
@@ -26278,9 +26305,9 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       ans: { lDict: ['', ''], lLec: [-1, -1], rPick: {}, eapPick: {}, wText: '', spChecks: [0, 0, 0, 0], spNotes: '' }
     };
     setMode('fullmock');
-    fullMock.tid = setInterval(() => {
+    fullMock.tid = runExam(fullMock, elapsed => {
       if (!fullMock || fullMock.end) return stopFullMockTimer();
-      fullMock.leftSec = Math.max(0, fullMock.leftSec - 1);
+      fullMock.leftSec = Math.max(0, fullMock.leftSec - elapsed);
       const el = document.getElementById('eng-fmtmr');
       if (el) el.textContent = '⏱ ' + fmtT(fullMock.leftSec);
       if (fullMock.leftSec <= 0) {
@@ -26315,12 +26342,18 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (!fullMock || fullMock.end) return;
     fullMock.end = true;
     const d = fullMock.data, a = fullMock.ans;
-    const norm = s => String(s || '').trim().toUpperCase().replace(/[^A-Z0-9.£]/g, '');
+    const listened = (it,i) => {
+      const answer = String(a.lDict[i] || '').trim();
+      return !!answer && it.norm(answer) === it.norm(it.ans);
+    };
+    const listeningMarks = () => d.lItems.filter(listened).length +
+      d.lecs.filter((lc,i)=>a.lLec[i] === lc.a).length;
+    const hasText = /[a-z]/i.test(a.wText || '');
     if (fullMock.kind === 'sec_ws') {
       const diag = analyzeWriting(a.wText || '', d.wPrompt);
-      const wBand = diag.rubric ? diag.rubric.band : pctToBand(Math.min(90, Math.max(30, Math.round((diag.wc / d.wPrompt.minWords) * 75))));
+      const wBand = !hasText ? '0.0' : diag.rubric ? diag.rubric.band : pctToBand(Math.min(90, Math.max(30, Math.round((diag.wc / d.wPrompt.minWords) * 75))));
       const spCnt = a.spChecks.filter(Boolean).length;
-      const sBand = spCnt >= 4 ? '7.5' : spCnt === 3 ? '7.0' : spCnt === 2 ? '6.5' : spCnt === 1 ? '5.5' : '5.0';
+      const sBand = !spCnt ? '0.0' : spCnt >= 4 ? '7.5' : spCnt === 3 ? '7.0' : spCnt === 2 ? '6.5' : spCnt === 1 ? '5.5' : '5.0';
       const avgB = (Math.round((((+wBand) + (+sBand)) / 2) * 2) / 2).toFixed(1);
       fullMock.report = { title: 'IELTS Writing + Speaking 집중 모의 성적표', wBand, sBand, overall: avgB, eap: bandToEap(avgB), diag };
       pushMockHist({ d: todayStr(), type: 'IELTS W+S 집중', score: `Band ${avgB}`, detail: `W ${wBand} · S ${sBand}` });
@@ -26329,7 +26362,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     }
     if (fullMock.kind === 'eap_lr') {
       let lOk = 0;
-      d.lItems.forEach((it, i) => { if (norm(a.lDict[i]) === norm(it.ans)) lOk++; });
+      d.lItems.forEach((it, i) => { if (listened(it,i)) lOk++; });
       d.lecs.forEach((lc, i) => { if (a.lLec[i] === lc.a) lOk++; });
       let eOk = 0;
       d.eapQs.forEach((q, i) => { if (a.eapPick[i] != null && q.opts[a.eapPick[i]]?.r) eOk++; });
@@ -26342,7 +26375,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     }
     if (fullMock.kind === 'eap_ws') {
       const diag = analyzeWriting(a.wText || '', d.wPrompt);
-      const wPts = Math.min(60, Math.round(((diag.rubric ? parseFloat(diag.rubric.band) : 5.5) / 8.5) * 60));
+      const wPts = !hasText ? 0 : Math.min(60, Math.round(((diag.rubric ? parseFloat(diag.rubric.band) : 5.5) / 8.5) * 60));
       const spCnt = a.spChecks.filter(Boolean).length;
       const sPts = Math.round((spCnt / 4) * 40);
       const totalPct = Math.min(100, wPts + sPts);
@@ -26354,9 +26387,9 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     }
     if (fullMock.kind === 'full4' || fullMock.kind === 'ielts_full' || fullMock.kind === 'ielts_half' || fullMock.kind === 'sec_lr') {
       let lOk = 0;
-      d.lItems.forEach((it, i) => { if (norm(a.lDict[i]) === norm(it.ans)) lOk++; });
+      d.lItems.forEach((it, i) => { if (listened(it,i)) lOk++; });
       d.lecs.forEach((lc, i) => { if (a.lLec[i] === lc.a) lOk++; });
-      const lPct = Math.round((lOk / 4) * 100), lBand = pctToBand(lPct);
+      const lPct = Math.round((lOk / 4) * 100), lBand = !a.lDict.some(x=>x.trim()) && a.lLec.every(x=>x<0) ? '0.0' : pctToBand(lPct);
       let rOk = 0, rTot = 0;
       (d.pList || [d.p]).forEach((psg, pi) => {
         psg.qs.forEach((q, qi) => {
@@ -26365,7 +26398,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
           if (a.rPick[key] === q.a) rOk++;
         });
       });
-      const rPct = rTot ? Math.round((rOk / rTot) * 100) : 0, rBand = pctToBand(rPct);
+      const rPct = rTot ? Math.round((rOk / rTot) * 100) : 0, rBand = Object.keys(a.rPick).length ? pctToBand(rPct) : '0.0';
       if (fullMock.kind === 'sec_lr') {
         const avgB = (Math.round((((+lBand) + (+rBand)) / 2) * 2) / 2).toFixed(1);
         fullMock.report = { title: 'Listening + Reading 집중 모의 결과', lOk, rOk, rTot, lBand, rBand, overall: avgB, eap: bandToEap(avgB) };
@@ -26382,13 +26415,13 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       wScore += Math.min(18, diag.usedLinkers.length * 5);
       wScore -= Math.min(20, diag.issues.length * 6);
       if (diag.hasFirstPerson && d.wPrompt.needCite) wScore -= 5;
-      const wBand = pctToBand(Math.max(15, Math.min(95, wScore)));
+      const wBand = !hasText ? '0.0' : pctToBand(Math.max(15, Math.min(95, wScore)));
       // Speaking score from rubric checks + memo effort
       const spCnt = a.spChecks.filter(Boolean).length;
-      const sBand = spCnt >= 4 ? '7.5' : spCnt === 3 ? '7.0' : spCnt === 2 ? '6.5' : spCnt === 1 ? '5.5' : '5.0';
+      const sBand = !spCnt ? '0.0' : spCnt >= 4 ? '7.5' : spCnt === 3 ? '7.0' : spCnt === 2 ? '6.5' : spCnt === 1 ? '5.5' : '5.0';
       const overall = calcBand(lBand, rBand, wBand, sBand);
-      fullMock.report = { title: fullMock.kind === 'ielts_full' ? 'IELTS 풀타임(2시간 40분) 실전 성적표' : fullMock.kind === 'ielts_half' ? 'IELTS 하프(1시간 20분) 실전 성적표' : 'IELTS 4영역 30분 압축 성적표', lOk, rOk, rTot, lBand, rBand, wBand, sBand, overall, eap: bandToEap(overall), diag };
-      pushMockHist({ d: todayStr(), type: fullMock.kind === 'ielts_full' ? 'IELTS 풀타임(2h40m)' : fullMock.kind === 'ielts_half' ? 'IELTS 하프(1h20m)' : 'IELTS 30분 압축', score: `Band ${overall}`, detail: `L ${lBand} · R ${rBand} · W ${wBand} · S ${sBand}` });
+      fullMock.report = { title: fullMock.kind === 'ielts_full' ? 'IELTS 풀타임(2시간 44분) 실전 성적표' : fullMock.kind === 'ielts_half' ? 'IELTS 하프(1시간 22분) 실전 성적표' : 'IELTS 4영역 34분 압축 성적표', lOk, rOk, rTot, lBand, rBand, wBand, sBand, overall, eap: bandToEap(overall), diag };
+      pushMockHist({ d: todayStr(), type: fullMock.kind === 'ielts_full' ? 'IELTS 풀타임(2h44m)' : fullMock.kind === 'ielts_half' ? 'IELTS 하프(1h22m)' : 'IELTS 34분 압축', score: `Band ${overall}`, detail: `L ${lBand} · R ${rBand} · W ${wBand} · S ${sBand}` });
       markDaily('q2'); markDaily('q3');
       return;
     }
@@ -26404,11 +26437,13 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     wPts += Math.min(10, diag.usedLinkers.length * 3);
     if (diag.hasCite) wPts += 6;
     wPts -= Math.min(12, diag.issues.length * 4);
-    const part2Pct = Math.max(0, Math.min(40, wPts)); // 40% weight
+    const part2Pct = !hasText ? 0 : Math.max(0, Math.min(40, wPts)); // 40% weight
+    const extended = ['eap_full','eap_half'].includes(fullMock.kind);
+    const ls = extended ? { listening: listeningMarks(), speaking: a.spChecks.filter(Boolean).length } : null;
     const totalPct = Math.min(100, part1Pct + part2Pct);
     const grade = pctToEapGrade(totalPct);
-    fullMock.report = { title: fullMock.kind === 'eap_full' ? 'NCUK EAP 풀타임(4시간) 실전 성적표' : 'NCUK EAP 내신 종합 모의 성적표', eOk, eTot: d.eapQs.length, part1Pct, part2Pct, totalPct, grade, diag };
-    pushMockHist({ d: todayStr(), type: fullMock.kind === 'eap_full' ? 'NCUK EAP 풀타임(4h)' : fullMock.kind === 'eap_half' ? 'NCUK EAP 하프(2h)' : 'NCUK EAP 15분 압축', score: `${totalPct}% (${grade})`, detail: `객관식 ${eOk}/${d.eapQs.length} · 에세이 ${part2Pct}/40점` });
+    fullMock.report = { title: fullMock.kind === 'eap_full' ? 'NCUK EAP 풀타임(3시간 50분) 실전 성적표' : 'NCUK EAP 내신 종합 모의 성적표', eOk, eTot: d.eapQs.length, ls, part1Pct, part2Pct, totalPct, grade, diag };
+    pushMockHist({ d: todayStr(), type: fullMock.kind === 'eap_full' ? 'NCUK EAP 풀타임(3h50m)' : fullMock.kind === 'eap_half' ? 'NCUK EAP 하프(2h)' : 'NCUK EAP 16분 압축', score: `${totalPct}% (${grade})`, detail: `객관식 ${eOk}/${d.eapQs.length} · 에세이 ${part2Pct}/40점` + (ls ? ` · L ${ls.listening}/4 · S ${ls.speaking}/4` : '') });
     markDaily('q1'); markDaily('q3');
   }
   function setGoal(k, val) {
@@ -26512,6 +26547,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     stopTimer();
     drillSes = null;
     mockSes = null;
+    vgSes = null;
     fullMock = null;
     wrongSes = null;
     readAns = {};
@@ -26523,15 +26559,15 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     setMode('home');
   }
 
-  function stopSpeakTimer() { if (speakTimer && speakTimer.tid) { clearInterval(speakTimer.tid); speakTimer.tid = null; } if (speakTimer) speakTimer.running = false; }
+  function stopSpeakTimer() { if (speakTimer && speakTimer.tid) { clearExam(speakTimer.tid); speakTimer.tid = null; } if (speakTimer) speakTimer.running = false; }
   function stopRecClean(silent) {
     try { if (recState.mr) { if (silent) recState.mr.onstop = null; if (recState.mr.state !== 'inactive') recState.mr.stop(); } } catch (e) {}
     try { if (recState.stream) recState.stream.getTracks().forEach(t => t.stop()); } catch (e) {}
     recState.recording = false; recState.mr = null; recState.stream = null;
   }
-  function stopMockTimer() { if (mockSes && mockSes.tid) { clearInterval(mockSes.tid); mockSes.tid = null; } }
+  function stopMockTimer() { if (mockSes && mockSes.tid) { clearExam(mockSes.tid); mockSes.tid = null; } }
   function stopTimer() {
-    if (writeTimer && writeTimer.tid) { clearInterval(writeTimer.tid); writeTimer.tid = null; }
+    if (writeTimer && writeTimer.tid) { clearExam(writeTimer.tid); writeTimer.tid = null; }
     if (writeTimer) writeTimer.running = false;
     stopSpeakTimer();
     stopMockTimer();
@@ -26592,9 +26628,9 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     }
     mockSes = { qs, i: 0, ans: [], leftSec: 600, tid: null, end: false };
     setMode('mock'); saveSt();
-    mockSes.tid = setInterval(() => {
+    mockSes.tid = runExam(mockSes, elapsed => {
       if (!mockSes || mockSes.end) return stopMockTimer();
-      mockSes.leftSec = Math.max(0, mockSes.leftSec - 1);
+      mockSes.leftSec = Math.max(0, mockSes.leftSec - elapsed);
       const el = document.getElementById('eng-mtmr');
       if (el) el.textContent = '⏱ ' + fmtT(mockSes.leftSec);
       if (mockSes.leftSec <= 0) { finishMiniMock(); renderFn(); }
@@ -26607,6 +26643,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     const right = mockSes.ans.filter(a => a && a.ok).length;
     const pct = Math.round((right / mockSes.qs.length) * 100);
     ST.mockBest = Math.max(ST.mockBest || 0, pct);
+    pushMockHist({d:todayStr(),type:'영어 미니 모의',score:pct+'%',detail:right+'/'+mockSes.qs.length});
     saveSt();
   }
 
@@ -27592,13 +27629,13 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         <div class="eng-grid">
           <div class="eng-card">
             <div class="hd2"><span class="eng-tag ielts">IELTS 풀 4영역</span><span class="sm mu">L·R·W·S · 약 34분</span></div>
-            <h3>IELTS 4영역 30분 압축 모의시험</h3>
-            <p class="sm mu">1교시 Listening → 2교시 Reading → 3교시 Writing → 4교시 Speaking을 순서대로 보고 공식 4영역 Band 성적표 발급</p>
+            <h3>IELTS 4영역 34분 압축 모의시험</h3>
+            <p class="sm mu">1교시 Listening → 2교시 Reading → 3교시 Writing → 4교시 Speaking을 순서대로 보고 연습용 예상 Band 확인</p>
             <button type="button" class="b p" data-a="eng" data-v="fmstart:full4">4영역 풀 모의 시작</button>
           </div>
           <div class="eng-card">
             <div class="hd2"><span class="eng-tag eap">NCUK EAP 내신</span><span class="sm mu">2교시 · 약 16분</span></div>
-            <h3>NCUK EAP 15분 압축 모의시험</h3>
+            <h3>NCUK EAP 16분 압축 모의시험</h3>
             <p class="sm mu">Part 1 학술 어조·Harvard 인용·패러프레이징 9문항(60%) + Part 2 EAP 미니 에세이(40%) → 백분율 및 A*~U 등급 산출</p>
             <button type="button" class="b p" data-a="eng" data-v="fmstart:eapmock">EAP 종합 모의 시작</button>
           </div>
@@ -27632,7 +27669,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       return `<section class="w gap eng-wrap">
         <div class="hd2"><button type="button" class="b s" data-a="engmxback">← 모의고사 목록</button><span class="sm mu">성적표</span></div>
         <div class="eng-card gap">
-          <span class="eng-tag ielts">공식 형식 성적표</span>
+          <span class="eng-tag ielts">연습용 예상 성적표</span>
           <h2>${esc(rp.title)}</h2>
           ${(fullMock.kind === 'full4' || fullMock.kind === 'ielts_full' || fullMock.kind === 'ielts_half') ? `
             <div class="eng-stats">
@@ -27647,9 +27684,10 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
             </div>
           ` : (fullMock.kind === 'eapmock' || fullMock.kind === 'eap_full' || fullMock.kind === 'eap_half') ? `
             <div class="eng-stats">
-              <div><b>${rp.totalPct}%</b><span>종합 점수</span></div>
+              <div><b>${rp.totalPct}%</b><span>${rp.ls ? '객관식 + 쓰기' : '종합 점수'}</span></div>
               <div><b>Grade ${rp.grade}</b><span>NCUK EAP 등급</span></div>
             </div>
+            ${rp.ls ? `<p class="sm">듣기 ${rp.ls.listening}/4 · 말하기 자가 점검 ${rp.ls.speaking}/4 · 두 항목은 별도 표시해요.</p>` : ''}
             <p class="sm">Part 1 객관식: <b>${rp.eOk}/${rp.eTot}</b> (${rp.part1Pct}/60점) · Part 2 에세이 진단: <b>${rp.part2Pct}/40점</b> (${rp.diag.wc}단어, 연결어 ${rp.diag.usedLinkers.length}종, 구어체 감점 ${rp.diag.issues.length}건)</p>
           ` : fullMock.kind === 'sec_ws' ? `
             <div class="eng-stats">
@@ -27659,13 +27697,13 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
             </div>
           ` : fullMock.kind === 'eap_lr' ? `
             <div class="eng-stats">
-              <div><b>${rp.totalPct}%</b><span>종합 점수</span></div>
+              <div><b>${rp.totalPct}%</b><span>${rp.ls ? '객관식 + 쓰기' : '종합 점수'}</span></div>
               <div><b>Grade ${rp.grade}</b><span>NCUK EAP 등급</span></div>
             </div>
             <p class="sm">Listening: <b>${rp.lOk}/4</b> · EAP Reading/Core: <b>${rp.eOk}/${rp.eTot}</b></p>
           ` : fullMock.kind === 'eap_ws' ? `
             <div class="eng-stats">
-              <div><b>${rp.totalPct}%</b><span>종합 점수</span></div>
+              <div><b>${rp.totalPct}%</b><span>${rp.ls ? '객관식 + 쓰기' : '종합 점수'}</span></div>
               <div><b>Grade ${rp.grade}</b><span>NCUK EAP 등급</span></div>
             </div>
             <p class="sm">Writing: <b>${rp.wPts}/60점</b> (${rp.diag.wc}단어) · Speaking 발표: <b>${rp.sPts}/40점</b></p>
@@ -28180,13 +28218,14 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       const w = writingPrompt();
       if (!writeTimer) writeTimer = { leftSec: w.mins * 60, running: false, tid: null };
       if (writeTimer.running) { stopTimer(); renderFn(); return; }
+      if (writeTimer.leftSec <= 0) writeTimer.leftSec = w.mins * 60;
       writeTimer.running = true;
-      writeTimer.tid = setInterval(() => {
+      writeTimer.tid = runExam(writeTimer, elapsed => {
         if (!writeTimer || !writeTimer.running) return;
-        writeTimer.leftSec = Math.max(0, writeTimer.leftSec - 1);
+        writeTimer.leftSec = Math.max(0, writeTimer.leftSec - elapsed);
         const el = document.getElementById('eng-tmr');
         if (el) el.textContent = '⏱ ' + fmtT(writeTimer.leftSec);
-        if (writeTimer.leftSec <= 0) stopTimer();
+        if (writeTimer.leftSec <= 0) { stopTimer(); renderFn(); }
       }, 1000);
       renderFn(); return;
     }
@@ -28282,14 +28321,15 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       if (mode === 'stop') { renderFn(); return; }
       const phase = mode === 'speak' ? 'speak' : 'prep';
       speakTimer = { phase, leftSec: phase === 'prep' ? 60 : 120, running: true, tid: null };
-      speakTimer.tid = setInterval(() => {
+      speakTimer.tid = runExam(speakTimer, elapsed => {
         if (!speakTimer || !speakTimer.running) return;
-        speakTimer.leftSec = Math.max(0, speakTimer.leftSec - 1);
+        speakTimer.leftSec = Math.max(0, speakTimer.leftSec - elapsed);
         const el = document.getElementById('eng-stmr');
         if (el) el.textContent = `⏱ ${speakTimer.phase === 'prep' ? '준비 1분' : '말하기 2분'} · ${fmtT(speakTimer.leftSec)}`;
         if (speakTimer.leftSec <= 0) {
           if (speakTimer.phase === 'prep') { speakTimer.phase = 'speak'; speakTimer.leftSec = 120; }
           else stopSpeakTimer();
+          renderFn();
         }
       }, 1000);
       renderFn(); return;
@@ -28545,6 +28585,8 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (cmd === 'kanskiprest') { stopKanTimer(); kanTmr.phase = 'study'; kanTmr.leftSec = 1500; kanTmr.sprint5 = false; kanTmr.returnedMsg = ''; syncKanPersist(); renderFn(); return; }
     if (cmd === 'kanplus') { addKanDone(1); renderFn(); return; }
     if (cmd === 'kanreset') { stopKanTimer(); kanTmr.phase = 'study'; kanTmr.leftSec = 1500; kanTmr.sprint5 = false; kanTmr.returnedMsg = ''; syncKanPersist(); renderFn(); return; }
+    if (cmd === 'fmskipprep' && fullMock?.onPrep) fullMock.clockAt = Date.now();
+    if (cmd === 'vgskipprep' && vgSes?.onPrep) vgSes.clockAt = Date.now();
     if (cmd === 'fmskipprep') { if (fullMock && fullMock.onPrep) { fullMock.onPrep = false; fullMock.leftSec = fullMock.stages[0].sec; renderFn(); scrollTo(0, 0); } return; }
     if (cmd === 'mockadapt') { ST = activeState(); ST.mockAdapt = !isAdaptOn('mock'); saveSt(); renderFn(); return; }
     if (cmd === 'vgadapt') { ST = activeState(); ST.vgAdapt = !isAdaptOn('vg'); saveSt(); renderFn(); return; }
@@ -28614,7 +28656,8 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (cmd === 'fmeappick') { if (fullMock) { fullMock.ans.eapPick[+parts[1]] = +parts[2]; const y = window.scrollY; renderFn(); window.scrollTo(0, y); } return; }
     if (cmd === 'fmspck') { if (fullMock) { const i = +parts[1]; fullMock.ans.spChecks[i] = fullMock.ans.spChecks[i] ? 0 : 1; const y = window.scrollY; renderFn(); window.scrollTo(0, y); } return; }
     if (cmd === 'fmnext') {
-      if (!fullMock) return;
+      if (!fullMock || fullMock.end || fullMock.onPrep) return;
+      fullMock.clockAt = Date.now();
       if (fullMock.stage + 1 < fullMock.stages.length) {
         if (fullMock.breakSec > 0 && !fullMock.onBreak) {
           fullMock.onBreak = true;
@@ -28632,7 +28675,8 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       return;
     }
     if (cmd === 'fmskipbrk') {
-      if (!fullMock || !fullMock.onBreak) return;
+      if (!fullMock || fullMock.end || !fullMock.onBreak) return;
+      fullMock.clockAt = Date.now();
       fullMock.onBreak = false;
       fullMock.stage++;
       fullMock.leftSec = fullMock.stages[fullMock.stage].sec;
@@ -28661,9 +28705,9 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (cmd === 'ptog') {
       if (presTimer.running) { stopPresTimer(); renderFn(); return; }
       presTimer.running = true;
-      presTimer.tid = setInterval(() => {
+      presTimer.tid = runExam(presTimer, elapsed => {
         if (!presTimer.running) return stopPresTimer();
-        presTimer.leftSec = Math.max(0, presTimer.leftSec - 1);
+        presTimer.leftSec = Math.max(0, presTimer.leftSec - elapsed);
         const el = document.getElementById('eng-ptmr');
         if (el) el.textContent = '⏱ ' + fmtT(presTimer.leftSec);
         if (presTimer.leftSec <= 0) { stopPresTimer(); renderFn(); }
@@ -28717,22 +28761,22 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       ${lk ? `<div class="eng-lockbar"><div><span class="eng-tag ielts">🔒 영어 강제 복습 대기 중</span> <b>${esc(lk.reason)}</b></div><button type="button" class="b s p" data-a="go" data-v="eng">영어 탭에서 복습 먼저 하기 →</button></div>` : ''}
       <div class="eng-grid">
         <div class="eng-card">
-          <div class="hd2"><span class="eng-tag ielts">본시험 풀타임</span><span class="sm mu">약 2시간 40분 · 쉬는시간 5분</span></div>
+          <div class="hd2"><span class="eng-tag ielts">본시험 풀타임</span><span class="sm mu">약 2시간 44분 · 쉬는시간 5분</span></div>
           <h3>IELTS 본시험 풀타임 마라톤</h3>
-          <p class="sm mu">실제 IELTS 시간(L 30분·R 60분·W 60분·S 14분) 그대로 응시! 영역 사이 5분 휴식(건너뛰기 가능) 제공</p>
-          <button type="button" class="b p" data-a="eng" data-v="fmstart:ielts_full"${lk ? ' disabled' : ''}>2시간 40분 풀타임 시작</button>
+          <p class="sm mu">앱 연습 시간(L 30분·R 60분·W 60분·S 14분) 그대로 응시! 영역 사이 5분 휴식(건너뛰기 가능) 제공</p>
+          <button type="button" class="b p" data-a="eng" data-v="fmstart:ielts_full"${lk ? ' disabled' : ''}>2시간 44분 풀타임 시작</button>
         </div>
         <div class="eng-card">
-          <div class="hd2"><span class="eng-tag eap">본시험 풀타임</span><span class="sm mu">약 4시간 · 쉬는시간 10분</span></div>
+          <div class="hd2"><span class="eng-tag eap">본시험 풀타임</span><span class="sm mu">3시간 50분 · 쉬는시간 10분</span></div>
           <h3>NCUK EAP 본시험 풀타임 마라톤</h3>
-          <p class="sm mu">실제 EAP 4영역(R 75분·W 90분·L 45분·S 20분) 풀타임 응시! 영역 사이 10분 휴식(건너뛰기 가능) 제공</p>
-          <button type="button" class="b p" data-a="eng" data-v="fmstart:eap_full"${lk ? ' disabled' : ''}>4시간 풀타임 시작</button>
+          <p class="sm mu">EAP 연습 4영역(R 75분·W 90분·L 45분·S 20분) 풀타임 응시! 영역 사이 10분 휴식(건너뛰기 가능) 제공</p>
+          <button type="button" class="b p" data-a="eng" data-v="fmstart:eap_full"${lk ? ' disabled' : ''}>3시간 50분 풀타임 시작</button>
         </div>
         <div class="eng-card">
-          <div class="hd2"><span class="eng-tag ielts">하프 모의고사</span><span class="sm mu">약 1시간 20분 · 쉬는시간 5분</span></div>
+          <div class="hd2"><span class="eng-tag ielts">하프 모의고사</span><span class="sm mu">약 1시간 22분 · 쉬는시간 5분</span></div>
           <h3>IELTS 하프 모의시험</h3>
           <p class="sm mu">본시험의 절반 분량(L 15분·R 30분 2지문·W 30분·S 7분)으로 실전 감각을 집중 점검! 5분 휴식 건너뛰기 가능</p>
-          <button type="button" class="b p" data-a="eng" data-v="fmstart:ielts_half"${lk ? ' disabled' : ''}>1시간 20분 하프 시작</button>
+          <button type="button" class="b p" data-a="eng" data-v="fmstart:ielts_half"${lk ? ' disabled' : ''}>1시간 22분 하프 시작</button>
         </div>
         <div class="eng-card">
           <div class="hd2"><span class="eng-tag eap">하프 모의고사</span><span class="sm mu">약 2시간 · 쉬는시간 5분</span></div>
@@ -28742,13 +28786,13 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         </div>
         <div class="eng-card">
           <div class="hd2"><span class="eng-tag ielts">IELTS 압축 4영역</span><span class="sm mu">L·R·W·S · 약 34분</span></div>
-          <h3>IELTS 4영역 30분 압축 모의시험</h3>
-          <p class="sm mu">1교시 Listening → 2교시 Reading → 3교시 Writing → 4교시 Speaking 순서로 보고 공식 4영역 Band 성적표 발급</p>
+          <h3>IELTS 4영역 34분 압축 모의시험</h3>
+          <p class="sm mu">1교시 Listening → 2교시 Reading → 3교시 Writing → 4교시 Speaking 순서로 보고 연습용 예상 Band 확인</p>
           <button type="button" class="b p" data-a="eng" data-v="fmstart:full4"${lk ? ' disabled' : ''}>4영역 풀 모의 시작</button>
         </div>
         <div class="eng-card">
           <div class="hd2"><span class="eng-tag eap">NCUK EAP 내신</span><span class="sm mu">2교시 · 약 16분</span></div>
-          <h3>NCUK EAP 15분 압축 모의시험</h3>
+          <h3>NCUK EAP 16분 압축 모의시험</h3>
           <p class="sm mu">Part 1 학술 어조·Harvard 인용·패러프레이징 9문항(60%) + Part 2 EAP 미니 에세이(40%) → 백분율 및 A*~U 등급 산출</p>
           <button type="button" class="b p" data-a="eng" data-v="fmstart:eapmock"${lk ? ' disabled' : ''}>EAP 종합 모의 시작</button>
         </div>
