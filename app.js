@@ -3883,7 +3883,7 @@ const GACT = {
     fbSay('기록을 올리는 중이에요.'); clearTimeout(pushT); if (S.rev > (sy() || 0)) await push(); for (let i = 0; i < 50 && S.rev > (sy() || 0); i++) await new Promise(f => setTimeout(f, 200));
     if (S.rev > (sy() || 0) || Object.values(wrBusy).some(Boolean)) return fbSay('아직 온라인에 못 올린 기록이 있어요. 인터넷에 연결된 다음 다시 눌러 주세요.');
     try { await (await fbLoad()).out(); } catch (e) { return fbSay('로그아웃하지 못했어요. 다시 눌러 주세요.'); }
-    gone = 1; for (const k of ['oreumak', 'oreumak-wr', 'oreumak-sy', 'oreumak-in', 'oreumak-ob', 'oreumak-dv', 'oreumak-nx']) try { localStorage.removeItem(k); } catch (e) {} if (ntOn()) await ntStop().catch(() => {}); BAK = []; for (const k of ['S', 'txt', 'prev', 'bak']) await idb('readwrite', o => o.delete(k)); location.hash = ''; location.reload();
+    /* IEN_SAFE9_V1 */ gone = 1; for (const k of ['oreumak', 'oreumak-wr', 'oreumak-sy', 'oreumak-in', 'oreumak-ob', 'oreumak-dv', 'oreumak-nx', 'oreumak-eng']) try { localStorage.removeItem(k); } catch (e) {} if (ntOn()) await ntStop().catch(() => {}); BAK = []; for (const k of ['S', 'txt', 'prev', 'bak']) await idb('readwrite', o => o.delete(k)); location.hash = ''; location.reload();
   },
   async gwipe() {
     if (devOn) return fbSay('DEV 모드에서는 실제 온라인 기록을 지울 수 없어요.');
@@ -5533,7 +5533,7 @@ const ACT = {
   wrask(v) { wrA = +v; wrO = 1; render(); document.getElementById(wrA ? 'wra' : 'wrb')?.focus({ preventScroll: true }); },
   wrun() { for (const k in wrU) if (!S.wrong[k]) S.wrong[k] = wrU[k]; wrU = null; wrO = 1; save(); render(); document.getElementById('wrb')?.focus({ preventScroll: true }); },
   ask(v) { ask = v === '0' ? 0 : v; document.getElementById('rb').outerHTML = resetBox(view === 'setup'); const e = document.getElementById(ask ? 'ask' : 'rb'); e.focus({ preventScroll: !ask }); if (ask) e.scrollIntoView({ block: 'center' }); }, // 고치던 성적이 안 날아가게 이 칸만 다시 그린다
-  reset(v) { bakPut(S, '초기화하기 전'); const o = S; S = fresh(); S.rev = o.rev; S.rz = Date.now(); if (o.ng) S.ng = o.ng; SEEN = null; wrClear(); if (v === 'log') { S.cfg = o.cfg; S.level = o.level; if (o.rd) S.rd = o.rd; if (o.vr) S.vr = { ...o.vr, x: '' }; if (o.st && o.st.on) S.st = { ...o.st, on: day(), e: day(), h: {}, k: {}, kb: {}, q: {}, w: {}, by: [], sent: '' }; } else { pick3 = null; if (ntOn()) ntStop(); } useSubs(); save(); if (v === 'all') { gsel = 'hpow'; gi = {}; tsub = 'all'; wd = { q: '', s: 'all', u: '', o: 'unit', h: '' }; } go(v === 'all' ? 'setup' : 'today'); },
+  reset(v) { bakPut(S, '초기화하기 전'); const o = S; S = fresh(); S.rev = o.rev; S.rz = Date.now(); if (o.ng) S.ng = o.ng; SEEN = null; wrClear(); if (v === 'log') { S.cfg = o.cfg; S.level = o.level; if (o.rd) S.rd = o.rd; if (o.vr) S.vr = { ...o.vr, x: '' }; if (o.st && o.st.on) S.st = { ...o.st, on: day(), e: day(), h: {}, k: {}, kb: {}, q: {}, w: {}, by: [], sent: '' }; } else { pick3 = null; if (ntOn()) ntStop(); } useSubs(); save(); if (v === 'all') { try { localStorage.removeItem(devOn ? 'oreumak-eng-dev' : 'oreumak-eng'); } catch (e) {} window.ENG_MOD?.reloadLocal?.(1); gsel = 'hpow'; gi = {}; tsub = 'all'; wd = { q: '', s: 'all', u: '', o: 'unit', h: '' }; } go(v === 'all' ? 'setup' : 'today'); },
   deg(v) { S.cfg.deg = v; replan(); save(); const y = scrollY; render(); scrollTo(0, y); if (!matchMedia?.('(pointer:coarse)').matches) document.getElementById('dg')?.focus({ preventScroll: true }); }
 };
 // 풀던 문제를 두고 나갈 때 한 번 물어본다. 답한 것이 하나도 없으면 잃을 것이 없으니 묻지 않는다
@@ -5660,7 +5660,9 @@ addEventListener('online', svBack); addEventListener('online', ntSoon); document
 if (ntHas) navigator.serviceWorker.addEventListener('message', e => { const v = e.data?.go; if (S.cfg && !S.lk && TABS[v] && v !== view) lvAsk(() => go(v), () => {}); }); addEventListener('pagehide', () => { mirror(1); if (!devOn && canCloud && !noW && S.rev > (sy() || 0)) { pushN = 0; push(); } });
 document.addEventListener('visibilitychange', () => { if (devOn) return; if (document.hidden) { mirror(1); if (canCloud && !noW && S.rev > (sy() || 0)) push(); } else svBack(); });
 addEventListener('storage', e => { // 같은 브라우저의 다른 탭에서 저장했을 때
-  if (devOn || e.key !== 'oreumak' || !e.newValue) return; let d; try { d = JSON.parse(e.newValue); } catch (x) { return; }
+  if (devOn || !e.newValue) return;
+  if (e.key === 'oreumak-eng') { window.ENG_MOD?.reloadLocal?.(); if (!ses && !document.activeElement?.closest?.('form,#rpp')) render(); return; }
+  if (e.key !== 'oreumak') return; let d; try { d = JSON.parse(e.newValue); } catch (x) { return; }
   if (d && d.v && d.rev > S.rev) { adopt(mg(d, own(S))); S.rev = d.rev; if (!ses && !document.activeElement?.closest?.('form,#rpp')) render(); }
 });
 

@@ -25922,6 +25922,12 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       ST = activeState();
     } catch (e) { window.toast?.('영어 동기화 내용을 저장하지 못했어요. 저장 공간을 확인해 주세요.'); }
   }
+  /* IEN_SAFE9_V1 */
+  function reloadLocal(stopKan) {
+    if (stopKan) pauseKan();
+    ST = activeState();
+    invalidateGrade();
+  }
 
 
   /* ---------- 3E. STANDALONE VOCABULARY & GRAMMAR EXAM ENGINE (A1–C2, QUIZ vs SERIOUS EXAM, CEFR ADAPT ON/OFF) ---------- */
@@ -28903,5 +28909,5 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   }
   function pauseKan() { stopKanTimer(false); }
 
-  window.ENG_MOD = { view, pauseKan, kanSummary, todayCard, awlBanner, act, onInput, stopTimer, leaveMsg, resetActive, isMockActive, mockView, mockSection, setGoal, goalCard, goalInline, setupRows, goalControls, trackRow, calcBand, buildOutlineText, analyzeWriting, checkParaphrase, buildHarvard, genListenItem, EAP_DRILLS, READING_PASSAGES, WRITING_PROMPTS, EAP_LECTURES, SPEAK_BANK, AWL_WORDS, PARA_SOURCES, PHRASE_BANK, EAP_GRADES, IELTS_BANDS, oxfordUrl, revPending, ddayInfo, PRES_QA, genEapDrillQ, allWords, cefrProfile, genDynamicReading, genDynamicLecture, genDynamicCueCard, genDynamicWriting, exportCloud, mergeCloud, importCloud, genVocabQ, genGrammarQ, CEFR_LEVELS, isAdaptOn, getKanGoal, getKanDone, addKanDone };
+  window.ENG_MOD = { view, pauseKan, kanSummary, todayCard, awlBanner, act, onInput, stopTimer, leaveMsg, resetActive, isMockActive, mockView, mockSection, setGoal, goalCard, goalInline, setupRows, goalControls, trackRow, calcBand, buildOutlineText, analyzeWriting, checkParaphrase, buildHarvard, genListenItem, EAP_DRILLS, READING_PASSAGES, WRITING_PROMPTS, EAP_LECTURES, SPEAK_BANK, AWL_WORDS, PARA_SOURCES, PHRASE_BANK, EAP_GRADES, IELTS_BANDS, oxfordUrl, revPending, ddayInfo, PRES_QA, genEapDrillQ, allWords, cefrProfile, genDynamicReading, genDynamicLecture, genDynamicCueCard, genDynamicWriting, exportCloud, mergeCloud, importCloud, reloadLocal, genVocabQ, genGrammarQ, CEFR_LEVELS, isAdaptOn, getKanGoal, getKanDone, addKanDone };
 })();
