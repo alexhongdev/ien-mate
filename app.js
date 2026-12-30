@@ -4048,7 +4048,8 @@ document.addEventListener('click', e => {
 });
 const DEV_PRE = [['IM·경제·경영', ['math', 'econ', 'biz']], ['TM·FM·화학', ['tech', 'fm', 'chem']], ['TM·화학·생물', ['tech', 'chem', 'bio']], ['IM·화학·생물', ['math', 'chem', 'bio']]];
 const devNm = s => ({ math: 'IM', tech: 'TM', fm: 'FM' }[s] || SUBJECTS[s].ko.replace(/\(.*/, ''));
-const devBar = () => !devOn ? '' : `<div id="devbar" style="background:#1d2b4f;color:#fff;padding:calc(8px + var(--nt)) 12px 8px;font-size:13px;position:sticky;top:0;z-index:11;border-bottom:2px solid #f59e0b;touch-action:manipulation"><div class="w" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>DEV 모드 · 내 공부 기록 보호 중</b><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="b s" style="padding:4px 10px;font-size:12px;background:#ffd93b;color:#1d2b4f;border-color:#ffd93b;font-weight:700" data-a="devrep">성장 리포트 예시</button><button type="button" class="b s" style="padding:4px 10px;font-size:12px" data-a="devtog">${devOpen ? '도구 닫기' : '도구 열기'}</button><button type="button" class="b s" style="padding:4px 10px;font-size:12px;background:#ef4444;color:#fff;border:0" data-a="devoff">내 공부로 돌아가기</button></div></div>${!devOpen ? '' : `<div class="w" style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.2);display:grid;gap:8px"><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span style="opacity:.8">과목 프리셋:</span>${DEV_PRE.map(([t, a]) => `<button type="button" class="b s" style="padding:4px 8px;font-size:12px" data-a="devsub" data-v="${a.join(',')}">${t}</button>`).join('')}</div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span style="opacity:.8">개별 과목(3개):</span>${ALLS.map(s => `<button type="button" class="b s" style="padding:4px 8px;font-size:12px;${SK.includes(s) ? 'background:#f59e0b;color:#111;border-color:#f59e0b' : ''}" data-a="devpick" data-v="${s}">${devNm(s)}</button>`).join('')}</div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span style="opacity:.8">빠른 테스트:</span><button type="button" class="b s" style="padding:4px 8px;font-size:12px" data-a="devbrk" data-v="0">쉬는 시간 10초(팝업)</button><button type="button" class="b s" style="padding:4px 8px;font-size:12px" data-a="devbrk" data-v="1">단원 휴식 10초</button><button type="button" class="b s" style="padding:4px 8px;font-size:12px" data-a="devbrk" data-v="off">쉬는 시간 끄기</button><button type="button" class="b s" style="padding:4px 8px;font-size:12px" data-a="devrst">테스트 기록 초기화</button></div><div style="font-size:12px;opacity:.85">화면: ${esc(view)} · 과목: ${SK.join(', ')} · 알림: ${ntOn() ? '켜짐' : '꺼짐'} · 푸시서버: ${PU ? '연결됨' : '없음'}</div></div>`}</div>`;
+/* === DEV_AUDIT_FIX_V2 === */
+const devBar = () => !devOn ? '' : `<div id="devbar" style="background:#1d2b4f;color:#fff;padding:calc(8px + var(--nt)) 12px 8px;font-size:13px;position:relative;z-index:11;border-bottom:2px solid #f59e0b;touch-action:manipulation"><div class="w" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>DEV 모드 · 내 공부 기록 보호 중</b><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="b s" style="padding:4px 10px;font-size:12px;background:#ffd93b;color:#1d2b4f;border-color:#ffd93b;font-weight:700" data-a="devrep">성장 리포트 예시</button><button type="button" class="b s" style="padding:4px 10px;font-size:12px" data-a="devtog">${devOpen ? '도구 닫기' : '도구 열기'}</button><button type="button" class="b s" style="padding:4px 10px;font-size:12px;background:#ef4444;color:#fff;border:0" data-a="devoff">내 공부로 돌아가기</button></div></div>${!devOpen ? '' : `<div class="w" style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.2);display:grid;gap:8px"><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span style="opacity:.8">과목 프리셋:</span>${DEV_PRE.map(([t, a]) => `<button type="button" class="b s" style="padding:4px 8px;font-size:12px" data-a="devsub" data-v="${a.join(',')}">${t}</button>`).join('')}</div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span style="opacity:.8">개별 과목(3개):</span>${ALLS.map(s => `<button type="button" class="b s" style="padding:4px 8px;font-size:12px;${SK.includes(s) ? 'background:#f59e0b;color:#111;border-color:#f59e0b' : ''}" data-a="devpick" data-v="${s}">${devNm(s)}</button>`).join('')}</div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span style="opacity:.8">빠른 테스트:</span><button type="button" class="b s" style="padding:4px 8px;font-size:12px" data-a="devbrk" data-v="0">쉬는 시간 10초(팝업)</button><button type="button" class="b s" style="padding:4px 8px;font-size:12px" data-a="devbrk" data-v="1">단원 휴식 10초</button><button type="button" class="b s" style="padding:4px 8px;font-size:12px" data-a="devbrk" data-v="off">쉬는 시간 끄기</button><button type="button" class="b s" style="padding:4px 8px;font-size:12px" data-a="devrst">테스트 기록 초기화</button></div><div style="font-size:12px;opacity:.85">화면: ${esc(view)} · 과목: ${SK.join(', ')} · 알림: ${ntOn() ? '켜짐' : '꺼짐'} · 푸시서버: ${PU ? '연결됨' : '없음'}</div></div>`}</div>`;
 const DEVACT = {
   devtog() { devOpen = devOpen ? 0 : 1; render(); },
   devoff() { for (const k of ['oreumak-dev-on', 'oreumak-dev', 'oreumak-wr-dev', 'ienpo-dev', 'ienlock-dev']) try { localStorage.removeItem(k); } catch (e) {} try { sessionStorage.removeItem('oreumak-dev-on'); sessionStorage.removeItem('oreumak-re'); sessionStorage.setItem('oreumak-top', '1'); history.replaceState(null, '', location.pathname + location.search + '#today'); } catch (e) {} brkClear(); location.reload(); },
@@ -4065,19 +4066,29 @@ const DEVACT = {
     useSubs(); replan(); save(); ses = null; render();
   },
   devbrk(v) {
-    if (v === 'off') { if (pm.bs) poRest(); lkm = null; lkPop(); render(); return; }
+    if (v === 'off') {
+      if (pm.bs) poRest();
+      if (S.lk && S.lk.bu) { S.lk.bu = 0; save(); lkKeep(); }
+      if (ses && ses._devRest) ses = null;
+      lkm = null; lkPop(); render(); return;
+    }
     const T = Date.now(), unit = v === '1';
     if (pm.bs) poRest();
     pm.unit = unit ? 1 : 0; pm.shortUnit = 0; pm.bs = T; pm.bu = T + 10000; pm.ntSent = 0;
     if (S.lk) { S.lk.bu = pm.bu; save(); lkKeep(); }
     poKeep(); if (!S.lk) brkArm();
-    if (!unit || S.lk) lkPop(); else { if (!ses) { const u = UNITS[0]; if (u) ses = { k: 'learn', u: u.id, step: 'end', t0: T }; } render(); }
+    if (!unit || S.lk) lkPop();
+    else {
+      const uid = (ses && ses.u && BY[ses.u]) ? ses.u : (UNITS[0] && UNITS[0].id);
+      if (uid) ses = { k: 'learn', u: uid, idx: -1, lv: 2, step: 'end', qs: [1, 2, 3, 4, 5], i: 5, n: 5, m: 5, t0: T, _devRest: 1 };
+      render(); scrollTo(0, 0);
+    }
   },
   devrep() {
     if (!S.cfg) { S.cfg = { subs: SK.slice(), cur: {}, tar: {}, adj: {}, ex: {}, deg: 'none', sem: 1, max: 8, lv0: 3, fix: 0, base: 0, ebase: 1, easy: 1, rng: 'all', gb: {} }; try { useSubs(); } catch (e) { console.error('devrep useSubs0:', e); } }
     S.cfg.cur = S.cfg.cur || {}; S.cfg.tar = S.cfg.tar || {}; S.cfg.adj = S.cfg.adj || {}; S.cfg.ex = S.cfg.ex || {}; S.cfg.gb = S.cfg.gb || {};
     if (!S.cfg.max) S.cfg.max = 8; if (!S.cfg.rng) S.cfg.rng = 'all'; if (!S.cfg.deg) S.cfg.deg = 'none';
-    S.lk = null; lkm = null; S.mx = null; S.hv = null; devOpen = 0;
+    S.lk = null; lkm = null; S.mx = null; S.hv = null; ses = null; devOpen = 0;
     S._devDemo = 1;
     S.born = day(-35);
     S.units = {}; S.stat = {}; S.cards = {}; S.hq = {}; S.wr = {};
@@ -4160,7 +4171,7 @@ const DEVACT = {
     try { save(); } catch (e) { console.error('devrep save:', e); }
     repSub = 'all'; repPt = -1; go('report');
   },
-  devrst() { for (const k of ['oreumak-dev', 'oreumak-wr-dev', 'ienpo-dev', 'ienlock-dev']) try { localStorage.removeItem(k); } catch (e) {} location.reload(); },
+  devrst() { for (const k of ['oreumak-dev', 'oreumak-wr-dev', 'ienpo-dev', 'ienlock-dev']) try { localStorage.removeItem(k); } catch (e) {} try { sessionStorage.removeItem('oreumak-re'); } catch (e) {} brkClear(); location.reload(); },
   devfix(v) {
     if (devOn) return;
     if (v === 'bak') {
