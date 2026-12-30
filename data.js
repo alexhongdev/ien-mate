@@ -3,9 +3,9 @@
 (() => {
   const seenT = new WeakSet(); // 이미 본 글
   const NS = 'http://www.w3.org/2000/svg', INT = 'M167 -741Q167 -784 114 -798Q116 -801 120 -804Q139 -824 165 -824Q178 -825 192 -812Q243 -761 296 -511Q324 -381 367 -133Q457 397 591 934Q613 1018 624 1059Q636 1100 659 1166Q682 1233 708 1274Q733 1314 764 1336Q797 1360 828 1360Q879 1360 910 1327Q941 1294 944 1245Q944 1217 929 1200Q914 1183 887 1183Q864 1183 848 1199Q832 1215 832 1239Q832 1282 885 1296L882 1300Q879 1303 874 1307Q869 1311 866 1313Q851 1323 833 1323Q828 1323 826 1322Q794 1313 761 1222Q728 1132 688 929Q658 783 633 628Q537 79 409 -435Q377 -562 355 -629Q318 -741 274 -799Q229 -862 165 -862Q120 -862 88 -828Q57 -794 55 -746Q55 -718 70 -702Q85 -685 112 -685Q135 -685 151 -701Q167 -717 167 -741Z'; // KaTeX 글꼴(SIL OFL)의 적분 기호
-  const SUP = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁺': '+', '⁻': '−', 'ⁿ': 'n', 'ˣ': 'x', 'ᵏ': 'k', 'ᵗ': 't', 'ʳ': 'r', 'ᵃ': 'a', 'ᵇ': 'b', 'ᵐ': 'm', 'ⁱ': 'i', 'ᶜ': 'c', 'ʸ': 'y', '⁽': '(', '⁾': ')' }, SUB = { '₀': '0', '₁': '1', '₂': '2', '₃': '3', '₄': '4', '₅': '5', 'ₙ': 'n', 'ₓ': 'x' };
+  const SUP = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁺': '+', '⁻': '−', 'ⁿ': 'n', 'ˣ': 'x', 'ᵏ': 'k', 'ᵗ': 't', 'ʳ': 'r', 'ᵃ': 'a', 'ᵇ': 'b', 'ᵐ': 'm', 'ⁱ': 'i', 'ᶜ': 'c', 'ʸ': 'y', '⁽': '(', '⁾': ')' }, SUB = { '₀': '0', '₁': '1', '₂': '2', '₃': '3', '₄': '4', '₅': '5', '₆': '6', '₇': '7', '₈': '8', '₉': '9', '₊': '+', '₋': '−', 'ₙ': 'n', 'ₓ': 'x', 'ₐ': 'a', 'ₖ': 'k', 'ₜ': 't', 'ᵢ': 'i', 'ᵣ': 'r', 'ₘ': 'm' };
   const FN = /^(sin|cos|tan|sec|cosec|cot|sinh|cosh|tanh|sech|arsinh|arcosh|arg|arcsin|arctan|arccos|ln|log|exp|lim|max|min|Var|mod|det)$/, WORD = /^(d[A-Za-z]|AB|BA|QP|AX|Bx|Ax|qx|qi|ad|kM|kN|kP|BC|AC|ABC|SS|xy|ab|bx|ax|kx|nx|mx|uv|fg|gf|xe|ac|bc|np|pq|kt|ma|hx)$/;
-  const BAR = /^(?:[A-Za-z]\u0304|ȳ)$/, TOK = /[A-Za-z]\u0304|ȳ|[A-Za-z]+(?!\u0304)|\d+(?:[.,]\d+)*(?: \d{3}(?!\d))*|[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿˣᵏᵗʳᵃᵇᵐⁱᶜʸ⁽⁾]+|[₀₁₂₃₄₅ₙₓ]+|[α-ωΣΔΦ]|[=+−×÷<>≤≥≈≠±√∫∑|′°]|[()[\]]| +|[^A-Za-z\d]/g;
+  const BAR = /^(?:[A-Za-z]\u0304|ȳ)$/, TOK = /[A-Za-z]\u0304|ȳ|[A-Za-z]+(?!\u0304)|\d+(?:[.,]\d+)*(?: \d{3}(?!\d))*|[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿˣᵏᵗʳᵃᵇᵐⁱᶜʸ⁽⁾]+|[₀₁₂₃₄₅₆₇₈₉₊₋ₙₓₐₖₜᵢᵣₘ]+|[α-ωΣΔΦ]|[=+−×÷<>≤≥≈≠±√∫∑|′°]|[()[\]]| +|[^A-Za-z\d]/g;
   const OP = /^[=+−×÷<>≤≥≈≠±√∫∑|′°]$/, el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x) e.textContent = x; return e; };
   const MATH = '.qq,.opt,.mx,.fr,.mtx,sup,sub,.lines,[lang=en],.pt', tag = n => n && n.nodeType === 1 ? n.tagName : '';
   function integral() {
@@ -73,6 +73,20 @@
       else if (FN.test(t)) out.append(el('span', 'fn', t));
       else out.append(t);
     }
+    for (const I of out.querySelectorAll(':scope > .int')) attachIntLim(I, I);
+  }
+  function attachIntLim(I, after) { // 적분 기호 바로 뒤의 아래끝·위끝(SUB+SUP 또는 SUP+SUB)을 .lim으로 위아래에 붙인다
+    if (I.querySelector('.lim')) return;
+    const nextEl = n => { let x = n.nextSibling; while (x && x.nodeType === 3 && !x.data.trim()) x = x.nextSibling; return x; };
+    const a = nextEl(after); if (!a) return;
+    const ta = tag(a); if (ta !== 'SUB' && ta !== 'SUP') return;
+    const b = nextEl(a); if (!b) return;
+    const tb = tag(b); if ((ta === 'SUB' && tb !== 'SUP') || (ta === 'SUP' && tb !== 'SUB')) return;
+    const lo = ta === 'SUB' ? a : b, hi = ta === 'SUP' ? a : b, L = el('span', 'lim'), h = el('span'), l = el('span');
+    h.append(...hi.childNodes); l.append(...lo.childNodes); L.append(h, l);
+    while (after.nextSibling && after.nextSibling !== a) after.nextSibling.remove();
+    while (a.nextSibling && a.nextSibling !== b) a.nextSibling.remove();
+    hi.remove(); lo.remove(); I.append(L);
   }
   function type(node) {
     if (seenT.has(node)) return; seenT.add(node);
@@ -94,7 +108,7 @@
     const last = f.lastChild; node.replaceWith(f);
     // 바로 뒤의 아래끝, 위끝을 적분 기호 옆에 위아래로 붙인다
     const q = last && (last.nodeType === 1 ? last : null), I = q && q.classList.contains('mt') && q.lastChild && q.lastChild.nodeType === 1 && q.lastChild.classList.contains('int') ? q.lastChild : null;
-    if (I && tag(q.nextSibling) === 'SUB') { const lo = q.nextSibling, hi = lo.nextSibling, L = el('span', 'lim'); if (tag(hi) === 'SUP') { const h = el('span'), l = el('span'); h.append(...hi.childNodes); l.append(...lo.childNodes); L.append(h, l); hi.remove(); lo.remove(); I.append(L); } }
+    if (I) attachIntLim(I, q);
     // lim_(h → 0), Σ_(r = m)^(n), ∑_(r = 1)^(n) 처럼 아래·위 한계를 기호 바로 밑·위에 쌓는다
     if (q && q.classList.contains('mt') && tag(q.nextSibling) === 'SUB') {
       const lc = q.lastChild, lo = q.nextSibling, hi = lo.nextSibling;
