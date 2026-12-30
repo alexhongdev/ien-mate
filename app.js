@@ -162,7 +162,7 @@ function mg(a, b, first) { // first: 처음 만난 두 기록. 방금 만든 기
   for (const x of [o, B]) own(x, 'old'); each('dl', (x, y, id) => id === 'old' ? { v: Math.max(x.v, y.v), c: Object.fromEntries([...new Set([...Object.keys(x.c), ...Object.keys(y.c)])].map(k => [k, Math.max(x.c[k] || 0, y.c[k] || 0)])) } : y.v > x.v ? y : x); unDl(o);
   each('cq', (x, y) => y.due > x.due ? y : x); each('lp', (x, y) => { if (x.n !== y.n) return x.n > y.n ? x : y; const z = { ...x, u: { ...y.u, ...x.u }, f: { ...y.f, ...x.f }, q: { ...y.q, ...x.q } }; if ((y.H || []).length > (x.H || []).length) z.H = y.H; return z; });
   const ma = a.mt || {}, mb = b.mt || {}, newer = k => !first && (mb[k] || 0) > (ma[k] || 0);
-  for (const k of ['off', 'tqm', 'rp']) each(k, x => x);
+  for (const k of ['off', 'tqm', 'rp', 'padStars', 'padErrors']) each(k, x => x);
   for (const k of ['hq', 'hl', 'wr', 'wk', 'rvd']) each(k, (x, y, i) => newer(k + '|' + i) ? y : x);
   for (const i in o.wk || {}) { const x = o.wk[i], y = (newer('wk|' + i) ? a : b).wk?.[i]; if (y && Array.isArray(x.st) && Array.isArray(y.st)) for (const s of x.st) if (!s[2] && y.st.some(q => q[2] && q[0] === s[0]) && !first && Math.abs((ma['wk|' + i] || 0) - (mb['wk|' + i] || 0)) < 864e5) s[2] = 1; } // 서로 다른 단계를 끝냈으면 둘 다 끝낸 것
   for (const i in o.wk || {}) { const x = a.wk?.[i], y = b.wk?.[i]; if (x && y && (x.ck || y.ck)) { const c = { ...ckO(x) }, d = ckO(y); for (const t in d) if (Math.abs(d[t]) > Math.abs(c[t] || 0)) c[t] = d[t]; o.wk[i].ck = c; } } // 확인표는 줄마다 나중에 누른 쪽
@@ -185,6 +185,7 @@ function mg(a, b, first) { // first: 처음 만난 두 기록. 방금 만든 기
 // 밖에서 온 기록을 받는다. how: 'first' 처음 만남, 'join' 이 기기에만 있는 것과 합쳐서 다시 올린다, '' 그대로 받는다
 const svDraw = () => { if (ses || document.activeElement?.closest?.('form,#rpp') || document.querySelector('#lvp,#lkp,#ptp,#fop')) return; const y = scrollY; render(); scrollTo(0, y); };
 function svTake(d, how) {
+  if (devOn) return;
   own(S); const no = !S.cfg;
   if (how || wt(d) < wt(S)) bakPut(S, how === 'first' ? '로그인하기 전' : '다른 기기의 기록을 받기 전');
   if (how) { const n = how === 'first' ? mgFirst(S, d) : d.rev > S.rev ? mg(d, S) : mg(S, d); n.rev = Math.max(d.rev, S.rev); n.vv = d.vv || {}; adopt(n); save(); } else { adopt(d); LS('oreumak', S); mirror(); }
@@ -2987,7 +2988,7 @@ function mxList() {
   <div class="mock gap" style="gap:16px"><h2>가상 모의고사</h2><div class="row" role="group" aria-label="과목">${SK.map(k => chip('mxs', k, SUBJECTS[k].ko, k === s)).join('')}</div><div class="row" role="group" aria-label="시험 모드">${MXM.map(([k, t]) => chip('mxm', k, t, k === m)).join('')}</div><p class="sm mu">${modeDesc}</p><div class="row" role="group" aria-label="범위">${mxR(s).map(([k, t]) => chip('mxr', k, t, k === r)).join('')}</div>${m === 'std' ? `<div class="row" role="group" aria-label="길이">${chip('mxl', 0, '전체 길이', !h)}${chip('mxl', 1, '절반 길이', !!h)}</div>` : ''}
   <div><p style="font-size:22px;font-weight:600">${mxTot(P)}점 · ${hm(P.lim)}</p>${P.shortfall?'<p>기준 배점 조합이 없어 표시된 실제 총점으로 채점해요.</p>':''}<ul class="lines">${L.map((x, i) => `<li><b>${L.length > 1 ? `${i + 1}부 ` : ''}${x.t} ${x.m}점</b> ${x.d} · 권장 ${mxPace(P,i)}</li>`).join('')}</ul></div>
   ${ok < us.length / 2 ? `<p class="sm">이 범위 ${us.length}단원 가운데 ${ok}단원을 통과했어요. 절반은 넘긴 다음에 보면 결과가 더 쓸모 있어요. 지금 봐도 돼요.</p>` : ''}<p class="sm mu">노트, 펜, 계산기를 준비하세요. 시험 중에도 시간은 계속 흘러요. 다른 메뉴로 나갈 때 종료를 확인하면 답안은 저장되지 않아요.</p>${mxHow(P)}<div><button class="b p" data-a="mxnew">시험 시작하기</button></div></div>${mxNote(s, r)}
-  ${H.length ? `<div><h2>지난 결과</h2>${H.map(x => `<div class="tr ${x.s}" style="padding:7px 0;grid-template-columns:9em minmax(0,1fr) auto"><span class="sm">${x.d.slice(5).replace('-', '/')} <span class="nm">${nmW(x.s)}</span><br><span class="mu">${mxRN(x.s, x.r)}${x.m2 && x.m2 !== 'std' ? ', ' + mxMN(x.m2).split(' ')[0] : x.h ? ', 절반' : ''}</span></span><span class="tk"><i style="width:${x.g / x.m * 100}%"></i></span><span class="sm">${+x.g}/${+x.m} · ${band(Math.round(x.g / x.m * 100))}</span></div>`).join('')}</div>` : ''}
+  ${H.length ? `<div><h2>지난 결과</h2>${H.map(x => `<div class="tr ${x.s}" style="padding:7px 0;grid-template-columns:9em minmax(0,1fr) auto"><span class="sm">${String(x.d || day()).slice(5).replace('-', '/')} <span class="nm">${nmW(x.s)}</span><br><span class="mu">${mxRN(x.s, x.r)}${x.m2 && x.m2 !== 'std' ? ', ' + mxMN(x.m2).split(' ')[0] : x.h ? ', 절반' : ''}</span></span><span class="tk"><i style="width:${x.g / x.m * 100}%"></i></span><span class="sm">${+x.g}/${+x.m} · ${band(Math.round(x.g / x.m * 100))}</span></div>`).join('')}</div>` : ''}
   <div class="gap"><h2>유형별 실전 연습</h2><div class="duo">${tfBox()}${czBox()}${mock()}${handBox()}${geoBox()}${tqBox()}</div></div></section>`;
 }
 /* ---------- 회독 화면, 최종 테스트, 다음 회독 줄이기 ----------
@@ -4139,12 +4140,12 @@ function snapWeekly() {
 function repSeries(s, r) {
   const map = new Map();
   const born = S.born || day();
-  const put = (d, p, w) => { if (!d) return; map.set(d, { d, p: Math.max(10, Math.min(98, Math.round(p))), g: band(p), w }); };
+  const put = (d, p, w) => { if (!d) return; const ds = String(d); map.set(ds, { d: ds, p: Math.max(10, Math.min(98, Math.round(+p || 0))), g: band(+p || 0), w: w || '' }); };
   // 1. Historical mocks & hand-written scores (reconstructs past timeline automatically)
   for (const m of r.mocks) put(m.d, m.p, m.label);
   for (const h of r.hands) put(h.d, h.p, '손풀이 ' + h.t);
   // 2. Saved snapshots override same-day reconstructed points
-  for (const x of (S.snaps || [])) if (x.s === s) put(x.d, x.p, x.w || '학습 스냅샷');
+  for (const x of (S.snaps || [])) if (x && x.s === s && x.d) put(x.d, x.p, x.w || '학습 스냅샷');
   // 3. Ensure Day 1 baseline exists at the start
   const firstD = [...map.keys()].sort()[0];
   const baseD = firstD && firstD < born ? firstD : born;
@@ -4284,7 +4285,7 @@ function repActions(s, r) {
 
 function repCard() {
   if (!S.cfg) return '';
-  const rs = SK.map(repCalc);
+  let rs; try { rs = SK.map(repCalc); } catch (e) { return ''; }
   return `<div class="rp-ban">
     <div class="row" style="justify-content:space-between;gap:8px 12px">
       <div><h2>내 성장 리포트</h2><p class="sm mu">처음 성적 대비 변화와 현재 NCUK 예상 등급을 과목별로 확인해요.</p></div>
@@ -4731,7 +4732,7 @@ addEventListener('online', svBack); addEventListener('online', ntSoon); document
 if (ntHas) navigator.serviceWorker.addEventListener('message', e => { const v = e.data?.go; if (S.cfg && !S.lk && TABS[v] && v !== view) lvAsk(() => go(v), () => {}); }); addEventListener('pagehide', () => mirror(1));
 document.addEventListener('visibilitychange', () => { if (document.hidden) { mirror(1); if (canCloud && !noW && S.rev > (sy() || 0)) push(); } else svBack(); });
 addEventListener('storage', e => { // 같은 브라우저의 다른 탭에서 저장했을 때
-  if (e.key !== 'oreumak' || !e.newValue) return; let d; try { d = JSON.parse(e.newValue); } catch (x) { return; }
+  if (devOn || e.key !== 'oreumak' || !e.newValue) return; let d; try { d = JSON.parse(e.newValue); } catch (x) { return; }
   if (d && d.v && d.rev > S.rev) { adopt(mg(d, own(S))); S.rev = d.rev; if (!ses && !document.activeElement?.closest?.('form,#rpp')) render(); }
 });
 
