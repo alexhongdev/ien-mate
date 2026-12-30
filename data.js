@@ -23281,7 +23281,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
 
 })();
 ;
-/* === ENG_PHASE8_FINAL: EAP & IELTS Complete + Leave Guard + Tab-Close Reset + Harvard Builder + Phrasebank + Daily Quest === */
+/* === ENG_UPGRADE_V2: EAP & IELTS Complete + Leave Guard + Tab-Close Reset + Harvard Builder + Phrasebank + Daily Quest === */
 (function () {
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -24122,58 +24122,122 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       items: [
         ['In recent decades, [topic] has attracted considerable academic attention.', '최근 수십 년간 [주제]는 상당한 학술적 주목을 받아 왔다.'],
         ['This essay examines the extent to which [A] influences [B].', '이 에세이는 [A]가 [B]에 어느 정도 영향을 미치는지 검토한다.'],
-        ['Although [X] offers notable benefits, this paper argues that [Y] remains more decisive.', '[X]가 분명한 이점을 주지만, 본 글은 [Y]가 더 결정적이라고 주장한다.'],
-        ['Whether [policy] delivers sustainable outcomes remains a contentious issue.', '[정책]이 지속 가능한 결과를 낳는지는 여전히 논쟁적인 사안이다.'],
-        ['The primary aim of this report is to evaluate two key drivers of [problem].', '본 보고서의 주된 목적은 [문제]의 두 핵심 동인을 평가하는 것이다.']
+        ['While proponents highlight [X], critics contend that [Y] remains problematic.', '지지자들은 [X]를 강조하는 반면, 비판론자들은 [Y]가 여전히 문제라고 주장한다.'],
+        ['A central issue in contemporary [field] is whether [policy] is sustainable.', '현대 [분야]의 핵심 쟁점은 [정책]이 지속 가능한지 여부이다.'],
+        ['Although [A] offers clear short-term gains, this essay argues that [B] is more viable in the long run.', '[A]가 단기적 이점을 제공하지만, 본 에세이는 장기적으로 [B]가 더 타당하다고 주장한다.'],
+        ['The debate surrounding [topic] has intensified due to rapid structural shifts.', '[주제]를 둘러싼 논쟁은 급격한 구조적 변화로 인해 심화되었다.'],
+        ['This paper will first outline [X], then critically evaluate [Y], before proposing [Z].', '본 글은 먼저 [X]를 개관하고 [Y]를 비판적으로 평가한 뒤 [Z]를 제안할 것이다.'],
+        ['Understanding the underlying drivers of [issue] is essential for effective policy design.', '[문제]의 근본 원인을 이해하는 것은 효과적인 정책 설계에 필수적이다.']
       ]
     },
     {
       id: 'contrast', t: '대조 · 반론',
       items: [
-        ['Conversely, critics contend that this approach overlooks long-term costs.', '반대로, 비판론자들은 이 접근이 장기 비용을 간과한다고 주장한다.'],
-        ['Notwithstanding these advantages, several structural limitations persist.', '이러한 장점에도 불구하고 몇 가지 구조적 한계가 남아 있다.'],
-        ['While [A] is effective in the short term, [B] tends to be more viable over time.', '[A]는 단기적으로 효과적이지만 [B]는 시간이 지날수록 더 실행 가능한 경향이 있다.'],
-        ['A crucial caveat, however, is that empirical evidence remains mixed.', '그러나 중요한 단서는 실증적 근거가 여전히 엇갈린다는 점이다.'],
-        ['In stark contrast to [X], [Y] experienced a pronounced decline.', '[X]와 극명하게 대조적으로 [Y]는 뚜렷한 하락을 겪었다.']
+        ['Conversely, empirical findings from [region] indicate an opposite trajectory.', '반대로, [지역]의 실증 결과는 정반대의 궤적을 보여 준다.'],
+        ['Notwithstanding these advantages, substantial structural barriers persist.', '이러한 장점에도 불구하고, 상당한 구조적 장벽이 여전히 존재한다.'],
+        ['Whereas [A] prioritises efficiency, [B] places greater emphasis on equity.', '[A]가 효율성을 우선시하는 반면, [B]는 형평성에 더 큰 비중을 둔다.'],
+        ['Nevertheless, it would be overly simplistic to attribute [Y] solely to [X].', '그럼에도 불구하고, [Y]를 오로지 [X] 탓으로만 돌리는 것은 지나치게 단순한 해석이다.'],
+        ['In stark contrast to earlier projections, recent figures reveal a steep decline.', '초기 예측과 극명하게 대조적으로, 최근 수치는 가파른 하락을 보여 준다.'],
+        ['While this perspective has merit, it overlooks the disproportionate burden on [group].', '이 관점에도 타당성이 있지만, [집단]에 가해지는 불균형적 부담을 간과한다.'],
+        ['On the contrary, longitudinal evidence suggests that [A] rarely leads to [B].', '그와는 반대로, 종단 연구 근거는 [A]가 [B]로 이어지는 경우가 드물다는 점을 시사한다.'],
+        ['Despite widespread consensus on [X], disagreement remains regarding how to implement [Y].', '[X]에 대한 폭넓은 합의에도 불구하고, [Y]의 실행 방안에 대해서는 이견이 남아 있다.']
       ]
     },
     {
       id: 'cause', t: '원인 · 결과',
       items: [
-        ['A primary driver of this trend appears to be [cause].', '이 추세의 주된 원인은 [원인]인 것으로 보인다.'],
-        ['Consequently, policymakers face mounting pressure to intervene.', '그 결과 정책 입안자들은 개입하라는 커지는 압박에 직면한다.'],
-        ['This disparity can be largely attributed to unequal regional investment.', '이러한 격차는 상당 부분 불균등한 지역 투자에 기인한다.'],
-        ['Prolonged exposure to [X] may exacerbate existing inequalities.', '[X]에 장기 노출되면 기존 불평등이 악화될 수 있다.'],
-        ['Targeted subsidies could mitigate the adverse impact on low-income groups.', '맞춤형 보조금은 저소득층에 미치는 부정적 영향을 완화할 수 있다.']
+        ['Consequently, municipal authorities face mounting pressure to reform [system].', '그 결과, 지방 당국은 [제도]를 개혁해야 한다는 커지는 압박에 직면해 있다.'],
+        ['This trend is largely attributable to sustained underinvestment in [sector].', '이러한 추세는 주로 [부문]에 대한 지속적인 투자 부족에 기인한다.'],
+        ['[A] acts as a primary catalyst for [B], thereby accelerating [C].', '[A]는 [B]의 주요 촉매제로 작용하며, 그에 따라 [C]를 가속화한다.'],
+        ['A direct corollary of [policy] is a measurable reduction in [outcome].', '[정책]의 직접적인 귀결은 [결과]의 측정 가능한 감소이다.'],
+        ['Inadequate regulation can precipitate systemic failures across [industry].', '부적절한 규제는 [산업] 전반에 걸쳐 구조적 실패를 촉발할 수 있다.'],
+        ['As a result of these compounding factors, disparities have widened considerably.', '이러한 복합적 요인들의 결과로, 격차가 상당히 벌어졌다.'],
+        ['[X] not only exacerbates [Y], but also undermines long-term [Z].', '[X]는 [Y]를 악화시킬 뿐만 아니라 장기적인 [Z]도 훼손한다.'],
+        ['Hence, addressing the root causes rather than the symptoms is imperative.', '따라서 증상보다 근본 원인을 해결하는 것이 필수적이다.']
       ]
     },
     {
-      id: 'chart', t: '그래프 묘사 (Task 1)',
+      id: 'evidence', t: '근거 · 인용',
       items: [
-        ['Overall, all four categories followed an upward trajectory over the period.', '전반적으로 네 항목 모두 해당 기간 동안 상승 추세를 보였다.'],
-        ['The figure climbed sharply from 28% in 2015 to 56% in 2025, doubling over a decade.', '수치는 2015년 28%에서 2025년 56%로 가파르게 올라 10년 만에 두 배가 되었다.'],
-        ['After peaking at 77%, the proportion plateaued for the remainder of the period.', '77%에서 정점을 찍은 뒤 그 비율은 남은 기간 동안 정체되었다.'],
-        ['Despite tripling its share, Country A still lagged considerably behind its peers.', '비중이 세 배로 늘었음에도 A국은 여전히 다른 국가들에 크게 뒤처졌다.'],
-        ['There were marginal fluctuations, yet the general trend remained stable.', '소폭의 변동이 있었지만 전반적인 추세는 안정적으로 유지되었다.']
+        ['As [Author] (2024) demonstrates, [X] correlates strongly with [Y].', '[저자](2024)가 입증하듯, [X]는 [Y]와 강한 상관관계를 보인다.'],
+        ['This claim is corroborated by longitudinal data collected across [N] countries.', '이 주장은 [N]개국에서 수집된 종단 데이터에 의해 뒷받침된다.'],
+        ['Recent comparative studies lend strong support to the view that [clause].', '최근 비교 연구들은 [절]이라는 견해를 강력히 지지한다.'],
+        ['According to [Author] (2023), the primary driver of [X] is [Y].', '[저자](2023)에 따르면, [X]의 주요 동인은 [Y]이다.'],
+        ['Empirical evidence indicates that [intervention] yields diminishing returns over time.', '실증적 근거는 [개입]이 시간이 지날수록 수확 체감을 보인다는 점을 시사한다.'],
+        ['[Author] (2022) posits that [A] cannot be evaluated in isolation from [B].', '[저자](2022)는 [A]가 [B]와 분리되어 평가될 수 없다고 주장한다.'],
+        ['A growing body of literature highlights the link between [X] and [Y].', '점점 늘어나는 연구 문헌은 [X]와 [Y] 사이의 연관성을 강조한다.'],
+        ['To illustrate this point, [case study] provides a compelling example of [phenomenon].', '이 점을 설명하기 위해, [사례 연구]는 [현상]의 설득력 있는 예를 제공한다.']
       ]
     },
     {
-      id: 'hedge', t: '완곡 표현 (Hedging)',
+      id: 'hedge', t: '신중한 표현 (Hedging)',
       items: [
-        ['The evidence suggests that [X] tends to improve student retention.', '근거는 [X]가 학생 유지율을 높이는 경향이 있음을 시사한다.'],
-        ['It is plausible that cultural factors partly account for this difference.', '문화적 요인이 이 차이를 부분적으로 설명할 가능성이 높다.'],
-        ['This policy appears to be marginally more cost-effective than alternatives.', '이 정책은 대안보다 소폭 더 비용 효율적인 것으로 보인다.'],
-        ['Under certain conditions, remote work may hinder informal collaboration.', '특정 조건 하에서 원격 근무는 비공식 협업을 저해할 수 있다.'],
-        ['To a large extent, these findings corroborate earlier longitudinal studies.', '상당 부분 이러한 결과는 이전 종단 연구를 뒷받침한다.']
+        ['It appears plausible that [X] may partially account for [Y].', '[X]가 [Y]를 부분적으로 설명할 가능성이 타당해 보인다.'],
+        ['The findings suggest that [policy] tends to benefit [group] disproportionately.', '연구 결과는 [정책]이 [집단]에게 불균형적으로 유리한 경향이 있음을 시사한다.'],
+        ['One crucial caveat is that the sample size remains relatively limited.', '한 가지 중요한 단서는 표본 크기가 여전히 비교적 제한적이라는 점이다.'],
+        ['It is conceivable that external variables contributed to the observed variance.', '외부 변수가 관측된 분산에 기여했을 가능성이 있다.'],
+        ['While [A] is generally associated with [B], causality cannot be definitively established.', '[A]가 일반적으로 [B]와 연관되지만, 인과관계를 단정 지을 수는 없다.'],
+        ['In many contexts, [measure] is likely to mitigate rather than eliminate [risk].', '많은 맥락에서 [조치]는 [위험]을 제거하기보다 완화할 가능성이 높다.'],
+        ['These figures should be interpreted with caution due to methodological constraints.', '방법론적 제약으로 인해 이 수치들은 신중하게 해석되어야 한다.']
+      ]
+    },
+    {
+      id: 'eval', t: '비판적 평가',
+      items: [
+        ['A major strength of this approach lies in its cost-effectiveness and scalability.', '이 접근법의 주요 강점은 비용 효율성과 확장성에 있다.'],
+        ['However, the framework is constrained by its reliance on self-reported data.', '그러나 이 프레임워크는 자가 보고 데이터에 의존한다는 한계가 있다.'],
+        ['From a pragmatic perspective, phased implementation appears more feasible.', '실용적 관점에서 볼 때, 단계적 도입이 더 실현 가능해 보인다.'],
+        ['The validity of [Author]\'s model is somewhat undermined by outdated assumptions.', '[저자] 모델의 타당성은 시대에 뒤떨어진 가정으로 인해 다소 훼손된다.'],
+        ['On balance, the long-term societal benefits outweigh the initial fiscal costs.', '종합해 볼 때, 장기적 사회적 편익이 초기 재정 비용을 상회한다.'],
+        ['A notable limitation of previous studies is their narrow geographical focus.', '선행 연구들의 뚜렷한 한계는 좁은 지리적 범위에 있다.'],
+        ['Crucially, the efficacy of [policy] hinges on transparent institutional oversight.', '결정적으로, [정책]의 효능은 투명한 제도적 감독에 달려 있다.']
+      ]
+    },
+    {
+      id: 'chart', t: 'Task 1 그래프 · 수치',
+      items: [
+        ['Overall, the most striking feature of the chart is the sharp upward trajectory in [X].', '전반적으로 차트에서 가장 두드러진 특징은 [X]의 가파른 상승 추세이다.'],
+        ['Between 2015 and 2025, [A] surged dramatically from 18% to nearly 52%.', '2015년과 2025년 사이에 [A]는 18%에서 거의 52%로 급격히 치솟았다.'],
+        ['In contrast, [B] experienced a gradual decline before plateauing at approximately 20%.', '대조적으로 [B]는 완만한 하락을 겪은 뒤 약 20%에서 정체되었다.'],
+        ['[A] accounted for just over a third of total output, followed closely by [B].', '[A]는 전체 산출량의 3분의 1을 약간 넘게 차지했으며, [B]가 바짝 뒤를 이었다.'],
+        ['The figure for [Country A] was roughly threefold that of [Country B] in 2024.', '2024년 [A국]의 수치는 [B국]의 대략 세 배였다.'],
+        ['After fluctuating moderately throughout the period, [X] peaked at 74% in 2023.', '기간 내내 완만하게 변동한 뒤, [X]는 2023년 74%로 정점을 찍었다.'],
+        ['Meanwhile, [Y] remained relatively stable, hovering around the 15% mark.', '한편 [Y]는 15% 선을 맴돌며 비교적 안정적으로 유지되었다.'],
+        ['A marginal narrowing of the gap between [A] and [B] was observed in the final decade.', '마지막 10년간 [A]와 [B] 사이 격차의 미미한 축소가 관측되었다.']
+      ]
+    },
+    {
+      id: 'define', t: '정의 · 분류 · 예시',
+      items: [
+        ['In academic discourse, [term] is broadly defined as [definition].', '학술 담론에서 [용어]는 넓게 [정의]로 정의된다.'],
+        ['Factors driving [issue] can be categorised into economic, social, and institutional dimensions.', '[문제]를 이끄는 요인은 경제적·사회적·제도적 차원으로 분류할 수 있다.'],
+        ['A quintessential example of this phenomenon is the rapid expansion of [X].', '이 현상의 전형적인 예는 [X]의 급속한 확장이다.'],
+        ['Specifically, [A] encompasses both formal mechanisms and informal norms.', '구체적으로, [A]는 공식적 메커니즘과 비공식적 규범을 모두 포괄한다.'],
+        ['Distinguishing between [X] and [Y] is essential to avoid conceptual ambiguity.', '[X]와 [Y]를 구분하는 것은 개념적 모호성을 피하기 위해 필수적이다.'],
+        ['Namely, three interrelated variables warrant closer examination.', '즉, 서로 연관된 세 가지 변수가 더 면밀한 검토를 필요로 한다.']
+      ]
+    },
+    {
+      id: 'add', t: '추가 · 심화 전개',
+      items: [
+        ['Furthermore, recent policy evaluations reinforce the need for targeted funding.', '더 나아가, 최근 정책 평가는 맞춤형 재정 지원의 필요성을 강화한다.'],
+        ['Equally important is the role of continuous teacher training in improving outcomes.', '마찬가지로 중요한 것은 성과 향상에 있어 지속적 교사 연수의 역할이다.'],
+        ['Building on this argument, [X] also generates positive spillover effects.', '이 주장을 확장하면, [X]는 긍정적인 파급 효과도 창출한다.'],
+        ['Beyond immediate economic metrics, social cohesion must also be considered.', '당장의 경제 지표를 넘어, 사회적 결속력도 함께 고려되어야 한다.'],
+        ['Moreover, cross-disciplinary collaboration fosters more resilient solutions.', '게다가 학제 간 협력은 더욱 회복력 있는 해결책을 촉진한다.'],
+        ['In addition to financial incentives, regulatory clarity is indispensable.', '재정적 유인에 더해, 규제의 명확성이 필수 불가결하다.']
       ]
     },
     {
       id: 'concl', t: '결론 · 제언',
       items: [
-        ['On balance, a hybrid strategy offers the most pragmatic compromise.', '종합해 볼 때 하이브리드 전략이 가장 실용적인 절충안을 제공한다.'],
-        ['In summary, while [A] plays a vital role, [B] is equally indispensable.', '요약하자면 [A]가 핵심 역할을 하지만 [B] 역시 똑같이 필수적이다.'],
-        ['Further longitudinal research is required to establish definitive causal links.', '확정적인 인과관계를 규명하기 위해 추가 종단 연구가 필요하다.'],
-        ['Policymakers should therefore prioritise affordable access alongside quality.', '따라서 정책 입안자들은 질적 수준과 더불어 합리적 접근성을 우선시해야 한다.']
+        ['In conclusion, although [Y] poses genuine challenges, [X] remains the most viable strategy.', '결론적으로, [Y]가 실질적 과제를 제기하지만 [X]가 여전히 가장 타당한 전략이다.'],
+        ['Taken together, these findings underscore the urgency of coordinated reform.', '종합하면, 이러한 결과들은 조율된 개혁의 시급성을 강조한다.'],
+        ['To maximise long-term efficacy, policymakers should prioritise [recommendation].', '장기적 효능을 극대화하기 위해, 정책 입안자들은 [제언]을 우선시해야 한다.'],
+        ['Future research should investigate the longitudinal effects of [X] across diverse cohorts.', '후속 연구는 다양한 집단에 걸친 [X]의 종단적 효과를 조사해야 한다.'],
+        ['Ultimately, balancing innovation with ethical accountability will determine [outcome].', '궁극적으로 혁신과 윤리적 책임의 균형이 [결과]를 결정지을 것이다.'],
+        ['Without sustained institutional commitment, short-term gains are unlikely to endure.', '지속적인 제도적 헌신 없이는 단기적 성과가 오래가기 어렵다.'],
+        ['Therefore, a hybrid framework combining [A] and [B] offers the most equitable path forward.', '따라서 [A]와 [B]를 결합한 혼합 프레임워크가 가장 공정한 앞길을 제시한다.']
       ]
     }
   ];
@@ -24233,10 +24297,11 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         awlToday: o.awlToday && o.awlToday.d === td ? o.awlToday : { d: td, n: 0 },
         revLock: !!o.revLock,
         mockHist: Array.isArray(o.mockHist) ? o.mockHist.slice(0, 15) : [],
-        examDate: typeof o.examDate === 'string' ? o.examDate : ''
+        examDate: typeof o.examDate === 'string' ? o.examDate : '',
+        myWords: Array.isArray(o.myWords) ? o.myWords.slice(0, 100) : []
       };
     } catch (e) {
-      return { track: 'all', mode: curMode, drillId: 'tone', readId: 'vf', writeId: 'ielts_t1', solved: 0, right: 0, drafts: {}, doneDrills: {}, awlOk: {}, goal: { eapCur: 'C', eapTar: 'B', ieltsCur: '5.5', ieltsTar: '6.5' }, wrong: [], mockBest: null, daily: { d: td, q1: 0, q2: 0, q3: 0 }, awlGoal: 15, awlToday: { d: td, n: 0 }, revLock: false, mockHist: [], examDate: '' };
+      return { track: 'all', mode: curMode, drillId: 'tone', readId: 'vf', writeId: 'ielts_t1', solved: 0, right: 0, drafts: {}, doneDrills: {}, awlOk: {}, goal: { eapCur: 'C', eapTar: 'B', ieltsCur: '5.5', ieltsTar: '6.5' }, wrong: [], mockBest: null, daily: { d: td, q1: 0, q2: 0, q3: 0 }, awlGoal: 15, awlToday: { d: td, n: 0 }, revLock: false, mockHist: [], examDate: '', myWords: [] };
     }
   }
   let ST = loadSt();
@@ -24378,13 +24443,29 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       ...shuffle(EAP_DRILLS.harvard.qs).slice(0, 3).map(q => ({ cat: 'Harvard Referencing', ...q, opts: shuffle(q.opts.map((t, i) => ({ t, r: i === q.a }))) })),
       ...shuffle(EAP_DRILLS.para.qs).slice(0, 3).map(q => ({ cat: 'Paraphrasing', ...q, opts: shuffle(q.opts.map((t, i) => ({ t, r: i === q.a }))) }))
     ];
-    const stages = kind === 'full4'
-      ? [{ id: 'L', name: '1교시 Listening', sec: 300 }, { id: 'R', name: '2교시 Reading', sec: 600 }, { id: 'W', name: '3교시 Writing', sec: 900 }, { id: 'S', name: '4교시 Speaking', sec: 240 }]
-      : kind === 'eapmock'
-        ? [{ id: 'EAP', name: 'Part 1: EAP 핵심 9문항', sec: 540 }, { id: 'W', name: 'Part 2: EAP 미니 에세이', sec: 420 }]
-        : [{ id: 'L', name: 'Part 1: Listening (4문항)', sec: 300 }, { id: 'R', name: 'Part 2: Reading (5문항)', sec: 420 }];
+    const isIeltsFull = kind === 'ielts_full', isEapFull = kind === 'eap_full';
+    const breakSec = isEapFull ? 600 : (isIeltsFull || kind === 'full4') ? 300 : 0;
+    const stages = isIeltsFull
+      ? [
+          { id: 'L', name: '1교시 Listening (본시험 30분)', sec: 1800 },
+          { id: 'R', name: '2교시 Reading (본시험 60분)', sec: 3600 },
+          { id: 'W', name: '3교시 Writing Task 1+2 (본시험 60분)', sec: 3600 },
+          { id: 'S', name: '4교시 Speaking Part 1·2·3 (본시험 14분)', sec: 840 }
+        ]
+      : isEapFull
+        ? [
+            { id: 'EAP', name: '1교시 Reading & EAP 핵심 (본시험 75분)', sec: 4500 },
+            { id: 'W', name: '2교시 Academic Writing & Citation (본시험 90분)', sec: 5400 },
+            { id: 'L', name: '3교시 Listening & Lecture (본시험 45분)', sec: 2700 },
+            { id: 'S', name: '4교시 Speaking & Presentation Q&A (본시험 20분)', sec: 1200 }
+          ]
+        : kind === 'full4'
+          ? [{ id: 'L', name: '1교시 Listening', sec: 300 }, { id: 'R', name: '2교시 Reading', sec: 600 }, { id: 'W', name: '3교시 Writing', sec: 900 }, { id: 'S', name: '4교시 Speaking', sec: 240 }]
+          : kind === 'eapmock'
+            ? [{ id: 'EAP', name: 'Part 1: EAP 핵심 9문항', sec: 540 }, { id: 'W', name: 'Part 2: EAP 미니 에세이', sec: 420 }]
+            : [{ id: 'L', name: 'Part 1: Listening (4문항)', sec: 300 }, { id: 'R', name: 'Part 2: Reading (5문항)', sec: 420 }];
     fullMock = {
-      kind, stages, stage: 0, leftSec: stages[0].sec, tid: null, end: false, report: null,
+      kind, stages, stage: 0, leftSec: stages[0].sec, breakSec, onBreak: false, tid: null, end: false, report: null,
       data: { lItems, lecs, p, wPrompt, spItem, eapQs },
       ans: { lDict: ['', ''], lLec: [-1, -1], rPick: {}, eapPick: {}, wText: '', spChecks: [0, 0, 0, 0], spNotes: '' }
     };
@@ -24395,9 +24476,19 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       const el = document.getElementById('eng-fmtmr');
       if (el) el.textContent = '⏱ ' + fmtT(fullMock.leftSec);
       if (fullMock.leftSec <= 0) {
-        if (fullMock.stage + 1 < fullMock.stages.length) {
+        if (fullMock.onBreak) {
+          fullMock.onBreak = false;
           fullMock.stage++;
           fullMock.leftSec = fullMock.stages[fullMock.stage].sec;
+          renderFn();
+        } else if (fullMock.stage + 1 < fullMock.stages.length) {
+          if (fullMock.breakSec > 0) {
+            fullMock.onBreak = true;
+            fullMock.leftSec = fullMock.breakSec;
+          } else {
+            fullMock.stage++;
+            fullMock.leftSec = fullMock.stages[fullMock.stage].sec;
+          }
           renderFn();
         } else {
           finishFullMock();
@@ -24413,7 +24504,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     fullMock.end = true;
     const d = fullMock.data, a = fullMock.ans;
     const norm = s => String(s || '').trim().toUpperCase().replace(/[^A-Z0-9.£]/g, '');
-    if (fullMock.kind === 'full4' || fullMock.kind === 'sec_lr') {
+    if (fullMock.kind === 'full4' || fullMock.kind === 'ielts_full' || fullMock.kind === 'sec_lr') {
       let lOk = 0;
       d.lItems.forEach((it, i) => { if (norm(a.lDict[i]) === norm(it.ans)) lOk++; });
       d.lecs.forEach((lc, i) => { if (a.lLec[i] === lc.a) lOk++; });
@@ -24442,8 +24533,8 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       const spCnt = a.spChecks.filter(Boolean).length;
       const sBand = spCnt >= 4 ? '7.5' : spCnt === 3 ? '7.0' : spCnt === 2 ? '6.5' : spCnt === 1 ? '5.5' : '5.0';
       const overall = calcBand(lBand, rBand, wBand, sBand);
-      fullMock.report = { title: 'IELTS 4영역 실전 모의 성적표', lOk, rOk, rTot: d.p.qs.length, lBand, rBand, wBand, sBand, overall, eap: bandToEap(overall), diag };
-      pushMockHist({ d: todayStr(), type: 'IELTS 4영역', score: `Band ${overall}`, detail: `L ${lBand} · R ${rBand} · W ${wBand} · S ${sBand}` });
+      fullMock.report = { title: fullMock.kind === 'ielts_full' ? 'IELTS 풀타임(2시간 40분) 실전 성적표' : 'IELTS 4영역 실전 모의 성적표', lOk, rOk, rTot: d.p.qs.length, lBand, rBand, wBand, sBand, overall, eap: bandToEap(overall), diag };
+      pushMockHist({ d: todayStr(), type: fullMock.kind === 'ielts_full' ? 'IELTS 풀타임(2h40m)' : 'IELTS 4영역', score: `Band ${overall}`, detail: `L ${lBand} · R ${rBand} · W ${wBand} · S ${sBand}` });
       markDaily('q2'); markDaily('q3');
       return;
     }
@@ -24462,8 +24553,8 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     const part2Pct = Math.max(0, Math.min(40, wPts)); // 40% weight
     const totalPct = Math.min(100, part1Pct + part2Pct);
     const grade = pctToEapGrade(totalPct);
-    fullMock.report = { title: 'NCUK EAP 내신 종합 모의 성적표', eOk, eTot: d.eapQs.length, part1Pct, part2Pct, totalPct, grade, diag };
-    pushMockHist({ d: todayStr(), type: 'NCUK EAP 종합', score: `${totalPct}% (${grade})`, detail: `객관식 ${eOk}/${d.eapQs.length} · 에세이 ${part2Pct}/40점` });
+    fullMock.report = { title: fullMock.kind === 'eap_full' ? 'NCUK EAP 풀타임(4시간) 실전 성적표' : 'NCUK EAP 내신 종합 모의 성적표', eOk, eTot: d.eapQs.length, part1Pct, part2Pct, totalPct, grade, diag };
+    pushMockHist({ d: todayStr(), type: fullMock.kind === 'eap_full' ? 'NCUK EAP 풀타임(4h)' : 'NCUK EAP 종합', score: `${totalPct}% (${grade})`, detail: `객관식 ${eOk}/${d.eapQs.length} · 에세이 ${part2Pct}/40점` });
     markDaily('q1'); markDaily('q3');
   }
   function setGoal(k, val) {
@@ -24599,8 +24690,9 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
 
 
   function mkAwlQuiz() {
-    const target = _p(AWL_WORDS);
-    const others = shuffle(AWL_WORDS.filter(x => x.w !== target.w)).slice(0, 3);
+    const pool = allWords();
+    const target = _p(pool);
+    const others = shuffle(pool.filter(x => x.w !== target.w)).slice(0, 3);
     const opts = shuffle([
       { t: target.syn, r: true },
       ...others.map(x => ({ t: x.syn, r: false }))
@@ -24656,9 +24748,181 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     saveSt();
   }
 
+  function allWords() {
+    const custom = Array.isArray(ST.myWords) ? ST.myWords : [];
+    const seen = new Set(custom.map(x => String(x.w || '').toLowerCase()));
+    return [...custom, ...AWL_WORDS.filter(x => !seen.has(x.w.toLowerCase()))];
+  }
+
+  /* ---------- UNLIMITED PARAMETRIC EAP DRILL GENERATORS ---------- */
+  const _EAP_AUTHORS = ['Smith', 'Davies', 'Chen', 'Patel', 'Okafor', 'Kim', 'Hussain', 'Taylor', 'Nguyen', 'Evans', 'Morris', 'Alvarez', 'Bennett', 'Wright', 'Clark'];
+  const _EAP_INITS = ['J.', 'M.', 'S.', 'R.', 'A.', 'L.', 'K.', 'D.', 'H.', 'T.'];
+  const _EAP_TOPICS = [
+    ['renewable energy subsidies', 'carbon emissions', 'urban households'],
+    ['generative AI tools', 'undergraduate essay grading', 'university departments'],
+    ['flexible hybrid working', 'employee productivity', 'multinational firms'],
+    ['congestion pricing schemes', 'commuter traffic', 'metropolitan councils'],
+    ['microplastic pollution', 'coastal ecosystems', 'marine biologists'],
+    ['university tuition reforms', 'student enrolment', 'public universities'],
+    ['preventive healthcare funding', 'hospital readmission rates', 'national health services'],
+    ['automated hiring algorithms', 'workplace diversity', 'corporate recruiters']
+  ];
+  const _ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  function genToneQ() {
+    const [sub, obj, actor] = _p(_EAP_TOPICS);
+    const kind = _ri(0, 3);
+    if (kind === 0) {
+      const pairs = [
+        [`a lot of ${actor}`, `a substantial number of ${actor}`, 'a lot of는 구어체이므로 a substantial number of / numerous로 써야 해요.'],
+        [`don't support ${sub}`, `do not support ${sub}`, '축약형(don’t)은 EAP 에세이 감점 1순위예요. 반드시 do not으로 풀어 쓰세요.'],
+        [`can't fix ${obj}`, `cannot resolve ${obj}`, '축약형(can’t)과 구어체 동사(fix)를 cannot resolve로 격식화해야 해요.'],
+        [`really big impact on ${obj}`, `a significant impact on ${obj}`, 'really big 대신 significant / considerable / substantial을 써야 해요.']
+      ];
+      const [bad, good, why] = _p(pairs);
+      return {
+        q: `Choose the most formal academic replacement for: “${bad}”`,
+        ko: 'NCUK EAP 에세이에서 가장 적절한 학술적 표현을 고르세요.',
+        opts: [
+          good,
+          `totally ${bad}`,
+          `I think ${bad} tbh`,
+          `kinda ${bad}`
+        ],
+        a: 0, why
+      };
+    }
+    if (kind === 1) {
+      return {
+        q: `Which sentence avoids personal pronouns and uses appropriate academic hedging regarding ${sub}?`,
+        ko: '1인칭을 피하고 학술적 신중함(Hedging)을 잘 살린 문장을 고르세요.',
+        opts: [
+          `Empirical evidence suggests that ${sub} may significantly influence ${obj}.`,
+          `I strongly believe ${sub} definitely changes ${obj} every single time.`,
+          `We all know that ${sub} is super good for ${obj}.`,
+          `You can clearly see ${sub} fixes ${obj} 100%.`
+        ],
+        a: 0,
+        why: 'EAP에서는 I/We/You와 단정 표현(definitely, 100%) 대신 Empirical evidence suggests / may 같은 Hedging을 사용해요.'
+      };
+    }
+    if (kind === 2) {
+      const phrasals = [
+        ['look into', 'investigate', 'look into → investigate / examine'],
+        ['go up sharply', 'increase substantially', 'go up sharply → increase substantially / surge'],
+        ['get rid of', 'eliminate', 'get rid of → eliminate / eradicate'],
+        ['bring about', 'precipitate / generate', 'bring about → generate / precipitate'],
+        ['put off', 'postpone / defer', 'put off → postpone / defer']
+      ];
+      const [ph, fm, why] = _p(phrasals);
+      return {
+        q: `Which academic verb best replaces the informal phrasal verb “${ph}” in a sentence about ${sub}?`,
+        ko: '구어체 구동사를 학술 단일 동사로 바꾼 가장 적절한 답을 고르세요.',
+        opts: [fm, 'hang out with', 'mess around with', 'check out'],
+        a: 0, why: `학술 글쓰기에서는 구동사 대신 단일 라틴계 동사를 선호해요 (${why}).`
+      };
+    }
+    return {
+      q: `Which concluding statement maintains an objective EAP tone on ${sub}?`,
+      ko: '객관적인 EAP 결론 문장으로 가장 적절한 것을 고르세요.',
+      opts: [
+        `On balance, ${actor} should adopt a phased framework for ${sub} to optimise ${obj}.`,
+        `So basically, ${actor} gotta do ${sub} right now!`,
+        `In my opinion, ${sub} is awesome and solves everything about ${obj}.`,
+        `To wrap it up, kids and ${actor} shouldn't ignore ${sub}.`
+      ],
+      a: 0,
+      why: '느낌표, 축약형(shouldn’t), 구어체(basically, gotta, awesome)를 배제하고 객관적 제언(On balance, should adopt...)을 써야 해요.'
+    };
+  }
+  function genHarvardQ() {
+    const a1 = _p(_EAP_AUTHORS), a2 = _p(_EAP_AUTHORS.filter(x => x !== a1));
+    const yr = _ri(2019, 2026), pg = _ri(14, 248);
+    const kind = _ri(0, 3);
+    if (kind === 0) {
+      return {
+        q: `How should you cite a source by three or more authors led by ${a1} (${yr}) in Harvard in-text referencing?`,
+        ko: '저자가 3명 이상일 때 올바른 Harvard 본문 인용 형식을 고르세요.',
+        opts: [
+          `(${a1} et al., ${yr})`,
+          `(${a1} and others ${yr})`,
+          `(${a1}, ${yr}, et al.)`,
+          `(${a1} et al ${yr}.)`
+        ],
+        a: 0,
+        why: '3명 이상 저자는 첫 저자 성 뒤에 et al. (마침표 필수), 쉼표, 연도 순으로 (${a1} et al., ${yr}) 표기해요.'.replace('${a1}', a1).replace('${yr}', yr)
+      };
+    }
+    if (kind === 1) {
+      return {
+        q: `Which Harvard in-text citation is correct for a direct quotation from page ${pg} of ${a1} (${yr})?`,
+        ko: '직접 인용(Direct Quote) 시 페이지 번호를 포함한 올바른 Harvard 형식을 고르세요.',
+        opts: [
+          `(${a1}, ${yr}, p. ${pg})`,
+          `(${a1} ${yr}: page ${pg})`,
+          `(${a1}, p.${pg}, ${yr})`,
+          `(${a1}, ${yr}, #${pg})`
+        ],
+        a: 0,
+        why: `직접 인용은 (저자, 연도, p. ${pg}) 형식으로 단일 페이지에 p.를 붙여요.`
+      };
+    }
+    if (kind === 2) {
+      return {
+        q: `Which author-prominent Harvard citation correctly cites two authors (${a1} and ${a2}, ${yr})?`,
+        ko: '저자를 문장 주어로 내세우는(Author-prominent) 2인 저자 Harvard 인용을 고르세요.',
+        opts: [
+          `${a1} and ${a2} (${yr}) argue that policy transparency improves compliance.`,
+          `(${a1} and ${a2}) ${yr} argue that policy transparency improves compliance.`,
+          `${a1} & ${a2}, ${yr}, argue that policy transparency improves compliance.`,
+          `${a1}, ${a2} (${yr}) argues that policy transparency improves compliance.`
+        ],
+        a: 0,
+        why: '문장 안에서 저자가 주어일 때는 and를 쓰고 연도만 괄호에 넣어요: Author1 and Author2 (Year) argue...'
+      };
+    }
+    const init = _p(_EAP_INITS);
+    return {
+      q: `Which entry follows standard Harvard Reference List formatting for a book by ${a1}, ${init} (${yr})?`,
+      ko: '단행본(Book)의 올바른 Harvard 참고문헌 목록(Reference List) 형식을 고르세요.',
+      opts: [
+        `${a1}, ${init} (${yr}) Academic Research Methods. London: Routledge.`,
+        `${init} ${a1}. ${yr}. Academic Research Methods, Routledge, London.`,
+        `${a1} (${yr}) "Academic Research Methods" — London.`,
+        `Academic Research Methods by ${a1} (${yr}), London: Routledge.`
+      ],
+      a: 0,
+      why: 'Harvard 단행본 기본 형식은 성, 이니셜. (연도) 책 제목. 출판지: 출판사. 순서예요.'
+    };
+  }
+  function genParaQ() {
+    const [sub, obj, actor] = _p(_EAP_TOPICS);
+    const a1 = _p(_EAP_AUTHORS), yr = _ri(2020, 2026);
+    const orig = `${a1} (${yr}) states that ${sub} dramatically reshapes ${obj} for ${actor}.`;
+    return {
+      q: `Which option is the strongest academic paraphrase (avoiding patchwriting) of: “${orig}”`,
+      ko: '원문 단어 복사를 피하고 문장 구조와 어휘를 바꾼 가장 우수한 패러프레이징을 고르세요.',
+      opts: [
+        `According to ${a1} (${yr}), ${obj} experienced by ${actor} is substantially transformed by ${sub}.`,
+        `${a1} (${yr}) says that ${sub} dramatically reshapes ${obj} for ${actor}.`,
+        `${sub} dramatically reshapes ${obj} for ${actor} (${a1}, ${yr}).`,
+        `Actually, ${sub} totally changes ${obj} for ${actor}.`
+      ],
+      a: 0,
+      why: '능동태→수동태 구조 전환 + 어휘 치환(dramatically reshapes → substantially transformed) + 출처 유지가 모두 갖춰져야 표절(Patchwriting)을 피할 수 있어요.'
+    };
+  }
+  function genEapDrillQ(id) {
+    if (id === 'tone') return genToneQ();
+    if (id === 'harvard') return genHarvardQ();
+    return genParaQ();
+  }
+
   function startDrill(id) {
     const bank = EAP_DRILLS[id]; if (!bank) return;
-    const qs = shuffle(bank.qs).slice(0, Math.min(6, bank.qs.length)).map(q => {
+    // Mix 3 curated + 3 freshly generated procedural questions = unlimited variety every single run!
+    const curated = shuffle(bank.qs).slice(0, 3);
+    const proc = [genEapDrillQ(id), genEapDrillQ(id), genEapDrillQ(id)];
+    const qs = shuffle([...curated, ...proc]).map(q => {
       const tagged = q.opts.map((t, idx) => ({ t, r: idx === q.a }));
       return { ...q, opts: shuffle(tagged) };
     });
@@ -24710,8 +24974,8 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         <div class="hd2"><h2>실전 모의 · 표절 체커 · 오답 노트</h2><span class="sm mu">10분 통합 테스트 · 무료 유사도 검사 · 틀린 문제 집중 복습</span></div>
         <div class="eng-grid">
           <div class="eng-card">
-            <div class="hd2"><span class="eng-tag ielts">모의고사 탭 통합</span><span class="sm mu">${(ST.mockHist || []).length ? `최근 ${esc(ST.mockHist[0].score)}` : '4영역 · EAP · 10분'}</span></div>
-            <h3>영어 실전 모의시험 (4종)</h3>
+            <div class="hd2"><span class="eng-tag ielts">모의고사 탭 통합</span>${(ST.mockHist || []).length ? `<span class="sm mu">최근 ${esc(ST.mockHist[0].score)}</span>` : ''}</div>
+            <h3>영어 실전 모의시험</h3>
             <p class="sm mu">IELTS 풀 4영역 · NCUK EAP 종합 · L+R 집중 · 10분 미니 모의시험은 상단 <b>모의고사 탭</b>으로 통합됐어요</p>
             <button type="button" class="b p" data-a="go" data-v="mx">모의고사 탭에서 보기 →</button>
           </div>
@@ -25094,7 +25358,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
 
   function renderAwl() {
     const mastered = Object.keys(ST.awlOk || {}).length;
-    const item = AWL_WORDS[awlIdx % AWL_WORDS.length];
+    const pool = allWords(); const item = pool[awlIdx % pool.length];
     const isOk = !!ST.awlOk[item.w];
     const goalN = ST.awlGoal || 15;
     const doneToday = (ST.awlToday && ST.awlToday.d === todayStr()) ? (ST.awlToday.n || 0) : 0;
@@ -25105,7 +25369,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       <div class="hd2">
         <button type="button" class="b s" data-a="enghome">← 영어 홈</button>
         <div class="row" role="group" aria-label="AWL 모드">
-          <button type="button" class="chip" data-a="eng" data-v="asub:card" aria-pressed="${awlSub === 'card'}">플래시카드 (${mastered}/${AWL_WORDS.length})</button>
+          <button type="button" class="chip" data-a="eng" data-v="asub:card" aria-pressed="${awlSub === 'card'}">플래시카드 (${mastered}/${pool.length})</button>
           <button type="button" class="chip" data-a="eng" data-v="asub:quiz" aria-pressed="${awlSub === 'quiz'}">무제한 동의어 퀴즈</button>
           <button type="button" class="chip" data-a="eng" data-v="dict">📖 사전 검색</button>
         </div>
@@ -25123,7 +25387,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
 
       ${awlSub === 'card' ? `
         <div class="eng-card gap" style="text-align:center;padding:24px 20px">
-          <div class="hd2"><span class="eng-tag eap">${esc(item.cat)}</span><span class="sm mu">${(awlIdx % AWL_WORDS.length) + 1} / ${AWL_WORDS.length}${isOk ? ' · ✓ 외움' : ''}</span></div>
+          <div class="hd2"><span class="eng-tag eap">${esc(item.cat)}</span><span class="sm mu">${(awlIdx % pool.length) + 1} / ${pool.length}${isOk ? ' · ✓ 외움' : ''}</span></div>
           <p class="big" lang="en" style="font-size:28px;margin:10px 0 4px">${esc(item.w)}</p>
           <div class="row" style="justify-content:center;gap:8px;margin-bottom:8px">
             <button type="button" class="b s" data-a="eng" data-v="aplay:${esc(item.w)}">🔊 영국식 발음</button>
@@ -25315,6 +25579,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
             <div><b style="font-size:22px" lang="en">${esc(r.word)}</b> ${r.phonetic ? `<span class="sm mu" lang="en">${esc(r.phonetic)}</span>` : ''}</div>
             <div class="row" style="gap:6px">
               <button type="button" class="b s" data-a="eng" data-v="aplay:${esc(r.word)}">🔊 영국식 발음</button>
+              <button type="button" class="b s p" data-a="eng" data-v="dictsave">+ 내 단어장에 저장</button>
               <a class="b s" href="${oxfordUrl(r.word)}" target="_blank" rel="noopener noreferrer">📖 Oxford 원문 ↗</a>
             </div>
           </div>
@@ -25323,6 +25588,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
             ${(m.definitions || []).slice(0, 2).map((d, di) => `<p class="sm" lang="en"><b>${di + 1}.</b> ${esc(d.definition)}${d.example ? `<br><span class="mu">“${esc(d.example)}”</span>` : ''}</p>`).join('')}
             ${m.synonyms && m.synonyms.length ? `<p class="sm mu" lang="en"><b>Synonyms:</b> ${esc(m.synonyms.slice(0, 6).join(', '))}</p>` : ''}
           </div>`).join('')}
+        ${dictState.savedMsg ? `<p class="sm" role="status"><b>${esc(dictState.savedMsg)}</b></p>` : ''}
         </div>` : ''}
       </div>
     </section>`;
@@ -25380,7 +25646,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         <div class="eng-card gap">
           <span class="eng-tag ielts">공식 형식 성적표</span>
           <h2>${esc(rp.title)}</h2>
-          ${fullMock.kind === 'full4' ? `
+          ${(fullMock.kind === 'full4' || fullMock.kind === 'ielts_full') ? `
             <div class="eng-stats">
               <div><b>Band ${rp.overall}</b><span>Overall Band</span></div>
               <div><b>${esc(rp.eap)}</b><span>NCUK EAP 환산</span></div>
@@ -25391,7 +25657,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
               <div><b>W ${rp.wBand}</b><span>Writing (${rp.diag.wc}단어)</span></div>
               <div><b>S ${rp.sBand}</b><span>Speaking 자가 채점</span></div>
             </div>
-          ` : fullMock.kind === 'eapmock' ? `
+          ` : (fullMock.kind === 'eapmock' || fullMock.kind === 'eap_full') ? `
             <div class="eng-stats">
               <div><b>${rp.totalPct}%</b><span>종합 점수</span></div>
               <div><b>Grade ${rp.grade}</b><span>NCUK EAP 등급</span></div>
@@ -25408,6 +25674,21 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
             <button type="button" class="b p" data-a="engmxback">모의고사 목록으로</button>
             <button type="button" class="b" data-a="eng" data-v="home">영어 홈으로</button>
           </div>
+        </div>
+      </section>`;
+    }
+    if (fullMock.onBreak) {
+      const nextStg = fullMock.stages[fullMock.stage + 1];
+      const bMin = Math.round(fullMock.breakSec / 60);
+      return `<section class="w gap eng-wrap">
+        <div class="hd2"><button type="button" class="b s" data-a="engmxback">← 그만하기</button><span class="sm mu">영역 사이 쉬는 시간</span></div>
+        <div class="eng-card gap" style="text-align:center;padding:28px 20px">
+          <span class="eng-tag eap">☕ 선택 쉬는 시간 (${bMin}분)</span>
+          <h2>잠깐 숨 돌리고 다음 교시로 넘어가요</h2>
+          <p id="eng-fmtmr" style="font-size:36px;font-weight:700;font-variant-numeric:tabular-nums;margin:6px 0">⏱ ${fmtT(fullMock.leftSec)}</p>
+          <p class="sm">다음 교시: <b>${esc(nextStg?.name || '')}</b></p>
+          <p class="sm mu">실제 IELTS 본시험은 쉬는 시간 없이 연속 진행되지만, 연습용으로 ${bMin}분 휴식을 드려요. 안 쉬고 실전처럼 바로 넘어가려면 아래 버튼을 누르세요.</p>
+          <div style="margin-top:8px"><button type="button" class="b p" data-a="eng" data-v="fmskipbrk">쉬는 시간 건너뛰고 바로 다음 교시 시작 →</button></div>
         </div>
       </section>`;
     }
@@ -25880,14 +26161,14 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (cmd === 'aflip') { awlOpen = true; renderFn(); return; }
     if (cmd === 'aplay') { speakUK(parts[1] || '', 0.9); return; }
     if (cmd === 'arate') {
-      const item = AWL_WORDS[awlIdx % AWL_WORDS.length];
+      const pool = allWords(); const item = pool[awlIdx % pool.length];
       if (parts[1] === '1') ST.awlOk[item.w] = 1;
       else delete ST.awlOk[item.w];
       const td = todayStr();
       if (!ST.awlToday || ST.awlToday.d !== td) ST.awlToday = { d: td, n: 0 };
       ST.awlToday.n++;
       markDaily('q1');
-      awlIdx = (awlIdx + 1) % AWL_WORDS.length;
+      awlIdx = (awlIdx + 1) % allWords().length;
       awlOpen = false;
       saveSt(); renderFn(); return;
     }
@@ -26035,14 +26316,45 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (cmd === 'fmnext') {
       if (!fullMock) return;
       if (fullMock.stage + 1 < fullMock.stages.length) {
-        fullMock.stage++;
-        fullMock.leftSec = fullMock.stages[fullMock.stage].sec;
+        if (fullMock.breakSec > 0 && !fullMock.onBreak) {
+          fullMock.onBreak = true;
+          fullMock.leftSec = fullMock.breakSec;
+        } else {
+          fullMock.onBreak = false;
+          fullMock.stage++;
+          fullMock.leftSec = fullMock.stages[fullMock.stage].sec;
+        }
         renderFn(); scrollTo(0, 0);
       } else {
         finishFullMock();
         renderFn(); scrollTo(0, 0);
       }
       return;
+    }
+    if (cmd === 'fmskipbrk') {
+      if (!fullMock || !fullMock.onBreak) return;
+      fullMock.onBreak = false;
+      fullMock.stage++;
+      fullMock.leftSec = fullMock.stages[fullMock.stage].sec;
+      renderFn(); scrollTo(0, 0); return;
+    }
+    if (cmd === 'dictsave') {
+      const r = dictState.res;
+      if (!r || !r.word) return;
+      const m0 = (r.meanings && r.meanings[0]) || {};
+      const d0 = (m0.definitions && m0.definitions[0]) || {};
+      const syn = (m0.synonyms && m0.synonyms.length) ? m0.synonyms.slice(0, 3).join(' / ') : (d0.definition || '').slice(0, 50);
+      const entry = {
+        w: r.word,
+        ko: d0.definition ? `[영영] ${d0.definition}` : '사전 저장 단어',
+        syn: syn || r.word,
+        cat: '내 사전 단어',
+        ex: d0.example || `Saved from Oxford / Dictionary lookup: ${r.word}.`
+      };
+      ST.myWords = [entry, ...(ST.myWords || []).filter(x => x.w.toLowerCase() !== r.word.toLowerCase())].slice(0, 100);
+      saveSt();
+      dictState.savedMsg = `✓ “${r.word}”를 내 AWL 단어장에 저장했어요! 이제 플래시카드·퀴즈에서 바로 암기할 수 있어요.`;
+      renderFn(); return;
     }
     /* --- Phase 8 (Final): Presentation Coach & D-Day --- */
     if (cmd === 'pres') { stopTimer(); setMode('pres'); renderFn(); scrollTo(0, 0); return; }
@@ -26095,11 +26407,23 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     const hist = ST.mockHist || [];
     const lk = revPending();
     return `<div class="gap" style="margin-top:8px">
-      <div class="hd2"><h2>영어 실전 모의시험 (EAP · IELTS)</h2><span class="sm mu">4영역 풀 모의 · EAP 내신 · L+R 집중 · 10분 미니</span></div>
+      <div class="hd2"><h2>영어 실전 모의시험 (EAP · IELTS)</h2><span class="sm mu">본시험 풀타임 마라톤부터 빠른 미니 모의까지</span></div>
       ${lk ? `<div class="eng-lockbar"><div><span class="eng-tag ielts">🔒 영어 강제 복습 대기 중</span> <b>${esc(lk.reason)}</b></div><button type="button" class="b s p" data-a="go" data-v="eng">영어 탭에서 복습 먼저 하기 →</button></div>` : ''}
       <div class="eng-grid">
         <div class="eng-card">
-          <div class="hd2"><span class="eng-tag ielts">IELTS 풀 4영역</span><span class="sm mu">L·R·W·S · 약 34분</span></div>
+          <div class="hd2"><span class="eng-tag ielts">본시험 풀타임</span><span class="sm mu">약 2시간 40분 · 쉬는시간 5분</span></div>
+          <h3>IELTS 본시험 풀타임 마라톤</h3>
+          <p class="sm mu">실제 IELTS 시간(L 30분·R 60분·W 60분·S 14분) 그대로 응시! 영역 사이 5분 휴식(건너뛰기 가능) 제공</p>
+          <button type="button" class="b p" data-a="eng" data-v="fmstart:ielts_full"${lk ? ' disabled' : ''}>2시간 40분 풀타임 시작</button>
+        </div>
+        <div class="eng-card">
+          <div class="hd2"><span class="eng-tag eap">본시험 풀타임</span><span class="sm mu">약 4시간 · 쉬는시간 10분</span></div>
+          <h3>NCUK EAP 본시험 풀타임 마라톤</h3>
+          <p class="sm mu">실제 EAP 4영역(R 75분·W 90분·L 45분·S 20분) 풀타임 응시! 영역 사이 10분 휴식(건너뛰기 가능) 제공</p>
+          <button type="button" class="b p" data-a="eng" data-v="fmstart:eap_full"${lk ? ' disabled' : ''}>4시간 풀타임 시작</button>
+        </div>
+        <div class="eng-card">
+          <div class="hd2"><span class="eng-tag ielts">IELTS 압축 4영역</span><span class="sm mu">L·R·W·S · 약 34분</span></div>
           <h3>IELTS 4영역 실전 모의시험</h3>
           <p class="sm mu">1교시 Listening → 2교시 Reading → 3교시 Writing → 4교시 Speaking 순서로 보고 공식 4영역 Band 성적표 발급</p>
           <button type="button" class="b p" data-a="eng" data-v="fmstart:full4"${lk ? ' disabled' : ''}>4영역 풀 모의 시작</button>
@@ -26132,5 +26456,5 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     </div>`;
   }
 
-  window.ENG_MOD = { view, act, onInput, stopTimer, leaveMsg, resetActive, isMockActive, mockView, mockSection, setGoal, goalCard, goalInline, setupRows, goalControls, trackRow, calcBand, buildOutlineText, analyzeWriting, checkParaphrase, buildHarvard, genListenItem, EAP_DRILLS, READING_PASSAGES, WRITING_PROMPTS, EAP_LECTURES, SPEAK_BANK, AWL_WORDS, PARA_SOURCES, PHRASE_BANK, EAP_GRADES, IELTS_BANDS, oxfordUrl, revPending, ddayInfo, PRES_QA };
+  window.ENG_MOD = { view, act, onInput, stopTimer, leaveMsg, resetActive, isMockActive, mockView, mockSection, setGoal, goalCard, goalInline, setupRows, goalControls, trackRow, calcBand, buildOutlineText, analyzeWriting, checkParaphrase, buildHarvard, genListenItem, EAP_DRILLS, READING_PASSAGES, WRITING_PROMPTS, EAP_LECTURES, SPEAK_BANK, AWL_WORDS, PARA_SOURCES, PHRASE_BANK, EAP_GRADES, IELTS_BANDS, oxfordUrl, revPending, ddayInfo, PRES_QA, genEapDrillQ, allWords };
 })();
