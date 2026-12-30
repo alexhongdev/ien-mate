@@ -4064,9 +4064,10 @@ const PACT2 = {
 // 만든 사람: 첫 설정 화면과 오늘 화면의 맨 위, 모든 화면의 아래(index.html)에 보인다
 const BYL = '<p class="byl"><img src="icon.svg" alt="" width="46" height="46"><span>IEN 32기 학생들을 위한 비공식 공부 어플입니다.<br><b>제작자: IEN 32기 홍준영</b></span></p>';
 let devTap = 0, devTapT = 0, devOpen = 0;
+/* === DEV_5TAP_AND_FORTUNE === */
 document.addEventListener('click', e => {
-  if (!e.target.closest?.('.brand,.byl')) return;
-  const T = Date.now(); if (T - devTapT > 2500) devTap = 0; devTapT = T;
+  if (!e.target.closest?.('.brand,.byl,footer .w>p:first-child')) return;
+  const T = Date.now(); if (T - devTapT > 3000) devTap = 0; devTapT = T;
   if (++devTap < 5) return; devTap = 0;
   if (devOn) { devOpen = devOpen ? 0 : 1; render(); return; }
   try { const r = LS('oreumak'); LS('oreumak-dev', r && r.v ? cp(r) : cp(S)); sessionStorage.setItem('oreumak-dev-on', '1'); localStorage.removeItem('oreumak-dev-on'); } catch (e) {}
@@ -4981,13 +4982,13 @@ const ACT = {
     document.getElementById('bok-fx')?.remove();
     const wrap = document.createElement('div');
     wrap.id = 'bok-fx'; wrap.className = 'bok-fx'; wrap.setAttribute('aria-live', 'polite');
-    const words = ['福', '복', 'Luck'];
+    const words = ['福', '복', 'Fortune'];
     const colors = ['#ffd84d', '#ff5a6e', '#ffbe3b', '#ff8594', '#ffe98a'];
     let h = '<div class="bok-msg"><b>🧧 복이 쏟아졌어요!</b><span>2027년에는 계획한 일도, 목표 성적도 다 잘 될 거예요. 끝까지 파이팅!</span></div>';
     for (let i = 0; i < 42; i++) {
       const w = words[i % 3], left = (Math.random() * 94 + 2).toFixed(1);
       const dur = (2.3 + Math.random() * 1.7).toFixed(2), del = (Math.random() * 1.3).toFixed(2);
-      const sz = w === 'Luck' ? (18 + Math.floor(Math.random() * 11)) : (22 + Math.floor(Math.random() * 16));
+      const sz = w === 'Fortune' ? (17 + Math.floor(Math.random() * 10)) : (22 + Math.floor(Math.random() * 16));
       const c = colors[i % colors.length], rot = (170 + Math.floor(Math.random() * 21));
       h += `<span class="bok-drop" style="left:${left}vw;font-size:${sz}px;color:${c};--dur:${dur}s;--del:${del}s;--rot:${rot}deg">${w}</span>`;
     }
