@@ -97,7 +97,7 @@ function save() {
   if (devOn) { S.rev = Math.max(Date.now(), S.rev + 1); sv.bad = LS(DEV_S, S) ? 0 : 1; return; }
   if (S._devDemo) return;
   own(S); stamp(); S.rev = Math.max(Date.now(), S.rev + 1); sv.bad = LS('oreumak', S) ? 0 : 1; mirror(); ntSoon();
-  if (canCloud && !noW) { clearTimeout(pushT); pushT = setTimeout(push, FBK ? 1500 : 700); } else if (sv.bad) svNote();
+  if (canCloud && !noW) { clearTimeout(pushT); pushT = setTimeout(push, 500); } else if (!canCloud && !noW && FBK && LS('oreumak-in') && navigator.onLine !== false) { reCloud(); } else if (sv.bad) svNote();
 }
 const svFit = o => { const n = x => new Blob([JSON.stringify(x)]).size, M = FBK ? 55e4 : 235e3; if (n(o) < M) return o; for (const f of [x => x.rq = (x.rq || []).slice(-300), x => { x.pv = {}; x.pvl = {}; }, x => x.mx = null, x => { for (const d in x.log) if (d < day(-400)) delete x.log[d]; }]) { f(o); if (n(o) < M) break; } return o; }; // 문서 하나는 256KB까지
 /* 올릴 때는 온라인에 지금 있는 것을 먼저 읽고, 내가 아직 못 본 것이면 합쳐서 쓴다(dbRef.swap은 읽고 쓰는 사이에 다른 기기가 끼어들지 못하게 한다). 그냥 덮어쓰면 다른 기기에서 공부한 것이 사라진다.
@@ -114,7 +114,7 @@ const unDl = o => { const T = sumDl(o.dl); o.log = {}; o.cd = {}; for (const q i
 const MK = ['wk', 'hq', 'hl', 'wr', 'rvd', 'cards', 'wrong', 'cq'], MA = ['cl', 'pp', 'tests', 'why'], MX = new Set(['v', 'rev', 'rz', 'cfg', 'units', 'stat', 'seen', 'log', 'cd', 'dl', 'vv', 'mt', 'tb', 'lp', 'off', 'tqm', 'rp', 'lh', 'mxh', 'how', 'rq', 'pv', 'pvl', 'mxu', 'sp', 'born', 'lk', 'st', ...MK, ...MA]), aid = x => isO(x) && x.id ? x.id : hsh(JSON.stringify(x));
 const parts = o => { const r = {}, J = x => JSON.stringify(x) ?? ''; r.lk = o.lk ? J([o.lk.id, o.lk.bu, o.lk.al, o.lk.p]) : ''; r.st = o.st ? J([o.st.on, o.st.off, o.st.c, o.st.p]) : ''; for (const k in o) if (!MX.has(k)) r[k] = J(o[k]); for (const k in o.cfg || {}) if (k === 'cur' || k === 'tar' || k === 'ex' || k === 'adj') for (const s in o.cfg[k]) r[`cfg.${k}.${s}`] = J(o.cfg[k][s]); else r['cfg.' + k] = J(o.cfg[k]); for (const k of MK) for (const i in o[k] || {}) r[k + '|' + i] = J(o[k][i]); for (const k of MA) for (const x of o[k] || []) r[k + '|' + aid(x)] = J(x); return r; };
 let SEEN = null; const seenNow = () => { SEEN = parts(S); };
-const stamp = () => { const N = parts(S), T = Date.now(), O = SEEN; SEEN = N; if (!O) return; S.mt = S.mt || {}; S.tb = S.tb || {}; for (const k in N) if (N[k] !== O[k]) { S.mt[k] = T; delete S.tb[k]; } for (const k in O) if (!(k in N) && k.includes('|')) { S.tb[k] = T; delete S.mt[k]; } const L = Object.keys(S.tb); if (L.length > 1500) for (const k of L.sort((x, y) => S.tb[x] - S.tb[y]).slice(0, L.length - 1200)) delete S.tb[k]; };
+const stamp = () => { const N = parts(S), T = Math.max(Date.now(), (S.rev || 0) + 1), O = SEEN; SEEN = N; if (!O) return; S.mt = S.mt || {}; S.tb = S.tb || {}; for (const k in N) if (N[k] !== O[k]) { S.mt[k] = Math.max(T, (S.mt[k] || 0) + 1); delete S.tb[k]; } for (const k in O) if (!(k in N) && k.includes('|')) { S.tb[k] = Math.max(T, (S.tb[k] || 0) + 1); delete S.mt[k]; } const L = Object.keys(S.tb); if (L.length > 1500) for (const k of L.sort((x, y) => S.tb[x] - S.tb[y]).slice(0, L.length - 1200)) delete S.tb[k]; };
 const joinUp = (d, o) => sy() === null && !(d.vv || {})[DV()] ? mgFirst(o, d) : mg(o, d);
 async function push() {
   if (devOn || S._devDemo || !canCloud || noW || !dbRef) return;
@@ -4786,7 +4786,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && !s
 // 연결이 돌아오거나 화면을 다시 열면 못 올린 기록을 올리고, 화면을 떠날 때는 기다리지 않고 바로 저장한다
 const svBack = () => { if (devOn) return; if (FBK) return void pull(); if (canCloud && !noW && S.rev > (sy() || 0)) { pushN = 0; push(); } };
 addEventListener('online', svBack); addEventListener('online', ntSoon); document.addEventListener('visibilitychange', () => { if (document.hidden) ntSync(); else ntSoon(); });
-if (ntHas) navigator.serviceWorker.addEventListener('message', e => { const v = e.data?.go; if (S.cfg && !S.lk && TABS[v] && v !== view) lvAsk(() => go(v), () => {}); }); addEventListener('pagehide', () => mirror(1));
+if (ntHas) navigator.serviceWorker.addEventListener('message', e => { const v = e.data?.go; if (S.cfg && !S.lk && TABS[v] && v !== view) lvAsk(() => go(v), () => {}); }); addEventListener('pagehide', () => { mirror(1); if (!devOn && canCloud && !noW && S.rev > (sy() || 0)) { pushN = 0; push(); } });
 document.addEventListener('visibilitychange', () => { if (devOn) return; if (document.hidden) { mirror(1); if (canCloud && !noW && S.rev > (sy() || 0)) push(); } else svBack(); });
 addEventListener('storage', e => { // 같은 브라우저의 다른 탭에서 저장했을 때
   if (devOn || e.key !== 'oreumak' || !e.newValue) return; let d; try { d = JSON.parse(e.newValue); } catch (x) { return; }
