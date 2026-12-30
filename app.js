@@ -207,7 +207,7 @@ function tidy() { // 단원 구성이 바뀌면 없어진 단원과 문제의 �
   for (const k of ['units', 'stat']) for (const u in S[k]) if (!BY[u]) delete S[k][u];
   for (const k in S.wrong) if (!make(k)) delete S.wrong[k];
   for (const k in S.seen) if (!BY[k.split(':')[0]]) delete S.seen[k];
-  for (const k in S.cards) if (!card(k)) delete S.cards[k];
+  for (const k in S.cards) { let _ok = false; try { _ok = !!card(k); } catch (e) {} if (!_ok) delete S.cards[k]; }
   if (S.wx) { for (const u of ALLU) u.terms.forEach((x, i) => { if (S.wx[wX(x[0], x[1])]) delete S.cards['v:' + u.id + ':' + i]; }); delete S.wx; } // 예전의 ‘목록에서 빼기’. 처음 상태로 되돌리려던 것이라 기록만 지우고 목록에 돌려놓는다
   if (S.fc) { const L = wAll(), n = S.fc.ks.length; if (S.fc.ks.some(k => !wOf(k, L)) || !n) S.fc = null; }
   for (const k in S.wr) if (!WR[k]) delete S.wr[k];
