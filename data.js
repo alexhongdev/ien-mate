@@ -24833,7 +24833,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         writeId: o.writeId || 'ielts_t1',
         solved: o.solved || 0,
         right: o.right || 0,
-        drafts: o.drafts || {},
+        drafts: o.drafts || {}, draftTimes: o.draftTimes || {},
         doneDrills: o.doneDrills || {},
         awlOk: o.awlOk || {},
         goal: o.goal || { eapCur: 'C', eapTar: 'B', ieltsCur: '5.5', ieltsTar: '6.5' },
@@ -25464,7 +25464,42 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     };
   }
 
-  function genDynamicWriting(kind) {
+  // IEN_SAFE5_V1. Keep v1 generation stable so each draft reopens its own prompt.
+  const generatedId = /^dyn_(bar|essay)_v1_([0-9]+)_([0-9]+)$/;
+  function writingPrompt() {
+    const m = generatedId.exec(ST.writeId);
+    if (!m) return WRITING_PROMPTS.find(x => x.id === ST.writeId) || WRITING_PROMPTS[0];
+    if (dynWrite?.id !== ST.writeId) {
+      dynWrite = genDynamicWriting('dyn_' + m[1], Number(m[3]));
+      dynWrite.id = ST.writeId;
+    }
+    return dynWrite;
+  }
+  function recordDraft(id, value) {
+    if (ST.drafts[id] === value) return;
+    ST.drafts[id] = value;
+    ST.draftTimes = ST.draftTimes || {};
+    ST.draftTimes[id] = Math.max(Date.now(), (Number(ST.draftTimes[id]) || 0) + 1);
+    invalidateGrade();
+  }
+  function invalidateGrade() {
+    writeDiag = null;
+    writeAi = null;
+    document.getElementById('writing-feedback')?.replaceChildren();
+    const b = document.querySelector('[data-v="wai"]');
+    if (b?.disabled) { b.disabled = false; b.textContent = '🤖 AI 채점'; }
+  }
+  function genDynamicWriting(kind, seed) {
+    const rnd = () => seed == null ? Math.random() : ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
+    const _r = (a,b) => a + Math.floor(rnd() * (b-a+1));
+    const _p = a => a[_r(0,a.length-1)];
+    const shuffle = a => {
+      for (let i=a.length-1; i>0; i--) {
+        const j = _r(0,i);
+        [a[i],a[j]] = [a[j],a[i]];
+      }
+      return a;
+    };
     if (kind === 'dyn_bar') {
       const cs = shuffle(['UK', 'Germany', 'Korea', 'Sweden', 'Japan', 'Canada', 'France', 'Spain']).slice(0, 4);
       const y1 = _r(2012, 2016), y2 = y1 + 10;
@@ -25682,14 +25717,14 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (isDev()) return null;
     const s = loadSt();
     const drafts = {};
-    for (const [k, v] of Object.entries(s.drafts || {})) if (typeof v === 'string' && v.trim()) drafts[k] = v; /* IEN_SAFE4_V1 */
+    for (const [k, v] of Object.entries(s.drafts || {})) if (typeof v === 'string' && (v.trim() || s.draftTimes?.[k])) drafts[k] = v; /* IEN_SAFE4_V1 */
     return {
       v: 3, ts: Date.now(), track: s.track, solved: s.solved || 0, right: s.right || 0,
       doneDrills: s.doneDrills || {}, awlOk: s.awlOk || {}, mockBest: s.mockBest,
       wrong: (s.wrong || []).slice(0, 60), goal: s.goal || { eapCur: '?', eapTar: 'A', ieltsCur: '?', ieltsTar: '7.0' },
       daily: s.daily || { d: todayStr(), q1: 0, q2: 0, q3: 0 },
       dailyWords: s.dailyWords || 20, mockHist: (s.mockHist || []).slice(0, 20),
-      myWords: (s.myWords || []).slice(0, 120), examDate: s.examDate || '', kanGoal: getKanGoal(), kanToday: s.kanToday || { d: todayStr(), n: 0 }, drafts
+      myWords: (s.myWords || []).slice(0, 120), examDate: s.examDate || '', kanGoal: getKanGoal(), kanToday: s.kanToday || { d: todayStr(), n: 0 }, drafts, draftTimes: s.draftTimes || {}
     };
   }
   function mergeCloud(a, b) {
@@ -25705,7 +25740,15 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     const hm = new Map();
     for (const h of [...(newer.mockHist || []), ...(older.mockHist || [])]) if (h && h.d) hm.set(`${h.d}|${h.type}|${h.score}`, h);
     const mb = (a.mockBest == null && b.mockBest == null) ? null : Math.max(a.mockBest || 0, b.mockBest || 0);
-    const drafts = { ...(older.drafts || {}), ...(newer.drafts || {}) };
+    const drafts = {}, draftTimes = {};
+    for (const k of new Set([...Object.keys(older.drafts || {}), ...Object.keys(newer.drafts || {})])) {
+      const x = Number(older.draftTimes?.[k]) || 0, y = Number(newer.draftTimes?.[k]) || 0;
+      const useOld = x > y || (x === y && x > 0 && older.drafts?.[k] === '');
+      const value = useOld ? older.drafts?.[k] : (newer.drafts?.[k] ?? older.drafts?.[k]);
+      if (typeof value !== 'string') continue;
+      drafts[k] = value;
+      draftTimes[k] = Math.max(x,y);
+    }
     return {
       v: 3, ts: Math.max(a.ts || 0, b.ts || 0), track: newer.track || 'all',
       solved: Math.max(a.solved || 0, b.solved || 0), right: Math.max(a.right || 0, b.right || 0),
@@ -25719,7 +25762,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       examDate: newer.examDate || older.examDate || '',
       kanGoal: newer.kanGoal || older.kanGoal || 2,
       kanToday: (newer.kanToday && newer.kanToday.d >= (older.kanToday?.d || '')) ? newer.kanToday : older.kanToday,
-      drafts
+      drafts, draftTimes
     };
   }
   function importCloud(snap) {
@@ -25727,6 +25770,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     const cur = exportCloud();
     const m = mergeCloud(snap, cur);
     if (!m) return;
+    if (ST.drafts[ST.writeId] !== m.drafts?.[ST.writeId]) invalidateGrade();
     ST = Object.assign(loadSt(), m);
     try { localStorage.setItem(stKey(), JSON.stringify(ST)); } catch (e) {}
   }
@@ -26901,6 +26945,9 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
             <p class="sm mu">국가·연도·수치가 매번 바뀌는 Task 1 차트와 새 Task 2/EAP 논제를 무한 생성해요</p>
             <div class="row" style="gap:6px"><button type="button" class="b p" data-a="eng" data-v="write:dyn_bar">♾ 새 차트</button><button type="button" class="b" data-a="eng" data-v="write:dyn_essay">♾ 새 에세이</button></div>
           </div>
+          ${Object.keys(ST.drafts).filter(k => generatedId.test(k) && ST.drafts[k].trim())
+            .sort((a,b) => (ST.draftTimes?.[b] || 0) - (ST.draftTimes?.[a] || 0))
+            .map(k => `<button type="button" class="b s" data-a="eng" data-v="write:${k}">${k.startsWith('dyn_bar') ? '차트' : '에세이'} 이어쓰기 · ${esc(ST.drafts[k].slice(0,32))}</button>`).join('')}
           ${WRITING_PROMPTS.filter(w => tr === 'all' || w.track.toLowerCase() === tr).map(w => {
             const wc = ((ST.drafts[w.id] || '').trim().split(/\s+/).filter(Boolean)).length;
             return `<div class="eng-card">
@@ -26998,7 +27045,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   }
 
   function renderWriting() {
-    const w = ((ST.writeId === 'dyn_bar' || ST.writeId === 'dyn_essay') && dynWrite) ? dynWrite : (WRITING_PROMPTS.find(x => x.id === ST.writeId) || WRITING_PROMPTS[0]);
+    const w = writingPrompt();
     const draft = ST.drafts[w.id] || '';
     const wc = draft.trim() ? draft.trim().split(/\s+/).filter(Boolean).length : 0;
     const pct = Math.min(100, Math.round((wc / w.minWords) * 100));
@@ -27037,6 +27084,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         </div>
       </div>
 
+      <div class="gap" id="writing-feedback">
       ${writeDiag ? `<div class="eng-card gap eng-diag" role="status">
         <div class="hd2"><h3>4영역 루브릭 자동 학술 진단</h3>${writeDiag.rubric ? `<span class="eng-tag ielts">예상 Writing Band ${writeDiag.rubric.band}</span>` : ''}</div>
         ${writeDiag.rubric ? `<div class="eng-stats">
@@ -27057,6 +27105,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       </div>` : ''}
 
       ${renderAiCard(writeAi)}
+      </div>
 
       ${writeShowModel ? `<div class="sum sec"><h3>모범 답안 예시 (Band 7.5+ / EAP A 수준)</h3><p lang="en" style="line-height:1.7">${esc(w.model)}</p></div>` : ''}
     </section>`;
@@ -28014,12 +28063,15 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (cmd === 'write') {
       stopTimer();
       setMode('write'); ST.writeId = parts[1] || 'ielts_t1';
-      const w = ((ST.writeId === 'dyn_bar' || ST.writeId === 'dyn_essay') && dynWrite) ? dynWrite : (WRITING_PROMPTS.find(x => x.id === ST.writeId) || WRITING_PROMPTS[0]);
+      if (['dyn_bar','dyn_essay'].includes(ST.writeId)) {
+        ST.writeId += '_v1_' + Date.now() + '_' + Math.floor(Math.random()*4294967296);
+      }
+      const w = writingPrompt();
       writeTimer = { leftSec: w.mins * 60, running: false, tid: null };
       writeDiag = null; writeAi = null; writeShowModel = false; saveSt(); renderFn(); scrollTo(0, 0); return;
     }
     if (cmd === 'wtmr') {
-      const w = ((ST.writeId === 'dyn_bar' || ST.writeId === 'dyn_essay') && dynWrite) ? dynWrite : (WRITING_PROMPTS.find(x => x.id === ST.writeId) || WRITING_PROMPTS[0]);
+      const w = writingPrompt();
       if (!writeTimer) writeTimer = { leftSec: w.mins * 60, running: false, tid: null };
       if (writeTimer.running) { stopTimer(); renderFn(); return; }
       writeTimer.running = true;
@@ -28033,30 +28085,30 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       renderFn(); return;
     }
     if (cmd === 'wcheck') {
-      const w = ((ST.writeId === 'dyn_bar' || ST.writeId === 'dyn_essay') && dynWrite) ? dynWrite : (WRITING_PROMPTS.find(x => x.id === ST.writeId) || WRITING_PROMPTS[0]);
+      const w = writingPrompt();
       const ta = document.getElementById('eng-ta');
-      if (ta) { ST.drafts[w.id] = ta.value; saveSt(); }
+      if (ta) { recordDraft(w.id, ta.value); saveSt(); }
       writeDiag = analyzeWriting(ST.drafts[w.id] || '', w); markDaily('q3');
       renderFn(); return;
     }
     if (cmd === 'wmodel') { writeShowModel = !writeShowModel; const y = window.scrollY; renderFn(); window.scrollTo(0, y); return; }
     if (cmd === 'wclear') {
-      const w = ((ST.writeId === 'dyn_bar' || ST.writeId === 'dyn_essay') && dynWrite) ? dynWrite : (WRITING_PROMPTS.find(x => x.id === ST.writeId) || WRITING_PROMPTS[0]);
-      ST.drafts[w.id] = ''; writeDiag = null; writeAi = null; saveSt(); renderFn(); return;
+      const w = writingPrompt();
+      recordDraft(w.id, ''); writeDiag = null; writeAi = null; saveSt(); renderFn(); return;
     }
     if (cmd === 'wai') {
       if (writeAi && writeAi.loading) return;
-      const w = ((ST.writeId === 'dyn_bar' || ST.writeId === 'dyn_essay') && dynWrite) ? dynWrite : (WRITING_PROMPTS.find(x => x.id === ST.writeId) || WRITING_PROMPTS[0]);
+      const w = writingPrompt();
       const ta = document.getElementById('eng-ta');
-      if (ta) { ST.drafts[w.id] = ta.value; saveSt(); }
+      if (ta) { recordDraft(w.id, ta.value); saveSt(); }
       const essayText = ST.drafts[w.id] || '';
       writeDiag = analyzeWriting(essayText, w);
       markDaily('q3');
       writeAi = { loading: true, err: '', data: null, id: w.id };
       renderFn();
-      const reqId = w.id;
+      const reqId = w.id, pendingGrade = writeAi;
       requestAiGrade({ track: w.track, prompt: w.prompt, title: w.title, minWords: w.minWords, essay: essayText }).then(res => {
-        if (!writeAi || writeAi.id !== reqId) return;
+        if (writeAi !== pendingGrade || ST.writeId !== reqId || ST.drafts[reqId] !== essayText) return;
         writeAi = res.ok ? { loading: false, err: '', data: res.data, id: reqId } : { loading: false, err: res.err, data: null, id: reqId };
         if (ST.mode === 'write') renderFn();
       });
@@ -28347,7 +28399,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       const txt = buildOutlineText(olForm);
       const wId = 'eap_peel';
       ST.writeId = wId;
-      ST.drafts[wId] = txt;
+      recordDraft(wId, txt);
       markDaily('q3');
       setMode('write'); writeDiag = null; writeAi = null; writeShowModel = false; saveSt(); renderFn(); scrollTo(0, 0); return;
     }
@@ -28526,8 +28578,9 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (ta.id === 'eng-fm-sn' && fullMock) { fullMock.ans.spNotes = ta.value; return; }
     if (ta.id === 'eng-pres-note') { presNote = ta.value; return; }
     if (ta.id && ta.id.startsWith('eng-c-')) { citeForm[ta.id.slice(6)] = ta.value; copyMsg = ''; const box = document.querySelector('.eng-diag'); if (box) { const out = buildHarvard(citeForm); const ps = box.querySelectorAll('p[lang="en"]'); if (ps[0]) ps[0].innerHTML = `<b>${esc(out.inText)}</b> 또는 <b>${esc(out.authProm)}</b>`; if (ps[1]) ps[1].innerHTML = out.refHtml; } return; }
-    const w = ((ST.writeId === 'dyn_bar' || ST.writeId === 'dyn_essay') && dynWrite) ? dynWrite : (WRITING_PROMPTS.find(x => x.id === ST.writeId) || WRITING_PROMPTS[0]);
-    ST.drafts[w.id] = ta.value;
+    const w = writingPrompt();
+    if (ta.id !== 'eng-ta' || ST.mode !== 'write') return;
+    recordDraft(w.id, ta.value);
     saveSt();
     const wc = ta.value.trim() ? ta.value.trim().split(/\s+/).filter(Boolean).length : 0;
     const el = document.getElementById('eng-wc');
