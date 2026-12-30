@@ -23281,7 +23281,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
 
 })();
 ;
-/* === ENG_PHASE1_V1: EAP & IELTS Module (Phase 1 MVP) === */
+/* === ENG_PHASE2_V1: EAP & IELTS Module (Phase 1 + Phase 2 Listening & Speaking) === */
 (function () {
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -23832,6 +23832,146 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     return { wc, sents: sents.length, avgLen, issues, usedLinkers, hasCite, hasFirstPerson };
   }
 
+
+  /* ---------- 3B. PHASE 2: LISTENING (UNLIMITED BRITISH TTS) & SPEAKING (CUE CARD + MIC) ---------- */
+  const _r = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const _p = a => a[Math.floor(Math.random() * a.length)];
+  const UK_AREAS = ['SW', 'NW', 'SE', 'EC', 'WC', 'M', 'B', 'LS', 'EH', 'OX', 'CB', 'BS'];
+  const UK_LTRS = 'ABCDEFGHJKLMNPQRSTWXYZ';
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const SURNAMES = ['HENDERSON', 'MACLEOD', 'WHITAKER', 'GALLAGHER', 'CHAMBERS', 'FLETCHER', 'PATTERSON', 'MORRISON', 'CRAWFORD', 'SUTHERLAND', 'BANNISTER', 'HARGREAVES', 'PENNINGTON', 'CALLAGHAN', 'BRADSHAW'];
+
+  function genListenItem() {
+    const kind = _p(['postcode', 'code', 'date', 'price', 'surname']);
+    if (kind === 'postcode') {
+      const a = _p(UK_AREAS), n1 = _r(1, 19), n2 = _r(1, 9), l1 = UK_LTRS[_r(0, UK_LTRS.length - 1)], l2 = UK_LTRS[_r(0, UK_LTRS.length - 1)];
+      const ans = `${a}${n1} ${n2}${l1}${l2}`;
+      const spoken = `Could you write down the university accommodation postcode? It is ${a.split('').join(' ')}, ${n1}, space, ${n2}, ${l1}, ${l2}. Again, ${a.split('').join(' ')}, ${n1}, ${n2}, ${l1}, ${l2}.`;
+      return { kind: 'UK 우편번호 (Postcode)', prompt: '영국 주소 우편번호를 받아쓰세요 (예: SW7 2AZ)', script: spoken, ans, norm: s => s.toUpperCase().replace(/[^A-Z0-9]/g, ''), hint: '띄어쓰기 없이 붙여 써도 정답으로 인정돼요.' };
+    }
+    if (kind === 'code') {
+      const p1 = UK_LTRS[_r(0, UK_LTRS.length - 1)], p2 = UK_LTRS[_r(0, UK_LTRS.length - 1)];
+      const d1 = _r(1, 9), d2 = _r(0, 9), d3 = _r(0, 9), d4 = _r(1, 9);
+      const ans = `${p1}${p2}-${d1}${d2}${d3}${d4}`;
+      const spoken = `Your library booking reference number is ${p1}, ${p2}, ${d1}, ${d2}, ${d3}, ${d4}. Let me repeat that: ${p1} ${p2}, ${d1} ${d2} ${d3} ${d4}.`;
+      return { kind: '예약 번호 (Reference Code)', prompt: '도서관 예약 번호(알파벳 2자 + 숫자 4자)를 받아쓰세요', script: spoken, ans, norm: s => s.toUpperCase().replace(/[^A-Z0-9]/g, ''), hint: '하이픈(-)은 빼고 써도 괜찮아요.' };
+    }
+    if (kind === 'date') {
+      const dayNum = _r(1, 28), mon = _p(MONTHS);
+      const ord = dayNum === 1 || dayNum === 21 ? 'st' : dayNum === 2 || dayNum === 22 ? 'nd' : dayNum === 3 || dayNum === 23 ? 'rd' : 'th';
+      const ans = `${dayNum} ${mon}`;
+      const spoken = `Please submit your EAP formative draft no later than the ${dayNum}${ord} of ${mon}. Remember, the deadline is ${dayNum}${ord} ${mon}.`;
+      return { kind: '마감 날짜 (Date)', prompt: '제출 마감 날짜를 영어로 받아쓰세요 (예: 14 October)', script: spoken, ans, norm: s => s.toLowerCase().replace(/(st|nd|rd|th)/g, '').replace(/of/g, '').replace(/[^a-z0-9]/g, ''), hint: '14 October 또는 14th October 모두 정답이에요.' };
+    }
+    if (kind === 'price') {
+      const lbs = _r(15, 240), pnc = _p([0, 25, 50, 75, 80, 95]);
+      const ans = pnc ? `£${lbs}.${String(pnc).padStart(2, '0')}` : `£${lbs}`;
+      const spoken = pnc ? `The student railcard and deposit come to ${lbs} pounds and ${pnc} pence altogether. That is ${lbs} pounds ${pnc}.` : `The total registration fee for the workshop is exactly ${lbs} pounds.`;
+      return { kind: '금액 · 요금 (Price)', prompt: '파운드(£) 금액을 숫자로 받아쓰세요 (예: 42.50)', script: spoken, ans, norm: s => { const m = s.replace(/[£,\s]/g, '').match(/^\d+(?:\.\d+)?$/); return m ? String(parseFloat(m[0])) : s.trim(); }, hint: '£ 기호 없이 숫자만 써도 정답이에요.' };
+    }
+    const name = _p(SURNAMES);
+    const spelled = name.split('').join(', ');
+    const spoken = `The tutor for your academic writing seminar is Doctor ${name}. I will spell that for you: ${spelled}.`;
+    return { kind: '성 스펠링 (Surname)', prompt: '튜터의 성(Surname) 스펠링을 받아쓰세요', script: spoken, ans: name, norm: s => s.toUpperCase().replace(/[^A-Z]/g, ''), hint: '대소문자는 구분하지 않아요.' };
+  }
+
+  const EAP_LECTURES = [
+    {
+      id: 'lec1',
+      title: 'Economics · Price Elasticity of Demand',
+      signposts: ['Turning now to', 'In contrast'],
+      script: 'Today we examine how consumers react to price changes. Turning now to essential goods such as insulin or basic electricity, demand tends to be highly inelastic because buyers have few substitutes. In contrast, luxury dining or branded trainers show elastic demand, meaning even a modest price rise causes a sharp drop in quantity demanded.',
+      q: 'Why is demand for essential goods like insulin described as inelastic?',
+      ko: '강의에서 인슐린 같은 필수재의 수요가 비탄력적(inelastic)인 이유는?',
+      opts: ['Consumers have very few substitutes available', 'Governments ban price changes on all goods', 'Essential goods are always expensive', 'Luxury brands advertise more heavily'],
+      a: 0,
+      why: 'Turning now to 이후 문장에서 buyers have few substitutes(대체재가 거의 없기 때문)라고 설명했어요.'
+    },
+    {
+      id: 'lec2',
+      title: 'Environment · Urban Heat Island Effect',
+      signposts: ['The primary driver is', 'Consequently'],
+      script: 'City centres are routinely three to five degrees warmer than surrounding rural areas. The primary driver is dark asphalt and concrete absorbing solar radiation throughout the afternoon and releasing it slowly overnight. Consequently, urban planners increasingly mandate reflective roofs and street tree canopies to cut summer cooling demand.',
+      q: 'What is identified as the primary cause of the urban heat island effect?',
+      ko: '강의에서 도시 열섬 현상의 주원인으로 지목된 것은?',
+      opts: ['Dark asphalt and concrete absorbing and slowly releasing heat', 'Excessive rainfall in rural areas', 'Too many reflective roofs in city centres', 'Cold winds trapped by street trees'],
+      a: 0,
+      why: 'The primary driver is 뒤에 아스팔트와 콘크리트가 태양열을 흡수했다가 밤에 천천히 방출하기 때문이라고 나와요.'
+    },
+    {
+      id: 'lec3',
+      title: 'Psychology · Confirmation Bias in Research',
+      signposts: ['However, a crucial caveat is', 'To mitigate this'],
+      script: 'Online search algorithms allow students to gather sources in seconds. However, a crucial caveat is confirmation bias—the tendency to favour evidence that supports our existing beliefs while ignoring contradictory studies. To mitigate this, NCUK markers expect essays to evaluate counter-arguments fairly before reaching a balanced conclusion.',
+      q: 'How can students counter confirmation bias in NCUK essays?',
+      ko: '강의에 따르면 NCUK 에세이에서 확증 편향을 줄이는 방법은?',
+      opts: ['Fairly evaluate counter-arguments before concluding', 'Use only sources that agree with your thesis', 'Avoid using online search engines completely', 'Write shorter paragraphs without citations'],
+      a: 0,
+      why: 'To mitigate this 뒤에 반론(counter-arguments)을 공정하게 평가한 뒤 균형 잡힌 결론을 내라고 강조해요.'
+    },
+    {
+      id: 'lec4',
+      title: 'Technology · AI Hallucinations in Academia',
+      signposts: ['Despite its fluency', 'Therefore'],
+      script: 'Large language models can draft grammatically polished text in seconds. Despite its fluency, generative AI occasionally fabricates academic references that look completely genuine but do not exist in any journal. Therefore, students must verify every citation against primary library databases before submitting coursework.',
+      q: 'What risk of generative AI does the lecturer warn about?',
+      ko: '강사가 경고하는 생성형 AI의 학술적 위험은?',
+      opts: ['Inventing plausible-looking academic references that do not exist', 'Writing sentences with too many spelling errors', 'Taking several hours to generate a single paragraph', 'Refusing to use British English spelling'],
+      a: 0,
+      why: 'Despite its fluency 뒤에 실존하지 않는 참고문헌을 진짜처럼 만들어 낸다(fabricates academic references)고 경고해요.'
+    }
+  ];
+
+  const SPEAK_BANK = {
+    p1: [
+      { topic: 'Studies & Major', qs: ['What subject are you preparing to study at university?', 'Why did you choose this particular major?', 'What part of studying in English do you find most challenging?'], expr: ['I am currently preparing for...', 'What drew me to this field is...', 'Initially, I found ... quite demanding, yet...'] },
+      { topic: 'Hometown', qs: ['Where did you grow up, and what is it known for?', 'Has your hometown changed much over the past decade?', 'Would you like to live there again after university?'], expr: ['I come from a bustling/quiet district known for...', 'Over the last ten years, it has undergone rapid development...', 'While I appreciate its convenience, I would love to experience...'] },
+      { topic: 'Daily Routine & Focus', qs: ['Are you more productive in the morning or late at night?', 'How do you manage distractions when studying?', 'What do you usually do to unwind after a long day?'], expr: ['I tend to be most focused during...', 'To minimise distractions, I usually...', 'Whenever I feel drained, I recharge by...'] },
+      { topic: 'Technology', qs: ['Which app or digital tool do you rely on most each day?', 'Do you think people depend too heavily on smartphones?', 'Has technology improved the way students learn?'], expr: ['I rely heavily on ... to stay organised.', 'There is a fine line between convenience and over-reliance...', 'On the whole, digital tools have made research far more accessible.'] }
+    ],
+    p2: [
+      {
+        title: 'Describe a skill you would like to master in the future',
+        bullets: ['What the skill is', 'Why you want to learn it', 'How you plan to practise it', 'And explain how it would benefit your studies or career'],
+        expr: ['One skill I am genuinely eager to master is...', 'What motivates me most is that...', 'I intend to build this gradually by...', 'In the long run, this would give me a distinct edge in...']
+      },
+      {
+        title: 'Describe a memorable place you visited',
+        bullets: ['Where it is located', 'Who you went with', 'What you saw and did there', 'And explain why it left such a strong impression on you'],
+        expr: ['A place that immediately springs to mind is...', 'What struck me most was the contrast between...', 'We spent the afternoon exploring...', 'Looking back, it remains unforgettable because...']
+      },
+      {
+        title: 'Describe a piece of technology that makes your life easier',
+        bullets: ['What it is', 'How often you use it', 'How it helps you in daily life or study', 'And explain how your routine would change without it'],
+        expr: ['A piece of technology I could scarcely do without is...', 'I use it on a daily basis, particularly when...', 'It streamlines my workflow by...', 'Without it, my daily routine would be considerably less efficient.']
+      },
+      {
+        title: 'Describe a teacher or mentor who influenced you',
+        bullets: ['Who this person is', 'How you met them', 'What they taught you', 'And explain why they had a lasting impact on you'],
+        expr: ['Someone who had a profound impact on my attitude towards learning is...', 'Unlike conventional lessons, they encouraged us to...', 'They taught me not just facts, but how to think critically...', 'To this day, I still apply their advice whenever...']
+      }
+    ],
+    p3: [
+      { topic: 'Education & Skills', qs: ['Should universities focus more on practical job skills or academic theory?', 'How has online education changed access to higher education?', 'Why do some adults struggle to learn new skills compared to children?'], expr: ['From a broader perspective, a balance between ... and ... is ideal.', 'One undeniable shift has been...', 'A key reason might be that adults often face...'] },
+      { topic: 'Technology & Society', qs: ['What are the main risks of relying on AI in education?', 'Do you think automation will create or eliminate more jobs in the future?', 'Should governments regulate how teenagers use social media?'], expr: ['While AI offers remarkable efficiency, there is a genuine risk that...', 'Historically, technological revolutions have displaced some roles while creating...', 'Regulation could be beneficial, provided that it does not...'] }
+    ]
+  };
+
+  function speakUK(text, rate) {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return false;
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      const vs = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+      const gb = vs.find(v => /^en[-_]GB/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang));
+      if (gb) u.voice = gb;
+      u.lang = gb ? gb.lang : 'en-GB';
+      u.rate = rate || 0.95;
+      window.speechSynthesis.speak(u);
+      return true;
+    } catch (e) { return false; }
+  }
+
   /* ---------- 4. PERSISTENT STATE (Isolated from S; separate DEV key) ---------- */
   const isDev = () => { try { return sessionStorage.getItem('oreumak-dev-on') === '1'; } catch (e) { return false; } };
   const stKey = () => isDev() ? 'oreumak-eng-dev' : 'oreumak-eng';
@@ -23864,8 +24004,30 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   let writeShowModel = false;
   let writeDiag = null;
   let writeTimer = null; // { leftSec, running, tid }
+  // Phase 2: Listening & Speaking state
+  let listenSub = 'dict'; // 'dict' | 'lec'
+  let listenRate = 0.95;
+  let listenItem = null;  // current random dictation item
+  let listenRes = null;   // { ok, got }
+  let listenShowScript = false;
+  let lecIdx = 0, lecPick = -1;
+  let speakPart = 'p2', speakIdx = 0, speakShowExpr = false;
+  let speakTimer = null;  // { phase: 'prep'|'speak', leftSec, running, tid }
+  let recState = { recording: false, url: '', err: '', mr: null, stream: null, chunks: [] };
 
-  function stopTimer() { if (writeTimer && writeTimer.tid) { clearInterval(writeTimer.tid); writeTimer.tid = null; } if (writeTimer) writeTimer.running = false; }
+  function stopSpeakTimer() { if (speakTimer && speakTimer.tid) { clearInterval(speakTimer.tid); speakTimer.tid = null; } if (speakTimer) speakTimer.running = false; }
+  function stopRecClean() {
+    try { if (recState.mr && recState.mr.state !== 'inactive') recState.mr.stop(); } catch (e) {}
+    try { if (recState.stream) recState.stream.getTracks().forEach(t => t.stop()); } catch (e) {}
+    recState.recording = false; recState.mr = null; recState.stream = null;
+  }
+  function stopTimer() {
+    if (writeTimer && writeTimer.tid) { clearInterval(writeTimer.tid); writeTimer.tid = null; }
+    if (writeTimer) writeTimer.running = false;
+    stopSpeakTimer();
+    stopRecClean();
+    try { if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+  }
 
   function shuffle(arr) {
     const a = arr.slice();
@@ -23935,6 +24097,24 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
           </div>`).join('')}
         </div>
       </div>` : ''}
+
+      <div class="gap">
+        <div class="hd2"><h2>Listening &amp; Speaking 실전</h2><span class="sm mu">100% 무료 영국식 TTS · 브라우저 마이크 자가 녹음</span></div>
+        <div class="eng-grid">
+          <div class="eng-card">
+            <div class="hd2"><span class="eng-tag ielts">Listening</span><span class="sm mu">무제한 랜덤 · 영국식 음성</span></div>
+            <h3>IELTS 받아쓰기 &amp; EAP 강의</h3>
+            <p class="sm mu">우편번호·예약번호·날짜·금액·스펠링 무제한 받아쓰기와 대학 강의 Signposting 듣기</p>
+            <button type="button" class="b p" data-a="eng" data-v="listen:dict">듣기 연습 시작</button>
+          </div>
+          <div class="eng-card">
+            <div class="hd2"><span class="eng-tag eap">Speaking</span><span class="sm mu">큐카드 타이머 · 마이크 녹음</span></div>
+            <h3>IELTS Speaking Part 1·2·3</h3>
+            <p class="sm mu">Part 2 공식 1분 준비 + 2분 말하기 타이머와 내 목소리 바로 녹음·재생 점검</p>
+            <button type="button" class="b p" data-a="eng" data-v="speak:p2">말하기 연습 시작</button>
+          </div>
+        </div>
+      </div>
 
       <div class="gap">
         <div class="hd2"><h2>Writing 실전 + 무료 자동 학술 진단</h2><span class="sm mu">구어체·축약형·단어수·연결어·인용 자동 체크</span></div>
@@ -24087,11 +24267,118 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     </section>`;
   }
 
+
+  function renderListening() {
+    if (!listenItem) listenItem = genListenItem();
+    const hasTts = typeof window !== 'undefined' && 'speechSynthesis' in window;
+    const lec = EAP_LECTURES[lecIdx % EAP_LECTURES.length];
+    const hlScript = lec.script.replace(new RegExp('(' + lec.signposts.map(s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'gi'), '<mark class="eng-ev">$1</mark>');
+
+    return `<section class="w gap eng-wrap">
+      <div class="hd2">
+        <button type="button" class="b s" data-a="eng" data-v="home">← 영어 홈</button>
+        <div class="row" role="group" aria-label="듣기 모드">
+          <button type="button" class="chip" data-a="eng" data-v="lsub:dict" aria-pressed="${listenSub === 'dict'}">IELTS 무제한 받아쓰기</button>
+          <button type="button" class="chip" data-a="eng" data-v="lsub:lec" aria-pressed="${listenSub === 'lec'}">EAP 강의 듣기</button>
+        </div>
+      </div>
+
+      <div class="eng-card gap">
+        <div class="hd2">
+          <span class="eng-tag ielts">${listenSub === 'dict' ? listenItem.kind : lec.title}</span>
+          <div class="row" style="gap:6px">
+            <button type="button" class="chip" data-a="eng" data-v="lrate:0.82" aria-pressed="${listenRate < 0.9}">0.8× 천천히</button>
+            <button type="button" class="chip" data-a="eng" data-v="lrate:0.98" aria-pressed="${listenRate >= 0.9}">1.0× 시험속도</button>
+          </div>
+        </div>
+        ${!hasTts ? '<p class="sm" style="color:#b45309">이 브라우저에서는 음성 합성(TTS)을 지원하지 않아요. 대본 보기로 연습할 수 있어요.</p>' : ''}
+        <div class="row" style="gap:10px">
+          <button type="button" class="b p" data-a="eng" data-v="lplay">🔊 영국식 발음 듣기</button>
+          ${listenSub === 'dict' ? `<button type="button" class="b" data-a="eng" data-v="lnext">새 랜덤 문제</button>` : `<button type="button" class="b" data-a="eng" data-v="lecnext">다음 강의 (${lecIdx + 1}/${EAP_LECTURES.length})</button>`}
+          <button type="button" class="b s" data-a="eng" data-v="lscript">${listenShowScript ? '대본 숨기기' : '대본 보기'}</button>
+        </div>
+
+        ${listenSub === 'dict' ? `
+          <p class="mu">${listenItem.prompt}</p>
+          <div class="row" style="gap:8px">
+            <input id="eng-lans" type="text" autocomplete="off" lang="en" placeholder="들은 내용을 입력하세요" style="flex:1 1 200px;max-width:300px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--ln,rgba(128,128,128,.28));background:transparent;color:inherit;font-size:17px" value="${esc(listenRes ? listenRes.got : '')}">
+            <button type="button" class="b p" data-a="eng" data-v="lcheck">정답 확인</button>
+          </div>
+          <p class="sm mu">${listenItem.hint}</p>
+          ${listenRes ? `<div class="ans ${listenRes.ok ? 'r' : 'x'}" role="status"><p><b>${listenRes.ok ? '정확해요! 정답이에요.' : `아쉬워요. 정답은 ${esc(listenItem.ans)}이에요.`}</b></p><p lang="en" class="sm mu">${esc(listenItem.script)}</p></div>` : ''}
+          ${listenShowScript && !listenRes ? `<div class="sum sec"><p class="sm" lang="en">${esc(listenItem.script)}</p></div>` : ''}
+        ` : `
+          <p class="qq" style="font-size:17px" lang="en">${esc(lec.q)}</p>
+          <p class="sm mu">${esc(lec.ko)}</p>
+          <div class="opt">
+            ${lec.opts.map((o, oi) => `<button type="button" data-a="eng" data-v="lecpick:${oi}" lang="en"${lecPick >= 0 ? ' disabled' : ''} class="${lecPick >= 0 ? (oi === lec.a ? 'r' : lecPick === oi ? 'x' : '') : ''}">${esc(o)}</button>`).join('')}
+          </div>
+          ${lecPick >= 0 ? `<div class="ans ${lecPick === lec.a ? 'r' : 'x'}" role="status"><p><b>${lecPick === lec.a ? '정답이에요!' : '초록색 정답을 확인하세요.'}</b></p><p>${lec.why}</p></div>` : ''}
+          ${listenShowScript || lecPick >= 0 ? `<div class="sum sec"><p class="sm mu">핵심 신호어(Signposting) 하이라이트:</p><p lang="en" style="line-height:1.7">${hlScript}</p></div>` : ''}
+        `}
+      </div>
+    </section>`;
+  }
+
+  function renderSpeaking() {
+    const list = SPEAK_BANK[speakPart] || SPEAK_BANK.p2;
+    const item = list[speakIdx % list.length];
+    const tLbl = speakTimer ? (speakTimer.phase === 'prep' ? '준비 1분' : '말하기 2분') : '준비 1분';
+    const tSec = speakTimer ? speakTimer.leftSec : 60;
+
+    return `<section class="w gap eng-wrap">
+      <div class="hd2">
+        <button type="button" class="b s" data-a="eng" data-v="home">← 영어 홈</button>
+        <div class="row" role="group" aria-label="스피킹 파트">
+          <button type="button" class="chip" data-a="eng" data-v="spart:p1" aria-pressed="${speakPart === 'p1'}">Part 1</button>
+          <button type="button" class="chip" data-a="eng" data-v="spart:p2" aria-pressed="${speakPart === 'p2'}">Part 2 큐카드</button>
+          <button type="button" class="chip" data-a="eng" data-v="spart:p3" aria-pressed="${speakPart === 'p3'}">Part 3 토론</button>
+        </div>
+      </div>
+
+      <div class="eng-card gap">
+        <div class="hd2">
+          <span class="eng-tag eap">${speakPart === 'p1' ? 'Part 1 · ' + item.topic : speakPart === 'p2' ? 'Part 2 · 2분 큐카드' : 'Part 3 · ' + item.topic}</span>
+          <button type="button" class="b s" data-a="eng" data-v="snext">다른 주제 (${(speakIdx % list.length) + 1}/${list.length})</button>
+        </div>
+
+        ${speakPart === 'p2' ? `
+          <h2 lang="en">${esc(item.title)}</h2>
+          <p class="sm mu">You should say:</p>
+          <ul lang="en" style="margin:0;padding-left:20px;display:grid;gap:4px">${item.bullets.map(b => `<li>${esc(b)}</li>`).join('')}</ul>
+          <div class="row" style="gap:8px;align-items:center;margin-top:4px">
+            <span class="eng-timer" id="eng-stmr">⏱ ${tLbl} · ${fmtT(tSec)}</span>
+            <button type="button" class="b s" data-a="eng" data-v="stmr:prep">1분 준비 시작</button>
+            <button type="button" class="b s" data-a="eng" data-v="stmr:speak">2분 말하기 시작</button>
+            ${speakTimer?.running ? '<button type="button" class="b s" data-a="eng" data-v="stmr:stop">정지</button>' : ''}
+          </div>
+          <textarea rows="3" placeholder="1분 준비 메모장 (키워드만 짧게 적어 보세요)" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--ln,rgba(128,128,128,.24));background:transparent;color:inherit;font:inherit"></textarea>
+        ` : `
+          <ol lang="en" style="margin:0;padding-left:20px;display:grid;gap:10px;font-size:16.5px;line-height:1.55">${item.qs.map(q => `<li>${esc(q)} <button type="button" class="b s" style="margin-left:6px;padding:2px 8px;font-size:12px" data-a="eng" data-v="sqplay:${encodeURIComponent(q)}">🔊 듣기</button></li>`).join('')}</ol>
+        `}
+
+        <div class="eng-rec gap" style="gap:8px;padding-top:10px;border-top:1px solid var(--ln,rgba(128,128,128,.16))">
+          <div class="row" style="gap:8px;align-items:center">
+            <button type="button" class="b ${recState.recording ? '' : 'p'}" data-a="eng" data-v="srec">${recState.recording ? '⏹ 녹음 중지 · 들어보기' : '🎙 내 답변 녹음하기'}</button>
+            <button type="button" class="b" data-a="eng" data-v="sexpr">${speakShowExpr ? '핵심 표현 숨기기' : 'Band 7.5+ 표현 보기'}</button>
+          </div>
+          <p class="sm mu">${recState.recording ? '🔴 녹음 중이에요... 말을 마친 뒤 중지를 누르면 바로 재생할 수 있어요.' : '녹음 파일은 서버로 전송되지 않고 내 기기 브라우저 안에서만 임시 재생돼요.'}</p>
+          ${recState.err ? `<p class="sm" style="color:#b45309">⚠ ${esc(recState.err)}</p>` : ''}
+          ${recState.url ? `<audio controls src="${recState.url}" style="width:100%;max-width:420px"></audio>` : ''}
+        </div>
+      </div>
+
+      ${speakShowExpr ? `<div class="sum sec"><h3>유용한 고득점 답변 시작 표현</h3><ul lang="en" style="margin:6px 0 0;padding-left:18px;display:grid;gap:5px">${item.expr.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+    </section>`;
+  }
+
   function view() {
     ST = loadSt();
     if (ST.mode === 'drill') return renderDrill();
     if (ST.mode === 'read') return renderReading();
     if (ST.mode === 'write') return renderWriting();
+    if (ST.mode === 'listen') return renderListening();
+    if (ST.mode === 'speak') return renderSpeaking();
     return renderHome();
   }
 
@@ -24166,6 +24453,89 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       const w = WRITING_PROMPTS.find(x => x.id === ST.writeId) || WRITING_PROMPTS[0];
       ST.drafts[w.id] = ''; writeDiag = null; saveSt(); renderFn(); return;
     }
+    /* --- Phase 2: Listening actions --- */
+    if (cmd === 'listen') { stopTimer(); ST.mode = 'listen'; listenSub = parts[1] || 'dict'; if (!listenItem) listenItem = genListenItem(); listenRes = null; listenShowScript = false; saveSt(); renderFn(); scrollTo(0, 0); return; }
+    if (cmd === 'lsub') { stopTimer(); listenSub = parts[1] || 'dict'; listenRes = null; listenShowScript = false; lecPick = -1; renderFn(); return; }
+    if (cmd === 'lrate') { listenRate = parseFloat(parts[1]) || 0.95; renderFn(); return; }
+    if (cmd === 'lplay') {
+      const txt = listenSub === 'dict' ? (listenItem || (listenItem = genListenItem())).script : EAP_LECTURES[lecIdx % EAP_LECTURES.length].script;
+      speakUK(txt, listenRate); return;
+    }
+    if (cmd === 'lnext') { stopTimer(); listenItem = genListenItem(); listenRes = null; listenShowScript = false; renderFn(); return; }
+    if (cmd === 'lscript') { listenShowScript = !listenShowScript; renderFn(); return; }
+    if (cmd === 'lcheck') {
+      if (!listenItem) return;
+      const inp = document.getElementById('eng-lans');
+      const got = inp ? inp.value.trim() : '';
+      const ok = got.length > 0 && listenItem.norm(got) === listenItem.norm(listenItem.ans);
+      if (!listenRes) { ST.solved++; if (ok) ST.right++; saveSt(); }
+      listenRes = { ok, got };
+      renderFn(); return;
+    }
+    if (cmd === 'lecnext') { stopTimer(); lecIdx = (lecIdx + 1) % EAP_LECTURES.length; lecPick = -1; listenShowScript = false; renderFn(); return; }
+    if (cmd === 'lecpick') {
+      if (lecPick >= 0) return;
+      lecPick = +parts[1];
+      const lec = EAP_LECTURES[lecIdx % EAP_LECTURES.length];
+      ST.solved++; if (lecPick === lec.a) ST.right++;
+      saveSt(); renderFn(); return;
+    }
+    /* --- Phase 2: Speaking actions --- */
+    if (cmd === 'speak') { stopTimer(); ST.mode = 'speak'; speakPart = parts[1] || 'p2'; speakShowExpr = false; saveSt(); renderFn(); scrollTo(0, 0); return; }
+    if (cmd === 'spart') { stopTimer(); speakPart = parts[1] || 'p2'; speakIdx = 0; speakShowExpr = false; speakTimer = null; renderFn(); return; }
+    if (cmd === 'snext') { stopTimer(); speakIdx++; speakShowExpr = false; speakTimer = null; renderFn(); return; }
+    if (cmd === 'sexpr') { speakShowExpr = !speakShowExpr; renderFn(); return; }
+    if (cmd === 'sqplay') { try { speakUK(decodeURIComponent(parts.slice(1).join(':')), 0.95); } catch (e) {} return; }
+    if (cmd === 'stmr') {
+      const mode = parts[1];
+      stopSpeakTimer();
+      if (mode === 'stop') { renderFn(); return; }
+      const phase = mode === 'speak' ? 'speak' : 'prep';
+      speakTimer = { phase, leftSec: phase === 'prep' ? 60 : 120, running: true, tid: null };
+      speakTimer.tid = setInterval(() => {
+        if (!speakTimer || !speakTimer.running) return;
+        speakTimer.leftSec = Math.max(0, speakTimer.leftSec - 1);
+        const el = document.getElementById('eng-stmr');
+        if (el) el.textContent = `⏱ ${speakTimer.phase === 'prep' ? '준비 1분' : '말하기 2분'} · ${fmtT(speakTimer.leftSec)}`;
+        if (speakTimer.leftSec <= 0) {
+          if (speakTimer.phase === 'prep') { speakTimer.phase = 'speak'; speakTimer.leftSec = 120; }
+          else stopSpeakTimer();
+        }
+      }, 1000);
+      renderFn(); return;
+    }
+    if (cmd === 'srec') {
+      if (recState.recording) { stopRecClean(); renderFn(); return; }
+      recState.err = '';
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+        recState.err = '이 브라우저에서는 마이크 녹음을 지원하지 않아요 (Chrome/Edge/Safari 최신 버전에서 가능해요).';
+        renderFn(); return;
+      }
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
+        if (recState.url) { try { URL.revokeObjectURL(recState.url); } catch (e) {} recState.url = ''; }
+        const mr = new MediaRecorder(stream);
+        recState.chunks = [];
+        recState.stream = stream;
+        recState.mr = mr;
+        recState.recording = true;
+        mr.ondataavailable = ev => { if (ev.data && ev.data.size) recState.chunks.push(ev.data); };
+        mr.onstop = () => {
+          try {
+            const blob = new Blob(recState.chunks, { type: mr.mimeType || 'audio/webm' });
+            recState.url = URL.createObjectURL(blob);
+          } catch (e) {}
+          recState.recording = false;
+          renderFn();
+        };
+        mr.start();
+        renderFn();
+      }).catch(() => {
+        recState.err = '마이크 권한이 거부됐거나 마이크를 찾을 수 없어요. 브라우저 주소창에서 마이크 권한을 허용해 주세요.';
+        recState.recording = false;
+        renderFn();
+      });
+      return;
+    }
   }
 
   function onInput(ta) {
@@ -24179,5 +24549,5 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (bar) bar.style.width = Math.min(100, Math.round((wc / w.minWords) * 100)) + '%';
   }
 
-  window.ENG_MOD = { view, act, onInput, stopTimer, analyzeWriting, EAP_DRILLS, READING_PASSAGES, WRITING_PROMPTS };
+  window.ENG_MOD = { view, act, onInput, stopTimer, analyzeWriting, genListenItem, EAP_DRILLS, READING_PASSAGES, WRITING_PROMPTS, EAP_LECTURES, SPEAK_BANK };
 })();
