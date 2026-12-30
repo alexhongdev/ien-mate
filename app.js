@@ -3635,6 +3635,7 @@ function mxNav(M, k) {
   return `<div class="mx-nav" aria-label="문항 빠른 이동"><span class="sm mu" id="mx-prog" style="margin-right:4px">${showDone ? `응답 ${doneN}/${L.length}` : `총 ${L.length}문제`}</span>${L.map((_, i) => `<button type="button" class="mx-nb${isDone(i) ? ' done' : ''}${M.flags?.[k + '.' + (i + 1)] ? ' flg' : ''}" data-a="mxqgo" data-v="${k}|${i + 1}">${i + 1}</button>`).join('')}</div>`;
 }
 function mxView() {
+  if (window.ENG_MOD?.isMockActive?.()) return window.ENG_MOD.mockView();
   if (tq) return tqView(); if (tf) return tfView(); if (cz) return czView(); const M = S.mx; if (!M || M.off) return mxList(); if (M.st === 'end') return mxEnd();
   const L = mxSec(M), i = Math.min(M.tab, L.length - 1), mk = M.st === 'mark', nx = i < L.length - 1;
   const tabs = id => L.length < 2 ? '' : `<div class="row" role="group" aria-label="시험지 부분"${id ? '' : ' style="margin-top:6px"'}>${L.map((x, j) => `<button class="chip" data-a="mxtab" data-v="${j}" aria-pressed="${i === j}">${j + 1}부 ${x.t} ${x.m}점</button>`).join('')}</div>`;
@@ -3662,6 +3663,7 @@ function mxList() {
   <div><p style="font-size:22px;font-weight:600">${mxTot(P)}점 · ${hm(P.lim)}</p>${P.shortfall?'<p>기준 배점 조합이 없어 표시된 실제 총점으로 채점해요.</p>':''}<ul class="lines">${L.map((x, i) => `<li><b>${L.length > 1 ? `${i + 1}부 ` : ''}${x.t} ${x.m}점</b> ${x.d} · 권장 ${mxPace(P,i)}</li>`).join('')}</ul></div>
   ${ok < us.length / 2 ? `<p class="sm">이 범위 ${us.length}단원 가운데 ${ok}단원을 통과했어요. 절반은 넘긴 다음에 보면 결과가 더 쓸모 있어요. 지금 봐도 돼요.</p>` : ''}<p class="sm mu">노트, 펜, 계산기를 준비하세요. 시험 중에도 시간은 계속 흘러요. 다른 메뉴로 나갈 때 종료를 확인하면 답안은 저장되지 않아요.</p>${mxHow(P)}<div><button class="b p" data-a="mxnew">시험 시작하기</button></div></div>${mxNote(s, r)}
   ${H.length ? `<div><h2>지난 결과</h2>${H.map(x => `<div class="tr ${x.s}" style="padding:7px 0;grid-template-columns:9em minmax(0,1fr) auto"><span class="sm">${String(x.d || day()).slice(5).replace('-', '/')} <span class="nm">${nmW(x.s)}</span><br><span class="mu">${mxRN(x.s, x.r)}${x.m2 && x.m2 !== 'std' ? ', ' + mxMN(x.m2).split(' ')[0] : x.h ? ', 절반' : ''}</span></span><span class="tk"><i style="width:${x.g / x.m * 100}%"></i></span><span class="sm">${+x.g}/${+x.m} · ${band(Math.round(x.g / x.m * 100))}</span></div>`).join('')}</div>` : ''}
+  ${window.ENG_MOD?.mockSection ? window.ENG_MOD.mockSection() : ''}
   <div class="gap"><h2>유형별 실전 연습</h2><div class="duo">${tfBox()}${czBox()}${mock()}${handBox()}${geoBox()}${tqBox()}</div></div></section>`;
 }
 /* ---------- 회독 화면, 최종 테스트, 다음 회독 줄이기 ----------
@@ -4188,7 +4190,7 @@ const FACT = {
    s 시작한 때, ep 잠근 기기의 알림 주소, um{분: 1} 다른 기기에서 공부한 때
    S.lh: 지난 잠금 {id, t 끝난 때, d, n, x, g, o, ok}. 진행은 1초마다 이 기기에, 1분마다 S에 저장한다.
    공부하는 화면이 앞에 있고 손을 움직일 때만 시간이 간다. 웹 화면이라 다른 앱은 못 막는다 */
-const LKV = { hub: 1, prep: 1, hand: 1, mx: 1, work: 1, wguide: 1, write: 1, words: 1, graphs: 1, paper: 1, sum: 1, units: 0, lock: 0, lkhome: 0, lkpaper: 1, lkquit: 0 }; // 잠근 동안 열 수 있는 화면. 1이면 시간이 간다
+const LKV = { hub: 1, prep: 1, hand: 1, mx: 1, eng: 1, work: 1, wguide: 1, write: 1, words: 1, graphs: 1, paper: 1, sum: 1, units: 0, lock: 0, lkhome: 0, lkpaper: 1, lkquit: 0 }; // 잠근 동안 열 수 있는 화면. 1이면 시간이 간다
 const LKS = '오늘 공부를 여기서 포기합니다', LKG = 10, LKW = 60, ALM = 3, ALN = 3; // ALM 허용 앱을 한 번에 쓰는 분, ALN 잠금마다 쓸 수 있는 횟수
 let lkPh = 0, lkn = 25, act = Date.now(), lkm = null, lkq = 0, lke = null, wl = null;
 /* 오늘 분량을 끝내면 시간이 남아도 풀린다(S.lf가 0이면 끔). 저절로 잠긴 것은 약속한 칸, 직접 잠근 것은 오늘 순서가 기준이다.
@@ -4546,7 +4548,7 @@ const DEVACT = {
     try { save(); } catch (e) { console.error('devrep save:', e); }
     repSub = 'all'; repPt = -1; go('report');
   },
-  devrst() { for (const k of ['oreumak-dev', 'oreumak-wr-dev', 'ienpo-dev', 'ienlock-dev']) try { localStorage.removeItem(k); } catch (e) {} try { sessionStorage.removeItem('oreumak-re'); sessionStorage.setItem('oreumak-top', '1'); history.scrollRestoration = 'manual'; } catch (e) {} brkClear(); document.body.classList.remove('rdy'); scrollTo(0, 0); location.reload(); },
+  devrst() { for (const k of ['oreumak-dev', 'oreumak-wr-dev', 'ienpo-dev', 'ienlock-dev', 'oreumak-pl-dev', 'oreumak-eng-dev']) try { localStorage.removeItem(k); } catch (e) {} try { sessionStorage.removeItem('oreumak-re'); sessionStorage.setItem('oreumak-top', '1'); history.scrollRestoration = 'manual'; } catch (e) {} brkClear(); document.body.classList.remove('rdy'); scrollTo(0, 0); location.reload(); },
   devfix(v) {
     if (devOn) return;
     if (v === 'bak') {
@@ -5332,7 +5334,7 @@ function render() {
 }
 // 탭에 없는 화면은 어느 탭에서 왔는지 기억했다가 왼쪽 위의 뒤로 단추로 돌아간다
 const BKD = { hub: 'units', setup: 'goal', sum: 'review', report: 'goal' }, bkv = {}, backB = x => { const b = `<button class="b s q bk" data-a="go" data-v="${bkv[view] || BKD[view] || 'today'}">뒤로</button>`; return x ? b : `<div class="mxh">${b}</div>`; };
-const go = v => { if (v === 'ratio') v = 'goal'; if (v !== 'eng' && window.ENG_MOD) window.ENG_MOD.stopTimer(); knS = null; if (!TABS[v] && TABS[view] && !ses) bkv[v] = view; if (v !== 'today') fv.tip = ''; if (v !== 'mx') { tf = cz = null; } if (v !== 'fm') { fv.said = fv.rs = fv.tt = ''; } if (v === 'write' && !ES().length) v = 'today'; sdr = null; wxA = 0; wxSaid = ''; wxB = null; smsg = ''; view = v; ses = null; ask = wrO = wrA = 0; wrU = null; if (location.hash !== '#' + v) try { history.replaceState(null, '', '#' + v); } catch (e) {} render(); scrollTo(0, 0); };
+const go = v => { if (v === 'ratio') v = 'goal'; if (v !== 'eng' && v !== 'mx' && window.ENG_MOD) window.ENG_MOD.resetActive(); else if (v !== 'eng' && window.ENG_MOD && !window.ENG_MOD.isMockActive?.()) window.ENG_MOD.stopTimer(); knS = null; if (!TABS[v] && TABS[view] && !ses) bkv[v] = view; if (v !== 'today') fv.tip = ''; if (v !== 'mx') { tf = cz = null; } if (v !== 'fm') { fv.said = fv.rs = fv.tt = ''; } if (v === 'write' && !ES().length) v = 'today'; sdr = null; wxA = 0; wxSaid = ''; wxB = null; smsg = ''; view = v; ses = null; ask = wrO = wrA = 0; wrU = null; if (location.hash !== '#' + v) try { history.replaceState(null, '', '#' + v); } catch (e) {} render(); scrollTo(0, 0); };
 const ACT = {
   ptab() { ptOpen(); }, refr() { refr(); },
   rep_sub(v) { repSub = v; repPt = -1; render(); scrollTo(0, 0); },
@@ -5370,6 +5372,7 @@ const ACT = {
   eng: v => window.ENG_MOD && window.ENG_MOD.act(v, render),
   enghome: () => { if (window.ENG_MOD) { window.ENG_MOD.resetActive(); render(); scrollTo(0, 0); } },
   enggoal: () => { view = 'eng'; if (window.ENG_MOD) window.ENG_MOD.act('goal', render); else render(); },
+  engmxback: () => { if (window.ENG_MOD) window.ENG_MOD.resetActive(); view = 'mx'; render(); scrollTo(0, 0); },
   base() { S.cfg.base = S.cfg.base ? 0 : 1; lapB('mb'); replan(); save(); if (view === 'units') go('today'); else render(); },
   ebase() { S.cfg.ebase = eb() ? 0 : 1; lapB('eb'); replan(); save(); if (view === 'units') go('today'); else { render(); app.querySelector('[data-a=ebase]')?.focus({ preventScroll: true }); } },
   gbase(v) { S.cfg.gb = { ...S.cfg.gb, [v]: bOn(v) ? 0 : 1 }; lapB('gb'); replan(); save(); if (view === 'units') go('today'); else { render(); app.querySelector(`[data-a=gbase][data-v=${v}]`)?.focus({ preventScroll: true }); } },
@@ -5478,7 +5481,7 @@ const ACT = {
   deg(v) { S.cfg.deg = v; replan(); save(); const y = scrollY; render(); scrollTo(0, y); if (!matchMedia?.('(pointer:coarse)').matches) document.getElementById('dg')?.focus({ preventScroll: true }); }
 };
 // 풀던 문제를 두고 나갈 때 한 번 물어본다. 답한 것이 하나도 없으면 잃을 것이 없으니 묻지 않는다
-const LVA = { quit: 1, go: 1, home: 1, subgo: 1, wgo: 1, wback: 1, unit: 1, lkask: 1, pquit: 1, hlist: 1, hquit: 1, mxback: 1, enghome: 1 };
+const LVA = { quit: 1, go: 1, home: 1, subgo: 1, wgo: 1, wback: 1, unit: 1, lkask: 1, pquit: 1, hlist: 1, hquit: 1, mxback: 1, enghome: 1, engmxback: 1 };
 // 손으로 푸는 문제: 풀기, 채점, 놓친 부분 다시 쓰기 중에는 늘 묻고, 나가면 정말 그만둔다
 const hvOn = () => view === 'hand' && !ses && (hr ? hr.i < hr.ks.length : !!S.hv && !S.hv.off && S.hv.st !== 'end');
 const wrOn = () => view === 'write' && !ses && !!wr.id && (!!penRun || !!wrDirty);
@@ -5491,7 +5494,8 @@ function lvMsg(act) {
     : S.hv.st === 'mark' ? ['채점하던 중이에요', '지금 그만두면 매긴 점수가 남지 않고, 이어서 채점할 수도 없어요.', '그래도 그만둘까요?', '그만둘게요']
     : ['시험형 문제를 풀던 중이에요', '지금 그만두면 이어서 풀 수 없고, 잰 시간도 사라져요. 다음에는 처음부터 다시 풀어요.', '그래도 그만둘까요?', '그만둘게요'];
   if (wrOn()) return act === 'lkask' ? null : ['글을 쓰던 중이에요', '지금 나가면 작성 흐름과 타이머가 멈춰요. 여기까지 쓴 글은 기기에 자동 저장돼요.', '그래도 나갈까요?', '나갈게요'];
-  if (view === 'eng' && !ses && window.ENG_MOD?.leaveMsg) { const em = window.ENG_MOD.leaveMsg(act); if (em) return em; }
+  /* === ENG_MX_AUDIT_V1 === */
+  if ((view === 'eng' || view === 'mx') && !ses && window.ENG_MOD?.leaveMsg) { const em = window.ENG_MOD.leaveMsg(act); if (em) return em; }
   if (!ses) return pz && !pz.post && view === 'prep' && Object.keys(pz.got).length ? ['예습을 여기서 멈출까요?', '찍어 둔 답은 사라지고 다음에는 처음부터 다시 해요. 적어 둔 질문은 남아 있어요.'] : null;
   if (ses.step === 'end' || ses.step === 'read') return null;
   const typed = !!document.getElementById('ans')?.value.trim(), n = ses.i + (ses.done ? 1 : 0);
@@ -5507,7 +5511,7 @@ function lvMsg(act) {
 function lvAsk(yes, no, act) { // 물어볼 것이 없으면 바로 나간다
   if (document.getElementById('lvp')) return; if (ses && ses.k === 'fc' && ses.step === 'fc' && act !== 'lkask') return fcLeave(yes, no); const m = lvMsg(act); if (!m) return yes(); if (hvOn() || mxOn() && act !== 'mxsub' && act !== 'lkask' && act !== 'mxback') { const f = yes; yes = () => { hvEnd(); f(); }; }
   if (wrOn() && act !== 'lkask' && act !== 'penReset') { const f = yes; yes = () => { penStop(); if (wr.id && txt[wr.id]) { wrLocal(); wrPush(wr.id); } wrDirty = 0; f(); }; }
-  if (view === 'eng' && !ses && window.ENG_MOD?.leaveMsg?.(act)) { const f = yes; yes = () => { window.ENG_MOD.resetActive(); f(); }; }
+  if ((view === 'eng' || view === 'mx') && !ses && window.ENG_MOD?.leaveMsg?.(act)) { const f = yes; yes = () => { window.ENG_MOD.resetActive(); f(); }; }
   const was = document.activeElement;
   document.body.insertAdjacentHTML('beforeend', `<div id="lvp" class="lvp" role="alertdialog" aria-modal="true" aria-labelledby="lvh" aria-describedby="lvt"><div><h2 id="lvh">${m[0]}</h2><p id="lvt">${m[1]}</p>${m[2] === '' ? '' : `<p><b>${m[2] || '그래도 나갈까요?'}</b></p>`}<div class="row"><button class="b p" id="lvn">아니요, 계속할게요</button><button class="b" id="lvy">네, ${m[3] || '나갈게요'}</button></div></div></div>`);
   app.inert = true; const e = document.getElementById('lvp'), end = f => { e.remove(); app.inert = !!document.getElementById('lkp'); f && f(); };

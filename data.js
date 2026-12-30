@@ -23281,7 +23281,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
 
 })();
 ;
-/* === ENG_PHASE7_V1: EAP & IELTS Complete + Leave Guard + Tab-Close Reset + Harvard Builder + Phrasebank + Daily Quest === */
+/* === ENG_AUDIT_V1: EAP & IELTS Complete + Leave Guard + Tab-Close Reset + Harvard Builder + Phrasebank + Daily Quest === */
 (function () {
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -24307,12 +24307,12 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   let fullMock = null; // { kind: 'full4'|'eapmock'|'sec_lr', stage: 0..N, leftSec, tid, data, ans, end, report }
   function stopFullMockTimer() { if (fullMock && fullMock.tid) { clearInterval(fullMock.tid); fullMock.tid = null; } }
   function revPending() {
-    if (!ST.revLock) return null;
+    if (isDev()) return null;
     const wn = (ST.wrong || []).length;
-    if (wn > 0) return { reason: `밀린 영어 오답 ${wn}개를 먼저 풀어야 다음 학습이 열려요.`, btn: `오답 ${wn}개 먼저 풀기`, act: 'wrong' };
+    if (wn > 0) return { reason: `밀린 영어 오답 ${wn}개를 먼저 풀어야 학습·모의시험이 열려요. (Harvard·표현·사전·계산기·에세이 빌더는 언제든 사용 가능)`, btn: `오답 ${wn}개 먼저 풀기`, act: 'wrong' };
     const needAwl = Math.min(5, ST.awlGoal || 15);
     const doneAwl = (ST.awlToday && ST.awlToday.d === todayStr()) ? (ST.awlToday.n || 0) : 0;
-    if (doneAwl < needAwl) return { reason: `오늘 AWL 단어 ${doneAwl}/${needAwl}개를 먼저 외워야 다음 학습이 열려요.`, btn: `AWL 단어 먼저 보기 (${doneAwl}/${needAwl})`, act: 'awl:card' };
+    if (doneAwl < needAwl) return { reason: `오늘 AWL 단어 ${doneAwl}/${needAwl}개를 먼저 봐야 학습·모의시험이 열려요. (Harvard·표현·사전·계산기·에세이 빌더는 언제든 사용 가능)`, btn: `AWL 단어 먼저 보기 (${doneAwl}/${needAwl})`, act: 'awl:card' };
     return null;
   }
   function pushMockHist(entry) {
@@ -24666,7 +24666,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
           <button type="button" class="b s" data-a="eng" data-v="goal">목표 설정</button>
         </div>
         <div class="eng-daily">
-          <div class="hd2"><span class="sm"><b>📅 오늘의 영어 5분 루틴 (${(ST.daily?.q1 ? 1 : 0) + (ST.daily?.q2 ? 1 : 0) + (ST.daily?.q3 ? 1 : 0)}/3)</b></span><button type="button" class="chip" data-a="eng" data-v="revlock" aria-pressed="${!!ST.revLock}">${ST.revLock ? '🔒 강제 복습 ON' : '🔓 강제 복습 OFF'}</button></div>
+          <div class="hd2"><span class="sm"><b>📅 오늘의 영어 5분 루틴 (${(ST.daily?.q1 ? 1 : 0) + (ST.daily?.q2 ? 1 : 0) + (ST.daily?.q3 ? 1 : 0)}/3)</b></span><span class="sm mu">${isDev() ? 'DEV 모드 · 복습 잠금 해제' : (revPending() ? '🔒 강제 복습 대기 중' : '✓ 오늘 복습 완료')}</span></div>
           <div class="row" style="gap:8px;margin-top:6px">
             <span class="eng-qchip ${ST.daily?.q1 ? 'done' : ''}">${ST.daily?.q1 ? '✓' : '○'} EAP·AWL 1회</span>
             <span class="eng-qchip ${ST.daily?.q2 ? 'done' : ''}">${ST.daily?.q2 ? '✓' : '○'} 독해·듣기 1회</span>
@@ -24680,10 +24680,10 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         <div class="hd2"><h2>실전 모의 · 표절 체커 · 오답 노트</h2><span class="sm mu">10분 통합 테스트 · 무료 유사도 검사 · 틀린 문제 집중 복습</span></div>
         <div class="eng-grid">
           <div class="eng-card">
-            <div class="hd2"><span class="eng-tag ielts">실전 모의센터</span><span class="sm mu">${(ST.mockHist || []).length ? `최근 ${esc(ST.mockHist[0].score)}` : '4영역 · EAP · 10분'}</span></div>
-            <h3>영어 실전 모의시험 센터 (4종)</h3>
-            <p class="sm mu">IELTS 풀 4영역(L·R·W·S 공식 성적표), NCUK EAP 내신 종합, L+R 집중, 10분 미니 모의까지 한 곳에서 응시</p>
-            <button type="button" class="b p" data-a="eng" data-v="mockhub">모의시험 센터 열기</button>
+            <div class="hd2"><span class="eng-tag ielts">모의고사 탭 통합</span><span class="sm mu">${(ST.mockHist || []).length ? `최근 ${esc(ST.mockHist[0].score)}` : '4영역 · EAP · 10분'}</span></div>
+            <h3>영어 실전 모의시험 (4종)</h3>
+            <p class="sm mu">IELTS 풀 4영역 · NCUK EAP 종합 · L+R 집중 · 10분 미니 모의시험은 상단 <b>모의고사 탭</b>으로 통합됐어요</p>
+            <button type="button" class="b p" data-a="go" data-v="mx">모의고사 탭에서 보기 →</button>
           </div>
           <div class="eng-card">
             <div class="hd2"><span class="eng-tag eap">Turnitin 대비</span><span class="sm mu">유사도 % 계산</span></div>
@@ -25336,7 +25336,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (fullMock.end && fullMock.report) {
       const rp = fullMock.report;
       return `<section class="w gap eng-wrap">
-        <div class="hd2"><button type="button" class="b s" data-a="eng" data-v="mockhub">← 모의시험 센터</button><span class="sm mu">성적표</span></div>
+        <div class="hd2"><button type="button" class="b s" data-a="engmxback">← 모의고사 목록</button><span class="sm mu">성적표</span></div>
         <div class="eng-card gap">
           <span class="eng-tag ielts">공식 형식 성적표</span>
           <h2>${esc(rp.title)}</h2>
@@ -25365,7 +25365,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
             </div>
           `}
           <div class="row" style="gap:8px">
-            <button type="button" class="b p" data-a="eng" data-v="mockhub">모의시험 센터로</button>
+            <button type="button" class="b p" data-a="engmxback">모의고사 목록으로</button>
             <button type="button" class="b" data-a="eng" data-v="home">영어 홈으로</button>
           </div>
         </div>
@@ -25432,7 +25432,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     }
     return `<section class="w gap eng-wrap">
       <div class="hd2">
-        <button type="button" class="b s" data-a="enghome">← 그만하기</button>
+        <button type="button" class="b s" data-a="engmxback">← 그만하기</button>
         <span class="sm"><b>${esc(stg.name)}</b> (${fullMock.stage + 1}/${fullMock.stages.length}) · <b id="eng-fmtmr">⏱ ${fmtT(fullMock.leftSec)}</b></span>
       </div>
       <div class="eng-card gap">
@@ -25641,7 +25641,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
 
   function act(v, renderFn) {
     const parts = String(v || '').split(':'), cmd = parts[0];
-    if (['drill', 'read', 'listen', 'mock', 'mockhub', 'fmstart'].includes(cmd) && revPending()) {
+    if (['drill', 'read', 'listen', 'speak', 'write', 'para_sim', 'mock', 'fmstart'].includes(cmd) && revPending()) {
       setMode('home'); renderFn(); scrollTo(0, 0); return;
     }
     if (cmd === 'home') { stopTimer(); setMode('home'); writeDiag = null; writeShowModel = false; saveSt(); renderFn(); scrollTo(0, 0); return; }
@@ -25821,6 +25821,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       const ok = !!awlQuiz.opts[awlQuiz.pick]?.r;
       ST.solved++; if (ok) { ST.right++; ST.awlOk[awlQuiz.target.w] = 1; }
       else addWrong({ key: 'awl:' + awlQuiz.target.w, cat: 'AWL 어휘', q: `Which academic synonym best matches <mark>${esc(awlQuiz.target.w)}</mark>?`, ko: `“${awlQuiz.target.ex}”`, opts: awlQuiz.opts, why: `${awlQuiz.target.w} = ${awlQuiz.target.ko} (${awlQuiz.target.syn})` });
+      const td = todayStr(); if (!ST.awlToday || ST.awlToday.d !== td) ST.awlToday = { d: td, n: 0 }; ST.awlToday.n++;
       markDaily('q1'); saveSt(); renderFn(); return;
     }
     if (cmd === 'aqnext') { awlQuiz = mkAwlQuiz(); renderFn(); return; }
@@ -25988,5 +25989,55 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (bar) bar.style.width = Math.min(100, Math.round((wc / w.minWords) * 100)) + '%';
   }
 
-  window.ENG_MOD = { view, act, onInput, stopTimer, leaveMsg, resetActive, setGoal, goalCard, goalInline, setupRows, goalControls, trackRow, calcBand, buildOutlineText, analyzeWriting, checkParaphrase, buildHarvard, genListenItem, EAP_DRILLS, READING_PASSAGES, WRITING_PROMPTS, EAP_LECTURES, SPEAK_BANK, AWL_WORDS, PARA_SOURCES, PHRASE_BANK, EAP_GRADES, IELTS_BANDS, oxfordUrl, revPending };
+  function isMockActive() {
+    return (curMode === 'fullmock' && !!fullMock) || (curMode === 'mock' && !!mockSes);
+  }
+  function mockView() {
+    if (curMode === 'fullmock' && fullMock) return renderFullMock();
+    if (curMode === 'mock' && mockSes) return renderMock().replace('data-a="enghome">← 영어 홈<', 'data-a="engmxback">← 모의고사 목록<');
+    return '';
+  }
+  function mockSection() {
+    ST = loadSt();
+    const hist = ST.mockHist || [];
+    const lk = revPending();
+    return `<div class="gap" style="margin-top:8px">
+      <div class="hd2"><h2>영어 실전 모의시험 (EAP · IELTS)</h2><span class="sm mu">4영역 풀 모의 · EAP 내신 · L+R 집중 · 10분 미니</span></div>
+      ${lk ? `<div class="eng-lockbar"><div><span class="eng-tag ielts">🔒 영어 강제 복습 대기 중</span> <b>${esc(lk.reason)}</b></div><button type="button" class="b s p" data-a="go" data-v="eng">영어 탭에서 복습 먼저 하기 →</button></div>` : ''}
+      <div class="eng-grid">
+        <div class="eng-card">
+          <div class="hd2"><span class="eng-tag ielts">IELTS 풀 4영역</span><span class="sm mu">L·R·W·S · 약 34분</span></div>
+          <h3>IELTS 4영역 실전 모의시험</h3>
+          <p class="sm mu">1교시 Listening → 2교시 Reading → 3교시 Writing → 4교시 Speaking 순서로 보고 공식 4영역 Band 성적표 발급</p>
+          <button type="button" class="b p" data-a="eng" data-v="fmstart:full4"${lk ? ' disabled' : ''}>4영역 풀 모의 시작</button>
+        </div>
+        <div class="eng-card">
+          <div class="hd2"><span class="eng-tag eap">NCUK EAP 내신</span><span class="sm mu">2교시 · 약 16분</span></div>
+          <h3>NCUK EAP 내신 종합 모의시험</h3>
+          <p class="sm mu">Part 1 학술 어조·Harvard 인용·패러프레이징 9문항(60%) + Part 2 EAP 미니 에세이(40%) → 백분율 및 A*~U 등급 산출</p>
+          <button type="button" class="b p" data-a="eng" data-v="fmstart:eapmock"${lk ? ' disabled' : ''}>EAP 종합 모의 시작</button>
+        </div>
+        <div class="eng-card">
+          <div class="hd2"><span class="eng-tag ielts">L + R 집중</span><span class="sm mu">2교시 · 12분</span></div>
+          <h3>Listening + Reading 집중 모의</h3>
+          <p class="sm mu">영국식 받아쓰기·강의 이해 4문항 + IELTS Academic Reading 5문항을 연속으로 풀고 L/R 예상 Band 확인</p>
+          <button type="button" class="b p" data-a="eng" data-v="fmstart:sec_lr"${lk ? ' disabled' : ''}>L+R 집중 모의 시작</button>
+        </div>
+        <div class="eng-card">
+          <div class="hd2"><span class="eng-tag eap">빠른 믹스</span><span class="sm mu">${ST.mockBest != null ? `최고 ${ST.mockBest}%` : '8문제 · 10분'}</span></div>
+          <h3>10분 통합 미니 모의시험</h3>
+          <p class="sm mu">EAP + Reading + AWL + Listening 핵심 8문제를 빠르게 한 세트로 점검</p>
+          <button type="button" class="b" data-a="eng" data-v="mock:start"${lk ? ' disabled' : ''}>10분 미니 모의 시작</button>
+        </div>
+      </div>
+      ${hist.length ? `<div class="eng-card gap">
+        <h3>최근 영어 모의시험 성적 기록 (${hist.length}회)</h3>
+        <div class="gap" style="gap:6px">
+          ${hist.map(h => `<div class="hd2" style="padding:6px 0;border-bottom:1px solid var(--ln,rgba(128,128,128,.16))"><span class="sm"><b>${esc(h.type)}</b> · ${esc(h.d)}</span><span class="sm"><b>${esc(h.score)}</b> <span class="mu">(${esc(h.detail)})</span></span></div>`).join('')}
+        </div>
+      </div>` : ''}
+    </div>`;
+  }
+
+  window.ENG_MOD = { view, act, onInput, stopTimer, leaveMsg, resetActive, isMockActive, mockView, mockSection, setGoal, goalCard, goalInline, setupRows, goalControls, trackRow, calcBand, buildOutlineText, analyzeWriting, checkParaphrase, buildHarvard, genListenItem, EAP_DRILLS, READING_PASSAGES, WRITING_PROMPTS, EAP_LECTURES, SPEAK_BANK, AWL_WORDS, PARA_SOURCES, PHRASE_BANK, EAP_GRADES, IELTS_BANDS, oxfordUrl, revPending };
 })();
