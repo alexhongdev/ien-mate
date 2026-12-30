@@ -3732,7 +3732,7 @@ document.addEventListener('click', e => {
 });
 const DEV_PRE = [['IM·경제·경영', ['math', 'econ', 'biz']], ['TM·FM·화학', ['tech', 'fm', 'chem']], ['TM·화학·생물', ['tech', 'chem', 'bio']], ['IM·화학·생물', ['math', 'chem', 'bio']]];
 const devNm = s => ({ math: 'IM', tech: 'TM', fm: 'FM' }[s] || SUBJECTS[s].ko.replace(/\(.*/, ''));
-const devBar = () => !devOn ? '' : `<div id="devbar" style="background:#1d2b4f;color:#fff;padding:calc(8px + var(--nt)) 12px 8px;font-size:13px;position:sticky;top:0;z-index:11;border-bottom:2px solid #f59e0b"><div class="w" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>DEV 모드 · 내 공부 기록 보호 중</b><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="b s" style="padding:4px 10px;font-size:12px;background:#ffd93b;color:#1d2b4f;border-color:#ffd93b;font-weight:700" data-a="devrep">성장 리포트 예시</button><button type="button" class="b s" style="padding:4px 10px;font-size:12px" data-a="devtog">${devOpen ? '도구 닫기' : '도구 열기'}</button><button type="button" class="b s" style="padding:4px 10px;font-size:12px;background:#ef4444;color:#fff;border:0" data-a="devoff">내 공부로 돌아가기</button></div></div>${!devOpen ? '' : `<div class="w" style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.2);display:grid;gap:8px"><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span style="opacity:.8">과목 프리셋:</span>${DEV_PRE.map(([t, a]) => `<button type="button" class="b s" style="padding:4px 8px;font-size:12px" data-a="devsub" data-v="${a.join(',')}">${t}</button>`).join('')}</div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span style="opacity:.8">개별 과목(3개):</span>${ALLS.map(s => `<button type="button" class="b s" style="padding:4px 8px;font-size:12px;${SK.includes(s) ? 'background:#f59e0b;color:#111;border-color:#f59e0b' : ''}" data-a="devpick" data-v="${s}">${devNm(s)}</button>`).join('')}</div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span style="opacity:.8">빠른 테스트:</span><button type="button" class="b s" style="padding:4px 8px;font-size:12px" data-a="devbrk" data-v="0">쉬는 시간 10초(팝업)</button><button type="button" class="b s" style="padding:4px 8px;font-size:12px" data-a="devbrk" data-v="1">단원 휴식 10초</button><button type="button" class="b s" style="padding:4px 8px;font-size:12px" data-a="devbrk" data-v="off">쉬는 시간 끄기</button><button type="button" class="b s" style="padding:4px 8px;font-size:12px" data-a="devrst">테스트 기록 초기화</button></div><div style="font-size:12px;opacity:.85">화면: ${esc(view)} · 과목: ${SK.join(', ')} · 알림: ${ntOn() ? '켜짐' : '꺼짐'} · 푸시서버: ${PU ? '연결됨' : '없음'}</div></div>`}</div>`;
+const devBar = () => !devOn ? '' : `<div id="devbar" style="background:#1d2b4f;color:#fff;padding:calc(8px + var(--nt)) 12px 8px;font-size:13px;position:sticky;top:0;z-index:11;border-bottom:2px solid #f59e0b;touch-action:manipulation"><div class="w" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>DEV 모드 · 내 공부 기록 보호 중</b><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="b s" style="padding:4px 10px;font-size:12px;background:#ffd93b;color:#1d2b4f;border-color:#ffd93b;font-weight:700" data-a="devrep">성장 리포트 예시</button><button type="button" class="b s" style="padding:4px 10px;font-size:12px" data-a="devtog">${devOpen ? '도구 닫기' : '도구 열기'}</button><button type="button" class="b s" style="padding:4px 10px;font-size:12px;background:#ef4444;color:#fff;border:0" data-a="devoff">내 공부로 돌아가기</button></div></div>${!devOpen ? '' : `<div class="w" style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.2);display:grid;gap:8px"><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span style="opacity:.8">과목 프리셋:</span>${DEV_PRE.map(([t, a]) => `<button type="button" class="b s" style="padding:4px 8px;font-size:12px" data-a="devsub" data-v="${a.join(',')}">${t}</button>`).join('')}</div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span style="opacity:.8">개별 과목(3개):</span>${ALLS.map(s => `<button type="button" class="b s" style="padding:4px 8px;font-size:12px;${SK.includes(s) ? 'background:#f59e0b;color:#111;border-color:#f59e0b' : ''}" data-a="devpick" data-v="${s}">${devNm(s)}</button>`).join('')}</div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span style="opacity:.8">빠른 테스트:</span><button type="button" class="b s" style="padding:4px 8px;font-size:12px" data-a="devbrk" data-v="0">쉬는 시간 10초(팝업)</button><button type="button" class="b s" style="padding:4px 8px;font-size:12px" data-a="devbrk" data-v="1">단원 휴식 10초</button><button type="button" class="b s" style="padding:4px 8px;font-size:12px" data-a="devbrk" data-v="off">쉬는 시간 끄기</button><button type="button" class="b s" style="padding:4px 8px;font-size:12px" data-a="devrst">테스트 기록 초기화</button></div><div style="font-size:12px;opacity:.85">화면: ${esc(view)} · 과목: ${SK.join(', ')} · 알림: ${ntOn() ? '켜짐' : '꺼짐'} · 푸시서버: ${PU ? '연결됨' : '없음'}</div></div>`}</div>`;
 const DEVACT = {
   devtog() { devOpen = devOpen ? 0 : 1; render(); },
   devoff() { for (const k of ['oreumak-dev-on', 'oreumak-dev', 'oreumak-wr-dev', 'ienpo-dev', 'ienlock-dev']) try { localStorage.removeItem(k); } catch (e) {} brkClear(); location.reload(); },
@@ -3758,8 +3758,9 @@ const DEVACT = {
     if (!unit || S.lk) lkPop(); else { if (!ses) { const u = UNITS[0]; if (u) ses = { k: 'learn', u: u.id, step: 'end', t0: T }; } render(); }
   },
   devrep() {
-    if (!S.cfg) { S.cfg = { subs: SK.slice(), cur: {}, tar: {}, adj: {}, ex: {}, deg: 'none', sem: 1 }; useSubs(); }
-    S.cfg.cur = S.cfg.cur || {}; S.cfg.tar = S.cfg.tar || {}; S.cfg.adj = S.cfg.adj || {}; S.cfg.ex = S.cfg.ex || {};
+    if (!S.cfg) { S.cfg = { subs: SK.slice(), cur: {}, tar: {}, adj: {}, ex: {}, deg: 'none', sem: 1, max: 8, lv0: 3, fix: 0, base: 0, ebase: 1, easy: 1, rng: 'all', gb: {} }; try { useSubs(); } catch (e) { console.error('devrep useSubs0:', e); } }
+    S.cfg.cur = S.cfg.cur || {}; S.cfg.tar = S.cfg.tar || {}; S.cfg.adj = S.cfg.adj || {}; S.cfg.ex = S.cfg.ex || {}; S.cfg.gb = S.cfg.gb || {};
+    if (!S.cfg.max) S.cfg.max = 8; if (!S.cfg.rng) S.cfg.rng = 'all'; if (!S.cfg.deg) S.cfg.deg = 'none';
     S.lk = null; lkm = null; S.mx = null; S.hv = null; devOpen = 0;
     S.born = day(-35);
     S.units = {}; S.stat = {}; S.cards = {}; S.hq = {}; S.wr = {};
@@ -3798,11 +3799,13 @@ const DEVACT = {
             S.cards['v:' + u.id + ':' + ti] = [day(strong ? 7 : 0), strong ? 3 : 0, strong ? 3 : 1];
           });
         }
-        // Graph SRS cards (for Social Sciences / Maths)
+        // Graph SRS cards (real key format: g:<graphKey>:<sceneIdx>)
         const gs = typeof ug === 'function' ? ug(u) : [];
         gs.slice(0, 2).forEach((gk, gi) => {
+          const gObj = GRAPHS[gk]; if (!gObj || !gObj.s?.length) return;
+          const scIdx = gObj.s.length > 1 ? 1 : 0;
           const strong = !(i < 2 && gi === 0);
-          S.cards['g:' + gk] = [day(strong ? 7 : 0), strong ? 3 : 0, strong ? 3 : 1];
+          S.cards['g:' + gk + ':' + scIdx] = [day(strong ? 7 : 0), strong ? 3 : 0, strong ? 3 : 1];
         });
       });
       // Mocks
@@ -3813,25 +3816,32 @@ const DEVACT = {
       S.tests.push({ d: day(-5), s, n: 10, r: Math.round(pf.mock[2] / 10) });
       // Sample Past Paper (실제 기출 1회)
       S.pp.push({ id: 'devpp-' + s, s, n: '2025 Past Paper 1 (예시)', d: day(-4), done: day(-4), qs: [{ n: '1', m: 20, g: Math.round(20 * pf.mock[2] / 100), u: U[0]?.id || '', c: '', ok: 1 }, { n: '2', m: 20, g: Math.round(20 * (pf.mock[2] - 4) / 100), u: U[1]?.id || '', c: '', ok: 0 }] });
-      // Hand-written exams
-      const hids = HQK().filter(id => HQ[id].s === s).slice(0, 2);
-      hids.forEach((id, hi) => {
-        const M = Math.max(1, hsum(HQ[id])), sc = Math.round(M * pf.hand[hi % pf.hand.length] / 100);
-        S.hq[id] = { n: 1, d: day(-15 + hi * 10), h: [[day(-15 + hi * 10), sc]] };
-        if (hi === 0 && HQ[id].p[0]?.c?.length) S.hl[id + '.0'] = { l: [0], due: day(1), s: 0 };
-      });
-      // Writing checklists
-      const ess = ESSAYS.filter(x => x.s === s).slice(0, 2);
-      ess.forEach((x, ei) => {
-        S.wr[x.id] = { d: day(-10 + ei * 5), p: 1, ck: ei ? [0, 1, 2, 3] : [0, 1, 2] };
-      });
+      // Hand-written exams (safe guard)
+      try {
+        const hids = HQK().filter(id => HQ[id] && HQ[id].s === s).slice(0, 2);
+        hids.forEach((id, hi) => {
+          const M = Math.max(1, hsum(HQ[id])), sc = Math.round(M * pf.hand[hi % pf.hand.length] / 100);
+          S.hq[id] = { n: 1, d: day(-15 + hi * 10), h: [[day(-15 + hi * 10), sc]] };
+          if (hi === 0 && HQ[id].p?.[0]?.c?.length) S.hl[id + '.0'] = { l: [0], due: day(1), s: 0 };
+        });
+      } catch (e) { console.error('devrep hq:', e); }
+      // Writing checklists (safe guard)
+      try {
+        const ess = (typeof ESSAYS !== 'undefined' ? ESSAYS : []).filter(x => x && x.s === s).slice(0, 2);
+        ess.forEach((x, ei) => {
+          S.wr[x.id] = { d: day(-10 + ei * 5), p: 1, ck: ei ? [0, 1, 2, 3] : [0, 1, 2] };
+        });
+      } catch (e) { console.error('devrep wr:', e); }
       // 5-week timeline snapshots
       snapDays.forEach((dd, si) => {
         const p = pf.curve[si];
         S.snaps.push({ d: day(dd), s, p, g: band(p), w: snapWhys[si] });
       });
     });
-    useSubs(); replan(); save(); repSub = 'all'; repPt = -1; go('report');
+    try { useSubs(); } catch (e) { console.error('devrep useSubs:', e); }
+    try { replan(); } catch (e) { console.error('devrep replan:', e); }
+    try { save(); } catch (e) { console.error('devrep save:', e); }
+    repSub = 'all'; repPt = -1; go('report');
   },
   devrst() { for (const k of ['oreumak-dev', 'oreumak-wr-dev', 'ienpo-dev', 'ienlock-dev']) try { localStorage.removeItem(k); } catch (e) {} location.reload(); }
 };
@@ -3986,12 +3996,13 @@ function repCalc(s) {
       if (step >= 2) { cOk++; vOk++; }
       else if (BY[uid]?.terms?.[+idx]) weakVocab.push({ en: BY[uid].terms[+idx][0], ko: BY[uid].terms[+idx][1], u: uid, step });
     } else if (k.startsWith('g:')) {
-      const gk = k.slice(2);
+      const gk = k.split(':')[1];
+      if (!gk) continue;
       const gus = gun(gk);
       if (!gus.some(u => u.s === s)) continue;
       cTot++; gTot++;
       if (step >= 2) { cOk++; gOk++; }
-      else if (GRAPHS[gk]) weakGraphs.push({ k: gk, t: GRAPHS[gk].t, step });
+      else if (GRAPHS[gk] && !weakGraphs.some(x => x.k === gk)) weakGraphs.push({ k: gk, t: GRAPHS[gk].t, step });
     } else if (k.startsWith('s:')) {
       const uid = k.slice(2);
       if (!uSet.has(uid)) continue;
@@ -4458,7 +4469,7 @@ const V = {
     <div class="gap"><h2>기억 상태</h2><p class="mu">칸이 찰수록 오래 기억하는 단원이에요. 약한 단원이 위에 있어요.</p><div>${mem.map(u => { const o = S.units[u.id], st = S.stat[u.id]; return `<div class="un ${u.s}" style="grid-template-columns:minmax(0,1fr) auto"><div><h3>${u.t}</h3><p class="sm mu"><span class="nm">${nmW(u.s)}</span> · ${o.ok ? '다음 복습 ' + whenT(o.rd || day()) : '아직 통과 전'}${st ? ` · 정답률 ${Math.round(st[1] / st[0] * 100)}%` : ''}</p><span class="mem" role="img" aria-label="기억 단계 ${o.ok ? (o.rs || 0) + 1 : 0} / 6">${STEP.map((_, i) => `<i class="${o.ok && i <= (o.rs || 0) ? 'on' : ''}"></i>`).join('')}</span></div><button class="b s" data-a="${o.ok ? 'rev' : 'unit'}" data-v="${u.id}">${o.ok ? '지금 떠올리기' : '다시 배우기'}</button></div>`; }).join('')}</div></div>
     <div class="sum sec"><h2>복습이 돌아오는 규칙</h2><p>기억하면 간격이 1일, 3일, 7일, 14일, 30일, 60일로 늘어나고, 잊으면 내일 다시 나와요. 막힌 핵심 질문은 1일, 3일, 7일 뒤에 다시 물어봐요. 단원 복습에서 두 번 연속 막히면 통과가 풀려서 처음부터 다시 배워요. 목표 탭에 시험 날짜를 넣으면 그 과목의 시험 뒤로 넘어갈 복습을 시험 전 며칠로 당겨 와요.</p></div></section>`;
   },
-  ...LKVIEW, lap: () => lapView(), aim: () => aimView(), hub: () => hubView(), fm: () => fmView(), lock: () => lockView(), write: () => wrView(), wguide: () => wgView(), paper: () => ppView(), work: () => wkView(), hand: () => handView(), mx: () => mxView(), prep: () => prepView(), how: () => howView(), sum: () => sumView(), rec: () => recView(), report: () => repView(),
+  ...LKVIEW, lap: () => lapView(), aim: () => aimView(), hub: () => hubView(), fm: () => fmView(), lock: () => lockView(), write: () => wrView(), wguide: () => wgView(), paper: () => ppView(), work: () => wkView(), hand: () => handView(), mx: () => mxView(), prep: () => prepView(), how: () => howView(), sum: () => sumView(), rec: () => recView(), report: () => { try { return repView(); } catch (e) { console.error('repView:', e); return `<section class="w gap" style="gap:16px">${backB()}<h1>성장 리포트</h1><p class="mu">리포트를 그리는 중 오류가 났어요: ${esc(e?.message || String(e))}</p></section>`; } },
   words() {
     const n = k => wordList(Object.assign({}, wd, { s: k, u: '', q: '' })).length, chip = (a, k, t, on) => `<button class="chip" data-a="${a}" data-v="${k}" aria-pressed="${on}">${t}</button>`;
     return `<section class="w gap" style="gap:24px"><div class="gap" style="gap:6px"><h1>단어</h1><p class="mu">Anki처럼 망각곡선에 맞춰 외워요. ‘다시’를 누르면 같은 세션에서 몇 장 뒤에 바로 다시 나와요.</p></div>
@@ -4672,7 +4683,7 @@ app.addEventListener('click', e => {
   // 가린 칸을 정확히 눌렀을 때만 보여 준다. 키보드로 누르면 detail이 0이다
   const pk = e.target.closest('[data-a=peek]'); if (pk) { const on = pk.classList.toggle('on'); pk.setAttribute('aria-expanded', on); if (on && canSay && pk.dataset.v) sayGo(pk.dataset.v); return; }
   if (!e.target.closest('button,a,input,label')) { const r = e.target.closest('.un.tap'), t = r && r.querySelector('button,input'); if (t) return t.click(); } // 단원은 줄 어디를 눌러도 열린다
-  const b = e.target.closest('[data-a]'); if (b && !b.disabled) { if (mxOn() && b.dataset.a === 'go' && b.dataset.v === 'mx') return; if (wrOn() && b.dataset.a === 'go' && b.dataset.v === 'write') return; const f = () => ACT[b.dataset.a](b.dataset.v, b); LVA[b.dataset.a] ? lvAsk(f, 0, b.dataset.a) : f(); } });
+  const b = e.target.closest('[data-a]'); if (b && !b.disabled) { if (mxOn() && b.dataset.a === 'go' && b.dataset.v === 'mx') return; if (wrOn() && b.dataset.a === 'go' && b.dataset.v === 'write') return; if (typeof ACT[b.dataset.a] !== 'function') return; const f = () => ACT[b.dataset.a](b.dataset.v, b); LVA[b.dataset.a] ? lvAsk(f, 0, b.dataset.a) : f(); } });
 app.addEventListener('change', e => {
   if (e.target.id === 'vrt') { if (/^\d\d:\d\d$/.test(e.target.value)) { vrSet({ t: e.target.value }); document.getElementById('vrt')?.focus({ preventScroll: true }); } return; }
   if (e.target.id === 'rdt') { if (/^\d\d:\d\d$/.test(e.target.value)) { S.rd = { ...S.rd, t: e.target.value }; save(); const y = scrollY; render(); scrollTo(0, y); document.getElementById('rdt')?.focus({ preventScroll: true }); } return; }
