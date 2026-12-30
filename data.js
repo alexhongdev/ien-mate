@@ -23281,7 +23281,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
 
 })();
 ;
-/* === ENG_MASTER_V3: EAP & IELTS Complete + Leave Guard + Tab-Close Reset + Harvard Builder + Phrasebank + Daily Quest === */
+/* === ENG_ULTIMATE_V4: EAP & IELTS Complete + Leave Guard + Tab-Close Reset + Harvard Builder + Phrasebank + Daily Quest === */
 (function () {
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -24697,7 +24697,8 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (diff <= 30) return { label: `D-${diff}`, tip: '핵심 집중 구간! EAP 드릴·Reading 근거 찾기·Writing 자동 진단을 매일 돌려 보세요.' };
     return { label: `D-${diff}`, tip: '기초 다지기 구간! AWL 60단어와 영국식 Listening 받아쓰기로 체력을 쌓아 두세요.' };
   }
-  let fullMock = null; // { kind: 'full4'|'eapmock'|'sec_lr', stage: 0..N, leftSec, tid, data, ans, end, report }
+  let fullMock = null;
+    stopVgTimer(); vgSes = null; // { kind: 'full4'|'eapmock'|'sec_lr', stage: 0..N, leftSec, tid, data, ans, end, report }
   function stopFullMockTimer() { if (fullMock && fullMock.tid) { clearInterval(fullMock.tid); fullMock.tid = null; } }
   function revPending() {
     if (isDev()) return null;
@@ -24733,20 +24734,27 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   }
 
   /* ---------- 3C. CEFR ADAPTIVE ENGINE & UNLIMITED PROCEDURAL GENERATORS (NO MEMORISATION!) ---------- */
+  const CEFR_LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
   function cefrProfile() {
     const g = ST.goal || {};
     const ic = g.ieltsCur, ec = g.eapCur;
     const band = ic && ic !== '?' ? parseFloat(ic) : null;
-    const eapMap = { 'U': 4.0, 'E': 4.5, 'D': 5.0, 'C': 5.5, 'B': 6.5, 'A': 7.5, 'A*': 8.0 };
+    const eapMap = { 'U': 3.0, 'E': 4.0, 'D': 5.0, 'C': 5.5, 'B': 6.5, 'A': 7.5, 'A*': 8.5 };
     const b = band != null && !isNaN(band) ? band : (ec && ec !== '?' && eapMap[ec] ? eapMap[ec] : null);
-    if (b == null) return { cefr: 'B2 (기본)', code: 'B2', rate: 0.92, recTag: 'B2', badge: '레벨 미정 · B2 기본 추천', tip: '목표 설정에서 현재 IELTS/EAP 점수를 입력하면 CEFR(A2~C2) 맞춤 속도·지문·어휘로 자동 조절돼요!' };
-    if (b <= 4.0) return { cefr: 'CEFR A2', code: 'A2', rate: 0.80, recTag: 'B1–B2', badge: 'CEFR A2 기초 다지기', tip: '듣기 속도를 0.80×로 자동 설정했어요. 기초 AWL 단어와 B1–B2 지문부터 정확도를 높여 보세요!' };
-    if (b <= 5.0) return { cefr: 'CEFR B1', code: 'B1', rate: 0.85, recTag: 'B1–B2', badge: 'CEFR B1 중급 도약', tip: '듣기 0.85× 추천! B1–B2 지문과 EAP 어조·인용 드릴로 감점 요소를 먼저 잡으세요.' };
-    if (b <= 6.5) return { cefr: 'CEFR B2', code: 'B2', rate: 0.95, recTag: 'B2–C1', badge: 'CEFR B2 대학 진학권', tip: '실전 속도(0.95×)에 맞춰 B2–C1 지문, 패러프레이징, Task 1·2 4영역 루브릭을 집중 훈련하세요.' };
-    return { cefr: 'CEFR C1–C2', code: 'C1', rate: 1.02, recTag: 'C1–C2', badge: 'CEFR C1–C2 고득점권', tip: '원어민 실전 속도(1.02×)! C1–C2 추론 지문·무제한 랜덤 지문·하프/풀타임 마라톤으로 Band 7.5+를 굳히세요.' };
+    if (b == null) return { cefr: 'CEFR B2 (기본)', code: 'B2', idx: 3, rate: 0.92, recTag: 'B2', badge: '레벨 미설정 · B2 기본', tip: '목표 설정에서 현재 IELTS/EAP 점수를 고르면 CEFR A1~C2 6단계 맞춤 난이도로 자동 조절돼요!' };
+    if (b <= 3.0) return { cefr: 'CEFR A1', code: 'A1', idx: 0, rate: 0.76, recTag: 'B1–B2', badge: 'CEFR A1 입문 기초', tip: '듣기 0.76× 천천히 모드! 기초 필수 어휘·기본 문장 구조(A1~A2)부터 차근차근 쌓아 보세요.' };
+    if (b <= 4.0) return { cefr: 'CEFR A2', code: 'A2', idx: 1, rate: 0.80, recTag: 'B1–B2', badge: 'CEFR A2 초급 완성', tip: '듣기 0.80× 자동 설정! A2 문법·필수 단어와 B1–B2 입문 독해로 기본기를 단단히 다지세요.' };
+    if (b <= 5.0) return { cefr: 'CEFR B1', code: 'B1', idx: 2, rate: 0.86, recTag: 'B1–B2', badge: 'CEFR B1 중급 도약', tip: '듣기 0.86× 추천! B1–B2 지문과 EAP 어조·인용 드릴로 감점 요소를 먼저 잡으세요.' };
+    if (b <= 6.5) return { cefr: 'CEFR B2', code: 'B2', idx: 3, rate: 0.95, recTag: 'B2–C1', badge: 'CEFR B2 대학 진학권', tip: '실전 속도(0.95×)에 맞춰 B2–C1 지문, 패러프레이징, 4영역 루브릭 쓰기를 집중 훈련하세요.' };
+    if (b <= 7.5) return { cefr: 'CEFR C1', code: 'C1', idx: 4, rate: 1.00, recTag: 'C1–C2', badge: 'CEFR C1 고급 학술권', tip: '원어민 실전 속도(1.00×)! C1 도치·가정법·추론 독해와 하프/풀타임 마라톤으로 Band 7.5+를 굳히세요.' };
+    return { cefr: 'CEFR C2', code: 'C2', idx: 5, rate: 1.05, recTag: 'C1–C2', badge: 'CEFR C2 최상위 마스터', tip: '고속 실전(1.05×)! C2 고급 학술 문체·비판적 추론·무제한 랜덤 고난도 지문으로 만점에 도전하세요.' };
+  }
+  function isAdaptOn(kind) {
+    if (kind === 'vg') return ST.vgAdapt !== false;
+    return ST.mockAdapt !== false;
   }
 
-  let dynRead = null, dynLec = null, dynSpeak = null, dynWrite = null, listenRateManual = false;
+  var dynRead = null, dynLec = null, dynSpeak = null, dynWrite = null, listenRateManual = false;
 
   const DYN_READ_THEMES = [
     { topic: 'Autonomous Electric Ferries in Coastal Cities', subj: 'autonomous electric ferries', metric: 'diesel fuel emissions', unit: '%', barrier: 'high battery replacement costs', policy: 'shared municipal charging piers', sector: 'maritime transport' },
@@ -24761,77 +24769,96 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   const DYN_REGIONS = ['Norway', 'South Korea', 'the United Kingdom', 'the Netherlands', 'Canada', 'Australia', 'Germany', 'Singapore'];
   const DYN_AUTHORS = ['Prof. H. Bennett', 'Dr. S. Takahashi', 'Prof. M. Lindqvist', 'Dr. R. Patel', 'Prof. E. Gallagher', 'Dr. K. Morales'];
 
-  function genDynamicReading() {
+  function genDynamicReading(targetCefr) {
+    const cf = targetCefr || cefrProfile().code;
+    const isAdv = cf === 'C1' || cf === 'C2';
+    const isBasic = cf === 'A1' || cf === 'A2' || cf === 'B1';
     const th = _p(DYN_READ_THEMES);
     const reg = _p(DYN_REGIONS), otherReg = _p(DYN_REGIONS.filter(x => x !== reg));
-    const au = _p(DYN_AUTHORS);
+    const au = _p(DYN_AUTHORS), au2 = _p(DYN_AUTHORS.filter(x => x !== au));
     const yr = _r(2021, 2025), pct = _r(22, 54), nCases = _r(18, 65), uid = 'dyn_' + Date.now().toString(36) + _r(10, 99);
     const isHours = th.unit === 'hours';
     const statPhrase = isHours ? `extended ${th.metric} by up to ${Math.round(pct / 3)} hours` : `reduced ${th.metric} by approximately ${pct} percent`;
-    const falseClaim = isHours ? `shortened ${th.metric} across all pilot sites` : `increased ${th.metric} by over ${pct + 10} percent`;
+    const paraStat = isHours ? `lengthened ${th.metric} noticeably` : `brought down ${th.metric} by roughly ${pct}%`;
+    const falseClaim = isHours ? `shortened ${th.metric} across all pilot sites` : `exacerbated ${th.metric} by over ${pct + 10} percent`;
+    const arch = _r(0, 2);
+    const lvlLabel = isAdv ? 'CEFR C1–C2 · Band 7.5–8.5' : isBasic ? 'CEFR B1–B2 · Band 5.5–6.5' : 'CEFR B2–C1 · Band 6.5–7.5';
+    const pA = arch === 0 ? [
+      { id: uid + '1', t: `Recent empirical developments in ${th.sector} have prompted policymakers to reassess conventional infrastructure.` },
+      { id: uid + '2', t: `A ${yr} longitudinal evaluation across ${nCases} pilot sites in ${reg} demonstrated that ${th.subj} ${statPhrase} relative to legacy systems.` },
+      { id: uid + '3', t: `Led by ${au}, the research team observed that gains were most pronounced where local operators combined hardware upgrades with real-time monitoring.` }
+    ] : arch === 1 ? [
+      { id: uid + '1', t: `Over the past decade, specialists in ${th.sector} have debated whether ${th.subj} can outperform established methods at scale.` },
+      { id: uid + '2', t: `In ${yr}, a comparative audit of ${nCases} municipalities in ${reg} corroborated earlier forecasts, revealing that ${th.subj} ${statPhrase}.` },
+      { id: uid + '3', t: `According to ${au}, these outcomes stemmed primarily from lower operating waste rather than emergency government subsidies.` }
+    ] : [
+      { id: uid + '1', t: `Controlled field trials have increasingly shaped evidence-based policy within ${th.sector}.` },
+      { id: uid + '2', t: `Comparing ${nCases} intervention zones against matched control districts in ${reg} during ${yr}, ${au} found that ${th.subj} ${statPhrase}.` },
+      { id: uid + '3', t: `Crucially, independent auditors led by ${au2} verified that the improvement persisted twelve months after initial installation.` }
+    ];
+    const pB = [
+      { id: uid + '4', t: `Nevertheless, widespread adoption continues to be impeded by ${th.barrier}.` },
+      { id: uid + '5', t: isAdv
+        ? `Peripheral jurisdictions frequently lack the fiscal headroom to absorb capital costs unilaterally, thereby entrenching regional disparities outside metropolitan corridors.`
+        : `Smaller towns often struggle to finance this transition on their own, slowing rollout outside major cities.` }
+    ];
+    const pC = [
+      { id: uid + '6', t: `To mitigate this bottleneck, ${au} advocates targeted investment in ${th.policy} paired with transparent public audits.` },
+      { id: uid + '7', t: `Even so, economists caution that ${th.subj} should complement—rather than substitute for—long-term maintenance of core public infrastructure.` }
+    ];
+    const mcOpts = shuffle([
+      { t: th.barrier.charAt(0).toUpperCase() + th.barrier.slice(1), r: true },
+      { t: `Complete indifference among policymakers working in ${th.sector}`, r: false },
+      { t: `Unanimous rejection by independent auditors in ${reg}`, r: false },
+      { t: `A sharp decline in ${th.policy} funding prior to ${yr}`, r: false }
+    ]);
+    const headOpts = shuffle([
+      { t: `Structural obstacles slowing broader regional rollout`, r: true },
+      { t: `Historical origins of ${th.sector} in ${otherReg}`, r: false },
+      { t: `Evidence that ${th.subj} failed to improve performance`, r: false },
+      { t: `Why maintenance budgets should be abolished`, r: false }
+    ]);
     return {
       id: uid,
-      cefr: 'B2–C1',
-      title: `${th.topic} (${yr} Study)`,
-      level: `무제한 동적 생성 · IELTS Band 6.5–7.5 · CEFR B2–C1`,
-      paras: [
-        {
-          lbl: 'A',
-          sents: [
-            { id: uid + '1', t: `Recent innovations in ${th.sector} have drawn growing attention from policymakers seeking resilient infrastructure.` },
-            { id: uid + '2', t: `A ${yr} field evaluation conducted across ${nCases} pilot sites in ${reg} found that ${th.subj} ${statPhrase} compared with conventional systems.` },
-            { id: uid + '3', t: `Led by ${au}, the research team noted that gains were most pronounced where local operators integrated real-time monitoring.` }
-          ]
-        },
-        {
-          lbl: 'B',
-          sents: [
-            { id: uid + '4', t: `Despite these encouraging results, widespread adoption remains constrained by ${th.barrier}.` },
-            { id: uid + '5', t: `Smaller municipalities often struggle to finance the transition without external co-funding, slowing deployment outside major economic hubs.` }
-          ]
-        },
-        {
-          lbl: 'C',
-          sents: [
-            { id: uid + '6', t: `To accelerate uptake, ${au} recommends investing in ${th.policy} alongside transparent performance audits.` },
-            { id: uid + '7', t: `Nevertheless, analysts emphasise that ${th.subj} should complement existing public infrastructure rather than replace long-term maintenance budgets.` }
-          ]
-        }
-      ],
+      cefr: isAdv ? 'C1–C2' : isBasic ? 'B1–B2' : 'B2–C1',
+      title: `${th.topic} (${yr} ${reg} Study)`,
+      level: `♾ 무제한 실전 생성 · ${lvlLabel}`,
+      paras: [{ lbl: 'A', sents: pA }, { lbl: 'B', sents: pB }, { lbl: 'C', sents: pC }],
       qs: [
         {
           type: 'T/F/NG',
-          q: `The ${yr} evaluation in ${reg} indicated that ${th.subj} ${statPhrase}.`,
-          ko: `${reg}에서 진행된 ${yr}년 평가에서 ${th.subj}가 핵심 지표를 개선했다고 나타났다.`,
+          q: `The ${yr} investigation in ${reg} confirmed that ${th.subj} ${paraStat}.`,
+          ko: `${reg}의 ${yr}년 연구에서 ${th.subj}가 핵심 지표를 뚜렷하게 개선함이 확인됐다.`,
           opts: ['TRUE', 'FALSE', 'NOT GIVEN'], a: 0, ev: uid + '2',
-          why: `문단 A에서 ${reg}의 ${nCases}개 시범 현장에서 해당 개선 수치(${isHours ? Math.round(pct / 3) + '시간 연장' : pct + '% 감소'})가 확인됐다고 명시돼 있어요 (TRUE).`
+          why: `문단 A에서 ${reg}의 ${nCases}개 현장 평가 결과 해당 개선 수치(${isHours ? Math.round(pct / 3) + '시간 연장' : pct + '% 감소'})가 패러프레이징돼 일치해요 (TRUE).`
         },
         {
           type: 'T/F/NG',
-          q: `According to the study, ${th.subj} ${falseClaim}.`,
-          ko: `연구에 따르면 ${th.subj}가 오히려 지표를 악화시켰다.`,
+          q: `Findings from ${reg} revealed that ${th.subj} ${falseClaim}.`,
+          ko: `${reg} 연구 결과 ${th.subj}가 오히려 지표를 악화시켰다.`,
           opts: ['TRUE', 'FALSE', 'NOT GIVEN'], a: 1, ev: uid + '2',
-          why: `지문은 반대로 개선 효과를 보고하고 있으므로 FALSE예요.`
+          why: `지문은 반대로 뚜렷한 개선 효과를 보고하므로 FALSE예요.`
         },
         {
           type: 'T/F/NG',
-          q: `${otherReg} invested twice as much public funding in ${th.subj} as ${reg} did in ${yr}.`,
-          ko: `${otherReg}가 ${yr}년에 ${reg}보다 두 배 많은 공공 예산을 투입했다.`,
+          q: `${otherReg} allocated more public funding to ${th.subj} than ${reg} did in ${yr}.`,
+          ko: `${otherReg}가 ${yr}년에 ${reg}보다 더 많은 공공 예산을 배정했다.`,
           opts: ['TRUE', 'FALSE', 'NOT GIVEN'], a: 2, ev: uid + '5',
-          why: `${otherReg}와의 예산 규모 비교는 지문에 전혀 나오지 않았어요 (NOT GIVEN).`
+          why: `${otherReg}와의 예산 비교는 지문에 전혀 언급되지 않았어요 (NOT GIVEN).`
         },
         {
           type: 'Multiple Choice',
-          q: `What main obstacle currently limits wider adoption of ${th.subj}?`,
-          ko: `${th.subj}의 확산을 제한하는 주된 장애물은 무엇인가?`,
-          opts: [
-            th.barrier.charAt(0).toUpperCase() + th.barrier.slice(1),
-            `Complete lack of interest from policymakers in ${th.sector}`,
-            `Total failure of real-time monitoring tools`,
-            `Opposition from ${au}'s research team`
-          ],
-          a: 0, ev: uid + '4',
-          why: `문단 B에서 '${th.barrier}'가 광범위한 도입을 제약하는 핵심 장애물이라고 명시했어요.`
+          q: `Which factor is identified as the primary constraint on wider deployment of ${th.subj}?`,
+          ko: `${th.subj}의 확산을 가로막는 주된 제약 요인은?`,
+          opts: mcOpts.map(x => x.t), a: mcOpts.findIndex(x => x.r), ev: uid + '4',
+          why: `문단 B에서 '${th.barrier}'가 광범위한 도입을 막는 핵심 제약(impeded by)으로 명시돼 있어요.`
+        },
+        {
+          type: 'Heading Match',
+          q: `Which heading best summarises Paragraph B?`,
+          ko: `문단 B의 핵심 소제목으로 가장 알맞은 것은?`,
+          opts: headOpts.map(x => x.t), a: headOpts.findIndex(x => x.r), ev: uid + '4',
+          why: `문단 B는 핵심 장애물과 지방 소도시의 재정 부담으로 인한 확산 지연을 다루고 있어요.`
         }
       ]
     };
@@ -24980,22 +25007,350 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     try { localStorage.setItem(stKey(), JSON.stringify(ST)); } catch (e) {}
   }
 
+
+  /* ---------- 3E. STANDALONE VOCABULARY & GRAMMAR EXAM ENGINE (A1–C2, QUIZ vs SERIOUS EXAM, CEFR ADAPT ON/OFF) ---------- */
+  const CEFR_VOCAB_BANK = [
+    // A1
+    { w: 'schedule', cefr: 'A1', pos: 'noun', ko: '일정, 시간표', def: 'a plan that lists times for events or tasks', syn: 'timetable', ctx: 'Please check the train ___ before leaving the station.' },
+    { w: 'improve', cefr: 'A1', pos: 'verb', ko: '향상시키다, 나아지다', def: 'to become or make something better', syn: 'enhance', ctx: 'Daily speaking practice will quickly ___ your confidence.' },
+    { w: 'borrow', cefr: 'A1', pos: 'verb', ko: '빌리다', def: 'to take and use something that belongs to someone else temporarily', syn: 'loan (from)', ctx: 'Students may ___ up to ten books from the university library.' },
+    { w: 'prepare', cefr: 'A1', pos: 'verb', ko: '준비하다', def: 'to make something or yourself ready for a future event', syn: 'get ready', ctx: 'It is wise to ___ clear notes ahead of a seminar.' },
+    { w: 'available', cefr: 'A1', pos: 'adj', ko: '이용 가능한', def: 'ready to be used or obtained', syn: 'accessible', ctx: 'Free Wi-Fi is ___ in every study room on campus.' },
+    { w: 'crowded', cefr: 'A1', pos: 'adj', ko: '붐비는, 혼잡한', def: 'full of too many people', syn: 'packed', ctx: 'The underground train is usually very ___ during rush hour.' },
+    // A2
+    { w: 'affordable', cefr: 'A2', pos: 'adj', ko: '가격이 알맞은, 감당할 수 있는', def: 'reasonably priced so that ordinary people can pay for it', syn: 'inexpensive', ctx: 'Many students search for ___ accommodation near the city centre.' },
+    { w: 'compare', cefr: 'A2', pos: 'verb', ko: '비교하다', def: 'to examine two or more things to see similarities and differences', syn: 'contrast', ctx: 'The report asks us to ___ energy usage in two different decades.' },
+    { w: 'pollution', cefr: 'A2', pos: 'noun', ko: '오염', def: 'harmful substances released into the air, water, or soil', syn: 'contamination', ctx: 'Electric buses help lower air ___ in busy urban districts.' },
+    { w: 'encourage', cefr: 'A2', pos: 'verb', ko: '장려하다, 격려하다', def: 'to give support or confidence to make someone do something', syn: 'motivate', ctx: 'Tutors ___ students to ask critical questions during workshops.' },
+    { w: 'convenient', cefr: 'A2', pos: 'adj', ko: '편리한', def: 'fitting in well with needs and easy to use or reach', syn: 'handy', ctx: 'Online banking is far more ___ than visiting a branch in person.' },
+    { w: 'reduce', cefr: 'A2', pos: 'verb', ko: '줄이다, 감소시키다', def: 'to make something smaller in size, amount, or degree', syn: 'decrease', ctx: 'Turning off unused lights can significantly ___ household bills.' },
+    // B1
+    { w: 'essential', cefr: 'B1', pos: 'adj', ko: '필수적인', def: 'completely necessary and extremely important', syn: 'vital', ctx: 'Accurate time management is ___ for finishing an exam on time.' },
+    { w: 'reliable', cefr: 'B1', pos: 'adj', ko: '신뢰할 수 있는', def: 'consistently good in quality or able to be trusted', syn: 'dependable', ctx: 'Academic essays must draw upon ___ peer-reviewed journals.' },
+    { w: 'gradually', cefr: 'B1', pos: 'adv', ko: '점진적으로', def: 'slowly over a period of time rather than suddenly', syn: 'steadily', ctx: 'Public attitudes towards remote work have ___ shifted since 2020.' },
+    { w: 'consequence', cefr: 'B1', pos: 'noun', ko: '결과, 영향', def: 'a result or effect of an action or condition', syn: 'outcome', ctx: 'Rising sea levels are a direct ___ of global warming.' },
+    { w: 'flexible', cefr: 'B1', pos: 'adj', ko: '유연한', def: 'able to change or adapt easily to different situations', syn: 'adaptable', ctx: 'Many graduates prefer employers that offer ___ working hours.' },
+    { w: 'shortage', cefr: 'B1', pos: 'noun', ko: '부족, 결핍', def: 'a situation in which there is not enough of something needed', syn: 'scarcity', ctx: 'Rural hospitals often face a severe ___ of specialist doctors.' },
+    // B2
+    { w: 'substantial', cefr: 'B2', pos: 'adj', ko: '상당한, 실질적인', def: 'of considerable importance, size, or worth', syn: 'considerable', ctx: 'The solar project achieved a ___ reduction in annual carbon output.' },
+    { w: 'implement', cefr: 'B2', pos: 'verb', ko: '시행하다, 실행하다', def: 'to put a plan, decision, or policy into effect', syn: 'execute', ctx: 'City authorities decided to ___ a congestion charge in central zones.' },
+    { w: 'controversial', cefr: 'B2', pos: 'adj', ko: '논란이 많은', def: 'giving rise to public disagreement or heated debate', syn: 'contentious', ctx: 'Replacing written exams with AI grading remains a ___ proposal.' },
+    { w: 'allocate', cefr: 'B2', pos: 'verb', ko: '배분하다, 할당하다', def: 'to distribute resources or duties for a particular purpose', syn: 'assign', ctx: 'Governments must carefully ___ limited budgets between health and education.' },
+    { w: 'inevitable', cefr: 'B2', pos: 'adj', ko: '불가피한', def: 'certain to happen and impossible to avoid', syn: 'unavoidable', ctx: 'Some economists argue that automation makes job retraining ___.' },
+    { w: 'fluctuate', cefr: 'B2', pos: 'verb', ko: '변동하다, 오르내리다', def: 'to rise and fall irregularly in number or amount', syn: 'vary', ctx: 'Commodity prices tend to ___ sharply during supply-chain disruptions.' },
+    // C1
+    { w: 'mitigate', cefr: 'C1', pos: 'verb', ko: '완화하다, 경감하다', def: 'to make something harmful, unpleasant, or bad less severe', syn: 'alleviate', ctx: 'Urban sponge parks help ___ the severity of flash floods.' },
+    { w: 'exacerbate', cefr: 'C1', pos: 'verb', ko: '악화시키다', def: 'to make a problem, bad situation, or negative feeling worse', syn: 'aggravate', ctx: 'Unchecked inflation can ___ income inequality across urban households.' },
+    { w: 'corroborate', cefr: 'C1', pos: 'verb', ko: '뒷받침하다, 확증하다', def: 'to confirm or give support to a statement, theory, or finding', syn: 'substantiate', ctx: 'Independent lab trials were conducted to ___ the initial clinical data.' },
+    { w: 'empirical', cefr: 'C1', pos: 'adj', ko: '경험적·실증적인', def: 'based on observation or experiment rather than pure theory', syn: 'observational', ctx: 'Policy recommendations should be grounded in robust ___ evidence.' },
+    { w: 'ambiguous', cefr: 'C1', pos: 'adj', ko: '모호한, 애매한', def: 'open to more than one interpretation; not having one obvious meaning', syn: 'equivocal', ctx: 'The survey question was criticised for its ___ wording.' },
+    { w: 'pragmatic', cefr: 'C1', pos: 'adj', ko: '실용적인, 현실적인', def: 'dealing with things sensibly and realistically rather than theoretically', syn: 'practical', ctx: 'A hybrid work schedule offers a ___ compromise between cost and morale.' },
+    // C2
+    { w: 'ubiquitous', cefr: 'C2', pos: 'adj', ko: '어디에나 있는, 편재하는', def: 'present, appearing, or found everywhere simultaneously', syn: 'omnipresent', ctx: 'Algorithmic recommendation engines have become ___ in modern media.' },
+    { w: 'ephemeral', cefr: 'C2', pos: 'adj', ko: '덧없는, 일시적인', def: 'lasting for a very short time', syn: 'transient', ctx: 'Critics noted that the productivity boost from nudges can be ___.' },
+    { w: 'disparity', cefr: 'C2', pos: 'noun', ko: '격차, 불균형', def: 'a great and often unfair difference between groups or regions', syn: 'inequality', ctx: 'Broadband gaps continue to widen the digital ___ in ageing rural areas.' },
+    { w: 'unequivocal', cefr: 'C2', pos: 'adj', ko: '명백한, 의심의 여지가 없는', def: 'leaving no doubt; clear and unambiguous', syn: 'unambiguous', ctx: 'The meta-analysis provided ___ proof of the vaccine\'s long-term efficacy.' },
+    { w: 'ameliorate', cefr: 'C2', pos: 'verb', ko: '개선하다, 호전시키다', def: 'to make something bad or unsatisfactory better', syn: 'rectify', ctx: 'Targeted micro-grants can ___ upfront barriers for smallholder farmers.' },
+    { w: 'recalcitrant', cefr: 'C2', pos: 'adj', ko: '고집 센, 다루기 힘든', def: 'having an obstinately uncooperative attitude towards authority or change', syn: 'intractable', ctx: 'Regulators struggled to bring ___ polluters into compliance with emission caps.' }
+  ];
+
+  function genVocabQ(adaptOn) {
+    const cf = cefrProfile();
+    // Merge CEFR_VOCAB_BANK + AWL_WORDS (tagged B2/C1) for massive variety!
+    const awlMapped = AWL_WORDS.map((a, idx) => ({
+      w: a.w, cefr: idx % 2 === 0 ? 'B2' : 'C1', pos: a.pos || 'academic',
+      ko: a.ko, def: a.ex ? `academic term meaning "${a.ko}" (synonym: ${a.syn})` : a.ko,
+      syn: a.syn, ctx: a.ex ? a.ex.replace(new RegExp('\\b' + a.w + '\\w*\\b', 'i'), '___') : `Researchers frequently use the term ___ in formal analysis.`
+    }));
+    const fullPool = [...CEFR_VOCAB_BANK, ...awlMapped];
+    let pool = fullPool;
+    if (adaptOn) {
+      const allowed = new Set([CEFR_LEVELS[cf.idx], CEFR_LEVELS[Math.max(0, cf.idx - 1)], CEFR_LEVELS[Math.min(5, cf.idx + 1)]]);
+      const filtered = fullPool.filter(x => allowed.has(x.cefr));
+      if (filtered.length >= 6) pool = filtered;
+    }
+    const target = _p(pool);
+    const distractors = shuffle(fullPool.filter(x => x.w !== target.w && x.syn !== target.syn)).slice(0, 3);
+    const mode = _r(0, 2); // 0: Context fill-in, 1: English definition match, 2: Academic synonym match
+    if (mode === 0) {
+      const opts = shuffle([{ t: target.w, r: true }, ...distractors.map(d => ({ t: d.w, r: false }))]);
+      return {
+        cefr: target.cefr, cat: `문맥 빈칸 추론 (${target.cefr})`,
+        q: `Choose the most appropriate word to complete the sentence:\n"${target.ctx}"`,
+        ko: `문맥상 빈칸에 가장 자연스럽게 들어갈 단어는?`,
+        opts: opts.map(o => o.t), a: opts.findIndex(o => o.r),
+        why: `정답은 <b>${target.w}</b> (${target.ko})예요. 뜻: ${target.def} / 동의어: ${target.syn}`
+      };
+    }
+    if (mode === 1) {
+      const opts = shuffle([{ t: target.w, r: true }, ...distractors.map(d => ({ t: d.w, r: false }))]);
+      return {
+        cefr: target.cefr, cat: `영영 풀이 매칭 (${target.cefr})`,
+        q: `Which word matches this definition?\n"${target.def}"`,
+        ko: `다음 영영 풀이에 해당하는 정확한 단어는?`,
+        opts: opts.map(o => o.t), a: opts.findIndex(o => o.r),
+        why: `<b>${target.w}</b> = ${target.ko} (동의어: ${target.syn})`
+      };
+    }
+    const opts = shuffle([{ t: target.syn, r: true }, ...distractors.map(d => ({ t: d.syn, r: false }))]);
+    return {
+      cefr: target.cefr, cat: `동의어 · 치환 판별 (${target.cefr})`,
+      q: `Which option is closest in meaning to "${target.w}"?`,
+      ko: `"${target.w}" (${target.ko})와 가장 가까운 동의어는?`,
+      opts: opts.map(o => o.t), a: opts.findIndex(o => o.r),
+      why: `<b>${target.w}</b>의 대표 동의어는 <b>${target.syn}</b>이에요.`
+    };
+  }
+
+  function genGrammarQ(adaptOn) {
+    const cf = cefrProfile();
+    const s = _p(['The research team', 'The university committee', 'The urban planner', 'The clinical study', 'The policy analyst']);
+    const pl = _p(['Universities', 'Municipal governments', 'Environmental scientists', 'International students', 'Public hospitals']);
+    const yr = _r(2016, 2024), n = _r(3, 12);
+    const banks = {
+      A1: [
+        () => ({ q: `${pl} ___ new online courses every semester.`, ko: '주어(복수)와 현재 시제 수일치를 고르세요.', opts: ['offer', 'offers', 'offering', 'is offering'], a: 0, why: `복수 주어(${pl}) + 반복 습관(every semester)이므로 동사원형 offer가 맞아요.` }),
+        () => ({ q: `She ___ to the campus library yesterday afternoon.`, ko: '과거 시점(yesterday)에 맞는 동사를 고르세요.', opts: ['went', 'goes', 'has gone', 'going'], a: 0, why: '명확한 과거 부사(yesterday)가 있으므로 단순과거 went를 써요.' }),
+        () => ({ q: `There ___ ${n} seminar rooms on the second floor.`, ko: 'There is / There are 수일치를 고르세요.', opts: ['are', 'is', 'was', 'be'], a: 0, why: `뒤에 복수 명사(${n} seminar rooms)가 오므로 are가 맞아요.` })
+      ],
+      A2: [
+        () => ({ q: `Solar energy is much ___ to produce now than it was in ${yr}.`, ko: '비교급(than)에 알맞은 형용사 형태를 고르세요.', opts: ['cheaper', 'cheapest', 'more cheap', 'cheap'], a: 0, why: '비교급 강조(much) + than 구문이므로 단음절 형용사 비교급 cheaper가 맞아요.' }),
+        () => ({ q: `Students must submit their essays ___ Friday at 5 p.m.`, ko: '마감 기한을 나타내는 전치사를 고르세요.', opts: ['by', 'until', 'during', 'since'], a: 0, why: '특정 시점까지의 완료·마감(submit)은 전치사 by를 써요.' }),
+        () => ({ q: `${s} has worked on this project ___ ${n} years.`, ko: '기간의 길이를 나타내는 전치사를 고르세요.', opts: ['for', 'since', 'ago', 'from'], a: 0, why: `숫자 기간(${n} years) 앞에는 for를, 시작 시점 앞에는 since를 써요.` })
+      ],
+      B1: [
+        () => ({ q: `Since ${yr}, global renewable electricity capacity ___ dramatically.`, ko: 'Since + 과거시점과 어울리는 시제를 고르세요.', opts: ['has expanded', 'expanded', 'expands', 'will expand'], a: 0, why: `Since ${yr}처럼 과거부터 현재까지 이어지는 변화는 현재완료(has expanded)가 정확해요.` }),
+        () => ({ q: `More than ${n * 10} peer-reviewed articles ___ in the meta-analysis last year.`, ko: '과거 시점의 수동태 형태를 고르세요.', opts: ['were examined', 'examined', 'have examined', 'are examining'], a: 0, why: '논문은 검토되는 대상(수동)이고 last year가 있으므로 과거 수동태 were examined가 맞아요.' }),
+        () => ({ q: `This is the laboratory ___ the breakthrough vaccine was developed.`, ko: '장소 선행사에 맞는 관계부사를 고르세요.', opts: ['where', 'which', 'what', 'whom'], a: 0, why: '뒷절이 완전한 문장(수동태)이고 선행사가 장소(laboratory)이므로 관계부사 where가 맞아요.' })
+      ],
+      B2: [
+        () => ({ q: `If the municipality ___ congestion pricing earlier, emissions would be lower today.`, ko: '혼합 가정법(과거 조건 → 현재 결과)을 고르세요.', opts: ['had introduced', 'introduced', 'would introduce', 'introduces'], a: 0, why: '과거 사실의 반대 조건(earlier) + 현재 결과(would be ... today)이므로 조건절은 과거완료 had introduced를 써요.' }),
+        () => ({ q: `___ the substantial upfront cost, solar desalination lowered unit prices by 35%.`, ko: '명사구 앞에 오는 양보 전치사를 고르세요.', opts: ['Despite', 'Although', 'However', 'Whereas'], a: 0, why: '뒤에 절(주어+동사)이 아니라 명사구(the substantial upfront cost)가 오므로 전치사 Despite가 맞아요.' }),
+        () => ({ q: `${s} recommended that the draft policy ___ revised before public consultation.`, ko: '권고 동사(recommend) 뒤 that절 가정법 현재를 고르세요.', opts: ['be', 'is', 'was', 'will be'], a: 0, why: 'recommend/insist/suggest + that절 당위성 표현에서는 (should) + 동사원형(be)을 써요.' })
+      ],
+      C1: [
+        () => ({ q: `Not only ___ urban traffic volume, but the policy also funded faster bus lanes.`, ko: '부정어구(Not only) 문두 도치 구문을 완성하세요.', opts: ['did the charge reduce', 'the charge reduced', 'reduced the charge', 'was the charge reduce'], a: 0, why: 'Not only가 문두에 오면 의문문 어순(조동사 did + 주어 + 동사원형)으로 도치돼요.' }),
+        () => ({ q: `Seldom ___ such rapid consensus among economists on carbon pricing.`, ko: '준부정어(Seldom) 문두 도치를 고르세요.', opts: ['have policymakers reached', 'policymakers have reached', 'policymakers reached', 'did policymakers reached'], a: 0, why: 'Seldom이 문두에 오면 have + 주어 + p.p. 도치가 필수예요.' }),
+        () => ({ q: `___ by independent auditors, the ${yr} dataset was published in Nature.`, ko: '수동 분사구문을 고르세요.', opts: ['Having been verified', 'Having verified', 'Verifying', 'To verify'], a: 0, why: '주절 주어(dataset)가 검증을 먼저 받은(완료+수동) 관계이므로 Having been verified가 정확해요.' })
+      ],
+      C2: [
+        () => ({ q: `___ the initial trials been conducted across rural clinics, the digital divide would have surfaced earlier.`, ko: 'if 생략 가정법 과거완료 도치를 완성하세요.', opts: ['Had', 'Were', 'Should', 'Have'], a: 0, why: 'If the initial trials had been conducted에서 if를 생략하면 Had가 문두로 도치돼요.' }),
+        () => ({ q: `Compelling ___ the theoretical model may appear, its empirical validity remains contested.`, ko: '형용사 선행 양보 구문(as/though)을 고르세요.', opts: ['though', 'despite', 'however', 'whereas'], a: 0, why: '형용사/부사 + as/though + 주어 + 동사 = Although 주어 동사... 고급 양보 도치 구문이에요.' }),
+        () => ({ q: `It was the lack of interoperable software, rather than hardware failure, ___ stalled the rollout.`, ko: 'It is/was ~ that 강조구문을 완성하세요.', opts: ['that', 'what', 'which it', 'where'], a: 0, why: 'It was [강조어구] that ~ 구문으로 원인을 정밀하게 강조하는 C2 학술 문체예요.' })
+      ]
+    };
+    let lvl = cf.code;
+    if (adaptOn) {
+      const poolLvls = [CEFR_LEVELS[cf.idx], CEFR_LEVELS[Math.max(0, cf.idx - 1)], CEFR_LEVELS[Math.min(5, cf.idx + 1)]];
+      lvl = _p(poolLvls);
+    } else {
+      lvl = _p(CEFR_LEVELS);
+    }
+    const raw = _p(banks[lvl] || banks.B2)();
+    const tagged = shuffle(raw.opts.map((t, i) => ({ t, r: i === raw.a })));
+    return { cefr: lvl, cat: `문법 정밀 진단 (${lvl})`, q: raw.q, ko: raw.ko, opts: tagged.map(x => x.t), a: tagged.findIndex(x => x.r), why: raw.why };
+  }
+
+  // Standalone Vocab/Grammar Quiz & Serious Exam Session + Smart Weakness 6-Q Mix
+  var vgSes = null; // { domain: 'vocab'|'grammar'|'smart', mode: 'quiz'|'exam', fromMock, adapt, onPrep, leftSec, tid, qs, i, ans, pick, end, report }
+  function stopVgTimer() { if (vgSes?.tid) { clearInterval(vgSes.tid); vgSes.tid = null; } }
+  function startVg(domain, mode, fromMock, renderFn) {
+    stopTimer(); stopFullMockTimer(); stopVgTimer();
+    const adapt = isAdaptOn('vg');
+    const makeOne = () => {
+      if (domain === 'vocab') return genVocabQ(adapt);
+      if (domain === 'grammar') return genGrammarQ(adapt);
+      // Smart Weakness Auto-Rx Mix: mix vocab + grammar + EAP tone/harvard/para
+      const r = _r(0, 4);
+      if (r === 0) return genVocabQ(true);
+      if (r === 1) return genGrammarQ(true);
+      const id = r === 2 ? 'tone' : r === 3 ? 'harvard' : 'para';
+      const q = genEapDrillQ(id);
+      const sh = shuffle(q.opts.map((t, i) => ({ t, r: i === q.a })));
+      return { cefr: cefrProfile().code, cat: `약점 처방 · ${id.toUpperCase()}`, q: q.q, ko: q.ko, opts: sh.map(x => x.t), a: sh.findIndex(x => x.r), why: q.why };
+    };
+    const count = mode === 'exam' ? 15 : (domain === 'smart' ? 6 : 1);
+    const seen = new Set(), qs = [];
+    for (let t = 0; t < count * 8 && qs.length < count; t++) {
+      const q = makeOne();
+      if (!seen.has(q.q)) { seen.add(q.q); qs.push(q); }
+    }
+    vgSes = {
+      domain, mode, fromMock: !!fromMock, adapt,
+      onPrep: mode === 'exam',
+      leftSec: mode === 'exam' ? 60 : 0,
+      examSec: 600,
+      tid: null, qs, i: 0, ans: {}, pick: -1, rightCnt: 0, totalDone: 0, end: false, report: null
+    };
+    setMode('vgexam');
+    if (mode === 'exam') {
+      vgSes.tid = setInterval(() => {
+        if (!vgSes || vgSes.end) return stopVgTimer();
+        vgSes.leftSec = Math.max(0, vgSes.leftSec - 1);
+        const el = document.getElementById('eng-vgtmr');
+        if (el) el.textContent = '⏱ ' + fmtT(vgSes.leftSec);
+        if (vgSes.leftSec <= 0) {
+          if (vgSes.onPrep) { vgSes.onPrep = false; vgSes.leftSec = vgSes.examSec; renderFn(); }
+          else { finishVgExam(); renderFn(); }
+        }
+      }, 1000);
+    }
+  }
+  function finishVgExam() {
+    stopVgTimer();
+    if (!vgSes || vgSes.end) return;
+    vgSes.end = true;
+    let ok = 0;
+    vgSes.qs.forEach((q, i) => {
+      if (vgSes.ans[i] === q.a) ok++;
+      else addWrong({ id: `vg_${vgSes.domain}_${q.q.slice(0, 20)}`, cat: q.cat, q: q.q, ko: q.ko, opts: q.opts, a: q.a, why: q.why });
+    });
+    const pct = Math.round((ok / vgSes.qs.length) * 100);
+    const estCefr = pct >= 90 ? 'C2' : pct >= 78 ? 'C1' : pct >= 65 ? 'B2' : pct >= 50 ? 'B1' : pct >= 35 ? 'A2' : 'A1';
+    const lbl = vgSes.domain === 'vocab' ? '독립 단어 시험' : '독립 문법 시험';
+    vgSes.report = { ok, tot: vgSes.qs.length, pct, estCefr, lbl };
+    ST.solved += vgSes.qs.length; ST.right += ok;
+    pushMockHist({ d: todayStr(), type: `${lbl} (${vgSes.adapt ? cefrProfile().code + ' 맞춤' : '전레벨'})`, score: `${pct}% (${estCefr})`, detail: `${ok}/${vgSes.qs.length} 정답` });
+    markDaily('q1');
+    saveSt();
+  }
+  function renderVgExam() {
+    if (!vgSes) return renderHome();
+    const backAct = vgSes.fromMock ? 'engmxback' : 'enghome';
+    const backLbl = vgSes.fromMock ? '← 모의고사 목록' : '← 영어 홈';
+    const titleMap = { vocab: '독립 단어', grammar: '독립 문법', smart: '약점 맞춤 처방' };
+    const title = titleMap[vgSes.domain] || '영어';
+    if (vgSes.onPrep) {
+      return `<section class="w gap eng-wrap">
+        <div class="hd2"><button type="button" class="b s" data-a="${backAct}">← 그만하기</button><span class="sm mu">시험 시작 전 준비 시간</span></div>
+        <div class="eng-card gap" style="text-align:center;padding:28px 20px">
+          <span class="eng-tag ielts">🧘 시험 전 1분 긴장 완화</span>
+          <h2>${title} 실전 시험 (15문항 · 10분)</h2>
+          <p id="eng-vgtmr" style="font-size:38px;font-weight:700;font-variant-numeric:tabular-nums;margin:6px 0">⏱ ${fmtT(vgSes.leftSec)}</p>
+          <p class="sm">난이도 모드: <b>${vgSes.adapt ? `${cefrProfile().cefr} 맞춤` : 'A1~C2 전 레벨 랜덤'}</b></p>
+          <p class="sm mu">깊게 숨 한 번 들이마시고 차분하게 시작해 봐요. 중간에는 정답이 표시되지 않고 제출 후 한 번에 채점돼요.</p>
+          <div style="margin-top:8px"><button type="button" class="b p" data-a="eng" data-v="vgskipprep">준비 건너뛰고 바로 시험 시작 →</button></div>
+        </div>
+      </section>`;
+    }
+    if (vgSes.end && vgSes.report) {
+      const rp = vgSes.report;
+      return `<section class="w gap eng-wrap">
+        <div class="hd2"><button type="button" class="b s" data-a="${backAct}">${backLbl}</button><span class="sm mu">채점 성적표</span></div>
+        <div class="eng-card gap">
+          <span class="eng-tag eap">${esc(rp.lbl)} 결과</span>
+          <h2>${rp.pct}점 · 추정 ${rp.estCefr}</h2>
+          <div class="eng-stats">
+            <div><b>${rp.ok}/${rp.tot}</b><span>정답 수</span></div>
+            <div><b>${rp.pct}%</b><span>정답률</span></div>
+            <div><b>CEFR ${rp.estCefr}</b><span>이번 시험 추정 레벨</span></div>
+          </div>
+          <div class="gap" style="margin-top:8px">
+            <h3>문항별 해설 리뷰</h3>
+            ${vgSes.qs.map((q, qi) => {
+              const ok = vgSes.ans[qi] === q.a;
+              return `<div class="sum sec"><p class="sm"><b>Q${qi + 1}. [${esc(q.cefr)}] ${ok ? '✓ 정답' : '✗ 오답'}</b></p><p class="sm" lang="en">${esc(q.q)}</p><p class="sm mu">내 답: ${vgSes.ans[qi] != null ? esc(q.opts[vgSes.ans[qi]]) : '미응답'} · 정답: <b>${esc(q.opts[q.a])}</b></p><p class="sm">${q.why}</p></div>`;
+            }).join('')}
+          </div>
+          <div class="row" style="gap:8px">
+            <button type="button" class="b p" data-a="eng" data-v="vgstart:${vgSes.domain}:exam:${vgSes.fromMock ? 1 : 0}">♾ 새 문제로 다시 응시</button>
+            <button type="button" class="b" data-a="${backAct}">${backLbl}</button>
+          </div>
+        </div>
+      </section>`;
+    }
+    if (vgSes.mode === 'exam') {
+      const doneCnt = Object.keys(vgSes.ans).length;
+      return `<section class="w gap eng-wrap">
+        <div class="hd2">
+          <button type="button" class="b s" data-a="${backAct}">← 그만하기</button>
+          <span class="eng-timer" id="eng-vgtmr">⏱ ${fmtT(vgSes.leftSec)}</span>
+        </div>
+        <div class="eng-card gap">
+          <div class="hd2"><span class="eng-tag ielts">${title} 실전 시험</span><span class="sm mu">${doneCnt}/${vgSes.qs.length} 응답 · ${vgSes.adapt ? cefrProfile().code + ' 맞춤' : 'A1~C2 전레벨'}</span></div>
+          ${vgSes.qs.map((q, qi) => `<div class="sum sec gap">
+            <div class="hd2"><span class="eng-tag eap">Q${qi + 1} · ${esc(q.cat)}</span></div>
+            <p class="sm" lang="en" style="white-space:pre-line"><b>${esc(q.q)}</b></p>
+            <p class="sm mu">${esc(q.ko)}</p>
+            <div class="opt">${q.opts.map((o, oi) => `<button type="button" data-a="eng" data-v="vgex:${qi}:${oi}" lang="en" aria-pressed="${vgSes.ans[qi] === oi}" class="${vgSes.ans[qi] === oi ? 'r' : ''}">${esc(o)}</button>`).join('')}</div>
+          </div>`).join('')}
+          <button type="button" class="b p" data-a="eng" data-v="vgsubmit">답안 제출하고 채점하기 (${doneCnt}/${vgSes.qs.length})</button>
+        </div>
+      </section>`;
+    }
+    // Quiz mode (or Smart Weakness 6-Q mix)
+    const q = vgSes.qs[vgSes.i];
+    if (!q) {
+      return `<section class="w gap eng-wrap">
+        <div class="hd2"><button type="button" class="b s" data-a="enghome">← 영어 홈</button><span class="sm mu">완료</span></div>
+        <div class="eng-card gap">
+          <span class="eng-tag eap">약점 맞춤 처방 완료</span>
+          <h2>${vgSes.rightCnt}/${vgSes.qs.length} 정답!</h2>
+          <p class="sm mu">방금 푼 약점 처방 문제는 매번 새로 생성돼서 외울 틈 없이 실력이 쌓여요.</p>
+          <div class="row" style="gap:8px"><button type="button" class="b p" data-a="eng" data-v="vgstart:smart:quiz:0">♾ 새 약점 6문제 다시 풀기</button><button type="button" class="b" data-a="enghome">영어 홈</button></div>
+        </div>
+      </section>`;
+    }
+    const done = vgSes.pick >= 0, ok = done && vgSes.pick === q.a;
+    return `<section class="w gap eng-wrap">
+      <div class="hd2">
+        <button type="button" class="b s" data-a="${backAct}">${backLbl}</button>
+        <span class="sm mu">${vgSes.domain === 'smart' ? `${vgSes.i + 1}/${vgSes.qs.length}문제` : `무제한 퀴즈 · ${vgSes.rightCnt}/${vgSes.totalDone} 정답`}</span>
+      </div>
+      <div class="eng-card gap">
+        <div class="hd2">
+          <span class="eng-tag ielts">${esc(q.cat)}</span>
+          <button type="button" class="chip" data-a="eng" data-v="vgtoggle">${vgSes.adapt ? `🎯 ${cefrProfile().code} 맞춤 ON` : '🌐 A1~C2 전체 OFF'}</button>
+        </div>
+        <p class="qq" lang="en" style="white-space:pre-line">${esc(q.q)}</p>
+        <p class="sm mu">${esc(q.ko)}</p>
+        <div class="opt">
+          ${q.opts.map((o, oi) => `<button type="button" data-a="eng" data-v="vgpick:${oi}" lang="en"${done ? ' disabled' : ''} class="${done ? (oi === q.a ? 'r' : vgSes.pick === oi ? 'x' : '') : ''}">${esc(o)}</button>`).join('')}
+        </div>
+        ${done ? `<div class="ans ${ok ? 'r' : 'x'}" role="status"><p><b>${ok ? '정답이에요!' : `정답: ${esc(q.opts[q.a])}`}</b></p><p>${q.why}</p></div>
+          <button type="button" class="b p" data-a="eng" data-v="vgnext">${vgSes.domain === 'smart' ? (vgSes.i + 1 < vgSes.qs.length ? '다음 문제 →' : '결과 보기') : '♾ 다음 새 문제 →'}</button>` : ''}
+      </div>
+    </section>`;
+  }
+
+  function renderScoreTrendSvg(hist) {
+    const pts = [...(hist || [])].reverse().slice(-8).map(h => {
+      const mBand = /Band\s*([\d.]+)/i.exec(h.score || '');
+      const mPct = /(\d+)%/.exec(h.score || '');
+      const val = mBand ? Math.round((parseFloat(mBand[1]) / 9) * 100) : mPct ? parseInt(mPct[1], 10) : null;
+      return val != null ? { lbl: h.d.slice(5), raw: h.score, val } : null;
+    }).filter(Boolean);
+    if (pts.length < 2) return '';
+    const W = 520, H = 130, px = 36, py = 20;
+    const step = (W - px * 2) / (pts.length - 1);
+    const coords = pts.map((p, i) => [Math.round(px + i * step), Math.round(H - py - (p.val / 100) * (H - py * 2))]);
+    const poly = coords.map(c => c.join(',')).join(' ');
+    return `<div style="margin:6px 0"><svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:520px;height:auto;display:block;border-radius:10px;background:rgba(127,127,127,.06);padding:4px">
+      <polyline fill="none" stroke="#2563eb" stroke-width="2.5" points="${poly}"/>
+      ${coords.map((c, i) => `<circle cx="${c[0]}" cy="${c[1]}" r="4.5" fill="#2563eb"/><text x="${c[0]}" y="${Math.max(12, c[1] - 8)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor">${esc(pts[i].raw)}</text><text x="${c[0]}" y="${H - 4}" text-anchor="middle" font-size="9" opacity=".7" fill="currentColor">${esc(pts[i].lbl)}</text>`).join('')}
+    </svg></div>`;
+  }
+
   function startFullMock(kind, renderFn) {
-    stopTimer();
+    stopTimer(); stopVgTimer();
+    const adapt = isAdaptOn('mock'), cf = cefrProfile();
     const isIeltsFull = kind === 'ielts_full', isIeltsHalf = kind === 'ielts_half';
     const isEapFull = kind === 'eap_full', isEapHalf = kind === 'eap_half';
-    const pPool = shuffle(READING_PASSAGES);
-    const pList = isIeltsFull ? [pPool[0], pPool[1], genDynamicReading()] : isIeltsHalf ? [pPool[0], genDynamicReading()] : [pPool[0]];
+    const isSecWs = kind === 'sec_ws', isEapLr = kind === 'eap_lr', isEapWs = kind === 'eap_ws';
+    const basePool = adapt ? READING_PASSAGES.filter(x => (x.cefr || '').includes(cf.code)) : READING_PASSAGES;
+    const pPool = shuffle(basePool.length >= 2 ? basePool : READING_PASSAGES);
+    const dynR = () => genDynamicReading(adapt ? cf.code : _p(CEFR_LEVELS));
+    const pList = isIeltsFull ? [pPool[0], pPool[1], dynR()] : isIeltsHalf ? [pPool[0], dynR()] : [Math.random() < 0.5 ? dynR() : pPool[0]];
     const p = pList[0];
-    const wPrompt = (isEapFull || isEapHalf || kind === 'eapmock')
+    const wPrompt = (isEapFull || isEapHalf || kind === 'eapmock' || isEapWs)
       ? (Math.random() < 0.5 ? WRITING_PROMPTS.find(x => x.id === 'eap_peel') : genDynamicWriting('dyn_essay'))
       : _p([WRITING_PROMPTS[0], WRITING_PROMPTS[1], WRITING_PROMPTS[3], WRITING_PROMPTS[4], WRITING_PROMPTS[5], genDynamicWriting('dyn_bar')]);
-    const spItem = Math.random() < 0.5 ? genDynamicCueCard() : _p(SPEAK_BANK.p2);
+    const spItem = Math.random() < 0.6 ? genDynamicCueCard() : _p(SPEAK_BANK.p2);
     const lItems = [genListenItem(), genListenItem()];
-    const lecs = [shuffle(EAP_LECTURES)[0], genDynamicLecture()];
-    const mkEap = (id, cat) => [genEapDrillQ(id), genEapDrillQ(id), _p(EAP_DRILLS[id].qs)].map(q => ({ cat, ...q, opts: shuffle(q.opts.map((t, i) => ({ t, r: i === q.a }))) }));
+    const lecs = [genDynamicLecture(), shuffle(EAP_LECTURES)[0]];
+    const mkEap = (id, cat) => [genEapDrillQ(id), genEapDrillQ(id), genEapDrillQ(id)].map(q => ({ cat, ...q, opts: shuffle(q.opts.map((t, i) => ({ t, r: i === q.a }))) }));
     const eapQs = [...mkEap('tone', 'Academic Tone'), ...mkEap('harvard', 'Harvard Referencing'), ...mkEap('para', 'Paraphrasing')];
-    const breakSec = isEapFull ? 600 : (isIeltsFull || isIeltsHalf || isEapHalf || kind === 'full4') ? 300 : 0;
+    const breakSec = isEapFull ? 600 : (isIeltsFull || isIeltsHalf || isEapHalf || kind === 'full4' || isSecWs || isEapLr || isEapWs) ? 300 : 0;
     const stages = isIeltsFull
       ? [
           { id: 'L', name: '1교시 Listening (본시험 30분)', sec: 1800 },
@@ -25024,13 +25379,28 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
             { id: 'L', name: '3교시 Listening & Lecture (하프 25분)', sec: 1500 },
             { id: 'S', name: '4교시 Speaking & 발표 Q&A (하프 15분)', sec: 900 }
           ]
+      : isSecWs
+        ? [
+            { id: 'W', name: 'Part 1: IELTS Writing 실전 (25분)', sec: 1500 },
+            { id: 'S', name: 'Part 2: IELTS Speaking Part 2·3 (8분)', sec: 480 }
+          ]
+      : isEapLr
+        ? [
+            { id: 'L', name: 'Part 1: EAP Listening & Lecture (12분)', sec: 720 },
+            { id: 'EAP', name: 'Part 2: EAP Reading & Academic Core (18분)', sec: 1080 }
+          ]
+      : isEapWs
+        ? [
+            { id: 'W', name: 'Part 1: EAP PEEL 에세이 + Harvard 인용 (25분)', sec: 1500 },
+            { id: 'S', name: 'Part 2: EAP 발표 & Q&A 방어 (10분)', sec: 600 }
+          ]
         : kind === 'full4'
           ? [{ id: 'L', name: '1교시 Listening', sec: 300 }, { id: 'R', name: '2교시 Reading', sec: 600 }, { id: 'W', name: '3교시 Writing', sec: 900 }, { id: 'S', name: '4교시 Speaking', sec: 240 }]
           : kind === 'eapmock'
             ? [{ id: 'EAP', name: 'Part 1: EAP 핵심 9문항', sec: 540 }, { id: 'W', name: 'Part 2: EAP 미니 에세이', sec: 420 }]
             : [{ id: 'L', name: 'Part 1: Listening (4문항)', sec: 300 }, { id: 'R', name: 'Part 2: Reading', sec: 420 }];
     fullMock = {
-      kind, stages, stage: 0, leftSec: stages[0].sec, breakSec, onBreak: false, tid: null, end: false, report: null,
+      kind, stages, stage: 0, onPrep: true, leftSec: 60, breakSec, onBreak: false, adapt, cefr: cf.code, tid: null, end: false, report: null,
       data: { lItems, lecs, p, pList, wPrompt, spItem, eapQs },
       ans: { lDict: ['', ''], lLec: [-1, -1], rPick: {}, eapPick: {}, wText: '', spChecks: [0, 0, 0, 0], spNotes: '' }
     };
@@ -25041,7 +25411,11 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       const el = document.getElementById('eng-fmtmr');
       if (el) el.textContent = '⏱ ' + fmtT(fullMock.leftSec);
       if (fullMock.leftSec <= 0) {
-        if (fullMock.onBreak) {
+        if (fullMock.onPrep) {
+          fullMock.onPrep = false;
+          fullMock.leftSec = fullMock.stages[0].sec;
+          renderFn();
+        } else if (fullMock.onBreak) {
           fullMock.onBreak = false;
           fullMock.stage++;
           fullMock.leftSec = fullMock.stages[fullMock.stage].sec;
@@ -25069,6 +25443,42 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     fullMock.end = true;
     const d = fullMock.data, a = fullMock.ans;
     const norm = s => String(s || '').trim().toUpperCase().replace(/[^A-Z0-9.£]/g, '');
+    if (fullMock.kind === 'sec_ws') {
+      const diag = analyzeWriting(a.wText || '', d.wPrompt);
+      const wBand = diag.rubric ? diag.rubric.band : pctToBand(Math.min(90, Math.max(30, Math.round((diag.wc / d.wPrompt.minWords) * 75))));
+      const spCnt = a.spChecks.filter(Boolean).length;
+      const sBand = spCnt >= 4 ? '7.5' : spCnt === 3 ? '7.0' : spCnt === 2 ? '6.5' : spCnt === 1 ? '5.5' : '5.0';
+      const avgB = (Math.round((((+wBand) + (+sBand)) / 2) * 2) / 2).toFixed(1);
+      fullMock.report = { title: 'IELTS Writing + Speaking 집중 모의 성적표', wBand, sBand, overall: avgB, eap: bandToEap(avgB), diag };
+      pushMockHist({ d: todayStr(), type: 'IELTS W+S 집중', score: `Band ${avgB}`, detail: `W ${wBand} · S ${sBand}` });
+      markDaily('q3');
+      return;
+    }
+    if (fullMock.kind === 'eap_lr') {
+      let lOk = 0;
+      d.lItems.forEach((it, i) => { if (norm(a.lDict[i]) === norm(it.ans)) lOk++; });
+      d.lecs.forEach((lc, i) => { if (a.lLec[i] === lc.a) lOk++; });
+      let eOk = 0;
+      d.eapQs.forEach((q, i) => { if (a.eapPick[i] != null && q.opts[a.eapPick[i]]?.r) eOk++; });
+      const totalPct = Math.round(((lOk / 4) * 40) + ((eOk / d.eapQs.length) * 60));
+      const grade = totalPct >= 80 ? 'A*' : totalPct >= 70 ? 'A' : totalPct >= 60 ? 'B' : totalPct >= 50 ? 'C' : totalPct >= 40 ? 'D' : 'E';
+      fullMock.report = { title: 'NCUK EAP Listening + Reading 집중 성적표', totalPct, grade, lOk, eOk, eTot: d.eapQs.length };
+      pushMockHist({ d: todayStr(), type: 'EAP L+R 집중', score: `${totalPct}% (${grade})`, detail: `L ${lOk}/4 · EAP ${eOk}/${d.eapQs.length}` });
+      markDaily('q2');
+      return;
+    }
+    if (fullMock.kind === 'eap_ws') {
+      const diag = analyzeWriting(a.wText || '', d.wPrompt);
+      const wPts = Math.min(60, Math.round(((diag.rubric ? parseFloat(diag.rubric.band) : 5.5) / 8.5) * 60));
+      const spCnt = a.spChecks.filter(Boolean).length;
+      const sPts = Math.round((spCnt / 4) * 40);
+      const totalPct = Math.min(100, wPts + sPts);
+      const grade = totalPct >= 80 ? 'A*' : totalPct >= 70 ? 'A' : totalPct >= 60 ? 'B' : totalPct >= 50 ? 'C' : totalPct >= 40 ? 'D' : 'E';
+      fullMock.report = { title: 'NCUK EAP Writing + Speaking 집중 성적표', totalPct, grade, wPts, sPts, diag };
+      pushMockHist({ d: todayStr(), type: 'EAP W+S 집중', score: `${totalPct}% (${grade})`, detail: `W ${wPts}/60 · S ${sPts}/40` });
+      markDaily('q3');
+      return;
+    }
     if (fullMock.kind === 'full4' || fullMock.kind === 'ielts_full' || fullMock.kind === 'ielts_half' || fullMock.kind === 'sec_lr') {
       let lOk = 0;
       d.lItems.forEach((it, i) => { if (norm(a.lDict[i]) === norm(it.ans)) lOk++; });
@@ -25196,6 +25606,9 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
 
   function leaveMsg(act) {
     if (act === 'lkask') return null;
+    if (curMode === 'vgexam' && vgSes && vgSes.mode === 'exam' && !vgSes.end) {
+      return ['단어·문법 실전 시험을 보던 중이에요', '지금 나가면 지금까지 풀던 답안은 저장되지 않고 초기화돼요.', '그래도 정말 나갈까요?', '나갈게요'];
+    }
     if (curMode === 'fullmock' && fullMock && !fullMock.end) {
       return ['영어 실전 모의시험을 보던 중이에요', '지금 나가면 지금까지 풀던 모의시험 답안은 저장되지 않고 초기화돼요.', '그래도 정말 나갈까요?', '나갈게요'];
     }
@@ -25569,6 +25982,34 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
             <h3>영어 오답 집중 복습</h3>
             <p class="sm mu">${(ST.wrong || []).length ? `지금까지 틀린 영어 문제 ${(ST.wrong || []).length}개를 다시 풀고 맞히면 자동으로 졸업해요` : '드릴·독해·AWL·모의시험에서 틀린 문제가 여기 자동으로 모여요'}</p>
             <button type="button" class="b ${(ST.wrong || []).length ? 'p' : ''}" data-a="eng" data-v="wrong"${(ST.wrong || []).length ? '' : ' disabled'}>${(ST.wrong || []).length ? `오답 ${(ST.wrong || []).length}문제 풀기` : '오답 없음'}</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="gap">
+        <div class="hd2"><h2>독립 단어 · 문법 시험 &amp; 약점 처방</h2><span class="sm mu">CEFR A1~C2 맞춤 ON/OFF · 퀴즈형 vs 실전 시험형</span></div>
+        <div class="eng-goal-bar">
+          <span class="sm">🎚 단어·문법 난이도: <b>${isAdaptOn('vg') ? `${esc(cefrProfile().cefr)} 맞춤 ON` : 'A1~C2 전 레벨 랜덤 (맞춤 OFF)'}</b></span>
+          <button type="button" class="chip" data-a="eng" data-v="vgadapt" aria-pressed="${isAdaptOn('vg')}">${isAdaptOn('vg') ? '내 레벨 맞춤 끄기' : '내 레벨 맞춤 켜기'}</button>
+        </div>
+        <div class="eng-grid">
+          <div class="eng-card">
+            <div class="hd2"><span class="eng-tag ielts">독립 단어 평가</span><span class="sm mu">A1~C2 · 무제한 출제</span></div>
+            <h3>영단어 퀴즈 &amp; 실전 시험</h3>
+            <p class="sm mu">문맥 빈칸·영영 풀이·동의어 3유형 무제한! 가벼운 퀴즈나 15문항 진지한 시험 중 선택하세요</p>
+            <div class="row" style="gap:6px"><button type="button" class="b p" data-a="eng" data-v="vgstart:vocab:quiz:0">♾ 퀴즈형</button><button type="button" class="b" data-a="eng" data-v="vgstart:vocab:exam:0">📝 실전 시험 (15문항)</button></div>
+          </div>
+          <div class="eng-card">
+            <div class="hd2"><span class="eng-tag eap">독립 문법 평가</span><span class="sm mu">A1~C2 · 무제한 생성</span></div>
+            <h3>영문법 퀴즈 &amp; 실전 시험</h3>
+            <p class="sm mu">시제·수동태·가정법·도치·강조구문까지 매번 새 문장으로 출제! 퀴즈/실전 시험 2모드 지원</p>
+            <div class="row" style="gap:6px"><button type="button" class="b p" data-a="eng" data-v="vgstart:grammar:quiz:0">♾ 퀴즈형</button><button type="button" class="b" data-a="eng" data-v="vgstart:grammar:exam:0">📝 실전 시험 (15문항)</button></div>
+          </div>
+          <div class="eng-card" style="border-color:rgba(37,99,235,.45)">
+            <div class="hd2"><span class="eng-tag ielts">🎯 약점 자동 처방</span><span class="sm mu">6문제 스마트 믹스</span></div>
+            <h3>내 수준 약점 맞춤 6문제</h3>
+            <p class="sm mu">어휘·문법·EAP 어조·Harvard 인용·패러프레이징을 내 CEFR 레벨에 맞춰 매번 새로 6문제 조합해요</p>
+            <button type="button" class="b p" data-a="eng" data-v="vgstart:smart:quiz:0">🎯 약점 6문제 바로 풀기</button>
           </div>
         </div>
       </div>
@@ -26264,6 +26705,24 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
               <div><b>Grade ${rp.grade}</b><span>NCUK EAP 등급</span></div>
             </div>
             <p class="sm">Part 1 객관식: <b>${rp.eOk}/${rp.eTot}</b> (${rp.part1Pct}/60점) · Part 2 에세이 진단: <b>${rp.part2Pct}/40점</b> (${rp.diag.wc}단어, 연결어 ${rp.diag.usedLinkers.length}종, 구어체 감점 ${rp.diag.issues.length}건)</p>
+          ` : fullMock.kind === 'sec_ws' ? `
+            <div class="eng-stats">
+              <div><b>Band ${rp.overall}</b><span>W+S 평균 Band</span></div>
+              <div><b>W ${rp.wBand}</b><span>Writing (${rp.diag.wc}단어)</span></div>
+              <div><b>S ${rp.sBand}</b><span>Speaking 자가 채점</span></div>
+            </div>
+          ` : fullMock.kind === 'eap_lr' ? `
+            <div class="eng-stats">
+              <div><b>${rp.totalPct}%</b><span>종합 점수</span></div>
+              <div><b>Grade ${rp.grade}</b><span>NCUK EAP 등급</span></div>
+            </div>
+            <p class="sm">Listening: <b>${rp.lOk}/4</b> · EAP Reading/Core: <b>${rp.eOk}/${rp.eTot}</b></p>
+          ` : fullMock.kind === 'eap_ws' ? `
+            <div class="eng-stats">
+              <div><b>${rp.totalPct}%</b><span>종합 점수</span></div>
+              <div><b>Grade ${rp.grade}</b><span>NCUK EAP 등급</span></div>
+            </div>
+            <p class="sm">Writing: <b>${rp.wPts}/60점</b> (${rp.diag.wc}단어) · Speaking 발표: <b>${rp.sPts}/40점</b></p>
           ` : `
             <div class="eng-stats">
               <div><b>Band ${rp.overall}</b><span>L+R 평균 Band</span></div>
@@ -26275,6 +26734,20 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
             <button type="button" class="b p" data-a="engmxback">모의고사 목록으로</button>
             <button type="button" class="b" data-a="eng" data-v="home">영어 홈으로</button>
           </div>
+        </div>
+      </section>`;
+    }
+    if (fullMock.onPrep) {
+      const stg0 = fullMock.stages[0];
+      return `<section class="w gap eng-wrap">
+        <div class="hd2"><button type="button" class="b s" data-a="engmxback">← 그만하기</button><span class="sm mu">시험 시작 전 1분 준비</span></div>
+        <div class="eng-card gap" style="text-align:center;padding:28px 20px">
+          <span class="eng-tag ielts">🧘 시험 전 1분 호흡 · 긴장 완화</span>
+          <h2>마음을 가다듬고 곧 시험을 시작해요</h2>
+          <p id="eng-fmtmr" style="font-size:38px;font-weight:700;font-variant-numeric:tabular-nums;margin:6px 0">⏱ ${fmtT(fullMock.leftSec)}</p>
+          <p class="sm">첫 교시: <b>${esc(stg0?.name || '')}</b> · 난이도: <b>${fullMock.adapt ? `CEFR ${fullMock.cefr} 맞춤` : '전 레벨 실전 랜덤'}</b></p>
+          <p class="sm mu">영어 시험은 첫 1분이 가장 긴장돼요. 이어폰·마이크·메모 준비를 확인하고, 준비됐으면 바로 시작 버튼을 누르세요!</p>
+          <div style="margin-top:8px"><button type="button" class="b p" data-a="eng" data-v="fmskipprep">1분 준비 건너뛰고 바로 시험 시작 →</button></div>
         </div>
       </section>`;
     }
@@ -26601,6 +27074,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (ST.mode === 'mockhub') return renderMockHub();
     if (ST.mode === 'fullmock') return renderFullMock();
     if (ST.mode === 'pres') return renderPres();
+    if (ST.mode === 'vgexam') return renderVgExam();
     return renderHome();
   }
 
@@ -26916,6 +27390,28 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       return;
     }
     if (cmd === 'mockhub') { stopTimer(); setMode('mockhub'); renderFn(); scrollTo(0, 0); return; }
+        if (cmd === 'fmskipprep') { if (fullMock && fullMock.onPrep) { fullMock.onPrep = false; fullMock.leftSec = fullMock.stages[0].sec; renderFn(); scrollTo(0, 0); } return; }
+    if (cmd === 'mockadapt') { ST.mockAdapt = !isAdaptOn('mock'); saveSt(); renderFn(); return; }
+    if (cmd === 'vgadapt') { ST.vgAdapt = !isAdaptOn('vg'); saveSt(); renderFn(); return; }
+    if (cmd === 'vgstart') { startVg(parts[1] || 'vocab', parts[2] || 'quiz', parts[3] === '1', renderFn); renderFn(); scrollTo(0, 0); return; }
+    if (cmd === 'vgskipprep') { if (vgSes && vgSes.onPrep) { vgSes.onPrep = false; vgSes.leftSec = vgSes.examSec; renderFn(); scrollTo(0, 0); } return; }
+    if (cmd === 'vgtoggle') { ST.vgAdapt = !isAdaptOn('vg'); saveSt(); if (vgSes) { vgSes.adapt = isAdaptOn('vg'); vgSes.qs[vgSes.i] = vgSes.domain === 'grammar' ? genGrammarQ(vgSes.adapt) : genVocabQ(vgSes.adapt); vgSes.pick = -1; } renderFn(); return; }
+    if (cmd === 'vgpick') {
+      if (!vgSes || vgSes.pick >= 0) return;
+      vgSes.pick = +parts[1]; vgSes.totalDone++;
+      const q = vgSes.qs[vgSes.i];
+      if (vgSes.pick === q.a) { vgSes.rightCnt++; ST.right++; }
+      else addWrong({ id: `vg_${vgSes.domain}_${q.q.slice(0, 20)}`, cat: q.cat, q: q.q, ko: q.ko, opts: q.opts, a: q.a, why: q.why });
+      ST.solved++; markDaily('q1'); saveSt(); renderFn(); return;
+    }
+    if (cmd === 'vgnext') {
+      if (!vgSes) return;
+      if (vgSes.domain === 'smart') { vgSes.i++; vgSes.pick = -1; renderFn(); scrollTo(0, 0); return; }
+      vgSes.qs.push(vgSes.domain === 'grammar' ? genGrammarQ(vgSes.adapt) : genVocabQ(vgSes.adapt));
+      vgSes.i++; vgSes.pick = -1; renderFn(); scrollTo(0, 0); return;
+    }
+    if (cmd === 'vgex') { if (vgSes) { vgSes.ans[+parts[1]] = +parts[2]; const y = window.scrollY; renderFn(); window.scrollTo(0, y); } return; }
+    if (cmd === 'vgsubmit') { finishVgExam(); renderFn(); scrollTo(0, 0); return; }
     if (cmd === 'fmstart') { startFullMock(parts[1] || 'full4', renderFn); renderFn(); scrollTo(0, 0); return; }
     if (cmd === 'fmlplay') { const it = fullMock?.data?.lItems?.[+parts[1]]; if (it) speakUK(it.script, 0.96); return; }
     if (cmd === 'fmlecplay') { const lc = fullMock?.data?.lecs?.[+parts[1]]; if (lc) speakUK(lc.script, 0.94); return; }
@@ -27005,11 +27501,12 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   }
 
   function isMockActive() {
-    return (curMode === 'fullmock' && !!fullMock) || (curMode === 'mock' && !!mockSes);
+    return (curMode === 'fullmock' && !!fullMock) || (curMode === 'mock' && !!mockSes) || (curMode === 'vgexam' && !!vgSes && vgSes.fromMock);
   }
   function mockView() {
     if (curMode === 'fullmock' && fullMock) return renderFullMock();
     if (curMode === 'mock' && mockSes) return renderMock().replace('data-a="enghome">← 영어 홈<', 'data-a="engmxback">← 모의고사 목록<');
+    if (curMode === 'vgexam' && vgSes && vgSes.fromMock) return renderVgExam();
     return '';
   }
   function mockSection() {
@@ -27017,7 +27514,11 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     const hist = ST.mockHist || [];
     const lk = revPending();
     return `<div class="gap" style="margin-top:8px">
-      <div class="hd2"><h2>영어 실전 모의시험 (EAP · IELTS)</h2><span class="sm mu">본시험 풀타임 마라톤부터 빠른 미니 모의까지</span></div>
+      <div class="hd2"><h2>영어 실전 모의시험 (EAP · IELTS · 단어 · 문법)</h2><span class="sm mu">시험 전 1분 준비(건너뛰기) · CEFR 맞춤 난이도 선택</span></div>
+      <div class="eng-goal-bar">
+        <span class="sm">🎚 실전 난이도 설정: <b>${isAdaptOn('mock') ? `${esc(cefrProfile().cefr)} 맞춤 출제 ON` : '전 레벨 실전 랜덤 (맞춤 OFF)'}</b></span>
+        <button type="button" class="chip" data-a="eng" data-v="mockadapt" aria-pressed="${isAdaptOn('mock')}">${isAdaptOn('mock') ? '맞춤 끄기 (전레벨)' : '내 레벨 맞춤 켜기'}</button>
+      </div>
       ${lk ? `<div class="eng-lockbar"><div><span class="eng-tag ielts">🔒 영어 강제 복습 대기 중</span> <b>${esc(lk.reason)}</b></div><button type="button" class="b s p" data-a="go" data-v="eng">영어 탭에서 복습 먼저 하기 →</button></div>` : ''}
       <div class="eng-grid">
         <div class="eng-card">
@@ -27063,6 +27564,36 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
           <button type="button" class="b p" data-a="eng" data-v="fmstart:sec_lr"${lk ? ' disabled' : ''}>L+R 집중 모의 시작</button>
         </div>
         <div class="eng-card">
+          <div class="hd2"><span class="eng-tag ielts">W + S 집중</span><span class="sm mu">2교시 · 33분</span></div>
+          <h3>IELTS Writing + Speaking 집중</h3>
+          <p class="sm mu">IELTS Writing 실전(25분, 4영역 루브릭 채점) + Speaking Part 2·3(8분)을 연속으로 점검해요</p>
+          <button type="button" class="b p" data-a="eng" data-v="fmstart:sec_ws"${lk ? ' disabled' : ''}>IELTS W+S 집중 시작</button>
+        </div>
+        <div class="eng-card">
+          <div class="hd2"><span class="eng-tag eap">EAP L + R 집중</span><span class="sm mu">2교시 · 30분</span></div>
+          <h3>NCUK EAP Listening + Reading 집중</h3>
+          <p class="sm mu">EAP 대학 강의·받아쓰기(12분) + 학술 어조·인용·패러프레이징(18분)을 연속으로 풀어 EAP 등급 산출</p>
+          <button type="button" class="b p" data-a="eng" data-v="fmstart:eap_lr"${lk ? ' disabled' : ''}>EAP L+R 집중 시작</button>
+        </div>
+        <div class="eng-card">
+          <div class="hd2"><span class="eng-tag eap">EAP W + S 집중</span><span class="sm mu">2교시 · 35분</span></div>
+          <h3>NCUK EAP Writing + Speaking 집중</h3>
+          <p class="sm mu">PEEL 에세이·Harvard 인용(25분) + EAP 5분 발표·Q&A 방어(10분)로 과제·구술 실전 대비</p>
+          <button type="button" class="b p" data-a="eng" data-v="fmstart:eap_ws"${lk ? ' disabled' : ''}>EAP W+S 집중 시작</button>
+        </div>
+        <div class="eng-card">
+          <div class="hd2"><span class="eng-tag ielts">독립 단어 시험</span><span class="sm mu">15문항 · 10분</span></div>
+          <h3>독립 영단어 실전 시험</h3>
+          <p class="sm mu">IELTS·EAP와 독립된 종합 어휘 평가! CEFR A1~C2 맞춤 ON/OFF 가능 · 시험 후 추정 CEFR 발급</p>
+          <button type="button" class="b p" data-a="eng" data-v="vgstart:vocab:exam:1"${lk ? ' disabled' : ''}>단어 실전 시험 시작</button>
+        </div>
+        <div class="eng-card">
+          <div class="hd2"><span class="eng-tag eap">독립 문법 시험</span><span class="sm mu">15문항 · 10분</span></div>
+          <h3>독립 영문법 실전 시험</h3>
+          <p class="sm mu">A1 기초~C2 도치·가정법까지 매번 새 문장 생성! CEFR 맞춤 ON/OFF 가능 · 일괄 채점 및 해설 제공</p>
+          <button type="button" class="b p" data-a="eng" data-v="vgstart:grammar:exam:1"${lk ? ' disabled' : ''}>문법 실전 시험 시작</button>
+        </div>
+        <div class="eng-card">
           <div class="hd2"><span class="eng-tag eap">빠른 믹스</span><span class="sm mu">${ST.mockBest != null ? `최고 ${ST.mockBest}%` : '8문제 · 10분'}</span></div>
           <h3>10분 통합 미니 모의시험</h3>
           <p class="sm mu">EAP + Reading + AWL + Listening 핵심 8문제를 빠르게 한 세트로 점검</p>
@@ -27071,6 +27602,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       </div>
       ${hist.length ? `<div class="eng-card gap">
         <h3>최근 영어 모의시험 성적 기록 (${hist.length}회)</h3>
+        ${renderScoreTrendSvg(hist)}
         <div class="gap" style="gap:6px">
           ${hist.map(h => `<div class="hd2" style="padding:6px 0;border-bottom:1px solid var(--ln,rgba(128,128,128,.16))"><span class="sm"><b>${esc(h.type)}</b> · ${esc(h.d)}</span><span class="sm"><b>${esc(h.score)}</b> <span class="mu">(${esc(h.detail)})</span></span></div>`).join('')}
         </div>
@@ -27078,5 +27610,5 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     </div>`;
   }
 
-  window.ENG_MOD = { view, act, onInput, stopTimer, leaveMsg, resetActive, isMockActive, mockView, mockSection, setGoal, goalCard, goalInline, setupRows, goalControls, trackRow, calcBand, buildOutlineText, analyzeWriting, checkParaphrase, buildHarvard, genListenItem, EAP_DRILLS, READING_PASSAGES, WRITING_PROMPTS, EAP_LECTURES, SPEAK_BANK, AWL_WORDS, PARA_SOURCES, PHRASE_BANK, EAP_GRADES, IELTS_BANDS, oxfordUrl, revPending, ddayInfo, PRES_QA, genEapDrillQ, allWords, cefrProfile, genDynamicReading, genDynamicLecture, genDynamicCueCard, genDynamicWriting, exportCloud, mergeCloud, importCloud };
+  window.ENG_MOD = { view, act, onInput, stopTimer, leaveMsg, resetActive, isMockActive, mockView, mockSection, setGoal, goalCard, goalInline, setupRows, goalControls, trackRow, calcBand, buildOutlineText, analyzeWriting, checkParaphrase, buildHarvard, genListenItem, EAP_DRILLS, READING_PASSAGES, WRITING_PROMPTS, EAP_LECTURES, SPEAK_BANK, AWL_WORDS, PARA_SOURCES, PHRASE_BANK, EAP_GRADES, IELTS_BANDS, oxfordUrl, revPending, ddayInfo, PRES_QA, genEapDrillQ, allWords, cefrProfile, genDynamicReading, genDynamicLecture, genDynamicCueCard, genDynamicWriting, exportCloud, mergeCloud, importCloud, genVocabQ, genGrammarQ, CEFR_LEVELS, isAdaptOn };
 })();
