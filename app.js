@@ -76,7 +76,15 @@ const note = t => { const e = document.getElementById('save'); if (e) e.textCont
 const FBK = !window.claude && window.IEN_FB || null; // 자기 주소에서만 쓰는 구글 로그인 설정(config.js). 없으면 로그인 단추가 안 보인다
 let saving = false, again = false, noW = 0, pushT = 0, pushN = 0, pushed = 0, myId = ''; const sv = { st: 'local', at: 0, bad: 0 };
 const LS = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); return 1; } catch (e) { return null; } };
-const devOn = !!LS('oreumak-dev-on'), DEV_S = devOn ? 'oreumak-dev' : 'oreumak', DEV_WR = devOn ? 'oreumak-wr-dev' : 'oreumak-wr', DEV_PO = devOn ? 'ienpo-dev' : 'ienpo', DEV_LK = devOn ? 'ienlock-dev' : 'ienlock';
+/* === DEV_SESSION_ONLY === */
+const devOn = (() => {
+  let on = false;
+  try { on = sessionStorage.getItem('oreumak-dev-on') === '1'; } catch (e) {}
+  try { localStorage.removeItem('oreumak-dev-on'); } catch (e) {}
+  if (!on) for (const k of ['oreumak-dev', 'oreumak-wr-dev', 'ienpo-dev', 'ienlock-dev']) try { localStorage.removeItem(k); } catch (e) {}
+  return on;
+})();
+const DEV_S = devOn ? 'oreumak-dev' : 'oreumak', DEV_WR = devOn ? 'oreumak-wr-dev' : 'oreumak-wr', DEV_PO = devOn ? 'ienpo-dev' : 'ienpo', DEV_LK = devOn ? 'ienlock-dev' : 'ienlock';
 const sy = () => { const x = LS('oreumak-sy'); return x && x.id === myId ? x.r : null; }, sySet = (r, p) => LS('oreumak-sy', { id: myId, r, p: p || (sy() !== null && (LS('oreumak-sy') || {}).p) || 0 });
 const DV = () => { let d = LS('oreumak-dv'); if (!d) LS('oreumak-dv', d = Math.random().toString(36).slice(2, 10)); return d; }; // 이 기기의 이름
 const idb = (m, f, db = 'oreumak') => new Promise(res => { try { const q = indexedDB.open(db, 1); q.onupgradeneeded = () => q.result.createObjectStore('k'); q.onerror = q.onblocked = () => res(null); q.onsuccess = () => { const d = q.result; try { const x = d.transaction('k', m), a = f(x.objectStore('k')); x.oncomplete = () => { d.close(); res(a && a.result !== undefined ? a.result : 1); }; x.onerror = x.onabort = () => { d.close(); res(null); }; } catch (e) { d.close(); res(null); } }; } catch (e) { res(null); } });
@@ -4035,7 +4043,7 @@ document.addEventListener('click', e => {
   const T = Date.now(); if (T - devTapT > 2500) devTap = 0; devTapT = T;
   if (++devTap < 5) return; devTap = 0;
   if (devOn) { devOpen = devOpen ? 0 : 1; render(); return; }
-  try { const r = LS('oreumak'); LS('oreumak-dev', r && r.v ? cp(r) : cp(S)); LS('oreumak-dev-on', 1); } catch (e) {}
+  try { const r = LS('oreumak'); LS('oreumak-dev', r && r.v ? cp(r) : cp(S)); sessionStorage.setItem('oreumak-dev-on', '1'); localStorage.removeItem('oreumak-dev-on'); } catch (e) {}
   location.reload();
 });
 const DEV_PRE = [['IM·경제·경영', ['math', 'econ', 'biz']], ['TM·FM·화학', ['tech', 'fm', 'chem']], ['TM·화학·생물', ['tech', 'chem', 'bio']], ['IM·화학·생물', ['math', 'chem', 'bio']]];
@@ -4043,7 +4051,7 @@ const devNm = s => ({ math: 'IM', tech: 'TM', fm: 'FM' }[s] || SUBJECTS[s].ko.re
 const devBar = () => !devOn ? '' : `<div id="devbar" style="background:#1d2b4f;color:#fff;padding:calc(8px + var(--nt)) 12px 8px;font-size:13px;position:sticky;top:0;z-index:11;border-bottom:2px solid #f59e0b;touch-action:manipulation"><div class="w" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>DEV 모드 · 내 공부 기록 보호 중</b><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="b s" style="padding:4px 10px;font-size:12px;background:#ffd93b;color:#1d2b4f;border-color:#ffd93b;font-weight:700" data-a="devrep">성장 리포트 예시</button><button type="button" class="b s" style="padding:4px 10px;font-size:12px" data-a="devtog">${devOpen ? '도구 닫기' : '도구 열기'}</button><button type="button" class="b s" style="padding:4px 10px;font-size:12px;background:#ef4444;color:#fff;border:0" data-a="devoff">내 공부로 돌아가기</button></div></div>${!devOpen ? '' : `<div class="w" style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.2);display:grid;gap:8px"><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span style="opacity:.8">과목 프리셋:</span>${DEV_PRE.map(([t, a]) => `<button type="button" class="b s" style="padding:4px 8px;font-size:12px" data-a="devsub" data-v="${a.join(',')}">${t}</button>`).join('')}</div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span style="opacity:.8">개별 과목(3개):</span>${ALLS.map(s => `<button type="button" class="b s" style="padding:4px 8px;font-size:12px;${SK.includes(s) ? 'background:#f59e0b;color:#111;border-color:#f59e0b' : ''}" data-a="devpick" data-v="${s}">${devNm(s)}</button>`).join('')}</div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span style="opacity:.8">빠른 테스트:</span><button type="button" class="b s" style="padding:4px 8px;font-size:12px" data-a="devbrk" data-v="0">쉬는 시간 10초(팝업)</button><button type="button" class="b s" style="padding:4px 8px;font-size:12px" data-a="devbrk" data-v="1">단원 휴식 10초</button><button type="button" class="b s" style="padding:4px 8px;font-size:12px" data-a="devbrk" data-v="off">쉬는 시간 끄기</button><button type="button" class="b s" style="padding:4px 8px;font-size:12px" data-a="devrst">테스트 기록 초기화</button></div><div style="font-size:12px;opacity:.85">화면: ${esc(view)} · 과목: ${SK.join(', ')} · 알림: ${ntOn() ? '켜짐' : '꺼짐'} · 푸시서버: ${PU ? '연결됨' : '없음'}</div></div>`}</div>`;
 const DEVACT = {
   devtog() { devOpen = devOpen ? 0 : 1; render(); },
-  devoff() { for (const k of ['oreumak-dev-on', 'oreumak-dev', 'oreumak-wr-dev', 'ienpo-dev', 'ienlock-dev']) try { localStorage.removeItem(k); } catch (e) {} try { sessionStorage.removeItem('oreumak-re'); sessionStorage.setItem('oreumak-top', '1'); history.replaceState(null, '', location.pathname + location.search + '#today'); } catch (e) {} brkClear(); location.reload(); },
+  devoff() { for (const k of ['oreumak-dev-on', 'oreumak-dev', 'oreumak-wr-dev', 'ienpo-dev', 'ienlock-dev']) try { localStorage.removeItem(k); } catch (e) {} try { sessionStorage.removeItem('oreumak-dev-on'); sessionStorage.removeItem('oreumak-re'); sessionStorage.setItem('oreumak-top', '1'); history.replaceState(null, '', location.pathname + location.search + '#today'); } catch (e) {} brkClear(); location.reload(); },
   devsub(v) { const a = v.split(','); if (!subsOk(a)) return; if (!S.cfg) S.cfg = { subs: a, cur: {}, tar: {}, adj: {}, ex: {}, deg: 'none', sem: 1 }; else S.cfg.subs = a; useSubs(); replan(); save(); ses = null; render(); },
   devpick(v) {
     if (!SUBJECTS[v]) return;
@@ -5163,7 +5171,7 @@ const boot = async d => {
     try { if (sessionStorage.getItem('oreumak-top')) { sessionStorage.removeItem('oreumak-top'); scrollTo(0, 0); requestAnimationFrame(() => scrollTo(0, 0)); } } catch (e) {}
   } catch (e) {
     console.error('boot error:', e);
-    app.innerHTML = `<section class="w gap" style="padding:32px 16px;gap:14px"><h1>화면을 여는 중 오류가 났어요</h1><p class="mu">${esc(e?.message || String(e))}</p><div class="row">${devOn ? '<button type="button" class="b p" onclick="localStorage.removeItem(&#39;oreumak-dev-on&#39;);localStorage.removeItem(&#39;oreumak-dev&#39;);location.reload()">DEV 모드 끄고 다시 열기</button>' : ''}<button type="button" class="b" onclick="try{sessionStorage.removeItem('oreumak-re');history.replaceState(null,'',location.pathname+location.search);}catch(e){}location.reload()">다시 열기</button></div></section>`;
+    app.innerHTML = `<section class="w gap" style="padding:32px 16px;gap:14px"><h1>화면을 여는 중 오류가 났어요</h1><p class="mu">${esc(e?.message || String(e))}</p><div class="row">${devOn ? '<button type="button" class="b p" onclick="try{sessionStorage.removeItem(&#39;oreumak-dev-on&#39;);}catch(e){}localStorage.removeItem(&#39;oreumak-dev-on&#39;);localStorage.removeItem(&#39;oreumak-dev&#39;);location.reload()">DEV 모드 끄고 다시 열기</button>' : ''}<button type="button" class="b" onclick="try{sessionStorage.removeItem('oreumak-re');history.replaceState(null,'',location.pathname+location.search);}catch(e){}location.reload()">다시 열기</button></div></section>`;
   } finally {
     document.body.classList.add('rdy'); setTimeout(() => document.getElementById('ld')?.remove(), 400);
   }
