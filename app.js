@@ -2846,7 +2846,7 @@ function updateExamClock(){
   if(m&&S.mx)showTime(m,mxClk(),Date.now()-S.mx.t0-S.mx.lim*60000);
 }
 let padFilter='all';
-const padOptions=[['all','전체'],['plus','✨ 새 유형'],['new','안 푼 문제'],['retry','점수 놓친 문제'],['quick','10분 이내'],['high','고배점 10점+'],['star','★ 저장한 문제']];
+/* === NO_NEWTYPE_V1 === */ const padOptions=[['all','전체'],['new','안 푼 문제'],['retry','점수 놓친 문제'],['quick','10분 이내'],['high','고배점 10점+'],['star','★ 저장한 문제']];
 function padList(ids){
   return ids.filter(id=>padFilter==='all'||(padFilter==='plus'?(id.startsWith('pad')||id.startsWith('mxv')):padFilter==='new'?!S.hq[id]:padFilter==='retry'?hrate(id)>=0&&hrate(id)<1:padFilter==='quick'?hmin(HQ[id])<=10:padFilter==='high'?hsum(HQ[id])>=10:S.padStars?.[id]));
 }
@@ -2960,7 +2960,7 @@ const MXP = { // 과목마다 [객관식, 손으로 푸는 문제 점수, 과학
 MXP.tech = MXP.fm = MXP.math;
 const mxNote = (s, r) => { const o = MXO[s] && MXO[s][r]; return `<div class="ppn"><div><p><b>가상 모의고사예요. 실제 시험과 다를 수 있어요.</b></p>${o ? `<p>${o[3]}</p><p>앱에 저장된 범위와 배점을 사용해요.</p>` : ''}<p>마지막 점검은 꼭 Past Papers로 하세요.</p></div></div>`; };
 let mxo = { s: '', r: '1', h: 0, m: 'std' }, mxT = '', mxD = {}; // mxD: 목록에 보여 준 시험지. 시작하면 바로 그것을 쓴다
-const MXM = [['std', '공식 실전형'], ['speed', '스피드 객관식 15분'], ['weak', '취약 단원 집중'], ['new', '신유형·서술 집중']];
+const MXM = [['std', '공식 실전형'], ['speed', '스피드 객관식 15분'], ['weak', '취약 단원 집중'], ['new', '서술·응용 집중']];
 const mxMN = m => (MXM.find(x => x[0] === m) || MXM[0])[1];
 if (typeof document !== 'undefined' && !document.getElementById('mx-css')) {
   const st = document.createElement('style');
@@ -3673,7 +3673,7 @@ function mxEnd() {
 function mxList() {
   if (!SK.includes(mxo.s)) mxo = { s: SK[0], r: '1', h: 0, m: 'std' }; const { s, r, h, m = 'std' } = mxo, chip = (a, v, t, on) => `<button class="chip" data-a="${a}" data-v="${v}" aria-pressed="${on}">${t}</button>`;
   const us = UNITS.filter(u => u.s === s && mxIn(u, r)), ok = us.filter(okd).length, P = mxDr(), L = mxSec(P), H = (S.mxh || []).filter(x => SK.includes(x.s)).slice(-8).reverse();
-  const modeDesc = { std: '공식 배점과 시간에 맞춘 실전 모의고사예요.', speed: '15분 동안 객관식 15문제를 빠르게 풀고 자동 채점해요.', weak: '정답률이 낮은 취약 단원을 우선으로 절반 길이 시험을 짜요.', new: '오류 찾기·자료 해석·복합 서술 신유형 문제만 모아 40분 집중 연습해요.' }[m] || '';
+  const modeDesc = { std: '공식 배점과 시간에 맞춘 실전 모의고사예요.', speed: '15분 동안 객관식 15문제를 빠르게 풀고 자동 채점해요.', weak: '정답률이 낮은 취약 단원을 우선으로 절반 길이 시험을 짜요.', new: '오류 찾기·자료 해석·복합 서술 문제만 모아 40분 집중 연습해요.' }[m] || '';
   return `<section class="w gap" style="gap:30px"><div class="gap" style="gap:6px"><h1>모의고사</h1><p class="mu">1순위 영어(IELTS · EAP) 실전 모의시험과 IFY 전 과목 모의고사를 모두 한곳에서 풀 수 있어요. 시작할 때마다 새 시험지가 생성돼요.</p></div>
   ${window.ENG_MOD?.mockSection ? window.ENG_MOD.mockSection() : ''}
   <div class="gap" style="gap:6px"><h2>IFY 전공 과목 모의고사</h2></div>

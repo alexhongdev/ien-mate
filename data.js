@@ -22080,6 +22080,7 @@ if (typeof HV !== 'undefined' && typeof HQ !== 'undefined' && typeof hqAt === 'f
 
 })();
 ;
+/* === NO_NEWTYPE_V1 === */
 /* === FM_UNIT_FIX_V1 === */
 /* 7과목 전체 모의고사 신유형 문제 은행 (mockextra.js)
    - Integrated Maths (math): mxv_m1 (오류 찾기·교정), mxv_m2 (정규·이항분포 통합 모델링)
@@ -22106,7 +22107,7 @@ const added = {
     const [a, b] = r.p([[2, 6], [3, 9], [4, 8]]);
     const sol = (b / a).toFixed(2).replace(/\.00$/, '');
     return H(
-      'math', '[신유형] 오류 찾기 & 교정 풀이 (로그·미적분)',
+      'math', '오류 찾기 & 교정 풀이 (로그·미적분)',
       `A student attempts to solve $\\ln(${a}x) - \\ln(x - 1) = \\ln(${b})$ as follows:<br>Line 1: $\\ln(${a}x - x + 1) = \\ln(${b})$<br>Line 2: $${a - 1}x + 1 = ${b}$<br>Line 3: $x = \\frac{${b - 1}}{${a - 1}}$`,
       '학생의 로그 방정식 풀이에서 틀린 단계를 찾아 고치고, 올바른 해와 정의역 조건을 검증하는 오류 찾기 문제예요.',
       P(pickU('m3', 'm1'), 'Identify the error in Line 1 and state the correct logarithm law that should be used.', '1행의 오류를 짚고 올바른 로그 법칙을 쓰세요.',
@@ -22125,7 +22126,7 @@ const added = {
     const [mu, sd, lim] = r.p([[500, 12, 482], [250, 8, 238], [100, 5, 92]]);
     const z = ((lim - mu) / sd).toFixed(2);
     return H(
-      'math', '[신유형] 정규·이항분포 통합 품질관리 모델링',
+      'math', '정규·이항분포 통합 품질관리 모델링',
       `A factory fills bottles with volume $X \\sim N(${mu}, ${sd}^2)$ mL. A bottle is rejected if $X < ${lim}$ mL.`,
       '정규분포로 불량률을 구한 뒤, 이항분포로 표본 검사 확률을 연결하고 모델 가정을 비판하는 실전형 문제예요.',
       P(pickU('m16', 'm14'), `Calculate the standardised score $z$ for $X = ${lim}$ and find $P(X < ${lim})$ to 3 significant figures.`, `$X = ${lim}$의 표준화 값 $z$와 불량 확률 $P(X < ${lim})$을 구하세요.`,
@@ -22145,7 +22146,7 @@ const added = {
     const [a, b, n] = r.p([[0, 4, 4], [1, 5, 4]]);
     const h = (b - a) / n;
     return H(
-      'tech', '[신유형] 수치적분 오차 분석 & 정밀도 개선',
+      'tech', '수치적분 오차 분석 & 정밀도 개선',
       `An engineer approximates $I = \\int_{${a}}^{${b}} \\sqrt{x^2 + 4}\\,dx$ using the trapezium rule with $n = ${n}$ strips (step size $h = ${h}$).`,
       '사다리꼴 공식 계산, 곡률(이계도함수)을 이용한 과대·과소 추정 판별, 개선 방안을 묻는 공학 수치해석 문제예요.',
       P(pickU('t11', 't1'), `Write down the trapezium rule formula for $n = ${n}$ strips and compute the estimate to 3 decimal places.`, `$n = ${n}$ 등분 사다리꼴 공식으로 적분 근삿값을 소수 셋째 자리까지 구하세요.`,
@@ -22164,7 +22165,7 @@ const added = {
     const [T0, Tamb, k] = r.p([[90, 20, 0.1], [85, 25, 0.08]]);
     const diff = T0 - Tamb;
     return H(
-      'tech', '[신유형] 1계 미분방정식 공학 냉각 모델링',
+      'tech', '1계 미분방정식 공학 냉각 모델링',
       `A heated metal component cools according to $\\frac{dT}{dt} = -${k}(T - ${Tamb})$, where $T(0) = ${T0}\\,^{\\circ}\\text{C}$ and $t$ is in minutes.`,
       '변수분리형 미분방정식을 풀어 온도 식을 유도하고, 특정 온도 도달 시간과 장기 극한을 해석하는 문제예요.',
       P(pickU('t12', 't6'), 'Separate the variables and solve the differential equation to express $T$ explicitly in terms of $t$.', '변수분리법으로 미분방정식을 풀어 $T$를 $t$의 식으로 나타내세요.',
@@ -22183,7 +22184,7 @@ const added = {
     const [a, b, c, d] = r.p([[2, 1, 1, 3], [3, 1, 2, 2]]);
     const det = a * d - b * c;
     return H(
-      'fm', '[신유형] 행렬 변환·넓이 배율 & 특이행렬 진단',
+      'fm', '행렬 변환·넓이 배율 & 특이행렬 진단',
       `A linear transformation $T$ in $\\mathbb{R}^2$ is represented by the matrix $\\mathbf{M} = \\begin{pmatrix} ${a} & ${b} \\\\ ${c} & ${d} \\end{pmatrix}$.`,
       '행렬식·역행렬·도형 넓이 변환과 특이행렬(singular matrix) 조건을 종합적으로 묻는 심화수학 문제예요.',
       P(pickU('x5', 'x1'), 'Calculate $\\det(\\mathbf{M})$ and find $\\mathbf{M}^{-1}$.', '$\\det(\\mathbf{M})$과 역행렬 $\\mathbf{M}^{-1}$을 구하세요.',
@@ -22201,7 +22202,7 @@ const added = {
   mxv_f2: r => {
     const [rad, ang] = r.p([[16, 120], [8, 90]]);
     return H(
-      'fm', '[신유형] 복소수 드 무아브르 & 아르강 평면 기하',
+      'fm', '복소수 드 무아브르 & 아르강 평면 기하',
       `Consider the complex equation $z^3 = ${rad}(\\cos ${ang}^\\circ + i\\sin ${ang}^\\circ)$ (or $z^4$ for $|w|=16$). Here solve $z^3 = 8(\\cos ${ang}^\\circ + i\\sin ${ang}^\\circ)$.`,
       '드 무아브르 정리로 복소근 3개를 모두 구하고 아르강 평면 위의 도형 성질을 증명하는 문제예요.',
       P(pickU('x2', 'x1'), `Find all three roots of $z^3 = 8(\\cos ${ang}^\\circ + i\\sin ${ang}^\\circ)$ in polar form $r(\\cos\\theta + i\\sin\\theta)$ with $-180^\\circ < \\theta \\le 180^\\circ$.`, '극형식으로 세 복소근을 모두 구하세요.',
@@ -22219,7 +22220,7 @@ const added = {
   mxv_e1: r => {
     const [cpi, unemp, rate] = r.p([['6.4%', '3.9%', '5.25%'], ['5.8%', '4.2%', '4.75%']]);
     return H(
-      'econ', '[신유형] 거시경제 지표 진단 & 통화정책 트레이드오프',
+      'econ', '거시경제 지표 진단 & 통화정책 트레이드오프',
       `Country X records CPI inflation of ${cpi} (target 2%), unemployment of ${unemp}, and a central bank base rate of ${rate}.`,
       '실제 거시지표 표를 보고 금리 인상의 전달 경로와 필립스 곡선 트레이드오프, 시차(time lag)를 평가하는 문제예요.',
       P(pickU('e12', 'e9'), 'Explain two transmission mechanisms through which raising interest rates reduces demand-pull inflation.', '금리 인상이 수요견인 인플레이션을 낮추는 전달 경로 2가지를 설명하세요.',
@@ -22235,7 +22236,7 @@ const added = {
   mxv_e2: r => {
     const [tax, sector] = r.p([['£40 per tonne carbon tax', 'steel and cement production'], ['20% sugar tax', 'sweetened soft drinks']]);
     return H(
-      'econ', '[신유형] 시장 실패 & 정부 개입 비교 평가',
+      'econ', '시장 실패 & 정부 개입 비교 평가',
       `A government proposes a ${tax} on ${sector} to correct negative externalities of production/consumption.`,
       '외부효과로 인한 사중손실 분석과 조세 개입의 탄력성·역진성·정부실패 평가를 묻는 실전형 문제예요.',
       P(pickU('e5', 'e1'), `Explain why the free market overproduces/overconsumes in ${sector}, referring to MSC, MPC, and welfare loss.`, `${sector}에서 자유시장이 과잉생산·과잉소비하는 이유를 MSC·MPC·후생손실로 설명하세요.`,
@@ -22254,7 +22255,7 @@ const added = {
     const cr = (ca / cl).toFixed(2);
     const gpm = (gp / rev * 100).toFixed(1);
     return H(
-      'biz', '[신유형] 재무비율 진단 & 현금흐름 위기 대응',
+      'biz', '재무비율 진단 & 현금흐름 위기 대응',
       `BrightLeaf Ltd reports: Revenue £${rev}k, Gross Profit £${gp}k, Current Assets £${ca}k, Current Liabilities £${cl}k. Sales grew 25% this year, but the bank overdraft has doubled.`,
       '유동비율·매출총이익률 계산 → 과다거래(overtrading) 진단 → 단기·장기 자금조달 비교 평가 문제예요.',
       P(pickU('b18', 'b4'), 'Calculate the Current Ratio and Gross Profit Margin, and interpret what the Current Ratio signals.', '유동비율과 매출총이익률을 계산하고 유동비율이 뜻하는 위험을 해석하세요.',
@@ -22272,7 +22273,7 @@ const added = {
     const emv = (highA * pH + lowA * (1 - pH)).toFixed(1);
     const net = (emv - costA).toFixed(1);
     return H(
-      'biz', '[신유형] 의사결정 트리(Decision Tree) & 투자안 평가',
+      'biz', '의사결정 트리(Decision Tree) & 투자안 평가',
       `Option A (Launch new product): Initial cost £${costA}k. Probability of high demand = ${pH} (payoff £${highA}k); low demand = ${(1 - pH).toFixed(1)} (payoff £${lowA}k). Option B (Upgrade existing product): Net EMV = £${(Number(net) - 25).toFixed(1)}k with lower risk.`,
       '기대가치(EMV)와 순기대가치 계산 후, 정량적 결과와 정성적 리스크를 종합 평가하는 경영 실전 문제예요.',
       P(pickU('b25', 'b4'), 'Calculate the Expected Monetary Value (EMV) and Net EMV of Option A.', 'Option A의 기대가치(EMV)와 순기대가치(Net EMV)를 계산하세요.',
@@ -22290,7 +22291,7 @@ const added = {
     const [mr, peaks] = r.p([['60', 'broad peak at 2500–3300 cm⁻¹ and sharp peak at 1710 cm⁻¹'], ['74', 'broad peak at 3200–3550 cm⁻¹ and no peak near 1700 cm⁻¹']]);
     const isAcid = mr === '60';
     return H(
-      'chem', '[신유형] 분광학(IR·MS) 구조 추론 & 유기 합성 설계',
+      'chem', '분광학(IR·MS) 구조 추론 & 유기 합성 설계',
       `An unknown organic liquid X has molecular ion peak $m/z = ${mr}$ in its mass spectrum and shows a ${peaks} in its IR spectrum.`,
       '질량분석(MS)과 적외선 분광(IR) 자료로 유기화합물 구조를 추론하고 합성 시약·조건을 설계하는 문제예요.',
       P(pickU('c16', 'c11'), 'Use the IR and mass spectrum data to identify the functional group(s) and deduce a possible structural formula for X.', 'IR·MS 자료로 작용기를 판별하고 가능한 구조식을 추론하세요.',
@@ -22308,7 +22309,7 @@ const added = {
     const q = (mW * 4.18 * dT / 1000).toFixed(2);
     const dH = (-Number(q) / mol).toFixed(1);
     return H(
-      'chem', '[신유형] 열량계 실험 오차 분석 & % 불확도 계산',
+      'chem', '열량계 실험 오차 분석 & % 불확도 계산',
       `In a calorimetry experiment, ${mol} mol of fuel heats ${mW} g of water by $\\Delta T = ${dT}\\,^{\\circ}\\text{C}$ ($c = 4.18\\text{ J g}^{-1}\\text{ K}^{-1}$). The thermometer has uncertainty $\\pm 0.5\\,^{\\circ}\\text{C}$ per reading (two readings taken).`,
       '엔탈피 계산, 온도계 두 번 측정에 따른 % 불확도 계산, 계통오차 원인과 개선안을 묻는 실험형 문제예요.',
       P(pickU('c7', 'c3'), 'Calculate the enthalpy change of combustion $\\Delta H_c$ in $\\text{kJ mol}^{-1}$ (include the sign).', '연소 엔탈피 $\\Delta H_c$를 부호와 함께 $\\text{kJ mol}^{-1}$ 단위로 계산하세요.',
@@ -22326,7 +22327,7 @@ const added = {
   mxv_bi1: r => {
     const [enz, opt] = r.p([['catalase', '37 °C'], ['amylase', '40 °C']]);
     return H(
-      'bio', '[신유형] 실험 설계·변인 통제 & 오차막대 통계 해석',
+      'bio', '실험 설계·변인 통제 & 오차막대 통계 해석',
       `A student investigates the effect of temperature on the rate of reaction of ${enz}. At 30 °C the mean rate is $18.2 \\pm 1.4\\text{ s}^{-1}$ and at ${opt} it is $20.1 \\pm 1.6\\text{ s}^{-1}$ (error bars show $\\pm 1$ SD).`,
       '변인 통제(독립·종속·통제변인), 표준편차 오차막대 겹침 해석, 실험 개선안을 묻는 탐구형 문제예요.',
       P(pickU('bi2', 'bi1'), 'Identify the independent variable, dependent variable, and two key control variables in this investigation.', '독립변인, 종속변인, 핵심 통제변인 2가지를 쓰세요.',
@@ -22342,7 +22343,7 @@ const added = {
   mxv_bi2: r => {
     const [cond, horm] = r.p([['Type 1 diabetes', 'insulin'], ['Type 2 diabetes', 'insulin receptors']]);
     return H(
-      'bio', '[신유형] 항상성 피드백 & 유전/생리 통합 사례 추론',
+      'bio', '항상성 피드백 & 유전/생리 통합 사례 추론',
       `A patient shows persistently high blood glucose ($14\\text{ mmol dm}^{-3}$) after fasting and glucose present in urine. Clinical tests indicate ${cond}.`,
       '혈당 조절 음성 피드백, 신장 재흡수 한계(당뇨), 질환별 치료 원리를 통합적으로 추론하는 문제예요.',
       P(pickU('bi13', 'bi1'), 'Outline the normal negative feedback mechanism that lowers blood glucose after a meal.', '식후 혈당을 낮추는 정상적인 음성 피드백 과정을 설명하세요.',
@@ -22366,7 +22367,7 @@ const addedV2 = {
     const area = a * u * u * u + b * u * u;
     const avg = (area / u).toFixed(2).replace(/\.00$/, '');
     return H(
-      'math', '[신유형] 정적분 넓이 & 평균값 응용',
+      'math', '정적분 넓이 & 평균값 응용',
       `The velocity of a particle moving in a straight line is given by v(t) = ${3 * a}t² + ${2 * b}t m s⁻¹ for t ≥ 0.`,
       `직선 위를 움직이는 입자의 속도가 v(t) = ${3 * a}t² + ${2 * b}t m s⁻¹ (t ≥ 0)일 때 다음을 구하세요.`,
       P(pickU('m18', 'm1'), `Find the displacement of the particle between t = 0 and t = ${u} seconds using definite integration.`, `정적분을 이용해 t = 0부터 t = ${u}초 사이의 변위를 구하세요.`,
@@ -22382,7 +22383,7 @@ const addedV2 = {
     const sInf = ((a * q) / (q - 1)).toFixed(2).replace(/\.00$/, '');
     const s10 = 5 * (2 * a + 9 * d);
     return H(
-      'math', '[신유형] 등비무한급수 수렴 & 등차수열 비교',
+      'math', '등비무한급수 수렴 & 등차수열 비교',
       `A geometric progression has first term a = ${a} and common ratio r = 1/${q}. An arithmetic progression also has first term ${a} and common difference d = ${d}.`,
       `첫째항이 ${a}이고 공비가 1/${q}인 등비수열과, 첫째항이 ${a}이고 공차가 ${d}인 등차수열을 비교하세요.`,
       P(pickU('m10', 'm1'), `State why the geometric series converges and calculate its sum to infinity S∞.`, `등비급수가 수렴하는 조건을 쓰고 무한합 S∞를 구하세요.`,
@@ -22398,7 +22399,7 @@ const addedV2 = {
     const pB = +(pA * pBA + (1 - pA) * pBnotA).toFixed(4);
     const pAB = +((pA * pBA) / pB).toFixed(4);
     return H(
-      'math', '[신유형] 조건부 확률 & 베이즈 정리 진단',
+      'math', '조건부 확률 & 베이즈 정리 진단',
       `In a quality inspection, ${(pA * 100).toFixed(0)}% of components come from Factory A and the rest from Factory B. A test flags ${(pBA * 100).toFixed(0)}% of Factory A items and ${(pBnotA * 100).toFixed(0)}% of Factory B items.`,
       `부품의 ${(pA * 100).toFixed(0)}%는 A공장, 나머지는 B공장 제품이다. 검사에서 A공장은 ${(pBA * 100).toFixed(0)}%, B공장은 ${(pBnotA * 100).toFixed(0)}%가 표식(flag)을 받는다.`,
       P(pickU('m25', 'm1'), `Calculate the overall probability P(Flag) that a randomly selected component is flagged.`, `임의로 고른 부품이 표식을 받을 전체 확률 P(Flag)를 구하세요.`,
@@ -22414,7 +22415,7 @@ const addedV2 = {
     const tHalf = +(tau * Math.LN2).toFixed(3);
     const vTau = +(V0 * Math.exp(-1)).toFixed(2);
     return H(
-      'tech', '[신유형] RC 방전 회로 지수 감쇠 모델링',
+      'tech', 'RC 방전 회로 지수 감쇠 모델링',
       `The voltage across a discharging capacitor is modelled by V(t) = ${V0}e^(−t/${tau}) volts, where t is time in seconds.`,
       `방전 중인 축전기 전압이 V(t) = ${V0}e^(−t/${tau}) V일 때 다음을 구하세요.`,
       P(pickU('t10', 't1'), `Calculate the voltage at t = ${tau} s and the initial rate of decay dV/dt at t = 0.`, `t = ${tau}초에서의 전압과 t = 0에서의 초기 감소율 dV/dt를 구하세요.`,
@@ -22431,7 +22432,7 @@ const addedV2 = {
     const ma2 = ax * ax + ay * ay + az * az, mb2 = bx * bx + by * by + bz * bz;
     const ang = (Math.acos(Math.max(-1, Math.min(1, dot / Math.sqrt(ma2 * mb2)))) * 180 / Math.PI).toFixed(1);
     return H(
-      'tech', '[신유형] 3D 공학 벡터 내적 & 사잇각 계산',
+      'tech', '3D 공학 벡터 내적 & 사잇각 계산',
       `Two force vectors are given by a = (${ax}, ${ay}, ${az}) and b = (${bx}, ${by}, ${bz}).`,
       `두 힘 벡터 a = (${ax}, ${ay}, ${az}), b = (${bx}, ${by}, ${bz})에 대해 다음을 구하세요.`,
       P(pickU('t16', 't1'), `Compute the scalar (dot) product a · b and the magnitudes |a| and |b|.`, `내적 a · b와 각 벡터의 크기 |a|, |b|를 구하세요.`,
@@ -22445,7 +22446,7 @@ const addedV2 = {
     const k = r(2, 5), c = r(1, 4);
     const val = ((c / k) * Math.exp(k) - (c / (k * k)) * (Math.exp(k) - 1)).toFixed(3);
     return H(
-      'tech', '[신유형] 부분적분 공학 신호 해석',
+      'tech', '부분적분 공학 신호 해석',
       `Evaluate the integral I = ∫₀¹ ${c}x e^(${k}x) dx using integration by parts.`,
       `부분적분을 이용해 I = ∫₀¹ ${c}x e^(${k}x) dx를 구하세요.`,
       P(pickU('t14', 't1'), `Choose u and dv/dx clearly and find the indefinite integral.`, `u와 dv/dx를 설정하고 부정적분을 구하세요.`,
@@ -22461,7 +22462,7 @@ const addedV2 = {
     const k = r(2, 6);
     const root = Math.log(k + Math.sqrt(k * k + 1)).toFixed(4);
     return H(
-      'fm', '[신유형] 쌍곡선함수 정의 & 대수적 방정식 풀이',
+      'fm', '쌍곡선함수 정의 & 대수적 방정식 풀이',
       `Using the exponential definition sinh x = (eˣ − e⁻ˣ)/2, solve sinh x = ${k}.`,
       `지수 정의 sinh x = (eˣ − e⁻ˣ)/2를 이용해 방정식 sinh x = ${k}를 푸세요.`,
       P(pickU('x6', 'x1'), `Rewrite the equation as a quadratic in u = eˣ.`, `u = eˣ에 대한 이차방정식으로 정리하세요.`,
@@ -22476,7 +22477,7 @@ const addedV2 = {
     const B = (r1 + r2 === 0) ? 0 : 1;
     const A = -B;
     return H(
-      'fm', '[신유형] 2계 선형 상미분방정식 초기값 문제',
+      'fm', '2계 선형 상미분방정식 초기값 문제',
       `Consider the differential equation d²y/dx² ${b} dy/dx + ${c}y = 0 with y(0) = 0 and y'(0) = ${r2 - r1}.`,
       `초기조건 y(0) = 0, y'(0) = ${r2 - r1}을 만족하는 2계 미분방정식 d²y/dx² ${b} dy/dx + ${c}y = 0을 푸세요.`,
       P(pickU('x7', 'x1'), `Form the auxiliary equation and write down the general solution.`, `보조방정식을 세우고 일반해를 구하세요.`,
@@ -22492,7 +22493,7 @@ const addedV2 = {
     const approx = +(a * xVal - (a * a * xVal * xVal) / 2 + (a * a * a * xVal * xVal * xVal) / 3).toFixed(5);
     const exact = +Math.log(1 + a * xVal).toFixed(5);
     return H(
-      'fm', '[신유형] 매클로린 급수 전개 & 수렴 범위 오차 분석',
+      'fm', '매클로린 급수 전개 & 수렴 범위 오차 분석',
       `Expand f(x) = ln(1 + ${a}x) up to the term in x³ and state the range of x for which the series is valid.`,
       `f(x) = ln(1 + ${a}x)를 x³항까지 매클로린 전개하고 수렴 범위를 구하세요.`,
       P(pickU('x7', 'x1'), `Write the Maclaurin expansion up to x³ and state the validity interval.`, `x³항까지 전개식과 수렴 구간을 쓰세요.`,
@@ -22508,7 +22509,7 @@ const addedV2 = {
     const ped = +(pctQ / pctP).toFixed(2);
     const elastic = Math.abs(ped) > 1;
     return H(
-      'econ', '[신유형] 가격탄력성(PED) 계산 & 기업 총수입(TR) 전략',
+      'econ', '가격탄력성(PED) 계산 & 기업 총수입(TR) 전략',
       `A firm raises the price of its product from £${p1} by ${pctP}%, and quantity demanded changes by ${pctQ}%.`,
       `기업이 가격을 £${p1}에서 ${pctP}% 인상하자 수요량이 ${pctQ}% 변했다. 다음을 분석하세요.`,
       P(pickU('e3', 'e1'), `Calculate the PED and classify demand as price elastic or price inelastic.`, `수요의 가격탄력성(PED)을 계산하고 탄력적/비탄력적 여부를 판정하세요.`,
@@ -22522,7 +22523,7 @@ const addedV2 = {
     const sum = +(pedX + pedM).toFixed(1);
     const ok = sum > 1;
     return H(
-      'econ', '[신유형] 환율 평가절하 & 마셜-러너 조건·J-커브 평가',
+      'econ', '환율 평가절하 & 마셜-러너 조건·J-커브 평가',
       `A country's currency depreciates by 12%. Economists estimate |PED of exports| = ${pedX} and |PED of imports| = ${pedM}.`,
       `한 국가의 통화가 12% 절하되었다. 수출 수요 가격탄력성 절댓값이 ${pedX}, 수입 수요 가격탄력성 절댓값이 ${pedM}일 때 분석하세요.`,
       P(pickU('e24', 'e1'), `Apply the Marshall-Lerner condition to predict the long-run effect on the current account balance.`, `마셜-러너 조건을 적용해 장기 경상수지 변화를 예측하세요.`,
@@ -22535,7 +22536,7 @@ const addedV2 = {
     const pm = r.p([40, 50, 60]), pc = r.p([25, 30, 35]), qm = r.p([100, 120, 150]), qc = qm + r.p([40, 60, 80]);
     const dwl = 0.5 * (pm - pc) * (qc - qm);
     return H(
-      'econ', '[신유형] 독점 후생 손실(DWL) 계산 & 가격차별 조건',
+      'econ', '독점 후생 손실(DWL) 계산 & 가격차별 조건',
       `Under monopoly, price is £${pm} and output is ${qm} units. Under perfect competition, price would equal MC at £${pc} with output ${qc} units.`,
       `독점 가격은 £${pm}(생산량 ${qm}), 완전경쟁 균형(P = MC)은 £${pc}(생산량 ${qc})일 때 후생 손실과 가격차별을 분석하세요.`,
       P(pickU('e9', 'e1'), `Calculate the deadweight welfare loss (DWL) triangle caused by the monopoly.`, `독점으로 발생하는 사회적 후생 손실(DWL)을 계산하세요.`,
@@ -22551,7 +22552,7 @@ const addedV2 = {
     const cm = p - vc, bep = Math.ceil(fc / cm), outQ = bep + r.p([400, 600, 800]);
     const mos = outQ - bep, prof = outQ * cm - fc;
     return H(
-      'biz', '[신유형] 손익분기점(BEP)·안전한계(MoS) & 수익성 진단',
+      'biz', '손익분기점(BEP)·안전한계(MoS) & 수익성 진단',
       `A manufacturer has fixed costs of £${fc.toLocaleString()}, variable cost £${vc}/unit, selling price £${p}/unit, and current sales of ${outQ.toLocaleString()} units.`,
       `고정비 £${fc.toLocaleString()}, 변동비 £${vc}/개, 판매가 £${p}/개, 현재 판매량 ${outQ.toLocaleString()}개인 제조사를 분석하세요.`,
       P(pickU('b12', 'b1'), `Calculate contribution per unit, break-even output (BEP), margin of safety (MoS), and current profit.`, `단위당 공헌이익, 손익분기점(BEP), 안전한계(MoS), 현재 이익을 구하세요.`,
@@ -22568,7 +22569,7 @@ const addedV2 = {
     const rem = cost - cf1 - cf2;
     const pbM = Math.round((rem / cf3) * 12);
     return H(
-      'biz', '[신유형] 투자안 평가 (회수기간·ARR) 의사결정',
+      'biz', '투자안 평가 (회수기간·ARR) 의사결정',
       `A project costs £${cost.toLocaleString()} upfront and generates net cash inflows of £${cf1.toLocaleString()} (Yr 1), £${cf2.toLocaleString()} (Yr 2), and £${cf3.toLocaleString()} (Yr 3).`,
       `초기 투자비 £${cost.toLocaleString()}이고 1~3년차 현금유입이 각각 £${cf1.toLocaleString()}, £${cf2.toLocaleString()}, £${cf3.toLocaleString()}인 투자안을 평가하세요.`,
       P(pickU('b15', 'b1'), `Calculate the Payback Period (years and months) and the Accounting Rate of Return (ARR).`, `투자회수기간(년·개월)과 회계적 수익률(ARR)을 계산하세요.`,
@@ -22581,7 +22582,7 @@ const addedV2 = {
     const cap = r.p([2000, 2500, 4000]), outU = Math.round(cap * r.p([0.65, 0.72, 0.85, 0.96]));
     const util = +((outU / cap) * 100).toFixed(1);
     return H(
-      'biz', '[신유형] 설비 가동률(Capacity Utilisation) & 운영 전략',
+      'biz', '설비 가동률(Capacity Utilisation) & 운영 전략',
       `A factory has maximum capacity of ${cap.toLocaleString()} units/month and currently produces ${outU.toLocaleString()} units/month.`,
       `월 최대 생산능력 ${cap.toLocaleString()}개, 현재 월 생산량 ${outU.toLocaleString()}개인 공장의 운영 상태를 진단하세요.`,
       P(pickU('b20', 'b1'), `Calculate capacity utilisation (%) and diagnose the main operational risk at this level.`, `설비 가동률(%)을 구하고 현재 수준에서 발생하는 주요 운영 리스크를 진단하세요.`,
@@ -22596,7 +22597,7 @@ const addedV2 = {
     const pKa = r.p([3.75, 4.76, 4.87]), ha = r.p([0.2, 0.4, 0.5]), aMinus = r.p([0.1, 0.2, 0.4]);
     const ph = +(pKa + Math.log10(aMinus / ha)).toFixed(2);
     return H(
-      'chem', '[신유형] 완충용액(Buffer) pH 계산 & 산·염기 첨가 완충 원리',
+      'chem', '완충용액(Buffer) pH 계산 & 산·염기 첨가 완충 원리',
       `An acidic buffer solution contains ${ha} mol dm⁻³ of weak acid HA (pKa = ${pKa}) and ${aMinus} mol dm⁻³ of its conjugate base A⁻.`,
       `약산 HA(pKa = ${pKa}) ${ha} mol dm⁻³와 짝염기 A⁻ ${aMinus} mol dm⁻³로 만든 완충용액을 분석하세요.`,
       P(pickU('c18', 'c1'), `Calculate the pH of this buffer solution to 2 decimal places.`, `이 완충용액의 pH를 소수 둘째 자리까지 구하세요.`,
@@ -22610,7 +22611,7 @@ const addedV2 = {
     const eqA = +(a0 - x).toFixed(2), eqB = +(b0 - x).toFixed(2), eqC = +(2 * x).toFixed(2);
     const kc = +((eqC * eqC) / (eqA * eqB)).toFixed(2);
     return H(
-      'chem', '[신유형] 화학평형 Kc 계산 & 르샤틀리에 산업 조건',
+      'chem', '화학평형 Kc 계산 & 르샤틀리에 산업 조건',
       `For the exothermic equilibrium A(g) + B(g) ⇌ 2C(g) (ΔH = −92 kJ mol⁻¹), ${a0} mol A and ${b0} mol B are mixed. At equilibrium, ${eqC} mol of C is formed.`,
       `발열 평형 A(g) + B(g) ⇌ 2C(g) (ΔH = −92 kJ mol⁻¹)에서 A ${a0} mol, B ${b0} mol로 시작해 평형 시 C가 ${eqC} mol 생성되었다.`,
       P(pickU('c16', 'c1'), `Calculate the equilibrium moles of A and B, and determine Kc (explaining why volume V cancels).`, `평형 시 A, B의 몰수와 Kc를 구하고 부피 V가 소거되는 이유를 쓰세요.`,
@@ -22627,7 +22628,7 @@ const addedV2 = {
     ]);
     const eCell = +(pair[3] - pair[1]).toFixed(2);
     return H(
-      'chem', '[신유형] 표준전극전위(E°cell) & 자발성·산화환원 진단',
+      'chem', '표준전극전위(E°cell) & 자발성·산화환원 진단',
       `Standard electrode potentials: ${pair[0]} = ${pair[1] > 0 ? '+' : ''}${pair[1]} V; ${pair[2]} = ${pair[3] > 0 ? '+' : ''}${pair[3]} V.`,
       `표준전극전위 ${pair[0]} (${pair[1]} V), ${pair[2]} (${pair[3]} V)로 구성한 전지를 분석하세요.`,
       P(pickU('c22', 'c1'), `Calculate E°cell, identify the anode/cathode, and write the overall spontaneous cell equation.`, `E°cell을 구하고 산화극/환원극과 자발적 전체 반응식을 쓰세요.`,
@@ -22642,7 +22643,7 @@ const addedV2 = {
     const vmax = r.p([80, 100, 120]), km = r.p([4, 6, 10]);
     const kind = r.p(['competitive', 'non-competitive']);
     return H(
-      'bio', '[신유형] 효소 반응속도론 (Vmax, Km) & 저해제 판별',
+      'bio', '효소 반응속도론 (Vmax, Km) & 저해제 판별',
       `An enzyme-catalysed reaction has Vmax = ${vmax} μmol min⁻¹ and Km = ${km} mmol dm⁻³. A ${kind} inhibitor is then added.`,
       `Vmax = ${vmax} μmol min⁻¹, Km = ${km} mmol dm⁻³인 효소 반응에 ${kind === 'competitive' ? '경쟁적' : '비경쟁적'} 저해제를 넣었을 때 변화를 분석하세요.`,
       P(pickU('bi5', 'bi1'), `Define Km and state the substrate concentration at which reaction rate reaches ${vmax / 2} μmol min⁻¹.`, `Km을 정의하고 반응 속도가 ${vmax / 2} μmol min⁻¹에 도달하는 기질 농도를 쓰세요.`,
@@ -22658,7 +22659,7 @@ const addedV2 = {
     const q2 = +(q * q).toFixed(2), p = +(1 - q).toFixed(1), pq2 = +(2 * p * q).toFixed(2);
     const recN = Math.round(total * q2), hetN = Math.round(total * pq2);
     return H(
-      'bio', '[신유형] 하디-바인베르크 집단유전학 계산 & 가정 검증',
+      'bio', '하디-바인베르크 집단유전학 계산 & 가정 검증',
       `In a population of ${total} organisms, ${recN} individuals express a recessive phenotype (aa).`,
       `총 ${total}개체 집단에서 열성 표현형(aa)이 ${recN}개체 관찰되었다. 대립유전자와 이형접합자 빈도를 구하세요.`,
       P(pickU('bi16', 'bi1'), `Calculate allele frequencies q and p, and estimate the number of heterozygous carriers (Aa).`, `대립유전자 빈도 q, p와 이형접합 보인자(Aa) 개체 수를 계산하세요.`,
@@ -22670,7 +22671,7 @@ const addedV2 = {
   mxv_bi5: r => {
     const factor = r.p(['CO₂ concentration', 'light intensity', 'temperature']);
     return H(
-      'bio', '[신유형] 광합성 제한요인 & 산소해리곡선(보어 효과) 해석',
+      'bio', '광합성 제한요인 & 산소해리곡선(보어 효과) 해석',
       `A student investigates how ${factor} affects the rate of photosynthesis in pondweed, and also compares haemoglobin oxygen dissociation curves at high vs low pCO₂.`,
       `${factor}이 광합성 속도에 미치는 영향과 pCO₂ 증가에 따른 헤모글로빈 산소해리곡선(보어 효과)을 분석하세요.`,
       P(pickU('bi10', 'bi1'), `Explain why the rate of photosynthesis eventually plateaus as ${factor} increases.`, `${factor}을 계속 높여도 광합성 속도가 결국 일정해지는(plateau) 이유를 설명하세요.`,
@@ -23283,7 +23284,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
 
 })();
 ;
-/* === ENG_FINAL_V7: EAP & IELTS Complete + Leave Guard + Tab-Close Reset + Harvard Builder + Phrasebank + Daily Quest === */
+/* === ENG_FINAL_V8: EAP & IELTS Complete + Leave Guard + Tab-Close Reset + Harvard Builder + Phrasebank + Daily Quest === */
 (function () {
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -24626,13 +24627,14 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         kanToday: o.kanToday && o.kanToday.d === td ? o.kanToday : { d: td, n: 0 },
         kanSec: Number.isFinite(+o.kanSec) && +o.kanSec > 0 && +o.kanSec <= 1500 ? Math.round(+o.kanSec) : 1500,
         kanPhase: o.kanPhase === 'rest' ? 'rest' : 'study',
+        kanStreak: o.kanStreak && typeof o.kanStreak === 'object' ? { days: Math.max(0, +o.kanStreak.days || 0), lastDay: String(o.kanStreak.lastDay || '') } : { days: 0, lastDay: '' },
         mockAdapt: o.mockAdapt !== false,
         vgAdapt: o.vgAdapt !== false,
         cefrMode: o.cefrMode === 'manual' ? 'manual' : 'auto',
         cefrManual: CEFR_LEVELS.includes(o.cefrManual) ? o.cefrManual : 'B2'
       };
     } catch (e) {
-      return { track: 'all', mode: curMode, drillId: 'tone', readId: 'vf', writeId: 'ielts_t1', solved: 0, right: 0, drafts: {}, doneDrills: {}, awlOk: {}, goal: { eapCur: 'C', eapTar: 'B', ieltsCur: '5.5', ieltsTar: '6.5' }, wrong: [], mockBest: null, daily: { d: td, q1: 0, q2: 0, q3: 0 }, awlGoal: 15, awlToday: { d: td, n: 0 }, revLock: false, mockHist: [], examDate: '', myWords: [], kanGoal: 2, kanToday: { d: td, n: 0 }, kanSec: 1500, kanPhase: 'study', mockAdapt: true, vgAdapt: true, cefrMode: 'auto', cefrManual: 'B2' };
+      return { track: 'all', mode: curMode, drillId: 'tone', readId: 'vf', writeId: 'ielts_t1', solved: 0, right: 0, drafts: {}, doneDrills: {}, awlOk: {}, goal: { eapCur: 'C', eapTar: 'B', ieltsCur: '5.5', ieltsTar: '6.5' }, wrong: [], mockBest: null, daily: { d: td, q1: 0, q2: 0, q3: 0 }, awlGoal: 15, awlToday: { d: td, n: 0 }, revLock: false, mockHist: [], examDate: '', myWords: [], kanGoal: 2, kanToday: { d: td, n: 0 }, kanSec: 1500, kanPhase: 'study', kanStreak: { days: 0, lastDay: '' }, mockAdapt: true, vgAdapt: true, cefrMode: 'auto', cefrManual: 'B2' };
     }
   }
   let ST = loadSt();
@@ -24992,8 +24994,21 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   }
 
 
-  /* ---------- 3F. ENGLISH 25-MIN = 1 KAN + 5-MIN REST POMODORO SYSTEM (ENG_FINAL_V7 AUTO-START + AUTO-PAUSE) ---------- */
-  var kanTmr = { phase: ST.kanPhase || 'study', leftSec: ST.kanSec || 1500, running: false, userPaused: false, tid: null, tickN: 0 };
+  /* ---------- 3F. ENGLISH 25-MIN = 1 KAN + 5-MIN MICRO SPRINT + STREAK + 10S GRACE (ENG_FINAL_V8) ---------- */
+  var kanTmr = { phase: ST.kanPhase || 'study', leftSec: ST.kanSec || 1500, running: false, userPaused: false, tid: null, tickN: 0, sprint5: false, hiddenAt: 0, returnedMsg: '' };
+  function yestStr() { const d = new Date(Date.now() - 864e5); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function getStreak() {
+    const s = ST.kanStreak || { days: 0, lastDay: '' };
+    const td = todayStr(), yd = yestStr();
+    if (s.lastDay === td || s.lastDay === yd) return s.days || 0;
+    return 0;
+  }
+  function touchStreak() {
+    const td = todayStr(), yd = yestStr();
+    const s = ST.kanStreak || { days: 0, lastDay: '' };
+    if (s.lastDay === td) return;
+    ST.kanStreak = { days: s.lastDay === yd ? (s.days || 0) + 1 : 1, lastDay: td };
+  }
   function getKanGoal() { return Math.max(1, Math.min(16, Number(ST.kanGoal) || 2)); }
   function getKanDone() {
     if (!ST.kanToday || ST.kanToday.d !== todayStr()) ST.kanToday = { d: todayStr(), n: 0 };
@@ -25001,8 +25016,48 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   }
   function addKanDone(delta) {
     const cur = getKanDone();
-    ST.kanToday = { d: todayStr(), n: Math.max(0, Math.min(16, cur + delta)) };
+    const next = Math.max(0, Math.min(16, cur + delta));
+    ST.kanToday = { d: todayStr(), n: next };
+    if (next >= 1) touchStreak();
     saveSt();
+  }
+  function startMicro5m(renderFn) {
+    stopKanTimer(false);
+    kanTmr.phase = 'study';
+    kanTmr.sprint5 = true;
+    kanTmr.leftSec = 300;
+    kanTmr.returnedMsg = '';
+    startKanTimer(renderFn);
+    if (typeof window !== 'undefined' && typeof window.toast === 'function') window.toast('⚡ 딱 5분 워밍업 시작! 부담 없이 5분만 집중해 봐요.');
+    if (typeof renderFn === 'function') renderFn();
+  }
+  function kanNudgeBanner() {
+    const streak = getStreak(), done = getKanDone();
+    const spent = 1500 - (kanTmr.leftSec || 1500);
+    const parts = [];
+    if (kanTmr.returnedMsg) {
+      parts.push(`<div class="eng-card" style="padding:12px 16px;border-color:var(--pri,#5b8cff);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+        <p class="sm" style="margin:0">👋 <b>${esc(kanTmr.returnedMsg)}</b></p>
+        <div class="row" style="gap:6px"><button type="button" class="b p" data-a="eng" data-v="kanresume">▶ 바로 이어하기</button><button type="button" class="b s" data-a="eng" data-v="kandismiss">닫기</button></div>
+      </div>`);
+    } else if (!kanTmr.running && kanTmr.phase === 'study' && spent >= 60 && kanTmr.leftSec > 0 && !kanTmr.sprint5) {
+      const sMin = Math.floor(spent / 60), sSec = spent % 60;
+      const rMin = Math.floor(kanTmr.leftSec / 60), rSec = kanTmr.leftSec % 60;
+      parts.push(`<div class="eng-card" style="padding:12px 16px;border-color:var(--pri,#5b8cff);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+        <p class="sm" style="margin:0">⏳ 아까 <b>${sMin}분 ${sSec}초</b> 집중하다가 멈췄어요! 딱 <b>${rMin}분 ${rSec}초</b>만 더 하면 오늘 1칸 완료!</p>
+        <div class="row" style="gap:6px"><button type="button" class="b p" data-a="eng" data-v="kanresume">▶ 이어서 채우기</button></div>
+      </div>`);
+    }
+    const streakLine = done >= 1
+      ? `🔥 <b>${Math.max(1, streak)}일 연속 영어 공부 중!</b> 오늘 최소 방어선(1칸)을 지켰어요.`
+      : streak > 0
+        ? `🔥 현재 <b>${streak}일 연속</b> 기록 중! 오늘 <b>딱 1칸</b>만 채워도 불꽃이 유지돼요.`
+        : `⚡ 시작이 막막하면 <b>딱 5분 워밍업</b>부터 눌러 보세요. 5분만 넘기면 25분까지 쉽게 이어져요!`;
+    parts.push(`<div class="eng-card" style="padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+      <span class="sm">${streakLine}</span>
+      <button type="button" class="b s" data-a="eng" data-v="kan5m">⚡ 딱 5분 워밍업</button>
+    </div>`);
+    return `<div class="w gap" style="gap:10px;margin-bottom:8px">${parts.join('')}</div>`;
   }
   function syncKanPersist() {
     ST.kanSec = Math.max(1, Math.min(1500, kanTmr.leftSec || 1500));
@@ -25028,12 +25083,20 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       const mel = document.getElementById('eng-kanmini');
       if (mel) mel.textContent = fmtT(kanTmr.leftSec);
       if (kanTmr.leftSec <= 0) {
-        if (kanTmr.phase === 'study') {
+        if (kanTmr.sprint5) {
+          stopKanTimer(false);
+          kanTmr.sprint5 = false;
+          kanTmr.phase = 'study';
+          kanTmr.leftSec = 1200;
+          kanTmr.returnedMsg = '⚡ 5분 워밍업 완료! 관성 탄 김에 남은 20분 이어서 오늘 1칸 채울까요?';
+          syncKanPersist();
+          if (typeof window !== 'undefined' && typeof window.toast === 'function') window.toast('⚡ 5분 워밍업 성공! 20분만 더 하면 1칸 완료예요!');
+        } else if (kanTmr.phase === 'study') {
           addKanDone(1);
           kanTmr.phase = 'rest';
           kanTmr.leftSec = 300;
           syncKanPersist();
-          if (typeof window !== 'undefined' && typeof window.toast === 'function') window.toast('🎉 영어 1칸(25분) 완료! 5분 휴식하세요.');
+          if (typeof window !== 'undefined' && typeof window.toast === 'function') window.toast('🎉 영어 1칸(25분) 완료! 🔥 스트릭 반영 + 5분 휴식하세요.');
         } else {
           stopKanTimer(false);
           kanTmr.phase = 'study';
@@ -25072,8 +25135,16 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   if (typeof document !== 'undefined' && !window._ENG_VIS_HOOK) {
     window._ENG_VIS_HOOK = 1;
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden && kanTmr.running) {
-        stopKanTimer(false);
+      if (document.hidden) {
+        if (kanTmr.running) kanTmr.hiddenAt = Date.now();
+      } else if (kanTmr.hiddenAt) {
+        const awaySec = Math.round((Date.now() - kanTmr.hiddenAt) / 1000);
+        kanTmr.hiddenAt = 0;
+        if (awaySec > 10 && kanTmr.running) {
+          stopKanTimer(false);
+          const m = Math.floor(kanTmr.leftSec / 60), s = kanTmr.leftSec % 60;
+          kanTmr.returnedMsg = `돌아왔어요! 아까 멈춘 ${m}분 ${s}초부터 바로 이어서 할까요?`;
+        }
       }
     });
   }
@@ -25340,7 +25411,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     saveSt();
   }
   function renderVgExam() {
-    if (!vgSes) return renderHome();
+    if (!vgSes) return _b + renderHome();
     const backAct = vgSes.fromMock ? 'engmxback' : 'enghome';
     const backLbl = vgSes.fromMock ? '← 모의고사 목록' : '← 영어 홈';
     const titleMap = { vocab: '독립 단어', grammar: '독립 문법', smart: '약점 맞춤 처방' };
@@ -27311,16 +27382,17 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
 
   function view() {
     ST = loadSt();
-    if (ST.mode === 'drill') return renderDrill();
-    if (ST.mode === 'read') return renderReading();
-    if (ST.mode === 'write') return renderWriting();
-    if (ST.mode === 'listen') return renderListening();
-    if (ST.mode === 'speak') return renderSpeaking();
-    if (ST.mode === 'awl') return renderAwl();
+    const _b = ST.mode === 'home' ? kanNudgeBanner() : (['drill','read','write','listen','speak','awl','wrong','mywords','para_sim'].includes(ST.mode) ? `<div class="w" style="margin-bottom:6px">${kanMiniBar()}</div>` : '');
+    if (ST.mode === 'drill') return _b + renderDrill();
+    if (ST.mode === 'read') return _b + renderReading();
+    if (ST.mode === 'write') return _b + renderWriting();
+    if (ST.mode === 'listen') return _b + renderListening();
+    if (ST.mode === 'speak') return _b + renderSpeaking();
+    if (ST.mode === 'awl') return _b + renderAwl();
     if (ST.mode === 'goal') return renderGoal();
-    if (ST.mode === 'para_sim') return renderParaSim();
+    if (ST.mode === 'para_sim') return _b + renderParaSim();
     if (ST.mode === 'mock') return renderMock();
-    if (ST.mode === 'wrong') return renderWrong();
+    if (ST.mode === 'wrong') return _b + renderWrong();
     if (ST.mode === 'cite') return renderCite();
     if (ST.mode === 'phrases') return renderPhrases();
     if (ST.mode === 'calc') return renderCalc();
@@ -27330,8 +27402,8 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (ST.mode === 'fullmock') return renderFullMock();
     if (ST.mode === 'pres') return renderPres();
     if (ST.mode === 'vgexam') return renderVgExam();
-    if (ST.mode === 'mywords') return renderMyWords();
-    return renderHome();
+    if (ST.mode === 'mywords') return _b + renderMyWords();
+    return _b + renderHome();
   }
 
   function act(v, renderFn) {
@@ -27340,6 +27412,9 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       setMode('home'); renderFn(); scrollTo(0, 0); return;
     }
     if (['drill', 'read', 'listen', 'speak', 'write', 'para_sim', 'mock', 'fmstart', 'vgstart', 'awl', 'wrong', 'mywords'].includes(cmd)) ensureKanAutoStart(renderFn);
+    if (cmd === 'kan5m') { startMicro5m(renderFn); return; }
+    if (cmd === 'kanresume') { kanTmr.returnedMsg = ''; startKanTimer(renderFn); renderFn(); return; }
+    if (cmd === 'kandismiss') { kanTmr.returnedMsg = ''; renderFn(); return; }
     if (cmd === 'home') { stopTimer(); setMode('home'); writeDiag = null; writeShowModel = false; saveSt(); renderFn(); scrollTo(0, 0); return; }
     if (cmd === 'track') { ST.track = parts[1] || 'all'; saveSt(); renderFn(); return; }
     if (cmd === 'drill') { stopTimer(); startDrill(parts[1]); renderFn(); scrollTo(0, 0); return; }
@@ -27929,7 +28004,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
           <span class="sm mu">1순위 · IELTS · NCUK EAP</span>
           <h2 style="margin:2px 0 0">영어 집중 공부 (${k.done} / ${k.goal}칸)</h2>
         </div>
-        <span class="eng-tag ielts">CEFR ${esc(k.cefr)}</span>
+        <div class="row" style="gap:6px"><span class="eng-tag eap">🔥 ${getStreak()}일 연속</span><span class="eng-tag ielts">CEFR ${esc(k.cefr)}</span></div>
       </div>
       <div style="display:flex;gap:5px;width:100%">${boxes}</div>
       <p class="sm mu" style="margin:0">${k.left > 0 ? `오늘 영어 ${k.left}칸 남았어요 (약 ${k.left * 25}분). 들어가면 25분 타이머가 자동으로 켜지고, 나가면 자동 일시정지돼요.` : '오늘 영어 목표 칸을 다 채웠어요! 원하면 실전 모의시험이나 추가 연습을 더 할 수 있어요.'}</p>
