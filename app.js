@@ -111,7 +111,8 @@ function save() {
   tabMark();
   if (devOn) { S.rev = Math.max(Date.now(), S.rev + 1); sv.bad = LS(DEV_S, S) ? 0 : 1; return; }
   if (S._devDemo) return;
-  own(S); stamp(); S.rev = Math.max(Date.now(), S.rev + 1); sv.bad = LS('oreumak', S) ? 0 : 1; mirror(); bakAuto(); ntSoon();
+  try { own(S); stamp(); } catch (e) { console.error('save42:', e); } // IEN_SAFE42_V1: a failed side task must not stop the screen
+  S.rev = Math.max(Date.now(), S.rev + 1); sv.bad = LS('oreumak', S) ? 0 : 1; try { mirror(); bakAuto(); ntSoon(); } catch (e) { console.error('save42:', e); }
   if (canCloud && !noW) { clearTimeout(pushT); pushT = setTimeout(push, 500); } else if (!canCloud && !noW && FBK && LS('oreumak-in') && navigator.onLine !== false) { reCloud(); } else if (sv.bad) svNote();
 }
 const svFit = o => { const n = x => new Blob([JSON.stringify(x)]).size, M = FBK ? 55e4 : 235e3; if (n(o) < M) return o; for (const f of [x => x.rq = (x.rq || []).slice(-300), x => { x.pv = {}; x.pvl = {}; }, x => x.mx = null, x => { for (const d in x.log) if (d < day(-400)) delete x.log[d]; }]) { f(o); if (n(o) < M) break; } return o; }; // 문서 하나는 256KB까지
@@ -830,7 +831,7 @@ function flowNext41(f) {
       if (i < 0) i = f.deck.findIndex(ok); if (i < 0) i = f.deck.reduce((b, k, j) => fm.lastIndexOf(typ41(k)) < fm.lastIndexOf(typ41(f.deck[b])) ? j : b, 0);
       const k = f.deck.splice(i, 1)[0], [id, kind, name] = k.split(':'); let q = null;
       if (kind === 'g') { try { const g = genNew(GEN[name]); delete g.fresh; q = Object.assign({ key: k, u: id, num: g.opts || g.parts ? 0 : 1 }, g, g.parts ? { pr: [] } : {}); for (const o of [q, ...(q.parts || [])]) for (const x of ['ko', 'how', 'pr']) if (typeof o[x] === 'string') o[x] = nJ(o[x]); } catch (e) { q = null; } }
-      else q = make(k);
+      else try { q = make(k); } catch (e) { q = null; } // IEN_SAFE42_V1: one broken question must not stop the practice
       if (!q?.q || (q.opts && (new Set(q.opts.map(o => String(o.t).trim())).size !== q.opts.length || q.opts.filter(o => o.r).length !== 1)) || (!q.opts && !(q.parts || [q]).every(p => Number.isFinite(p.a)))) continue;
       f.last = f.last.concat(k).slice(-12); f.at++; return q;
     }
@@ -851,10 +852,17 @@ function startFlow18() {
 }
 function continue18() {
   if (!ses.done) return;
-  const f = ses.flow = ses.flow || { pool: ses.pool, deck: [], last: [], all: 0, at: 0, lap: 0 }, q = flowNext41(f);
-  if (!q) return alert('문제를 만들 수 없어요. 다른 범위를 골라 주세요.');
-  Object.assign(ses,{ko:0,open:0,done:null,qs:[q],count18:ses.count18+1});
-  render(); scrollTo(0,0);
+  // IEN_SAFE42_V1: move on even if one question cannot be made or drawn
+  const n = ses.count18 + 1;
+  for (let i = 0; i < 6; i++) {
+    let q = null; const f = ses.flow = ses.flow && Array.isArray(ses.flow.deck) ? ses.flow : { pool: ses.pool, deck: [], last: [], all: 0, at: 0, lap: 0 };
+    try { q = flowNext41(f); } catch (e) { console.error('flow42:', e); ses.flow = null; continue; }
+    if (!q) break;
+    Object.assign(ses,{ko:0,open:0,done:null,qs:[q],i:0,count18:n});
+    render(); scrollTo(0,0);
+    if (app.querySelector('.qq') && app.querySelector('[data-a=pick],#ans')) return;
+  }
+  alert('문제를 만들 수 없어요. 다른 범위를 골라 주세요.'); go('units');
 }
 function genNew(f) { let g, k; for (let i = 0; i < 20; i++) { g = f(); k = sigQ(g); g.fresh = !(S.rq || []).includes(k) && !made.includes(k) && !(g.opts && new Set(g.opts.map(o => o.t)).size < g.opts.length); if (g.fresh) break; } if (g.fresh) made = made.concat(k).slice(-60); return ifyPrecision17(g); }
 // 숫자를 읽는 소리에 맞춰 바로 뒤의 조사를 고친다 (4은 → 4는, 2이에요 → 2예요). 분수나 지수처럼 태그가 낀 것은 건드리지 않는다
@@ -1551,11 +1559,11 @@ function unitDone(u, r, a) {
 function step1() { if (ses?.k === 'flow18') return continue18(); ses.ko = 0; ses.open = 0; ses.done = null; if (ses.i + 1 < ses.qs.length) { ses.i++; render(); scrollTo(0, 0); } else finish(); }
 
 /* === IFY_PREP60_V1: 시험 시작 전 60초(1분) 준비 · 긴장 완화 카운트다운 (건너뛰기 가능) === */
-let p5T = null, cancelPrep = null;
+let p5T = null, cancelPrep = null, prep42 = null;
 function prep5(title, sub, goFn, sec = 60) {
   cancelPrep?.();
   document.getElementById('p5p')?.remove();
-  const prepEnd = Date.now() + sec*1000;
+  let prepEnd = Date.now() + sec*1000; prep42 = d => { prepEnd += d; };
   let left = sec, closed = false;
   const fmtP = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   const el = document.createElement('div');
@@ -4960,7 +4968,39 @@ function poTick(dt) { // dt: 잠금이 센 초. 잠금이 없으면 여기서 �
   poDay(); poSet(); if (gap > PMB) { pm.g = pm.w = 0; if (gap > 1800) pm.c = 0; } const q = dt === undefined ? pt : dt; pm.t = T; pm.g = Math.min(PMW, pm.g + q); pm.w += q; if ((pm.g >= PMW || pm.w >= PMW && ses && ses.step === 'end' || pm.w >= PMW * 2) && !poHold()) return poBreak(); poKeep();
 }
 const poTxt = () => { const t = mss(poLeft()); document.querySelectorAll('[data-po=t]').forEach(e => { e.textContent = t; }); };
-let hidT = 0; document.addEventListener('visibilitychange', () => { const T = Date.now(); if (document.hidden) { hidT = T; return; } const d = hidT ? T - hidT : 0; hidT = 0; if (d > PMB * 1000 && ses && ses.k !== 'test' && !pm.bs && !(S.lk && S.lk.bu)) ses.t0 += d; }); // 공부 화면을 켠 채 5분 넘게 떠났다 오면 그 시간은 공부한 시간에서 뺀다
+/* IEN_SAFE42_V1: 뒤로 가기, 다른 주소, 새로고침으로 이 페이지를 떠났다 오면 떠나 있던 시간은 시험과 풀이 시간에서 뺀다.
+   화면을 끄거나 다른 앱을 잠깐 보는 것은 종이에 푸는 중일 수 있어서 시간이 그대로 간다.
+   left42: 떠난 때. 페이지가 통째로 닫혔다 다시 열리면 LFK에 적어 둔 때로 센다(S.mx와 S.hv는 같은 탭에서 이어진다) */
+let left42 = 0; const LFK = devOn ? 'oreumak-left-dev' : 'oreumak-left';
+const leave42 = () => { try { S.mx?.st === 'do' || S.hv?.st === 'do' ? sessionStorage.setItem(LFK, Date.now()) : sessionStorage.removeItem(LFK); } catch (e) {} };
+function shift42(d) { // 재던 시간이 하나라도 있었으면 1
+  if (!(d > 0)) return 0; let n = 0;
+  if (S.mx?.st === 'do') { S.mx.t0 += d; n = 1; }
+  if (S.hv?.st === 'do') { S.hv.t0 += d; if (S.hv.pAt) S.hv.pAt += d; else n = 1; }
+  if (n) save();
+  if (ses && ses.step !== 'end') { ses.t0 += d; n = 1; }
+  for (const x of [hr, pz, tf, cz]) if (x && x.t0) x.t0 += d;
+  if (cancelPrep) { prep42?.(d); n = 1; }
+  return n;
+}
+function back42() {
+  if (!left42) return 0; const T = Date.now(), d = Math.max(0, T - left42); left42 = 0; hidT = 0; poT = act = T;
+  try { sessionStorage.removeItem(LFK); } catch (e) {}
+  return shift42(d);
+}
+function boot42() { // 페이지가 새로 열렸을 때
+  let t = 0; try { t = +sessionStorage.getItem(LFK) || 0; sessionStorage.removeItem(LFK); } catch (e) {}
+  if (t && shift42(Date.now() - t)) setTimeout(() => window.toast('나가 있던 시간은 빼고 이어서 재요.'), 600);
+}
+addEventListener('pagehide', () => { left42 = Date.now(); leave42(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) leave42(); else if (!left42) try { sessionStorage.removeItem(LFK); } catch (e) {} });
+addEventListener('pageshow', e => {
+  if (!e.persisted) { left42 = 0; return; }
+  const n = back42(); app.inert = !!document.querySelector('#lvp,#lkp,#ptp,#fop,#rpp');
+  if (!ses && !mxOn() && !hvOn() && !wrOn() && !lvMsg() && S.cfg && !document.querySelector('#lvp,#lkp,#ptp,#fop,#rpp,#p5p') && !rfDirty()) { const y = scrollY; render(); scrollTo(0, y); }
+  arm42(); clock(); clock2(); updateExamClock(); if (n) window.toast('나가 있던 시간은 빼고 이어서 재요.');
+});
+let hidT = 0; document.addEventListener('visibilitychange', () => { if (!document.hidden) back42(); const T = Date.now(); if (document.hidden) { hidT = T; return; } const d = hidT ? T - hidT : 0; hidT = 0; if (d > PMB * 1000 && ses && ses.k !== 'test' && !pm.bs && !(S.lk && S.lk.bu)) ses.t0 += d; }); // 공부 화면을 켠 채 5분 넘게 떠났다 오면 그 시간은 공부한 시간에서 뺀다
 const PACT2 = {
   restSkip(){if(inlineRest()){poRest();act=Date.now();render();}},
   restSound(){ACT.posnd();if(!S.po.mute)poBeep(2);render();},
@@ -5896,12 +5936,14 @@ function nxBar() {
   const bar = document.createElement('div'), row = document.createElement('div'); bar.className = 'nxb'; bar.append(row);
   ((e || wait).closest('section') || app).append(bar);
   if (e) { const p = e.parentElement, all = [...p.children]; if (all.every(x => x.matches('button,a'))) { row.append(...all); p.remove(); } else row.append(e); }
+  else if (wait.id === 'num') row.innerHTML = '<button type="submit" form="num" class="b p">정답 확인</button>'; // IEN_SAFE42_V1: a typed answer can be checked here too
+  else if (wait.id === 'eng-in20') { row.innerHTML = '<button type="button" class="b p">정답 확인</button>'; row.firstChild.onclick = () => app.querySelector('[data-v="check20"]')?.click(); }
   else row.innerHTML = '<button type="button" class="b p" disabled>답하면 넘어갈 수 있어요</button>';
   nxT = performance.now();
   if (e) { const a = [...app.querySelectorAll('[role=status]')].filter(x => x.closest('.study,.eng-card')).pop(); if (a && a.getBoundingClientRect().top > innerHeight - 130) a.scrollIntoView({ block: 'end' }); }
 }
 // 두 번 눌러서 다음 화면의 단추까지 눌리지 않게 한다
-app.addEventListener('click', e => { if (e.detail && e.target.closest?.('.nxb') && performance.now() - nxT < 300) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+app.addEventListener('click', e => { if (e.detail > 1 && e.target.closest?.('.nxb') && performance.now() - nxT < 300) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
 // 짧은 알림. 잠깐 보였다가 저절로 사라진다
 window.toast = t => {
   let e = document.getElementById('toast21'); if (!e) { e = document.createElement('div'); e.id = 'toast21'; e.setAttribute('role', 'status'); document.body.append(e); }
@@ -5938,12 +5980,31 @@ function render() {
     const h = `<button class="b s" data-a="fopen" data-v="${ses.u}">공식</button>`, b = app.querySelector('.study [data-a=ptab]'); if (b) { b.parentElement.classList.add('row'); b.insertAdjacentHTML('afterend', h); } else app.querySelector('.study')?.insertAdjacentHTML('afterbegin', `<div>${h}</div>`); }
   { const _nt = app.querySelector('.nav-tabs'); if (_nt && _nsl) _nt.scrollLeft = _nsl; navFit(); }
   fbFoot(); tpInit(); penMount(); clock(); updateExamClock(); mtStack(app); queueMicrotask(() => { mtStack(app); navFit(); }); requestAnimationFrame(() => { mtStack(app); navFit(); }); setTimeout(navFit, 60); setTimeout(navFit, 200);
-  nxBar();
+  nxBar(); gate42 = _gate; arm42();
   const a = document.getElementById('ans') || (ses && document.getElementById('nx')); if (a) a.focus({ preventScroll: true });
 }
 // 탭에 없는 화면은 어느 탭에서 왔는지 기억했다가 왼쪽 위의 뒤로 단추로 돌아간다
 const BKD = { hub: 'units', setup: 'goal', sum: 'review', report: 'goal' }, bkv = {}, backB = x => { const b = `<button class="b s q bk" data-a="go" data-v="${bkv[view] || BKD[view] || 'today'}">뒤로</button>`; return x ? b : `<div class="mxh">${b}</div>`; };
-const go = v => { if (v === 'ratio') v = 'goal'; if (v !== 'eng' && v !== 'mx' && window.ENG_MOD) window.ENG_MOD.resetActive(); else if (v !== 'eng' && window.ENG_MOD && !window.ENG_MOD.isMockActive?.()) { window.ENG_MOD.stopTimer(); window.ENG_MOD.pauseKan?.(); } /* === KAN_LEAVE_PAUSE_V1 === */ knS = null; if (!TABS[v] && TABS[view] && !ses) bkv[v] = view; if (v !== 'today') fv.tip = ''; if (view === 'hw' && v !== 'hw') hw = { ...hw, add: 0, und: null, said: '' }; if (v !== 'mx') { tf = cz = null; } if (v !== 'fm') { fv.said = fv.rs = fv.tt = ''; } if (v === 'write' && !ES().length) v = 'today'; sdr = null; wxA = 0; wxSaid = ''; wxB = null; smsg = ''; view = v; ses = null; ask = wrO = wrA = 0; wrU = null; if (location.hash !== '#' + v) try { history.replaceState(null, '', '#' + v); } catch (e) {} render(); scrollTo(0, 0); };
+/* IEN_SAFE42_V1: 브라우저의 뒤로 가기(휴대폰의 뒤로 단추와 옆으로 밀기 포함)를 앱 안의 뒤로로 쓴다.
+   오늘 화면이 아니거나 문제를 푸는 중이면 방문 기록에 칸을 하나 더 두고(ien: 1), 뒤로 가기로 그 칸이 빠지면 앱 안에서 한 단계만 돌아간다. 오늘 화면에서는 그대로 나간다 */
+let trail42 = [], gate42 = 0;
+const need42 = () => !!S.cfg && !gate42 && (!!ses || view !== 'today');
+const tag42 = (n, h) => { try { history.replaceState({ ien: n }, '', '#' + (h || view)); } catch (e) {} };
+function arm42() { try { if (!need42() || history.state?.ien === 1) return; if (history.state?.ien !== 0) tag42(0); history.pushState({ ien: 1 }, '', '#' + view); } catch (e) {} }
+function step42() {
+  const m = document.querySelector('#lvp,#p5p,#fop,#ptp,#rpp'); if (m) { m.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); return; }
+  if (document.getElementById('lkp')) return;
+  const b = app.querySelector('.top [data-a=quit]') || app.querySelector('.b.bk') || app.querySelector('[data-a=pquit]') || app.querySelector('[data-a=engmxback]') || app.querySelector('[data-a=enghome]') || app.querySelector('[data-a=eng][data-v=home]');
+  if (b && !b.disabled) return b.click();
+  if (S.lk) { if (view === 'lkhome') window.toast('잠금 중이에요. 잠금이 끝나면 나갈 수 있어요.'); else lvAsk(() => go('lkhome'), 0, 'go'); return; }
+  const v = trail42.pop() || 'today'; lvAsk(() => { const t = trail42; go(v); trail42 = v === 'today' ? [] : t; }, () => { trail42.push(v); }, 'go');
+}
+addEventListener('popstate', () => {
+  if (history.state?.ien !== 0 || !S.cfg) return; // 앞으로 가기나 직접 친 주소
+  if (!need42()) { history.back(); return; }
+  try { history.pushState({ ien: 1 }, '', '#' + view); } catch (e) {} step42();
+});
+const go = v => { if (v === 'ratio') v = 'goal'; if (v === 'today') trail42 = []; else if (v !== view && TABS[v] && TABS[view]) trail42 = trail42.filter(x => x !== v && x !== view).concat(view).slice(-10); if (v !== 'eng' && v !== 'mx' && window.ENG_MOD) window.ENG_MOD.resetActive(); else if (v !== 'eng' && window.ENG_MOD && !window.ENG_MOD.isMockActive?.()) { window.ENG_MOD.stopTimer(); window.ENG_MOD.pauseKan?.(); } /* === KAN_LEAVE_PAUSE_V1 === */ knS = null; if (!TABS[v] && TABS[view] && !ses) bkv[v] = view; if (v !== 'today') fv.tip = ''; if (view === 'hw' && v !== 'hw') hw = { ...hw, add: 0, und: null, said: '' }; if (v !== 'mx') { tf = cz = null; } if (v !== 'fm') { fv.said = fv.rs = fv.tt = ''; } if (v === 'write' && !ES().length) v = 'today'; sdr = null; wxA = 0; wxSaid = ''; wxB = null; smsg = ''; view = v; ses = null; ask = wrO = wrA = 0; wrU = null; if (location.hash !== '#' + v) try { history.replaceState(history.state, '', '#' + v); } catch (e) {} render(); scrollTo(0, 0); };
 const ACT = {
   flow18: startFlow18,
   ptab() { ptOpen(); }, refr() { refr(); },
@@ -6149,7 +6210,7 @@ app.addEventListener('click', e => {
   // 가린 칸을 정확히 눌렀을 때만 보여 준다. 키보드로 누르면 detail이 0이다
   const pk = e.target.closest('[data-a=peek]'); if (pk) { const on = pk.classList.toggle('on'); pk.setAttribute('aria-expanded', on); if (on && canSay && pk.dataset.v) sayGo(pk.dataset.v); return; }
   if (!e.target.closest('button,a,input,label')) { const r = e.target.closest('.un.tap'), t = r && r.querySelector('button,input'); if (t) return t.click(); } // 단원은 줄 어디를 눌러도 열린다
-  const b = e.target.closest('[data-a]'); if (b && !b.disabled) { if (mxOn() && b.dataset.a === 'go' && b.dataset.v === 'mx') return; if (wrOn() && b.dataset.a === 'go' && b.dataset.v === 'write') return; if (typeof ACT[b.dataset.a] !== 'function') return; const f = () => ACT[b.dataset.a](b.dataset.v, b); LVA[b.dataset.a] ? lvAsk(f, 0, b.dataset.a) : f(); } });
+  const b = e.target.closest('[data-a]'); if (b && !b.disabled) { if (mxOn() && b.dataset.a === 'go' && b.dataset.v === 'mx') return; if (wrOn() && b.dataset.a === 'go' && b.dataset.v === 'write') return; if (typeof ACT[b.dataset.a] !== 'function') return; const f = () => { try { ACT[b.dataset.a](b.dataset.v, b); } catch (x) { console.error('act42:', b.dataset.a, x); window.toast('오류가 났어요. 한 번 더 눌러 보고, 계속되면 이 글을 캡처해 주세요. [' + b.dataset.a + '] ' + String(x?.message || x).slice(0, 90)); } }; LVA[b.dataset.a] ? lvAsk(f, 0, b.dataset.a) : f(); } });
 /* === BOK_EASTER_EGG_FOOTER === */
 document.addEventListener('click', e => { const b = e.target.closest?.('footer [data-a=bok]'); if (b) ACT.bok('', b); });
 app.addEventListener('change', e => {
@@ -6222,7 +6283,7 @@ document.addEventListener('keydown', e => {
   if (!ses || document.querySelector('#lvp,#ptp,#fop') || ses.step === 'end' || !(ses.qs && ses.qs[ses.i]?.c) || e.metaKey || e.ctrlKey || !ses.open || !/^[123]$/.test(e.key)) return;
   e.preventDefault(); rate(3 - e.key); // 1 알고 있음, 2 애매함, 3 잘 모르겠음
 });
-addEventListener('hashchange', () => { const h = location.hash.slice(1) === 'ratio' ? 'goal' : location.hash.slice(1); if ((TABS[h] || h === 'report') && S.cfg && h !== view) lvAsk(() => go(h), () => { try { history.replaceState(null, '', '#' + view); } catch (e) {} }); });
+addEventListener('hashchange', () => { if (history.state && history.state.ien != null) return; const h = location.hash.slice(1) === 'ratio' ? 'goal' : location.hash.slice(1); if ((TABS[h] || h === 'report') && S.cfg && h !== view) { tag42(0, h); lvAsk(() => go(h), () => { tag42(0); arm42(); }); } });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !ses && S.cfg && S.plan?.date !== day()) render(); });
 
 // 연결이 돌아오거나 화면을 다시 열면 못 올린 기록을 올리고, 화면을 떠날 때는 기다리지 않고 바로 저장한다
@@ -6281,6 +6342,7 @@ const boot = async d => {
     else if (S.cfg) { view = 'today'; try { history.replaceState(null, '', '#today'); } catch (e) {} }
     if (GRAPHS[d.gsel]) gsel = d.gsel; if (d.gi) gi = d.gi; if (d.wd) wd = Object.assign(wd, d.wd); if (S.cfg && d.ses) ses = d.ses; if (d.wr && (!d.wr.id || WR[d.wr.id])) wr = Object.assign(wr, d.wr);
     if (d.wv) wv = Object.assign(wv, d.wv);
+    boot42(); if (history.state?.ien == null) tag42(0, location.hash.slice(1) || view); // IEN_SAFE42_V1
     if (S.cfg) lkLoad(); lkRdy = 1; render();
     try { if (_freshBoot || sessionStorage.getItem('oreumak-top')) { sessionStorage.removeItem('oreumak-top'); history.scrollRestoration = 'manual'; scrollTo(0, 0); } } catch (e) {}
   } catch (e) {

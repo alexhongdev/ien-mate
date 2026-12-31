@@ -24976,6 +24976,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         kanStreak: o.kanStreak && typeof o.kanStreak === 'object' ? { days: Math.max(0, +o.kanStreak.days || 0), lastDay: String(o.kanStreak.lastDay || '') } : { days: 0, lastDay: '' },
         mockAdapt: o.mockAdapt !== false,
         vgAdapt: o.vgAdapt !== false,
+        deck42: o.deck42 && typeof o.deck42 === 'object' ? o.deck42 : {},
         ielts: ['on','off'].includes(o.ielts) ? o.ielts : '',
         cefrMode: o.cefrMode === 'manual' ? 'manual' : 'auto',
         cefrManual: CEFR_LEVELS.includes(o.cefrManual) ? o.cefrManual : 'B2'
@@ -25384,6 +25385,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   let presTimer = { leftSec: 300, running: false, tid: null };
   // IEN_SAFE7_V1. Catch up after a throttled tab without replaying every tick.
   const examClocks = new Map();
+  let left42 = 0; // IEN_SAFE42_V1: when the page was left with Back, another address or a reload
   function clearExam(id) {
     examClocks.delete(id);
     clearInterval(id);
@@ -25391,6 +25393,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   function runExam(state, advance, ms) {
     state.clockAt = Date.now();
     const tick = () => {
+      if (left42) return;
       const now = Date.now();
       if (now < state.clockAt) state.clockAt = now;
       for (let i=0; i<16 && examClocks.has(id); i++) {
@@ -25402,10 +25405,28 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       }
     };
     const id = setInterval(tick,ms);
+    tick.state42 = state;
     examClocks.set(id,tick);
     return id;
   }
-  function catchUpExams() { for (const tick of [...examClocks.values()]) tick(); }
+  function catchUpExams() {
+    if (left42 && !document.hidden) { // time spent on another page does not count
+      const d = Math.max(0, Date.now() - left42); left42 = 0;
+      for (const tick of [...examClocks.values()]) tick.state42.clockAt += d;
+    }
+    if (left42) return;
+    for (const tick of [...examClocks.values()]) tick();
+  }
+  window.addEventListener?.('pagehide', () => {
+    for (const tick of [...examClocks.values()]) tick();
+    left42 = Date.now();
+    stopListeningPlayback(); stopSttClean(false); stopRecClean(false);
+  });
+  window.addEventListener?.('pageshow', e => {
+    if (!e.persisted) return;
+    const b = document.querySelector('ien-focus [data-v="kantoggle"]'); // the focus clock was paused on leaving
+    if (b && !kanTmr.running && !b.disabled) { b.textContent = '계속하기'; window.toast?.('영어 집중 시간은 ' + fmtT(kanTmr.leftSec) + '에서 멈춰 뒀어요. 계속하기를 누르면 이어져요.'); }
+  });
   document.addEventListener('visibilitychange',catchUpExams);
   window.addEventListener?.('pageshow',catchUpExams);
   window.addEventListener?.('focus',catchUpExams);
@@ -25634,6 +25655,214 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (!extra21.has(p.id)) extra21.set(p.id,X21[p.id].map(([t,q,x,y,ev,why]) => t === 'info' ? setQ21(t,'Which paragraph contains '+q+'?',x,y,ev,why) : t === 'head' ? pickQ21(t,q,x,y,ev,why) : typeQ21(t,q,x,y,ev,why)));
     return p.qs.concat(extra21.get(p.id));
   }
+  /* IEN_SAFE42_V1: more passage and lecture structures. Every structure and every topic comes once before it can come again.
+     s: nine sentences (1-3 paragraph A, 4-5 B, 6-7 C, 8-9 D). The number in each question is the sentence that proves the answer. */
+  function draw42(name, n) {
+    const all = ST.deck42 && typeof ST.deck42 === 'object' ? ST.deck42 : (ST.deck42 = {}), last = (all[name] || {}).last;
+    let left = ((all[name] || {}).left || []).filter(i => Number.isInteger(i) && i >= 0 && i < n);
+    if (!left.length) left = [...Array(n).keys()].filter(i => n < 2 || i !== last);
+    const i = _p(left);
+    all[name] = { last: i, left: left.filter(x => x !== i) };
+    saveSt();
+    return i;
+  }
+  const cap42 = t => t.charAt(0).toUpperCase() + t.slice(1);
+  // The measures are problems to reduce, except warning time, which should become longer.
+  const gain42 = (th, pct) => th.unit === 'hours'
+    ? { did: `extended ${th.metric} by ${Math.round(pct/3)} hours`, bad: `shortened ${th.metric}`, noun: `a ${Math.round(pct/3)}-hour increase in ${th.metric}` }
+    : { did: `cut ${th.metric} by ${pct} percent`, bad: `increased ${th.metric}`, noun: `a ${pct} percent reduction in ${th.metric}` };
+  const FRAMES42 = [
+    v => { // cause and effect
+      const {S,th,reg,otherReg,au,au2,au3,yr,yr2,n,G} = v, y0 = yr-4;
+      return { title: `Causes and Effects: ${th.topic}`,
+        s: [`Interest in ${S} has grown quickly in ${reg}, and researchers in ${th.sector} have begun to ask what is driving the change.`,
+          `According to ${au} (${yr}), the main cause was a steep rise in public funding, which tripled between ${y0} and ${yr}.`,
+          v.easy ? 'A second cause was social: local residents wanted their councils to act.' : 'A second cause was social: local residents began to demand visible action from their councils.',
+          `The effects were soon measurable. Across ${n} sites, ${S} ${G.did}.`,
+          'These gains led to further effects, because lower running costs allowed organisations to hire permanent staff.',
+          `However, ${au2} (${yr2}) argues that the link between funding and success is weaker than it appears.`,
+          'Sites with experienced managers improved even when their budgets stayed the same, which suggests that leadership was a hidden cause.',
+          `${au3} (${yr2}) therefore advises planners to train managers first and to expand budgets later.`,
+          `If this order is reversed, money may be wasted on equipment that nobody knows how to maintain, and ${th.barrier} would remain unsolved.`],
+        tf: [[`Public funding was three times higher in ${yr} than in ${y0}.`,0,2,'tripled between … and …와 같은 뜻이에요.'],['Local residents were opposed to any action by their councils.',1,3,'주민들은 오히려 행동을 요구했어요.'],
+          [`${cap42(S)} ${G.bad} across the sites that were studied.`,1,4,`본문은 ${G.did}라고 해요.`],['Lower running costs made it possible to employ permanent staff.',0,5,'allowed organisations to hire permanent staff와 같아요.'],
+          ['Every site with an experienced manager received a larger budget.',1,7,'예산이 그대로여도 나아졌다고 해요.'],[`Residents in ${otherReg} pay higher local taxes than those in ${reg}.`,2,1,'세금 이야기는 지문에 없어요.']],
+        yn: [['Good leadership may have mattered more than it first seemed.',0,7,'leadership was a hidden cause와 같은 의견이에요.'],['Budgets should be expanded before managers are trained.',1,8,'글은 관리자 교육이 먼저라고 해요.'],
+          ['Buying equipment too early can waste money.',0,9,'순서가 바뀌면 돈이 낭비될 수 있다고 해요.'],['Managers should be paid more than technical staff.',2,8,'급여 비교는 나오지 않아요.'],['The link between funding and success is beyond question.',1,6,'연결이 생각보다 약하다고 해요.']],
+        mc: [[`What does ${au} identify as the main cause of the growth?`,'More money from public sources',['A fall in the number of sites','Pressure from foreign companies','A new university course'],2],['Why does the writer mention sites whose budgets stayed the same?','To show that management can matter as much as money',['To prove that the figures were invented','To explain why wages fell','To recommend closing small sites'],7],
+          ['What followed from lower running costs?','Organisations could employ permanent staff',['Councils reduced opening hours','Residents stopped asking for change','Managers left for other jobs'],5],[`What does ${au3} advise planners to do first?`,'Train the people in charge',['Buy newer equipment','Double the budget','Hold a national vote'],8]],
+        head: ['Two forces behind recent growth','Measured results and what followed','A hidden cause that money cannot explain','Why the order of action matters'],
+        odd: ['A plan to end all public funding','How residents stopped a project',`The invention of ${th.sector}`],
+        info: [['a social reason for the change',3],['the number of places where results were measured',4],['doubts about how strongly money affects success',6],['a warning about wasted spending',9],['a period in which funding rose sharply',2]],
+        feat: [['named public funding as the main cause',0,2],['questioned the link between funding and success',1,6],['recommends training managers before spending more',2,8],['believes that money explains less than many people think',1,6]],
+        end: [['Public funding','tripled in four years.',2],['Lower running costs meant that organisations','could employ permanent staff.',5],['Some sites with unchanged budgets','improved because of experienced managers.',7],['Without trained managers, new equipment','may be left without proper maintenance.',9]],
+        sum: [['The growth in public ______ was the main cause of the change.','funding',['transport','opinion','holidays'],2],['Experienced ______ helped some sites improve without extra money.','managers',['tourists','lawyers','students'],7],['The writer suggests that good ______ was a cause that had been overlooked.','leadership',['weather','advertising','luck'],7],['Planners are told to expand ______ only after training has taken place.','budgets',['roads','classrooms','elections'],8]],
+        fill: [['Lower running costs allowed organisations to hire ______ staff.',['permanent'],['foreign','younger','temporary'],5],['Residents began to ask for action from their ______.',['councils','local councils'],['employers','schools','banks'],3],['Leadership was described as a ______ cause.',['hidden'],['legal','minor','recent'],7],['Money may be wasted on ______ that nobody can maintain.',['equipment'],['buildings','furniture','software'],9]],
+        short: [['At how many sites were the effects measured?',[String(n)],[String(n+6),String(n-9),String(n+15)],4],['In which year did the rise in funding begin?',[String(y0)],[String(y0-3),String(y0+1),String(yr+1)],2],['Who should be trained first?',['managers','the managers'],['residents','engineers','councils'],8],['What kind of cause was the demand from residents?',['social','a social cause','social cause'],['economic','legal','technical'],3]] };
+    },
+    v => { // two sides of an argument
+      const {S,th,reg,otherReg,au,au2,au3,yr,yr2,m,G} = v;
+      return { title: `A Divided Debate: ${th.topic}`,
+        s: [`Few questions divide specialists in ${th.sector} as sharply as the future of ${S}.`,
+          `Supporters, led by ${au} (${yr}), point to a trial in ${reg} in which ${S} ${G.did} within ${m} months.`,
+          'They also claim that early investment encourages private firms to develop cheaper designs.',
+          `Critics take a different view. ${au2} (${yr}) objects that the trial involved only volunteers, who were more motivated than the general public.`,
+          `The same critic warns that ${th.barrier} could prevent ordinary users from taking part.`,
+          'Both sides nevertheless agree on one point: reliable data must be collected before any national decision is made.',
+          'They also accept that small towns need more time to prepare than large cities.',
+          `${au3} (${yr2}) proposes a compromise in which ${th.policy} would be tested for two years in three regions.`,
+          v.easy ? 'An independent panel would then publish the results so that voters could judge the evidence.' : 'An independent panel would then publish the results, so that voters could judge the evidence for themselves.'],
+        tf: [[`The trial in ${reg} produced its result within ${m} months.`,0,2,`within ${m} months라고 나와요.`],['The people in the trial were chosen at random from the general public.',1,4,'지원자만 참여했다고 해요.'],
+          ['Supporters believe that early spending can lead to lower-cost designs.',0,3,'develop cheaper designs와 같아요.'],['The two sides disagree about the need for reliable data.',1,6,'그 점에는 양쪽이 동의해요.'],
+          ['Small towns are thought to need longer preparation than large cities.',0,7,'need more time to prepare와 같아요.'],[`${au} has advised the government of ${otherReg}.`,2,2,'정부 자문 경력은 나오지 않아요.']],
+        yn: [['National decisions should wait until reliable data are available.',0,6,'양쪽이 함께 인정한 점이에요.'],['Large cities need more preparation time than small towns.',1,7,'반대로 말하고 있어요.'],
+          [`The future of ${S} is a matter on which specialists strongly disagree.`,0,1,'divide specialists as sharply와 같아요.'],['Private firms should be banned from future trials.',2,3,'금지해야 하는지는 나오지 않아요.'],['There is no point on which the two sides agree.',1,6,'Both sides agree on one point라고 해요.']],
+        mc: [[`What is ${au2}’s objection to the trial?`,'The participants were unusually keen',['The trial lasted too many years','The results were never recorded','The equipment was stolen'],4],['What do supporters say about early investment?','It leads companies to make cheaper designs',['It should come only from residents','It always loses money','It delays research'],3],
+          ['What would the independent panel do?','Make the findings public',['Choose the volunteers','Set the price','Train local staff'],9],['How is the compromise best described?','A limited test before a wider decision',['An immediate national launch','A permanent ban','A return to older methods'],8]],
+        head: ['The case made by supporters','Objections from the critics','Common ground between two camps','A trial period as a middle way'],
+        odd: ['Why the debate ended last year','A history of voting rights','The high salaries of researchers'],
+        info: [['a claim about the behaviour of private companies',3],['a criticism of the people chosen for a trial',4],['a difference between small towns and large cities',7],['the length of a proposed test',8],['a point on which both groups agree',6]],
+        feat: [['used a trial as evidence of success',0,2],['said that the people in the trial were not typical',1,4],['suggests testing an idea in a few regions first',2,8],['warned that ordinary users might not be able to take part',1,5]],
+        end: [['The volunteers in the trial','were more motivated than most people.',4],['Early investment is said to','encourage cheaper designs.',3],['Small towns','require a longer preparation period.',7],['The results of the test would','be published by an independent panel.',9]],
+        sum: [['Critics say the trial used only ______.','volunteers',['experts','children','machines'],4],['Both sides want reliable ______ before a national decision.','data',['transport','housing','machines'],6],['One researcher has proposed a ______ between the two positions.','compromise',['competition','border','contract'],8],['The findings would be judged by ______.','voters',['athletes','tourists','bankers'],9]],
+        fill: [['Early investment encourages private firms to develop ______.',['cheaper designs'],['longer contracts','larger offices','stricter rules'],3],['An independent ______ would publish the results.',['panel'],['newspaper','company','court'],9],['Volunteers were more motivated than the general ______.',['public'],['manager','council','staff'],4],['Reliable data must be collected before any ______ is made.',['national decision','decision'],['payment','promise','profit'],6]],
+        short: [['For how many years would the new idea be tested?',['two','2','two years','2 years'],['five','ten','four'],8],['In how many regions would the test take place?',['three','3','three regions','3 regions'],['six','nine','twelve'],8],['What kind of people took part in the trial?',['volunteers','only volunteers'],['managers','children','voters'],4],['Which places need more time to prepare?',['small towns'],['large cities','ports','villages'],7]] };
+    },
+    v => { // three stages in time
+      const {S,th,reg,otherReg,au,au2,au3,yr,yr2,d1,d2,a,b,G} = v;
+      return { title: `Three Stages of Change: ${th.topic}`,
+        s: [`The story of ${S} in ${reg} falls into three distinct stages.`,
+          `In the first stage, which began in ${d1}, a small group of enthusiasts ran informal trials with almost no official support.`,
+          v.easy ? 'Most of these trials stopped within a year because records were poorly kept.' : 'Most of these trials were abandoned within a year because records were poorly kept.',
+          `The second stage opened in ${d2}, when a campaign led by ${au} persuaded the national government to pay for a ten-year programme.`,
+          `Participation rose from ${a} to ${b} sites, and a shared handbook replaced the separate rules that each site had used.`,
+          `The present stage has been shaped by digital tools. ${au2} (${yr}) showed that sites with daily online records ${G.did}.`,
+          `The same tools also exposed an old weakness: ${th.barrier}.`,
+          `Looking ahead, ${au3} (${yr2}) expects a fourth stage based on ${th.policy}.`,
+          'Past experience suggests that progress will be slow at first, since every earlier stage took longer than its founders had promised.'],
+        tf: [['The first trials received generous official support.',1,2,'almost no official support라고 해요.'],['Poor record keeping was one reason why early trials ended.',0,3,'because records were poorly kept와 같아요.'],
+          [`The number of sites grew from ${a} to ${b}.`,0,5,'참여 기관 수가 그대로 나와요.'],['Each site continued to follow its own separate rules in the second stage.',1,5,'공동 안내서가 각자의 규칙을 대신했어요.'],
+          ['Earlier stages took longer than their founders had said they would.',0,9,'took longer than … promised와 같아요.'],[`The programme was later copied in ${otherReg}.`,2,4,'다른 나라가 따라 했는지는 나오지 않아요.']],
+        yn: [['Progress in the next stage is likely to be slow at the beginning.',0,9,'progress will be slow at first와 같아요.'],['The founders of earlier stages gave accurate time estimates.',1,9,'약속보다 오래 걸렸다고 해요.'],
+          ['Digital tools have shaped the present stage.',0,6,'has been shaped by digital tools예요.'],['Handbooks should be printed rather than put online.',2,5,'인쇄 방식은 나오지 않아요.'],['Digital tools have only revealed good news.',1,7,'오래된 약점도 드러냈다고 해요.']],
+        mc: [['What changed at the start of the second stage?','The government agreed to provide money',['The first trials were repeated','Online records became compulsory','The enthusiasts left the project'],4],['What did the shared handbook replace?','Different rules at different sites',['A national law','A digital record','A training course'],5],
+          ['What do daily online records seem to be linked with?','Better measured results',['Higher staff turnover','More accidents','Shorter opening hours'],6],['Why does the writer expect slow progress?','Because earlier stages also took longer than planned',['Because records have been lost','Because the government has withdrawn','Because all the sites have closed'],9]],
+        head: ['Early trials without support','Growth with public money','Digital records and an old weakness','What the next stage may bring'],
+        odd: ['The end of public interest','Why enthusiasts opposed all rules','A comparison of three countries'],
+        info: [['the year in which informal trials began',2],['an increase in the number of sites',5],['a benefit linked to online records',6],['a prediction about the speed of future change',9],['a reason why early trials did not last',3]],
+        feat: [['led a campaign that won government money',0,4],['studied sites that kept daily online records',1,6],['has predicted a further stage of development',2,8],['published evidence about the use of digital tools',1,6]],
+        end: [['Most of the first trials','ended in less than a year.',3],['The national government agreed to','support a ten-year programme.',4],['A shared handbook','took the place of separate rules.',5],['Every earlier stage','lasted longer than had been promised.',9]],
+        sum: [['The first trials were run by a small group of ______.','enthusiasts',['ministers','tourists','bankers'],2],['Poorly kept ______ caused many early trials to stop.','records',['roads','gardens','promises'],3],['Later, every site used the same ______.','handbook',['building','manager','vehicle'],5],['The present stage depends on ______ tools.','digital',['wooden','borrowed','hand'],6]],
+        fill: [['The first trials were ______ and had little official support.',['informal'],['expensive','secret','national'],2],['The second stage was paid for by the national ______.',['government'],['press','museum','bank'],4],['A shared ______ replaced separate rules.',['handbook'],['office','website','budget'],5],['Digital tools exposed an old ______.',['weakness'],['agreement','building','rumour'],7]],
+        short: [['In which year did the first stage begin?',[String(d1)],[String(d1+4),String(d1-6),String(d2)],2],['How many years did the government programme last?',['ten','10','ten years','10 years'],['five','fifteen','twenty'],4],['How many sites were taking part by the end of the growth described?',[String(b)],[String(a),String(b+20),String(b-7)],5],['How often did the successful sites update their online records?',['daily','every day'],['weekly','monthly','hourly'],6]] };
+    },
+    v => { // problem and solution
+      const {S,th,reg,otherReg,au,au2,au3,yr,yr2,p,G} = v;
+      return { title: `Problems and Solutions: ${th.topic}`,
+        s: [`Specialists in ${th.sector} across ${reg} face a stubborn problem: ${th.barrier}.`,
+          `A national survey by ${au} (${yr}) found that ${p} percent of organisations had delayed projects involving ${S} for this reason.`,
+          'Delays are costly, since contracts must be rewritten and trained workers move to other employers.',
+          'One solution is shared ownership, in which several neighbouring organisations divide the cost of a single project.',
+          `In a pilot run by ${au2} (${yr2}), partners saved money and ${G.did}.`,
+          v.easy ? 'Shared ownership is not perfect, however, because partners often disagree about dates.' : 'Shared ownership is not perfect, however, because partners often disagree about timetables.',
+          'A simple written agreement, signed before work begins, prevented most of these disputes in the pilot.',
+          `A second solution is ${th.policy}, which ${au3} (${yr2}) regards as the more lasting answer.`,
+          'It requires new legislation, however, so the two solutions should be introduced together rather than separately.'],
+        tf: [[`The survey found that ${p} percent of organisations had postponed projects.`,0,2,'had delayed projects와 같아요.'],['Trained workers usually stay with the same employer during delays.',1,3,'다른 곳으로 옮긴다고 해요.'],
+          ['Under shared ownership, one organisation pays the full cost.',1,4,'여러 기관이 비용을 나눠요.'],['Written agreements prevented most of the disputes in the pilot.',0,7,'prevented most of these disputes예요.'],
+          ['The second solution can be introduced without any new laws.',1,9,'requires new legislation이라고 해요.'],[`The survey by ${au} also included organisations in ${otherReg}.`,2,2,'다른 나라를 조사했는지는 나오지 않아요.']],
+        yn: [['The two solutions work best when they are introduced together.',0,9,'should be introduced together와 같아요.'],['Shared ownership has no disadvantages.',1,6,'not perfect라고 해요.'],
+          ['Agreements should be signed before work starts.',0,7,'signed before work begins와 같아요.'],['New legislation will be passed within a year.',2,9,'언제 통과될지는 나오지 않아요.'],['Delays have little effect on cost.',1,3,'Delays are costly라고 해요.']],
+        mc: [['What does shared ownership allow organisations to do?','Split the cost of one project',['Avoid all contracts','Hire more lawyers','Raise their prices'],4],['What caused disagreements between partners?','The timing of the work',['The colour of the design','The quality of the food','The names of the sites'],6],
+          [`How does ${au3} see the second solution?`,'As something that will last longer',['As a cheap short-term repair','As a threat to workers','As an idea already rejected'],8],['Why are delays expensive?','Contracts have to be changed and staff leave',['Taxes rise every month','Visitors ask for refunds','Equipment must be destroyed'],3]],
+        head: ['A common obstacle and its price','Dividing the cost between neighbours','Preventing arguments between partners','A longer-lasting answer that needs new laws'],
+        odd: ['Why surveys should be banned','The success of working alone','A guide to finding new employers'],
+        info: [['the results of a national survey',2],['an example of partners saving money',5],['a way to avoid disagreements',7],['a need for a change in the law',9],['reasons why waiting costs money',3]],
+        feat: [['carried out a national survey',0,2],['ran a pilot in which costs were shared',1,5],['prefers a solution that would last longer',2,8],['reported on the results of cooperation between partners',1,5]],
+        end: [['When projects are delayed,','contracts have to be rewritten.',3],['Neighbouring organisations can','share the cost of a project.',4],['A written agreement','reduced the number of disputes.',7],['The second solution','depends on new legislation.',9]],
+        sum: [['Many organisations had to ______ their projects.','delay',['sell','rename','hide'],2],['Under shared ______, several groups pay for one project.','ownership',['holidays','weather','transport'],4],['Partners often disagreed about ______.','timetables',['uniforms','languages','recipes'],6],['A written ______ helped to stop arguments.','agreement',['poem','complaint','invitation'],7]],
+        fill: [['Because of delays, ______ must be rewritten.',['contracts'],['textbooks','emails','signs'],3],['Trained workers move to other ______.',['employers'],['countries','subjects','machines'],3],['The second solution requires new ______.',['legislation'],['furniture','volunteers','equipment'],9],['Several ______ organisations divide the cost.',['neighbouring'],['foreign','private','historic'],4]],
+        short: [['What percentage of organisations had delayed projects?',[String(p),p+' percent',p+'%'],[String(p+8),String(p-7),String(p+14)],2],['What kind of ownership is the first solution?',['shared','shared ownership'],['private','foreign','public'],4],['When should the agreement be signed?',['before work begins','before work','before'],['after payment','every month','after a dispute'],7],['How many solutions does the writer describe?',['two','2','two solutions'],['three','four','five'],9]] };
+    },
+    v => { // report of an experiment
+      const {S,th,reg,otherReg,au,au2,au3,yr,yr2,n,m,G} = v;
+      return { title: `Testing an Idea: ${th.topic}`,
+        s: [`Do ${S} work as well in everyday use as they do in small demonstrations?`,
+          `To find out, ${au} (${yr}) followed ${n} sites in ${reg} for ${m} months.`,
+          'Half of the sites introduced the change at once, while the other half continued as before and served as a control group.',
+          `By the end of the study, the first group had ${G.did}, whereas the control group showed no significant change.`,
+          'Staff interviews added a surprising detail: workers valued the weekly meetings more than the technology itself.',
+          `The study had clear limits. It did not include rural sites, and ${th.barrier} made two locations withdraw early.`,
+          `${au2} (${yr2}) repeated the work with a larger sample and obtained a smaller but still positive effect.`,
+          v.easy ? `${au3} (${yr2}) believes that the approach is ready for wider use if each site receives regular support.` : `${au3} (${yr2}) concludes that the approach is ready for wider use, provided that each site receives regular support.`,
+          `Future trials should compare ${th.policy} with other forms of support and should last at least three years.`],
+        tf: [[`The study by ${au} lasted ${m} months.`,0,2,`for ${m} months라고 나와요.`],['All of the sites introduced the change at the same time.',1,3,'절반은 하던 대로 했어요.'],
+          ['The control group improved more than the first group.',1,4,'통제 집단은 뚜렷한 변화가 없었어요.'],['Workers rated weekly meetings above the technology.',0,5,'valued the weekly meetings more와 같아요.'],
+          ['The second study used a larger sample than the first.',0,7,'with a larger sample이에요.'],[`The workers in ${reg} were paid extra for the interviews.`,2,5,'돈을 받았는지는 나오지 않아요.']],
+        yn: [['Regular support is needed if the approach is used more widely.',0,8,'provided that … regular support와 같아요.'],['Future trials should be shorter than two years.',1,9,'적어도 3년이어야 한다고 해요.'],
+          ['The first study had weaknesses.',0,6,'The study had clear limits라고 해요.'],['Weekly meetings should be held online.',2,5,'온라인으로 할지는 나오지 않아요.'],['The later study failed to find any benefit.',1,7,'작지만 긍정적인 효과가 있었어요.']],
+        mc: [['Why did half of the sites continue as before?','So that the two groups could be compared',['Because they had no staff','Because they joined too late','Because the law required it'],3],['What was unexpected about the interviews?','Meetings were liked more than the technology',['Nobody agreed to take part','Workers wanted longer hours','Staff had never used the system'],5],
+          [`How did ${au2}’s result compare with the first one?`,'It was positive but smaller',['It was twice as large','It was negative','It was identical'],7],['What kind of place was missing from the first study?','Sites in the countryside',['Sites near an airport','Schools and colleges','Sites with a manager'],6]],
+        head: ['The question and how it was tested','Results from the figures and the staff','Limits, and a second attempt','Conditions for wider use'],
+        odd: ['Why control groups are unnecessary','The cancellation of the study','A guide to interviewing tourists'],
+        info: [['an explanation of how the sites were divided',3],['the opinions of workers',5],['a reason why some places left the study',6],['advice about how long future trials should be',9],['the number of sites that were observed',2]],
+        feat: [['followed sites with a control group',0,2],['repeated the study with more participants',1,7],['thinks the approach can be used more widely',2,8],['found a smaller effect than the first study',1,7]],
+        end: [['The control group','showed no significant change.',4],['Two locations','left the study before it ended.',6],['The larger study','found a smaller positive effect.',7],['Sites that adopt the approach','will need regular support.',8]],
+        sum: [['Half of the sites acted as a ______ group.','control',['music','travel','sales'],3],['Workers liked the weekly ______ best.','meetings',['meals','games','payments'],5],['The first study left out ______ sites.','rural',['modern','coastal','famous'],6],['A later study used a larger ______.','sample',['office','budget','map'],7]],
+        fill: [['The control group showed no ______ change.',['significant'],['negative','legal','early'],4],['Wider use is possible if each site receives ______.',['regular support'],['free equipment','new managers','extra visitors'],8],['The first study did not include ______.',['rural sites'],['large cities','young workers','private firms'],6],['Workers valued the ______ more than the technology.',['weekly meetings','meetings'],['higher wages','new offices','longer breaks'],5]],
+        short: [['How many sites were followed in the first study?',[String(n)],[String(n+9),String(n-6),String(n+17)],2],['How many locations withdrew early?',['two','2','two locations'],['four','seven','ten'],6],['How often were the meetings held?',['weekly','every week'],['daily','monthly','yearly'],5],['How many years, at least, should future trials last?',['three','3','three years','3 years'],['one','two','six'],9]] };
+    }
+  ];
+  const ND42 = [0,0,0,1,1,2,2,3,3], where42 = n => `[${'ABCD'[ND42[n-1]]}] 문단에 있어요.`;
+  function frame42(kind, v, focus) {
+    const f = FRAMES42[kind](v), uid = v.uid, ev = n => uid + n, L = ['A','B','C','D'], people = [v.au,v.au2,v.au3];
+    const said = (n, x) => `${where42(n)} “${x}”를 바꿔 쓴 답이에요.`, near = n => { const w = f.s[n-1].split(' '); return w.length > 14 ? w.slice(0,14).join(' ') + ' …' : f.s[n-1]; };
+    const ends = f.end.map(x => x[1]);
+    const pool = {
+      tf: f.tf.map(([q,a,n,why]) => setQ21('tf',q,TFN21,a,ev(n),why)),
+      yn: f.yn.map(([q,a,n,why]) => setQ21('yn',q,YNN21,a,ev(n),why)),
+      mc: f.mc.map(([q,a,w,n]) => pickQ21('mc',q,a,w,ev(n),said(n,near(n)))),
+      head: f.head.map((h,i) => pickQ21('head',`Choose the most suitable heading for Paragraph ${L[i]}.`,h,shuffle([...f.head.filter(x => x !== h),...f.odd]).slice(0,3),ev([1,4,6,8][i]),`[${L[i]}] 문단 전체를 담는 제목이에요.`)),
+      info: f.info.map(([q,n]) => setQ21('info','Which paragraph contains '+q+'?',L,ND42[n-1],ev(n),where42(n))),
+      feat: f.feat.map(([q,a,n]) => setQ21('feat','Which researcher '+q+'?',people,a,ev(n),`${people[a]}에 대한 설명이에요.`)),
+      end: f.end.map(([q,a,n]) => pickQ21('end',q+' …',a,shuffle(ends.filter(x => x !== a)).slice(0,3),ev(n),where42(n)+' 지문의 표현을 바꿔 쓴 뒷부분이에요.')),
+      sum: f.sum.map(([q,a,w,n]) => pickQ21('sum',q,a,w,ev(n),where42(n)+` 빈칸에는 ${a}가 맞아요.`)),
+      fill: f.fill.map(([q,a,w,n]) => typeQ21('fill',q,a,w,ev(n),where42(n)+` 지문에 “${a[0]}”라고 나와요.`)),
+      short: f.short.map(([q,a,w,n]) => typeQ21('short',q,a,w,ev(n),where42(n)+` 답은 ${a[0]}예요.`))
+    };
+    const sent = f.s.map((t,i) => ({ id: uid + (i+1), t }));
+    return { title: f.title, paras: L.map((lbl,i) => ({ lbl, sents: sent.filter((_,j) => ND42[j] === i) })), qs: choose42(pool, focus) };
+  }
+  function choose42(pool, focus) {
+    if (pool[focus]) return shuffle(pool[focus]).slice(0,5);
+    if (focus === 'mix') return Object.keys(RT21).map(k => _p(pool[k]));
+    return [...shuffle(pool.tf).slice(0,2),...shuffle(['yn','mc','head','info','feat','end','sum']).slice(0,3).map(k => _p(pool[k]))];
+  }
+  // Six more lecture structures (kinds 6 to 11)
+  const LECT42 = [
+    (th,reg,yr,pct,G) => { const sgn = _p(['That is to say','In other words','To put it another way']);
+      return { name:'용어 구별', script:`Let me begin with two terms that students often confuse. A pilot is a small, temporary test, whereas a full programme is permanent and open to everyone. ${sgn}, the ${yr} project on ${th.subj} in ${reg} was only a pilot. So, although it ${G.did}, we should be careful before we apply the result to a whole country.`, signposts:['whereas',sgn],
+        q:`Why does the lecturer describe the ${reg} project as only a pilot?`, ko:'강연자가 이 사업을 시범 사업일 뿐이라고 말하는 이유는?', right:'It was small and temporary', wrong:['It was permanent and open to everyone','It produced no measurable result','It was carried out in several countries'], why:`'whereas' 앞에서 pilot은 작고 잠깐 하는 시험이라고 설명했어요.` }; },
+    (th,reg,yr,pct,G) => { const sgn = _p(['The real reason, however, was','What actually made the difference was','The decisive factor, in fact, was']);
+      return { name:'진짜 원인', script:`Why did ${th.subj} spread so quickly in ${reg} after ${yr-4}? Many people assume that the price fell. ${sgn} training. Once local colleges offered short evening courses, there were enough skilled workers, and within two years the new approach ${G.did}. Price came down later, as a result of this growth and not as its cause.`, signposts:[sgn,'as a result'],
+        q:`According to the lecturer, what mainly caused the rapid spread of ${th.subj}?`, ko:'강연자가 말하는 빠른 확산의 진짜 원인은?', right:'Training courses at local colleges', wrong:['A sudden fall in price','A national advertising campaign','Pressure from other countries'], why:`가격이라고 생각하기 쉽지만, '${sgn}' 뒤에 training이라고 했어요. 가격은 나중에 내린 결과예요.` }; },
+    (th,reg,yr,pct,G) => { const steps = [['measures the current situation','Measuring the current situation'],['runs a small trial','Running a small trial'],['publishes the results','Publishing the results']], k = _r(0,2), ord = ['first','second','final'][k], end = _p(['and without it, nobody can check the evidence','and that omission weakens the whole project','and this is where most projects go wrong']);
+      return { name:'순서와 단계', script:`There are three steps in introducing ${th.subj}. First, the team ${steps[0][0]}. Next, it ${steps[1][0]}. Finally, it ${steps[2][0]}. In ${th.sector}, many teams forget the ${ord} step, ${end}. In ${reg}, a team that completed all three steps ${G.did}.`, signposts:['First','Next','Finally'],
+        q:'Which step do many teams forget, according to the lecturer?', ko:'강연자에 따르면 많은 팀이 빠뜨리는 단계는?', right:steps[k][1], wrong:[...steps.filter((_,i) => i !== k).map(x => x[1]),'Choosing a team leader'], why:`${['First','Next','Finally'][k]} 뒤에 나온 단계를 기억했다가 '${ord} step'과 이어야 해요.` }; },
+    (th,reg,yr,pct,G) => { const y = yr - _r(4,9), w = y + _p([-2,-1,1,2]), sgn = _p(['Sorry, let me correct that','Actually, I need to correct that date','No, excuse me, that is not right']);
+      return { name:'고쳐 말한 정보', script:`Our case study today comes from ${reg}. The work on ${th.subj} began in ${w}. ${sgn}. It began in ${y}, and the first report appeared in ${yr}. That report showed that the scheme ${G.did}, even though ${th.barrier} had worried many people at the start.`, signposts:[sgn],
+        q:`In which year did the work in ${reg} begin?`, ko:'이 사업이 시작된 해는?', right:String(y), wrong:[String(w),String(yr),String(y < w ? y - 3 : y + 3 === yr ? y - 3 : y + 3)], why:`처음 말한 ${w}을 '${sgn}' 뒤에서 ${y}로 고쳤어요.` }; },
+    (th,reg,yr,pct,G) => { const k = _r(2,6), other = [2,3,4,5,6].filter(x => x !== k), sgn = _p(['Instead','Rather']);
+      return { name:'과제 안내', script:`Before next week, please look at the ${yr} report on ${th.subj} in ${reg}. You do not need to read all of it, and you can leave out the appendix. ${sgn}, concentrate on section ${k}, which explains how the team dealt with one difficulty: ${th.barrier}. After that, write three hundred words on whether the government should support ${th.policy}.`, signposts:['Before next week',sgn,'After that'],
+        q:'Which part of the report should students concentrate on?', ko:'학생들이 집중해서 읽어야 할 부분은?', right:`Section ${k}`, wrong:['The appendix',`Section ${other[0]}`,'The whole report'], why:`'${sgn}' 뒤에 section ${k}에 집중하라고 했어요. 부록은 빼도 된다고 했어요.` }; },
+    (th,reg,yr,pct,G) => { const pt = _p([['local trust','trust between local people'],['patient planning','careful planning over time'],['clear communication','clear communication']]), sgn = _p(['To sum up','To conclude','So, to bring this together']);
+      return { name:'강의 마무리', script:`${sgn}, today's lecture made two points. First, in ${reg}, ${th.subj} ${G.did}. Second, and more importantly, this success depended on ${pt[0]} rather than on money. Other regions had larger budgets in ${yr}, yet they achieved far less. If you remember only one thing from today, remember the second point.`, signposts:[sgn,'Second, and more importantly'],
+        q:'What does the lecturer want students to remember most?', ko:'강연자가 학생들이 가장 기억하기를 바라는 것은?', right:`Success came from ${pt[1]}, not from money`, wrong:['Regions with larger budgets achieved more','The project was cancelled for lack of money',`Results in ${reg} could not be measured`], why:`마지막에 두 번째 내용을 기억하라고 했고, 그 내용은 돈보다 ${pt[0]}이 중요했다는 거예요.` }; }
+  ];
+  function lecture42(kind, th) {
+    const reg = _p(DYN_REGIONS), yr = _r(2022,2026), pct = _r(18,48), x = LECT42[kind-6](th,reg,yr,pct,gain42(th,pct)), opts = shuffle([x.right,...x.wrong]);
+    return { title:`♾ 랜덤 강의 · ${x.name} (${th.topic})`, script:x.script, signposts:x.signposts, q:x.q, ko:x.ko, opts, a:opts.indexOf(x.right), why:x.why };
+  }
   function dynQs21(v, focus) {
     const {th,reg,otherReg,au,au2,au3,yr,nCases,uid,base} = v, S = th.subj, ABCD = ['A','B','C','D'], people = [au,au2,au3];
     const tf = (q,a,n,why) => setQ21('tf',q,TFN21,a,uid+n,why), yn = (q,a,n,why) => setQ21('yn',q,YNN21,a,uid+n,why);
@@ -25674,18 +25903,17 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         short(`In which year was the evaluation by ${au} published?`,[String(yr)],[String(yr-4),String(yr-7),String(yr-10)],'2',`이름 뒤 괄호에 ${yr}이 있어요.`),
         short('What type of feedback is described as the principal mechanism?',['predictive','predictive feedback'],['negative','written','verbal'],'4','predictive feedback이에요.')]
     };
-    if (pool[focus]) return shuffle(pool[focus]).slice(0,5);
-    if (focus === 'mix') return Object.keys(RT21).map(k => _p(pool[k]));
-    return [...shuffle(pool.tf).slice(0,2),...shuffle(['yn','mc','head','info','feat','end','sum']).slice(0,3).map(k => _p(pool[k]))];
+    return choose42(pool, focus);
   }
   function genDynamicReading(targetCefr, focus) {
-    return fresh18('genDynamicReading',()=>genDynamicReadingRaw18(targetCefr, focus),q=>q.paras[0].sents[0].t);
+    const kind = draw42('read', FRAMES42.length + 1), theme = DYN_READ_THEMES[draw42('readTopic', DYN_READ_THEMES.length)];
+    return fresh18('genDynamicReading',()=>genDynamicReadingRaw18(targetCefr, focus, kind, theme),q=>q.paras[0].sents[0].t);
   }
-  function genDynamicReadingRaw18(targetCefr, focus) {
+  function genDynamicReadingRaw18(targetCefr, focus, kind = 0, theme) {
     const cf = targetCefr || cefrProfile().code;
     const isAdv = cf === 'C1' || cf === 'C2';
     const isBasic = cf === 'A1' || cf === 'A2' || cf === 'B1';
-    const th = _p(DYN_READ_THEMES);
+    const th = theme || _p(DYN_READ_THEMES);
     const reg = _p(DYN_REGIONS), otherReg = _p(DYN_REGIONS.filter(x => x !== reg));
     const au = _p(DYN_AUTHORS), au2 = _p(DYN_AUTHORS.filter(x => x !== au)), au3 = _p(DYN_AUTHORS.filter(x => x !== au && x !== au2));
     const yr = _r(2021, 2025), yr2 = Math.min(2026, yr + 1), pct = _r(18, 49), nCases = _r(24, 78), uid = 'dyn_' + Date.now().toString(36) + _r(10, 99);
@@ -25694,6 +25922,10 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     const paraStat = isHours ? `lengthened ${th.metric} measurably` : `lowered ${th.metric} by roughly ${pct}%`;
     const falseClaim = isHours ? `shortened ${th.metric} across every participating site` : `increased ${th.metric} by more than ${pct + 12} percent`;
     const lvlLabel = isAdv ? 'CEFR C1–C2 · Band 7.5–8.5' : isBasic ? 'CEFR B1–B2 · Band 5.5–6.5' : 'CEFR B2–C1 · Band 6.5–7.5';
+    if (kind > 0) {
+      const v = { S: th.subj, th, reg, otherReg, au, au2, au3, yr, yr2, uid, easy: isBasic, n: nCases, m: _p([6,8,9,12,15,18]), p: _r(35,64), d1: _r(1986,1994), d2: _r(2003,2010), a: _r(8,19), b: _r(48,95), G: gain42(th, pct) };
+      return { id: uid, cefr: isAdv ? 'C1–C2' : isBasic ? 'B1–B2' : 'B2–C1', level: `♾ Cambridge/EAP 고난도 · ${lvlLabel}`, ...frame42(kind-1, v, focus) };
+    }
     const pA = [
       { id: uid + '1', t: `Over the past decade, policymakers across ${reg} have increasingly turned to ${th.subj} to address structural pressures in ${th.sector}.` },
       { id: uid + '2', t: `In a longitudinal evaluation of ${nCases} institutional sites, ${au} (${yr}) documented that coordinated deployment ${statPhrase} relative to baseline controls.` },
@@ -25708,7 +25940,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       { id: uid + '7', t: `When researchers controlled for baseline funding and pre-existing infrastructure, the net effect of ${th.subj} narrowed considerably—suggesting that institutional readiness may be just as decisive as the intervention itself.` }
     ];
     const pD = [
-      { id: uid + '8', t: `Consequently, a growing cohort of scholars—including ${au3} (${yr2})—advocates phased, context-sensitive ${th.policy} rather than uniform national mandates.` },
+      { id: uid + '8', t: `Consequently, a growing cohort of scholars—including ${au3} (${yr2})—advocates a phased, context-sensitive approach built on ${th.policy} rather than uniform national mandates.` },
       { id: uid + '9', t: `Without targeted subsidies for under-resourced regions, ${th.subj} may widen existing disparities rather than resolve them.` }
     ];
     const mcOpts = shuffle([
@@ -25718,7 +25950,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       { t: 'They failed to record any baseline metrics prior to deployment', r: false }
     ]);
     const headOpts = shuffle([
-      { t: `The case for tailored ${th.policy} and equity-focused support`, r: true },
+      { t: `The case for ${th.policy}, with extra help for poorer regions`, r: true },
       { t: 'Why uniform national mandates are the fastest route to reform', r: false },
       { t: `Evidence that ${th.subj} completely failed to improve ${th.metric}`, r: false },
       { t: `Historical origins of ${th.sector} in ${otherReg}`, r: false }
@@ -25743,29 +25975,18 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       ]}, focus)
     };
   }
-  let lastDynLecType = -1;
   function genDynamicLecture() {
-    const previous = lastDynLecType;
-    const result = fresh18('genDynamicLecture',()=>{
-      lastDynLecType = previous;
-      const q = genDynamicLectureRaw18();
-      return {q,type:lastDynLecType};
-    },x=>x.q.script);
-    lastDynLecType=result.type;
-    return result.q;
+    const kind = draw42('lecture', 6 + LECT42.length), th = DYN_READ_THEMES[draw42('lectureTopic', DYN_READ_THEMES.length)];
+    return fresh18('genDynamicLecture',()=>genDynamicLectureRaw18(kind, th),x=>x.script);
   }
-  function genDynamicLectureRaw18() {
-    const th = _p(DYN_READ_THEMES);
-    const reg = _p(DYN_REGIONS), yr = _r(2022, 2026), pct = _r(18, 48);
-    // Pick one of 6 distinct academic question types without repeating the previous type
-    const types = [0, 1, 2, 3, 4, 5].filter(t => t !== lastDynLecType);
-    const kind = _p(types);
-    lastDynLecType = kind;
+  function genDynamicLectureRaw18(kind, th) {
+    if (kind > 5) return lecture42(kind, th);
+    const reg = _p(DYN_REGIONS), yr = _r(2022, 2026), pct = _r(18, 48), G42 = gain42(th, pct);
 
     if (kind === 0) {
       // Type 0: Expert Policy Recommendation
       const sgn = _p(['Therefore', 'To address this gap', 'Accordingly', 'For this reason']);
-      const script = `Welcome to today's seminar on ${th.subj} in ${th.sector}. While a ${yr} evaluation in ${reg} recorded a ${pct} percent gain in ${th.metric}, outcomes remained uneven across smaller institutions because of ${th.barrier}. ${sgn}, policy analysts strongly recommend ${th.policy} to ensure sustainable, equitable progress.`;
+      const script = `Welcome to today's seminar on ${th.subj} in ${th.sector}. While a ${yr} evaluation in ${reg} recorded ${G42.noun}, outcomes remained uneven across smaller institutions because of ${th.barrier}. ${sgn}, policy analysts strongly recommend ${th.policy} to ensure sustainable, equitable progress.`;
       const sh = shuffle([
         { t: th.policy.charAt(0).toUpperCase() + th.policy.slice(1), r: true },
         { t: `Suspending all ${th.sector} programmes in ${reg} until ${yr + 3}`, r: false },
@@ -25787,9 +26008,9 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (kind === 1) {
       // Type 1: Empirical Gain & Measured Outcome
       const sgn = _p(['Specifically', 'Notably', 'In particular', 'Most strikingly']);
-      const script = `In this lecture, we review longitudinal evidence on ${th.subj} across ${reg}. ${sgn}, institutions that piloted reforms in ${yr} achieved an average ${pct} percent improvement in ${th.metric}. Although ${th.barrier} still requires attention, these findings confirm that targeted intervention yields measurable benefits in ${th.sector}.`;
+      const script = `In this lecture, we review longitudinal evidence on ${th.subj} across ${reg}. ${sgn}, institutions that piloted reforms in ${yr} ${G42.did} on average. Although planners still have to deal with ${th.barrier}, these findings confirm that targeted intervention yields measurable benefits in ${th.sector}.`;
       const sh = shuffle([
-        { t: `A ${pct}% improvement in ${th.metric}`, r: true },
+        { t: cap42(G42.noun), r: true },
         { t: `Complete elimination of ${th.barrier} within six months`, r: false },
         { t: `A ${pct}% reduction in ${th.sector} staffing levels`, r: false },
         { t: `Mandatory adoption of ${th.policy} in every region`, r: false }
@@ -25802,7 +26023,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         ko: `${yr}년 ${reg} 시범 연구에서 보고된 구체적인 측정 성과는 무엇인가?`,
         opts: sh.map(x => x.t),
         a: sh.findIndex(x => x.r),
-        why: `신호어 '${sgn}' 뒤에 '${th.metric}' 지표가 평균 ${pct}% 개선됐다고 나와요.`
+        why: `신호어 '${sgn}' 뒤에 '${G42.did}'라고 결과가 나와요.`
       };
     }
 
@@ -25814,7 +26035,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         { en: 'the findings depended heavily on voluntary self-reported questionnaires', ko: '객관적 측정 대신 자발적 자가 설문에 크게 의존했기 때문' }
       ]);
       const sgn = _p(['However, a methodological caveat is that', 'Yet researchers caution that', 'Crucially, critics point out that']);
-      const script = `Recent headlines celebrated a ${yr} report from ${reg} showing a ${pct} percent rise in ${th.metric} linked to ${th.subj}. ${sgn} ${methodFlaw.en}. Consequently, scholars advise treating the headline figure as preliminary until broader peer-reviewed trials confirm it.`;
+      const script = `Recent headlines celebrated a ${yr} report from ${reg} showing ${G42.noun} linked to ${th.subj}. ${sgn} ${methodFlaw.en}. Consequently, scholars advise treating the headline figure as preliminary until broader peer-reviewed trials confirm it.`;
       const sh = shuffle([
         { t: methodFlaw.en.charAt(0).toUpperCase() + methodFlaw.en.slice(1), r: true },
         { t: `The ${yr} report failed to mention ${th.subj} at all`, r: false },
@@ -25841,10 +26062,10 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         { en: 'staff reported acute workload fatigue during the rapid transition phase', ko: '급격한 전환 과정에서 실무진의 업무 피로가 크게 누적됐다' }
       ]);
       const sgn = _p(['An unintended consequence, however, was that', 'Yet an overlooked trade-off emerged:', 'Unexpectedly, follow-up audits revealed that']);
-      const script = `Policymakers in ${reg} rapidly expanded ${th.subj} across ${th.sector} in ${yr}, lifting ${th.metric} by nearly ${pct} percent. ${sgn} ${sideEff.en}. To balance efficiency with fairness, newer frameworks now pair rollout targets with ${th.policy}.`;
+      const script = `Policymakers in ${reg} rapidly expanded ${th.subj} across ${th.sector} in ${yr}, and the change ${G42.did}. ${sgn} ${sideEff.en}. To balance efficiency with fairness, newer frameworks now pair rollout targets with ${th.policy}.`;
       const sh = shuffle([
         { t: sideEff.en.charAt(0).toUpperCase() + sideEff.en.slice(1), r: true },
-        { t: `Average ${th.metric} fell by ${pct}% immediately after rollout`, r: false },
+        { t: 'The results became worse immediately after the rollout', r: false },
         { t: `All ${th.sector} funding in ${reg} was cancelled permanently`, r: false },
         { t: `Researchers stopped tracking ${th.subj} after ${yr}`, r: false }
       ]);
@@ -25863,7 +26084,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (kind === 4) {
       // Type 4: Contrasting Two Implementation Approaches
       const sgn = _p(['In contrast', 'By comparison', 'On the other hand']);
-      const script = `Two competing strategies have shaped ${th.subj} in ${th.sector}. Uniform top-down mandates often trigger resistance when local teams face ${th.barrier}. ${sgn}, phased regional pilots coupled with ${th.policy} allowed organisations in ${reg} to adapt gradually and raise ${th.metric} by ${pct} percent. Therefore, the lecturer favours incremental trials over sudden nationwide decrees.`;
+      const script = `Two competing strategies have shaped ${th.subj} in ${th.sector}. Uniform top-down mandates often trigger resistance when local teams face ${th.barrier}. ${sgn}, phased regional pilots coupled with ${th.policy} allowed organisations in ${reg} to adapt gradually, and this approach ${G42.did}. Therefore, the lecturer favours incremental trials over sudden nationwide decrees.`;
       const sh = shuffle([
         { t: 'Phased pilots let local organisations adapt gradually and raise performance', r: true },
         { t: 'Top-down mandates completely eliminated all local barriers overnight', r: false },
@@ -25884,7 +26105,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
 
     // Type 5: Core Structural Barrier (only 1/6 of the time!)
     const sgn = _p(['Crucially', 'However', 'Turning now to the primary bottleneck']);
-    const script = `Today's seminar examines ${th.subj} in ${th.sector}. A ${yr} study in ${reg} demonstrated improvements of around ${pct} percent in ${th.metric}. ${sgn}, researchers warn that ${th.barrier} remains the main structural obstacle to wider adoption. Therefore, experts advocate ${th.policy} as the most practical next step.`;
+    const script = `Today's seminar examines ${th.subj} in ${th.sector}. A ${yr} study in ${reg} demonstrated ${G42.noun}. ${sgn}, researchers warn that the main structural obstacle to wider adoption is still ${th.barrier}. Therefore, experts advocate ${th.policy} as the most practical next step.`;
     const sh = shuffle([
       { t: th.barrier.charAt(0).toUpperCase() + th.barrier.slice(1), r: true },
       { t: `A ${pct}% drop in university research funding`, r: false },
@@ -29425,7 +29646,7 @@ marvel,0,7y7m7K7C74625w6B3+7T7i3a eccentricity,0,6t7V7T7q6C5?3d6:7Z7f3i5j hypoth
           <div class="eng-card" style="border-color:rgba(37,99,235,.45)">
             <div class="hd2"><span class="eng-tag ielts">♾ 무제한 랜덤</span><span class="sm mu">매번 새 지문·수치</span></div>
             <h3>문제 외우기 방지 · 무한 새 지문</h3>
-            <p class="sm mu">10가지 유형이 한 문제씩 나와요. 소재 ${DYN_READ_THEMES.length}개와 국가, 수치가 새로 조합돼요</p>
+            <p class="sm mu">10가지 유형이 한 문제씩 나와요. 글 구조 ${FRAMES42.length + 1}가지와 소재 ${DYN_READ_THEMES.length}개가 한 번씩 다 나온 다음에 다시 나와요</p>
             <button type="button" class="b p" data-a="eng" data-v="read:dyn">♾ 새 지문 즉시 생성</button>
           </div>
           ${(() => { const cf = cefrProfile(); return READING_PASSAGES.map(p => { const rec = (p.cefr || '').includes(cf.code); return `<div class="eng-card">
@@ -29443,7 +29664,7 @@ marvel,0,7y7m7K7C74625w6B3+7T7i3a eccentricity,0,6t7V7T7q6C5?3d6:7Z7f3i5j hypoth
           <div class="eng-card">
             <div class="hd2"><span class="eng-tag ielts">Listening</span><span class="sm mu">무제한 랜덤 · 영국식 음성</span></div>
             <h3>IELTS 받아쓰기 &amp; EAP 강의</h3>
-            <p class="sm mu">우편번호·예약번호·날짜·금액·스펠링 무제한 받아쓰기와 대학 강의 Signposting 듣기</p>
+            <p class="sm mu">우편번호·예약번호·날짜·금액·스펠링 무제한 받아쓰기와 대학 강의 Signposting 듣기 (강의 구조 ${6 + LECT42.length}가지)</p>
             <button type="button" class="b p" data-a="eng" data-v="listen:dict">듣기 연습 시작</button>
           </div>
           <div class="eng-card">
