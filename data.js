@@ -24542,7 +24542,9 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         if (/Natural|Neural|Online/i.test(n)) s += 80;
         if (/Sonia|Ryan|Libby|Maisie|Google UK English/i.test(n)) s += 70;
         if (/Enhanced|Premium|Daniel|Serena|Kate|Martha|Arthur/i.test(n)) s += 55;
+        if (/Siri/i.test(n)) s += 60;
         if (/Compact|eSpeak|Festival/i.test(n)) s -= 40;
+        if (/Eddy|Flo\b|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley/i.test(n)) s -= 60;
         return s;
       };
       const sorted = vs.map(v => ({ v, s: score(v) })).filter(x => x.s >= 0).sort((a, b) => b.s - a.s);
@@ -24556,8 +24558,55 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       return vs.sort((a,b) => score(b)-score(a))[0] || null;
     } catch (e) { return null; }
   }
+  /* IEN_SAFE46_V1: recorded word sounds. say/w46-0000.mp3 holds the sounds of 8 course words and say/s46-0000.mp3 the example sentences of 4, in the order of WD43.
+     A file starts with the length of its list (4 bytes), then the list as JSON [[text, bytes], ...], then the mp3 clips one after another.
+     A text that has no sound here, or that does not load in time, is read by the voice of the device. */
+  const SND46 = { w:8, s:4, max:60, files:new Map(), bad:new Map(), turn:0, el:null, url:'', loose:null };
+  const NONE46 = 'data:audio/mpeg;base64,/+MYxAAAAANIAAAAAExBTUU0LjBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV/+MYxDsAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV/+MYxHYAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV/+MYxLEAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV';
+  const same46 = t => String(t || '').trim().replace(/\s+/g,' '), key46 = t => same46(t).toLowerCase(); // Polish and polish sound different, so the exact spelling is tried first
+  function find46(text) { // [kind, file number]
+    if (!SND46.loose) { SND46.loose = new Map(); let i = 0; for (const L of levels43()) for (const w of L) { const s = plain44(w), W = ['w',Math.floor(i/SND46.w)], S = ['s',Math.floor(i/SND46.s)]; for (const [k,v] of [[same46(w),W],[key46(w),W],[same46(s),S],[key46(s),S]]) if (k && !SND46.loose.has(k)) SND46.loose.set(k,v); i++; } }
+    return SND46.loose.get(same46(text)) || SND46.loose.get(key46(text)) || null;
+  }
+  function file46(kind, n) {
+    const id = kind+'46-'+String(n).padStart(4,'0'), F = SND46.files;
+    if (F.has(id)) { const x = F.get(id); F.delete(id); F.set(id,x); return x; }
+    if ((SND46.bad.get(id) || 0) > Date.now()) return Promise.reject(new Error('later'));
+    const p = fetch('say/'+id+'.mp3',{cache:'force-cache'}).then(r => { if (!r.ok) throw Error(String(r.status)); return r.arrayBuffer(); }).then(b => {
+      const n = new DataView(b).getUint32(0), L = JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))), m = new Map(); let at = 4+n;
+      for (const [t,k] of L) { if (at+k > b.byteLength) throw Error('short'); const c = new Uint8Array(b,at,k); m.set(same46(t),c); if (!m.has(key46(t))) m.set(key46(t),c); at += k; }
+      return m;
+    });
+    F.set(id,p); if (F.size > SND46.max) F.delete(F.keys().next().value);
+    p.catch(() => { F.delete(id); SND46.bad.set(id,Date.now()+(navigator.onLine === false ? 5e3 : 12e4)); });
+    return p;
+  }
+  const warm46 = text => { const f = find46(text); if (f && typeof fetch === 'function') file46(f[0],f[1]).catch(() => {}); };
+  const el46 = () => SND46.el ||= typeof Audio === 'undefined' ? null : new Audio();
+  // Phones allow a sound that starts a moment after the tap only on a player the user has already started once.
+  document.addEventListener('click', () => { if (curMode === 'home' && !w43 || SND46.woke) return; const a = el46(); if (!a || activeAudio === a) return; SND46.woke = 1; a.src = NONE46; a.play()?.catch?.(() => { SND46.woke = 0; }); }, true);
+  function play46(text, rate, auto) { // true: a recorded sound was found for this text and is on its way
+    const f = find46(text), a = f && typeof fetch === 'function' && el46(); if (!a) return false;
+    const id = f[0]+'46-'+String(f[1]).padStart(4,'0'); if ((SND46.bad.get(id) || 0) > Date.now()) return false;
+    const my = ++SND46.turn; let over = false;
+    const back = () => { if (over || my !== SND46.turn) return; over = true; clearTimeout(slow); if (activeAudio === a) stopAudioClean(); device46(text,rate,false,auto); };
+    const slow = setTimeout(back,2500);
+    file46(f[0],f[1]).then(m => {
+      if (over || my !== SND46.turn) return; const clip = m.get(same46(text)) || m.get(key46(text)); if (!clip) return back();
+      if (SND46.url) URL.revokeObjectURL(SND46.url); SND46.url = URL.createObjectURL(new Blob([clip],{type:'audio/mpeg'}));
+      a.pause(); activeAudio = a; SND46.woke = 1;
+      a.onplaying = () => clearTimeout(slow); a.onended = () => { if (activeAudio === a) activeAudio = null; }; a.onerror = back;
+      a.src = SND46.url; a.playbackRate = rate && rate < .85 ? .85 : 1; a.play()?.catch?.(e => { if (e?.name !== 'AbortError') back(); });
+    }).catch(back);
+    return true;
+  }
+  function speakUK(text, rate, us, auto) { // a recorded sound first, then the voice of the device
+    stopAudioClean();
+    try { const s = window.speechSynthesis; if (s && (s.speaking || s.pending)) s.cancel(); } catch (e) {}
+    return !us && play46(text,rate,auto) || device46(text,rate,us,auto);
+  }
   let told44 = false;
-  function speakUK(text, rate, us, auto) { // auto: played without a tap, so a failure is told only once
+  function device46(text, rate, us, auto) { // auto: played without a tap, so a failure is told only once
     stopAudioClean();
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return false;
     try {
@@ -24585,6 +24634,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
 
   let activeAudio = null;
   function stopAudioClean() {
+    SND46.turn++; // a sound that is still loading must not start later
     const a = activeAudio;
     activeAudio = null;
     if (a) {
@@ -24944,7 +24994,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   /* Progress: ST.wd43 {word: box + due day + last answer}. Box is one digit, the due day is three base-36 digits (days from 2020), and the rest is the minute of the last answer.
      Boxes 1-6 return after 1, 3, 7, 14, 30 and 60 days. Box 7 is a word the student already knew, which does not come back. */
   const GAP43 = [0,1,3,7,14,30,60,180], DAY0 = Date.UTC(2020,0,1), dayNo43 = () => { const d = new Date(); return Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()) - DAY0) / 864e5); };
-  const read43 = v => typeof v === 'string' && /^[0-7][0-9a-z]{4,}$/.test(v) ? { b:+v[0], due:parseInt(v.slice(1,4),36), t:parseInt(v.slice(4),36) } : null;
+  const read43 = v => typeof v === 'string' && /^[0-8][0-9a-z]{4,}$/.test(v) ? { b:+v[0], due:parseInt(v.slice(1,4),36), t:parseInt(v.slice(4),36) } : null; // 8: the student reset this word (IEN_SAFE46_V1)
   const pack43 = (b,due,t) => b + due.toString(36).padStart(3,'0') + t.toString(36);
   function cleanWd43(x) {
     const out = {};
@@ -24952,6 +25002,12 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     for (const [w,v] of Object.entries(x && typeof x === 'object' ? x : {})) if (w && read43(v)) out[w] = v;
     return out;
   }
+  function cleanMs46(x) {
+    const out = {}; if (typeof x === 'string') x = Object.fromEntries(x.split('\n').map(l => { const i = l.lastIndexOf(' '); return [l.slice(0,i),l.slice(i+1)]; }));
+    for (const [w,v] of Object.entries(x && typeof x === 'object' ? x : {})) if (w && typeof v === 'string' && /^[0-9a-z]{4,9}$/.test(v)) out[w] = v; return out;
+  }
+  const textMs46 = x => Object.entries(cleanMs46(x)).map(([w,v]) => w+' '+v).join('\n');
+  function mergeMs46(a, b) { const out = cleanMs46(a); for (const [w,v] of Object.entries(cleanMs46(b))) { const o = out[w], t = s => parseInt(s.slice(1),36); if (!o || t(v) > t(o) || t(v) === t(o) && v > o) out[w] = v; } return out; }
   const textWd43 = x => Object.entries(cleanWd43(x)).map(([w,v]) => w+' '+v).join('\n');
   function mergeWd43(a, b) { // the later answer wins
     const out = cleanWd43(a);
@@ -24995,14 +25051,14 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         kanStreak: o.kanStreak && typeof o.kanStreak === 'object' ? { days: Math.max(0, +o.kanStreak.days || 0), lastDay: String(o.kanStreak.lastDay || '') } : { days: 0, lastDay: '' },
         mockAdapt: o.mockAdapt !== false,
         vgAdapt: o.vgAdapt !== false,
-        wd43: cleanWd43(o.wd43), wdLv: /^[0-5]$/.test(o.wdLv) ? String(o.wdLv) : '', wdSel: /^[0-5]{1,6}$/.test(o.wdSel) ? String(o.wdSel) : '', wdOrd: /^[012]$/.test(o.wdOrd) ? String(o.wdOrd) : '0', wdSnd: o.wdSnd === '0' ? '0' : '1', wdMy: /^[0-5]$/.test(o.wdMy) ? String(o.wdMy) : '', wdHis: typeof o.wdHis === 'string' && /^[\d:;-]*$/.test(o.wdHis) ? o.wdHis.slice(0,900) : '', wdUsed: typeof o.wdUsed === 'string' ? o.wdUsed.slice(0,6000) : '', wdNew: o.wdNew && o.wdNew.d === td ? { d: td, n: Math.max(0,+o.wdNew.n || 0) } : { d: td, n: 0 },
+        wd43: cleanWd43(o.wd43), wdMs: cleanMs46(o.wdMs), wdLv: /^[0-5]$/.test(o.wdLv) ? String(o.wdLv) : '', wdSel: /^[0-5]{1,6}$/.test(o.wdSel) ? String(o.wdSel) : '', wdOrd: /^[012]$/.test(o.wdOrd) ? String(o.wdOrd) : '0', wdSnd: o.wdSnd === '0' ? '0' : '1', wdMy: /^[0-5]$/.test(o.wdMy) ? String(o.wdMy) : '', wdHis: typeof o.wdHis === 'string' && /^[\d:;-]*$/.test(o.wdHis) ? o.wdHis.slice(0,900) : '', wdUsed: typeof o.wdUsed === 'string' ? o.wdUsed.slice(0,6000) : '', wdNew: o.wdNew && o.wdNew.d === td ? { d: td, n: Math.max(0,+o.wdNew.n || 0) } : { d: td, n: 0 },
         deck42: o.deck42 && typeof o.deck42 === 'object' ? o.deck42 : {},
         ielts: ['on','off'].includes(o.ielts) ? o.ielts : '',
         cefrMode: o.cefrMode === 'manual' ? 'manual' : 'auto',
         cefrManual: CEFR_LEVELS.includes(o.cefrManual) ? o.cefrManual : 'B2'
       };
     } catch (e) {
-      return { track: 'all', mode: curMode, drillId: 'tone', readId: 'vf', writeId: 'ielts_t1', solved: 0, right: 0, path19: cleanPath19(), voc20: {}, wd43: {}, wdLv: '', wdSel: '', wdOrd: '0', wdSnd: '1', wdMy: '', wdHis: '', wdUsed: '', wdNew: { d: td, n: 0 }, drafts: {}, doneDrills: {}, awlOk: {}, goal: { eapCur: 'C', eapTar: 'B', ieltsCur: '5.5', ieltsTar: '6.5' }, wrong: [], mockBest: null, daily: { d: td, q1: 0, q2: 0, q3: 0 }, awlGoal: 15, awlToday: { d: td, n: 0 }, revLock: false, mockHist: [], examDate: '', myWords: [], kanGoal: 2, kanToday: { d: td, n: 0 }, kanSec: 1500, kanPhase: 'study', kanStreak: { days: 0, lastDay: '' }, mockAdapt: true, vgAdapt: true, ielts: '', cefrMode: 'auto', cefrManual: 'B2' };
+      return { track: 'all', mode: curMode, drillId: 'tone', readId: 'vf', writeId: 'ielts_t1', solved: 0, right: 0, path19: cleanPath19(), voc20: {}, wd43: {}, wdMs: {}, wdLv: '', wdSel: '', wdOrd: '0', wdSnd: '1', wdMy: '', wdHis: '', wdUsed: '', wdNew: { d: td, n: 0 }, drafts: {}, doneDrills: {}, awlOk: {}, goal: { eapCur: 'C', eapTar: 'B', ieltsCur: '5.5', ieltsTar: '6.5' }, wrong: [], mockBest: null, daily: { d: td, q1: 0, q2: 0, q3: 0 }, awlGoal: 15, awlToday: { d: td, n: 0 }, revLock: false, mockHist: [], examDate: '', myWords: [], kanGoal: 2, kanToday: { d: td, n: 0 }, kanSec: 1500, kanPhase: 'study', kanStreak: { days: 0, lastDay: '' }, mockAdapt: true, vgAdapt: true, ielts: '', cefrMode: 'auto', cefrManual: 'B2' };
     }
   }
   // IEN_SAFE19_V1. Beginner progress: {last,at,s:{stage:{p:{device:[solved,right]},h:last ten,t,done}}}
@@ -25136,7 +25192,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       }
       dirty = true;
     }
-    for (const k of ['path19','place31','voc20','wd43','drafts','draftTimes','mockHist','mockBest','daily','doneDrills','kanStreak'])
+    for (const k of ['path19','place31','voc20','wd43','wdMs','drafts','draftTimes','mockHist','mockBest','daily','doneDrills','kanStreak'])
       if (JSON.stringify(baseline[k]) !== JSON.stringify(ST[k])) dirty = true;
     if (dirty) ST.syncAt = now;
     return dirty;
@@ -25154,7 +25210,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       const disk = loadSt();
       if (JSON.stringify(disk) !== JSON.stringify(baseline) && !isDev()) {
         const merged = mergeCloud(snapshot(disk), snapshot(ST));
-        Object.assign(ST, merged, {syncAt:merged.ts}); ST.wd43 = cleanWd43(ST.wd43);
+        Object.assign(ST, merged, {syncAt:merged.ts}); ST.wd43 = cleanWd43(ST.wd43); ST.wdMs = cleanMs46(ST.wdMs);
       }
       const { mode, ...persist } = ST;
       localStorage.setItem(stKey(), JSON.stringify(persist));
@@ -26453,7 +26509,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       <span class="sm">${streakLine}</span>
       <button type="button" class="b s" data-a="eng" data-v="kan5m">⚡ 딱 5분 워밍업</button>
     </div>`);
-    return `<div class="w gap" style="gap:10px;margin-bottom:8px">${parts.join('')}</div>`;
+    return `<div class="w gap" style="gap:10px;margin-top:24px;margin-bottom:8px">${parts.join('')}</div>`;
   }
   function syncKanPersist() {
     ST.kanSec = Math.max(1, Math.min(1500, kanTmr.leftSec || 1500));
@@ -26466,6 +26522,24 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     kanTmr.awayTimer = null;
     kanTmr.hiddenAt = null;
   }
+  /* IEN_SAFE46_V1: study time counts only while the student is studying. It waits when no exercise is open, and when nothing has been touched for a while
+     (2 minutes with questions and cards, 4 minutes with reading, writing, listening, speaking and exams). A sound that is playing counts as studying. */
+  let lastAct46 = Date.now();
+  const LONG46 = new Set(['read','write','listen','speak','mock','fullmock','vgexam','para_sim','pres','outline','cite']);
+  function kanWait() { // '' while studying, otherwise why the clock waits
+    if (kanTmr.phase !== 'study' || !kanTmr.running) return '';
+    const m = curMode; if (['home','goal','mockhub','calc'].includes(m) || m === 'w43' && !wt43 && !(w43Tab === 'today' ? w43?.q[w43.i] : w43Tab === 'quiz' ? wq43?.qs[wq43.i] : w43Tab === 'list') || m === 'place31' && !place31?.x) return 'menu';
+    if (activeAudio && !activeAudio.paused || window.speechSynthesis?.speaking) lastAct46 = Date.now();
+    return Date.now()-lastAct46 > (LONG46.has(m) ? 24e4 : 12e4) ? 'idle' : '';
+  }
+  const waitText46 = k => k === 'menu' ? '공부를 고르면 시간이 가요' : k === 'idle' ? '잠깐 멈췄어요. 화면을 누르면 이어져요' : '';
+  function showKan46() {
+    const el = document.getElementById('eng-kantmr'), mel = document.getElementById('eng-kanmini'), k = kanWait(), note = document.getElementById('eng-kanwait');
+    if (el) el.textContent = (kanTmr.phase === 'study' ? '⏱ 집중 ' : '☕ 휴식 ') + fmtT(kanTmr.leftSec);
+    if (mel) mel.textContent = fmtT(kanTmr.leftSec);
+    if (note) { const t = waitText46(k) || note.dataset.t || ''; note.dataset.w = k; if (note.textContent !== t) note.textContent = t; }
+  }
+  for (const t of ['pointerdown','pointermove','keydown','wheel','touchmove','input','scroll']) window.addEventListener?.(t, () => { const n = Date.now(); if (n-lastAct46 < 500) return; lastAct46 = n; if (kanTmr?.running) { const w = document.getElementById('eng-kanwait'); if (w && w.textContent === waitText46('idle')) showKan46(); } }, { capture:true, passive:true });
   // IEN_SAFE19_V1: the focus clock waits while an exam is in its preparation or break time.
   function examHold() {
     if (curMode === 'fullmock' && fullMock && !fullMock.end) return fullMock.onPrep ? 'prep' : fullMock.onBreak ? 'break' : '';
@@ -26474,7 +26548,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   }
   function pauseIfAway() {
     if (examHold()) return false;
-    if (!kanTmr.running || kanTmr.hiddenAt == null || Date.now() - kanTmr.hiddenAt < 10000) return false;
+    if (!kanTmr.running || kanTmr.phase === 'rest' || kanTmr.hiddenAt == null || Date.now() - kanTmr.hiddenAt < 10000) return false; // a break goes on while the student is away
     stopKanTimer(false);
     kanTmr.returnedMsg = '돌아왔어요! ' + fmtT(kanTmr.leftSec) + ' 남았어요. 이어서 할까요?';
     const btn = document.querySelector('ien-focus [data-v="kantoggle"]');
@@ -26492,16 +26566,16 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (kanTmr.running) return;
     kanTmr.running = true;
     kanTmr.userPaused = false;
+    kanTmr.at = lastAct46 = Date.now(); kanTmr.acc = 0;
     kanTmr.tid = setInterval(() => {
+      const now = Date.now(), dt = Math.max(0,now-(kanTmr.at || now)); kanTmr.at = now;
       if (!kanTmr.running || pauseIfAway()) return;
-      if (kanTmr.phase === 'study' && examHold()) return;
-      kanTmr.leftSec = Math.max(0, kanTmr.leftSec - 1);
-      kanTmr.tickN = (kanTmr.tickN + 1) % 10;
-      if (kanTmr.tickN === 0) syncKanPersist();
-      const el = document.getElementById('eng-kantmr');
-      if (el) el.textContent = (kanTmr.phase === 'study' ? '⏱ 집중 ' : '☕ 휴식 ') + fmtT(kanTmr.leftSec);
-      const mel = document.getElementById('eng-kanmini');
-      if (mel) mel.textContent = fmtT(kanTmr.leftSec);
+      if (kanTmr.phase === 'study' && (document.hidden || examHold() || kanWait())) { showKan46(); return; }
+      kanTmr.acc += kanTmr.phase === 'study' ? Math.min(dt,2000) : dt; const n = Math.floor(kanTmr.acc/1000); kanTmr.acc -= n*1000; if (!n) return;
+      kanTmr.leftSec = Math.max(0, kanTmr.leftSec - n);
+      kanTmr.tickN = (kanTmr.tickN + n) % 10;
+      if (kanTmr.tickN < n) syncKanPersist();
+      showKan46();
       if (kanTmr.leftSec <= 0) {
         if (kanTmr.sprint5) {
           stopKanTimer(false);
@@ -26577,7 +26651,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     return `<ien-focus role="group" aria-label="영어 집중 타이머"><div class="w">
       <span class="eng-tag ${rest ? 'eap' : 'ielts'}">${label}</span>
       <b id="eng-kanmini" role="timer" aria-label="남은 시간">${fmtT(kanTmr.leftSec)}</b>
-      <span class="sm mu">오늘 ${getKanDone()}/${getKanGoal()}칸</span>
+      <span class="sm mu" id="eng-kanwait" data-w="${kanWait()}" data-t="오늘 ${getKanDone()}/${getKanGoal()}칸">${waitText46(kanWait()) || `오늘 ${getKanDone()}/${getKanGoal()}칸`}</span>
       <button type="button" class="b s" data-a="eng" data-v="kantoggle"${hold ? ' disabled title="시험이 시작되면 집중 시간이 이어져요"' : ''}>${hold ? '잠시 멈춤' : kanTmr.running ? '일시정지' : '계속하기'}</button>
     </div></ien-focus>`;
   }
@@ -26593,6 +26667,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       } else {
         pauseIfAway();
         clearKanAway();
+        lastAct46 = Date.now(); if (kanTmr.phase === 'study') kanTmr.at = Date.now();
       }
     });
   }
@@ -26609,7 +26684,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       v: 3, rz: s.rz || 0, ts: s.syncAt || 0, changes: s.changes || {}, counts: s.counts || {},
       ...Object.fromEntries(Object.keys(prefs).map(k=>[k,s[k] ?? prefs[k]])),
       awlToday:s.awlToday, kanStreak:s.kanStreak, solved: s.solved || 0, right: s.right || 0,
-      doneDrills: s.doneDrills || {}, awlOk: s.awlOk || {}, mockBest: s.mockBest, path19: cleanPath19(s.path19), place31: cleanPlace31(s.place31), voc20: cleanVoc20(s.voc20), wd43: textWd43(s.wd43),
+      doneDrills: s.doneDrills || {}, awlOk: s.awlOk || {}, mockBest: s.mockBest, path19: cleanPath19(s.path19), place31: cleanPlace31(s.place31), voc20: cleanVoc20(s.voc20), wd43: textWd43(s.wd43), wdMs: textMs46(s.wdMs),
       wrong: (s.wrong || []).slice(0, 60), goal: s.goal || { eapCur: '?', eapTar: 'A', ieltsCur: '?', ieltsTar: '7.0' },
       daily: s.daily || { d: todayStr(), q1: 0, q2: 0, q3: 0 },
       dailyWords: s.awlGoal || 15, mockHist: (s.mockHist || []).slice(0, 20),
@@ -26682,7 +26757,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       v:3, rz:a.rz||0, ts:Math.max(a.ts||0,b.ts||0), changes, ...prefs, ...settings,
       counts, ...totals, daily, kanStreak, goal, doneDrills, awlOk, mockBest:mb,
       mockHist, myWords:myWords.slice(0,100), wrong:wrong.slice(0,50),
-      drafts, draftTimes, path19: mergePath19(a.path19, b.path19), place31: [cleanPlace31(a.place31),cleanPlace31(b.place31)].filter(Boolean).sort((x,y) => y.at-x.at)[0] || null, voc20: mergeVoc20(a.voc20, b.voc20), wd43: textWd43(mergeWd43(a.wd43, b.wd43))
+      drafts, draftTimes, path19: mergePath19(a.path19, b.path19), place31: [cleanPlace31(a.place31),cleanPlace31(b.place31)].filter(Boolean).sort((x,y) => y.at-x.at)[0] || null, voc20: mergeVoc20(a.voc20, b.voc20), wd43: textWd43(mergeWd43(a.wd43, b.wd43)), wdMs: textMs46(mergeMs46(a.wdMs, b.wdMs))
     };
   }
   function importCloud(snap) {
@@ -26728,7 +26803,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     const { mode, ...persist } = s; persist.rz = cloud?.rz || 0;
     try { localStorage.setItem(stKey(), JSON.stringify(persist)); ST = activeState(); } catch (e) {}
   }
-  const resetInfo = () => { const s = loadSt(); return `푼 영어 문제 ${s.solved}개, 영어로 쓴 글 ${Object.values(s.drafts).filter(t => typeof t === 'string' && t.trim()).length}개, 영어 오답 ${s.wrong.length}개, 외운 영어 단어 ${Object.keys(s.wd43).length + Object.keys(s.awlOk).length}개`; };
+  const resetInfo = () => { const s = loadSt(); return `푼 영어 문제 ${s.solved}개, 영어로 쓴 글 ${Object.values(s.drafts).filter(t => typeof t === 'string' && t.trim()).length}개, 영어 오답 ${s.wrong.length}개, 외운 영어 단어 ${Object.values(s.wd43).filter(v => v[0] !== '8').length + Object.keys(s.awlOk).length}개`; };
   /* IEN_SAFE9_V1 */
   function reloadLocal(stopKan) {
     if (stopKan) resetActive();
@@ -29017,7 +29092,7 @@ marvel,0,7y7m7K7C74625w6B3+7T7i3a eccentricity,0,6t7V7T7q6C5?3d6:7Z7f3i5j hypoth
     mockSes = null;
     vgSes = null;
     fullMock = null;
-    wrongSes = null; w43 = wq43 = wt43 = null;
+    wrongSes = null; w43 = wq43 = wt43 = null; wl43 = { lv:0, f:'all', p:0 };
     readAns = {};
     readEv = null;
     clearListening();
@@ -29474,7 +29549,7 @@ marvel,0,7y7m7K7C74625w6B3+7T7i3a eccentricity,0,6t7V7T7q6C5?3d6:7Z7f3i5j hypoth
         <div class="eng-stats">
           <div><b>${ST.solved}문제</b><span>푼 영어 문제</span></div>
           <div><b>${ST.solved ? acc + '%' : '—'}</b><span>정답률</span></div>
-          <div><b>${(Object.keys(ST.wd43).length + Object.keys(ST.awlOk || {}).length).toLocaleString()}</b><span>외운 영어 단어</span></div>
+          <div><b>${(seen46().length + Object.keys(ST.awlOk || {}).length).toLocaleString()}</b><span>외운 영어 단어</span></div>
         </div>
         <div class="eng-goal-bar">
           <span class="sm">🎯 목표: <b>EAP ${esc(fmtSc(ST.goal.eapCur))} → ${esc(fmtSc(ST.goal.eapTar))}</b>${io ? ` · <b>IELTS ${esc(fmtSc(ST.goal.ieltsCur))} → ${esc(fmtSc(ST.goal.ieltsTar))}</b>` : ''}</span>
@@ -29504,10 +29579,11 @@ marvel,0,7y7m7K7C74625w6B3+7T7i3a eccentricity,0,6t7V7T7q6C5?3d6:7Z7f3i5j hypoth
           </div>
           <div class="eng-actions eng-cols-4" style="margin-top:8px">
             <span class="eng-timer" id="eng-kantmr">${kanTmr.phase === 'study' ? '⏱ 집중 ' : '☕ 휴식 '}${fmtT(kanTmr.leftSec)}</span>
-            <button type="button" class="b s p" data-a="eng" data-v="kantoggle">${kanTmr.running ? '⏸ 일시정지' : (kanTmr.phase === 'study' ? '▶ 25분 집중 시작' : '▶ 5분 휴식 시작')}</button>
+            <button type="button" class="b s p" data-a="eng" data-v="kantoggle">${kanTmr.running ? '⏸ 일시정지' : kanTmr.phase === 'rest' ? '▶ 5분 휴식 시작' : kanTmr.sprint5 ? '▶ 5분 집중 시작' : kanTmr.leftSec === 1200 ? '▶ 20분 집중 시작' : '▶ 25분 집중 시작'}</button>
             ${kanTmr.phase === 'rest' ? '<button type="button" class="b s" data-a="eng" data-v="kanskiprest">휴식 건너뛰기</button>' : '<button type="button" class="b s" data-a="eng" data-v="kanplus">+1칸 완료 체크</button>'}
             <button type="button" class="b s" data-a="eng" data-v="kanreset">초기화</button>
           </div>
+          <p class="sm mu" id="eng-kanwait" data-t="" style="margin:0">${waitText46(kanWait())}</p>
         </div>
         <div class="eng-daily">
           <div class="hd2"><span class="sm"><b>📅 오늘의 영어 5분 루틴 (${(ST.daily?.q1 ? 1 : 0) + (ST.daily?.q2 ? 1 : 0) + (ST.daily?.q3 ? 1 : 0)}/3)</b></span><span class="sm mu">${isDev() ? 'DEV 모드 · 복습 잠금 해제' : (revPending() ? '🔒 강제 복습 대기 중' : '✓ 오늘 복습 완료')}</span></div>
@@ -29526,7 +29602,7 @@ marvel,0,7y7m7K7C74625w6B3+7T7i3a eccentricity,0,6t7V7T7q6C5?3d6:7Z7f3i5j hypoth
           <div class="eng-card">
             <div class="hd2"><span class="eng-tag eap">오늘의 단어</span><span class="sm mu">복습 ${due43().length}개</span></div>
             <h3>쉬운 단어부터 외우기</h3>
-            <p class="sm mu">${start43() < 0 ? '레벨 테스트로 내 수준을 찾고, 그 레벨부터 외울 수 있어요. 잊을 때쯤 다시 나와요.' : `${selName44()} · 지금까지 본 단어 ${Object.keys(ST.wd43).length.toLocaleString()}개. 잊을 때쯤 다시 나와요.`}</p>
+            <p class="sm mu">${start43() < 0 ? '레벨 테스트로 내 수준을 찾고, 그 레벨부터 외울 수 있어요. 잊을 때쯤 다시 나와요.' : `${selName44()} · 지금까지 본 단어 ${seen46().length.toLocaleString()}개. 잊을 때쯤 다시 나와요.`}</p>
             <button type="button" class="b p" data-a="eng" data-v="w43">${start43() < 0 ? '시작하기' : '오늘의 단어 열기'}</button>
           </div>
           <div class="eng-card">
@@ -30145,7 +30221,7 @@ marvel,0,7y7m7K7C74625w6B3+7T7i3a eccentricity,0,6t7V7T7q6C5?3d6:7Z7f3i5j hypoth
     return `<div class="eng-card gap" style="margin-top:8px">
       <div class="hd2"><h2>영어 목표 (${engLbl()})</h2><div class="row" style="gap:6px"><button type="button" class="b s" data-a="enggoal">점수 설정</button><button type="button" class="b s" data-a="go" data-v="eng">영어 탭 열기</button></div></div>
       <p><b>EAP</b> ${esc(fmtSc(g.eapCur))} → <b>${esc(fmtSc(g.eapTar))}</b>${ieltsOn() ? ` · <b>IELTS</b> ${esc(fmtSc(g.ieltsCur, 'Band '))} → <b>${esc(fmtSc(g.ieltsTar, 'Band '))}</b>` : ''}</p>
-      <p class="sm mu">푼 영어 문제 ${ST.solved}개 · 외운 영어 단어 ${(Object.keys(ST.wd43).length + awlN).toLocaleString()}개 · 기존 3과목 점수와 별도로 관리돼요.</p>
+      <p class="sm mu">푼 영어 문제 ${ST.solved}개 · 외운 영어 단어 ${(seen46().length + awlN).toLocaleString()}개 · 기존 3과목 점수와 별도로 관리돼요.</p>
     </div>`;
   }
 
@@ -40005,9 +40081,401 @@ zone|zəʊn|zoʊn
 zones|zəʊnz|zoʊnz
 zoo|zuː
 zoom|zuːm`;
+  // IEN_SAFE46_V1: British pronunciations corrected after comparing every word with a second source.
+  const IPF46 = `massage|ˈmæsɑːʒ
+accent|ˈæksənt
+artisan|ˌɑːtɪˈzæn
+bombard|bɒmˈbɑːd
+levy|ˈlevi
+partisan|ˌpɑːtɪˈzæn
+bipartisan|ˌbaɪpɑːtɪˈzæn
+ally|명사 ˈælaɪ, 동사 əˈlaɪ
+adult|ˈædʌlt, əˈdʌlt
+addict|명사 ˈædɪkt, 동사 əˈdɪkt
+divert|daɪˈvɜːt
+forehead|ˈfɔːhed, ˈfɒrɪd
+forlorn|fəˈlɔːn
+harass|ˈhærəs, həˈræs
+harassment|ˈhærəsmənt, həˈræsmənt
+madame|məˈdɑːm, ˈmædəm
+thirteen|ˌθɜːˈtiːn
+fourteen|ˌfɔːˈtiːn
+fifteen|ˌfɪfˈtiːn
+sixteen|ˌsɪksˈtiːn
+seventeen|ˌsevənˈtiːn
+eighteen|ˌeɪˈtiːn
+nineteen|ˌnaɪnˈtiːn
+tiresome|ˈtaɪəsəm
+used to|ˈjuːst tuː
+version|ˈvɜːʃən
+conversion|kənˈvɜːʃən
+excursion|ɪkˈskɜːʃən
+addressee|ˌædreˈsiː
+combine|kəmˈbaɪn
+engross|ɪnˈgrəʊs
+engrossing|ɪnˈgrəʊsɪŋ
+engulf|ɪnˈgʌlf
+enthuse|ɪnˈθjuːz
+grandeur|ˈgrændʒə
+irrevocable|ɪˈrevəkəbəl
+outshine|ˌaʊtˈʃaɪn
+concrete|ˈkɒŋkriːt
+encumber|ɪnˈkʌmbə
+all-encompassing|ˌɔːl ɪnˈkʌmpəsɪŋ
+exhilarating|ɪgˈzɪləreɪtɪŋ
+incongruity|ˌɪnkɒnˈgruːəti
+interrogative|ˌɪntəˈrɒgətɪv
+kangaroo|ˌkæŋgəˈruː
+proceeds|ˈprəʊsiːdz
+sometimes|ˈsʌmtaɪmz
+adversity|ədˈvɜːsəti
+adversely|ˈædvɜːsli
+complex|ˈkɒmpleks
+examinee|ɪgˌzæmɪˈniː
+mercantile|ˈmɜːkəntaɪl
+orchestral|ɔːˈkestrəl
+minutiae|maɪˈnjuːʃiaɪ
+transverse|ˈtrænzvɜːs
+July|dʒuˈlaɪ
+affectation|ˌæfekˈteɪʃən
+annoyance|əˈnɔɪəns
+applicable|əˈplɪkəbəl
+bouquet|buˈkeɪ
+contractor|kənˈtræktə
+construct|kənˈstrʌkt
+demolition|ˌdeməˈlɪʃən
+ensure|ɪnˈʃɔː
+enjoy|ɪnˈdʒɔɪ
+exquisite|ɪkˈskwɪzɪt
+indoor|ˌɪnˈdɔː
+indoors|ˌɪnˈdɔːz
+into|ˈɪntuː
+just|dʒʌst
+out of|ˈaʊt əv
+per|pɜː
+redo|ˌriːˈduː
+sensual|ˈsenʃuəl
+consensual|kənˈsenʃuəl
+preferable|ˈprefərəbəl
+inquisition|ˌɪnkwɪˈzɪʃən
+portrayal|pɔːˈtreɪəl
+situated|ˈsɪtʃueɪtɪd
+always|ˈɔːlweɪz
+astray|əˈstreɪ
+donate|dəʊˈneɪt
+exile|ˈeksaɪl
+facet|ˈfæsɪt
+heinous|ˈheɪnəs
+locate|ləʊˈkeɪt
+located|ləʊˈkeɪtɪd
+midday|ˌmɪdˈdeɪ
+obsess|əbˈses
+obsessive|əbˈsesɪv
+overlay|명사 ˈəʊvəleɪ, 동사 ˌəʊvəˈleɪ
+pedantic|pɪˈdæntɪk
+recess|rɪˈses, ˈriːses
+remit|rɪˈmɪt
+remonstrance|rɪˈmɒnstrəns
+superb|suːˈpɜːb
+terrain|təˈreɪn
+upload|ˌʌpˈləʊd
+zebra|ˈzebrə
+nostalgia|nɒˈstældʒə
+nostalgic|nɒˈstældʒɪk
+troublesome|ˈtrʌbəlsəm
+bothersome|ˈbɒðəsəm
+cumbersome|ˈkʌmbəsəm
+quarrelsome|ˈkwɒrəlsəm
+vestigial|veˈstɪdʒiəl
+idiosyncrasy|ˌɪdiəˈsɪŋkrəsi
+idiosyncratic|ˌɪdiəsɪŋˈkrætɪk
+longitudinal|ˌlɒŋgɪˈtjuːdɪnəl
+ammonia|əˈməʊniə
+animate|동사 ˈænɪmeɪt, 형용사 ˈænɪmət
+aubergine|ˈəʊbəʒiːn
+bequeath|bɪˈkwiːð
+calorie|ˈkæləri
+cascade|kæˈskeɪd
+courteous|ˈkɜːtiəs
+curate|kjʊˈreɪt
+dandelion|ˈdændɪlaɪən
+devotee|ˌdevəˈtiː
+doomsday|ˈduːmzdeɪ
+downtown|ˌdaʊnˈtaʊn
+embargo|ɪmˈbɑːgəʊ
+embrace|ɪmˈbreɪs
+embed|ɪmˈbed
+empower|ɪmˈpaʊə
+endorse|ɪnˈdɔːs
+endorsement|ɪnˈdɔːsmənt
+enforce|ɪnˈfɔːs
+enrich|ɪnˈrɪtʃ
+enrol|ɪnˈrəʊl
+enroll|ɪnˈrəʊl
+entice|ɪnˈtaɪs
+employee|ɪmˈplɔɪiː, ˌemplɔɪˈiː
+employer|ɪmˈplɔɪə
+employment|ɪmˈplɔɪmənt
+unemployed|ˌʌnɪmˈplɔɪd
+enable|ɪˈneɪbəl
+endeavor|ɪnˈdevə
+enlist|ɪnˈlɪst
+incense|ˈɪnsens
+inexcusable|ˌɪnɪkˈskjuːzəbəl
+migraine|ˈmiːgreɪn, ˈmaɪgreɪn
+monsoon|mɒnˈsuːn
+myriad|ˈmɪriəd
+no one|ˈnəʊ wʌn
+nominee|ˌnɒmɪˈniː
+northeast|ˌnɔːθˈiːst
+southeast|ˌsaʊθˈiːst
+overcome|ˌəʊvəˈkʌm
+overlap|동사 ˌəʊvəˈlæp, 명사 ˈəʊvəlæp
+overnight|ˌəʊvəˈnaɪt
+overtake|ˌəʊvəˈteɪk
+undertake|ˌʌndəˈteɪk
+preside|prɪˈzaɪd
+romance|rəʊˈmæns
+romantic|rəʊˈmæntɪk
+somewhat|ˈsʌmwɒt
+subside|səbˈsaɪd
+subsist|səbˈsɪst
+subsistence|səbˈsɪstəns
+subordinate|səˈbɔːdɪnət
+yourself|jɔːˈself
+convoluted|ˈkɒnvəluːtɪd
+agility|əˈdʒɪləti
+alongside|əˌlɒŋˈsaɪd
+apparent|əˈpærənt
+apparently|əˈpærəntli
+coincide|ˌkəʊɪnˈsaɪd
+counsellor|ˈkaʊnsələ
+courageous|kəˈreɪdʒəs
+curator|kjʊˈreɪtə
+escalate|ˈeskəleɪt
+escalator|ˈeskəleɪtə
+encourage|ɪnˈkʌrɪdʒ
+encouraging|ɪnˈkʌrɪdʒɪŋ
+encouragement|ɪnˈkʌrɪdʒmənt
+endanger|ɪnˈdeɪndʒə
+endangered|ɪnˈdeɪndʒəd
+enduring|ɪnˈdjʊərɪŋ
+engaging|ɪnˈgeɪdʒɪŋ
+engender|ɪnˈdʒendə
+enlighten|ɪnˈlaɪtən
+entitle|ɪnˈtaɪtəl
+enjoyable|ɪnˈdʒɔɪəbəl
+enjoyment|ɪnˈdʒɔɪmənt
+embroidery|ɪmˈbrɔɪdəri
+embodiment|ɪmˈbɒdɪmənt
+hurricane|ˈhʌrɪkən, ˈhʌrɪkeɪn
+lethargic|ləˈθɑːdʒɪk
+magazine|ˌmægəˈziːn
+melodious|məˈləʊdiəs
+mesmeric|mezˈmerɪk
+methodical|məˈθɒdɪkəl
+meticulous|məˈtɪkjələs
+naivety|naɪˈiːvəti
+obituary|əˈbɪtʃuəri
+opacity|əʊˈpæsəti
+overalls|ˈəʊvərɔːlz
+pristine|ˈprɪstiːn
+refugee|ˌrefjuˈdʒiː
+secession|sɪˈseʃən
+souvenir|ˌsuːvəˈnɪə
+tenacious|təˈneɪʃəs
+tenacity|təˈnæsəti
+voracious|vəˈreɪʃəs
+voracity|vəˈræsəti
+vacation|vəˈkeɪʃən
+evolutionary|ˌiːvəˈluːʃənəri
+scientifically|ˌsaɪənˈtɪfɪkli
+science fiction|ˌsaɪəns ˈfɪkʃən
+ironing|ˈaɪənɪŋ
+accessory|əkˈsesəri
+accelerate|əkˈseləreɪt
+casualty|ˈkæʒuəlti
+configuration|kənˌfɪgəˈreɪʃən
+ecstatic|ɪkˈstætɪk
+ecologist|ɪˈkɒlədʒɪst
+exhausting|ɪgˈzɔːstɪŋ
+existence|ɪgˈzɪstəns
+excitedly|ɪkˈsaɪtɪdli
+expressive|ɪkˈspresɪv
+exultant|ɪgˈzʌltənt
+exuberant|ɪgˈzjuːbərənt
+exaggeration|ɪgˌzædʒəˈreɪʃən
+exhilaration|ɪgˌzɪləˈreɪʃən
+extortion|ɪkˈstɔːʃən
+extremist|ɪkˈstriːmɪst
+extravagance|ɪkˈstrævəgəns
+exchange rate|ɪksˈtʃeɪndʒ ˌreɪt
+exorcism|ˈeksɔːsɪzəm
+encyclopedia|ɪnˌsaɪkləˈpiːdiə
+unexplained|ˌʌnɪkˈspleɪnd
+unexceptional|ˌʌnɪkˈsepʃənəl
+inexplicable|ˌɪnɪkˈsplɪkəbəl
+inexhaustible|ˌɪnɪgˈzɔːstəbəl
+fatality|fəˈtæləti
+government|ˈgʌvənmənt
+statewide|ˌsteɪtˈwaɪd
+nationwide|ˌneɪʃənˈwaɪd
+worldwide|ˌwɜːldˈwaɪd
+microwave|ˈmaɪkrəweɪv
+neurosis|njʊəˈrəʊsɪs
+outpatient|ˈaʊtpeɪʃənt
+pharmacist|ˈfɑːməsɪst
+photocopy|ˈfəʊtəʊkɒpi
+prophetic|prəˈfetɪk
+prostrate|prɒˈstreɪt, ˈprɒstreɪt
+recollect|ˌrekəˈlekt
+requisite|ˈrekwɪzɪt
+requisition|ˌrekwɪˈzɪʃən
+salvation|sælˈveɪʃən
+submarine|ˌsʌbməˈriːn
+superfluous|suːˈpɜːfluəs
+transport|명사 ˈtrænspɔːt, 동사 trænˈspɔːt
+translate|trænzˈleɪt
+translation|trænzˈleɪʃən
+translator|trænzˈleɪtə
+transmission|trænzˈmɪʃən
+transmitter|trænzˈmɪtə
+transnational|trænzˈnæʃənəl
+transportation|ˌtrænspɔːˈteɪʃən
+transatlantic|ˌtrænzətˈlæntɪk
+translucent|trænzˈluːsənt
+absolutely|ˈæbsəluːtli, ˌæbsəˈluːtli
+altruism|ˈæltruɪzəm
+altruistic|ˌæltruˈɪstɪk
+anecdotal|ˌænɪkˈdəʊtəl
+associated|əˈsəʊʃieɪtɪd
+astronomer|əˈstrɒnəmə
+astringent|əˈstrɪndʒənt
+abstraction|əbˈstrækʃən
+collocation|ˌkɒləˈkeɪʃən
+connectivity|ˌkɒnekˈtɪvəti
+demography|dɪˈmɒgrəfi
+condensation|ˌkɒndenˈseɪʃən
+legislature|ˈledʒɪslətʃə, ˈledʒɪsleɪtʃə
+midwifery|ˌmɪdˈwɪfəri
+monastery|ˈmɒnəstəri
+notoriety|ˌnəʊtəˈraɪəti
+painstaking|ˈpeɪnzteɪkɪŋ
+pentagon|ˈpentəgən
+patriarchal|ˌpeɪtriˈɑːkəl
+publicity|pʌˈblɪsəti
+quarantine|ˈkwɒrəntiːn
+recitation|ˌresɪˈteɪʃən
+resilience|rɪˈzɪliəns
+resilient|rɪˈzɪliənt
+rhetorical|rɪˈtɒrɪkəl
+sterility|stəˈrɪləti
+tantamount|ˈtæntəmaʊnt
+adventurous|ədˈventʃərəs
+angst|æŋst
+authenticity|ˌɔːθenˈtɪsəti
+clothes|kləʊðz, kləʊz
+collaborator|kəˈlæbəreɪtə
+commensurate|kəˈmenʃərət
+declination|ˌdeklɪˈneɪʃən
+degradation|ˌdegrəˈdeɪʃən
+diaper|ˈdaɪəpə
+dowry|ˈdaʊəri
+ethos|ˈiːθɒs
+inflammation|ˌɪnfləˈmeɪʃən
+lamentation|ˌlæmənˈteɪʃən
+meteorite|ˈmiːtiəraɪt
+personalize|ˈpɜːsənəlaɪz
+presumption|prɪˈzʌmpʃən
+prohibition|ˌprəʊhɪˈbɪʃən
+prohibitive|prəˈhɪbətɪv
+somber|ˈsɒmbə
+spokesperson|ˈspəʊkspɜːsən
+surreptitious|ˌsʌrəpˈtɪʃəs
+trial|ˈtraɪəl
+dial|ˈdaɪəl
+trying|ˈtraɪɪŋ
+unattractive|ˌʌnəˈtræktɪv
+uneventful|ˌʌnɪˈventfəl
+unobtrusive|ˌʌnəbˈtruːsɪv
+unconcerned|ˌʌnkənˈsɜːnd
+unconvincing|ˌʌnkənˈvɪnsɪŋ
+unconventional|ˌʌnkənˈvenʃənəl
+unadulterated|ˌʌnəˈdʌltəreɪtɪd
+uncomfortably|ʌnˈkʌmftəbli
+uncanny|ʌnˈkæni
+unkind|ˌʌnˈkaɪnd
+philanthropic|ˌfɪlənˈθrɒpɪk
+perspiration|ˌpɜːspəˈreɪʃən
+alcoholism|ˈælkəhɒlɪzəm
+nondescript|ˈnɒndɪskrɪpt
+overemphasize|ˌəʊvərˈemfəsaɪz
+reincarnation|ˌriːɪnkɑːˈneɪʃən
+dilute|daɪˈluːt
+eccentricity|ˌeksenˈtrɪsəti
+firewall|ˈfaɪəwɔːl
+infrastructure|ˈɪnfrəstrʌktʃə
+recognizable|ˈrekəgnaɪzəbəl
+recommendation|ˌrekəmenˈdeɪʃən
+reissue|ˌriːˈɪʃuː
+soften|ˈsɒfən
+tuberculosis|tjuːˌbɜːkjəˈləʊsɪs
+underestimate|ˌʌndərˈestɪmeɪt
+presupposition|ˌpriːsʌpəˈzɪʃən
+upbringing|ˈʌpbrɪŋɪŋ
+generalize|ˈdʒenərəlaɪz
+superstition|ˌsuːpəˈstɪʃən
+superficially|ˌsuːpəˈfɪʃəli
+materialistic|məˌtɪəriəˈlɪstɪk
+impressionistic|ɪmˌpreʃəˈnɪstɪk
+practicality|ˌpræktɪˈkæləti
+luxurious|lʌgˈʒʊəriəs
+jersey|ˈdʒɜːzi
+homogeneous|ˌhɒməˈdʒiːniəs
+suffuse|səˈfjuːz
+courgette|kɔːˈʒet
+inchoate|ɪnˈkəʊət
+masseur|mæˈsɜː
+docile|ˈdəʊsaɪl
+economic|ˌiːkəˈnɒmɪk
+economics|ˌiːkəˈnɒmɪks
+happenstance|ˈhæpənstæns
+exhilarate|ɪgˈzɪləreɪt
+modernity|məˈdɜːnəti
+melancholy|ˈmelənkəli, ˈmelənkɒli
+archipelago|ˌɑːkɪˈpeləgəʊ
+glory|ˈglɔːri
+yours|jɔːz
+outside|ˌaʊtˈsaɪd
+weekend|ˌwiːkˈend, ˈwiːkend
+species|ˈspiːʃiːz
+vehicle|ˈvɪəkəl, ˈviːɪkəl
+basin|ˈbeɪsən
+foreign|ˈfɒrən
+foreigner|ˈfɒrənə
+avenue|ˈævənjuː
+literature|ˈlɪtrətʃə
+medicine|ˈmedsən, ˈmedɪsən
+secretary|ˈsekrətəri
+legitimate|lɪˈdʒɪtɪmət
+goddess|ˈgɒdes
+resource|rɪˈzɔːs, rɪˈsɔːs
+severe|sɪˈvɪə
+neuron|ˈnjʊərɒn
+default|dɪˈfɔːlt, ˈdiːfɔːlt
+innate|ɪˈneɪt
+commercial|kəˈmɜːʃəl
+garage|ˈgærɑːʒ, ˈgærɪdʒ
+desperate|ˈdespərət
+corporate|ˈkɔːpərət
+occurrence|əˈkʌrəns
+chocolate|ˈtʃɒklət
+last-minute|ˌlɑːst ˈmɪnɪt
+predicate|ˈpredɪkət`;
   let ipaMap26 = null;
   function ipa26(word) {
     if (!ipaMap26) ipaMap26 = new Map((IPA34+'\n'+IPA26).split('\n').map(l => { const x = l.split('|'); return [x[0], [x[1], x[2] || x[1]]]; }));
+    if (!ipaMap26.fixed) { ipaMap26.fixed = 1; for (const l of IPF46.split('\n')) { const i = l.indexOf('|'), w = l.slice(0,i).toLowerCase(), o = ipaMap26.get(w); ipaMap26.set(w,[l.slice(i+1), o ? o[1] : l.slice(i+1)]); } }
     return ipaMap26.get(String(word || '').toLowerCase()) || null;
   }
   const naver30 = w => 'https://en.dict.naver.com/#/search?query=' + encodeURIComponent(w), IPAF30 = "font-family:system-ui,'Segoe UI','Noto Sans',sans-serif";
@@ -66406,7 +66874,7 @@ v 듣다=to notice sounds with your ears
 n 가격=the money you pay for something
 n 여름=the hottest season of the year
 n 아내=the woman that someone is married to
-v 놓치다=to fail to catch or be present^v 그리워하다=to feel sad because someone is away
+v 놓치다=to fail to catch or be present^v 그리워하다=to feel sad because someone is away^n ~ 양, ~ 선생님(결혼하지 않은 여자)=a title used before the name of a woman who is not married
 adj 아름다운=very nice to look at or listen to
 n 날짜=a day, month and year^v 날짜를 매기다=to say how old something is
 n 장소, 부지=a place where something is or was
@@ -66475,7 +66943,7 @@ n 성격=the qualities that make a person who they are^n 등장인물=a person i
 n 컵, 잔=a small container for hot drinks^n 우승컵=a prize for the winner of a competition
 n 축구=a game in which two teams kick a ball into a goal^n 미식축구(미국)=an American game played with an oval ball
 v 투표하다=to choose someone or something in an election^n 투표=the choice you make in an election
-n 8월(August)=the eighth month of the year
+n 8월=the eighth month of the year
 n 11월=the eleventh month of the year
 n 개=an animal with four legs that people keep as a pet
 n 언어=the words that people in a country speak
@@ -67090,7 +67558,7 @@ n 배구=a game in which two teams hit a ball over a high net
 n 통치자=a person who controls a country^n 자(길이)=a straight object for measuring and drawing lines
 adj 즐거운=happy
 adv ~ 전에=before now
-n 성(이름 앞의 성씨)=the name that you share with your family
+n 성, 성씨=the name that you share with your family
 n 용서, 사면=the act of forgiving someone^v 용서하다=to officially forgive someone
 n 열여덟, 18=the number 18
 adv 자주=many times
@@ -67213,7 +67681,7 @@ n 북쪽=the direction on your left when you face the rising sun^adj 북쪽의=i
 adj 낮은=near the ground, not high^adv 낮게=in or to a position near the ground
 n 백만=the number 1,000,000
 n 경찰=the people whose job is to stop crime
-n 거래, 합의=an agreement in business^v 다루다=to take action about something (with with)
+n 거래, 합의=an agreement in business^v 다루다=to take action about something (deal with)
 v 보고하다, 보도하다=to tell people about something that happened^n 보고서, 보도=a piece of writing or talk that gives information
 adj 세 번째의=coming after the second^n 3분의 1=one of three equal parts
 n 행동=something that someone does^n 법률=a law^v 행동하다=to do something^v 연기하다=to play a part in a film or play
@@ -67318,7 +67786,7 @@ adj 깊은=going a long way down^adv 깊이=a long way down
 n 표시, 자국=a spot, line or stain on a surface^n 점수=a number or letter that shows how good your work is^v 표시하다, 채점하다=to put a sign on something
 adj 없어진, 빠진=lost, or not there
 v 제안하다, 제공하다=to give or bring something^n 제안=a statement that you will give or do something
-v 지나가다=to go through a place^v 합격하다=to succeed in an exam^v 건네주다=place into the hands or custody of
+v 지나가다=to go through a place^v 합격하다=to succeed in an exam^v 건네주다=to give something to someone with your hand
 adj 전문적인=connected with a job that needs training^n 전문가=a person with special training
 n 진실=something that is true, not false
 adj 최근의=happening a short time ago
@@ -67353,10 +67821,10 @@ n 연락, 접촉=communication, or touching^v 연락하다=to write to or call s
 n 여행, 관광=a trip to see several places
 adj 추가의=more than you already have
 adj 추가의=more than usual or needed
-n 자연=plants, animals and the land^n 본성, 성질=the original quality of a thing or phenomenon
+n 자연=plants, animals and the land^n 본성, 성질=the basic qualities of a person or thing
 adj 빠른=taking a short time
 adj 중요한, 상당한=large or important enough to notice^adj 유의미한=unlikely to be caused by chance
-n (드라마의) 회=one part of a story shown on TV or radio^n 사건=one part of a TV series
+n (드라마의) 회=one part of a story shown on TV or radio^n 사건=an event or a period of time in someone's life
 n 관리자, 경영자=a person who is in charge of a shop or team
 n 장면, 현장=a part of a film, or the place where something happens
 n 진술, 성명=something that you say or write formally^n 명세서=a list of money paid in and out of a bank account
@@ -67391,14 +67859,14 @@ n 영향=a strong effect^v 영향을 주다=to have an effect on something
 n 부족=the state of not having enough of something^v 부족하다=to not have enough of something
 adj 최신의=the newest or most recent
 n 비밀=something that only a few people know^adj 비밀의=not known by many people
-adj 상급의=older^n 연장자=a person who is older than you are
+adj 상급의=higher in rank or position^n 연장자=a person who is older than you are
 n 경쟁=a situation where people or firms try to win
 adj 직접적인=with nothing in between^v 지휘하다=to control or guide
 adj 필요한=needed
 n 의심=the feeling of not being sure^v 의심하다=to think that something may not be true
 v 알아차리다=to see or become aware^n 공지, 알림=a sign or warning
 adj 기본적인=simple and most important
-n 주장=the leader of a team or ship^n 선장, 기장=the person in charge of a ship or plane
+n 주장=the leader of a team^n 선장, 기장=the person in charge of a ship or plane
 n 범죄=an act that breaks the law
 v 설명하다=to make something clear so that people understand
 adj 남성의, 수컷의=belonging to the sex that cannot have babies^n 남성, 수컷=a man, boy or animal of this sex
@@ -67409,10 +67877,10 @@ n 상=a prize given for doing something well^v 수여하다=to give a prize to s
 n 도전, 어려운 일=something difficult that tests you^v 이의를 제기하다=to question whether something is right
 n 국가, 국민=a country and its people
 n 목적=the reason for doing something
-n 기관=a business that serves other businesses^n 대리점=a company that does work for other people
+n 기관=an organization or government department that does a particular job^n 대리점=a business that provides a service for other people
 v 피하다=to stay away from something
 n 해안=a place where sea and land meet
-n 약=a chemical used as a medicine, or taken illegally for pleasure^n 마약=an illegal substance taken for pleasure
+n 약=a substance used as a medicine^n 마약=an illegal substance taken for pleasure
 n 의미=the idea that a word or sign expresses
 n 상태=the state something is in^n 조건=something that must happen first
 n 비행, 항공편=a journey by plane
@@ -67685,7 +68153,7 @@ n 어조, 음색=the way your voice sounds, showing how you feel
 v (돈을) 벌다=to get money by working
 v 서두르다=to move or do something very quickly^n 분주함=a time of great hurry and activity
 n 속임수, 요령=something you do to make someone believe a lie^v 속이다=to make someone believe something false
-n 음성, 소리=connected with sound
+n 음성, 소리=recorded sound
 n 도표=a drawing that shows information^v 도표로 나타내다=to record information in a drawing
 adj 혼란스러운=unable to understand or think clearly
 n 문, 출입구=a door in a wall or fence
@@ -67747,7 +68215,7 @@ n 뿌리=the part of a plant under the ground^n 근원=the cause or beginning of
 v 훔치다=to take something that is not yours
 adj 짜증 나게 하는=making you feel slightly angry
 n 지연=when something happens later than planned^v 미루다, 지연시키다=to make something happen later
-n 사막=a large dry area^v 버리다=to leave someone alone
+n 사막=a large dry area^v 버리다=to leave someone and not come back
 n 도심(미국)=the center of a city^adv 시내에=in or to the centre of a city
 v 결혼하다=to become someone's husband or wife
 n 럭비=a form of football played with an oval ball
@@ -67880,7 +68348,7 @@ n 비누=a thing you use with water for washing
 adj 불필요한=not needed
 n 댐=a wall built across a river to hold back water
 adj 온화한, 완만한=kind and careful
-n 잼=a sweet food made from fruit that you put on bread^n 막힘, 혼잡=a dense crowd of people^v 밀어 넣다=to push something hard into a small space
+n 잼=a sweet food made from fruit that you put on bread^n 막힘, 혼잡=a situation in which cars or people cannot move^v 밀어 넣다=to push something hard into a small space
 adj 신비한=strange and difficult to explain
 v 빛나다=to give out bright light
 n 보물=gold, money or jewels, often hidden
@@ -67913,7 +68381,7 @@ prep ~ 동안=in the time that something is happening
 n 운동선수=a person who is good at sports
 v 얼다=to become ice because of the cold^v 동결하다=to stop something from changing
 n 조화=a state in which people or things go well together^n 화음=musical notes that sound good together
-n 정오=twelve o'clock in the afternoon
+n 정오=twelve o'clock in the middle of the day
 n 우표=a small piece of paper stuck on a letter to show you have paid to send it^n 도장=a tool that prints a mark on paper^v 찍다=to press a mark onto paper with a tool
 n 배(신체)=the front part of the body below the chest
 n 자전거 타기=the activity of riding a bicycle
@@ -68004,7 +68472,7 @@ v 브레이크를 밟다=to make a vehicle slow down or stop^n 브레이크=the 
 n 사업가=a man who works in business
 n 택시=a taxi
 n 승강기(미국)=a machine that carries people up and down (American)
-n 도보 여행=a long walk in the countryside^n 급격한 인상=a sudden large rise in prices^v 하이킹하다=increase
+n 도보 여행=a long walk in the countryside^n 급격한 인상=a sudden large rise in prices^v 하이킹하다, 걸어서 여행하다=to go for a long walk in the countryside
 n 체스=a board game with a king and queen for two players
 v (~으로) 이루어지다=to be made up of certain parts
 det 충분한=as much or as many as you need^adv 충분히=as much as is needed
@@ -68704,7 +69172,7 @@ n 욕구, 욕망=a strong wish^v 바라다=to want something strongly
 adj 술 취한=having had too much alcohol^v drink의 과거 분사(마신)=the past participle of drink
 adj 필수적인, 본질적인=completely necessary
 adj 유죄의=having done something against the law^adj 죄책감을 느끼는=feeling bad because you did something wrong
-n 매체, 수단=a way of sending or expressing information^adj 중간의=around the middle of a scale of evaluation
+n 매체, 수단=a way of sending or expressing information^adj 중간의=in the middle between large and small, or high and low
 v 추천하다, 권하다=to say that something is good and worth trying
 adj ~할 수 없는=not able to do something
 n 날개=one of the parts that a bird uses to fly
@@ -68802,7 +69270,7 @@ adj 약혼한, 통화 중인=having formally agreed to marry
 n 공상, 환상=a pleasant idea that is not likely to become real
 v 움켜잡다=to take hold of something suddenly
 adj 즉각적인=happening without delay
-n 소개, 도입=the first part of a book, essay or talk^n 서론=the first part of a book, essay or talk
+n 서론, 도입부=the first part of a book, essay or talk^n 소개, 도입=the act of telling people each other's names, or of bringing something into use
 v 알아보다=to know someone because you have seen them before^v 인정하다=to accept that something is true or important
 n 증기=water in the form of a gas
 n 목격자, 증인=a person who saw an event such as a crime^v 목격하다=to see an event happen
@@ -68979,7 +69447,7 @@ n 통화=the money used in a country
 n 장례식=a ceremony held after someone has died
 n 통나무=a thick piece of wood cut from a tree^n 기록=an official written record^n 로그(수학)=the power to which a base must be raised (in maths)
 v 지켜보다, 관찰하다=to check something regularly^n 화면=a computer screen
-n 휴양지=a place where many people go for a holiday^n 수단=something you use when nothing else works^v 의지하다=have recourse to
+n 휴양지=a place where many people go for a holiday^n 수단=something you use when nothing else works^v 의지하다=to use something because there is no other choice
 n 일상, 정해진 순서=the usual order in which you do things^adj 일상적인=done as a normal part of a job
 adj 무서운=making you feel afraid
 v 해결하다=to end an argument by agreeing^v 정착하다=to go to live in a place permanently
@@ -69228,7 +69696,7 @@ n 죄수=a person who is kept in prison
 v 저항하다, 참다=to fight against something or refuse to accept it
 v 싸다, 포장하다=to cover something with paper or cloth
 n 요가=exercises that make your body bend and your mind calm
-v 채택하다=choose and follow^v 입양하다=to legally take another person's child as your own
+v 채택하다=to choose and start to use something^v 입양하다=to legally take another person's child as your own
 n 장화, 부츠=a strong shoe that covers the foot and lower leg
 adj 해안의=near the sea
 n 혼란=a state in which people do not understand what is happening
@@ -69581,10 +70049,10 @@ n 경향=something that a person or thing often does
 n 승리, 대성공=a great success or victory
 adj 야심 찬=wanting very much to be successful
 adj 짜증이 난=slightly angry
-v 섞다=mix together different elements^n 혼합=a mixture of different things
+v 섞다=to mix different things together^n 혼합=a mixture of different things
 n 수정, 교정=a change that makes something right
 v 기침하다=to push air out of your throat with a noise^n 기침=a sudden noisy push of air from the throat
-n 비평가=a person who criticizes, judges, or reviews professionally
+n 비평가=a person whose job is to give opinions about books, films or art
 n 잔치=a large meal for many people
 n 서리=thin white ice that covers the ground on cold nights
 n 명상=the practice of sitting quietly to calm the mind
@@ -69983,7 +70451,7 @@ n 생물, 유기체=a living thing
 n 스펀지=a soft thing that takes in water, used for washing
 v 놀리다=to laugh at someone or make jokes about them
 n 칼럼니스트=a person who writes regular articles for a newspaper
-n 쿠션=a soft bag that you sit on or rest against^v 완화하다=protect from impact
+n 쿠션=a soft bag that you sit on or rest against^v 완화하다=to make the effect of a hit or a problem less strong
 adj 축제의=connected with a happy celebration
 adj 부적절한=not right or suitable
 n 파인애플=a large tropical fruit with rough skin
@@ -70102,7 +70570,7 @@ adj 시간 순서대로 된=arranged in the order in which things happened
 adv 완전히=in every way; totally
 prep ~에도 불구하고=without being stopped by something
 n 새로 온 사람=a person who has recently arrived
-n 공군=the part of an army that uses planes
+n 공군=the part of a country's armed forces that uses planes
 v 분류하다=to divide things into groups
 adj 우아한=moving in a beautiful way
 adj 안개 낀=with a lot of thin cloud near the ground
@@ -70814,7 +71282,7 @@ n 장애=an illness of the body or mind^n 무질서=a situation without order
 n 영역=an area of knowledge or activity^n 정의역=the set of input values of a function
 adj 역동적인=always changing or full of energy
 n 참여=the act of taking part in something^n 약혼=an official promise to marry someone
-n 호의, 부탁(영국 철자)=a feeling of favorable regard^v 선호하다=to prefer someone or something
+n 호의, 부탁(영국 철자)=something kind that you do to help someone^v 선호하다=to prefer someone or something
 n 영상 (자료)=film that has been shot
 n 시행, 실행=the act of putting a plan into action
 v 조사하다=to try to find the facts about something
@@ -70915,7 +71383,7 @@ n 터널=a long passage under the ground
 v 개선하다, 향상시키다=to make something better or newer
 n 영장=a paper that allows the police to do something^v 정당화하다=to be a good reason for something
 n 인공지능=computer systems that can do things that normally need human thinking
-n 자산=a useful or valuable quality
+n 자산=something valuable that a person or company owns, or a very useful person
 n 지지, 후원=support or help
 n 민간인=a person who is not in the army or police
 n 연합, 연립 정부=a group of parties or countries that join together
@@ -71158,7 +71626,7 @@ n 소송=a case brought to a court by a person or company
 v 새다=to let liquid or gas escape through a hole^n 누출=liquid or gas that escapes through a hole
 n 올리브=a small green or black fruit used for oil
 adj 열정적인=having very strong feelings about something
-n 받는 사람, 수신기=a person who is given something
+n 받는 사람, 수화기, 수신기=a person who is given something, or the part of a phone that you hold to your ear
 n 추천, 권고=a suggestion that something is good
 n 폭동=violent behaviour by a crowd
 n 하인=a person who works in another person's house
@@ -72588,7 +73056,7 @@ adj 첨단 기술의=using the most modern machines and methods
 adv 구체적으로, 특별히=exactly, or for one particular purpose
 v 미화하다, 찬미하다=to make something seem better than it is
 adj 마음이 따뜻해지는=making you feel happy because of kindness
-n 호흡=how cells release energy from food
+n 호흡=the act of breathing, or the way living cells get energy
 n 정지 상태=a situation in which nothing moves
 n 떨림, 약한 지진=a small shaking movement
 adj 불만족스러운=not good enough
@@ -72879,7 +73347,7 @@ adv 지나치게=too; too much
 n 운전대=the wheel that a driver turns to change direction
 adj 다투기 좋아하는=often arguing with people
 adv 대체로, 넓게=in general
-v 의인화하다=to be a perfect example of a quality
+v 의인화하다, ~의 전형을 보여 주다=to describe a thing as if it were a person, or to be a perfect example of a quality
 adj 크게 기뻐하는=very happy and proud after a success
 adj 변하지 않는=never changing
 v 몹시 고민하다=to spend a long time worrying about a decision
@@ -73554,7 +74022,7 @@ n 어질러진 것=a lot of things in an untidy state^v 어지르다=to fill a p
 v 구금하다=to keep someone in a police station or prison
 n 단점=a disadvantage
 adj 사나운, 맹렬한=very violent or strong
-n 킬로미터(영국 철자)=a metric unit of length equal to 1000 meters
+n 킬로미터(영국 철자)=a unit of length equal to 1,000 metres
 v 섞이다, 어울리다=to mix, or to talk to different people at a party
 adj 전경이 보이는=with a wide view of an area
 n 톤(1,000kg)=a unit of weight equivalent to 1000 kilograms
@@ -75161,7 +75629,7 @@ adj 의문의=having the form of a question
 n 열정=very strong enthusiasm
 adj 수치스러운=causing public shame
 n 소심함=a lack of courage or confidence
-n 효모=a substance such as yeast that makes bread rise
+n 발효제(효모 등)=a substance such as yeast that makes bread rise
 n 초심자=a person who is new to an activity
 n 가식, 꾸밈=behaviour that is not natural but meant to impress
 adj 연극조의, 과장된=too emotional and dramatic
@@ -76040,7 +76508,7 @@ A yellow *leaf* fell from the tree.
 The dog is very *clever* and learns fast.
 Please put the *dishes* on the table.
 I consider him a great *scientist*.
-He went to sea to *swim*.
+He went to the sea to *swim*.
 There is *something* in my eye.
 There are *forty* students in the room.
 Water *pollution* is another problem.
@@ -79667,7 +80135,7 @@ Smoking is *banned* in this building.
 Coal is made mostly of *carbon*.
 He will be my *deputy* while I am away.
 The *interior* of the car is very comfortable.
-Fortune 500 companies were the hardest hit by recent *legislation*.
+The new *legislation* will protect the rights of workers.
 I'm going to the cinema with my *mates*.
 A *panel* of experts answered our questions.
 It was a *relief* to hear that she was safe.
@@ -80908,7 +81376,7 @@ He used the *analogy* of a machine to explain the heart.
 She left without a *backward* look.
 Food is *digested* in the stomach.
 Don't *distract* me while I'm driving.
-Neither gold nor *greatness* make us happy.
+Neither gold nor *greatness* makes us happy.
 *Hazardous* waste must be handled carefully.
 He *illustrated* the problem with an example.
 You mustn't throw *litter* in the street.
@@ -83889,7 +84357,7 @@ The river is a *tributary* of the Han.
 I *wholeheartedly* agree with you.
 The empire was at its *zenith* in the 18th century.
 Clean the surface first to improve *adhesion*.
-Non-*avian* dinosaurs are all dinosaurs other than birds.
+Doctors are worried about a new *avian* flu.
 Several people tried to break through the *cordon*.
 The wind helps the *dispersal* of seeds.
 The effect of the medicine was almost *instantaneous*.
@@ -87111,10 +87579,23 @@ zenith|ˈzenɪθ`;
   const ipaOf44 = w => { const p = ipa26(w); if (p) return p[0]; ip44 ||= lines44(IP44); return ip44.get(w) || ''; };
   const means43 = w => mean45().get(w) || []; // the main meaning first
   const short43 = w => means43(w).slice(0,2).map(x => x.k).join(' / ');
-  const put43 = (w,b,gap) => { ST.wd43[w] = pack43(b,dayNo43()+(gap ?? GAP43[b]),Math.floor((Date.now()-DAY0)/6e4)); };
-  const get43 = w => read43(ST.wd43[w]);
-  const due43 = () => { const t = dayNo43(); return Object.keys(ST.wd43).filter(w => level43(w) !== undefined && get43(w).b < 7 && get43(w).due <= t).sort((x,y) => get43(x).due - get43(y).due); };
-  const done43 = i => levels43()[i].filter(w => ST.wd43[w]).length;
+  const now46 = w => { const o = read43(ST.wd43[w]), t = Math.floor((Date.now()-DAY0)/6e4); return o && (o.b === 8 || o.t > t) ? Math.max(t,o.t+1) : t; };
+  const put43 = (w,b,gap) => { ST.wd43[w] = pack43(b,dayNo43()+(gap ?? GAP43[b]),now46(w)); };
+  const get43 = w => { const o = read43(ST.wd43[w]); return o && o.b < 8 ? o : null; }, seen46 = () => Object.keys(ST.wd43).filter(w => ST.wd43[w][0] !== '8');
+  /* ST.wdMs {word: misses (one base-36 digit) + minute}. A word missed twice or more is a hard word. A right answer in the hard-word practice takes one away. */
+  const miss46 = w => { const v = ST.wdMs?.[w]; return v ? parseInt(v[0],36) : 0; };
+  const setMiss46 = (w,n) => { const t = Math.floor((Date.now()-DAY0)/6e4), o = ST.wdMs?.[w]; (ST.wdMs ||= {})[w] = Math.max(0,Math.min(35,n)).toString(36)+Math.max(t,o ? parseInt(o.slice(1),36)+1 : 0).toString(36); };
+  const hard46 = () => Object.keys(ST.wdMs || {}).filter(w => miss46(w) > 1 && level43(w) !== undefined && get43(w) && get43(w).b < 7).sort((a,b) => miss46(b)-miss46(a));
+  function reset46(L) { // back to words never studied. The mark 8 stays, so that a copy on another device does not bring the old record back.
+    const back = {}; for (const w of L) { if (!get43(w) && !ST.awlOk[w]) continue; back[w] = [ST.wd43[w] || '',ST.wdMs?.[w] || '']; ST.wd43[w] = pack43(8,0,Math.max(now46(w),(read43(ST.wd43[w])?.t || 0)+1)); if (miss46(w)) setMiss46(w,0); }
+    const n = Object.keys(back).length; back.$new = newDone43(); if (n) { ST.wdNew = { d:todayStr(), n:Math.max(0,newDone43()-n) }; w43 = null; wq43 = null; } return n ? back : null;
+  }
+  function restore46(back) {
+    for (const [w,v] of Object.entries(back)) { if (w === '$new') continue; const o = read43(v[0]); if (o && o.b < 8) ST.wd43[w] = pack43(o.b,o.due,now46(w)); else if (!v[0]) delete ST.wd43[w]; if (v[1]) setMiss46(w,parseInt(v[1][0],36)); }
+    ST.wdNew = { d:todayStr(), n:back.$new || 0 };
+  }
+  const due43 = () => { const t = dayNo43(); return seen46().filter(w => level43(w) !== undefined && get43(w).b < 7 && get43(w).due <= t).sort((x,y) => get43(x).due - get43(y).due); };
+  const done43 = i => levels43()[i].filter(w => get43(w)).length;
   /* Which words come next. ST.wdSel: chosen levels, such as '234'. Empty means an account from SAFE43, which kept only the first level (wdLv).
      ST.wdOrd: 0 in order (level, then common words first), 1 shuffled, 2 alphabetical. ST.wdMy: the level found by the test. */
   const sel44 = () => /^[0-5]+$/.test(ST.wdSel || '') ? [...new Set(ST.wdSel)].sort().map(Number) : ST.wdLv === '' ? [] : [0,1,2,3,4,5].slice(+ST.wdLv);
@@ -87125,7 +87606,7 @@ zenith|ˈzenɪθ`;
   const newDone43 = () => ST.wdNew && ST.wdNew.d === todayStr() ? ST.wdNew.n : 0;
   const goal44 = () => ST.awlGoal || 15, left44 = () => Math.max(0,goal44()-newDone43());
   function next43(n, skip) { // new words from the chosen levels
-    const open = w => !ST.wd43[w] && !ST.awlOk[w] && !skip?.has(w), L = sel44().map(i => levels43()[i]);
+    const open = w => !get43(w) && (!ST.awlOk[w] || ST.wd43[w]) && !skip?.has(w), L = sel44().map(i => levels43()[i]);
     if (ST.wdOrd !== '1' && ST.wdOrd !== '2') { const out = []; for (const l of L) for (const w of l) { if (out.length >= n) return out; if (open(w)) out.push(w); } return out; }
     const all = L.flat().filter(open);
     if (ST.wdOrd === '2') return all.sort((a,b) => a.toLowerCase() < b.toLowerCase() ? -1 : 1).slice(0,n);
@@ -87133,6 +87614,7 @@ zenith|ˈzenɪθ`;
   }
   let w43 = null, wq43 = null, wt43 = null, wl43 = { lv:0, f:'all', p:0 }, w43Tab = 'today', set44 = false;
   const counted43 = () => { const td = todayStr(); if (!ST.awlToday || ST.awlToday.d !== td) ST.awlToday = { d:td, n:0 }; ST.awlToday.n++; markDaily('q1'); };
+  function hardGo46() { const L = shuffle(hard46().slice(0,20)); w43 = { q:L.map(w => ({w})), i:0, open:false, seen:{}, paid:{}, r:[0,0,0,0], undo:[], hard:1 }; w43.total = L.length; }
   function begin43(extra) {
     const rev = extra ? [] : due43().slice(0,100), n = extra || left44(), r = ST.wdOrd === '1' ? shuffle(rev) : rev;
     w43 = { q:[...r.map(w => ({w})),...next43(n).map(w => ({w,nw:1}))], i:0, open:false, seen:{}, paid:{}, r:[0,0,0,0], undo:[] };
@@ -87144,7 +87626,7 @@ zenith|ˈzenɪθ`;
   const box44 = g => g < 1 ? 0 : g < 3 ? 1 : g < 7 ? 2 : g < 14 ? 3 : g < 30 ? 4 : g < 60 ? 5 : 6;
   function gaps44(x) {
     const o = get43(x.w); if (!o || o.b === 0 || o.b === 7 || x.again) return [0,0,1,x.nw && !x.again ? 4 : 3];
-    const iv = Math.max(1,o.due-dayAt44(o.t)), late = Math.max(0,dayNo43()-o.due), cap = n => Math.min(365,Math.round(n));
+    const iv = Math.max(1,GAP43[o.b],o.due-dayAt44(o.t)), late = Math.max(0,dayNo43()-o.due), cap = n => Math.min(365,Math.round(n));
     const hard = cap(Math.max(1,iv*1.2)); let good = iv === 1 && !late ? 3 : cap((iv+late/2)*2.3);
     if (good >= 7) good = cap(good+(hash44(x.w)%3-1)*Math.max(1,Math.round(good*.05))); // words learned together do not all return on one day
     good = Math.max(hard+1,good); return [0,hard,Math.min(365,good),Math.min(400,Math.max(good+1,cap((iv+late)*3.2)))];
@@ -87152,8 +87634,9 @@ zenith|ˈzenɪθ`;
   const gapName44 = (g, v) => g < 1 ? v ? '조금 뒤' : '바로 다시' : g < 30 ? g+'일 뒤' : g < 365 ? Math.round(g/30)+'개월 뒤' : '1년 뒤';
   function rate43(v) { // 0 again, 1 hard, 2 good, 3 easy, 4 knew it before
     const x = w43.q[w43.i], g = v === 4 ? 0 : gaps44(x)[v], first = !(x.w in w43.seen);
-    w43.undo.push({ i:w43.i, q:w43.q.slice(), seen:{...w43.seen}, r:w43.r.slice(), w:x.w, was:ST.wd43[x.w], nw:ST.wdNew && {...ST.wdNew} }); if (w43.undo.length > 30) w43.undo.shift();
-    if (v === 4) put43(x.w,7); else put43(x.w,box44(g),g);
+    w43.undo.push({ i:w43.i, q:w43.q.slice(), seen:{...w43.seen}, r:w43.r.slice(), w:x.w, was:ST.wd43[x.w], ms:ST.wdMs?.[x.w], nw:ST.wdNew && {...ST.wdNew} }); if (w43.undo.length > 30) w43.undo.shift();
+    const o46 = get43(x.w); if (v === 0 && (!x.nw || x.again)) setMiss46(x.w,miss46(x.w)+1); else if (w43.hard && v > 1 && first && miss46(x.w)) setMiss46(x.w,miss46(x.w)-1);
+    if (v === 4) put43(x.w,7); else if (!w43.hard || !v || !o46 || !o46.b || o46.due <= dayNo43()) put43(x.w,box44(g),g); // practising a hard word early does not change its review day
     if (first) {
       w43.seen[x.w] = v; w43.r[Math.min(v,3)]++; if (!w43.paid[x.w]) { w43.paid[x.w] = 1; counted43(); }
       if (x.nw) ST.wdNew = { d:todayStr(), n:newDone43()+(v === 4 ? 0 : 1) };
@@ -87165,14 +87648,15 @@ zenith|ˈzenɪθ`;
   function undo44() {
     const u = w43?.undo.pop(); if (!u) return false;
     Object.assign(w43,{ i:u.i, q:u.q, seen:u.seen, r:u.r, open:true });
-    if (u.was) ST.wd43[u.w] = u.was; else delete ST.wd43[u.w];
+    if (u.was) ST.wd43[u.w] = u.was; else ST.wd43[u.w] = pack43(8,0,(read43(ST.wd43[u.w])?.t || 0)+1);
+    if (u.ms) ST.wdMs[u.w] = u.ms; else if (ST.wdMs) delete ST.wdMs[u.w];
     if (u.nw) ST.wdNew = u.nw; saveSt(); return true;
   }
-  const say44 = w => { if (!window.speechSynthesis) { window.toast?.('이 브라우저에서는 소리를 낼 수 없어요. 크롬이나 사파리에서 열어 주세요.'); return; } speakUK(w,.9); };
-  const auto44 = () => { const x = w43?.q[w43.i]; if (x && !w43.open && ST.wdSnd !== '0' && window.speechSynthesis) speakUK(x.w,.9,false,true); };
+  const say44 = w => { if (!speakUK(w,.9)) window.toast?.('이 브라우저에서는 소리를 낼 수 없어요. 크롬이나 사파리에서 열어 주세요.'); };
+  const auto44 = () => { const x = w43?.q[w43.i], y = w43?.q[w43.i+1]; if (x && ST.wdSnd !== '0') { if (y) warm46(y.w); if (!w43.open) speakUK(x.w,.9,false,true); } };
   /* What the reminder needs. due[i]: words waiting on day i from today, nw: new words left today, more: whether any new word is left. */
   function wordPlan() {
-    const on = sel44().length > 0, t = dayNo43(), due = Array(30).fill(0), n = Object.keys(ST.wd43);
+    const on = sel44().length > 0, t = dayNo43(), due = Array(30).fill(0), n = seen46();
     if (!on && !n.length) return { on:false, due, nw:0, more:false };
     for (const w of n) { const o = get43(w); if (o.b === 7 || level43(w) === undefined) continue; const k = Math.max(0,o.due-t); if (k < 30) due[k]++; }
     for (let i = 1; i < 30; i++) due[i] += due[i-1];
@@ -87190,13 +87674,15 @@ zenith|ˈzenɪθ`;
     }
     return out;
   }
-  function ask43(w, kind) { // kind 0: word to meaning, 1: meaning to word, 2: sound to meaning
+  const base46 = w => key46((sent44(w).match(/\*(.+?)\*/) || [])[1]) === key46(w); // the example uses the word in its dictionary form
+  const gap46 = (w,shown) => esc(sent44(w)).replace(/\*(.+?)\*/, (_,x) => shown ? `<b>${x}</b>` : '<span class="w46g" aria-label="빈칸"></span>');
+  function ask43(w, kind) { // kind 0: word to meaning, 1: meaning to word, 2: sound to meaning, 3: a gap in the example
     const o = shuffle([w,...wrong43(w)]);
-    return { w, kind, opts:o.map(x => kind === 1 ? x : means43(x)[0].k), a:o.indexOf(w), pick:-1 };
+    return { w, kind, opts:o.map(x => kind === 1 || kind === 3 ? x : means43(x)[0].k), a:o.indexOf(w), pick:-1 };
   }
-  function quiz43() {
-    const all = Object.keys(ST.wd43).filter(w => level43(w) !== undefined && get43(w).b < 7), L = shuffle(all).sort((x,y) => get43(x).b - get43(y).b).slice(0,30);
-    wq43 = { qs:shuffle(L).slice(0,10).map((w,i) => ask43(w, i % 3 === 2 && !window.speechSynthesis ? 0 : i % 3)), i:0, ok:0, bad:[] };
+  function quiz43(gap) {
+    const all = seen46().filter(w => level43(w) !== undefined && get43(w).b < 7 && (!gap || /\*/.test(sent44(w)))), L = shuffle(all).sort((x,y) => get43(x).b - get43(y).b).slice(0,30);
+    wq43 = { gap:!!gap, qs:shuffle(L).slice(0,10).map((w,i) => ask43(w, gap ? 3 : i % 3 === 2 && !window.speechSynthesis ? 0 : i % 3)), i:0, ok:0, bad:[] };
   }
   /* Level test. Each word has a difficulty from 0 (easiest A1) to 6 (rarest C2): its level plus its place inside the level.
      After every answer the estimate moves, and the next word is taken from near that estimate, so the questions are different each time.
@@ -87226,7 +87712,7 @@ zenith|ˈzenɪθ`;
   const LN43 = ['기초','초급','중급','중상급','고급','최상급'];
   const v43 = (v,t,c = 'b') => `<button type="button" class="${c}" data-a="eng" data-v="${v}">${t}</button>`;
   const head43 = tab => `<div class="gap" style="gap:12px"><div><button type="button" class="b s" data-a="enghome">← 영어 홈</button></div>
-    <div class="row" role="group" aria-label="단어 메뉴" style="gap:6px">${[['today','오늘의 단어'],['quiz','뜻 퀴즈'],['list','단어 목록'],['acad','비슷한 말'],['mine','내 단어장']].map(([k,t]) => `<button type="button" class="chip" data-a="eng" data-v="w43:${k}" aria-pressed="${tab === k}">${t}</button>`).join('')}</div></div>`;
+    <div class="row" role="group" aria-label="단어 메뉴" style="gap:6px">${[['today','오늘의 단어'],['quiz','퀴즈'],['list','단어 목록'],['acad','비슷한 말'],['mine','내 단어장']].map(([k,t]) => `<button type="button" class="chip" data-a="eng" data-v="w43:${k}" aria-pressed="${tab === k}">${t}</button>`).join('')}</div></div>`;
   const speak43 = w => `<button type="button" class="b s" data-a="eng" data-v="w43say:${esc(w)}">🔊 발음</button>`;
   const sound43 = w => { const p = ipaOf44(w); return p ? `<p class="w44i" style="${IPAF30}">${esc(slash26(p))}</p>` : ''; };
   const pos44 = w => [...new Set(means43(w).map(x => POS30[x.p]).filter(Boolean))].join(' · ');
@@ -87235,7 +87721,7 @@ zenith|ˈzenɪθ`;
   // The back of a card: English meaning, Korean meaning, example.
   const full43 = w => { const m = means43(w).slice(0,4), s = sent44(w); return `<div class="w43m">${m.map(x => `<div>${x.d ? `<p lang="en" class="w44d">${m.length > 1 && x.p ? `<span class="sm mu" lang="ko">${esc(POS30[x.p] || '')}</span> ` : ''}${esc(x.d)}</p>` : ''}<p class="w44k">${!x.d && m.length > 1 && x.p ? `<span class="sm mu">${esc(POS30[x.p] || '')}</span> ` : ''}<b>${esc(x.k)}</b></p></div>`).join('')}${s ? `<div class="w44e"><p lang="en">${mark44(w)}</p><button type="button" class="b s q" data-a="eng" data-v="w43ex:${esc(w)}" aria-label="예문 듣기">🔊</button></div>` : ''}</div>`; };
   const bars43 = () => `<div class="gap" style="gap:9px">${levels43().map((L,i) => { const n = done43(i), skip = start43() > i; return `<div class="w43b"><b>${CEFR_LEVELS[i]}</b><span class="qbar" aria-hidden="true"><i style="width:${n ? Math.max(1,n/L.length*100) : 0}%"></i></span><span class="sm mu tn">${n.toLocaleString()} / ${L.length.toLocaleString()}${skip && !n ? ' · 건너뜀' : ''}</span></div>`; }).join('')}</div>`;
-  const src43 = '<details class="sm mu"><summary>자료 출처</summary><p class="sm mu">단어 수준: CEFR-J Wordlist 1.5 (Yukio Tono, TUFS), Octanove Vocabulary Profile C1/C2 (CC BY-SA 4.0), 직접 고른 C2 단어 766개. 순서: wordfreq (CC BY-SA 4.0). 일부 뜻: 국립국어원 한국어기초사전 (CC BY-SA 2.0 KR). 예문: Tatoeba (CC BY 2.0 FR)와 직접 쓴 문장. 일부 발음 기호: Britfone (MIT), eSpeak NG</p></details>';
+  const src43 = '<details class="sm mu"><summary>자료 출처</summary><p class="sm mu">단어 수준: CEFR-J Wordlist 1.5 (Yukio Tono, TUFS), Octanove Vocabulary Profile C1/C2 (CC BY-SA 4.0), 직접 고른 C2 단어 766개. 순서: wordfreq (CC BY-SA 4.0). 일부 뜻: 국립국어원 한국어기초사전 (CC BY-SA 2.0 KR). 예문: Tatoeba (CC BY 2.0 FR)와 직접 쓴 문장. 일부 발음 기호: Britfone (MIT), eSpeak NG. 단어와 예문 소리: Kokoro-82M (Apache-2.0)으로 만든 영국식 합성 음성</p></details>';
   const chip44 = (v,t,on) => `<button type="button" class="chip" data-a="eng" data-v="${v}" aria-pressed="${!!on}">${t}</button>`;
   const same44 = (a,b) => a.join() === b.join();
   function deck44() { // level, order, daily amount and sound
@@ -87260,31 +87746,35 @@ zenith|ˈzenɪθ`;
     if (!w43) {
       const due = due43().length, left = next43(1).length, n = left ? left44() : 0, my = ST.wdMy === '' ? -1 : +ST.wdMy;
       return `<div class="eng-card gap"><div class="hd2"><h2>오늘의 영어 단어</h2><span class="sm mu">${selName44()}</span></div>
-        <div class="eng-stats"><div><b class="ank-n">${n}</b><span>새 단어</span></div><div><b class="ank-r">${due}</b><span>복습할 단어</span></div><div><b>${Object.keys(ST.wd43).length.toLocaleString()}</b><span>지금까지 본 단어</span></div></div>
+        <div class="eng-stats"><div><b class="ank-n">${n}</b><span>새 단어</span></div><div><b class="ank-r">${due}</b><span>복습할 단어</span></div><div><b>${seen46().length.toLocaleString()}</b><span>지금까지 본 단어</span></div></div>
         ${due || n ? `<div>${v43('w43go', due ? '복습부터 시작' : '새 단어 외우기','b p')}</div>` : `<p><b>오늘 단어를 다 외웠어요.</b> 복습할 날이 되면 다시 나와요.</p><div class="row">${left ? v43('w43more','새 단어 10개 더','b p') : ''}${v43('w43:quiz','뜻 퀴즈로 확인')}</div>`}</div>
+      ${hard46().length ? hardCard46() : ''}
       <div class="eng-card gap"><div class="hd2"><h2>내 단어 레벨</h2>${v43('w43test',my < 0 ? '레벨 테스트' : '다시 테스트','b s'+(my < 0 ? ' p' : ''))}</div>${my < 0 ? `<p class="sm">${T44}문제로 지금 레벨을 알 수 있어요. 문제는 할 때마다 달라요.</p>` : his44()}</div>
       <div class="eng-card gap"><h2>단어장 설정</h2>${deck44()}</div>
       <div class="eng-card gap"><h2>진도</h2>${bars43()}${week44()}</div>${src43}`;
     }
     const x = w43.q[w43.i];
-    if (!x) { const more = due43().length, r = w43.r; return `<div class="eng-card gap"><h2>${more ? '여기까지 잘했어요' : '오늘 단어 끝!'}</h2><p>${w43.total ? `단어 ${Object.keys(w43.seen).length}개를 봤어요. 다시 <b>${r[0]}개</b>, 어려움 <b>${r[1]}개</b>, 알맞음 <b>${r[2]}개</b>, 쉬움 <b>${r[3]}개</b>예요.` : '지금 볼 단어가 없어요.'}</p>${more ? `<p>복습할 단어가 ${more}개 더 있어요.</p>` : ''}<div class="row">${more ? v43('w43go','복습 이어서 하기','b p') : v43('w43:quiz','뜻 퀴즈로 확인','b p')}${!more && next43(1).length ? v43('w43more','새 단어 10개 더') : ''}${w43.undo.length ? v43('w43undo','되돌리기') : ''}${v43('w43stop','단어 화면으로')}</div></div>`; }
+    if (!x) { const more = due43().length, r = w43.r; return `<div class="eng-card gap"><h2>${w43.hard ? '자꾸 틀리는 단어 연습 끝!' : more ? '여기까지 잘했어요' : '오늘 단어 끝!'}</h2><p>${w43.total ? `단어 ${Object.keys(w43.seen).length}개를 봤어요. ${w43.hard ? `맞힌 단어 <b>${r[2]+r[3]}개</b>, 또 틀린 단어 <b>${r[0]}개</b>예요. 남은 자꾸 틀리는 단어는 <b>${hard46().length}개</b>예요.` : `다시 <b>${r[0]}개</b>, 어려움 <b>${r[1]}개</b>, 알맞음 <b>${r[2]}개</b>, 쉬움 <b>${r[3]}개</b>예요.`}` : '지금 볼 단어가 없어요.'}</p>${more ? `<p>복습할 단어가 ${more}개 더 있어요.</p>` : ''}<div class="row">${more ? v43('w43go','복습 이어서 하기','b p') : v43('w43:quiz','뜻 퀴즈로 확인','b p')}${!more && next43(1).length ? v43('w43more','새 단어 10개 더') : ''}${w43.undo.length ? v43('w43undo','되돌리기') : ''}${v43('w43stop','단어 화면으로')}</div></div>`; }
     const rest = w43.q.slice(w43.i), learn = y => y.again || !y.nw && get43(y.w)?.b === 0, c = [rest.filter(y => y.nw && !y.again).length,rest.filter(learn).length,rest.filter(y => !y.nw && !learn(y)).length], now = learn(x) ? 1 : x.nw ? 0 : 2, g = gaps44(x);
     return `<div class="w44t"><span class="ank-cnt" role="img" aria-label="남은 카드: 새 단어 ${c[0]}개, 다시 볼 단어 ${c[1]}개, 복습 ${c[2]}개">${['n','l','r'].map((k,i) => `<span class="ank-${k}"${now === i ? ' style="text-decoration:underline;text-underline-offset:4px"' : ''}>${['새 단어','다시','복습'][i]} ${c[i]}</span>`).join('')}</span><span class="sm mu">${CEFR_LEVELS[level43(x.w)]}</span></div>
       <div class="qbar" aria-hidden="true"><i style="width:${w43.i/Math.max(1,w43.q.length)*100}%"></i></div>
       <div class="eng-card w43c" id="w44c"><div class="w43w">${front44(x.w)}</div>${w43.open ? full43(x.w) : ''}<div class="w44s">${v43('w43say:'+esc(x.w),'🔊 음성 듣기','b')}</div></div>
-      ${w43.open ? `<div class="ank-rates w44c4">${['다시','어려움','알맞음','쉬움'].map((t,i) => `<button type="button" class="b ank-b${i}" data-a="eng" data-v="w43r:${i}">${t}<small>${gapName44(g[i],i)}</small></button>`).join('')}</div>` : `<div class="w43r one">${v43('w43open','정답 보기','b p')}</div>`}
+      ${w43.open && w43.hard ? `<div class="ank-rates" style="grid-template-columns:1fr 1fr">${v43('w43r:0','또 틀렸어요','b ank-b0')}${v43('w43r:2','맞혔어요','b ank-b2')}</div>` : w43.open ? `<div class="ank-rates w44c4">${['다시','어려움','알맞음','쉬움'].map((t,i) => `<button type="button" class="b ank-b${i}" data-a="eng" data-v="w43r:${i}">${t}<small>${gapName44(g[i],i)}</small></button>`).join('')}</div>` : `<div class="w43r one">${v43('w43open','정답 보기','b p')}</div>`}
       <div class="row">${w43.undo.length ? v43('w43undo','되돌리기','b s') : ''}${x.nw && !x.again ? v43('w43r:4','이미 아는 단어예요','b s') : ''}${v43('w43stop','그만하기','b s')}</div>
       <p class="sm mu ank-kbd">스페이스: 정답 보기 · 1 다시 · 2 어려움 · 3 알맞음 · 4 쉬움 · R 음성 · Z 되돌리기</p>`;
   }
+  const hardCard46 = () => { const n = hard46().length; return `<div class="eng-card gap"><div class="hd2"><h2>자꾸 틀리는 단어</h2><span class="sm mu tn">${n.toLocaleString()}개</span></div>${n ? `<p>두 번 이상 틀린 단어예요. 여기서 맞히면 틀린 횟수가 하나씩 줄고, 한 번 이하가 되면 빠져요.</p><div>${v43('w43hard',`${Math.min(20,n)}개 모아서 외우기`,'b p')}</div>` : '<p class="sm mu">같은 단어를 두 번 틀리면 여기에 모여요. 지금은 없어요.</p>'}</div>`; };
   function quizView43() {
-    const ready = Object.keys(ST.wd43).filter(w => level43(w) !== undefined && get43(w).b < 7).length;
-    if (!wq43) return `<div class="eng-card gap"><h2>뜻 퀴즈</h2><p>외우고 있는 단어로 10문제를 내요. 뜻 고르기, 영어 고르기, 듣고 고르기가 섞여 나와요. 틀린 단어는 오늘 복습에 다시 나와요.</p>${ready < 4 ? `<p class="sm">단어를 4개 넘게 외우면 열려요. 지금 ${ready}개예요.</p><div>${v43('w43:today','단어 외우러 가기','b p')}</div>` : `<div>${v43('w43quiz','10문제 풀기','b p')}</div>`}</div>`;
-    const q = wq43.qs[wq43.i];
-    if (!q) return `<div class="eng-card gap"><h2>${wq43.qs.length}문제 중 ${wq43.ok}개</h2>${wq43.bad.length ? `<p>틀린 단어예요. 오늘의 단어에서 다시 외워요.</p>${wq43.bad.map(w => `<p style="margin:0"><b lang="en">${esc(w)}</b> <span class="mu">${esc(short43(w))}</span></p>`).join('')}` : '<p>전부 맞혔어요.</p>'}<div class="row">${v43('w43quiz','10문제 더','b p')}${v43('w43:today','오늘의 단어로')}</div></div>`;
-    const d = q.pick !== -1;
-    return `<div class="eng-card gap"><div class="hd2"><span class="eng-tag eap">${['뜻 고르기','영어 고르기','듣고 뜻 고르기'][q.kind]}</span><span class="sm mu tn">${wq43.i+1} / ${wq43.qs.length}</span></div>
-      <div class="w43w">${q.kind === 1 ? `<p class="w43t ko">${esc(means43(q.w)[0].k)}</p>` : q.kind === 2 && !d ? `<p class="mu">소리를 듣고 뜻을 고르세요.</p><div>${speak43(q.w)}</div>` : `<p lang="en" class="w43t">${esc(q.w)}</p><div>${speak43(q.w)}</div>`}</div>
-      <div class="opt">${q.opts.map((t,i) => `<button type="button" data-a="eng" data-v="w43pick:${i}"${q.kind === 1 ? ' lang="en"' : ''}${d ? ' disabled' : ''} class="${d ? i === q.a ? 'r' : i === q.pick ? 'x' : '' : ''}">${esc(t)}</button>`).join('')}</div>
+    const ready = seen46().filter(w => level43(w) !== undefined && get43(w).b < 7).length;
+    const need = `<p class="sm">단어를 4개 넘게 외우면 열려요. 지금 ${ready}개예요.</p><div>${v43('w43:today','단어 외우러 가기','b p')}</div>`;
+    if (!wq43) return `<div class="eng-card gap"><h2>뜻 퀴즈</h2><p>외우고 있는 단어로 10문제를 내요. 뜻 고르기, 영어 고르기, 듣고 고르기가 섞여 나와요. 틀린 단어는 오늘 복습에 다시 나와요.</p>${ready < 4 ? need : `<div>${v43('w43quiz','10문제 풀기','b p')}</div>`}</div>
+      <div class="eng-card gap"><h2>예문 빈칸 채우기</h2><p>외우고 있는 단어의 예문에서 빈칸에 들어갈 단어를 골라요.</p>${ready < 4 ? '<p class="sm mu">단어를 4개 넘게 외우면 열려요.</p>' : `<div>${v43('w43gap','10문제 풀기','b p')}</div>`}</div>${hardCard46()}`;
+    const q = wq43.qs[wq43.i], again = wq43.gap ? 'w43gap' : 'w43quiz';
+    if (!q) return `<div class="eng-card gap"><h2>${wq43.qs.length}문제 중 ${wq43.ok}개</h2>${wq43.bad.length ? `<p>틀린 단어예요. 오늘의 단어에서 다시 외워요.</p>${wq43.bad.map(w => `<p style="margin:0"><b lang="en">${esc(w)}</b> <span class="mu">${esc(short43(w))}</span></p>`).join('')}` : '<p>전부 맞혔어요.</p>'}<div class="row">${v43(again,'10문제 더','b p')}${v43('w43:quiz','다른 퀴즈')}${v43('w43:today','오늘의 단어로')}</div></div>`;
+    const d = q.pick !== -1, en = q.kind === 1 || q.kind === 3;
+    return `<div class="eng-card gap"><div class="hd2"><span class="eng-tag eap">${['뜻 고르기','영어 고르기','듣고 뜻 고르기','빈칸 채우기'][q.kind]}</span><span class="sm mu tn">${wq43.i+1} / ${wq43.qs.length}</span></div>
+      <div class="w43w">${q.kind === 3 ? `<p lang="en" class="w46s">${gap46(q.w,d)}</p><p class="mu" style="margin:0">뜻: ${esc(short43(q.w))}</p>${!d && !base46(q.w) ? '<p class="sm mu" style="margin:0">문장에서는 모양이 조금 바뀌어 들어가요.</p>' : ''}` : q.kind === 1 ? `<p class="w43t ko">${esc(means43(q.w)[0].k)}</p>` : q.kind === 2 && !d ? `<p class="mu">소리를 듣고 뜻을 고르세요.</p><div>${speak43(q.w)}</div>` : `<p lang="en" class="w43t">${esc(q.w)}</p><div>${speak43(q.w)}</div>`}</div>
+      <div class="opt">${q.opts.map((t,i) => `<button type="button" data-a="eng" data-v="w43pick:${i}"${en ? ' lang="en"' : ''}${d ? ' disabled' : ''} class="${d ? i === q.a ? 'r' : i === q.pick ? 'x' : '' : ''}">${esc(t)}</button>`).join('')}</div>
       ${d ? `<div class="ans ${q.pick === q.a ? 'r' : 'x'}" role="status"><p><b>${q.pick === q.a ? '맞았어요.' : '아쉬워요. 오늘 복습에 다시 넣었어요.'}</b></p>${full43(q.w)}</div><div>${v43('w43next',wq43.i+1 < wq43.qs.length ? '다음 문제' : '결과 보기','b p')}</div>` : `<div>${v43('w43pick:-2','모르겠어요','b s')}</div>`}</div>`;
   }
   function testView43() {
@@ -87298,18 +87788,27 @@ zenith|ˈzenɪθ`;
       <div class="opt">${t.q.opts.map((o,i) => `<button type="button" data-a="eng" data-v="w43t:${i}">${esc(o)}</button>`).join('')}</div><div>${v43('w43t:-2','모르겠어요','b')}</div><p class="sm mu">찍지 말고 모르면 ‘모르겠어요’를 누르세요. 답에 맞춰 문제가 쉬워지거나 어려워져요.</p></div><div>${v43('w43:today','그만하기','b s')}</div>`;
   }
   function listView43() {
-    const L = levels43()[wl43.lv], F = { all:() => 1, ing:w => { const x = get43(w); return x && x.b < 5; }, ok:w => { const x = get43(w); return x && x.b >= 5; }, no:w => !ST.wd43[w] }, R = L.filter(F[wl43.f]), P = Math.max(1,Math.ceil(R.length/50)); wl43.p = Math.min(wl43.p,P-1);
+    const F = { all:() => 1, ing:w => { const x = get43(w); return x && x.b < 5; }, ok:w => { const x = get43(w); return x && x.b >= 5; }, bad:w => miss46(w) > 1 && !!get43(w), no:w => !get43(w) }, sel = wl43.sel, L = levels43()[wl43.lv], R = L.filter(F[wl43.f]).filter(w => !sel || get43(w)), P = Math.max(1,Math.ceil(R.length/50)); wl43.p = Math.min(wl43.p,P-1);
+    const got = seen46().filter(w => level43(w) !== undefined).length + Object.keys(ST.awlOk || {}).filter(w => level43(w) !== undefined && !ST.wd43[w]).length, page = R.slice(wl43.p*50,wl43.p*50+50);
+    const tool = wl43.ask ? `<div class="eng-card gap" style="border-color:var(--bad,#dc2626)" role="group" aria-label="전체 초기화 확인"><b>외운 단어 ${got.toLocaleString()}개의 기록을 모두 지울까요?</b><p class="sm" style="margin:0">모든 단어가 처음 보는 새 단어로 돌아가요. 레벨 테스트 기록, 내 단어장, 하루 목표는 그대로 남아요.</p><div class="row">${v43('w43rs:all',`${got.toLocaleString()}개 모두 초기화`,'b')}${v43('w43rs:no','그만두기','b s')}</div></div>`
+      : sel ? `<div class="gap" style="gap:8px"><p class="sm" style="margin:0">처음부터 다시 외울 단어를 고르세요. 외운 기록이 있는 단어만 보여요.</p><div class="row" style="gap:6px">${v43('w43rs:page',page.length && page.every(w => sel.has(w)) ? '이 쪽 선택 풀기' : '이 쪽 모두 선택','b s')}${v43('w43rs:every',R.length && R.every(w => sel.has(w)) ? '선택 모두 풀기' : `${CEFR_LEVELS[wl43.lv]} ${R.length.toLocaleString()}개 모두 선택`,'b s')}</div><div class="row w46b">${v43('w43rs:go',sel.size ? `${sel.size.toLocaleString()}개 처음으로` : '단어를 골라 주세요','b p').replace('<button',sel.size ? '<button' : '<button disabled')}${v43('w43rs:no','취소','b s')}</div></div>`
+      : `<div class="row" style="gap:6px">${got ? v43('w43rs:pick','골라서 초기화','b s')+v43('w43rs:ask','전체 초기화','b s') : ''}${wl43.back ? v43('w43rs:back',`초기화 되돌리기 (${(Object.keys(wl43.back).length-1).toLocaleString()}개)`,'b s') : ''}</div>`;
     const st = w => { const x = get43(w); return !x ? '아직' : x.b === 7 ? '알던 단어' : x.b >= 5 ? '외움' : '외우는 중'; };
     return `<div class="eng-card gap"><div class="row" role="group" aria-label="수준" style="gap:6px">${CEFR_LEVELS.map((l,i) => `<button type="button" class="chip" data-a="eng" data-v="w43ls:lv:${i}" aria-pressed="${wl43.lv === i}">${l}</button>`).join('')}</div>
-      <div class="row" role="group" aria-label="상태" style="gap:6px">${[['all','전체'],['ing','외우는 중'],['ok','외움'],['no','아직']].map(([k,t]) => `<button type="button" class="chip" data-a="eng" data-v="w43ls:f:${k}" aria-pressed="${wl43.f === k}">${t}</button>`).join('')}</div>
+      <div class="row" role="group" aria-label="상태" style="gap:6px">${[['all','전체'],['ing','외우는 중'],['ok','외움'],['bad','자꾸 틀림'],...(sel ? [] : [['no','아직']])].map(([k,t]) => `<button type="button" class="chip" data-a="eng" data-v="w43ls:f:${k}" aria-pressed="${wl43.f === k}">${t}</button>`).join('')}</div>
+      ${tool}
       <p class="sm mu">${R.length.toLocaleString()}개${R.length ? ` · ${wl43.p+1} / ${P}쪽` : ''}</p>
-      <div>${R.slice(wl43.p*50,wl43.p*50+50).map(w => `<div class="w43l"><div><b lang="en">${esc(w)}</b> <span class="sm mu">${st(w)}</span><br><span>${esc(short43(w))}</span>${sent44(w) ? `<br><span class="sm mu" lang="en">${mark44(w)}</span>` : ''}</div><button type="button" class="b s" data-a="eng" data-v="aplay:${esc(w)}" aria-label="${esc(w)} 발음 듣기">🔊</button><button type="button" class="b s" data-a="eng" data-v="w43k:${esc(w)}">${ST.wd43[w] ? '처음으로' : '알아요'}</button></div>`).join('') || '<p>여기에 해당하는 단어가 없어요.</p>'}</div>
+      <div>${page.map(w => sel ? `<label class="w43l w46c"><input type="checkbox" data-w46="${esc(w)}"${sel.has(w) ? ' checked' : ''}><span><b lang="en">${esc(w)}</b> <span class="sm mu">${st(w)}</span><br>${esc(short43(w))}</span></label>` : `<div class="w43l"><div><b lang="en">${esc(w)}</b> <span class="sm mu">${st(w)}${miss46(w) > 1 ? ` · ${miss46(w)}번 틀림` : ''}</span><br><span>${esc(short43(w))}</span>${sent44(w) ? `<br><span class="sm mu" lang="en">${mark44(w)}</span>` : ''}</div><button type="button" class="b s" data-a="eng" data-v="aplay:${esc(w)}" aria-label="${esc(w)} 발음 듣기">🔊</button><button type="button" class="b s" data-a="eng" data-v="w43k:${esc(w)}">${get43(w) ? '처음으로' : '알아요'}</button></div>`).join('') || '<p>여기에 해당하는 단어가 없어요.</p>'}</div>
       ${P > 1 ? `<div class="row">${wl43.p ? v43('w43ls:p:'+(wl43.p-1),'이전 쪽') : ''}${wl43.p < P-1 ? v43('w43ls:p:'+(wl43.p+1),'다음 쪽') : ''}</div>` : ''}</div>`;
   }
   function render43() {
-    return `<style>.w43c{padding:20px}.w43w{display:grid;gap:8px;justify-items:center;text-align:center;padding:14px 0}.w43t{font-size:clamp(30px,8vw,40px);font-weight:750;line-height:1.25;margin:0;overflow-wrap:anywhere}.w43t.ko{font-size:26px}.w43m{display:grid;gap:12px;padding:16px;border-radius:14px;background:var(--tint)}.w43r{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.w43r.one{grid-template-columns:minmax(0,1fr)}.w43r .b{min-height:58px;padding-inline:6px}.w43b{display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:10px;align-items:center}.w43l{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.w44t{display:flex;justify-content:space-between;align-items:center;gap:10px}.w44i{font-size:18px;margin:0;color:var(--mu)}.w44p{margin:0;font-size:15px}.w44d{margin:0;font-size:17px;line-height:1.5}.w44k{margin:4px 0 0;font-size:18px}.w44e{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding-top:12px;border-top:1px solid var(--line)}.w44e p{margin:0;font-size:17px;line-height:1.5}.w44s{display:grid;margin-top:14px}.ank-rates .ank-b0{background:light-dark(#fee2e2,#3f181c);border-color:light-dark(#dc2626,#f87171);color:light-dark(#991b1b,#fecaca)}.ank-rates .ank-b1{background:light-dark(#fef3c7,#3d2e0f);border-color:light-dark(#d97706,#fbbf24);color:light-dark(#92400e,#fde68a)}.ank-rates .ank-b2{background:light-dark(#dcfce7,#153724);border-color:light-dark(#16a34a,#4ade80);color:light-dark(#166534,#bbf7d0)}.ank-rates .ank-b3{background:light-dark(#dbeafe,#172d4d);border-color:light-dark(#2563eb,#60a5fa);color:light-dark(#1e40af,#bfdbfe)}@media(max-width:520px){.w44c4{grid-template-columns:repeat(4,minmax(0,1fr))}}.w44w{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;text-align:center}.w44w div{display:grid;gap:4px;justify-items:center}.w44w i{display:block;width:100%;max-width:44px;border-radius:5px 5px 0 0;background:light-dark(#16a34a,#4ade80)}</style>
+    return `<style>.w43c{padding:20px}.w46s{font-size:21px;line-height:1.7;margin:0;font-weight:600}.w46g{display:inline-block;min-width:4.5em;border-bottom:2.5px solid currentColor;height:1.1em;margin:0 .15em;vertical-align:-.1em}.w43l.w46c{grid-template-columns:auto minmax(0,1fr);gap:12px;cursor:pointer;min-height:52px}.w46c input{width:22px;height:22px;margin:0}.w46b{position:sticky;top:calc(var(--ien-top,0px) + var(--ien-row,0px) + 6px);z-index:3;background:var(--land);padding:6px 0}.w43w{display:grid;gap:8px;justify-items:center;text-align:center;padding:14px 0}.w43t{font-size:clamp(30px,8vw,40px);font-weight:750;line-height:1.25;margin:0;overflow-wrap:anywhere}.w43t.ko{font-size:26px}.w43m{display:grid;gap:12px;padding:16px;border-radius:14px;background:var(--tint)}.w43r{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.w43r.one{grid-template-columns:minmax(0,1fr)}.w43r .b{min-height:58px;padding-inline:6px}.w43b{display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:10px;align-items:center}.w43l{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.w44t{display:flex;justify-content:space-between;align-items:center;gap:10px}.w44i{font-size:18px;margin:0;color:var(--mu)}.w44p{margin:0;font-size:15px}.w44d{margin:0;font-size:17px;line-height:1.5}.w44k{margin:4px 0 0;font-size:18px}.w44e{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding-top:12px;border-top:1px solid var(--line)}.w44e p{margin:0;font-size:17px;line-height:1.5}.w44s{display:grid;margin-top:14px}.ank-rates .ank-b0{background:light-dark(#fee2e2,#3f181c);border-color:light-dark(#dc2626,#f87171);color:light-dark(#991b1b,#fecaca)}.ank-rates .ank-b1{background:light-dark(#fef3c7,#3d2e0f);border-color:light-dark(#d97706,#fbbf24);color:light-dark(#92400e,#fde68a)}.ank-rates .ank-b2{background:light-dark(#dcfce7,#153724);border-color:light-dark(#16a34a,#4ade80);color:light-dark(#166534,#bbf7d0)}.ank-rates .ank-b3{background:light-dark(#dbeafe,#172d4d);border-color:light-dark(#2563eb,#60a5fa);color:light-dark(#1e40af,#bfdbfe)}@media(max-width:520px){.w44c4{grid-template-columns:repeat(4,minmax(0,1fr))}}.w44w{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;text-align:center}.w44w div{display:grid;gap:4px;justify-items:center}.w44w i{display:block;width:100%;max-width:44px;border-radius:5px 5px 0 0;background:light-dark(#16a34a,#4ade80)}</style>
     <section class="w gap eng-wrap" style="max-width:820px">${wt43 && !wt43.end || !wt43 && w43Tab === 'today' && w43?.q[w43.i] ? '' : head43(w43Tab)}${wt43 ? testView43() : w43Tab === 'quiz' ? quizView43() : w43Tab === 'list' ? listView43() : today43()}</section>`;
   }
+  document.addEventListener('change', e => { // choosing words to reset
+    const b = e.target?.closest?.('[data-w46]'); if (!b || !wl43.sel) return; b.checked ? wl43.sel.add(b.dataset.w46) : wl43.sel.delete(b.dataset.w46);
+    const g = document.querySelector('[data-v="w43rs:go"]'); if (g) { g.disabled = !wl43.sel.size; g.textContent = wl43.sel.size ? `${wl43.sel.size.toLocaleString()}개 처음으로` : '단어를 골라 주세요'; }
+  });
   document.addEventListener('keydown', e => { // word card shortcuts, as in Anki
     if (!w43 || curMode !== 'w43' || e.repeat || e.isComposing || e.metaKey || e.ctrlKey || e.altKey || !document.getElementById('w44c') || document.querySelector('#lvp,#p5p,#ptp,#fop') || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName || '')) return;
     const k = e.key, hit = v => { const b = document.querySelector(`[data-a="eng"][data-v="${v}"]`); if (b) { e.preventDefault(); e.stopPropagation(); b.click(); } };
@@ -87324,7 +87823,7 @@ zenith|ˈzenɪθ`;
     if (cmd === 'w43') {
       const k = parts[1] || 'today'; wt43 = null;
       if (k === 'acad') { act('awl:card',renderFn); return true; } if (k === 'mine') { act('mywords',renderFn); return true; }
-      open(); w43Tab = k; w43 = null; wq43 = null; return go(1);
+      open(); w43Tab = k; w43 = null; wq43 = null; wl43 = { lv:wl43.lv, f:wl43.f, p:wl43.p }; return go(1);
     }
     if (cmd === 'w43lv') { const n = +parts[1]; if (n >= 0 && n < 6) { setSel44([0,1,2,3,4,5].slice(n)); w43 = null; const y = scrollY; go(); scrollTo(0,y); } return true; }
     if (cmd === 'w43deck') {
@@ -87348,15 +87847,30 @@ zenith|ˈzenɪθ`;
     if (cmd === 'w43stop') { w43 = null; return go(1); }
     if (cmd === 'w43open') { if (w43 && !w43.open) { w43.open = true; renderFn(); } return true; }
     if (cmd === 'w43r') { const v = +parts[1], x = w43?.q[w43.i]; if (x && (w43.open && v >= 0 && v < 4 || v === 4 && x.nw && !x.again)) { rate43(v); renderFn(); show44(); auto44(); } return true; }
+    if (cmd === 'w43hard') { if (!hard46().length) return true; open(); wt43 = null; w43Tab = 'today'; hardGo46(); go(1); auto44(); return true; }
+    if (cmd === 'w43gap') { open(); w43Tab = 'quiz'; w43 = null; quiz43(1); renderFn(); scrollTo(0,0); return true; }
     if (cmd === 'w43quiz') { w43Tab = 'quiz'; quiz43(); renderFn(); scrollTo(0,0); if (wq43.qs[0]?.kind === 2) speakUK(wq43.qs[0].w,.9); return true; }
     if (cmd === 'w43pick') {
       const q = wq43?.qs[wq43.i]; if (!q || q.pick !== -1) return true;
-      q.pick = +parts[1]; const ok = q.pick === q.a; ST.solved++; if (ok) { ST.right++; wq43.ok++; } else { wq43.bad.push(q.w); put43(q.w,0); }
+      q.pick = +parts[1]; const ok = q.pick === q.a; ST.solved++; if (ok) { ST.right++; wq43.ok++; } else { wq43.bad.push(q.w); put43(q.w,0); setMiss46(q.w,miss46(q.w)+1); }
       markDaily('q1'); return go();
     }
     if (cmd === 'w43next') { if (!wq43 || wq43.qs[wq43.i]?.pick === -1) return true; wq43.i++; renderFn(); scrollTo(0,0); const q = wq43.qs[wq43.i]; if (q?.kind === 2) speakUK(q.w,.9); return true; }
-    if (cmd === 'w43ls') { const v = parts[2]; if (parts[1] === 'lv') wl43 = { lv:Math.max(0,Math.min(5,+v || 0)), f:wl43.f, p:0 }; else if (parts[1] === 'f' && ['all','ing','ok','no'].includes(v)) wl43 = { ...wl43, f:v, p:0 }; else if (parts[1] === 'p') wl43 = { ...wl43, p:Math.max(0,+v || 0) }; renderFn(); if (parts[1] === 'p') scrollTo(0,0); return true; }
-    if (cmd === 'w43k') { const w = parts.slice(1).join(':'); if (level43(w) === undefined) return true; if (ST.wd43[w]) put43(w,0); else put43(w,7); const y = scrollY; go(); scrollTo(0,y); return true; }
+    if (cmd === 'w43ls') { const v = parts[2]; if (parts[1] === 'lv') wl43 = { ...wl43, lv:Math.max(0,Math.min(5,+v || 0)), p:0 }; else if (parts[1] === 'f' && ['all','ing','ok','bad','no'].includes(v)) wl43 = { ...wl43, f:v, p:0 }; else if (parts[1] === 'p') wl43 = { ...wl43, p:Math.max(0,+v || 0) }; renderFn(); if (parts[1] === 'p') scrollTo(0,0); return true; }
+    if (cmd === 'w43k') { // IEN_SAFE46_V1: "처음으로" used to keep the word as one being learnt
+      const w = parts.slice(1).join(':'), y = scrollY; if (level43(w) === undefined) return true;
+      if (get43(w)) { const b = reset46([w]); if (b) wl43.back = b; window.toast?.(`${w}: 처음 보는 새 단어로 돌아갔어요.`); } else put43(w,7);
+      go(); scrollTo(0,y); return true;
+    }
+    if (cmd === 'w43rs') {
+      const k = parts[1], y = scrollY, F = { all:() => 1, ing:w => get43(w).b < 5, ok:w => get43(w).b >= 5, bad:w => miss46(w) > 1 }[wl43.f] || (() => 1), R = levels43()[wl43.lv].filter(w => get43(w) && F(w)), flip = L => { const on = L.length && L.every(w => wl43.sel.has(w)); for (const w of L) on ? wl43.sel.delete(w) : wl43.sel.add(w); };
+      const done = b => { wl43.sel = null; wl43.ask = 0; if (b) { wl43.back = b; wl43.p = 0; window.toast?.(`단어 ${(Object.keys(b).length-1).toLocaleString()}개를 처음으로 돌렸어요. 잘못 눌렀으면 되돌리기를 누르세요.`); } };
+      if (k === 'pick') { wl43.sel = new Set(); wl43.p = 0; if (wl43.f === 'no') wl43.f = 'all'; } else if (k === 'ask') wl43.ask = 1; else if (k === 'no') { wl43.sel = null; wl43.ask = 0; }
+      else if (k === 'page' && wl43.sel) flip(R.slice(wl43.p*50,wl43.p*50+50)); else if (k === 'every' && wl43.sel) flip(R);
+      else if (k === 'go' && wl43.sel?.size) done(reset46([...wl43.sel])); else if (k === 'all' && wl43.ask) done(reset46([...new Set([...seen46(),...Object.keys(ST.awlOk || {})])].filter(w => level43(w) !== undefined)));
+      else if (k === 'back' && wl43.back) { const n = Object.keys(wl43.back).length-1; restore46(wl43.back); wl43.back = null; window.toast?.(`단어 ${n.toLocaleString()}개의 기록을 되돌렸어요.`); }
+      go(k === 'go' || k === 'all'); if (k !== 'go' && k !== 'all') scrollTo(0,y); return true;
+    }
     return false;
   }
   function renderMyWords() {
@@ -87802,12 +88316,12 @@ zenith|ˈzenɪθ`;
   function act(v, renderFn) {
     const parts = String(v || '').split(':'), cmd = parts[0];
     // IEN_SAFE29_V1: with "IFY first", new English study opens after today's IFY plan. The dictionary, goals and saved words stay open.
-    if (['start18', 'drill', 'read', 'listen', 'speak', 'write', 'para_sim', 'mock', 'fmstart', 'vgstart', 'awl', 'w43go', 'w43more', 'w43quiz', 'wrong', 'kan5m', 'kanresume'].includes(cmd) && !isMockActive() && !(cmd === 'mock' && mockSes) && window.ORDER29?.stop('eng')) return;
+    if (['start18', 'drill', 'read', 'listen', 'speak', 'write', 'para_sim', 'mock', 'fmstart', 'vgstart', 'awl', 'w43go', 'w43more', 'w43quiz', 'w43gap', 'w43hard', 'wrong', 'kan5m', 'kanresume'].includes(cmd) && !isMockActive() && !(cmd === 'mock' && mockSes) && window.ORDER29?.stop('eng')) return;
     if (cmd === 'kantoggle' && !kanTmr.running && window.ORDER29?.stop('eng')) return;
     if (cmd === 'start18' ? starterLock20() : ['drill', 'read', 'listen', 'speak', 'write', 'para_sim', 'mock', 'fmstart', 'vgstart'].includes(cmd) && revPending()) {
       setMode('home'); renderFn(); scrollTo(0, 0); return;
     }
-    if (['start18', 'drill', 'read', 'listen', 'speak', 'write', 'para_sim', 'mock', 'fmstart', 'vgstart', 'awl', 'w43go', 'w43more', 'w43quiz', 'wrong', 'mywords'].includes(cmd)) ensureKanAutoStart(renderFn);
+    if (['start18', 'drill', 'read', 'listen', 'speak', 'write', 'para_sim', 'mock', 'fmstart', 'vgstart', 'awl', 'w43go', 'w43more', 'w43quiz', 'w43gap', 'w43hard', 'wrong', 'mywords'].includes(cmd)) ensureKanAutoStart(renderFn);
     if (cmd.startsWith('w43') && act43(cmd, parts, renderFn)) return;
     if (cmd === 'kan5m') { startMicro5m(renderFn); return; }
     if (cmd === 'kanresume') { kanTmr.returnedMsg = ''; startKanTimer(renderFn); renderFn(); return; }
