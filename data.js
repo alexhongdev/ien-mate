@@ -24532,17 +24532,27 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     stopAudioClean();
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return false;
     try {
-      window.speechSynthesis.cancel();
+      // IEN_SAFE21_V1: some browsers drop a line spoken straight after cancel(), so cancel only when needed.
+      const ss = window.speechSynthesis;
+      if (ss.speaking || ss.pending) ss.cancel();
+      ss.resume?.();
       const u = new SpeechSynthesisUtterance(text);
       const gb = pickBestUKVoice();
       if (gb) u.voice = gb;
       u.lang = gb ? gb.lang : 'en-GB';
       u.rate = rate || 0.95;
       u.pitch = 1.0;
-      window.speechSynthesis.speak(u);
+      let heard = false;
+      const fail = () => { if (!heard && spoken21 === u) { heard = true; window.toast?.('소리가 시작되지 않았어요. 음량과 무음 모드를 확인하고 듣기를 다시 눌러 주세요.'); } };
+      u.onstart = u.onend = () => { heard = true; };
+      u.onerror = e => { if (!/^(canceled|interrupted)$/.test(e.error)) fail(); };
+      spoken21 = u;
+      ss.speak(u);
+      setTimeout(fail, 4000);
       return true;
     } catch (e) { return false; }
   }
+  let spoken21 = null;
 
   let activeAudio = null;
   function stopAudioClean() {
@@ -24555,6 +24565,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   }
   function stopListeningPlayback() {
     stopAudioClean();
+    spoken21 = null;
     try { window.speechSynthesis?.cancel(); } catch (e) {}
   }
   function playNativeOrUK(audioId, text, rate) {
@@ -25233,6 +25244,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   document.addEventListener('input', e => {
     const el = e.target;
     if (el?.id === 'eng-in20' && starter18?.typed) starter18.draft = el.value;
+    if (el?.id?.startsWith('eng-rf-')) readDraft21[el.dataset.rf] = el.value;
     if (el?.id === 'eng-lans' && curMode === 'listen' && listenSub === 'dict' && listenItem) {
       listenItem.draft = el.value;
       const feedback = document.getElementById('eng-lfeedback');
@@ -25496,10 +25508,123 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   const DYN_REGIONS = ['Norway', 'South Korea', 'the United Kingdom', 'the Netherlands', 'Canada', 'Australia', 'Germany', 'Singapore'];
   const DYN_AUTHORS = ['Prof. H. Bennett', 'Dr. S. Takahashi', 'Prof. M. Lindqvist', 'Dr. R. Patel', 'Prof. E. Gallagher', 'Dr. K. Morales'];
 
-  function genDynamicReading(targetCefr) {
-    return fresh18('genDynamicReading',()=>genDynamicReadingRaw18(targetCefr),q=>q.paras[0].sents[0].t);
+  // IEN_SAFE21_V1: IELTS Reading question types. Typed answers keep three distractors for the review queue.
+  const RT21 = {
+    tf:['T/F/NG','사실 확인','지문의 사실과 같으면 TRUE, 반대면 FALSE, 나오지 않으면 NOT GIVEN이에요.'],
+    yn:['Yes/No/Not Given','글쓴이 주장','글쓴이의 의견과 같으면 YES, 반대면 NO, 의견을 알 수 없으면 NOT GIVEN이에요.'],
+    mc:['Multiple Choice','객관식','질문의 핵심 단어를 지문에서 찾은 다음, 바꿔 쓴 표현을 고르세요.'],
+    head:['Matching Headings','제목 고르기','문단의 한 부분이 아니라 문단 전체를 담는 제목을 고르세요.'],
+    info:['Matching Information','정보가 있는 문단','설명한 내용이 어느 문단에 있는지 찾으세요.'],
+    feat:['Matching Features','연구자와 주장 잇기','이름을 먼저 찾고, 그 사람이 한 말만 확인하세요.'],
+    end:['Matching Sentence Endings','문장 뒷부분 잇기','문법만 보지 말고 지문의 뜻과 맞는 뒷부분을 고르세요.'],
+    sum:['Summary Completion','요약문 빈칸','빈칸 앞뒤의 품사를 먼저 확인하고 알맞은 단어를 고르세요.'],
+    fill:['Sentence Completion','지문 단어로 빈칸 쓰기','NO MORE THAN TWO WORDS. 지문에 나온 단어를 그대로 쓰세요.'],
+    short:['Short Answer','짧게 답 쓰기','NO MORE THAN TWO WORDS AND/OR A NUMBER. 짧게 쓰세요.']
+  };
+  const TFN21 = ['TRUE','FALSE','NOT GIVEN'], YNN21 = ['YES','NO','NOT GIVEN'];
+  function pickQ21(t, q, right, wrong, ev, why) {
+    const o = shuffle([right,...wrong]);
+    return {t,type:RT21[t][0],q,ko:RT21[t][2],opts:o,a:o.indexOf(right),ev,why};
   }
-  function genDynamicReadingRaw18(targetCefr) {
+  function setQ21(t, q, opts, a, ev, why) { return {t,type:RT21[t][0],q,ko:RT21[t][2],opts:opts.slice(),a,ev,why}; }
+  function typeQ21(t, q, ans, wrong, ev, why) {
+    return {t,type:RT21[t][0],q,ko:RT21[t][2],typed:1,ans,opts:[ans[0],...wrong],a:0,ev,why};
+  }
+  const readNorm21 = s => String(s || '').toLowerCase().replace(/[‘’`´]/g,"'").replace(/[-–]/g,' ').replace(/[^a-z0-9' ]+/g,' ').replace(/^\s*(the|a|an)\s+/,'').replace(/\s+/g,' ').trim();
+  const readRight21 = (q, v) => v === undefined ? false : q.typed ? !!v?.ok : v === q.a;
+  let readDraft21 = {}, readFocus21 = 'mix';
+  const X21 = {
+    vf:[['info','a reason why growers choose some crops rather than others',['A','B','C'],1,'vf6','B 문단에 전기료 때문에 잎채소와 허브에 집중한다는 이유가 나와요.'],
+      ['head','Choose the best heading for Paragraph C.','A useful supplement, not a full replacement',['The end of outdoor farming','Why indoor lighting is no longer needed','A short history of wheat production'],'vf8','C는 비용 차이가 줄 수 있지만 노지 농업을 완전히 대체하지는 않는다는 내용이에요.'],
+      ['fill','At present, indoor farms mainly grow leafy greens and ______.',['herbs'],['wheat','rice','fruit trees'],'vf6','leafy greens and herbs라고 나와요.'],
+      ['short','What is recirculated within closed loops?',['water'],['electricity','soil','air'],'vf3','water is recirculated within closed loops예요.']],
+    slp:[['info','a measured increase in the amount of sleep students got',['A','B','C'],1,'s5','B에 평일 수면이 34분 늘었다는 수치가 있어요.'],
+      ['head','Choose the best heading for Paragraph A.','A biological reason for late nights',['How screens cause every sleep problem','The cost of later school buses','Why older adults need more rest'],'s1','A는 사춘기의 생체 시계 변화가 원인이라고 설명해요.'],
+      ['fill','Later start times reduced morning ______.',['tardiness'],['melatonin','screens','lessons'],'s5','reduced morning tardiness예요.'],
+      ['short','Which hormone signals the body to prepare for rest?',['melatonin'],['adrenaline','insulin','cortisol'],'s2','Melatonin의 설명으로 나와요.']],
+    mp:[['info','a description of how fragments are moved and collected in certain places',['A','B'],0,'m3','A에 해류가 조각을 특정 협곡에 모은다고 나와요.'],
+      ['head','Choose the best heading for Paragraph B.','Harm that builds up over time',['Instant death on the seafloor','Cleaning plastic from rivers','Why floating debris disappears'],'m5','B는 바로 죽지는 않지만 오래 노출되면 해롭다는 내용이에요.'],
+      ['fill','Particles in the sediment are ingested by ______ organisms.',['filter-feeding','filter feeding'],['fast-swimming','surface-living','plant-eating'],'m4','filter-feeding organisms예요.'],
+      ['short','In what type of benthic feature do fragments become concentrated?',['canyons','canyon','benthic canyons'],['beaches','rivers','reefs'],'m3','specific benthic canyons예요.']],
+    mb:[['info','a prediction about future financial costs',['A','B','C'],1,'mb5','B에 2050년까지의 비용 예측이 있어요.'],
+      ['head','Choose the best heading for Paragraph C.','Restoring balance, and the limits of supplements',['Why antibiotics should be banned','The discovery of the digestive tract','A guaranteed cure in probiotic form'],'mb8','C는 식이섬유와 프로바이오틱스의 가능성과 한계를 함께 말해요.'],
+      ['fill','Many hospitals now use rapid ______ tests.',['diagnostic'],['genetic','annual','dietary'],'mb6','rapid diagnostic tests예요.'],
+      ['short','By which year could resistant infections cost over one trillion dollars annually?',['2050'],['2025','2030','2100'],'mb5','annually by 2050이에요.']],
+    ut:[['info','an explanation of why the charges may be unfair to some drivers',['A','B'],1,'ut5','B에 저소득 운전자의 부담이 크다는 비판이 있어요.'],
+      ['head','Choose the best heading for Paragraph B.','From public resistance to growing approval',['Why buses are always slower than cars','The first toll road in history','Suburban commuters demand higher fees'],'ut6','B는 처음의 반대가 나중에 지지로 바뀌는 흐름이에요.'],
+      ['fill','Approval grows when toll revenues are reinvested in public ______.',['transit'],['parks','housing','education'],'ut6','reinvested in public transit예요.'],
+      ['short','In which year did Stockholm permanently adopt the charge?',['2007'],['1997','2003','2017'],'ut3','permanent adoption of the charge in 2007이에요.']],
+    sw:[['info','examples of useful substances that could be recovered',['A','B'],1,'sw6','B에 magnesium과 lithium이 예로 나와요.'],
+      ['head','Choose the best heading for Paragraph A.','Growing water stress and an energy-hungry answer',['Why droughts are becoming less common','The end of fossil fuels in every nation','How to farm fish near the coast'],'sw3','A는 물 부족과 화석연료에 의존한 담수화를 함께 다뤄요.'],
+      ['fill','Concentrated ______ discharge can harm coastal habitats.',['brine'],['oil','heat','carbon'],'sw5','concentrated brine discharge예요.'],
+      ['short','What do desalination plants convert into drinking water?',['seawater','sea water'],['rainwater','groundwater','river water'],'sw2','convert seawater into drinking water예요.']],
+    bg:[['info','a recommendation to use less packaging rather than change its material',['A','B'],1,'bg5','B에 재질을 바꾸기보다 일회용을 줄이라는 제안이 있어요.'],
+      ['head','Choose the best heading for Paragraph A.','A mistaken belief about plant-based plastic',['Why petroleum plastic breaks down quickly','How to compost safely at home','The falling price of sugarcane'],'bg2','A는 바이오플라스틱이 저절로 분해된다는 생각이 틀렸다고 말해요.'],
+      ['fill','PLA requires industrial ______ facilities.',['composting'],['cooling','printing','washing'],'bg2','industrial composting facilities예요.'],
+      ['short','Name ONE plant from which bioplastics are derived.',['maize','sugarcane','maize starch','sugar cane'],['bamboo','cotton','wheat'],'bg1','maize starch 또는 sugarcane이에요.']],
+    rn:[['info','a figure showing fewer avoidable hospital admissions',['A','B'],0,'rn3','A에 28퍼센트 감소가 나와요.'],
+      ['head','Choose the best heading for Paragraph B.','Digital barriers and a local response',['Why physicians prefer rural work','The end of community pharmacies','A cure for chronic conditions'],'rn5','B는 디지털 장벽과 지역의 원격진료 공간을 다뤄요.'],
+      ['fill','The booths are staffed by trained ______.',['assistants'],['surgeons','engineers','volunteers'],'rn5','staffed by trained assistants예요.'],
+      ['short','In which part of Scotland did the 2024 pilot take place?',['northern','northern scotland','north','north scotland'],['southern','central','eastern'],'rn3','northern Scotland예요.']],
+    ce:[['info','evidence that the effect of nudges may weaken',['A','B'],1,'ce4','B에 효과가 시간이 지나며 약해질 수 있다고 나와요.'],
+      ['head','Choose the best heading for Paragraph A.','Guiding choices without removing them',['Why people always decide rationally','Punishing employees who do not save','The failure of pension reform'],'ce2','A는 선택지를 없애지 않고 제시 방식을 바꾸는 넛지를 설명해요.'],
+      ['fill','Behavioural interventions work best as ______ to regulation.',['complements'],['replacements','threats','obstacles'],'ce5','complements to라고 나와요.'],
+      ['short','Which kind of enrolment is given as an example of a default option?',['pension','pension enrolment'],['university','voter','gym'],'ce2','making pension enrolment the default예요.']]
+  };
+  const extra21 = new Map();
+  function readQs21(p) {
+    if (!X21[p.id]) return p.qs;
+    if (!extra21.has(p.id)) extra21.set(p.id,X21[p.id].map(([t,q,x,y,ev,why]) => t === 'info' ? setQ21(t,'Which paragraph contains '+q+'?',x,y,ev,why) : t === 'head' ? pickQ21(t,q,x,y,ev,why) : typeQ21(t,q,x,y,ev,why)));
+    return p.qs.concat(extra21.get(p.id));
+  }
+  function dynQs21(v, focus) {
+    const {th,reg,otherReg,au,au2,au3,yr,nCases,uid,base} = v, S = th.subj, ABCD = ['A','B','C','D'], people = [au,au2,au3];
+    const tf = (q,a,n,why) => setQ21('tf',q,TFN21,a,uid+n,why), yn = (q,a,n,why) => setQ21('yn',q,YNN21,a,uid+n,why);
+    const heads = {A:['Measured gains from coordinated use','2'],B:['How the benefits arise, and who pays more','5'],C:['Doubts about the quality of the evidence','6'],D:['The case for gradual and targeted support','8']};
+    const odd = ['A complete rejection of new technology','The early history of '+th.sector,'Public celebrations in '+otherReg];
+    const ends = {'Continuous monitoring allows teams to':['act before small problems grow.','4'],'Smaller institutions were more likely to':['face higher costs during the change.','5'],'Well-funded centres were more likely to':['volunteer for pilot schemes.','6'],['Without targeted subsidies, '+S+' may']:['make existing inequalities wider.','9']};
+    const endAll = Object.values(ends).map(x => x[0]).concat('stop collecting any data.');
+    const bank = (q,a,w,n,why) => pickQ21('sum',q,a,w,uid+n,why), fill = (q,a,w,n,why) => typeQ21('fill',q,a,w,uid+n,why), short = (q,a,w,n,why) => typeQ21('short',q,a,w,uid+n,why);
+    const pool = {
+      tf:[...base.filter(q => q.type === 'T/F/NG').map(q => ({...q,t:'tf',ko:RT21.tf[2]})),
+        tf(`The evaluation by ${au} covered ${nCases} institutional sites.`,0,'2',`[A]의 “${nCases} institutional sites”와 같아요.`),
+        tf('Early adopters needed at least ten budget cycles to recover their initial spending.',1,'5','[B]는 three to five budget cycles라고 해서 FALSE예요.'),
+        tf('Smaller institutions found the transition cheaper than larger ones.',1,'5','[B]는 작은 기관의 전환 비용이 더 컸다고 해요.'),
+        tf(`${au3} previously worked for an institution in ${otherReg}.`,2,'8','근무 경력은 지문에 나오지 않아요.')],
+      yn:[yn(`${S[0].toUpperCase()+S.slice(1)} could widen existing disparities if poorer regions receive no targeted help.`,0,'9','[D] 마지막 문장의 의견과 같아요.'),
+        yn('Institutional readiness may matter as much as the intervention itself.',0,'7','[C]의 “may be just as decisive as”와 같아요.'),
+        yn('The positive results reported so far should be accepted without further examination.',1,'6','[C]는 방법론을 날카롭게 따져야 한다고 봐요.'),
+        yn('Support for under-resourced regions is unnecessary.',1,'9','[D]는 지원이 없으면 격차가 커진다고 해요.'),
+        yn('Private companies should manage these programmes instead of public bodies.',2,'8','누가 운영해야 하는지는 나오지 않아요.')],
+      mc:[...base.filter(q => q.type === 'MC').map(q => ({...q,t:'mc',type:RT21.mc[0],ko:RT21.mc[2]})),
+        pickQ21('mc','According to supporters, what mainly explains the improvement?','Early warnings that let teams act in time',['Lower wages for technical staff','Stricter national punishments','A fall in the number of sites'],uid+'4','[B]의 predictive feedback을 바꿔 쓴 답이에요.'),
+        pickQ21('mc','What happened when researchers controlled for baseline funding?','The measured effect became much smaller',['The measured effect doubled','The study had to be cancelled','Costs disappeared completely'],uid+'7','[C]의 net effect narrowed considerably예요.'),
+        pickQ21('mc','What do the scholars in Paragraph D prefer?','Introduction in stages that suits local conditions',['One identical rule for every region','A ban on all new pilots','Leaving decisions entirely to the market'],uid+'8','[D]의 phased, context-sensitive를 바꿔 쓴 답이에요.')],
+      head:ABCD.map(k => pickQ21('head',`Choose the most suitable heading for Paragraph ${k}.`,heads[k][0],shuffle([...ABCD.filter(x => x !== k).map(x => heads[x][0]),...odd]).slice(0,3),uid+heads[k][1],`[${k}] 문단 전체를 담는 제목이에요.`)),
+      info:[['the number of sites that were studied',0,'2'],['a period within which initial spending was recovered',1,'5'],['a reason why the sample may not have been typical',2,'6'],['a warning that inequality could increase',3,'9'],['the effect of taking earlier funding into account',2,'7']].map(([q,a,n]) => setQ21('info','Which paragraph contains '+q+'?',ABCD,a,uid+n,`[${ABCD[a]}] 문단에 있어요.`)),
+      feat:[['reported results from many sites compared with baseline controls',au,'2'],['argued that stronger institutions were more likely to take part',au2,'6'],['favours introduction in stages, suited to local conditions',au3,'8'],['questioned the way earlier evaluations chose their participants',au2,'6']].map(([q,a,n]) => setQ21('feat','Which researcher '+q+'?',people,people.indexOf(a),uid+n,`${a}의 주장이에요.`)),
+      end:Object.entries(ends).map(([q,[a,n]]) => pickQ21('end',q+' …',a,shuffle(endAll.filter(x => x !== a)).slice(0,3),uid+n,'지문의 표현을 바꿔 쓴 뒷부분이에요.')),
+      sum:[bank('The reported gains may be too high because of selection ______.','bias',['speed','safety','training'],'6','selection bias예요.'),
+        bank('Monitoring provides predictive ______, so teams can act early.','feedback',['funding','housing','traffic'],'4','predictive feedback이에요.'),
+        bank('After funding was controlled for, the net effect ______ considerably.','narrowed',['doubled','improved','vanished'],'7','narrowed considerably예요.'),
+        bank('Several scholars recommend a ______ approach instead of one national rule.','phased',['sudden','secret','uniform'],'8','phased, context-sensitive예요.')],
+      fill:[fill('Early adopters recovered their initial capital ______ within three to five budget cycles.',['expenditure'],['equipment','training','advice'],'5','initial capital expenditure예요.'),
+        fill('Many evaluations are said to suffer from ______.',['selection bias'],['staff shortages','legal disputes','poor weather'],'6','suffer from selection bias예요.'),
+        fill('Researchers controlled for baseline funding and pre-existing ______.',['infrastructure'],['opinions','debts','laws'],'7','pre-existing infrastructure예요.'),
+        fill('Under-resourced regions need targeted ______.',['subsidies'],['taxes','penalties','elections'],'9','targeted subsidies예요.')],
+      short:[short(`How many institutional sites did ${au} evaluate?`,[String(nCases)],[String(nCases+7),String(nCases-5),String(nCases+20)],'2',`${nCases} institutional sites예요.`),
+        short('Which country or place does the study focus on?',[reg.replace(/^the /,'')],DYN_REGIONS.filter(x => x !== reg).slice(0,3).map(x => x.replace(/^the /,'')),'1',`첫 문장에 ${reg}가 나와요.`),
+        short(`In which year was the evaluation by ${au} published?`,[String(yr)],[String(yr-4),String(yr-7),String(yr-10)],'2',`이름 뒤 괄호에 ${yr}이 있어요.`),
+        short('What type of feedback is described as the principal mechanism?',['predictive','predictive feedback'],['negative','written','verbal'],'4','predictive feedback이에요.')]
+    };
+    if (pool[focus]) return shuffle(pool[focus]).slice(0,5);
+    if (focus === 'mix') return Object.keys(RT21).map(k => _p(pool[k]));
+    return [...shuffle(pool.tf).slice(0,2),...shuffle(['yn','mc','head','info','feat','end','sum']).slice(0,3).map(k => _p(pool[k]))];
+  }
+  function genDynamicReading(targetCefr, focus) {
+    return fresh18('genDynamicReading',()=>genDynamicReadingRaw18(targetCefr, focus),q=>q.paras[0].sents[0].t);
+  }
+  function genDynamicReadingRaw18(targetCefr, focus) {
     const cf = targetCefr || cefrProfile().code;
     const isAdv = cf === 'C1' || cf === 'C2';
     const isBasic = cf === 'A1' || cf === 'A2' || cf === 'B1';
@@ -25552,13 +25677,13 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         { lbl: 'C', sents: pC },
         { lbl: 'D', sents: pD }
       ],
-      qs: [
+      qs: dynQs21({th,reg,otherReg,au,au2,au3,yr,nCases,uid,base:[
         { type: 'T/F/NG', q: `According to ${au} (${yr}), ${th.subj} ${falseClaim}.`, opts: ['TRUE', 'FALSE', 'NOT GIVEN'], a: 1, ev: uid + '2', why: `지문 [A]에서 ${statPhrase}라고 했으므로 정반대(FALSE)입니다.` },
         { type: 'T/F/NG', q: `Pilot programmes in ${otherReg} achieved higher cost savings than those in ${reg}.`, opts: ['TRUE', 'FALSE', 'NOT GIVEN'], a: 2, ev: uid + '1', why: `지문은 ${reg} 사례만 다루며 ${otherReg}과의 비용 비교는 언급되지 않았으므로 NOT GIVEN입니다.` },
         { type: 'T/F/NG', q: `Evidence in Paragraph [A] indicates that ${th.subj} ${paraStat} compared with baseline controls.`, opts: ['TRUE', 'FALSE', 'NOT GIVEN'], a: 0, ev: uid + '2', why: `[A]의 "${statPhrase} relative to baseline controls"를 학술적으로 패러프레이징한 TRUE 문항입니다.` },
         { type: 'MC', q: `What is ${au2}’s (${yr2}) main criticism of earlier evaluations in Paragraph [C]?`, opts: mcOpts.map(x => x.t), a: mcOpts.findIndex(x => x.r), ev: uid + '6', why: `[C]에서 selection bias(자금이 넉넉한 기관이 시범사업에 더 많이 지원함)를 핵심 한계로 지적했습니다.` },
         { type: 'Heading Match', q: `Choose the most suitable heading for Paragraph [D].`, opts: headOpts.map(x => x.t), a: headOpts.findIndex(x => x.r), ev: uid + '8', why: `[D]는 획일적 도입 대신 단계적·맞춤형 ${th.policy}와 취약 지역 지원 필요성을 강조합니다.` }
-      ]
+      ]}, focus)
     };
   }
   let lastDynLecType = -1;
@@ -25774,7 +25899,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   }
 
   // IEN_SAFE5_V1. Keep v1 generation stable so each draft reopens its own prompt.
-  const generatedId = /^dyn_(bar|essay)_v[12]_([0-9]+)_([0-9]+)$/;
+  const generatedId = /^dyn_(bar|essay|line|pie|table|map|proc|opin|disc|adv|prob|two)_v[12]_([0-9]+)_([0-9]+)$/;
   function writingPrompt() {
     const m = generatedId.exec(ST.writeId);
     if (!m) return WRITING_PROMPTS.find(x => x.id === ST.writeId) || WRITING_PROMPTS[0];
@@ -25798,6 +25923,85 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     const b = document.querySelector('[data-v="wai"]');
     if (b?.disabled) { b.disabled = false; b.textContent = '🤖 AI 채점'; }
   }
+  // IEN_SAFE21_V1: generated IELTS Writing tasks. Kinds are part of saved draft ids, so never rename them.
+  const WK21 = {bar:'막대그래프',line:'선그래프',pie:'파이차트',table:'표',map:'지도 변화',proc:'과정 설명',opin:'찬반 의견',disc:'양쪽 의견 토론',adv:'장점과 단점',prob:'원인과 해결책',two:'두 가지 질문',essay:'에세이'};
+  const T1K21 = ['bar','line','pie','table','map','proc'], T2K21 = ['opin','disc','adv','prob','two'];
+  const E21 = {
+    opin:[['All university students should be required to study a foreign language.','모든 대학생이 외국어를 배워야 한다.'],['Museums and art galleries should be free for everyone.','박물관과 미술관은 모두에게 무료여야 한다.'],['Children should not be allowed to use smartphones at school.','학교에서 아이들의 스마트폰 사용을 막아야 한다.'],['Governments should spend more on railways than on roads.','정부는 도로보다 철도에 더 투자해야 한다.'],['Work experience is more valuable than a university degree.','경력이 대학 학위보다 더 가치 있다.'],['Advertising aimed at children should be banned.','어린이를 겨냥한 광고를 금지해야 한다.'],['Every citizen should do some unpaid community work.','모든 시민이 무급 지역 봉사를 해야 한다.'],['Tourists should pay an extra tax to protect popular destinations.','관광객이 인기 관광지 보호를 위해 세금을 더 내야 한다.']],
+    disc:[['Some people think schools should focus on academic subjects, while others believe practical skills are more important.','학교가 학문 과목에 집중해야 한다는 의견과 실용 기술이 더 중요하다는 의견'],['Some people prefer to live in large cities, while others say small towns offer a better life.','대도시 생활과 작은 마을 생활에 대한 의견'],['Some people believe competition is good for children, while others think cooperation matters more.','아이들에게 경쟁이 좋다는 의견과 협력이 더 중요하다는 의견'],['Some people say environmental problems need international action, while others believe local action is more effective.','환경 문제에 국제 대응과 지역 대응 중 무엇이 효과적인지에 대한 의견'],['Some people think historic buildings should be preserved, while others would replace them with modern housing.','역사적 건물 보존과 현대식 주택 건설에 대한 의견'],['Some people believe success comes from hard work, while others think luck plays a larger role.','성공이 노력에서 온다는 의견과 운이 더 크다는 의견'],['Some people think news is best read in newspapers, while others prefer online sources.','종이 신문과 온라인 뉴스에 대한 의견'],['Some people say sport should be compulsory at school, while others think it should be a choice.','학교 체육을 의무로 할지 선택으로 할지에 대한 의견']],
+    adv:[['In many countries, more people are choosing to work for themselves.','자영업이나 프리랜서로 일하는 사람이 늘고 있다.'],['An increasing number of students are taking a year off before university.','대학에 가기 전 1년을 쉬는 학생이 늘고 있다.'],['Many shops now accept only card or mobile payments.','카드나 모바일 결제만 받는 가게가 많아졌다.'],['More families are choosing to live in high-rise apartments.','고층 아파트에 사는 가족이 늘고 있다.'],['Many universities now offer full degree courses online.','온라인만으로 학위를 주는 대학이 많아졌다.'],['In some countries, people are retiring much later than before.','예전보다 훨씬 늦게 은퇴하는 나라들이 있다.'],['Many people now rent items such as cars and clothes instead of buying them.','차나 옷을 사지 않고 빌리는 사람이 많아졌다.'],['English is increasingly used as the main language of business around the world.','영어가 세계 비즈니스의 주된 언어로 쓰이고 있다.']],
+    prob:[['In many cities, traffic congestion is getting worse every year.','도시의 교통 체증이 해마다 심해지고 있다.'],['Large amounts of food are thrown away in many countries.','많은 나라에서 음식이 대량으로 버려진다.'],['Many young people do not take enough physical exercise.','운동이 부족한 젊은이가 많다.'],['In some rural areas, schools are closing because there are too few pupils.','학생이 부족해 문을 닫는 농촌 학교가 있다.'],['Many employees report high levels of stress at work.','직장에서 큰 스트레스를 겪는 사람이 많다.'],['Household waste is increasing in many parts of the world.','가정 쓰레기가 세계 곳곳에서 늘고 있다.'],['Many elderly people in cities feel isolated from their communities.','도시의 많은 노인이 지역 사회에서 고립감을 느낀다.'],['Some languages are disappearing because few young people speak them.','젊은 사용자가 적어 사라지는 언어가 있다.']],
+    two:[['More people are reading on screens rather than on paper.','종이보다 화면으로 읽는 사람이 늘고 있다.'],['Many people now move to another country to study or work.','공부나 일을 위해 다른 나라로 가는 사람이 많다.'],['In some countries, the average age at which people have children is rising.','아이를 갖는 평균 나이가 올라가는 나라가 있다.'],['Many people buy new products even when their old ones still work.','쓰던 물건이 멀쩡해도 새 제품을 사는 사람이 많다.'],['More adults are returning to education later in life.','나이가 들어 다시 공부하는 어른이 늘고 있다.'],['Young people today spend less time outdoors than previous generations.','요즘 젊은이는 이전 세대보다 야외에서 보내는 시간이 적다.'],['More people are choosing to live alone.','혼자 사는 사람이 늘고 있다.'],['Many consumers now prefer locally produced food.','지역에서 생산한 음식을 선호하는 소비자가 많다.']]
+  };
+  const Q21 = {
+    opin:['To what extent do you agree or disagree?','어느 정도 동의하는지 의견을 쓰세요.',['서론: 논제를 바꿔 쓰고 동의 정도를 분명히 밝히기','본론: 내 입장의 이유 두 가지와 구체적인 예','반대 의견을 짧게 인정하고 답한 뒤 결론'],'This essay largely agrees with the statement, because it brings clear benefits to both individuals and society, although some exceptions should be allowed.'],
+    disc:['Discuss both these views and give your own opinion.','두 의견을 모두 다루고 내 의견을 쓰세요.',['서론: 두 의견과 내 입장 소개','본론 1과 2: 의견마다 한 문단씩 이유와 예','결론: 어느 쪽에 더 설득되는지 분명히'],'While there are sound reasons for both positions, this essay argues that the second view is more convincing in most situations.'],
+    adv:['Do the advantages of this development outweigh the disadvantages?','장점이 단점보다 큰지 쓰세요.',['서론에서 어느 쪽이 더 큰지 먼저 밝히기','장점과 단점을 문단으로 나누고 무게 비교하기','결론에서 outweigh에 직접 답하기'],'Although this development creates some difficulties, its advantages are greater overall, mainly because it gives people more choice.'],
+    prob:['What are the main causes of this problem, and what measures could be taken to solve it?','원인과 해결책을 쓰세요.',['본론 1: 원인 두 가지','본론 2: 그 원인마다 짝이 되는 해결책','누가 실행하는지(정부, 회사, 개인) 적기'],'This problem stems mainly from two factors, and it could be reduced through a combination of public investment and individual action.'],
+    two:['Why is this happening? Is this a positive or negative development?','이유와 함께 긍정적인지 부정적인지 쓰세요.',['질문이 두 개이니 두 질문에 모두 답하기','본론 1: 이유, 본론 2: 평가와 근거','결론에서 두 답을 한 번씩 요약'],'There are several reasons for this trend, and this essay considers it a mainly positive development despite some drawbacks.']
+  };
+  const P21 = [
+    ['how chocolate is made','초콜릿을 만드는 과정',['Cocoa pods are harvested','The beans are removed and fermented','The beans are dried in the sun','The beans are roasted','The shells are removed and the beans are pressed','Sugar and milk are added','The chocolate is cooled in moulds']],
+    ['how waste paper is recycled','폐지를 재활용하는 과정',['Used paper is collected','It is sorted by quality','It is mixed with water to form pulp','Ink and staples are removed','The pulp is pressed into sheets','The sheets are dried and rolled']],
+    ['how bricks are manufactured','벽돌을 만드는 과정',['Clay is dug from the ground','Lumps are broken on a metal grid','Sand and water are added','The clay is shaped in moulds','The bricks are dried for two days','The bricks are fired in a kiln','They are cooled and delivered']],
+    ['how coffee is prepared for sale','커피를 상품으로 만드는 과정',['Ripe coffee cherries are picked','The pulp is removed','The beans are washed and dried','The beans are roasted','The beans are cooled and ground','The coffee is packed and sold']],
+    ['how olive oil is produced','올리브유를 만드는 과정',['Olives are harvested','Leaves are removed and the olives are washed','The olives are crushed into a paste','The paste is mixed slowly','Oil is separated from the water','The oil is filtered and bottled']],
+    ['how drinking water is treated','수돗물을 만드는 과정',['Water is taken from a river','Large objects are removed by a screen','Chemicals are added so that dirt sticks together','The dirt sinks in a tank','The water passes through sand filters','The water is disinfected and stored']]
+  ];
+  function write21(k, r) {
+    const {_r,_p,shuffle} = r, svg = (h,w,body) => `<div style="overflow-x:auto" tabindex="0" aria-label="그림. 좁은 화면에서는 옆으로 밀어서 보세요"><svg viewBox="0 0 ${w} ${h}" style="width:100%;min-width:${w-20}px;max-width:${w}px;height:auto;display:block;margin:10px auto;border-radius:12px;background:rgba(127,127,127,.06)">${body}</svg></div>`;
+    const tx = (x,y,t,o='') => `<text x="${x}" y="${y}" font-size="11" fill="currentColor" ${o}>${t}</text>`, C = ['#2563eb','#d97706','#0d9488','#9333ea'];
+    const t1 = (title,data,o) => ({id:'dyn_'+k,track:'IELTS',title:`♾ 랜덤 Task 1 ${WK21[k]} · ${title}`,minWords:150,mins:20,needCite:false,data,...o});
+    const tail = ' Summarise the information by selecting and reporting the main features, and make comparisons where relevant.';
+    if (Q21[k]) {
+      const [s,ko] = _p(E21[k]), [ask,askKo,tips,model] = Q21[k];
+      return {id:'dyn_'+k,track:'IELTS',title:`♾ 랜덤 Task 2 · ${WK21[k]}`,minWords:250,mins:40,needCite:false,prompt:s+' '+ask,ko:ko+(k === 'disc' ? '이 있다.' : '')+' '+askKo,tips,model};
+    }
+    const places = shuffle(['the UK','Germany','South Korea','Sweden','Japan','Canada','France','Spain']);
+    if (k === 'line') {
+      const [m,ko] = _p([['the percentage of people who cycled to work','자전거로 출근한 사람의 비율'],['the percentage of households with a pet','반려동물이 있는 가정의 비율'],['the percentage of adults who read a daily newspaper','매일 신문을 읽은 성인의 비율'],['the percentage of electricity produced by wind','풍력으로 만든 전기의 비율']]);
+      const cs = places.slice(0,3), y0 = _r(1995,2003), ys = [0,5,10,15,20].map(d => y0+d), ends = shuffle([_r(8,20),_r(33,45),_r(58,72)]), starts = shuffle([_r(10,22),_r(30,42),_r(52,66)]);
+      const v = cs.map((_,i) => ys.map((_,j) => j === 0 ? starts[i] : j === 4 ? ends[i] : Math.max(4,Math.min(78,Math.round(starts[i]+(ends[i]-starts[i])*j/4)+_r(-4,4)))));
+      const X = j => 52+j*92, Y = n => 206-n*2.2;
+      const body = [0,20,40,60,80].map(n => `<line x1="48" x2="424" y1="${Y(n)}" y2="${Y(n)}" stroke="currentColor" opacity=".16"/>`+tx(42,Y(n)+4,n+'%','text-anchor="end"')).join('')+ys.map((y,j) => tx(X(j),224,y,'text-anchor="middle"')).join('')+
+        cs.map((c,i) => `<polyline fill="none" stroke="${C[i]}" stroke-width="2.6" ${i ? `stroke-dasharray="${i === 1 ? '7 4' : '2 4'}"` : ''} points="${v[i].map((n,j) => X(j)+','+Y(n)).join(' ')}"/>`+v[i].map((n,j) => `<circle cx="${X(j)}" cy="${Y(n)}" r="3" fill="${C[i]}"/>`).join('')+tx(428,Y(v[i][4])+4,c+' '+v[i][4]+'%','font-weight="700"')).join('');
+      const data = cs.map((c,i) => c+': '+ys.map((y,j) => y+' '+v[i][j]+'%').join(', ')).join('; '), hi = ends.indexOf(Math.max(...ends)), lo = ends.indexOf(Math.min(...ends));
+      return t1(ko,data,{svg:svg(236,540,body),prompt:`The line graph shows ${m} in ${cs[0]}, ${cs[1]} and ${cs[2]} between ${ys[0]} and ${ys[4]}.`+tail,ko:`${ys[0]}년부터 ${ys[4]}년까지 ${ko}을 비교해 150단어 이상으로 요약하세요.`,tips:['Overview: 전체 방향과 마지막 해의 최고·최저','모든 점을 적지 말고 시작, 끝, 큰 변화만','추세 표현: rose steadily, fell sharply, remained stable'],
+        model:`Overall, ${cs[hi]} had the highest figure at the end of the period, while ${cs[lo]} had the lowest. In ${ys[0]}, the figure for ${cs[hi]} stood at ${starts[hi]}%, and it reached ${ends[hi]}% by ${ys[4]}. By contrast, ${cs[lo]} moved from ${starts[lo]}% to ${ends[lo]}% over the same twenty years.`});
+    }
+    if (k === 'pie') {
+      const [m,ko,cat] = _p([['household spending','가계 지출',['Housing','Food','Transport','Leisure']],['the use of water','물 사용',['Farming','Industry','Homes','Other']],['how students travelled to university','대학생의 통학 방법',['Bus','Bicycle','Walking','Car']],['the sources of tourist income','관광 수입의 출처',['Hotels','Restaurants','Shopping','Attractions']]]);
+      const make = () => { const a = _r(30,45), b = _r(18,28), c = _r(10,17); return shuffle([a,b,c,100-a-b-c]); }, y = _r(2000,2008), ys = [y,y+15], v = [make(),make()];
+      const arc = (cx,vals) => { let t = -Math.PI/2; return vals.map((n,i) => { const e = t+n/100*2*Math.PI, p = a => (cx+72*Math.cos(a)).toFixed(1)+' '+(108+72*Math.sin(a)).toFixed(1), d = `<path d="M${cx} 108L${p(t)}A72 72 0 ${n > 50 ? 1 : 0} 1 ${p(e)}Z" fill="${C[i]}" stroke="#fff" stroke-width="1.5"/>`, mid = (t+e)/2; t = e; return d+`<text x="${(cx+46*Math.cos(mid)).toFixed(1)}" y="${(112+46*Math.sin(mid)).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">${n}%</text>`; }).join(''); };
+      const body = ys.map((q,i) => tx(130+i*220,22,q,'text-anchor="middle" font-weight="700"')+arc(130+i*220,v[i])).join('')+cat.map((c,i) => `<rect x="${52+i*106}" y="202" width="11" height="11" rx="2" fill="${C[i]}"/>`+tx(68+i*106,212,c)).join('');
+      const d = cat.map((_,i) => v[1][i]-v[0][i]), up = d.indexOf(Math.max(...d)), dn = d.indexOf(Math.min(...d));
+      return t1(ko,ys.map((q,i) => q+': '+cat.map((c,j) => c+' '+v[i][j]+'%').join(', ')).join('; '),{svg:svg(226,480,body),prompt:`The pie charts compare ${m} in one country in ${ys[0]} and ${ys[1]}.`+tail,ko:`${ys[0]}년과 ${ys[1]}년의 ${ko} 비중을 비교해 150단어 이상으로 요약하세요.`,tips:['Overview: 가장 큰 항목과 가장 크게 변한 항목','비율 표현: accounted for, made up, a quarter of','연도별로 따로 설명하기보다 항목끼리 비교하기'],
+        model:`Overall, the most noticeable changes were in ${cat[up].toLowerCase()} and ${cat[dn].toLowerCase()}. The share of ${cat[up].toLowerCase()} changed from ${v[0][up]}% in ${ys[0]} to ${v[1][up]}% in ${ys[1]}, whereas ${cat[dn].toLowerCase()} moved from ${v[0][dn]}% to ${v[1][dn]}%.`});
+    }
+    if (k === 'table') {
+      const [m,ko,cols,max] = _p([['visitors to four museums (in thousands)','박물관 네 곳의 방문객 수(천 명)',['Adults','Children','Students'],420],['weekly hours spent on three activities','세 가지 활동에 쓴 주당 시간',['Work','Leisure','Housework'],44],['sales at four bookshops (in thousands of pounds)','서점 네 곳의 매출(천 파운드)',['Fiction','Textbooks','Magazines'],260]]);
+      const hrs = max === 44, rows = hrs ? places.slice(0,4) : m.includes('museums') ? ['City Museum','Science Centre','Art Gallery','Maritime Museum'] : ['Book Corner','Page One','Reading Room','Green Books'];
+      const v = rows.map(() => cols.map(() => _r(Math.round(max*.12),max))), tot = v.map(a => a.reduce((x,y) => x+y,0)), hi = tot.indexOf(Math.max(...tot)), lo = tot.indexOf(Math.min(...tot));
+      const cell = 'style="padding:8px 10px;border-bottom:1px solid rgba(127,127,127,.3);text-align:right"', html = `<div style="overflow-x:auto;margin:10px 0"><table style="border-collapse:collapse;width:100%;max-width:560px;font-size:15px"><thead><tr><th style="padding:8px 10px;text-align:left"></th>${cols.map(c => `<th ${cell}>${c}</th>`).join('')}</tr></thead><tbody>${rows.map((q,i) => `<tr><th scope="row" style="padding:8px 10px;text-align:left;border-bottom:1px solid rgba(127,127,127,.3)">${q}</th>${v[i].map(n => `<td ${cell}>${n}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+      return t1(ko,rows.map((q,i) => q+': '+cols.map((c,j) => c+' '+v[i][j]).join(', ')).join('; '),{svg:html,prompt:`The table shows ${hrs ? 'the average '+m+' by adults in four countries' : m+' in one year'}.`+tail,ko:`${ko} 자료를 비교해 150단어 이상으로 요약하세요.`,tips:['숫자를 모두 적지 말고 최고, 최저, 비슷한 것끼리 묶기','배수 표현: twice as many as, almost double','행과 열 중 비교하기 쉬운 쪽을 골라 문단 나누기'],
+        model:`Overall, ${rows[hi]} recorded the highest combined figure, while ${rows[lo]} had the lowest. In ${rows[hi]}, the figure for ${cols[0].toLowerCase()} was ${v[hi][0]}, compared with ${v[lo][0]} in ${rows[lo]}.`});
+    }
+    if (k === 'proc') {
+      const [m,ko,st] = _p(P21);
+      const html = `<ol style="list-style:none;margin:10px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px" lang="en">${st.map((q,i) => `<li style="padding:12px;border-radius:12px;border:1.5px solid rgba(37,99,235,.4);background:rgba(37,99,235,.06)"><b>${i+1}${i+1 < st.length ? ' →' : ''}</b><br>${q}</li>`).join('')}</ol>`;
+      return t1(ko,st.map((q,i) => (i+1)+'. '+q).join('; '),{svg:html,prompt:`The diagram shows ${m}. Summarise the information by selecting and reporting the main features.`,ko:`${ko}을 순서대로 150단어 이상으로 설명하세요.`,tips:['Overview: 단계 수, 시작과 끝','현재 수동태 쓰기: is collected, are washed','순서 표현: First, After that, Once this is complete, Finally'],
+        model:`Overall, the process has ${st.length} stages. It begins when ${st[0][0].toLowerCase()+st[0].slice(1)}, and it ends when ${st[st.length-1][0].toLowerCase()+st[st.length-1].slice(1)}. After the first stage, ${st[1][0].toLowerCase()+st[1].slice(1)}. Following this, ${st[2][0].toLowerCase()+st[2].slice(1)}.`});
+    }
+    // map
+    const [m,ko,before] = _p([['a village','마을',['Farmland','Forest','Shops','School','Houses','Fishing port']],['a university campus','대학 캠퍼스',['Car park','Garden','Library','Cafe','Old hall','Sports field']],['a seaside town','바닷가 마을',['Beach huts','Market','Hotel','Farmland','Houses','Harbour']]]);
+    const add = shuffle(['Apartments','Supermarket','Cycle path','Bus station','Health centre','Playground','Solar farm','Museum']), pos = shuffle([0,1,2,3,4,5]), chg = pos.slice(0,3), after = before.map((q,i) => chg.includes(i) ? add[chg.indexOf(i)] : q), y = _r(1990,2004), ys = [y,y+20];
+    const panel = (ox,L,yr) => tx(ox+125,18,yr,'text-anchor="middle" font-weight="700"')+`<rect x="${ox}" y="26" width="250" height="196" rx="10" fill="none" stroke="currentColor" opacity=".35"/><rect x="${ox}" y="114" width="250" height="16" fill="#94a3b8" opacity=".55"/>`+tx(ox+8,126,'Main road','font-style="italic"')+
+      L.map((q,i) => { const x = ox+8+(i%3)*80, yy = i < 3 ? 38 : 142; return `<rect x="${x}" y="${yy}" width="74" height="64" rx="8" fill="${C[0]}" fill-opacity="${L === after && chg.includes(i) ? '.28' : '.08'}" stroke="currentColor" stroke-opacity=".4"/>`+q.split(' ').map((w,j,a) => tx(x+37,yy+37+(j-(a.length-1)/2)*14,w,'text-anchor="middle"')).join(''); }).join('');
+    const nw = q => (/s$/.test(q) ? 'new ' : 'a new ')+q.toLowerCase();
+    const ch = chg.map(i => before[i]+' became '+after[i]).join('; ');
+    return t1(ko,`${ys[0]}: ${before.join(', ')}. ${ys[1]}: ${after.join(', ')}. Changes: ${ch}`,{svg:svg(232,540,panel(8,before,ys[0])+panel(282,after,ys[1])),prompt:`The maps show the changes made to ${m} between ${ys[0]} and ${ys[1]}.`+tail,ko:`${ys[0]}년과 ${ys[1]}년의 ${ko} 지도를 비교해 150단어 이상으로 요약하세요.`,tips:['Overview: 가장 큰 변화와 그대로 남은 것','변화 표현: was replaced by, was converted into, remained unchanged','위치 표현: to the north of the main road, next to'],
+      model:`Overall, the area was partly redeveloped over the twenty-year period, although several features remained unchanged. The site of the ${before[chg[0]].toLowerCase()} is now occupied by ${nw(after[chg[0]])}, and ${nw(after[chg[1]])} can be seen where the ${before[chg[1]].toLowerCase()} used to be. By contrast, there was no change to the ${before[pos[3]].toLowerCase()}.`});
+  }
   function genDynamicWriting(kind, seed, version = 2) {
     if (seed == null) return writing18(kind).q;
     const rnd = () => seed == null ? Math.random() : ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
@@ -25810,6 +26014,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       }
       return a;
     };
+    if (!['dyn_bar','dyn_essay'].includes(kind) && WK21[kind.slice(4)]) return write21(kind.slice(4),{_r,_p,shuffle});
     if (kind === 'dyn_bar') {
       const cs = shuffle(['UK', 'Germany', 'Korea', 'Sweden', 'Japan', 'Canada', 'France', 'Spain']).slice(0, 4);
       const y1 = _r(2012, 2016), y2 = y1 + 10;
@@ -26613,7 +26818,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     const p = pList[0];
     const wPrompt = (isEapFull || isEapHalf || kind === 'eapmock' || isEapWs)
       ? (Math.random() < 0.5 ? WRITING_PROMPTS.find(x => x.id === 'eap_peel') : genDynamicWriting('dyn_essay'))
-      : _p([WRITING_PROMPTS[0], WRITING_PROMPTS[1], WRITING_PROMPTS[3], WRITING_PROMPTS[4], WRITING_PROMPTS[5], genDynamicWriting('dyn_bar')]);
+      : _p([WRITING_PROMPTS[0], WRITING_PROMPTS[1], WRITING_PROMPTS[3], WRITING_PROMPTS[4], WRITING_PROMPTS[5], genDynamicWriting('dyn_'+_p(T1K21)), genDynamicWriting('dyn_'+_p(T2K21)), genDynamicWriting('dyn_'+_p(T2K21))]);
     const spItem = Math.random() < 0.6 ? genDynamicCueCard() : _p(SPEAK_BANK.p2);
     const lItems = [genListenItem(), genListenItem()];
     const lecs = [genDynamicLecture(), shuffle(EAP_LECTURES)[0]];
@@ -26908,10 +27113,10 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       return ['EAP 드릴을 풀던 중이에요', '지금 나가면 지금까지 풀던 문제는 저장되지 않아요.', '그래도 정말 나갈까요?', '나갈게요'];
     }
     if (curMode === 'read') {
-      const p = READING_PASSAGES.find(x => x.id === ST.readId) || READING_PASSAGES[0];
+      const p = (ST.readId === 'dyn' && dynRead) || READING_PASSAGES.find(x => x.id === ST.readId) || READING_PASSAGES[0], total = readQs21(p).length;
       const cnt = Object.keys(readAns[p.id] || {}).length;
-      if (cnt > 0 && cnt < p.qs.length) {
-        return ['IELTS Reading을 풀던 중이에요', `지금 나가면 여기까지 풀던 문제(${cnt}/${p.qs.length})는 저장되지 않아요.`, '그래도 정말 나갈까요?', '나갈게요'];
+      if (cnt > 0 && cnt < total) {
+        return ['IELTS Reading을 풀던 중이에요', `지금 나가면 여기까지 풀던 문제(${cnt}/${total})는 저장되지 않아요.`, '그래도 정말 나갈까요?', '나갈게요'];
       }
     }
     if (curMode === 'wrong' && wrongSes && reviewQueue().length && (wrongSes.i > 0 || wrongSes.pick >= 0)) {
@@ -27513,16 +27718,18 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       </div>` : ''}
 
       ${showIelts ? `<div class="gap">
-        <div class="hd2"><h2>IELTS Reading 실전 (${READING_PASSAGES.length}지문 + 무제한 랜덤)</h2><span class="sm mu">CEFR 수준 맞춤 · T/F/NG · 정답 근거 하이라이트</span></div>
+        <div class="hd2"><h2>IELTS Reading 실전 (${READING_PASSAGES.length}지문 + 무제한 랜덤)</h2><span class="sm mu">CEFR 수준 맞춤 · 10가지 유형 · 정답 근거 하이라이트</span></div>
+        <div class="eng-card gap"><h3>유형 골라 연습하기</h3><p class="sm mu">고른 유형만 한 지문에서 4~5문제 나와요. 새 지문은 숫자와 주제가 바뀌고 글의 뼈대는 비슷해요.</p>
+          <div class="eng-actions eng-cols-4">${Object.entries(RT21).map(([k,x]) => `<button type="button" class="b s" data-a="eng" data-v="read:dyn:${k}">${x[1]}<br><span class="sm" lang="en">${x[0]}</span></button>`).join('')}</div></div>
         <div class="eng-grid">
           <div class="eng-card" style="border-color:rgba(37,99,235,.45)">
             <div class="hd2"><span class="eng-tag ielts">♾ 무제한 랜덤</span><span class="sm mu">매번 새 지문·수치</span></div>
             <h3>문제 외우기 방지 · 무한 새 지문</h3>
-            <p class="sm mu">누를 때마다 8개 학술 분야·국가·수치·문제가 새로 조합돼 절대 겹치지 않아요</p>
+            <p class="sm mu">10가지 유형이 한 문제씩 나와요. 학술 분야 8개와 국가, 수치가 새로 조합돼요</p>
             <button type="button" class="b p" data-a="eng" data-v="read:dyn">♾ 새 지문 즉시 생성</button>
           </div>
           ${(() => { const cf = cefrProfile(); return READING_PASSAGES.map(p => { const rec = (p.cefr || '').includes(cf.code); return `<div class="eng-card">
-            <div class="hd2"><span class="eng-tag ielts">${esc(p.cefr || 'B2')}</span><span class="sm mu">${rec ? '★ 내 수준 추천 · ' : ''}${p.qs.length}문제</span></div>
+            <div class="hd2"><span class="eng-tag ielts">${esc(p.cefr || 'B2')}</span><span class="sm mu">${rec ? '★ 내 수준 추천 · ' : ''}${readQs21(p).length}문제</span></div>
             <h3 lang="en">${esc(p.title)}</h3>
             <p class="sm mu">${esc(p.level)}</p>
             <button type="button" class="b p" data-a="eng" data-v="read:${p.id}">지문 풀기</button>
@@ -27549,7 +27756,11 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       </div>
 
       <div class="gap">
-        <div class="hd2"><h2>Writing 실전 + 4영역 루브릭 자동 진단</h2><span class="sm mu">막대·파이·표·프로세스 4종 + 무제한 랜덤 생성</span></div>
+        <div class="hd2"><h2>Writing 실전 + 4영역 루브릭 자동 진단</h2><span class="sm mu">Task 1 여섯 가지 · Task 2 다섯 가지</span></div>
+        ${showIelts ? `<div class="eng-card gap"><h3>유형 골라 새 문제 받기</h3><p class="sm"><b>Task 1</b> <span class="mu">그림 설명 · 150단어</span></p>
+          <div class="eng-actions eng-cols-3">${T1K21.map(k => `<button type="button" class="b s" data-a="eng" data-v="write:dyn_${k}">${WK21[k]}</button>`).join('')}</div>
+          <p class="sm"><b>Task 2</b> <span class="mu">에세이 · 250단어</span></p>
+          <div class="eng-actions eng-cols-3">${T2K21.map(k => `<button type="button" class="b s" data-a="eng" data-v="write:dyn_${k}">${WK21[k]}</button>`).join('')}</div></div>` : ''}
         <div class="eng-grid">
           <div class="eng-card" style="border-color:rgba(37,99,235,.45)">
             <div class="hd2"><span class="eng-tag ielts">♾ 무제한 랜덤</span><span class="sm mu">실시간 SVG 차트</span></div>
@@ -27559,7 +27770,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
           </div>
           ${Object.keys(ST.drafts).filter(k => generatedId.test(k) && ST.drafts[k].trim())
             .sort((a,b) => (ST.draftTimes?.[b] || 0) - (ST.draftTimes?.[a] || 0))
-            .map(k => `<button type="button" class="b s" data-a="eng" data-v="write:${k}">${k.startsWith('dyn_bar') ? '차트' : '에세이'} 이어쓰기 · ${esc(ST.drafts[k].slice(0,32))}</button>`).join('')}
+            .map(k => `<button type="button" class="b s" data-a="eng" data-v="write:${k}">${WK21[generatedId.exec(k)[1]]} 이어쓰기 · ${esc(ST.drafts[k].slice(0,32))}</button>`).join('')}
           ${WRITING_PROMPTS.filter(w => tr === 'all' || w.track.toLowerCase() === tr).map(w => {
             const wc = writingWords(ST.drafts[w.id]).length;
             return `<div class="eng-card">
@@ -27624,13 +27835,13 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     }
     const ans = readAns[p.id] || {};
     const answered = Object.keys(ans).length;
-    const rightCnt = p.qs.filter((q, i) => ans[i] === q.a).length;
+    const qs = readQs21(p), rightCnt = qs.filter((q, i) => readRight21(q,ans[i])).length;
     return `<section class="w gap eng-wrap">
       <div class="hd2">
         <button type="button" class="b s" data-a="enghome">← 영어 홈</button>
         <div class="row" style="gap:6px;align-items:center">
-          <span class="sm mu">${answered}/${p.qs.length} 풀음${answered ? ` (맞힘 ${rightCnt})` : ''}</span>
-          <button type="button" class="b s p" data-a="eng" data-v="read:dyn">♾ 완전 새 지문</button>
+          <span class="sm mu">${answered}/${qs.length} 풀음${answered ? ` (맞힘 ${rightCnt})` : ''}</span>
+          <button type="button" class="b s p" data-a="eng" data-v="read:dyn:${p === dynRead ? readFocus21 : 'mix'}">♾ 완전 새 지문</button>
         </div>
       </div>
       <div class="eng-read-layout">
@@ -27640,21 +27851,19 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
           ${p.paras.map(pr => `<p lang="en"><b class="eng-plbl">${pr.lbl}</b> ${pr.sents.map(s => `<span class="${readEv === s.id ? 'eng-ev' : ''}">${esc(s.t)}</span>`).join(' ')}</p>`).join('')}
         </article>
         <div class="gap">
-          ${p.qs.map((q, qi) => {
-            const picked = ans[qi];
-            const done = picked !== undefined;
-            const ok = done && picked === q.a;
+          ${qs.map((q, qi) => {
+            const picked = ans[qi], done = picked !== undefined, ok = done && readRight21(q,picked), rk = p.id+':'+qi;
             return `<div class="eng-card gap" style="gap:10px">
               <div class="hd2"><span class="eng-tag ielts">Q${qi + 1} · ${q.type}</span>${done ? `<button type="button" class="b s" data-a="eng" data-v="rev:${q.ev}">근거 문장 보기</button>` : ''}</div>
               <p class="qq" style="font-size:16.5px" lang="en">${esc(q.q)}</p>
               <p class="sm mu">${esc(q.ko)}</p>
-              <div class="opt">
-                ${q.opts.map((o, oi) => `<button type="button" data-a="eng" data-v="rpick:${p.id}:${qi}:${oi}" lang="en"${done ? ' disabled' : ''} class="${done ? (oi === q.a ? 'r' : picked === oi ? 'x' : '') : ''}">${esc(o)}</button>`).join('')}
-              </div>
-              ${done ? `<div class="ans ${ok ? 'r' : 'x'}"><p><b>${ok ? '정답이에요!' : `정답: ${esc(q.opts[q.a])}`}</b></p><p>${q.why}</p></div>` : ''}
+              ${q.typed ? `<div class="row"><input id="eng-rf-${qi}" data-rf="${esc(rk)}" type="text" lang="en" aria-label="Q${qi + 1} 답" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" maxlength="60" value="${esc(done ? picked.v : readDraft21[rk] || '')}" ${done ? 'disabled' : ''} style="flex:1 1 180px;min-width:0">${done ? '' : `<button type="button" class="b p" data-a="eng" data-v="rfill:${rk}">확인</button>`}</div>` : `<div class="opt">
+                ${q.opts.map((o, oi) => `<button type="button" data-a="eng" data-v="rpick:${rk}:${oi}" lang="en"${done ? ' disabled' : ''} class="${done ? (oi === q.a ? 'r' : picked === oi ? 'x' : '') : ''}">${esc(o)}</button>`).join('')}
+              </div>`}
+              ${done ? `<div class="ans ${ok ? 'r' : 'x'}"><p><b>${ok ? '정답이에요!' : `정답: ${esc(q.opts[q.a])}`}</b></p><p>${esc(q.why)}</p></div>` : ''}
             </div>`;
           }).join('')}
-          ${answered === p.qs.length ? `<div class="row"><button type="button" class="b" data-a="eng" data-v="rreset:${p.id}">이 지문 다시 풀기</button><button type="button" class="b p" data-a="eng" data-v="home">다른 지문 고르기</button></div>` : ''}
+          ${answered === qs.length ? `<div class="row"><button type="button" class="b" data-a="eng" data-v="rreset:${p.id}">이 지문 다시 풀기</button><button type="button" class="b p" data-a="eng" data-v="home">다른 지문 고르기</button></div>` : ''}
         </div>
       </div>
     </section>`;
@@ -28746,7 +28955,9 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     saveSt();
   }
   document.addEventListener('keydown', e => {
-    if (e.key !== 'Enter' || e.isComposing || e.repeat || e.target?.id !== 'eng-in20') return;
+    if (e.key !== 'Enter' || e.isComposing || e.repeat) return;
+    if (e.target?.dataset?.rf) { e.preventDefault(); e.target.parentElement.querySelector('button')?.click(); return; }
+    if (e.target?.id !== 'eng-in20') return;
     e.preventDefault(); document.querySelector('[data-v="check20"]')?.click();
   });
   let starter18 = null;
@@ -28920,16 +29131,30 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       }
       renderFn(); scrollTo(0, 0); return;
     }
-    if (cmd === 'read') { stopTimer(); setMode('read'); ST.readId = parts[1] || 'vf'; if (ST.readId === 'dyn') { if (dynRead) delete readAns[dynRead.id]; dynRead = genDynamicReading(); readAns[dynRead.id] = {}; } readEv = null; saveSt(); renderFn(); scrollTo(0, 0); return; }
+    if (cmd === 'read') { stopTimer(); setMode('read'); ST.readId = parts[1] || 'vf'; if (ST.readId === 'dyn') { if (dynRead) delete readAns[dynRead.id]; readFocus21 = RT21[parts[2]] ? parts[2] : 'mix'; dynRead = genDynamicReading(undefined, readFocus21); readAns[dynRead.id] = {}; } readEv = null; saveSt(); renderFn(); scrollTo(0, 0); return; }
+    if (cmd === 'rfill') {
+      const pid = parts[1], qi = +parts[2], p = (dynRead && dynRead.id === pid) ? dynRead : READING_PASSAGES.find(x => x.id === pid), q = p && readQs21(p)[qi];
+      readAns[pid] = readAns[pid] || {};
+      if (!q?.typed || readAns[pid][qi] !== undefined) return;
+      const v = String(document.getElementById('eng-rf-'+qi)?.value || '').trim(), n = readNorm21(v);
+      if (!n) { window.toast?.('답을 먼저 써 주세요.'); return; }
+      const ok = q.ans.some(x => readNorm21(x) === n);
+      readAns[pid][qi] = {v,ok}; delete readDraft21[pid+':'+qi]; readEv = q.ev; markDaily('q2');
+      ST.solved++; if (ok) ST.right++;
+      else addWrong({ key: 'rd:' + pid + ':' + qi, cat: 'IELTS Reading', q: esc(q.q), ko: q.ko, opts: shuffle(q.opts.map((t, i) => ({ t, r: i === 0 }))), why: esc(q.why) });
+      saveSt();
+      const y = window.scrollY; renderFn(); window.scrollTo(0, y); return;
+    }
     if (cmd === 'rpick') {
       const pid = parts[1], qi = +parts[2], oi = +parts[3];
       const p = (dynRead && dynRead.id === pid) ? dynRead : READING_PASSAGES.find(x => x.id === pid); if (!p) return;
       readAns[pid] = readAns[pid] || {};
       if (readAns[pid][qi] !== undefined) return;
       readAns[pid][qi] = oi;
-      readEv = p.qs[qi].ev; markDaily('q2');
-      ST.solved++; if (oi === p.qs[qi].a) ST.right++;
-      else { const rq = p.qs[qi]; addWrong({ key: 'rd:' + pid + ':' + qi, cat: 'IELTS Reading', q: rq.q, ko: rq.ko, opts: rq.opts.map((t, i) => ({ t, r: i === rq.a })), why: rq.why }); }
+      const rq = readQs21(p)[qi];
+      readEv = rq.ev; markDaily('q2');
+      ST.solved++; if (oi === rq.a) ST.right++;
+      else addWrong({ key: 'rd:' + pid + ':' + qi, cat: 'IELTS Reading', q: rq.q, ko: rq.ko, opts: rq.opts.map((t, i) => ({ t, r: i === rq.a })), why: rq.why });
       saveSt();
       const y = window.scrollY; renderFn(); window.scrollTo(0, y); return;
     }
@@ -28954,7 +29179,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (cmd === 'write') {
       stopTimer();
       setMode('write'); ST.writeId = parts[1] || 'ielts_t1';
-      if (['dyn_bar','dyn_essay'].includes(ST.writeId)) {
+      if (/^dyn_[a-z]+$/.test(ST.writeId) && WK21[ST.writeId.slice(4)]) {
         ST.writeId += '_v2_' + Date.now() + '_' + writing18(ST.writeId).seed;
       }
       const w = writingPrompt();
@@ -29001,7 +29226,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       writeAi = { loading: true, err: '', data: null, id: w.id };
       renderFn();
       const reqId = w.id, pendingGrade = writeAi;
-      requestAiGrade({ track: w.track, prompt: w.prompt, title: w.title, minWords: w.minWords, essay: essayText }).then(res => {
+      requestAiGrade({ track: w.track, prompt: w.prompt + (w.data ? ' [Chart data] ' + w.data : ''), title: w.title, minWords: w.minWords, essay: essayText }).then(res => {
         if (writeAi !== pendingGrade || ST.writeId !== reqId || ST.drafts[reqId] !== essayText) return;
         writeAi = res.ok ? { loading: false, err: '', data: res.data, id: reqId } : { loading: false, err: res.err, data: null, id: reqId };
         if (ST.mode === 'write') renderFn();
@@ -29016,7 +29241,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       mockAi = { loading: true, err: '', data: null };
       renderFn();
       const refMock = fullMock;
-      requestAiGrade({ track: wp.track, prompt: wp.prompt, title: wp.title, minWords: wp.minWords, essay: essayText }).then(res => {
+      requestAiGrade({ track: wp.track, prompt: wp.prompt + (wp.data ? ' [Chart data] ' + wp.data : ''), title: wp.title, minWords: wp.minWords, essay: essayText }).then(res => {
         if (fullMock !== refMock || !fullMock?.end) return;
         mockAi = res.ok ? { loading: false, err: '', data: res.data } : { loading: false, err: res.err, data: null };
         renderFn();

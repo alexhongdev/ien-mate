@@ -4499,6 +4499,7 @@ document.addEventListener('visibilitychange', () => { btR = 0; btH = 0; });
    새 공부(k가 바뀜)를 시작하면 25분부터 센다. 하던 것을 이어 하면 이어서 센다. 짧은 단원을 여러 개 이어 해도 쉴 수 있게, w가 25분을 넘은 채로 하나를 끝내면 그때 쉰다 */
 const PMW = 1500, PMB = 300, PML = 900, PMI = 6e5; let pm = { d: '', g: 0, w: 0, k: '', n: 0, c: 0, t: 0, bs: 0, bu: 0 }, pmA = null;
 try { pm = { ...pm, ...JSON.parse(localStorage.getItem(DEV_PO) || '{}') }; } catch (e) {}
+if (devOn && pm.bs && pm.bu <= Date.now()) pm = { ...pm, bs: 0, bu: 0, unit: 0, shortUnit: 0, ntSent: 0 };
 const poOn = () => !!S.lk || !!ses && ses.k !== 'place', poKeep = () => { try { localStorage.setItem(DEV_PO, JSON.stringify(pm)); } catch (e) {} };
 const poDay = () => { if (pm.d !== day()) { pm.d = day(); pm.n = pm.c = 0; } };
 const poSet = () => { const k = ses ? ses.step === 'end' ? 'end' : ses.k + ':' + (ses.u || ses.s || '') : S.lk && view !== 'lkhome' ? view : ''; if (k && k !== pm.k) { pm.k = k; pm.g = 0; } };
@@ -4576,6 +4577,11 @@ const PACT2 = {
 };
 // 만든 사람: 첫 설정 화면과 오늘 화면의 맨 위, 모든 화면의 아래(index.html)에 보인다
 const BYL = '<p class="byl"><img src="icon.svg" alt="" width="46" height="46"><span>IEN 32기 학생들을 위한 비공식 공부 어플입니다.<br><b>제작자: IEN 32기 홍준영</b></span></p>';
+// IEN_SAFE21_V1: 새 DEV는 지난 DEV의 쉬는 시간, 25분 타이머, 잠금을 이어받지 않는다
+function devClock21() {
+  for (const k of ['ienpo-dev', 'ienlock-dev']) localStorage.removeItem(k);
+  const e = LS('oreumak-eng-dev'); if (e) LS('oreumak-eng-dev', { ...e, kanSec: 1500, kanPhase: 'study', kanSprint5: false });
+}
 let devTap = 0, devTapT = 0, devOpen = 0;
 /* === DEV_POLISH_CHICKEN === */
 document.addEventListener('click', e => {
@@ -4585,7 +4591,7 @@ document.addEventListener('click', e => {
   if (devOn) { devOpen = devOpen ? 0 : 1; render(); if (devOpen) scrollTo({ top: 0, behavior: 'smooth' }); return; }
   const pw = prompt('DEV 비밀번호를 입력하세요.');
   if (pw === null || hsh(pw.trim().toLowerCase()) !== '1991mg6') return;
-  window.ENG_MOD?.pauseKan?.(); try { const r = LS('oreumak'); LS('oreumak-dev', r && r.v ? cp(r) : cp(S)); sessionStorage.setItem('oreumak-dev-on', '1'); sessionStorage.setItem('oreumak-top', '1'); localStorage.removeItem('oreumak-dev-on'); history.scrollRestoration = 'manual'; } catch (e) {}
+  window.ENG_MOD?.pauseKan?.(); try { const r = LS('oreumak'); const d = r && r.v ? cp(r) : cp(S); d.lk = null; LS('oreumak-dev', d); devClock21(); sessionStorage.setItem('oreumak-dev-on', '1'); sessionStorage.setItem('oreumak-top', '1'); localStorage.removeItem('oreumak-dev-on'); history.scrollRestoration = 'manual'; } catch (e) {}
   document.body.classList.remove('rdy');
   scrollTo(0, 0);
   location.reload();
@@ -5486,6 +5492,27 @@ const V = {
 const clkP = (e, h) => { if (e._h !== h) { e._h = h; e.innerHTML = h; } }; // 글자가 바뀔 때만 다시 그린다
 function clock() { const e = document.getElementById('clock'); if (ses) poSet(); if (!e || !ses || ses.k === 'place') return; if (poOn() && ses.k !== 'test') { const t = ses.step === 'end' ? '' : mss(poLeft()); e.title = '쉬는 시간까지'; e.setAttribute('aria-label', '쉬는 시간까지 남은 시간'); clkP(e, t && `<small>쉬는 시간까지</small> ${t}`); return; } if (ses.k !== 'test') { const t = ses.step === 'end' ? '' : mss(Math.max(0, (Date.now() - ses.t0) / 1000)); e.title = '지난 시간'; e.setAttribute('aria-label', '지난 시간'); clkP(e, t && `<small>지난 시간</small> ${t}`); return; } const l = (ses.lim || BLOCK) * 60 - Math.floor((Date.now() - ses.t0) / 1000); if (ses.step === 'end') { e.textContent=''; return; } showTime(e, mss(l), -l*1000); }
 const navFit = () => { const nt = app.querySelector('.nav-tabs'), ac = nt?.querySelector('button[aria-current="page"]'); if (!nt || !ac) return; let t = nt.scrollLeft; if (!ac.nextElementSibling) t = nt.scrollWidth; else if (!ac.previousElementSibling) t = 0; else { const tr = nt.getBoundingClientRect(), ar = ac.getBoundingClientRect(); if (ar.right > tr.right - 2) t = nt.scrollLeft + Math.ceil(ar.right - tr.right) + 24; else if (ar.left < tr.left + 2) t = Math.max(0, nt.scrollLeft - Math.ceil(tr.left - ar.left) - 24); } nt.scrollLeft = t; try { nt.scrollTo({ left: t, behavior: 'instant' }); } catch (e) {} };
+// IEN_SAFE21_V1: 다음으로 넘어가는 단추는 모든 풀이 화면에서 맨 아래 같은 자리에 둔다
+let nxT = 0;
+const NXQ = '#nx[data-a=next],#nx[data-a=vnext],[data-a=rnext],' + ['more18', 'dnext', 'vgnext', 'aqnext', 'wrnext', 'mwnext'].map(x => `[data-v="${x}"]`).join();
+const NXW = '.opt button[data-a=pick]:not(:disabled),#num,#eng-in20:not(:disabled),' + ['pick18', 'dpick', 'vgpick', 'aqpick', 'wrpick', 'mwpick'].map(x => `[data-v^="${x}:"]:not(:disabled)`).join();
+function nxBar() {
+  const e = app.querySelector(NXQ), wait = !e && !(ses && /^(test|place|fc)$/.test(ses.k)) && !document.getElementById('eng-vgtmr') && app.querySelector(NXW);
+  document.body.classList.toggle('nxon', !!(e || wait)); if (!e && !wait) return;
+  const bar = document.createElement('div'), row = document.createElement('div'); bar.className = 'nxb'; bar.append(row);
+  ((e || wait).closest('section') || app).append(bar);
+  if (e) { const p = e.parentElement, all = [...p.children]; if (all.every(x => x.matches('button,a'))) { row.append(...all); p.remove(); } else row.append(e); }
+  else row.innerHTML = '<button type="button" class="b p" disabled>답하면 넘어갈 수 있어요</button>';
+  nxT = performance.now();
+  if (e) { const a = [...app.querySelectorAll('[role=status]')].filter(x => x.closest('.study,.eng-card')).pop(); if (a && a.getBoundingClientRect().top > innerHeight - 130) a.scrollIntoView({ block: 'end' }); }
+}
+// 두 번 눌러서 다음 화면의 단추까지 눌리지 않게 한다
+app.addEventListener('click', e => { if (e.detail && e.target.closest?.('.nxb') && performance.now() - nxT < 300) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+// 짧은 알림. 잠깐 보였다가 저절로 사라진다
+window.toast = t => {
+  let e = document.getElementById('toast21'); if (!e) { e = document.createElement('div'); e.id = 'toast21'; e.setAttribute('role', 'status'); document.body.append(e); }
+  e.textContent = t; e.className = 'on'; clearTimeout(window.toast.t); window.toast.t = setTimeout(() => { e.className = ''; }, 3600);
+};
 function render() {
   const _nsl = app.querySelector('.nav-tabs')?.scrollLeft || 0;
   if (!S.cfg) view = 'setup'; if (S.tm) swStop();
@@ -5517,6 +5544,7 @@ function render() {
     const h = `<button class="b s" data-a="fopen" data-v="${ses.u}">공식</button>`, b = app.querySelector('.study [data-a=ptab]'); if (b) { b.parentElement.classList.add('row'); b.insertAdjacentHTML('afterend', h); } else app.querySelector('.study')?.insertAdjacentHTML('afterbegin', `<div>${h}</div>`); }
   { const _nt = app.querySelector('.nav-tabs'); if (_nt && _nsl) _nt.scrollLeft = _nsl; navFit(); }
   fbFoot(); tpInit(); penMount(); clock(); updateExamClock(); mtStack(app); queueMicrotask(() => { mtStack(app); navFit(); }); requestAnimationFrame(() => { mtStack(app); navFit(); }); setTimeout(navFit, 60); setTimeout(navFit, 200);
+  nxBar();
   const a = document.getElementById('ans') || (ses && document.getElementById('nx')); if (a) a.focus({ preventScroll: true });
 }
 // 탭에 없는 화면은 어느 탭에서 왔는지 기억했다가 왼쪽 위의 뒤로 단추로 돌아간다
