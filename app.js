@@ -6049,7 +6049,7 @@ const ACT = {
   plgo: v => plStart(v || 'mid'),
   plretry() { ses = { k: 'place', step: 'intro', qs: [], i: 0, t0: Date.now() }; render(); scrollTo(0, 0); },
   eng: v => window.ENG_MOD && window.ENG_MOD.act(v, render),
-  enghome: () => { if (window.ENG_MOD) { window.ENG_MOD.resetActive(); render(); scrollTo(0, 0); } },
+  enghome: () => { if (window.ENG_MOD) { const y = window.ENG_MOD.goHome47(); render(); scrollTo(0, y); } }, // IEN_SAFE47_V1
   enggoal: () => { view = 'eng'; if (window.ENG_MOD) window.ENG_MOD.act('goal', render); else render(); },
   engmxback: () => { if (window.ENG_MOD) window.ENG_MOD.resetActive(); view = 'mx'; render(); scrollTo(0, 0); },
   base() { S.cfg.base = S.cfg.base ? 0 : 1; lapB('mb'); replan(); save(); if (view === 'units') go('today'); else render(); },
