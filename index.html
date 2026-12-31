@@ -1007,6 +1007,12 @@ body.nxon{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 #toast21{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translate(-50%,12px);z-index:40;width:max-content;max-width:min(92vw,440px);padding:12px 18px;border-radius:14px;background:#152344;color:#fff;border:1px solid rgba(255,255,255,.2);box-shadow:0 8px 24px rgba(0,0,0,.28);font-size:15px;line-height:1.5;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .18s,transform .18s,visibility .18s}
 #toast21.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
 
+/* IEN_SAFE40_V1: all twelve menu tabs stay in view at every width */
+@media(min-width:901px){nav .nav-tabs{gap:0;justify-content:space-between}nav .nav-tabs button{padding:0 clamp(6px,.7vw,8px);white-space:nowrap}}
+@media(min-width:901px) and (max-width:1199px){nav .rfb span{display:none}nav .rfb{padding:0 8px}nav .nav-tabs button{padding:0 7px}.brand{margin-right:8px}}
+@media(min-width:761px) and (max-width:900px){body:has(#app>nav){padding-top:calc(var(--nt) + 94px)}body:has(#app>nav) .mxh{top:calc(var(--nt) + 94px)}body.lkd:has(#app>nav) .mxh{top:calc(var(--nt) + 150px)}nav .w{flex-wrap:wrap;gap:0;padding-top:6px}.brand{order:1;margin-right:auto;padding:4px 0 8px;font-size:19px}.brand img{width:28px;height:28px}nav .rfb{order:2}.nav-tabs{order:3;flex:1 0 100%;width:100%;border-top:1px solid rgba(255,255,255,.10)}}
+@media(min-width:600px) and (max-width:900px){nav .nav-tabs{gap:0;justify-content:space-between}nav .nav-tabs button{min-height:42px;padding:0 5px;font-size:15px;white-space:nowrap}}
+@media(max-width:599px){body:has(#app>nav){padding-top:calc(var(--nt) + 127px)}body:has(#app>nav) .mxh{top:calc(var(--nt) + 127px)}body.lkd:has(#app>nav) .mxh{top:calc(var(--nt) + 183px)}nav .nav-tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;overflow:visible}nav .nav-tabs button{min-width:0;min-height:38px;padding:0;font-size:clamp(13px,3.8vw,15px);white-space:nowrap;border-bottom-width:3px}}
 @media print {ien-focus,.nxb,#toast21 {display:none}}
 
 </style>
