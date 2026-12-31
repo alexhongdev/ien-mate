@@ -153,6 +153,7 @@ window.ENG_SYNC_PUSH = () => {
   if (devOn || S._devDemo || gone) return;
   S.rev = Math.max(Date.now(), (S.rev || 0) + 1);
   sv.bad = LS('oreumak', S) ? 0 : 1;
+  try { ntSoon(); } catch (e) {} // IEN_SAFE44_V1
   if (canCloud && !noW && dbRef) {
     clearTimeout(pushT);
     pushT = setTimeout(push, 1500);
@@ -2556,7 +2557,7 @@ const vrNote = () => {
 };
 function vrBox() {
   const o = vrO();
-  return `<div class="mock gap" id="vrb"><h2>단어 외우기 알림</h2><p>단어를 안 외운 날에는 오늘 탭에 알려 줘요. 알림을 켜면 정한 시각에 앱이 알려 주고, 이미 외운 날에는 안 보내요.</p><div class="row" role="group" aria-label="오늘 탭 알림"><button class="chip" data-a="vroff" data-v="0" aria-pressed="${!o.off}">오늘 탭에 띄우기</button><button class="chip" data-a="vroff" data-v="1" aria-pressed="${!!o.off}">안 띄우기</button></div>
+  return `<div class="mock gap" id="vrb"><h2>단어 외우기 알림</h2><p>IFY 용어나 영어 단어가 남아 있으면 오늘 탭에 알려 줘요. 알림을 켜면 정한 시각에 앱이 알려 주고, 다 외운 날에는 안 보내요.</p><div class="row" role="group" aria-label="오늘 탭 알림"><button class="chip" data-a="vroff" data-v="0" aria-pressed="${!o.off}">오늘 탭에 띄우기</button><button class="chip" data-a="vroff" data-v="1" aria-pressed="${!!o.off}">안 띄우기</button></div>
   <label class="f">알릴 시각<input id="vrt" type="time" value="${o.t}" style="max-width:180px"></label><div class="gap" style="gap:8px"><p class="sm">알릴 요일</p><div class="row" role="group" aria-label="단어를 알릴 요일" style="gap:8px">${WDO.map(i => `<button type="button" class="chip" data-a="vrd" data-v="${i}" aria-pressed="${!o.r.includes(i)}">${WD[i]}</button>`).join('')}</div></div>
   ${ntBox('words')}</div>`;
 }
@@ -4422,13 +4423,19 @@ const GACT = {
 const PU = WEB && window.IEN_PUSH || '', ntHas = WEB && !INAPP && 'serviceWorker' in navigator && 'indexedDB' in window, ntAdd = ntHas && PU && IOS && !HOME, ntCan = ntHas && !ntAdd && 'Notification' in window && (PU ? 'PushManager' in window : matchMedia('(hover: hover) and (pointer: fine)').matches);
 const ntL = () => LS('oreumak-nt') || {}, ntOn = () => !devOn && ntCan && Notification.permission === 'granted' && !!ntL().on; let ntM = '', ntT = 0, ntB = 0;
 function ntList() {
-  if (!S.cfg) return []; const L = [], n = Date.now(), T = day(), w = d => new Date(d + 'T00:00').getDay(), add = (d, t, k, h, b, u) => { const a = +new Date(d + 'T' + t); if (a > n) L.push({ a: Math.round(a / 6e4), k, t: h, b, u }); }, R = rdO(), W = vrO(), did = S.plan?.date === T && S.plan.items.length && S.plan.items.every(i => i.done);
+  if (!S.cfg) return []; let ntW = null; try { ntW = window.ENG_MOD?.wordPlan?.() || null; if (ntW && !ntW.on) ntW = null; } catch (e) {}
+  const L = [], n = Date.now(), T = day(), w = d => new Date(d + 'T00:00').getDay(), add = (d, t, k, h, b, u) => { const a = +new Date(d + 'T' + t); if (a > n) L.push({ a: Math.round(a / 6e4), k, t: h, b, u: u === 'today' ? u : 'nt-' + u }); }, // nt-: 꺼진 앱을 알림으로 열었다는 표시 
+    R = rdO(), W = vrO(), did = S.plan?.date === T && S.plan.items.length && S.plan.items.every(i => i.done);
   for (let i = 0; i < 30; i++) {
     const d = day(i), f = fmOn() && !(S.st.off && i) && (i && S.st.p ? S.st.p : S.st.c), F = f && !isRest(d, f) && d >= (S.st.e || '') && (i || (S.st.k[T] || 0) < f.n);
     if (F && !(!i && (S.lk && (S.lk.au || new Date().toTimeString().slice(0, 5) >= f.t) || lkDid(T, f.t)))) { const [h0, m0] = f.t.split(':').map(Number), at = q => { const z = h0 * 60 + m0 + q; return z < 1435 ? String(Math.floor(z / 60)).padStart(2, '0') + ':' + String(z % 60).padStart(2, '0') : ''; }, P = [['약속한 공부 시간이에요', `오늘 ${f.n}칸을 채울 시간이에요.`], ['지금이 그 시간이에요', `스스로 정한 ${f.n}칸, 시작해요.`], ['약속 시각이 됐어요', '앱을 열면 공부 화면만 열려요.'], [`${f.n}칸 할 시간이에요`, '첫 칸만 시작하면 반은 한 거예요.']], X = [['약속 시각에서 30분이 지났어요', '지금 시작해도 오늘 약속은 지킬 수 있어요.'], ['아직 기다리고 있어요', `30분 늦었어요. ${f.n}칸, 지금 시작해요.`]], c = wdOf(d) + i;
       add(d, f.t, 'promise', ...P[(c + +d.slice(8)) % P.length], 'today'); if (at(30)) add(d, at(30), 'promise', ...X[+d.slice(8) % X.length], 'today'); if (at(90)) add(d, at(90), 'promise', '오늘 약속이 아직 남았어요', `${f.n}칸을 못 채우면 내일 이유를 적어야 해요.`, 'today'); }
     if (!R.r.includes(w(d)) && !(!i && did) && !(F && f.t === R.t)) add(d, R.t, 'study', '공부할 시간이에요', '오늘 첫 칸부터 시작해요.', 'today');
-    if (W.p !== 0 && !W.r.includes(w(d)) && !(!i && S.fd === T)) { const n = i ? 0 : vrDue(), c = Math.min(fp().n, 20), P = [['단어 외울 시간이에요', fp().k === 'lap' ? '오늘 몫의 단어가 기다리고 있어요.' : `카드 ${c}장이면 돼요. 5분쯤 걸려요.`], ['오늘 단어, 아직이에요', '지금 외우면 내일 덜 까먹어요.'], ['영어 단어 한 바퀴 돌까요?', '누워서 넘기기만 해도 돼요.'], ['단어 카드가 기다려요', '딱 5장만 봐도 괜찮아요.'], ['시험지에 나올 단어예요', '뜻을 떠올려 보고 넘기세요.']]; add(d, W.t, 'words', ...(n >= 5 ? ['다시 볼 단어가 있어요', `오늘 까먹기 전에 볼 단어가 ${n}개예요.`] : P[+d.slice(8) % P.length]), 'words'); }
+    if (W.p !== 0 && !W.r.includes(w(d))) { // IEN_SAFE44_V1: IFY 용어와 영어 단어를 한 알림에. 개수는 어림수라서 카드를 넘길 때마다 서버에 알리지 않는다
+      const io = i || S.fd !== T, E = ntW, ed = E ? E.due[i] : 0, en = E ? i ? E.more : E.nw > 0 : false, about = n => n <= 10 ? `${n < 5 ? '몇 ' : '10'}개${n < 5 ? '' : ' 안쪽'}` : `약 ${Math.round(n / 10) * 10}개`, n = i ? 0 : vrDue(), P = [['단어 외울 시간이에요', fp().k === 'lap' ? '오늘 몫의 단어가 기다리고 있어요.' : `카드 ${Math.min(fp().n, 20)}장이면 돼요. 5분쯤 걸려요.`], ['오늘 단어, 아직이에요', '지금 외우면 내일 덜 까먹어요.'], ['단어 한 바퀴 돌까요?', '누워서 넘기기만 해도 돼요.'], ['단어 카드가 기다려요', '딱 5장만 봐도 괜찮아요.'], ['시험지에 나올 단어예요', '뜻을 떠올려 보고 넘기세요.']];
+      if (ed || en) add(d, W.t, 'words', ed ? '복습할 영어 단어가 있어요' : '새 영어 단어 외울 시간이에요', ed ? `${i ? '잊을 때가 된 단어가 기다려요.' : `오늘 복습할 단어가 ${about(ed)} 있어요.`}${io && n >= 5 ? ' IFY 용어도 같이 봐요.' : ' 지금 보면 오래 기억해요.'}` : '오늘 정한 새 단어를 외워 봐요. 5분이면 돼요.', 'eng');
+      else if (io) add(d, W.t, 'words', ...(n >= 5 ? ['다시 볼 단어가 있어요', `오늘 까먹기 전에 볼 단어가 ${about(n)} 있어요.`] : E ? ['IFY 용어 외울 시간이에요', '영어 단어 말고 IFY 용어 카드도 5장만 봐요.'] : P[+d.slice(8) % P.length]), 'words');
+    }
   }
   for (const id in S.wk) { const o = wkOn(id); if (o) for (const r of o.rm || [7, 3, 1, 0]) add(addD(o.due, -r), '07:00', 'work-' + id, wW(id).t, r ? `마감까지 ${r}일 남았어요.` : '오늘이 마감이에요.', 'hw');
     const k = o ? wkStep(o) : -1; if (k >= 0 && (o.rm || [1]).length && isD(o.st[k][1])) for (const r of [1, 4, 8, 15]) { const d = addD(o.st[k][1], r); if (d < o.due && !(o.rm || [7, 3, 1, 0]).some(m => addD(o.due, -m) === d)) add(d, '18:00', 'step-' + id, `${wW(id).t}, 할 일이 밀렸어요`, r === 1 ? `어제까지 하기로 한 일이에요. ‘${o.st[k][0]}’, 오늘 25분만 해 봐요.` : `아직 남은 일: ‘${o.st[k][0]}’. 앱에서 남은 날에 맞춰 다시 나눌 수 있어요.`, 'today'); } }
@@ -4447,9 +4454,9 @@ async function ntSync() { // 시각이 바뀌었을 때만 서버에 알린다. 
   clearTimeout(ntT); const on = ntOn(); if (gone || ntB || !on && !ntG()) return; ntB = 1;
   try {
     if (on && S.cfg && !S.rd?.v) { S.rd = { ...S.rd, r: rdR(), v: 1 }; save(); } // 받던 요일을 다른 기기도 알게 적어 둔다
-    const L = ntList(), G = ntG(), v = S.rev, t = L.map(x => x.a), b = JSON.stringify(L.map(x => [x.k, x.t, x.k === 'words' ? '' : x.b])); if (on) { await inPut('nt', L); await inPut('ng', G ? { ...G, u: PU } : null); } if (!PU) return;
+    const L = ntList(), G = ntG(), v = S.rev, t = L.map(x => x.a), b = JSON.stringify(L.map(x => [x.k, x.t, x.b])); if (on) { await inPut('nt', L); await inPut('ng', G ? { ...G, u: PU } : null); } if (!PU) return;
     let ep = ''; if (on) { let s = await (await navigator.serviceWorker.ready).pushManager.getSubscription(); if (!s) { if (navigator.onLine === false) return; try { s = await ntSub(); } catch (e) { LS('oreumak-nt', { on: 0 }); return; } } ep = s.endpoint; } // 휴대폰이 연결을 지웠으면 새로 만든다
-    const sig = ep.slice(-12) + (G ? G.g + hsh(b) : '') /* 단어 글의 개수는 카드를 넘길 때마다 바뀌어서 뺐다 */ + t.join(); if ((on ? ntL() : LS('oreumak-ng') || {}).sig === sig) return;
+    const sig = ep.slice(-12) + (G ? G.g + hsh(b) : '') /* 단어 개수는 어림수라 가끔만 바뀐다 */ + t.join(); if ((on ? ntL() : LS('oreumak-ng') || {}).sig === sig) return;
     const r = await ntPost(on ? '/sub' : '/plan', { ...(on ? { ep } : {}), t, ...(G ? { g: G.g, v, b: await ntEnc(G.k, L) } : {}) }); if (!r.ok) return; if (on) LS('oreumak-nt', { on: 1, ep, sig });
     if (G) { const d = (await r.json()).d || 0, was = ntD(); LS('oreumak-ng', { g: G.g, d, sig: on ? '' : sig }); if (d !== was && !ses && /^(today|goal|words|work|fm)$/.test(view)) svDraw(); }
   } catch (e) {} finally { ntB = 0; }
@@ -6283,13 +6290,18 @@ document.addEventListener('keydown', e => {
   if (!ses || document.querySelector('#lvp,#ptp,#fop') || ses.step === 'end' || !(ses.qs && ses.qs[ses.i]?.c) || e.metaKey || e.ctrlKey || !ses.open || !/^[123]$/.test(e.key)) return;
   e.preventDefault(); rate(3 - e.key); // 1 알고 있음, 2 애매함, 3 잘 모르겠음
 });
+const nt44 = v => { // IEN_SAFE44_V1: 알림에 적힌 화면을 연다. 영어 단어는 단어 화면까지 바로 간다. 시험을 보는 중이면 그대로 둔다
+  const h = String(v || '').replace(/^#?nt-/, ''); if (!S.cfg || S.lk || !TABS[h] || exHold19()) return;
+  if (h !== 'eng') { if (h !== view) lvAsk(() => go(h), () => {}); return; }
+  const f = () => { if (view !== 'eng') go('eng'); window.ENG_MOD?.act?.('w43', render); }; if (view === 'eng') f(); else lvAsk(f, () => {});
+};
 addEventListener('hashchange', () => { if (history.state && history.state.ien != null) return; const h = location.hash.slice(1) === 'ratio' ? 'goal' : location.hash.slice(1); if ((TABS[h] || h === 'report') && S.cfg && h !== view) { tag42(0, h); lvAsk(() => go(h), () => { tag42(0); arm42(); }); } });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !ses && S.cfg && S.plan?.date !== day()) render(); });
 
 // 연결이 돌아오거나 화면을 다시 열면 못 올린 기록을 올리고, 화면을 떠날 때는 기다리지 않고 바로 저장한다
 const svBack = () => { if (devOn) return; if (FBK) return void pull(); if (canCloud && !noW && S.rev > (sy() || 0)) { pushN = 0; push(); } };
 addEventListener('online', svBack); addEventListener('online', ntSoon); document.addEventListener('visibilitychange', () => { if (document.hidden) ntSync(); else ntSoon(); });
-if (ntHas) navigator.serviceWorker.addEventListener('message', e => { const v = e.data?.go; if (S.cfg && !S.lk && TABS[v] && v !== view) lvAsk(() => go(v), () => {}); }); addEventListener('pagehide', () => { mirror(1); if (!devOn && canCloud && !noW && S.rev > (sy() || 0)) { pushN = 0; push(); } });
+if (ntHas) navigator.serviceWorker.addEventListener('message', e => { const v = e.data?.go; if (/^nt-/.test(v || '')) return void nt44(v); if (S.cfg && !S.lk && TABS[v] && v !== view) lvAsk(() => go(v), () => {}); }); addEventListener('pagehide', () => { mirror(1); if (!devOn && canCloud && !noW && S.rev > (sy() || 0)) { pushN = 0; push(); } });
 document.addEventListener('visibilitychange', () => { if (devOn) return; if (document.hidden) { mirror(1); if (canCloud && !noW && S.rev > (sy() || 0)) push(); } else svBack(); });
 addEventListener('storage', e => { // 같은 브라우저의 다른 탭에서 저장했을 때
   if (devOn || !e.newValue) return;
@@ -6336,6 +6348,7 @@ const boot = async d => {
   try {
     try { const r = JSON.parse(sessionStorage.getItem('oreumak-re')); sessionStorage.removeItem('oreumak-re'); if (r && !d && Date.now() - r.t < 6e4) d = r; } catch (e) {} // 새로고침하기 전에 보던 화면으로
     useSubs(); await load(); { let tr = 0; try { if (S.mx && !sessionStorage.getItem('oreumak-mx-live')) { S.mx = null; tr = 1; } if (S.hv && !sessionStorage.getItem('oreumak-hv-live')) { S.hv = null; tr = 1; } } catch (e) {} if (tr) save(); } d = d || {};
+    const _nt = /^#nt-\w+$/.test(location.hash) ? location.hash : ''; if (_nt) try { history.replaceState(null, '', '#today'); } catch (e) {} // IEN_SAFE44_V1
     /* === BOOT_ALWAYS_TODAY_TOP === */
     const _freshBoot = !d.view;
     if (S.cfg && d.view && V[d.view]) view = d.view;
@@ -6343,7 +6356,7 @@ const boot = async d => {
     if (GRAPHS[d.gsel]) gsel = d.gsel; if (d.gi) gi = d.gi; if (d.wd) wd = Object.assign(wd, d.wd); if (S.cfg && d.ses) ses = d.ses; if (d.wr && (!d.wr.id || WR[d.wr.id])) wr = Object.assign(wr, d.wr);
     if (d.wv) wv = Object.assign(wv, d.wv);
     boot42(); if (history.state?.ien == null) tag42(0, location.hash.slice(1) || view); // IEN_SAFE42_V1
-    if (S.cfg) lkLoad(); lkRdy = 1; render();
+    if (S.cfg) lkLoad(); lkRdy = 1; render(); if (_nt) nt44(_nt);
     try { if (_freshBoot || sessionStorage.getItem('oreumak-top')) { sessionStorage.removeItem('oreumak-top'); history.scrollRestoration = 'manual'; scrollTo(0, 0); } } catch (e) {}
   } catch (e) {
     console.error('boot error:', e);

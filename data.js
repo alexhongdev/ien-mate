@@ -24556,7 +24556,8 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       return vs.sort((a,b) => score(b)-score(a))[0] || null;
     } catch (e) { return null; }
   }
-  function speakUK(text, rate, us) {
+  let told44 = false;
+  function speakUK(text, rate, us, auto) { // auto: played without a tap, so a failure is told only once
     stopAudioClean();
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return false;
     try {
@@ -24571,7 +24572,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       u.rate = rate || 0.95;
       u.pitch = 1.0;
       let heard = false;
-      const fail = () => { if (!heard && spoken21 === u) { heard = true; window.toast?.('소리가 시작되지 않았어요. 음량과 무음 모드를 확인하고 듣기를 다시 눌러 주세요.'); } };
+      const fail = () => { if (auto && told44) heard = true; if (auto) told44 = true; if (!heard && spoken21 === u) { heard = true; window.toast?.('소리가 시작되지 않았어요. 음량과 무음 모드를 확인하고 듣기를 다시 눌러 주세요.'); } };
       u.onstart = u.onend = () => { heard = true; };
       u.onerror = e => { if (!/^(canceled|interrupted)$/.test(e.error)) fail(); };
       spoken21 = u;
@@ -24993,14 +24994,14 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         kanStreak: o.kanStreak && typeof o.kanStreak === 'object' ? { days: Math.max(0, +o.kanStreak.days || 0), lastDay: String(o.kanStreak.lastDay || '') } : { days: 0, lastDay: '' },
         mockAdapt: o.mockAdapt !== false,
         vgAdapt: o.vgAdapt !== false,
-        wd43: cleanWd43(o.wd43), wdLv: /^[0-5]$/.test(o.wdLv) ? String(o.wdLv) : '', wdNew: o.wdNew && o.wdNew.d === td ? { d: td, n: Math.max(0,+o.wdNew.n || 0) } : { d: td, n: 0 },
+        wd43: cleanWd43(o.wd43), wdLv: /^[0-5]$/.test(o.wdLv) ? String(o.wdLv) : '', wdSel: /^[0-5]{1,6}$/.test(o.wdSel) ? String(o.wdSel) : '', wdOrd: /^[012]$/.test(o.wdOrd) ? String(o.wdOrd) : '0', wdSnd: o.wdSnd === '0' ? '0' : '1', wdMy: /^[0-5]$/.test(o.wdMy) ? String(o.wdMy) : '', wdHis: typeof o.wdHis === 'string' && /^[\d:;-]*$/.test(o.wdHis) ? o.wdHis.slice(0,900) : '', wdUsed: typeof o.wdUsed === 'string' ? o.wdUsed.slice(0,6000) : '', wdNew: o.wdNew && o.wdNew.d === td ? { d: td, n: Math.max(0,+o.wdNew.n || 0) } : { d: td, n: 0 },
         deck42: o.deck42 && typeof o.deck42 === 'object' ? o.deck42 : {},
         ielts: ['on','off'].includes(o.ielts) ? o.ielts : '',
         cefrMode: o.cefrMode === 'manual' ? 'manual' : 'auto',
         cefrManual: CEFR_LEVELS.includes(o.cefrManual) ? o.cefrManual : 'B2'
       };
     } catch (e) {
-      return { track: 'all', mode: curMode, drillId: 'tone', readId: 'vf', writeId: 'ielts_t1', solved: 0, right: 0, path19: cleanPath19(), voc20: {}, wd43: {}, wdLv: '', wdNew: { d: td, n: 0 }, drafts: {}, doneDrills: {}, awlOk: {}, goal: { eapCur: 'C', eapTar: 'B', ieltsCur: '5.5', ieltsTar: '6.5' }, wrong: [], mockBest: null, daily: { d: td, q1: 0, q2: 0, q3: 0 }, awlGoal: 15, awlToday: { d: td, n: 0 }, revLock: false, mockHist: [], examDate: '', myWords: [], kanGoal: 2, kanToday: { d: td, n: 0 }, kanSec: 1500, kanPhase: 'study', kanStreak: { days: 0, lastDay: '' }, mockAdapt: true, vgAdapt: true, ielts: '', cefrMode: 'auto', cefrManual: 'B2' };
+      return { track: 'all', mode: curMode, drillId: 'tone', readId: 'vf', writeId: 'ielts_t1', solved: 0, right: 0, path19: cleanPath19(), voc20: {}, wd43: {}, wdLv: '', wdSel: '', wdOrd: '0', wdSnd: '1', wdMy: '', wdHis: '', wdUsed: '', wdNew: { d: td, n: 0 }, drafts: {}, doneDrills: {}, awlOk: {}, goal: { eapCur: 'C', eapTar: 'B', ieltsCur: '5.5', ieltsTar: '6.5' }, wrong: [], mockBest: null, daily: { d: td, q1: 0, q2: 0, q3: 0 }, awlGoal: 15, awlToday: { d: td, n: 0 }, revLock: false, mockHist: [], examDate: '', myWords: [], kanGoal: 2, kanToday: { d: td, n: 0 }, kanSec: 1500, kanPhase: 'study', kanStreak: { days: 0, lastDay: '' }, mockAdapt: true, vgAdapt: true, ielts: '', cefrMode: 'auto', cefrManual: 'B2' };
     }
   }
   // IEN_SAFE19_V1. Beginner progress: {last,at,s:{stage:{p:{device:[solved,right]},h:last ten,t,done}}}
@@ -25083,7 +25084,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   }
   let ST = activeState();
   const prefs = {track:'all', awlGoal:15, kanGoal:2, revLock:false, examDate:'',
-    mockAdapt:true, vgAdapt:true, cefrMode:'auto', cefrManual:'B2', ielts:'', wdLv:''};
+    mockAdapt:true, vgAdapt:true, cefrMode:'auto', cefrManual:'B2', ielts:'', wdLv:'', wdSel:'', wdOrd:'0', wdSnd:'1', wdMy:'', wdHis:''};
   // IEN_SAFE22_V1: EAP is required, IELTS is optional. Empty means an account made before this choice, so it stays on.
   const ieltsOn = () => ST.ielts !== 'off', engLbl = () => ieltsOn() ? 'EAP · IELTS' : 'EAP';
   function setIelts(v) { ST = activeState(); ST.ielts = v === 'on' ? 'on' : 'off'; saveSt(); }
@@ -26630,7 +26631,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       const x = older.changes?.[k] || 0, y = newer.changes?.[k] || 0;
       const before = left.get(k), after = right.get(k);
       let val = x > y ? before : after;
-      if (k === 'wdLv' && x === y && !val) val = before; // an older app drops this value but keeps its time
+      if (/^wd/.test(k) && x === y && before && (!val || val === prefs[k])) val = before; // an older app drops these values but keeps their times
       if (!x && !y && (after == null || (after === prefs[k] && before != null) || (after === '?' && before != null))) val = before;
       if (x || y) changes[k] = Math.max(x,y);
       if (val == null) continue;
@@ -29524,7 +29525,7 @@ marvel,0,7y7m7K7C74625w6B3+7T7i3a eccentricity,0,6t7V7T7q6C5?3d6:7Z7f3i5j hypoth
           <div class="eng-card">
             <div class="hd2"><span class="eng-tag eap">오늘의 단어</span><span class="sm mu">복습 ${due43().length}개</span></div>
             <h3>쉬운 단어부터 외우기</h3>
-            <p class="sm mu">${start43() < 0 ? '수준을 고르거나 2분 테스트로 찾으면 바로 시작해요. 잊을 때쯤 다시 나와요.' : `${CEFR_LEVELS[start43()]}부터 · 지금까지 본 단어 ${Object.keys(ST.wd43).length.toLocaleString()}개. 잊을 때쯤 다시 나와요.`}</p>
+            <p class="sm mu">${start43() < 0 ? '레벨 테스트로 내 수준을 찾고, 그 레벨부터 외울 수 있어요. 잊을 때쯤 다시 나와요.' : `${selName44()} · 지금까지 본 단어 ${Object.keys(ST.wd43).length.toLocaleString()}개. 잊을 때쯤 다시 나와요.`}</p>
             <button type="button" class="b p" data-a="eng" data-v="w43">${start43() < 0 ? '시작하기' : '오늘의 단어 열기'}</button>
           </div>
           <div class="eng-card">
@@ -67524,39 +67525,13724 @@ zoologist|n 동물학자`;
   let list43 = null, map43 = null;
   const levels43 = () => list43 || (list43 = WD43.split('\n').map(l => l.split(' ').map(w => w.replace(/_/g,' '))));
   const level43 = w => { if (!map43) { map43 = new Map(); levels43().forEach((L,i) => L.forEach(x => map43.set(x,i))); } return map43.get(w); };
-  const means43 = w => { const k = w.toLowerCase(); if (FIX43[k]) return FIX43[k].split('|').map(x => ({p:x.slice(0,x.indexOf(' ')),k:x.slice(x.indexOf(' ')+1),d:''})); return (koAll30().get(k) || []).filter(x => x.k); };
+  /* IEN_SAFE44_V1: example sentences, English definitions, pronunciation, level test, deck choice and card schedule for the word course.
+     EX44: one sentence for each word, in the order of WD43. The word stands between two asterisks.
+       Most are from Tatoeba (tatoeba.org), CC BY 2.0 FR, chosen by word level; about 1,450 were written for this app.
+     DF44: English definitions written for this app. FX44: corrected Korean meanings with their definitions.
+     IP44: British pronunciation, from Britfone (Jose Llarena, MIT) and eSpeak NG, checked against WikiPron. LO44: loanwords left out of the level test. */
+  const EX44 = `I have *one* brother and two sisters.
+I *like* apples very much.
+We have a lot of *time*.
+Where did you *get* that bag?
+Does your *new* computer run well?
+How many *people* live in your town?
+Do you have this in *other* colours?
+This is a very *good* book.
+This is my *first* visit to London.
+I *know* what you're thinking.
+Four eyes *see* more than two.
+Guests arrived by *twos* and threes.
+She *makes* her own clothes.
+I *thought* you were smart.
+I *want* to think about it.
+You can't *go* outside.
+This is the best *way* to learn English.
+The party was held on *May* 22nd.
+I *need* some water.
+Please circle the *right* answer.
+Your hard *work* is paying off.
+This baby is half a *year* old.
+My watch loses two minutes a *day*.
+*Take* an umbrella with you.
+He's lived there all his *life*.
+Please write down what I *say*.
+Is there life on other *worlds*?
+We'll have a *great* time.
+I'm going to become the *best*.
+I want you to *love* me.
+He is a *man* of action.
+I have no *home* to live in.
+She has *long* black hair.
+*Look* at that beautiful bird!
+I can't *use* this machine.
+These products are of the *same* quality.
+The dream has *come* true.
+I have *three* cats at home.
+They were *better* than I expected.
+I *found* what I was looking for.
+You don't even try to *help* me.
+That is a very *high* mountain.
+They live in a *little* house by the sea.
+Today I turn four years *old*.
+I doubt everything, even my *own* doubts.
+Do you like to play computer *games*?
+I'm sure *things* will work out.
+*Give* me a little more time.
+They live in a rented *house*.
+This *place* is near the sea.
+Do the children go to *school*?
+*Mr.* Brown is my English teacher.
+The bank is at the *end* of the street.
+Let me *show* it to you.
+Do you have this in a *bigger* size?
+I want to *feel* important.
+I'm *sure* that he's happy.
+The two *teams* fought very hard.
+Where does your *family* live?
+He *keeps* making the same mistake.
+*Put* yourself in my place.
+I'm saving *money* for a car.
+You are *free* to talk with anyone.
+This is my *second* cup of coffee today.
+My *left* arm is asleep.
+Does she know your phone *number*?
+We live in a big *city*.
+She has a *lot* of money.
+What is your *name*?
+Don't stay up all *night*.
+The children are *playing* in the garden.
+I've seen you *doing* that.
+*Let*'s play hide and seek.
+I'm a *real* simple person.
+Your method is *different* from mine.
+She *set* the plates on the table.
+There are forty people in the *group*.
+We climbed to the *top* of the hill.
+You should not confuse *business* with personal affairs.
+Please take good *care* of yourself.
+What time do you *start* work?
+Is Sunday the first day of the *week*?
+In this *case*, you should call the police.
+A young *person* wants to see you.
+I want to *change* my hair colour.
+The bus is *full* today.
+I don't know where he *lives*.
+Clearly, this is the most important *point*.
+Don't believe everything you *read*.
+Don't say *bad* things about others.
+There are *four* people in my family.
+This question is too *hard* for me.
+That's exactly what I *mean*.
+*Tell* me about your family.
+She taught *music* for thirty years.
+*Stop* being so nice to me.
+Low temperatures turn *water* into ice.
+Do you *believe* in true love?
+I'm glad you *called* me.
+She put her *head* against his chest.
+The cap is too *small* for me.
+Do you like *white* chocolate?
+He's agreed to do the *job*.
+Lie down on your left *side*.
+I was *trying* to help.
+Draw a *line* under your name.
+Put these numbers in the right *order*.
+We had a *party* outside.
+A horse can *run* very fast.
+You must not *open* the door.
+You don't need to *thank* us.
+He is wearing *black* shoes.
+The situation changed the *following* year.
+We've seen three *wars*.
+My *car* was stolen last night.
+I wash my *face* every morning.
+The shop opens at *five* in the morning.
+What *kind* of problems do you have?
+The *story* had a happy ending.
+Do you have a *course* for beginners?
+Drinking on an empty stomach is bad for your *health*.
+I *hope* you're having fun.
+That's the most *important* reason.
+I have bad *news* for you.
+I've already read this *book*.
+What is your *earliest* memory from childhood?
+Did you find any interesting *information*?
+I sent it by *post*.
+*Thanks* for your quick reply.
+I want you to watch this *video*.
+I was *young* at the time.
+The group tried to solve *social* problems.
+The principal wants to *talk* to you.
+She cut the apple in *half*.
+The boy got his *hands* dirty.
+A walk helps to clear my *mind*.
+That's the reason he *became* angry.
+Water is important for your *body*.
+Bread and milk are good *foods*.
+Will you *guys* please stop fighting?
+You don't work in an *office*.
+I *paid* him the money last week.
+That only makes the *problem* worse.
+I know that's not *true*.
+I want to study *history*.
+Do you have a *larger* size?
+I have finished cleaning my *room*.
+I know we can *win*.
+Correct me if I'm *wrong*.
+The *girl* is lonely.
+She explained the *matter* to me.
+What a *pretty* dress!
+I *remember* everything you tell me.
+You're my only real *friend*.
+This place is *nice* and quiet.
+There are twenty students in my *class*.
+*Close* the door when you leave.
+This *idea* is actually pretty good.
+Everything was better in the *past*.
+The train is *due* at six o'clock.
+I wonder if you are truly *happy*.
+Don't *move*. I'm taking a photo.
+Don't you remember the *question*?
+Can you *wait* a bit?
+The *woman* in the red coat is my aunt.
+Can I *ask* a question?
+Maybe it's too *late*.
+You know why I *left*.
+She *saw* him break the window.
+I know how *special* you are.
+Did you *watch* the game?
+I don't know anything about the *future*.
+Could you turn off the *lights*?
+We're leaving early tomorrow *morning*.
+Art is long, life is *short*.
+How long did you *stay* at the party?
+My daughter's your *age*.
+I have no money to *buy* it.
+Everything happens for a *reason*.
+The computer's color is *red*.
+*Turn* left at the first light.
+Please *check* your answers again.
+Ice is a *form* of water.
+Your *heart* beats faster when you run.
+The *children* will be happy.
+In case of *fire*, break this window.
+It was a lot of *fun*.
+I forget your *phone* number.
+It's an *art* more than a science.
+Do you live in this *building*?
+It was pretty *easy* to do that.
+We discussed our future *plans*.
+There are *six* eggs in the box.
+He sat in *front* of me.
+I hear you have a *list*.
+I am *ready* to help you.
+Your *son* is dating my daughter.
+Go straight ahead on this *street*.
+Hard work has *brought* him success.
+What did you major in at *college*?
+Follow the *example* of your sister.
+I look forward to *meeting* you.
+Have you ever written a computer *program*?
+What *type* of music do you like?
+*March* is the third month of the year.
+The *baby* is crying for milk.
+I was afraid of my *father*.
+Let's dance to her *song*.
+I'm going to *study*.
+The *word* has several meanings.
+Now is the time for *action*.
+There are twelve *months* in a year.
+My past *self* is another person.
+The *board* of the company will meet today.
+He *cut* the bread with a knife.
+Sheep are eating grass in the *field*.
+I'm busy at the *moment*.
+The girl has no *mother*.
+The *town* grew into a city.
+The two boys *fought* over a toy.
+We're going to be *fine*.
+We *heard* him come downstairs.
+You have to pay the *price*.
+Spring has passed and *summer* starts.
+We really miss our *wives*.
+I've *missed* you a lot.
+I know that she is *beautiful*.
+What's the *date* today?
+The committee picked the *site* for the exhibition.
+You don't look very *strong*.
+I will be thirty-five in *June*.
+I will stay here for a short *period*.
+Give me back the *TV* remote.
+What time does the *club* open?
+That's only my *personal* opinion.
+Let me pay my *share*.
+Last year *April* was the warmest month.
+Such things *happen* all the time.
+I just want to *hold* her hand.
+You are a good tennis *player*.
+The sky was full of *stars*.
+I found the *test* difficult.
+Be careful. Don't *break* the glass.
+This is an important *event*.
+An *hour* has sixty minutes.
+The library is in the *middle* of the city.
+This is a *present* for you.
+I didn't expect that *result*.
+I'm *sorry* I hurt you.
+I *wish* we had more time.
+The summer vacation begins in *July*.
+I don't know the *answer* to this question.
+A *boy* is a male child.
+The new *designs* are much better than the old ones.
+*Gold* is a metal.
+Can you *guess* how old he is?
+The *king* lives in the castle.
+I need to *learn* these skills.
+I thought you'd be *alone*.
+His money is in the *bank*.
+A *church* is a place to pray.
+Be careful. The soup is *hot*.
+This *movie* has a sad ending.
+Are there many trees in the *park*?
+You have only to play a *role*.
+The date on the calendar was *September* 23, 1964.
+It's hot outside but *cool* in here.
+There are big stones on the *ground*.
+The *meeting* was called off.
+Everything's going to be *OK*.
+*Reading* is easier than writing.
+The doctor *saved* my life.
+Please *stand* in line here.
+The *blue* roses are very beautiful.
+She can *drive* a car.
+I *ate* lunch in a hurry.
+He is a very *fast* runner.
+My mother's *feeling* better.
+Which color do you prefer, blue or *green*?
+We won the *match* two to one.
+There is a *picture* on the wall.
+This *size* is too large for me.
+The first *step* is the hardest.
+He put the *key* in the lock.
+I think my *mom* knows.
+I read the book up to *page* 80 yesterday.
+There is much information to *review*.
+I like *science* fiction better.
+I'll be thirty this *October*.
+I love my *brothers* and sisters.
+Her *character* is similar to yours.
+She put the *cup* on the table.
+I play *football* every day.
+Are you going to *vote* today?
+Where were you in *August* last year?
+Last month was *November*, right?
+I love both cats and *dogs*.
+What *language* do you speak in your country?
+The project is still at an early *stage*.
+The first month of the year is *January*.
+She *adds* a lot of examples.
+Read the *article* on page two.
+I *enjoy* eating hot soup.
+Too much water can *kill* a plant.
+Don't look down on the *poor*.
+Old people have difficulty understanding modern *technology*.
+I can't remember the secret *code*.
+She *covered* the baby with a blanket.
+I made him open the *door*.
+Have you ever been to a *foreign* country?
+Wash your face and comb your *hair*.
+*Pick* a number from one to ten.
+There are *seven* days in a week.
+The *sign* says "No Parking".
+We had a *super* time at the party.
+He *walked* slowly so the child could follow.
+*December* is the last month of the year.
+Don't hide under the *bed*.
+My *daughter* is but a child.
+That's what makes this so *difficult*.
+Do you know where the *hospital* is?
+Draw a line on your *paper*.
+We use the *Internet* all the time.
+I think I've *forgotten* something.
+They didn't achieve their *goal*.
+You need to *listen* to her.
+You need more *practice* before the test.
+Her house is near the *sea*.
+*Sir*, please fill out this form.
+I *slept* very well last night.
+She put the magazine on the *table*.
+Wisdom is a treasure for *tens* of generations.
+Throw the *ball* back to me.
+How many *boxes* did you fill?
+Have you ever *built* a house?
+Can I use a credit *card*?
+It's getting *dark* little by little outside.
+I sent her a *note*.
+Give me a *piece* of paper.
+Draw a *straight* line.
+I *visit* my grandparents every weekend.
+We are going to build a *wall*.
+*February* is the second month of the year.
+There are many *cultures* on Earth.
+His father is an army *officer*.
+The *river* flooded a large area.
+*Speak* clearly so that everyone may hear you.
+Last night I *wrote* a letter.
+You *have to* work, not think.
+What's your favorite song on this *album*?
+It's very *cold* outside today.
+I get up at *eight* every morning.
+Open your mouth and close your *eyes*.
+What you said was very *funny*.
+Only *peace* can save the world.
+What did she buy at that *store*?
+He's a high school *student*.
+My favorite color is *brown*.
+Do you know the *difference*?
+It will cost you $100 to fly to the *island*.
+What's your favorite *radio* station?
+Change trains at the next *station*.
+The *focus* of today's lesson is grammar.
+This man isn't my *husband*.
+I want to eat *ice* cream.
+Do you think this is *interesting*?
+I'd like to *join* your group.
+I'll send you a *message*.
+Where's the children's *section*?
+He often *travels* to foreign countries.
+Don't *drop* that glass!
+I know it's not *fair*.
+I have three young *kids*.
+This house is not for *sale*.
+They *welcomed* us at the door.
+One *minute* has sixty seconds.
+I have to *sell* my house.
+I *agree* with some of your opinions.
+She always keeps her hair *clean*.
+How much was your new *computer*?
+She heard him sing his *favorite* song.
+I have a lot of *photos*.
+You're *spending* too much money.
+The *sun* gives light and heat.
+It snowed from Monday to *Friday*.
+The *coach* gave me some advice.
+She published two *collections* of short stories.
+This box is too *heavy* for me.
+We study many *subjects* in high school.
+The *train* got in on time.
+My *dad* is very strict.
+Is she staying at a *hotel*?
+He's *interested* in many things.
+The *judge* fined him five dollars.
+That young *lady* is a nurse.
+People will follow a good *leader*.
+You have to reply to the *letter*.
+I gave my *sister* a doll.
+There are iron *bars* on the window.
+Dates help your *brain* work better.
+Don't throw anything on the *floor*.
+Nobody is going to *hurt* you.
+We've got too many *rules*.
+His attempt to escape was *successful*.
+We *danced* to the music.
+A big *ship* needs a big sea.
+Did you have a good *weekend*?
+He will play golf next *Sunday*.
+It's been snowing *all* night.
+I play in a *band*.
+Is the *beach* near this area?
+I'm a big *fan* of this band.
+What do you *imagine* when you see that picture?
+Winter is over and *spring* has come.
+I usually *wear* jeans on Sunday.
+Let me know your new *address*.
+You may *choose* what you like.
+Dogs can't tell *colors* apart.
+It all started with a *dream*.
+I *finished* my homework before dinner.
+Better *luck* next time.
+I know that you are *rich*.
+I want something *sweet* to eat.
+I can easily *touch* my toes.
+The house remained *closed* ever since.
+You'd better see a *doctor*.
+Do you have anything hot to *drink*?
+*Fish* live in the water.
+I'm so *glad* you called.
+I *grew* up in this house.
+How do you operate this *machine*?
+Everybody wants to *sit* beside her.
+She is busy preparing for the *trip*.
+*Mrs.* Green lives next to us.
+*Carry* on with your work.
+*Smith* replied that he was sorry.
+This is a good *spot* for a picnic.
+It rained a lot that *winter*.
+The children built a tower with wooden *blocks*.
+Can you fix the *broken* radio?
+I am going to the *shop*.
+You're *sick*, aren't you?
+You must pay attention to the *teacher*.
+Yesterday was Sunday, not *Saturday*.
+Don't touch my *camera*.
+He *caught* me by the arm.
+She walked down the *hall* to her room.
+The shop closes at *nine*.
+I like *pop* music.
+How long will this cold *weather* continue?
+Reading is a good *activity*.
+I put cream in my *coffee*.
+Did you have a nice *evening*?
+I have a job *interview* tomorrow morning.
+I borrow books from the city *library*.
+I thought you'd be much *fatter*.
+Have you seen my *glasses* anywhere?
+A *mobile* library visits our village every week.
+She learned to *ride* a bicycle when she was five.
+The computer you use is *slow*.
+I stand for freedom of *speech* for everyone.
+When did you plant these *trees*?
+I had a *wonderful* time.
+Airplanes land at *airports*.
+When did you *begin* playing golf?
+The boat sank to the *bottom*.
+Lots of *famous* people come here.
+I'm not looking for a *partner*.
+We cry when we are very *sad*.
+There was a lot of *wind*.
+Don't *worry* about the past.
+I got on the wrong *bus*.
+The train has *just* left.
+Try breathing through your *mouth*.
+Are you the *owner* of this house?
+*Smart* people learn from their mistakes.
+Where did you *throw* them away?
+They began to climb the *hill*.
+Can you *push* the door open?
+The *roses* bloom in spring.
+You're sitting in my *seat*.
+Wild *animals* live in the forest.
+*Draw* with a pencil.
+You have a very good *memory*.
+She wears a gold *ring* on her finger.
+Don't you care *about* your education?
+Next *Monday* and Tuesday are holidays.
+I got a good *grade* in science.
+He appears to be strong and *healthy*.
+What kind of *stone* is this?
+Does the wall have any *windows*?
+She filled her *bag* with apples.
+We walked back to the *camp* before dark.
+The two answers are both *correct*.
+We have two *television* sets.
+That's the only way *up*.
+*Cats* are very clean animals.
+We ate *dinner* at a restaurant.
+Thank your friend for the *gift*.
+He knows this town inside *out*.
+I don't know *what* to answer.
+She gave *birth* to a healthy baby.
+They built a *bridge* across the river.
+Here is a *copy* of the letter.
+I love you, *dear* sister.
+I planted roses in the *garden*.
+I thought I was just *lucky*.
+*When* does the film start?
+I ate the red *apples*.
+I wish you a happy *birthday*.
+The woman is wearing a black *dress*.
+I've got a white *horse*.
+The *map* is on the wall.
+Health is *more* important than money.
+What time did you *wake* up this morning?
+You don't look too *busy*.
+We had a good *conversation*.
+Turn left at the next *corner*.
+A *driver* was sleeping in the car.
+The horses are on the *farm*.
+In which folder did you save the *file*?
+Birds are *flying* in the air.
+My day was full of *surprises*.
+Bring me a *dry* towel.
+I thought you'd be *excited*.
+Great thanks for a *lovely* night.
+I read a lot of *magazines*.
+Are you confident in *who* you are?
+She has long *arms* and legs.
+The game was *excellent*.
+This *medicine* has no harmful side-effects.
+He succeeded in climbing the *mountain*.
+*Sports* are good for your health.
+This *tea* is called green tea.
+Where are you going this *afternoon*?
+You look good in those *clothes*.
+He organized a summer rock *festival*.
+The top of that mountain is *flat*.
+She got *kicked* by a horse.
+Will you send it by *mail*?
+I need a good *pair* of sunglasses.
+I'll catch the next *plane*.
+The *prince* became a king that day.
+It's a *quarter* past nine.
+The sun is shining in the *sky*.
+Compared to tigers, *bears* are nice animals.
+The *boat* passed under the bridge.
+A heavy *rain* began to fall.
+I've caught a *terrible* cold.
+I'm feeling kind of *tired*.
+It was nice and *warm* inside the house.
+Who did you meet *there*?
+He's *afraid* of making mistakes.
+The *moon* shines at night.
+*Which* group do you want to join?
+He is sitting on the *chair*.
+I know you think this is too *expensive*.
+*Jump* as high as you can.
+The *survey* asked people about their eating habits.
+The *writer* is working on a new book.
+Red, *yellow*, and blue are colors.
+I have a new *email* address.
+*Exercise* is good for your health.
+Why are you touching my *girlfriend*?
+Have you ever eaten at this *restaurant*?
+Where's the nearest *shopping* mall?
+Coffee, please, with cream and *sugar*.
+How does this *drama* end?
+Please don't *feed* the animals.
+He is swimming in the *pool*.
+There's no *smoke* without fire.
+I've never *taught* anyone anything.
+No wonder he is so *angry*.
+We *discussed* the article I published.
+There's a big *hole*.
+Have a nice *holiday*.
+You make me *laugh* a lot.
+My *legs* were shaking.
+I haven't eaten *lunch* yet.
+She poured *milk* into the cup.
+Look at the mountains covered with *snow*.
+Do I look like an *actor*?
+Can you *cook* a meal?
+I know that she is *cute*.
+Mother is cooking in the *kitchen*.
+It is *quiet* here at night.
+He is in his early *twenties*.
+*How* do you spell your name?
+The balloon is *filled* with air.
+If you *smile*, I'll be happy.
+A *strange* thing happened last night.
+Yesterday a *truck* hit this wall.
+Do you have time on *Tuesday*?
+*Birds* were singing in the sky.
+How many *bowls* of rice did you eat?
+I can't eat *chicken*.
+Do you think her story is *false*?
+I don't eat *meat*.
+My *neck* hurts a little.
+That *shirt* looks good on you.
+I will be here from Monday to *Thursday*.
+I like chocolate ice *cream*.
+Would you like some *orange* juice?
+You should eat *breakfast* every day.
+The light shouldn't be so *bright*.
+Do you have today's *tickets*?
+I read this in the *newspaper*.
+Have you ever tried body *painting*?
+Please line up in a *row*.
+I'd like *some* water, please.
+I work every other day: Monday, *Wednesday* and Friday.
+Your own health is *also* important.
+Do you eat *bell* peppers?
+Don't *blow* your nose like that.
+She tried to steal my *boyfriend*.
+Be *careful* what you wish for.
+The baby started to *cry*.
+It was a one hundred *dollar* bill.
+Have you ever seen this *flag*?
+How many *guests* did you invite?
+I love the way you *kiss*.
+I'm going to help you *now*.
+Please explain this *sentence* to me.
+My mother bought two *bottles* of orange juice.
+*Cheese* is made from milk.
+Fresh *fruit* is good for you.
+This is a real popular *item*.
+Did you lie to your *parents*?
+*Pleasure* to meet you.
+Money is *tight* right now.
+My house has a small *yard*.
+We are *basketball* players.
+You have only to push the *button*.
+Words cannot *describe* the beauty.
+Don't make *excuses*. Just say sorry.
+I need my *tools* to fix it.
+Have you ever eaten *turkey*?
+Make a *circle* and hold hands.
+The *concert* lasted about three hours.
+Please clean the *dirty* floor.
+Hundreds of people work in this *factory*.
+This *noise* is driving me crazy.
+This is how we cook *rice*.
+It's fun to play *baseball*.
+I have to clean the *bathroom*.
+The game became *exciting*.
+What are you trying to *hide*?
+Out of *sight*, out of mind.
+I want to *sing* a song.
+My *bike* was stolen last night.
+Don't eat too much *cake*.
+She won first prize in a singing *contest*.
+Why do you always wear that *hat*?
+A king's daughter is a *princess*.
+You're way smarter *than* me.
+I'm *only* thinking of you.
+You've got *paint* on your shirt.
+*Pink* roses are beautiful.
+The *singer* has a beautiful voice.
+You must quit *smoking* cigarettes.
+There are many *tall* buildings downtown.
+He continued his work *after* a short break.
+He put a *cap* on his head.
+Some boys came *into* the classroom.
+Breathe through your *nose*, not your mouth.
+I ate nothing but *bread* and butter.
+He likes singing and *dancing*.
+My father is an electric *engineer*.
+He put his hands on my *shoulders*.
+I'm going to take a *shower*.
+How tall is that *tower*?
+The *wheel* began to turn.
+He's *celebrating* his name day.
+Do you like *chocolate* milk?
+Could you please *repeat* it slowly?
+This egg has a bad *smell*.
+I think we should change the *topic*.
+Do you want to learn to play *guitar*?
+Take time to eat your *meals*.
+The plane flew *over* the city.
+He bought a new pair of *pants*.
+Put the money in your *pocket*.
+Do you play *soccer* or rugby?
+I didn't have *any* problems.
+It'll be too late *then*.
+Have you ever broken a *bone*?
+She wanted to get away from *everyday* life.
+Do you have a *fishing* boat?
+I have a piano *lesson* at four.
+The dog is brown, small and *thin*.
+I have my own *bedroom* at home.
+The sky has a lot of *clouds*.
+I added some milk and *eggs*.
+How do you know how *thick* it is?
+This shirt needs to be *washed*.
+Does he have *gray* hair?
+If you're *hungry*, then eat.
+I'm not good at *math*.
+The king once lived in that *palace*.
+Which animals make the best *pets* for children?
+This is the largest *temple* that I've ever seen.
+My father's brother is my *uncle*.
+There is only one *bath* towel.
+The beach is an *ideal* place for children to play.
+She looked *back* and smiled.
+We were late *because* of you.
+The film is *boring*.
+He has to fix the *clock*.
+Could I use your *desk*?
+Why do rabbits have long *ears*?
+I often used to eat *pizza*.
+I'm a member of the *swimming* club.
+We know each other quite *well*.
+You're really a hard *worker*.
+I've finished watering the *flowers*.
+I think that *ghosts* exist.
+I'm sure you have other *skills*.
+That's the question we have to *solve*.
+You look *uglier* than usual.
+I want you to meet my *cousin*.
+Cut them with a *knife*.
+Do you know his *mum*?
+He's talking on the *telephone*.
+I ate bread and *butter* this morning.
+Which one do you like *most*?
+We've spent too *much* money.
+I thought you were a *nurse*.
+He *prays* several times a day.
+We had a short *vacation* in February.
+*Where* did you put my keys?
+We *arrived* there before noon.
+Some children are playing on the *grass*.
+I need a *pen* and paper.
+He is in his early *thirties*.
+My hobby is *collecting* old coins.
+You should've called the *cops*.
+Stand up and *introduce* yourself, please.
+How do you *spell* your name?
+I am happy to see you *here*.
+What *really* happened to them?
+You should wear a *coat*.
+*Daddy* loves to say funny things.
+What fruit *juices* do you have?
+The water goes through a plastic *tube*.
+He is a *reporter* for Time magazine.
+Soccer is more popular than *tennis*.
+He loves going to the *theater*.
+This room is *too* small for us.
+There are *twelve* months in a year.
+She cooked us a *delicious* dinner.
+Do you usually wear *glasses*?
+These books are not fit for young *readers*.
+A thousand dollars is a large *sum*.
+The accident happened the day *before* yesterday.
+I miss my *elementary* school teachers.
+He hurt his *knee* when he fell.
+Take your shoes *off* at the door.
+Don't you feel the house *shaking*?
+*Why* are you late today?
+The blue *jacket* fits me just right.
+The color is *purple* rather than pink.
+Do you *still* need my help?
+You have given me so *many*.
+I should've *never* come here.
+Did you see that small *mouse*?
+My sister has a nice *piano*.
+Can I use your *toilet*, please?
+He hit the ball with a *bat*.
+I want a pet *tiger*.
+The children are playing with *toys*.
+I don't eat *beef*.
+How much *candy* did you eat?
+We gave a party in *celebration* of his 70th birthday.
+He's in his late *fifties*.
+The *jet* plane had 500 passengers on board.
+Are you coming *down*?
+The *opera* starts at seven.
+He came in *through* the window.
+The leaves fall in *autumn*.
+*Breathe* deeply through your mouth.
+Are you sure you're *all right*?
+A *lion* is an animal.
+To tell the truth, I felt *lonely*.
+Who was this *poem* written by?
+He is a *rude* person.
+My *grandfather* was a farmer.
+Keeping a diary is a good *habit*.
+I'm not trying to be *lazy*.
+What size *shoes* do you wear?
+I know you're a *spy*.
+She painted the door with a wide *brush*.
+Frogs are afraid of *snakes*.
+We have very *strict* rules here.
+Thank you for the helpful *suggestion*.
+Children like *climbing* trees.
+The dog was *digging* a hole.
+I had a very high *fever*.
+Do you think I'm *handsome*?
+A *leaf* is falling.
+She is more wise than *clever*.
+Please put the *dishes* on the table.
+I consider him a great *scientist*.
+He went to sea to *swim*.
+*Something*'s not right here.
+He started his job in his early *forties*.
+Water *pollution* is another problem.
+We grow grapes, *corn* and fruit trees.
+What does that *poster* mean?
+*Sheep* provide us with wool.
+Take a *taxi* to the hotel.
+We *both* have the same problem.
+I am at home *every* evening.
+Don't throw *garbage* away here.
+Everyone *around* the area works hard.
+Leave more space *between* the lines.
+We are going to the *cinema*.
+You can sleep on the *couch*.
+Try to learn some *grammar*.
+Modern cats don't eat *rats*.
+It's *always* been that way.
+My *aunt* is my father's sister.
+I am a bit *shy*.
+The *sunshine* improved his color.
+The students are in the *classroom*.
+My grandmother was a *farmer*.
+I ate a *salad* for lunch.
+We eat *soup* with a spoon.
+Why did you buy *another* car?
+I stayed *awake* until morning.
+Leave a *blank* space.
+*Cows* provide us with good milk.
+The bus comes every *fifteen* minutes.
+My *grandmother* gets up early every morning.
+You don't need to *hurry*.
+Don't eat like a *pig*.
+Are there many animals in the *zoo*?
+The cat is *under* the table.
+I've already finished my *homework*.
+You ate my *sandwich*.
+School finishes at *eleven* on Fridays.
+I am wearing my silver *jewelry*.
+Can you play the *drums*?
+My father's mother is my *grandma*.
+We don't know our *neighbors*.
+Onions cook more quickly than *potatoes*.
+It is nice to see you *again*.
+The *bee* is an insect and it eats honey.
+I am drinking coffee at a *cafe*.
+We've known *each* other for years.
+A lot of kids wear *jeans*.
+Children like to watch *cartoons*.
+I prefer *coke* to coffee.
+The *fairy* changed the prince into a cat.
+Brush your *teeth* before going to bed.
+I filled the *bucket* with water.
+I ate a *burger*, then went to bed.
+Who has eaten all the *cookies*?
+We saw *monkeys* at the zoo.
+It was a beautiful *sunny* day.
+*Please* answer this question for me.
+She gave her *doll* a name.
+A *rabbit* has long ears.
+His house is near the *subway*.
+I bought many types of *cloth*.
+Please refer to *paragraph* ten.
+Are you looking for *someone*?
+Why didn't you run *away*?
+Which *dictionary* did you refer to?
+Can you reach the top *shelf*?
+I want to become a *musician*.
+I'll stay here *until* ten.
+*Bananas* are a kind of fruit.
+I returned the knife which I had *borrowed*.
+I am planting *beans* in my garden.
+Keep your hands off my *bicycle*.
+He has a fever and a *headache*.
+What shall I put on: trousers or a *skirt*?
+I like roses more than *lilies*.
+I have a lot of *pencils*.
+My sister is *sixteen* years old.
+I've *already* finished my work.
+Do you know *anything* about her?
+She knows *nothing* about your family.
+*Today* is a beautiful day.
+There is a time for *everything*.
+Everybody needs a *hobby*.
+Dry your face with a *towel*.
+Why don't you eat *vegetables*?
+I still don't know *yet*.
+I caught a beautiful *butterfly*.
+I go swimming *once* a week.
+People said so in the *sixties*.
+My father can fly an *airplane*.
+My *hometown* is very pretty.
+I hear that he eats *frogs*.
+I'll come back *later*.
+There are *thirteen* people in the room.
+Take an *umbrella*. It's going to rain.
+The trip takes *fourteen* hours by plane.
+He left home when he was *seventeen*.
+I think you know *everyone* here.
+Do you like *surfing*?
+I wish that we could spend more time *together*.
+*Maybe* you're right, after all.
+Is a *tomato* a fruit or a vegetable?
+I play *volleyball* a lot.
+The king was a wise *ruler*.
+Let's sing some *merry* songs.
+They moved here three years *ago*.
+Do you know his *last name*?
+I beg your *pardon*?
+You can vote when you are *eighteen*.
+How *often* does that happen?
+The girl wore a yellow *ribbon* in her hair.
+The boy tried moving the heavy *sofa*.
+We are worried about *grandpa* and grandma.
+We really like *picnics* a lot.
+My hard drive is *almost* full.
+Are you going to come *along*?
+Do you know *anyone* here?
+Who *else* did you help?
+Forty-eight *sailors* are on the ship.
+My grandfather is *seventy* years old.
+Is there a *supermarket* near your house?
+This was popular in the *eighties*.
+Put away your books and *notebooks*.
+The weather is *rainy*.
+Choose *either* one or the other.
+The teachers *greeted* the little boy.
+Everyone has the right to a *nationality*.
+Come as *soon* as you can.
+Life was better in the *nineties*.
+You made a fool of *yourself*.
+We spent the afternoon eating *grapes*.
+It's high time you had a *haircut*.
+I bought two pairs of *trousers*.
+The rabbit hid *behind* the tree.
+Don't let anyone come *near* the fire.
+Please wait *outside* the house.
+*Yogurt* is made from milk and cream.
+*Waiter*, I'd like to order.
+Sign *above* this line.
+It was very dark *inside* the room.
+The number *nineteen* bus stops here.
+The *waitress* brought us the menu.
+What time do you *usually* get up?
+The sky is becoming *cloudy*.
+Flying a *kite* can be dangerous.
+The flowers are in the *vase*.
+The *interviewer* introduces the topic of the interview.
+Do you know any *foreigners* living in your country?
+*Whose* turn is it next?
+The winter was cold and *snowy*.
+Who's eaten all the *biscuits*?
+How many *hamburgers* did you eat?
+Your work is *below* average.
+The *living room* furniture was modern in style.
+Do you want to use *mine*?
+I'm not going out *tonight*.
+She is buying books in the *bookstore*.
+Do you have time the day after *tomorrow*?
+*Hi*, how's it going?
+The time has passed very *quickly*.
+Mother is in the kitchen wearing an *apron*.
+My sister married her high school *classmate*.
+I met an old friend *yesterday*.
+*Everybody* likes polite people.
+The weather is *foggy*.
+That's my problem, not *yours*.
+He pays with a *credit card*.
+*Hello*, who is speaking?
+Can I borrow your *mobile phone*?
+*Everywhere* you look you can see children playing.
+The teacher *underlined* the importance of daily exercises.
+Do you want this *T-shirt*?
+I won't tell *anybody* else.
+I will not eat *ice cream*.
+He prepared his speech very *carefully*.
+The grandchildren visit their elderly *grandparents*.
+She walked away without saying good *bye*.
+They went to the public *swimming pool*.
+The queen stood *beside* the king.
+I think *ours* is much better.
+The *dining room* is near the kitchen.
+The class starts at nine *o'clock*.
+Our problems are nothing compared to *hers*.
+We don't even know *each other*.
+Now it's time to say *good night*.
+*Good morning*, nice to meet you.
+*Good afternoon*. Can I help you?
+We caught the *last* bus home.
+He bought a *used* car.
+I only read *part* of the report.
+The house was in a bad *state*.
+His new novel will come out *next* month.
+He left the *company* on account of personal reasons.
+I had a sudden *thought*.
+Many people do not trust the *government*.
+*Public* opinion began to change.
+We need to change the *system*.
+I can't manage without his *support*.
+Knowledge is *power*.
+Every country has its *national* flag.
+Which *country* are you from?
+This is a quiet *area* of the city.
+Everyone must obey the *law*.
+I spent the *whole* day there.
+He did the *least* work of all of us.
+*Local* shops do good business with tourists.
+The *court* ordered her to pay the fine.
+As a matter of *fact*, it is true.
+Finish the work in the *given* time.
+This book is for students at a high *level*.
+Not a *single* word did he say.
+Nobody has the right to *control* us.
+He isn't afraid of *death*.
+Busan is in the *south* of Korea.
+The boy was searching for the *lost* key.
+She is doing *research* on sleep.
+What do you know about this *university*?
+It is like the *air* we breathe.
+Move back a little *bit*.
+He *hit* the ball over the wall.
+He is old enough to *understand* it.
+We want to be *international*.
+Please speak as clearly as *possible*.
+Smoking can *cause* cancer.
+*Humans* were never meant to live forever.
+The wind is blowing from the *north*.
+The table is too *low* for me.
+*Millions* of workers lost their jobs.
+Why did you become a *police* officer?
+We made a *deal* with a new company.
+You should *report* the problem to your teacher.
+This is the *third* longest river in the world.
+Helping her was an *act* of kindness.
+Air pollution is a *major* problem.
+You sold some apples at the *market*.
+The *political* situation has changed.
+A river separates the city into east and *west*.
+You have the advantage of a good *education*.
+Most students are preparing for the *final* exams.
+She talked long of her *experiences* abroad.
+Please give me one more *chance*.
+His explanation is not *clear*.
+The *cost* of living is high in London.
+Life is a long, long *road*.
+The *force* of the wind broke the window.
+I agree with you on this *issue*.
+Someone must have left the water *running*.
+There is not enough *space* for a bed.
+The earth is made up of sea and *land*.
+I heard two *shots* in the night.
+Do you have a bank *account*?
+Is breakfast *included* in the price?
+Mark your *position* on the map.
+Keep a *record* of what you spend.
+Your problem is *similar* to mine.
+Smith is a very *common* name in England.
+Have you ever watched this *film*?
+Your advice *led* me to success.
+He is *likely* to win the game.
+He wanted to be a great *military* leader.
+You're *perfect* the way you are.
+What hours is the shopping *center* open?
+We invited ten *couples* to the party.
+A living dog is better than a *dead* lion.
+Which *online* dictionary do you use most?
+May I speak to you in *private*?
+I know that she will never *return*.
+I have a good *sense* of smell.
+What is your *view* on this problem?
+Are you a *member* of this society?
+I was given *training* in that school.
+He has no *interests*, apart from his work.
+We live in a *society*.
+My grade is above the *average*.
+Are you *certain* about that?
+The sun rises in the *east*.
+He needs proper *medical* attention at a hospital.
+Bill has a lot of *original* ideas.
+I'm pleased with their *performance*.
+You shouldn't have paid the *bill*.
+Who was the *director* of this film?
+He *provided* us with everything we needed.
+Can't you hear the *sound*?
+What is your greatest *source* of inspiration?
+What is the *value* of that house?
+I was careful to not leave any *evidence*.
+You should *follow* the doctor's advice.
+I'm here on *official* business.
+*Production* at this factory has increased by 20%.
+The birth *rate* is falling every year.
+We sat at a *round* table.
+You wouldn't believe the *stuff* people throw away.
+He *fell* down on the floor.
+He built a *model* of the ship.
+You're the only person I can *trust*.
+That store sells a wide *range* of goods.
+The company stands for free *trade*.
+I just wanted to get her *attention*.
+I *hate* people who talk like that.
+He is always *natural* with other people.
+If you want *quality*, pay for it.
+She wants to know who *sent* the flowers.
+His hair *style* is behind the time.
+She washed the *blood* off her hands.
+This is a *complete* list of the students.
+I am filling this bottle with *oil*.
+What's the *title* of the book?
+The dog *attacked* the little boy.
+I'm going to *release* you.
+The *situation* is worse than I thought.
+For more information, please visit our *website*.
+I had no *choice* but to stay.
+We'll *continue* this discussion later.
+There has been an *increase* in prices.
+The kids that got *lost* were found.
+You don't *seem* afraid at all.
+Everything is extremely *simple*.
+Not all of the *staff* was present.
+You must be *crazy* to swim in this weather.
+Most people write about their *daily* life.
+You're not going to *die*.
+He added up the *figures*.
+What do you think of *modern* art?
+I liked them before they became *popular*.
+Your secret will be *safe* with me.
+I like the sound of your *voice*.
+I prefer reading to *writing*.
+*Earth* is the third planet from the sun.
+I wish you *success* in your work.
+The *base* of the lamp is made of stone.
+Do you know how *deep* the water is?
+Red circles on the map *mark* schools.
+Let me know if something's *missing*.
+We've *offered* our support.
+Black clouds were *passing* above the city.
+My son wants to become a *professional* golf player.
+I'm only interested in the *truth*.
+Try to look at some *recent* interviews.
+I didn't know she was *married*.
+She made no *response* to my question.
+Do you like *rock* and roll?
+Is there a *specific* time for your bus?
+A *century* is one hundred years.
+Their company *created* forty new jobs.
+The medicine had no *effect* on him.
+We walked along a narrow *track* through the forest.
+She really wants to lose *weight*.
+The new kitchen is a nice *addition* to the house.
+You're not *allowed* to leave this room.
+There are 30 members in the *association*.
+Every country has a *capital* city.
+We will present our idea to the *committee*.
+He ordered a *double* coffee.
+I don't *expect* you to remember.
+Oxygen is a *gas*.
+Do you think you're *normal*?
+The *population* of the city is about 100,000.
+I don't work well under *pressure*.
+I read the *text* on page nine.
+Our plan went wrong from the *beginning*.
+You can buy the car on *credit*.
+He *crossed* the river in a small boat.
+The *female* bird sits on the eggs.
+Can you drive a five *speed*?
+We have to *consider* the problem more carefully.
+I've lost *contact* with my old friends.
+Is lunch included in the *tour*?
+Our plan has lots of *additional* advantages.
+You need to pay *extra* for the batteries.
+We must learn to live in harmony with *nature*.
+*Quick*, run after him.
+I thought it might be *significant*.
+Stay tuned for a new *episode*.
+The *manager* deals with many problems.
+Never have I seen such a beautiful *scene*.
+I doubt the truth of his *statement*.
+You've lost the *ability* to concentrate.
+Do you think bus drivers carry *guns*?
+He has no *knowledge*, not to mention experience.
+He *searched* the room for the lost key.
+We should try to look at the *wider* problem.
+He is the *author* of the article.
+Some people *claim* to know everything.
+Spain is a *developed* country.
+I don't know what *fear* is.
+These shoes don't *fit* me.
+Wood is the raw *material* for making paper.
+I take the *opportunity* to thank her.
+I was disappointed with the new *product*.
+I'm looking for some *regular* work.
+My *secretary* will answer your email.
+The gram and the kilo are *units* of weight.
+To what *degree* do you agree?
+Look at this *image*.
+I'd like to hear your *opinion*.
+You must be in good *physical* condition.
+Leave it to the *pros*.
+We *reached* the top before noon.
+You're going in the wrong *direction*.
+I *wonder* if this is love.
+It was the *worst* day of my life.
+I'd like to pay in *cash*.
+Your *efforts* will soon pay off.
+The *impact* of science on society is great.
+He failed, due to *lack* of money.
+You need to be here by 2:30 at the *latest*.
+I already know your *secret*.
+She is a *senior* manager at the bank.
+There's a lot of *competition* in business.
+Your questions were too *direct*.
+I'm not sure this is *necessary*.
+In a way you are right, but I still have *doubts*.
+He was too busy to *notice* it.
+Air, like food, is a *basic* human need.
+The *captain* of the team scored two goals.
+*Crime* doesn't pay in the long run.
+Would you *explain* it in more detail?
+The *male* bird has brighter colours.
+We sell flowers and *plants*.
+I don't know what is *worse*.
+Let me give you a piece of *advice*.
+I won an *award* as well.
+This problem is a real *challenge*.
+The two *nations* have strong trade ties.
+He broke the window on *purpose*.
+I work for a travel *agency*.
+A lot of work can be *avoided*.
+The hotel is on the *coast*.
+They say that *drug* is not safe.
+Do you know the *meaning* of this word?
+The car is in good *condition*.
+A thick fog delayed our *flight*.
+You wanted to tell me about *freedom*?
+The sun gives us light and *heat*.
+The police think it was *murder*.
+The king and *queen* are coming.
+*Walking* is good for your health.
+I never thought they would *accept* me.
+A rainbow *appeared* in the sky.
+Don't *attempt* two things at a time.
+We had an *exchange* of ideas.
+Hope is more *powerful* than fear.
+We ordered pink, but we *received* blue.
+The king and his family live in the *royal* palace.
+A *screen* divided the room into two.
+I didn't eat everything that she *served* me.
+Every driver must follow the *traffic* rules.
+I want to *lie* on the beach all day.
+Please find a *solution* to the problem.
+A *square* has four sides.
+We studied the *structure* of the human body.
+It is an ancient, popular and *traditional* festival.
+It is a *brand* new product.
+One hundred *cents* makes one dollar.
+The child can *count* from one to ten.
+I like the smell of *fresh* bread.
+The water of the *lake* is very cold.
+When did you *realize* you were wrong?
+A lot still *remains* to be done.
+We were surprised by the *scale* of the damage.
+We'd like *separate* checks.
+How many people did you invite to your *wedding*?
+We are traveling on a tight *budget*.
+*Click* me to hide this screen.
+She is interested in *fashion*.
+The best *feature* of the house is its large garden.
+You belong to the next *generation*.
+We sell *metal*, paper, and wooden plates.
+Stop *pulling* your sister's hair.
+You hit the center of the *target*.
+She is living in the *village*.
+Get in touch with your *agent* right away.
+She *applied* for a job at the bank.
+He *entered* the room after you left.
+Gold is heavier than *silver*.
+The fire *spread* quickly through the building.
+Most young *adults* enjoy going out at night.
+He's the *chairman* of the committee.
+One of these two *methods* is right.
+You need to focus on your *strengths*.
+He knows a lot about *wild* animals.
+It is good to be a *winner*.
+Do you know how *dangerous* that is?
+Are you sure you can *handle* this?
+Do you think the situation will *improve*?
+A *negative* thought isn't always true.
+What *prevented* you from coming earlier?
+I know I'm in *trouble* now.
+All writing systems have *advantages* and disadvantages.
+I'm glad you *decided* to come.
+An important *function* of policemen is to catch thieves.
+It is *impossible* to express it in words.
+You're a good *influence* on him.
+The factory will begin to *produce* next year.
+They decided to *shut* down the factory.
+The table is made of *wood*.
+I could hear them laugh in the *background*.
+The *host* welcomed the guests at the door.
+Hard *labor* was beginning to tell on his health.
+Give medicine to the *patient* right away.
+A *software* engineer writes computer programs.
+She believes her son is still *alive*.
+Your *boss* doesn't want you to succeed.
+The prince was turned by *magic* into a frog.
+The fisherman threw his *net* into the sea.
+I hope that you'll accept my *request*.
+She is a woman of great *beauty*.
+Trade helps nations *develop*.
+You will *fix* it, won't you?
+Do you want me to be *frank*?
+*Raise* your hand if you know the answer.
+Tears began to *roll* down her cheeks.
+Can you *suggest* a better idea?
+In her *youth*, my mother was very beautiful.
+I really *appreciate* your visit.
+People thought he was *mad*.
+We need a new *strategy*.
+What's the name of your *web* page?
+He drank a bottle of *wine*.
+The *audience* didn't like the show.
+The oil spill polluted the *bay*.
+I like that *description*.
+Life cannot *exist* without water.
+The *guard* asked to see my ID card.
+Don't *mention* the matter to him.
+The soldier *shot* at the target.
+Maybe I need a new *assistant*.
+I want to get that *classic* car no matter how expensive it is.
+The performance of *electric* cars has improved.
+In an *emergency*, do you act quickly?
+I didn't know she was *ill*.
+That's not a *proper* thing to say.
+The cake was in the *shape* of a heart.
+Credit cards are *useful* but dangerous.
+If it snows on the mountain, it is cold in the *valley*.
+Which time *zone* does the country belong to?
+This is how the *accident* happened.
+Do you have an *advanced* or beginner level?
+Do you have any *cheaper* seats?
+They decided to put an end to the *discussion*.
+I had a *fantastic* time at your party.
+There are a *hundred* students in the hall.
+I don't like to *mix* business with pleasure.
+Today the *museum* is open to the public.
+Follow your own *path* and let people talk.
+I *promise* you I'll come early.
+How many *beers* did you drink?
+A large *crowd* of people gathered.
+You can't see the *forest* for the trees.
+Will artificial *intelligence* make these jobs disappear?
+My *suit* is gray.
+She cares a lot about her personal *appearance*.
+Such *behavior* can cause an accident.
+It's a great *honor* to know her.
+The kangaroo is *native* to Australia.
+In the sky, a *ray* of light appeared.
+Do you like *ancient* history?
+What changes the world is *communication*, not information.
+I haven't *downloaded* the file yet.
+Does the story have a happy *ending*?
+Thoughts are *expressed* by means of words.
+The real *heroes* are us.
+Putting his king in check is *illegal*.
+He often laughs at his own *jokes*.
+*Planets* move around a fixed star.
+The knife is hard, the boiled potato is *soft*.
+No matter what happens, I won't be *surprised*.
+Was that word *appropriate* in that situation?
+Speech is silver, but silence is *golden*.
+I want to speak to a *lawyer*.
+Have you learned nothing from your *mistakes*?
+We'd better not change the *schedule*.
+There must be a *scientific* explanation for this.
+I don't feel *comfortable* here.
+There's no cause for *concern*.
+I've already *packed* my things.
+We all have our tasks to *perform*.
+Who seeds wind, shall harvest *storm*.
+The ball *struck* him on the head.
+The strong must help the *weak*.
+My *apartment* is in that building.
+The large *chain* store created a new branch.
+This book consists of five *chapters*.
+Are you ready to start your *journey*?
+Let's *split* the bill.
+Your *task* will not be an easy one.
+His main *argument* is that the plan costs too much.
+Let's end this *debate*.
+I won't let you *escape*.
+It is in fact your *fault*.
+He makes good use of his *talents*.
+I am used to low *temperatures*.
+*Thousands* of people lost their jobs.
+Nobody's going to *blame* you.
+My words were taken out of *context*.
+There was a *display* of old photos in the library.
+This science-fiction *novel* is very interesting.
+The *stadium* was flooded with baseball fans.
+I'm a bit *worried* now.
+You don't want to be an *editor*?
+This *kingdom* needs a new king.
+They walked in *opposite* directions.
+You're right, as *usual*.
+I like the *waves* of the Black Sea.
+The *customers* are happy.
+Will he succeed or *fail*?
+I am *familiar* with this subject.
+*Seek*, and you will find.
+Are you still *upset* about what happened?
+We need to be *creative*.
+What's your favorite *educational* TV program?
+Music is a form of *entertainment*.
+Pass me the *salt* and pepper, please.
+Which branch of the *armed* forces were you in?
+I'm afraid that you're in *danger*.
+The place was *empty* inside.
+A man and a woman are people of different *genders*.
+We could hear *singing* from the church.
+He *admitted* that it was true.
+What do you think of her *attitude*?
+I cut a *branch* from the tree.
+I need more paper for my *drawings*.
+He put the photo in a wooden *frame*.
+The people of America fought for their *independence*.
+The truck carried a *load* of furniture.
+Have you paid the *rent*?
+I'd like to *replace* it.
+The red lines on the map *represent* roads.
+In the end he *achieved* his goal.
+It was nice *chatting* with you.
+Everyone knows that this *chemical* is harmful to man.
+I'm not going into *details*.
+A healthy *diet* includes a lot of vegetables.
+Stay in your *lane*.
+I *prefer* not to talk about it.
+Is there a *weekly* rate?
+The king always wears a *crown*.
+He's an *expert* on the subject.
+She wants to play *golf* with him.
+*Grace* has not come yet.
+This is a matter of great *importance*.
+I like tea and coffee, but I prefer the *latter*.
+How can one achieve such *brilliant* results?
+Don't blame him for the *error*.
+He used an *expression* that I had never heard.
+My daughter gives me so much *joy*.
+She answered in a friendly *manner*.
+His sister is a popular TV *personality*.
+You'd better eat everything that's on your *plate*.
+You should *prepare* for the future.
+The *roof* of my house is red.
+He touched the *tip* of his nose.
+The company spends a lot of money on *advertising*.
+I found it impossible to win the *championship*.
+She *manages* a small hotel.
+This machine can *print* sixty pages a minute.
+She *quit* her job for some reason.
+The ground is still *wet*.
+It's a *worldwide* problem.
+I gave them a present for their *anniversary*.
+Do you think she's *attractive*?
+Don't let the fire *burn* out.
+Onions can be eaten *raw* or cooked.
+They're giving away *samples* free.
+The cause of the accident is *unknown*.
+This toy car runs on *batteries*.
+Don't cross your arms across your *chest*.
+The city was *destroyed* by fire.
+You need a *license* to drive.
+Is there a *pilot* on this plane?
+This is one of the *principal* arguments against your plan.
+Only one person *survived* the accident.
+Our university has a beautiful *campus*.
+I often remember my happy *childhood*.
+The lawyer's *fee* was very high.
+Please *lock* the door when you leave.
+Do you play a *musical* instrument?
+I'm usually quite *organized*.
+*Plastic* does not break easily.
+I won't be wearing a *tie*.
+Health is more important than *wealth*.
+Who is the *wisest* person you know?
+She has two children *aged* six and nine.
+He is a *graduate* of Oxford University.
+The music you listen to reflects your *inner* world.
+This machine is hard to *operate*.
+Don't enter the room without *permission*.
+He didn't *reply* to my letter.
+*Traditions* no longer make any sense.
+I have an *appointment* with the doctor.
+*Bush* isn't interested in oil.
+Where's the nearest art *gallery*?
+Life is like a big *highway*.
+He knows every *inch* of this area.
+She is five years *junior* to me.
+It's a matter of *pride*.
+The *speaker* talked about climate change.
+*Tone* of voice can indicate feelings.
+He *earns* more money than he can spend.
+I *rushed* to the station to catch the train.
+You can't fool me with a *trick* like that.
+The *audio* in this video is not clear.
+I'd like to look at that *chart*.
+I think you're a little *confused*.
+The *gate* is closed at eight.
+No *harm* will come to you.
+The police are still looking for the *killer*.
+Look at yourself in the *mirror*.
+He went traveling in search of *adventure*.
+She *argued* that the law was unfair.
+I know I did an *awful* thing.
+She seemed happy in *contrast* to the man.
+They have *established* a new government.
+The girl let the bird *loose*.
+It was a great *shock* to me.
+Speech is silver, *silence* is golden.
+*Soldiers* are used to danger.
+The police said I was *violent*.
+A sleeping child looks like an *angel*.
+I received my *bonus*.
+You're building *castles* in the air.
+*Compare* your answers with the teacher's.
+I'm pretty good at *cooking* spaghetti.
+You must *encourage* him to try again.
+Do you have any clue to the *mystery*?
+*Photography* is now considered a new form of art.
+They gave the film a *rating* of 7 out of 10.
+Yes, I am *referring* to you.
+The weather has been *unusual* this year.
+The *explanation* wasn't difficult to understand.
+Do you like science-*fiction* movies?
+Do you know what *happiness* is?
+She's in a bad *mood*.
+I'm *pleased* to meet you.
+My dad is a *retired* officer.
+Can you be faster than your *shadow*?
+He fixed the torn page with *tape*.
+I admire her *commitment* to her work.
+Try to look *confident*.
+This *custom* dates from ancient times.
+I was just trying to be *helpful*.
+I'm going to see a *horror* film.
+I *revealed* the truth of the matter.
+I think it's very *romantic*.
+I'm *alright*, I'm just busy.
+Sixty-four-bit software will not run on 32-bit *architecture*.
+A *belt* keeps your pants from falling down.
+I borrowed this *comic* book from his sister.
+Nothing is as hard as a *diamond*.
+I tried not to look *disappointed*.
+They were all *dressed* in uniforms.
+Do you still play *hockey*?
+There is a first-aid *kit* in the car.
+Try not to look so *nervous*.
+My *stomach* hurts after meals.
+All the furniture was covered with *dust*.
+Today I'm lacking *inspiration*.
+The TV *remote* control is under the couch.
+My father is *repairing* my broken bicycle.
+What's the square *root* of 100?
+I can teach you how to *steal*.
+You're starting to get really *annoying*.
+After several *delays*, the plane finally left.
+We ran out of gas in the middle of the *desert*.
+We live close to *downtown*.
+My daughter is getting *married* in June.
+I like such sports as soccer and *rugby*.
+She only worked for the *sake* of money.
+I was easily taken in by his *smooth* talk.
+He can pull *strings* for you.
+The accident happened all of a *sudden*.
+You don't *even* know my name.
+Someone has left a bag on the *bench*.
+I won't *bother* you.
+What country are you a *citizen* of?
+I don't know anything about *cricket*.
+I *discovered* a very nice place today.
+Wait at the *entrance* to this building.
+Their *friendship* gradually turned into love.
+I won the gold *medal*.
+Out of the frying *pan* and into the fire.
+It's time to *reflect* on your past.
+The *shell* of an egg is easily broken.
+Don't worry about such a *silly* thing.
+This land *belongs* to the Royal Family.
+The bus stopped to pick up *passengers*.
+I can't think of a *suitable* example.
+Did you go to the art *exhibition*?
+Every morning, I eat *honey* for breakfast.
+Some were farmers, some were *hunters*.
+I *regret* having done such a thing.
+I don't want to be *reminded*.
+I didn't know apple trees grow from *seeds*.
+Please send in your *summary* by Tuesday.
+He was *asleep* in the bed.
+Most workers get an *automatic* pay raise every year.
+Those trees hide the *landscape*.
+He writes *scripts* for TV shows.
+Online *banking* is very convenient.
+*Fancy* to eat at my place?
+I thought you'd be *grateful*.
+Yes, you can *indicate* everything you see.
+Please *knock* before you come in.
+The shoes are made of *leather*.
+He was *robbed* of all his money.
+It brought a *tear* to my eye.
+The police caught the *terrorist* at the airport.
+The house was carried away by the *flood*.
+She always gives an *instant* answer.
+The love of *liberty* brought us here.
+She has *progressive* ideas about education.
+I know you'll be *brave*.
+Add up this *column* of figures.
+She did the work without any *difficulty*.
+Stop *pretending* to not understand.
+Another ten minutes' walk brought us to the *shore*.
+He set a *trap* to catch the animal.
+Those cities have *uniform* traffic laws.
+I have a *wooden* comb.
+Your *complaints* upset me.
+The fire *fighters* put out the fire.
+You should stop reading *romance* novels.
+She wears very little *make-up*.
+Never *bite* the hand that feeds you.
+Every part of the island has been *explored*.
+The party came to an end at *midnight*.
+You're going to *ruin* your eyes.
+The book is about a *slave* who became free.
+What does this *symbol* here mean?
+He knows a lot about foreign *affairs*.
+January is the first month of the *calendar*.
+He will come into a large *fortune*.
+Are you going to *invite* her to the party?
+Kids love pasta in tomato *sauce*.
+The children were *sliding* on the ice.
+*Wisdom* cannot come without experience.
+Who're you talking to, *fool*?
+We had a lot of *furniture*.
+She was *intelligent* as well as beautiful.
+You need to change your *lifestyle*.
+I love shopping in this *mall*.
+I'd like to make an *overseas* call.
+You'd better *relax* a bit.
+I hope that he will *succeed*.
+In case you sleep, set the *alarm*.
+The earth is not a perfect *globe*.
+At night, this street is very *peaceful*.
+I want to be a nature *photographer*.
+It was my first night among *strangers*.
+This is quite *surprising* for several reasons.
+You'd better not drink the *tap* water.
+I'm afraid that's not *acceptable*.
+Read the *passage* on page 22, please.
+I can't remember the *tune* of that song.
+I think *exams* are ruining education.
+Do you play any *instruments*?
+The young *lovers* walked hand in hand.
+Can I order from the breakfast *menu*?
+I don't want to cause a *panic*.
+You need to *pursue* your dream.
+She called *while* I was out.
+The new building is *enormous*.
+The car is in the *garage*.
+He's got a couple of *screws* loose.
+*Artificial* intelligence is changing the world.
+He *gathered* up his things and left.
+Don't say *such* a thing.
+Please tell the *chef* it was delicious.
+Stop *complaining* and get back to work.
+Write a short *essay*.
+It's not an easy thing to meet your *maker*.
+Let's get our *photograph* taken.
+How many *cruises* are there each day?
+I want you to use your *imagination*.
+It was not a *pleasant* experience.
+The *portrait* had a dark background.
+Catch that *duck* and bring it here.
+He built a *fence* around his house.
+The sun is about to *sink*.
+I got *bored* with his long talk.
+The *bug* is still alive.
+We use words in order to *communicate*.
+It *depends* on what you mean.
+You must take up a regular *occupation*.
+The *tourists* were not happy.
+My hobby is collecting *coins*.
+Several children are playing on the *sandy* beach.
+Please let me know if you feel *uncomfortable*.
+You've missed an important *clue*.
+We have a good *heating* system.
+This table is made of good *oak*.
+The *runner* got a good start.
+Wash your hands with *soap* and water.
+I think it's *unnecessary*.
+The *dam* blocking the river is very wide.
+She is not only *gentle* but brave.
+I eat bread with *jam* for breakfast.
+The world of chess is fascinating, *mysterious*, fun, deep.
+The sun was *shining* bright.
+Who finds a friend, finds a *treasure*.
+I think this is a very *unfair* debate.
+I *apologize* if I hurt your feelings.
+Human beings are social *creatures*.
+An old tree provides *shade*.
+I'll speak to you at a more *convenient* time.
+Small *earthquakes* happen every day in that country.
+We must be kind to the *elderly*.
+This is kind of *embarrassing*, actually.
+I have not seen him *since* then.
+I have no more money in my *wallet*.
+There's no *logical* reason for this.
+Add a little more *pepper*.
+Whose *pile* of junk is this?
+She started *screaming*, and I ran away.
+Her hair is wet with *sweat*.
+The singer is very popular with *teenage* fans.
+I can't *bend* my right arm.
+Wondering what makes it so *fascinating*.
+Your *lips* are really soft.
+He didn't give a *precise* answer.
+I know how to *ski*.
+I'm going to go mountain *climbing* tomorrow.
+The class was *divided* into four groups.
+Bring me some bread, butter, *ham* and cheese.
+Do you like *rap*?
+I had a good time *during* the trip.
+He is a good *athlete*.
+When water *freezes* it becomes ice.
+The people of this village live in *harmony* with nature.
+We had lunch at *noon*.
+Speaking of hobbies, do you collect *stamps*?
+I hit him in the *belly*.
+I prefer walking to *cycling*.
+I never drink tea with *lemon*.
+She *poured* the milk into a bowl.
+His story was *published* in a magazine.
+She *advised* him to stop drinking.
+Everybody was *anxious* to know what had happened.
+I write in my *diary* every day.
+Anyway, I *disagree* with your opinion.
+She slowly *disappeared* into the foggy forest.
+You know the *drill*.
+One *euro* is one-point-five dollars.
+The woman *hugged* the baby.
+This is designed for *indoor* use.
+The building is one hundred *meters* high.
+Future generations will admire your *statue*.
+*Teenagers* will drive you crazy.
+I don't know what I'd do *without* you.
+I did the work *against* my will.
+The *bride* was wearing a white wedding dress.
+An *elephant* is a very large animal.
+I can't *predict* what'll happen.
+The body quickly *adjusts* itself to changes in temperature.
+There are some good apples in the *basket*.
+He covered me with a *blanket*.
+You only need to *concentrate*.
+What happened in *consequence*?
+There are seven *continents* on the earth.
+I'm going to put a *curse* on you.
+I can't feel my *toes*.
+I won't *ever* mention this again.
+They tried to *cheer* me up.
+The room was filled with *cigarette* smoke.
+I want to eat *fried* rice.
+A *rope* was thrown into the water.
+They *shouted* as loudly as they could.
+Some are happy; others *unhappy*.
+The old man *begged* me for money.
+The street *lamps* don't give enough light.
+Bread is baked in an *oven*.
+I know you recently *retired*.
+I like the slow *rhythm* of that song.
+He was tall, *slim* and strong.
+A girl with *blonde* hair came to see you.
+I know what you should call your new *invention*.
+Add salt and baking *soda* to the water.
+Do you know what's in those *containers*?
+They eat with a knife and *fork*.
+There has been a good apple *harvest* this year.
+This car is no better than *junk*.
+I'm going to get your *pills*.
+My grades have improved since first *semester*.
+I live close to a *convenience* store.
+That movie was a bit *disappointing*.
+I'm going to buy a *fridge*.
+*Creativity* is what we're looking for.
+Don't you feel happy and *relaxed*?
+You've got a *visitor*.
+A lot of people are interested in *camping*.
+I hit him on the *chin*.
+I'm a bank *clerk*.
+Bread is made from *flour*.
+Cut the meat into thin *slices*.
+The telephone rang a *few* minutes later.
+I think she is a good *dancer*.
+I would like to be your pen *pal*.
+I belong to the *sailing* club.
+He is *uncertain* about his future.
+He *weighs* 10 kilograms more than I do.
+On *crowded* buses young people should give their seats to old people.
+*However* hungry you are, you must eat slowly.
+They want me to *organize* the party.
+It is a *pity* you cannot come.
+It is difficult to *satisfy* everyone.
+I can't help *admiring* his talent.
+I've hurt my *ankle*.
+This medicine has no *harmful* side effects.
+I want it to look like a *robbery*.
+I want to eat *steak*.
+Not everything with two *cheeks* is a face.
+Put the drinks in the *cooler*.
+*Curry* and rice is my favorite dish.
+His *predictions* have come true.
+Do you want a slice of *toast*?
+I bought this car at a *bargain*.
+She *braked* hard when she saw a child run out into the road.
+The *businessmen* like this city.
+A taxi is the same as a *cab*.
+Most *elevators* operate automatically.
+It's a great day for a *hike*.
+Do you know how to play *chess*?
+This novel *consists* of three parts.
+I've had *enough*, thank you.
+Taxi *fares* will go up next month.
+Everything would be easier if we could *float*.
+I have to *oppose* this idea.
+These flowers *bloom* earlier than others do.
+The *clown* fell down on purpose.
+I'm not trying to *impress* you.
+He is known as a great *painter*.
+I need *printer* paper.
+Are you going to the class *reunion*?
+There are lots of trees in the *countryside*.
+*Garlic* is not a fruit.
+She spends her *leisure* time making dolls.
+Can you *lend* me a little money?
+I have no money, so I eat only *pasta*.
+That nurse is very kind and *polite*.
+Make sure you save the *receipt*.
+Can you swim *underwater*?
+His *ambition* made him work hard.
+She *baked* bread and cakes in the oven.
+Another *batch* of cookies are coming out of the oven.
+Cats love to run after balls of *wool*.
+Have you ever ridden in a hot air *balloon*?
+I drank a bottle of *champagne*.
+I take my clothes to the *cleaner*'s twice a month.
+How many computers have you had so *far*?
+We got lost in the *fog*.
+You shouldn't eat *snacks* between meals.
+Even *though* he was poor, he was happy.
+It *actually* isn't that simple.
+The town lay *buried* for centuries.
+I don't think they *dislike* me.
+I know your *first name*.
+Why did you *fry* only one egg?
+A third is *less* than a half.
+Have you ever prayed in a *mosque*?
+I can eat anything but *onions*.
+The baby cannot use a *spoon* yet.
+The *thief* got away with the money.
+Bring a lunch for our day of *hiking*.
+I'll *roast* him some meat.
+The medicine is hard to *swallow*.
+An autumn *breeze* begins to blow.
+Do you know a good *dentist*?
+This is a list of *endangered* animals.
+The paper is too big for the *envelope*.
+Look at that *good-looking* boy.
+People need to be more *lively* when presenting their work.
+Rays of *sunlight* are passing through the leaves.
+I don't need a *wheelchair*.
+She likes the light green *bra*.
+Which of the *composers* do you like best?
+My *grandson* is the son of my son.
+We saw a fish *splashing* in the water.
+Come back *within* a month.
+The street was full of *advertisements*.
+All plants need water and *daylight*.
+No love without *envy*.
+Are you good at ice *skating*?
+Which is easier, *skiing* or skating?
+Don't cry over *spilled* milk.
+Heat up the water until it *boils*.
+Did you eat *dessert*?
+She became a *superstar* after her first film.
+We graduate from *high school* at eighteen.
+It was easy for him to answer the *quiz*.
+I want to increase my *vocabulary*.
+I had my hair cut at the *barber*'s.
+Our garden is full of *colorful* flowers.
+The *psychologist* asked me a whole battery of questions.
+You need bread, *sausage*, and cheese?
+He has an *unpleasant* look in his eyes.
+Please go to the *playground* to play.
+He asked his teacher *several* questions.
+The flat also has a small *balcony*.
+I like *disco* music.
+The desk *drawer* is open.
+His *sweater* is gray.
+*Comparative* studies are now making rapid progress.
+*Dinosaurs* are animals that disappeared long ago.
+I want coffee, toast, and *jelly*.
+You've *probably* seen that already.
+Who's the composer of this *symphony*?
+And open your *textbook* at page ten.
+*Yeah*, you could be right.
+The net weight of this jam is 200 *grams*.
+Frogs and birds eat *insects*.
+The thieves are *greedy* for your ring.
+Have you ever smelled this *perfume*?
+It took ten years to build the *amusement* park.
+I ate *cereal* for breakfast.
+I used to drink a lot of *cola*, but now I drink only water.
+Put the file in the *folder*.
+I was *frightened* when I saw that.
+I know that I'm *overweight*.
+The *policeman* blamed the taxi driver for the accident.
+A noun can be *singular* or plural.
+You're *skating* on very thin ice.
+Have you eaten *supper* yet?
+I love you, *sweetheart*.
+I drink water when I'm *thirsty*.
+We heard the boy playing the *violin*.
+The sauce needs more *chili*.
+I want a pair of *gloves*.
+The *rumor* turned out to be false.
+Could I sit on the *aisle*?
+All things on the Earth are made of *atoms*.
+*Petrol* is too expensive.
+I'd *rather* stay at home.
+Why does your mother always wear *sunglasses*?
+Did you have a good time swimming and *surfing*?
+She is quite pretty, but looks *unhealthy*.
+Write a sentence with three *verbs*.
+City life has advantages and *disadvantages*.
+He's a very *energetic* person.
+I ordered *grilled* chicken with salad.
+There were three coffee *mugs* on the table.
+A gas *stove* provides the most even heat for cooking.
+The money was divided *among* the three.
+I can't walk any *further*.
+Next time, I'll do it *myself*.
+I like *crisp* green apples.
+*Although* he is very old, he is strong.
+What's that thing in your *right hand*?
+He is a *well-known* writer in Korea.
+The bird was covered with white *feathers*.
+His little brother is a famous *footballer*.
+I know your older brother *quite* well.
+I had a *boiled* egg for breakfast.
+Dolly the sheep was a *clone*.
+Don't you like my yellow *scarf*?
+The *scenery* was beautiful beyond description.
+We were very *sleepy* the next morning.
+Don't *confuse* opinions with facts.
+Sorry for *frightening* you.
+I dislike living in such a *noisy* place.
+The speaker *wandered* away from the subject.
+A light *bulb* gives light.
+I am *forbidden* to use this telephone.
+The oranges cost 7 *pence* each.
+Do you know how to *pronounce* this word?
+We managed to swim *across* the river.
+He believes *himself* to be a hero.
+I like eating *seafood*.
+We boil water to cook *spaghetti*.
+I play *video games*.
+Will you go to the party *instead* of me?
+No one found any reason to *criticize* his actions.
+What are the *lyrics* to that song?
+This *mushroom* is not good to eat.
+Do you want to have a *barbecue* this evening?
+A *carrot* is a healthy snack.
+It is *especially* difficult for people like me.
+*Granny*, could you tell me one more story?
+A lot of tourists *invaded* the island.
+I know the sentence must start with a *noun*.
+How old is your *refrigerator*?
+He had his *socks* on inside out.
+How many *astronauts* have gone to the moon?
+I have a grandson and three *granddaughters*.
+I tried writing with my *left hand*.
+A child whose parents are dead is called an *orphan*.
+I cut the paper with a pair of *scissors*.
+We spent our holiday at the *seaside*.
+I often wash my hair without using *shampoo*.
+I *finally* found out what happened.
+That hotel was good and *inexpensive*.
+If you didn't exist, you would have to be *invented*.
+The *traveler* stopped to ask me the way.
+It was cold, and in addition, it was *windy*.
+I'm sorry to have *disturbed* you.
+Let them take care of *themselves*.
+I know *exactly* what you're thinking.
+The longer we waited, the more *impatient* we became.
+The *plural* form of 'person' is 'people', not 'persons'.
+Your *suitcase* is too heavy.
+Today the fog is as thick as *pea* soup.
+You can do *whatever* you want to.
+The children were very *amused* with his tricks.
+What a *marvelous* person your brother is!
+You are young and *playful*, and everything is easy for you.
+That small house was clean and *tidy*.
+I think this dictionary is useful for *beginners*.
+When was the last time you played a *board game*?
+Do you want me to *comb* your hair?
+I think that's kind of *dishonest*.
+I'm looking *forward* to seeing you.
+*Hey*, I just had a good idea.
+The castle stands *upon* a hill.
+The bank is next to the *post office*.
+I'm sorry my *pronunciation* isn't very good.
+How is your *surname* pronounced?
+The light went out by *itself*.
+Our *ancestors* came to this country 150 years ago.
+I'll pay by *cheque*.
+The *fishermen* took photos of their catch.
+This is the *unforgettable* place where we met each other for the first time.
+*Perhaps* you're right.
+Could you explain it more *simply*?
+The apple and the *pear* are fruit.
+Don't *annoy* me with those jokes.
+The *motorway* was closed due to a major accident.
+You can take a bus or a *tram*.
+Did you *sew* this by hand?
+I felt cold and *uneasy* all night.
+He eats lunch at a *cafeteria*.
+The *cupboard* is near the fridge.
+They drink a lot of *lemonade*.
+Could I have a bus *timetable*?
+I'm feeling *dizzy*.
+We are having fish for our *main course*.
+Do you like going to *flea* markets?
+The thief made off with the woman's *handbag*.
+I work every day *except* Saturday.
+I haven't had a cold *recently*.
+I arrived *ahead* of the others.
+The drinks are *half price* until six.
+You *certainly* have a lot of questions.
+I was *nearly* hit by a car.
+It is a task *beyond* my power.
+There is a police *car parked* outside our house.
+I decided to go away with the *pilgrims*.
+I brush my teeth with a *toothbrush*.
+I stay until *midday*.
+My mother did nothing but *weep*.
+The *spaceship* isn't fast enough.
+*Sunflowers* are beautiful flowers.
+I'm a slow *learner*.
+*Nobody* wants you to be happy.
+Two *plus* three is five.
+This shop uses only *recycled* paper.
+Why doesn't she help me *anymore*?
+What's your favorite *fast-food* restaurant?
+Are you *seriously* thinking about not going?
+Don't forget that the *adjective* must agree with its noun.
+Turn on the rice *cooker*, please.
+We pigged out on pizza and chicken at *lunchtime*.
+Send me a *racket* and my tennis shoes.
+Turn left at the *roundabout*.
+Explain the fact as *clearly* as possible.
+This *melon* will be good to eat tomorrow.
+What time is it, *anyway*?
+Her feelings are *easily* hurt.
+I wear white shirts on *weekdays*.
+These *headphones* don't work.
+The purpose of *punctuation* is to help the reader.
+The dancers are wearing white *tights*.
+I'm sorry, today is *fully* booked.
+Do you like to play *badminton*?
+I'm wearing my *swimsuit* under my clothes.
+I thought you were *injured*.
+I need to forget, *therefore* I drink.
+I *truly* do not understand the question.
+The hotel is looking for a new head *receptionist*.
+She was coming down the *stairs*.
+Do you like *thunderstorms*?
+The *police officer* fired a blank.
+With *whom* am I speaking?
+I'm going to the *police station*.
+I've only seen them *twice*.
+Success depends *mostly* on effort.
+His opinion was *unimportant*.
+This *armchair* is comfortable to sit in.
+I bought a new hat at the *department store*.
+*Apparently*, he knew everything about me.
+Are you looking for *somebody*?
+This matter is *extremely* important to us.
+Life is *indeed* a good thing.
+How many meters are there in a *kilometer*?
+Just wait *till* your father gets home.
+Take it *apart* if necessary.
+She went to the movies by *herself*.
+He spent another *sleepless* night watching television.
+Success does not come from *laziness*.
+That can't *possibly* be true.
+Clean your lips with the *napkin*.
+Where's the closest *bus stop*?
+When was the last time you cleaned the *sitting room*?
+We play badminton at the *sports center*.
+Add three *tablespoons* of salt.
+I hope you'll be happy *forever*.
+Let's get *out of* this place.
+Do you have any *sightseeing* tours of this town?
+I lost my key *somewhere* around here.
+*Traffic lights* work all the time.
+My *grandchild* is eight years old.
+Don't hurry. We have *plenty* of time.
+Our plane is flying *toward* the south.
+I'm not going *anywhere* with you.
+I buy a lot of books in this *bookshop*.
+She sent me a *text message*.
+You are wearing expensive *earrings*.
+I'm sorry if I *frightened* you.
+Please do not forget *capital letters*.
+Where's the nearest *drugstore*?
+I *basically* like your plan.
+*Besides*, it's starting to rain.
+Would you mind speaking more *slowly*?
+This *blackboard* is not black, but green.
+You can take the *escalator* or the elevator.
+We can't keep on fooling *ourselves*.
+*Unfortunately*, that rumor is true.
+I'm looking for the *bus station*.
+You're *perfectly* right.
+How many *kilograms* do you weigh?
+The audience consisted *mainly* of students.
+I'm interested in creating my own *web pages*.
+It is *unlike* him to be late.
+What do *chimpanzees* eat?
+I forgot the *guidebook* at the hotel.
+Can I borrow your *digital camera* tonight?
+The *tour guide* can speak three languages.
+All at once it began to rain *heavily*.
+His name was becoming *widely* known.
+We *hardly* have time to eat breakfast.
+There are only books on the *bookshelf*.
+Wisdom does not *automatically* come with age.
+I go running *regularly*.
+I play tennis *fairly* well, I think.
+*No one* is allowed to go there.
+Old people were tricked by the *shop assistant*.
+I drink a *soft drink*.
+Do you have your student *ID card*?
+I *strongly* advise you to use this.
+He decided to seek information *elsewhere*.
+The water was *polluted* with oil.
+We'd better *brainstorm* about it together and get a better idea.
+She *successfully* got him to tell the truth.
+Everything is going very *badly*.
+It's healthy to breathe *deeply*.
+She is *terrified* of the dark.
+I've always dreamed of living *abroad*.
+Put the books in the *bookcase*.
+We both arrived *roughly* at the same time.
+I have a bad *toothache*.
+Your work has *greatly* improved.
+I *partly* agree with you.
+There's nothing *physically* wrong with him.
+The *headteacher* spoke to all the students.
+Take your *raincoat* in case it rains.
+They played *table tennis* together.
+I like music, especially *classical music*.
+I see this thing quite *differently*.
+I can't even cook an *omelet*.
+You have only one chance to answer *correctly*.
+Old customs are *gradually* being destroyed.
+*Sadly*, his dream didn't come true.
+Please close the door *quietly*.
+The *policewoman* directed traffic.
+Shall I help you with *washing-up*?
+Everybody in the picture is smiling *happily*.
+I hardly ever go out *nowadays*.
+The rules must be few, and more *importantly*, simple.
+She sat down *next to* him.
+She has an automatic *washing machine*.
+The *alarm clock* is ten minutes fast.
+Add some *olive oil*.
+I'd like to go abroad *someday*.
+I like to drink natural *mineral water*.
+They sell carrots at the *grocery store*.
+She *kindly* showed me the way.
+She was wearing a red *swimming costume*.
+*Fortunately*, I was on time.
+Our house is very close to *theirs*.
+*Luckily*, the weather turned out fine.
+I'm going *upstairs* to change.
+You had better not speak *loudly* in this room.
+I walked *softly* for fear of waking the baby.
+You can meet us *downstairs* when you're ready.
+You need a *driver's license* to rent a car.
+How far is the nearest *petrol station*?
+I have a *stomachache*, doctor.
+Now everything's going *smoothly*.
+Not knowing what to do, I stood there *silently*.
+She looked me *angrily* in the face.
+The film is *based* on a true story.
+Your *services* are no longer required.
+Summer is the *season* I like best.
+I have a *general* idea of what he means.
+This country needs a new *president*.
+Many *working* mothers need help with childcare.
+I'm not *able* to fix the computer.
+Do you like watching TV *series*?
+Creativity is an important aspect for the *development* of human.
+I bought the last *available* seats.
+I prefer the *former* plan to the latter.
+They have accepted the *current* situation.
+I explained the *process* to him.
+Hard work is the *main* element of success.
+Each child has an individual way of *thinking*.
+Do you work in this *department*?
+You had better take a little *rest*.
+He thinks of everything in *terms* of money.
+What is the *total* number of students?
+*Security* was increased in the city.
+This *county* is poor in natural resources.
+The government should invest more money in *industry*.
+He had decided on a new *policy*.
+Don't say anything to the international *press*.
+Your idea is definitely *worth* thinking about.
+I don't know anything about their *relationship*.
+We must pay the *tax*.
+Your plan requires a large *amount* of money.
+She's way out of my *league*.
+A successful business is built on careful financial *management*.
+The *central* nervous system consists of four organs.
+She gets twenty days of *paid* holiday a year.
+There are *various* kinds of coffee.
+Rice is the *chief* crop in this area.
+He decided to rent his *property* to that company.
+I've seen you do *amazing* things.
+The country is in a bad *economic* state.
+She is *involved* in many school activities.
+The *lord* held absolute power over his subjects.
+I know you're not *serious*.
+We sought to come to *terms* with them.
+The baby was *born* last night.
+Don't make a *decision* right now.
+I've been thinking about it the *entire* day.
+There is a *written* test at the end of the course.
+Why don't you run for student *council*?
+He won the *election* by a large majority.
+Will I receive *financial* aid?
+I went to the lawyer for *legal* help.
+Slow and steady wins the *race*.
+He represented the labor *union* on the committee.
+Try to pursue a *career* you'll truly enjoy.
+A small gain is better than a great *loss*.
+The town was defended by a large *army*.
+What is that *huge* building?
+Let's stay somewhere with easy airport *access*.
+You're running a big *risk* in trusting him.
+Which *district* does this number belong to?
+The price of rice rose by three *percent*.
+Population *growth* has given rise to serious social problems.
+Breakfast is *included* in the price.
+The *pain* has mostly gone away.
+There are none of us who do not *respect* his honesty.
+There is there no uniform national *standard*.
+Is there a service *charge* for that?
+We're working on a *limited* budget.
+Their job is to connect the computers to the *network*.
+If you can't *beat* 'em, join 'em.
+Education aims to develop *potential* abilities.
+You should stay in the hospital for *treatment*.
+She sang to her heart's *content*.
+Every person is an *individual*.
+He is one of the *leading* scientists in the country.
+I had lost a camera the *previous* day.
+The *region* is relatively rich in mineral resources.
+What *sort* of information do you get on the Internet?
+I clicked the *link*, but nothing happened.
+I am *positive* that he is wrong.
+A new school building is under *construction*.
+I'm satisfied with my current *income*.
+The objective of law is *justice*.
+He played a key role in the *movement*.
+She's worried about your *safety*.
+The airport is quite far from the city *centre*.
+We live in a *global* village.
+How much is the *annual* membership fee?
+They fought a fair *battle* with the enemy.
+My house is covered by *insurance*.
+The bill was approved by an overwhelming *majority*.
+Would you mind my *opening* the window?
+That's the *stupidest* thing I've ever said.
+You need to become more *active*.
+The *administration* makes important decisions.
+Let's try another *approach* to the matter.
+Smoking is the major cause of lung *cancer*.
+*Civil* wars are occurring in many countries.
+Attack is the best form of *defense*.
+I want to be more *independent*.
+It was *awesome* to meet you in real life!
+Residential rooms are not to be used for *commercial* purposes.
+The system will go into *operation* in a short time.
+She has an important role in our *organization*.
+She risked her life to *protect* her child.
+He made a thorough *analysis* of the problem.
+You need to work on saving your *marriage*.
+The *skin* is the largest organ of the body.
+The flood caused a lot of *damage*.
+She was ill with heart *disease*.
+Be careful *driving* or you'll have problems.
+She was the brightest and *gayest* of all present.
+*Professor* White published his first book last year.
+Smoking is *associated* with many health problems.
+My method is surprisingly simple, but highly *effective*.
+The present is the only *reality* and the only certainty.
+Her parents are both *Christians*.
+Are you in *agreement* with the new law?
+Do you have any questions or *comments*?
+You need good *equipment* to climb that mountain.
+Today is a *holy* day for us.
+The law bans the *killing* of wild birds.
+Who's *responsible* for this problem?
+I think your basic *theory* is wrong.
+Can you give me your *cell* number?
+The country's *economy* is about to collapse.
+My *feet* are cold.
+Their small protest triggered a *mass* demonstration.
+I am charged with an important *mission*.
+Our country's youth has no interest in *politics*.
+An expensive car is a *status* symbol.
+How many *apps* do you use?
+Please fill in this *application* form.
+A computer is a *complex* machine.
+The hotel is *located* near the station.
+Our house is in a convenient *location*.
+Do you mind if I change the *channel*?
+Seen from a *distance*, she's a beauty.
+Those *findings* match my own observations.
+I live in *northern* Sweden.
+I don't need your *protection*.
+Speaking of *religious* matters is a delicate issue.
+You must not give way to those *demands*.
+Which search *engine* do you use?
+Our restaurant is near the *southern* bus station.
+The hill lay *covered* with snow.
+What is *critical* thinking?
+My cell phone has a built-in *digital* camera.
+My room is on the *fourth* floor.
+I am actually worried about your *mental* health.
+I almost got a perfect *score*.
+The *surface* of the object is fairly rough.
+He had a big box in his *arms*.
+Give him the *benefit* of the doubt.
+The *fund* was set up to help orphans.
+I think I need a *hearing* aid.
+He's a leading *authority* in his field.
+The conclusion rests on a solid *basis*.
+This house has a solid *foundation*.
+No pain, no *gain*.
+He *rose* from his chair to welcome me.
+May your *soul* rest in peace.
+Prices depend on *supply* and demand.
+Helping others is never a *waste* of time.
+Last night I had a *weird* dream.
+Not everybody wants to be an *artist*.
+Haven't you got a cheaper *edition*?
+Should we use genetic *engineering* on people?
+The research *institute* was established in the late 1960s.
+Staying here isn't an *option*.
+The police will put you in *prison*.
+I *bet* you didn't know that.
+The *firm* went under due to lack of capital.
+My body is old but my *spirit* is young.
+I became *aware* of someone looking at me.
+They live in the *eastern* part of the city.
+A fire broke out on the *fifth* floor.
+This is a work in *progress*.
+You're going to be *proud* of me.
+Above all, logic *requires* precise definitions.
+Is there place for this box in the *van*?
+We need a clear definition of the *concept* of human rights.
+The government made no move to solve the *housing* problem.
+Don't read my *journal*.
+Do you have *leadership* potential?
+We discussed the problem at *length*.
+What exactly are you trying to *prove*?
+These butterflies are *rare* in our country.
+Look the *setting* of the sun.
+My sales *ad* wasn't responded to.
+There must be a *balance* between chaos and law.
+I'm sure there's a *connection*.
+I did wrong in trusting such a *fellow*.
+They got the short end of the *stick*.
+He changed the number plate of his *vehicle*.
+The *volume* control is on the left.
+The House cut the budget for foreign *aid*.
+You can't imagine how *concerned* I was.
+So you decided to become a *criminal*?
+Furthermore, I still don't think this a huge *cultural* difference.
+A *guide* conducted the visitors round the museum.
+We conducted our *investigation* with the greatest care.
+Who's taking *responsibility* for this?
+I love the way you *treat* me.
+We all think that we're *unique*.
+They are made in a *variety* of sizes.
+The people were through with *violence*.
+Be careful near the *edge* of the cliff.
+The *injury* caused the athlete great pain.
+*Iron* is much more useful than gold.
+Come what may, I am *prepared* for it.
+They fought for freedom of *religion*.
+Do you read his *blog*?
+We live in a *democratic* society.
+You are *honest* to admit your mistake.
+*Nuclear* power is used to generate electricity.
+Could you show me the way to the *port*?
+He remained calm even in the *presence* of danger.
+Therefore, it is necessary to *reduce* the cost.
+Matter can exist as a *solid*, liquid, or gas.
+*Stress* can have an enormous negative impact on your health.
+How does this soup *taste*?
+I am sure of his *victory*.
+The attempt ended in *failure* for want of support.
+Coal and natural gas are natural *fuels*.
+The experiment failed in the *initial* stages.
+The bad harvest caused *massive* food shortages.
+These aims are an important part of the *regional* development strategy.
+They held a special *session* on trade problems.
+All our teachers were young and loved *teaching*.
+I need to *transfer* some money to my son.
+The *upper* part of the mountain is covered with snow.
+You have the choice between two *alternatives*.
+Our factories are working at full *capacity*.
+I've gotten used to this *climate*.
+What time are you going on *duty*?
+*Flying* is the quickest method of travelling.
+The *governor* has declared a state of emergency.
+New factories and *industrial* centers were built.
+They agreed on a *joint* statement.
+Please *remove* your shoes before entering the house.
+A child should not get more *spending* money than is necessary.
+An important quality of *steel* is its strength.
+It is a long road that has no *turning*.
+Poverty is the mother of all *vices*.
+There are often *border* conflicts between these two countries.
+Do you know how to use these *command* line tools?
+I think online *dating* isn't safe.
+The *enemy* has come to our country.
+This medicine will *ensure* you a good night's sleep.
+*Environmental* pollution is causing abnormal weather conditions.
+I'd never say this, but I can understand the *intended* meaning.
+A country without enough *labour* force cannot be self sufficient.
+I've reached the *limits* of my ability.
+I cannot live far from the *ocean*.
+I have no *proof* to the contrary.
+The *attorney* has strong evidence that she is innocent.
+You must pay off your *debts*.
+This city has many *historical* buildings.
+He is planning to *launch* his business.
+We have to reduce the cost to a *minimum*.
+Why don't you *update* your website?
+The two problems are closely *connected*.
+The *flow* of this river is fast.
+I'm *stuck* in the same place.
+This street is closed for *transports* of dangerous goods.
+That kind of story *appeals* to me.
+Please turn off your electronic *devices*.
+We look forward to your *entries*.
+This is the beginning of a new *era*.
+*Grant* had never been able to make much money.
+The train will come in at *platform* ten.
+It is still in the *testing* stage.
+*Emotional*, she could hardly hide her tears.
+The stomach is one of the *internal* organs.
+The *studio* is very small, with no place to hide.
+There have been great *advances* in medicine.
+They have full *confidence* in their leader.
+Divide this line into twenty *equal* parts.
+It's a *fake* one, right?
+I plan to pursue a career in international *finance*.
+Afterwards, he assumed a new *identity*.
+It is important to *maintain* good relationships.
+Money is the *measure* of worth.
+*Numerous* examples can be given.
+It is impossible to resolve the *conflict*.
+The charity is responsible for the *distribution* of food.
+Didn't you know turtles *lay* eggs?
+The movie received *mixed* reviews.
+The shirt is made from *pure* wool.
+A *secure* income is an important thing for me.
+It is hard to *determine* the distance.
+You're way more *experienced* than I am.
+We need some additional *funding*.
+We went to some *incredible* places.
+The record was sent to the *ministry*.
+This program cannot be run in DOS *mode*.
+It's *obvious* that you're wrong.
+Is the patient prepared for *surgery*?
+I work for a *trading* company.
+Don't compromise your *vision* to acquire funding.
+*Zero* is a special number.
+After winning all the matches, he got the title of *champion*.
+When is this *crisis* going to be over?
+A long time ago, *giants* ruled the world.
+He was sent to *jail* for the robbery.
+I am not as interested in *literature* as you.
+The *mayor* presented the prizes in person.
+Do not make a major problem out of a *minor* one.
+I can't believe the genetic code came about by chance and natural *selection*.
+We must pay attention to traffic *signals*.
+Many small *streams* make a great river.
+You should *struggle* so hard to make this program work.
+The country is working hard to prevent *suicide*.
+A *tiny* object moved in the dark.
+Aren't you planning on *voting*?
+*Alcohol* doesn't solve any problems.
+Do you believe that people are *capable* of change?
+The second *combination* plate contains meat.
+Any political party is *conservative* in itself.
+Do you have a *desire* to change jobs?
+He was too *drunk* to drive home.
+Hard work is an *essential* element of success.
+As far as I know, he's *guilty*.
+Newspapers, television, and radio are called the mass *media*.
+Could you *recommend* a nice restaurant near here?
+We were *unable* to follow his logic.
+If I had *wings*, I would fly to you.
+Atomic *bombs* are a danger to the human race.
+The *cycle* is repeating itself.
+Your proposal is a bit *extreme*.
+This stadium's *facilities* leave much to be desired.
+The *goods* will be sold on the spot.
+You're fun to *hang* out with.
+We need some *info* about the town.
+You may spend a *maximum* of 100 dollars.
+I would like to make an *offering*.
+The president of the *republic* is chosen by the people.
+Did you *reserve* a room at the hotel?
+I was *scared* that you might leave me.
+Will you *switch* seats with me?
+I am not in the least afraid of his *threats*.
+The strike *affected* the nation's economy.
+Without your *assistance* I would have failed.
+There is a strong *bond* between the brothers.
+How long do I have to wait for *delivery*?
+I know that I don't *deserve* you.
+Take, for *instance*, your family problems.
+The bridge is approximately a *mile* long.
+The *prize* won't be given to her.
+I'm sure there's a perfectly *reasonable* explanation.
+Have you come to *register* a crime?
+It was *typical* of him to arrive late.
+How old is the *universe*?
+No attention was paid to his *warning*.
+Look up the *definition* of 'guy' in your dictionary.
+Thousands of stars shone in the *heavens*.
+I thought it might be a *possibility*.
+You are now on the way to *recovery*.
+The author states his opinion supporting it with *academic* research.
+She studied at a dance *academy* in London.
+He is *accurate* in his observation.
+I can't *afford* to buy it.
+Let's *assume* that it's true.
+A *bunch* of people were standing outside waiting.
+This doesn't fit into any *category*.
+Sometimes hockey players get so *competitive* that fights break out.
+Look at this *mess*.
+*Opposition* to the bill was strong.
+We all wish for *permanent* world peace.
+He attended the meeting as our company *representative*.
+Can you drive a stick *shift*?
+We would like a kitchen with plenty of *storage* area.
+The fuel *tank* in the car is full.
+We *tend* to forget this fact.
+The *transportation* in this city is very convenient.
+Freedom of thought is guaranteed by the *constitution*.
+In general, *consumers* prefer quantity to quality.
+Please pick up your ticket at the *counter*.
+I suffer from *depression* during the winter.
+They guaranteed regular *employment* to their workers.
+We have the *exclusive* right to sell them.
+These *objects* are sold in the city center.
+We've gotten into this fixed *pattern*.
+No thank you, I'm *pregnant*.
+We must work hard to *promote* world peace.
+We are suffering from a *severe* water shortage this summer.
+I *suppose* you like him.
+He won the first prize at the chess *tournament*.
+I was a *victim* of love.
+The police officers *arrested* the burglar.
+All the students *attended* the party.
+You had better put on your *crash* helmet.
+The mail is *delivered* once a day.
+We measured the *depth* of the river.
+The first *electronic* computer was produced in our country in 1941.
+Few people know of its *existence*.
+The system is under *maintenance*.
+I live in the *nearby* city.
+Do you know the *origin*?
+She has worked in *retail* for ten years.
+He felt deep *shame* for lying to his friend.
+*Absolute* zero is the lowest possible temperature.
+She's always very *calm* and relaxed.
+The fall of the *empire* was inevitable.
+This is the place where the *incident* happened.
+The best *weapon* against an enemy is another enemy.
+He had his car stolen in *broad* daylight.
+What is your *height* and weight?
+You must stay *hidden*.
+A *loud* noise in the night scared him.
+This area is rich in *marine* products.
+That *motor* doesn't have enough power.
+He didn't *respond* to my question.
+I am *blind* in the right eye.
+Take a deep *breath* and then relax.
+We had a *brief* discussion about human rights.
+First, let us talk about the experiments *conducted* in laboratories.
+I already knew that she had become *engaged*.
+Reality and *fantasy* are hard to distinguish.
+He *grabbed* the chance to get a job.
+The medicine had an *immediate* effect.
+What did I write in the *introduction*?
+I can't believe you didn't *recognize* me.
+Heat turns water into *steam*.
+Why didn't you tell us that there was a *witness*?
+We must achieve our *aim* at any price.
+*Comedy* is much closer to real life than drama.
+In *comparison* with this, that is far better.
+They had been *defeated* in battle.
+In a *democracy*, all citizens have equal rights.
+Can you tell me the *exact* time, please?
+I think that *recording* is important.
+The *suspect* was told not to leave town.
+I *swear* what I told you is true.
+She follows all the latest *trends* in fashion.
+Real friendship is more *valuable* than money.
+You don't need my *approval*.
+People ran out of the *burning* building.
+He could no longer *contain* his anger.
+Can you print this *document* for me?
+I can't *lift* my right arm.
+There is a *marked* difference between the two plans.
+He has a *monthly* income of 2,000 dollars.
+There are a lot of abandoned houses in the *neighborhood*.
+I have a lot of work still *outstanding*.
+You must get *rid* of that bad habit.
+There were still no *visual* signs of spring.
+Who's the greatest composer of *all time*?
+A crow is as black as *coal*.
+Market Square is the *historic* centre of the city.
+The men went *hunting* for lions.
+There's a lot of room left for *improvement*.
+A huge *monster* is coming down the mountain.
+Your *philosophy* of life is different than mine.
+They were made of *rough* brown leather.
+We expect an early *settlement* of the affair.
+The fire spread to the *surrounding* area.
+The *vast* majority of children love ice cream.
+Please follow my *finger* without moving your head.
+People who *ignore* history tend to repeat it.
+Your suggestion is of no *practical* use.
+Supply is *relative* to demand.
+He *rescued* the child from the fire.
+The knife has a very *sharp* edge.
+The patient is in a *stable* condition.
+It's only a *temporary* fix.
+It's a bit too *complicated* for me.
+*Defend* her from danger.
+I agree with you to a certain *extent*.
+I'll try to change the file *format* then.
+Please mind the *gap* between the train and the platform.
+How many people are in your *household*?
+Small populations fear *immigration* with reason.
+The exhibition was very *impressive*.
+Each member has to pay a *membership* fee.
+He *mounted* his bicycle and rode away.
+A good idea *occurred* to me last night.
+The *parking* lot is free of charge.
+Would you consider this a good *proposal*?
+That firm has a good *reputation*.
+Our *technique* was wrong.
+This place has a mysterious *atmosphere*.
+It's my *belief* that knowledge is power.
+You have studied hard, so you are *bound* to pass.
+Of how many chemical *elements* is water composed?
+Put your hands on your *hips*.
+We have a *moral* responsibility to act.
+I find his every word truly *offensive*.
+Did you get the *package* I sent you?
+Many countries have problems with *poverty*.
+He is not *qualified* for the job.
+The red lines on the map represent *railways*.
+It's not silly, but it's *ridiculous*.
+The new *server* should have much better performance.
+This machine is *superior* in quality to that one.
+Who's your favorite actor or *actress*?
+He caused his parents a lot of *anxiety*.
+I don't need your *charity*.
+I thought you might be *curious*.
+Scientists regard the *discovery* as important.
+I saw *flashes* of lightning in the distance.
+I'll need to make a *formal* report.
+First of all, learn the *formula* by heart.
+The suspect was *innocent* of the crime.
+I want to participate in the *protest*.
+She *selected* a hat to match her new dress.
+He remained *silent* for a while.
+She's *suffering* from a serious disease.
+There is a *trail* that goes through the forest.
+The accident happened previous to my *arrival*.
+Developing political *awareness* takes time.
+A person who *chases* two rabbits won't catch either.
+I can't *guarantee* that's going to happen.
+I had a *horrible* dream last night.
+The heart is a *muscle*.
+He was borne away by *passion*.
+They have a talented *producer*.
+He reached the *rank* of general.
+He dug a hole in the *sand*.
+The *avenue* is lined with tall trees.
+The machine generates a lot of *electricity*.
+This hotel has a *gym* and a swimming pool.
+Explain it in *plain* words.
+The company made a *strategic* decision to sell online.
+*Wires* are used to convey electricity.
+You have no cause for *anger*.
+If you could *assist* me, it would be a great help.
+On *behalf* of the company, I welcome you.
+She was *captured* trying to steal jewelry.
+The opening *ceremony* took place yesterday.
+She wants to be a *designer*.
+Why should we study *economics*?
+I need twenty *efficient* workers.
+He has an *electrical* equipment factory.
+The *establishment* of the school took three years.
+Does your school have a language *lab*?
+I have no interest in *ordinary* people.
+I didn't *participate* in the conversation.
+It's a little late for *prayer*.
+Plants take in water from the *soil*.
+Looks like he forgot to take out the *trash*.
+The *virus* entered the body through the nose.
+Imagination affects every *aspect* of our lives.
+She's with a government *bureau*, isn't she?
+Everybody wants to live in *comfort*.
+Stop being so *dramatic*.
+The patient will soon recover from his *illness*.
+We have to stand up for *minority* rights.
+You are the next in line for *promotion*.
+She was as thin as a *rail*.
+Do you need any help, *buddy*?
+How did you reach such an interesting *conclusion*?
+His current attitude *confirms* what we had guessed.
+There has been a *decline* in the number of students.
+They *hired* someone else for the job.
+The rabbit *hopped* across the grass.
+Do you think that I'm *insane*?
+A fresh *layer* of snow covered the street.
+He worked hard to *obtain* his objective.
+*Organic* food is usually more expensive.
+I write *poetry* in my free time.
+I cook soup in a big *pot*.
+I don't *recall* saying that.
+She changed the *sheets* on the bed.
+They gave him both material and *spiritual* support.
+People often *associate* summer with the beach.
+The radio *broadcast* the news in detail.
+Only four horses *competed* in the race.
+The *damaged* car was taken to the garage.
+The flood was the greatest *disaster* they had ever had.
+The man was sitting on a *fallen* tree.
+She exercises every day at a *fitness* club.
+Far from stopping, the storm became much more *intense*.
+Water and oil are both *liquids*.
+She gave a *narrative* of her strange experience.
+The road which leads to the hotel is *narrow*.
+He discovered the three laws of *physics*.
+They demand a *reduction* in working hours.
+She *refused* to accept the money.
+Water, forests, and minerals are important natural *resources*.
+The shadow of the stick is *visible*.
+An *angle* of 90 degrees is called a right angle.
+This *bishop* cannot stand on a black square.
+When was the last time you *connected* to the Internet?
+They tested the *efficiency* of the cameras.
+Let's do a scientific *experiment*.
+You're a good *journalist*.
+I have met him on several *occasions*.
+I do things at my own *pace*.
+Are there any weapons in your *possession*?
+They were surprised at the city's *rapid* growth.
+The government should do away with these *regulations*.
+How many *residents* live within this city?
+The government should invest more money in *agriculture*.
+The exchange rates for foreign *currency* change daily.
+A great many people attended his *funeral*.
+He sat on an old *log* by the river.
+I'll *monitor* your progress from my computer.
+They went to a *resort* in the mountains last summer.
+I am tired of the day-to-day *routine* of life.
+The wind sounds *scary*, like screaming ghosts.
+They *settled* the argument by talking.
+Air pollution will be a threat to our *survival*.
+The *sword* can be used to protect the body.
+She can touch her nose with her *tongue*.
+The nurse walked round the *ward*.
+Every great *achievement* was once considered impossible.
+The world is on the edge of *destruction*.
+We should *engage* in more outdoor activities.
+I have a serious and *extraordinary* problem.
+The recent *frequency* of earthquakes makes us nervous.
+*Genes* consist of a specific sequence of DNA.
+Thus passes the *glory* of the world.
+*Logic* is obviously your strong point.
+His *objective* is to pass the test.
+Your *privacy* is important to our company.
+I *regard* him as my best friend.
+She tore off a *strip* of paper.
+Do you study *chemistry*?
+Limit the *consumption* of white sugar and salt.
+He cannot tell wool from *cotton*.
+I bought the car at a 10% *discount*.
+I bought half a *dozen* eggs.
+In case of fire, please use this *exit*.
+If you pump air into a tire it *expands*.
+You look absolutely *gorgeous*.
+My general *impression* is that it is very good.
+It's a *luxury* we can't afford.
+Nobody could remember the *sequence* of events.
+I can't *stretch* my right arm.
+Few people noticed her *absence* from the party.
+In China's *agricultural* and industrial areas, some people are still very poor.
+A *bull* with short trousers has escaped.
+Her studies *contributed* greatly to developing scientific research.
+They are collecting *contributions* for the church.
+He *denied* knowing anything about it.
+The city wants to *extend* the road.
+Does *genetic* engineering improve nature?
+Majority rule is a basic *principle* of democracy.
+This time, you won't avoid your *punishment*.
+You aren't *twins*, but you look alike.
+The computer industry is enjoying a *boom*.
+He admitted that he had *committed* the crime.
+We studied the *composition* of the soil.
+The organization plays a principal role in wildlife *conservation*.
+Wait for the green light at the *crossing*.
+Thank you for your *guidance*.
+The *infection* has spread quickly.
+Actions are to be judged by their *intentions*.
+*Mechanical* devices are more reliable than electronic ones.
+Honor is the most *precious* thing we possess.
+The *priest* blessed the newly built church.
+He occupies a *prominent* position in the firm.
+This *residential* area is comfortable to live in.
+She received a *reward* for finding the lost dog.
+Thousands of *satellites* orbit around the earth.
+It will require *substantial* time and financial resources.
+My younger sister got married in her *teens*.
+This place is full of *wildlife*.
+You've got to be more *aggressive*.
+It was *apparent* that there was no way out.
+He *banged* the door in anger.
+His acts of *courage* brought him glory.
+Some mental illnesses already have a *cure*.
+It's hard to tell who's more *desperate*.
+The pond was completely *frozen* in the morning.
+The discovery helped all of *humanity*.
+You should be *investing* your money.
+At times, he suffered from a *painful* headache.
+He bet two *pounds* on the horse.
+We failed due to a lack of *preparation*.
+Please don't play near the *railroad* tracks.
+I am able to obtain a *registration* form for free.
+My explanation was not *sufficient*.
+Take a *tissue*, your nose is running.
+This is an example of *virtual* reality.
+We should have paid attention to the *announcement*.
+How *dare* you speak to me like that?
+It's a difficult term to *define*.
+He's opposed to racial *discrimination*.
+I saw a very interesting *documentary* yesterday.
+I visited my father's *grave*.
+I like listening to music, especially *jazz*.
+He is carrying out experiments in his *laboratory*.
+Can computers actually translate *literary* works?
+His behavior is worthy of *praise*.
+I did a short *presentation* this morning.
+We've broken off *relations* with them.
+There was a *steady* increase in population.
+Please stay seated until we reach the *terminal*.
+It's *unlikely* that anything serious will happen.
+Please note the change in the meeting *agenda*.
+He hunted with a *bow* and arrow.
+He teaches arts and *crafts* in a school.
+Can you see in the *darkness* of the night?
+The scholarship *enabled* her to study abroad.
+I only know some words and *phrases*.
+He fought against *racial* discrimination.
+The flower has a long green *stem*.
+They reached the *summit* of the mountain at noon.
+I know you're *talented*.
+I feel comfortable in *awkward* situations.
+The most dangerous *beast* is the beast within.
+If you saw a *celebrity*, what would you ask them?
+I fixed the house for the *disabled* man.
+The days are *dragging* slowly by.
+The first *estimate* was too low.
+Questions and answers play an enormous role in *interaction*.
+Will it take long to *recover*?
+As far as I know, he is *reliable*.
+I need people I can *rely* on.
+The recent advances in medicine are *remarkable*.
+Fiction is as old as fairy *tales* and myths.
+His brave action is *worthy* of a medal.
+The problem is not worth *consideration*.
+He is totally *dependent* on his parents.
+Did you change the *filter*?
+Whichever way we choose will *involve* danger.
+I'm asking you to trust my *judgment*.
+Have you ever seen this *logo* before?
+She held the cloth together with a *pin*.
+The *pump* didn't work properly.
+It looks like they're *satisfied* with the result.
+The plate *slipped* out of my hands.
+Her doctor wants to refer her to a *specialist*.
+*Tourism* is important to the economy of my country.
+We're looking for a *volunteer*.
+It is *challenging* and I am learning a lot.
+The accident caused traffic *chaos*.
+I immediately lost my *concentration*.
+I came into *frequent* contact with foreign students.
+*Moderate* exercise is necessary for good health.
+He helped me to *overcome* the difficulties.
+Be careful not to swallow the *pit*.
+His illness was mainly *psychological*.
+Is there any danger of *radiation*?
+I know you're *shocked*.
+You're simply *stunning*.
+The *vessel* carried goods across the ocean.
+They *announced* that they were going to have a party.
+We need somebody with *bold* new ideas.
+I like to listen to *classical* music.
+A note was attached to the document with a paper *clip*.
+I *convinced* him that he was wrong.
+We *encountered* some problems on the way.
+*Equality* is guaranteed by the Constitution.
+We had an *examination* in mathematics today.
+It's a good day to be *homeless*.
+This problem arose from the *mutual* misunderstanding.
+*Oral* tradition has existed for hundreds of years.
+So friendship is also a *requirement* for happiness.
+This is beyond the *scope* of my imagination.
+She has a *terror* of darkness.
+Why do you look so *worn* out?
+They are making *arrangements* for the wedding.
+The house is built of red *bricks*.
+His debt amounted to a *considerable* sum.
+The *emperor* returned home in triumph.
+I'll *forgive*, but I won't forget.
+We have received many *inquiries* about the course.
+How do you find food in *outer* space?
+Without *oxygen*, all animals would have disappeared long ago.
+Water was coming out of the damaged *pipe*.
+Do you like *powder*-snow skiing?
+They looked for *shelter* from the storm.
+I attached my *signature* to the document.
+I'm no longer afraid of *spiders*.
+Certain smells can easily *trigger* childhood memories.
+The price *varies* with demand.
+*Accuracy* is important in arithmetic.
+The *bullet* hit the wall.
+I wish *copyrights* didn't last so long.
+I made a *deposit* of $1,000 at the bank.
+The old city is a popular tourist *destination*.
+The children were playing in the *dirt*.
+The world is beautiful because it's *diverse*.
+That meal was simply *divine*.
+I think she's *jealous* of you.
+He was a *neutral* participant at the discussion.
+Monkeys are closely *related* to humans.
+He is, so to speak, a human *robot*.
+Human life is *sacred*.
+Countries must work together against *terrorism*.
+Healing the *wounds* of the heart takes time.
+I bought a loaf of bread at the *baker*'s.
+That responsibility is a *burden* to him.
+Polite language, in a sense, spoils a *casual* atmosphere.
+He was criticized for voicing such a *controversial* opinion.
+I think it's *disgusting*.
+We must cut our *expenses* to save money.
+The report uses *graphic* images to explain the data.
+These hot springs possess properties for *healing* wounds.
+The *invasion* of other countries is a shameful action.
+Rugby is an *outdoor* game.
+He has me in the *palm* of his hand.
+The car hit a telephone *pole*.
+He's a regular at the bars and *pubs* around here.
+Please leave your key at *reception*.
+My son's *rubber* duck is yellow.
+I have a child with Down *syndrome*.
+We had no *unexpected* incidents during our trip.
+Please give an example of *usage*.
+Please put your waste in the *bins* outside.
+He is working in the field of *biology*.
+A *canal* flowed between two rows of houses.
+Do not *delete* this example sentence.
+He decided to put off his *departure*.
+What was the cause of the *explosion*?
+The country *folk* were very kind to us.
+The machine *generated* large amounts of electricity.
+There was thunder and *lightning* last night.
+They were under the *magical* influence of the night.
+*Motivation* is the key to success.
+He is not such a *nasty* fellow as you think.
+You are not *permitted* to touch the art.
+This factory's *productive* capacity is 250 cars a week.
+It seems I have a *slight* cold.
+Can you feel the *tension*?
+I won't play because I've *twisted* my ankle.
+The *unemployment* rate went up to 5%.
+Stop asking yourself *useless* questions.
+The medicine tastes *bitter*.
+Stay away from the *clinic*.
+There was a *continuous* line of cars.
+Do you know the *creator*?
+Two *detectives* followed the suspect.
+How many people do you know with *disabilities*?
+Never spend in *excess* of your income.
+This land is ideal for *farming*.
+*Highlight* the sentence you want to copy.
+I never cut my *nails* at night.
+They must be crazy to believe such *nonsense*.
+The *phoenix* is a bird in old stories that rises from fire.
+I spend a lot of time reading *poets*.
+The boy was sold into *slavery*.
+The city has gone through a complete *transformation*.
+Don't do anything to *attract* attention to yourself.
+*Bronze* is composed of copper and tin.
+We got lost in the *cave*.
+The teacher *demonstrated* the idea with an experiment.
+He is *generous* with his money.
+My friends are very *loyal*.
+He lost his *patience* and hit the boy.
+There is no denying that the *prisoner* is guilty.
+Who could *resist* an offer like that?
+She *wrapped* the present in paper.
+At the present time, she is a *yoga* instructor.
+The school *adopted* a new teaching method.
+I want to buy some ski *boots*.
+Most cities in that country are found on the *coastal* plain.
+In a sense, I can understand his *confusion*.
+It took an hour to get through *customs* at the airport.
+The *dealer* wants to sell a car.
+A close neighbor is better than a *distant* relative.
+He showed signs of great *emotion*.
+He placed *emphasis* on the importance of education.
+Can anybody be angry without *excitement*?
+Is it necessary to expand human knowledge with space *exploration*?
+Grandma would add an onion to the *filling*.
+Computer *graphics* have changed the world of animation.
+You've got a great sense of *humor*.
+The myth offers *insights* into the ancient civilization.
+Have you ever eaten a banana *pie*?
+Good traditions should be *preserved*.
+Her age *qualifies* her for the job.
+He wrote a *threatening* letter to his girlfriend.
+*Tobacco* was one of their major crops.
+The police *traced* the call to a small hotel.
+The warrior is conscious of both his strength and his *weakness*.
+The use of this type of radio has become *widespread*.
+What time are you *used to* going to bed?
+This airport is easily *accessible* by bus.
+You need to *acknowledge* your bad behavior.
+The studio makes *animations* for children.
+You need to complete some *assignments*.
+The trees will soon be *bare*.
+We only use our *basement* for storage.
+The game will probably be *canceled*.
+What's your favorite color for *carpets*?
+The roof *collapsed* under the snow.
+Water is a *compound* of hydrogen and oxygen.
+I wasn't *conscious* of anyone watching me.
+I'm tired of your *endless* complaints.
+I brought these reports for you to *examine*.
+Is eating *liver* good for you?
+From this point, we must *proceed* with caution.
+The town *restored* this old historic building.
+I don't think any of you realize the *significance* of this.
+Do you feel *stressed*?
+That island has a *tropical* climate.
+The *artistic* beauty of the garden is truly amazing.
+One rotten apple spoils the *barrel*.
+He lost his most *beloved* son.
+The priest *blessed* the marriage of the happy couple.
+I like such sports as *boxing* and hockey.
+My point of view is *contrary* to yours.
+The king *crushed* his enemies.
+Sudden *decrease* in appetite is sometimes a sign of illness.
+I appreciate her *loyalty*.
+I had no *notion* that you were coming.
+It was only a *partial* success.
+The high crime rate is a *reflection* of deeper problems.
+They tried to *resolve* their differences.
+Honey can be used as a *substitute* for sugar.
+The theory will find general *acceptance*.
+The *bubble* burst in the air.
+He fell a victim to a *deadly* disease.
+I admire your *determination*.
+His manners aren't those of a *gentleman*.
+I need a *hammer* to repair the table.
+The island is a *paradise* for children.
+Most *politicians* talk a lot and do little.
+How did he *react* to the bad news?
+I think your plan is not *realistic*.
+These dishes don't *retain* heat very well.
+We hope this will be to your *satisfaction*.
+He *scratched* his arm with the nail.
+There's a new *sheriff* in town.
+In space, all *warriors* are cold warriors.
+*Admission* to the museum is thirty dollars.
+Would you like *bacon* or sausage?
+Seeing his mother, the lost child *burst* into tears.
+He is breeding *cattle* on his farm.
+Finally we reached a *compromise*.
+He raises *crops* and cows on his farm.
+Does a uniform *eliminate* class difference?
+There are many ships in the *harbor*.
+I merely came to *inform* you of the fact.
+*Mathematics* is an easy subject for me.
+I am going to apply for a *scholarship*.
+The wind is blowing from the *southeast*.
+The extra work put a *strain* on their marriage.
+There is an *urgent* need for money.
+He repairs furniture in his *workshop*.
+Your explanation is too *abstract* for me.
+They made fun of my *accent*.
+Slow down before the *curve* in the road.
+I get *depressed* at times.
+Your *encouraging* words are very valuable to me.
+To catch the bull, grab its *horns*.
+All visitors are subject to *inspection*.
+Can you help me *install* it on my computer?
+If all else fails, read the *instructions*.
+Unfortunately, I can't accept your *invitation*.
+The tower *leaned* slightly to the left.
+The students are listening to a history *lecture*.
+She gave me a *meaningful* look.
+The village lies in the *northwest* of the country.
+There is usually an *organ* in a church.
+We saw a *patrol* car running at full speed.
+The *plug* does not fit this socket.
+After the lightning, came the *thunder*.
+What is the real cause of this *tragedy*?
+I managed to *acquire* two tickets for the concert.
+The two brothers look very much *alike*.
+A bow is no use without *arrows*.
+He was poor and lived in a small *cabin*.
+She set the bird free from the *cage*.
+It is hard to *combine* business with pleasure.
+She will be a good *companion* for him.
+For *goodness*' sake, please be nice to him.
+I'm afraid he will never admit his *guilt*.
+The Isle of Man is a tax *haven*.
+You are no longer a *mere* child.
+Love is the *miracle* of civilization.
+The car got stuck in the *mud*.
+Science is based on very careful *observations*.
+How much money do I *owe* you?
+This *phenomenon* is very easy to explain.
+Living is my *profession* and my art.
+Birds, for instance, have a special *protective* device.
+The *publisher* isn't interested in my book.
+Is it legal to build this wall of *separation*?
+He's an excellent brain *surgeon*.
+I'd like to report a *theft*.
+I am going to apply for a *visa* today.
+She sent flowers to show her *appreciation*.
+I want to join an *athletic* club.
+Black and white photos have a special *charm*.
+Once upon a time, there lived a *cruel* king.
+That university's *curriculum* covers natural science and social science.
+I am terribly busy because the report *deadline* is near.
+As we *dive* deeper, the water becomes colder.
+The wound has not *healed* yet.
+The abandoned city was swallowed by the *jungle*.
+I have *occasional* pains in the stomach.
+It was *unfortunate* that it rained yesterday.
+The castle is a popular tourist *attraction*.
+The *defender* talked about his impressions after the match.
+Life is a short walk before *eternal* sleep.
+Can you fix my *keyboard*?
+Paracelsus influence was intense and long *lasting*.
+Generally speaking, the climate here is *mild*.
+It's a matter of personal *preference*.
+You will progress in *proportion* to your abilities.
+He left the room in a *rage*.
+Perhaps you are right, I have been *selfish*.
+I'm having trouble washing my *silk* clothes.
+I strongly *urge* you to follow my advice.
+What is your *citizenship* status?
+He stood on the edge of the *cliff*.
+A customs *declaration* is required.
+I can make a *distinction* between good and bad.
+The film stayed *faithful* to the book.
+*Hunger* urged him to steal.
+When he heard the joke, he burst into *laughter*.
+Inside the chest, there are the heart and the *lungs*.
+She is careful about her child's *nutrition*.
+I thought it was *shocking*.
+I go to the *southwest* of the village.
+I'd be *delighted* if that happened again.
+Now it's time for the weather *forecast*.
+How do you *intend* to fix this?
+I don't like *lighters*.
+Put a coin in the *slot*.
+You should pay attention to your *well-being*.
+I think you will *approve*.
+An *architect* designs and creates houses and buildings.
+The Amazon *Basin* is home to many animals.
+Some animals will not *breed* when kept in cages.
+Some whales travel thousands of miles to reach their *breeding* grounds.
+Please cancel my order and send *confirmation* that this has been done.
+The *diameter* of the hole was slightly larger.
+Someone *dumped* old tyres by the road.
+I often feel extremely *exhausted*.
+*Fold* the paper in the middle.
+I know you're *frustrated*.
+This is certainly a *glorious* day.
+I know that it's *inevitable*.
+We stayed in a small *lodge* in the forest.
+The *merchant* seems to be an honest person.
+The story comes from an old Greek *myth*.
+The bill was passed by an *overwhelming* majority.
+You look a little *pale*.
+The *poison* spread through his whole body.
+The *tragic* news drove his mother mad.
+This story you're telling is *unbelievable*.
+They had an *animated* discussion about football.
+Why did you shave off your *beard*?
+Good morning, your *excellence*!
+The student council discussed plans for the *graduation*.
+A big ship appeared on the *horizon*.
+The pen has run out of *ink*.
+I was *miserable* and unhappy.
+He really wants to buy a new *motorcycle*.
+In for a *penny*, in for a pound.
+What *quantity* of paper do you need?
+My father quickly *scanned* the newspaper.
+Sorry, I didn't mean to *scare* you.
+The speech made by the president yesterday delighted his *supporters*.
+This job makes *tremendous* claims on our emotional strength.
+I know you're working *part-time*.
+Your kids are *adorable*.
+The *ambulances* carried the injured to the nearest hospital.
+I think being poor is nothing to be *ashamed* of.
+Poverty is, in a sense, a *blessing*.
+The chef gave a *demonstration* of how to cut fish.
+He is in *intensive* care in hospital.
+The land to the *northeast* was low-lying.
+She *observed* the birds through the window.
+Do you need some help with your *packing*?
+I change my *password* almost every day.
+There must be a *rational* explanation for this.
+I want to show you a *spectacular* view.
+Development in the *technological* area is proceeding at lightning speed.
+We've *accomplished* that goal.
+Please accept my *apologies* for what I said just now.
+I like my old *brass* tea pot.
+She *declared* that she was right.
+What do these *dots* represent on the map?
+I was *embarrassed* when he talked to me.
+What are you doing in a *freezing* place like this?
+I'd like to look at that *graph*.
+She felt something between love and *hatred*.
+They need to *interact* with other kids.
+*Measurements* are different from individual to individual.
+When you travel abroad, you usually need a *passport*.
+I'm sorry for not being more *supportive* when you needed me to be.
+He reads the news on his *tablet*.
+The bear began tearing at the *tent*.
+The sun and the moon cause *tides*.
+The *airline* announced that the plane had landed.
+There is a *bust* of Beethoven on the piano.
+Cats don't wear *collars*.
+I never should've gotten *divorced*.
+What's your favorite *flavor* of ice cream?
+I would describe his level as beginning or *intermediate* rather than advanced.
+This scenery is *magnificent*.
+It's dangerous to dive in *shallow* water.
+The bank is the main *sponsor* of the event.
+It will also help to *strengthen* the city's economy.
+I've never seen such a beautiful *sunset*.
+*Transform* big problems into small ones, and small problems into none.
+Safety in the *workplace* is important.
+His job is to negotiate with foreign *buyers*.
+Your idea *differs* entirely from mine.
+We are all *eager* to know the truth.
+That is the *essence* of the matter.
+His body was covered with brown *fur*.
+*Headlines* are supposed to grab the reader's interest.
+I *insist* that she was honest.
+Stand the *ladder* against the wall.
+Some *minerals* are important for human health.
+The earth travels in an *orbit* around the sun.
+Watching TV is a *passive* activity.
+I can't eat *pork*.
+You should've *rejected* such an unfair proposal.
+He was excused from the *remainder* of the work.
+Can you distinguish silver from *tin*?
+Last year was a period of economic *uncertainty*.
+Are you afraid of being *abandoned*?
+The ball *bounced* high in the air.
+I don't understand this *confusing* grammar question.
+He is good at *diving*.
+He shows great *enthusiasm* for his work.
+They run a *ferry* service across the river.
+You have to wear a *helmet* to protect your head.
+My driving *instructor* says I should be more patient.
+*Isolation* is the common lot of man.
+*Lambs* are baby sheep.
+I'm sorry I called you a *liar*.
+He *possessed* a large house and two cars.
+There is very little *probability* of an agreement being reached.
+The long walk *tired* me out.
+I *warned* you not to come here.
+I feel good after a *workout*.
+Imagination is the root of all *civilization*.
+He was a weak and *delicate* child.
+I tried to hide my *disappointment*.
+Put the *disk* in the computer.
+Do you mean the planet or the *goddess*?
+My sister's son is our *nephew*.
+What are the instruments of a symphony *orchestra*?
+Sleep is essential for the *preservation* of life.
+*Salmon* lay their eggs in fresh water.
+It is a *sheer* waste of time.
+I feel deep *sympathy* for you.
+The glove has a hole in the *thumb*.
+I fell down and hurt my *wrist*.
+I'll *arrange* a meeting for next week.
+Can you put up with the way he *behaves*?
+She gave an *indirect* answer to my question.
+I'm not *inspired* anymore.
+I'm deeply grateful for your *kindness*.
+Do you still buy *lottery* tickets?
+He *paused* to look at the poster.
+You can get this medicine without a *prescription*.
+The kitten is between the *puppies*.
+She made a lot of *spelling* mistakes.
+There was only one *survivor* of the accident.
+I love *Mediterranean* food such as olives and fish.
+The old man walked with a *bent* back.
+What's it like to be *deaf*?
+I have an *evident* proof.
+I am convinced of his *honesty*.
+I'm not good at *negotiating*.
+The president *proposed* a new plan.
+I had *sore* legs the next day.
+From this point the climb became suddenly *steep*.
+The horse slept on a bed of *straw*.
+How do we *upload* photos to your website?
+Tell me the reason why they are *absent*.
+It takes time to *adapt* to a new school.
+The *atomic* number of iron is 26.
+The truck *bumped* into a car.
+Life is one big *circus*.
+Yesterday, we finished *constructing* the new stage.
+We are always *exposed* to some kind of danger.
+I'm only a *freshman*.
+I like *geography* and history.
+Trees are *habitats* for animals.
+This is a *hazard* to your health.
+She is handy with a *needle*.
+There is a small *pond* in our garden.
+I've never seen a live *whale*.
+Much *caution* does no harm.
+Pigs share certain *characteristics* with human beings.
+A healthy *curiosity* is truly a fine thing.
+Great was the *delight* of his parents.
+I was *fortunate* to make his acquaintance.
+His anger was born of *frustration*.
+My mobile phone is *handy*.
+What happened on that *memorable* day?
+I had a *suspicion* that he would leave me.
+The theory is based on *thorough* research.
+Only in philosophy can you use a *circular* argument and get praised for it.
+*Comedians* don't usually laugh at their own jokes.
+She helped me out *countless* times.
+What you have is a common cold, not the *flu*.
+Smoking is *forbidden* in this building.
+The floor is made of white *marble*.
+If you heat ice, it *melts*.
+He laid his head on the *pillow*.
+I'd like to solve the *puzzle*.
+People thought him to be a great *scholar*.
+She *stirred* her tea with a little gold spoon.
+You have a *tendency* to talk too fast.
+It was the *triumph* of civilization over force.
+I didn't know you were so *ambitious*.
+I'm tired, and a bit *annoyed*.
+*Blend* the butter and sugar together.
+Thank you for the *corrections*.
+Does it hurt when you *cough*?
+The great *critic* and the poet are traveling together.
+I like the *feasts* in the village.
+The ground was covered with *frost* this morning.
+*Meditation* doesn't cost anything, but it takes time.
+He was *punished* for his crimes.
+I put my money in a *purse*.
+Could you cancel my *reservation*?
+She looked at him in doubt and eventually *sighed*.
+This sentence is in the present *tense*.
+I don't need *advisers*.
+The lesson was so *dull* that I fell asleep.
+She was, so to speak, our *idol*.
+I think your theory is *incorrect*.
+Look before you *leap*.
+Do you know where this island is *located*?
+Now we are better able to understand their *motive*.
+I'm going to request a *refund*.
+What other *spices* should I add?
+I was absolutely *terrified*.
+A conflict of opinions *arose* over the matter.
+I hope I'm not *boring* you.
+*Dial* 119 in an emergency.
+*Ginger* is very useful in the winter period.
+Fill the *jars* with water.
+He decided to become a *monk*.
+The meeting room is *occupied* at the moment.
+We *set up* the tent next to the river.
+In the summer, I wear short-*sleeve* shirts.
+I'm *thankful* for your kindness.
+Could you *translate* some sentences for me?
+The meaning of this letter is *unclear*.
+I'm not a *wizard*, but I know what everybody says about me.
+Who doesn't want love and *affection*?
+*Debris* was cleared away.
+He was *educated* at a public school.
+I would like to express my *gratitude* to her.
+He gave me a brief *outline* of the plan.
+He was a former university professor and *researcher*.
+An airplane touched down on the *runway*.
+*Sculpture* is a higher art.
+What do you use to pick *wax* out of your ears?
+Ten people came, *including* my boss.
+I don't care for *alcoholic* drinks.
+She was *amazed* to hear the news.
+The shy boy blushed at her *compliment*.
+He thanked the host for the very *enjoyable* party.
+The water in this *fountain* is very cold.
+He *glanced* at her and saw she was angry.
+The country celebrates its *liberation* every August.
+The *nationalist* wanted his country to be independent.
+My real name has nothing to do with my *nickname*.
+You must realize that *prosperity* does not last forever.
+The recent coffee *shortage* brought about many problems.
+The earth is shaped like a *sphere*.
+I couldn't stop *staring* at it.
+I couldn't stop reading the *thriller*.
+I *tossed* and turned all night.
+She is as slow as a *turtle*.
+They *concluded* that he had told a lie.
+He made a *gesture* with his hand.
+*Historians* usually read a lot of books.
+Protect against *moisture* and sunlight.
+This *monument* is more than one hundred years old.
+Do you like *peanut* butter?
+We're going to *rebuild* this city.
+She wanted to live a more *relaxing* life.
+I had a strange *sensation* in my leg.
+He stared at the steep *slope*.
+My computer won't *start up* anymore.
+I think this is a *terrific* idea.
+Since I'm *unemployed*, I can't save up anything.
+The workers *united* to solve the problem.
+My *vet* recommended putting my dog to sleep.
+You are the fifth wheel on the *wagon*.
+He wrote a *biography* of a famous poet.
+This tastes like *cod* liver oil.
+I don't need any *counseling*.
+This *destructive* world has already experienced two world wars.
+A few important facts *emerged* after the investigation.
+Now that we are all here, we can start the *farewell* party.
+She was *fond* of talking about herself.
+You must put an end to your *foolish* behavior.
+She is a *gifted* musician.
+The *landlord* says he wants to raise the rent.
+Life is a great *misery*.
+*Moss* grows in damp, dark places.
+I'd like to have my hair *trimmed*.
+This ship is not fit for an ocean *voyage*.
+I feel a strong *attachment* to this house.
+Don't light the *candle*.
+You sing in the *choir*, don't you?
+The car *consumes* a lot of fuel.
+I have no time to engage in *gossip*.
+Language is one of the most important inventions of *mankind*.
+I don't know if I feel rage or *sadness* right now.
+This shampoo makes my hair *shiny*.
+The milk tastes a little *sour*.
+I've had an extremely *stressful* day.
+On hearing the *whistle*, they started at full speed.
+The more I eat the bigger my *appetite* gets.
+She *calculates* as quickly as any other student.
+To *distinguish* right from wrong is difficult.
+The *dynasty* ruled the country for 500 years.
+A drop of sweat ran down his *forehead*.
+My room's a little *messy*.
+This medicine is still not sold in *pharmacies*.
+Don't talk *rubbish*.
+Logic is a *systematic* method of coming to the wrong conclusion with confidence.
+This paragraph is *vague*.
+Are you now working part-time or *full-time*?
+At the party there was food in *abundance*.
+*Ants* are social insects.
+I didn't know you were interested in *antiques*.
+The growth of online shopping and *booking* has greatly improved life for the consumers.
+There were *curtains* hanging over the window.
+Hope of finding the child alive is *fading* rapidly.
+There are *maple* trees in this forest.
+The *referee* must be fair to both teams.
+Her father can afford to give her a big *allowance* every month.
+The *bark* of this tree is very rough.
+A lot of *bloggers* write in English.
+Long live the *brotherhood* of all peoples.
+The *builder* of those houses is unknown.
+The queen rode in a golden *carriage*.
+Facts do not *constitute* the truth.
+A *devastating* earthquake hit the state capital.
+Let me explain it with a *diagram*.
+I am looking forward to receiving your *favorable* answer.
+This store enjoys a *geographical* advantage.
+At his side, he carried an *ivory* and silver sword.
+I found the missing piece of your *necklace*.
+How many books do you read *per* month?
+A snail's shell has the shape of a *spiral*.
+I am sure your promotion was *timely* and well deserved.
+Don't *yell* so loudly.
+His words don't *line up* with his actions.
+I want you to *analyze* this.
+She put her *elbows* on her knees.
+He hid his emotions and pretended to be *enthusiastic*.
+I've been studying *genetics* for 4 years.
+When was the last time you *grilled* meat?
+He's head over *heels* in love.
+This *hut* is a very special place.
+I want to eat something *tasty*.
+I really like my *teammates*.
+His speech met with enthusiastic *applause*.
+My father went *bald* when he was forty.
+Most scientific *breakthroughs* are nothing else than the discovery of the obvious.
+It is difficult to *convey* the meaning exactly.
+I can't think of anything more *depressing* than that.
+They *entertained* us at dinner last night.
+They spent the summer on a small *isle*.
+The *notorious* criminal was caught yesterday.
+The coral *reef* is the region's prime attraction.
+Your *refusal* to help complicated matters.
+He *shaves* every morning.
+Health is not valued until *sickness* comes.
+He works for a *telecommunications* company.
+Our meeting was quite *accidental*.
+I can't answer your question with any *certainty*.
+To hope is better than to *despair*.
+Positive atomic nuclei attract negative *electrons*.
+This bridge will not *endure* long.
+Don't count your chickens before they are *hatched*.
+The *murderer* was sent to prison for life.
+My mother takes a *nap* every afternoon.
+A *niece* is a daughter of one's brother or sister.
+You're the only person that can *persuade* him.
+We had a heavy *rainfall* last night.
+What's the best *remedy* for colds?
+I need to do some *revision* before the exam.
+Did you see the *sunrise* this morning?
+The house was destroyed by a *tornado*.
+*Willingness* to correct is a sign of wisdom.
+I was *absorbed* in reading a novel.
+Do I have the right to *accompany* you?
+I am better than all my *competitors*.
+Trees give off oxygen and absorb carbon *dioxide*.
+Reading is a great *enjoyment* to him.
+I caught a *glimpse* of the singer as she left.
+How many *pupils* are there in your school?
+Did you know that *rotten* eggs float?
+I don't want to *spoil* the surprise.
+The *submarines* sank a lot of ships.
+He couldn't keep his *temper* any longer.
+Father is going to *undergo* an operation.
+A wooden bed is better than a golden *coffin*.
+The bird on the roof is a *crow*.
+*Eternity* is a really long time.
+We loaded a lot of *luggage* into the car.
+I want to *minimize* the chances of another accident.
+The audience applauded the *performer*.
+Magic plays an important part in *primitive* society.
+Freedom of speech is *restricted* in some countries.
+We *seized* the town after a short battle.
+The average human body contains enough bones to make an entire human *skeleton*.
+I don't like *spicy* food.
+My hands are *sticky*.
+*Tick* the correct answer.
+May I ask you about something totally *unrelated*?
+The *wardrobe* is used for clothes.
+I can remember the *warmth* of her hands.
+We interrupt this program to bring you a special news *bulletin*.
+I want to be *cautious*.
+The money should be *distributed* to those in need.
+I just needed a little *encouragement*.
+Who is the world's best *goalkeeper*?
+Never *hesitate* to tell the truth.
+I'm still *hopeful* that's going to happen.
+The child has an *imaginary* friend.
+You're not a very good *mechanic*.
+Do you think it's dangerous to eat genetically *modified* food?
+Fight *oppression*, claim your freedom.
+Common sense is the collection of *prejudices* acquired by age eighteen.
+When was the last time you ate *shrimp*?
+I bought this old clock at an antique *stall* in the market.
+The church is *surrounded* by woods and lakes.
+My nephew is *allergic* to eggs.
+She is carrying a *backpack* on her back.
+Two little girls are picking *daisies*.
+Are you looking for a *definite* article?
+The *ecological* situation here is quite poor.
+Pollution is bringing devastating consequences for the regional *ecosystem*.
+I heard a *faint* sound in the next room.
+They grow strawberries in their *greenhouse*.
+This necklace is made of *jade*.
+We want to break off this *negotiation*.
+The *newborn* got a beautiful name.
+He leaves the *parental* roof soon.
+All the *participants* gathered in the main hall.
+I caught a glimpse of the *phantom* sitting behind the wheel.
+There was not a long *queue* at the bus stop.
+I keep receiving *unwanted* emails.
+Do you eat meat or are you a *vegetarian*?
+The district is *abundant* in natural resources.
+The wine is a perfect *complement* to the meal.
+Artificial intelligence is *conquering* the world.
+She has a *delightful* sense of humor.
+He turned away from them in *embarrassment*.
+One black sheep ruins the whole *herd*.
+Buses are running at 20 minute *intervals*.
+I have no *objection* to your opinion.
+*Prohibition* isn't taken seriously by anyone.
+*Veins* carry blood back to the heart.
+I know you hired an *accountant*.
+Foreign people are *amusing*.
+I've made a mistake in my *calculations*.
+They are in danger of *extinction*.
+I don't know anything about *geology*.
+There are countless *heavenly* bodies in space.
+*Recycling* paper is very important.
+I have never come across such a *stubborn* person.
+It's dangerous to live near a *volcano*.
+He *attached* great importance to the event.
+The *butcher* is weighing the meat.
+His brave *deed* earned him respect.
+The tank has a capacity of fifty-*gallons*.
+The *gown* is made of silk.
+Marriage is a *lifelong* commitment.
+The taste of sugar is too *noticeable*.
+I've got a pretty *vivid* imagination.
+The future tense is formed with an *auxiliary* verb.
+Will you look after my *baggage*?
+*Ecology* is the study of living things all around us.
+Peas and carrots are common *ingredients* in soups.
+She *nodded* her head in agreement.
+All their efforts were in *vain*.
+I heard my parents *whispering* last night.
+It isn't *worthwhile* going there.
+Her *devotion* to her family is well known.
+The more *popcorn* you eat, the more you want.
+It looks like you've *regained* your confidence.
+I need to *renew* my passport.
+This design *resembles* his earlier work.
+No words can express her deep *sorrow*.
+This product comes with a five-year *warranty*.
+The child's nose is *bleeding*.
+She was *choked* with tears and was unable to speak.
+Our school *motto* is "Never give up".
+We pushed ahead despite the *obstacles*.
+When a *philosopher* answers me, I no longer understand my question.
+He shaves with an electric *razor* every morning.
+Their *slogan* is perfect.
+Do you have fresh *strawberries*?
+The *tile* which fell from the roof broke into pieces.
+Let us know *whether* you can come.
+Her behavior is *abnormal* for a young girl.
+She *accused* me of telling a lie.
+The cow gave birth to a *calf* with two heads.
+Prices are on a *downward* trend.
+Don't you know it's *hopeless*?
+It is important to know your own *limitations*.
+He is *respectable* in every way.
+She tore away the *stickers* from the window.
+Prices are on the *upward* trend.
+How many letters are there in the *alphabet*?
+The president *appointed* a new manager.
+He gave her a diamond *bracelet*.
+Take two *capsules* after a meal.
+I don't like learning *irregular* verbs.
+She sinks her teeth into a *juicy* red apple.
+You've got your *jumper* on inside out!
+I'm sure this is just a *misunderstanding*.
+This *pottery* is made by a local artist.
+She's beautiful, *stylish* and well-educated.
+He *emphasized* the importance of peace.
+A *flock* of birds flew over the lake.
+I know that you feel *helpless*.
+I am spreading *mustard* on a slice of bread.
+The government's decision had *disastrous* economic consequences.
+The young man saved the girl from *drowning*.
+*Greetings* are the basis of good manners.
+We are busy preparing for our wedding and *honeymoon*.
+She put all her *jewels* into a little red box.
+The driver left his car on the *sidewalk*.
+Seven is *sometimes* considered a lucky number.
+Computers are like cats: totally *unpredictable*.
+She is buying a cake in the *bakery*.
+As far as I know, she hasn't *departed* yet.
+I hope you won't be *disappointed*.
+*Dolphins* and whales are not fish.
+The furniture was *dusty*.
+*Gardening* has been popular for some years.
+The king *governed* the country.
+We must learn to *harness* the power of the wind.
+An atom is smaller than a *molecule*.
+The address on this *parcel* is wrong.
+This milk has a *peculiar* smell.
+He lived to a *ripe* old age.
+They admired the *scenic* view from the hill.
+I don't have enough money to *advertise*.
+My boss *assigned* the hard job to me.
+We've had a lot of *disagreements*.
+He is a very *earnest* person.
+Dinosaurs became *extinct* a very long time ago.
+I put the meat we just bought in the *freezer*.
+She *knit* him a sweater for his birthday.
+He made a rude *remark* about her dress.
+You must *repay* your debts.
+Have you been feeling a bit of *discomfort* lately?
+It's *fashionable* to have a mobile phone nowadays.
+I'm going to *fetch* some milk.
+I'm sorry, we have no *vacancies*.
+*Camels* are often used to travel in the desert.
+When is *checkout* time?
+Scientists think that about 100 million *comets* orbit the Sun.
+A *deficiency* of vitamin D can make bones weak.
+When are the *kittens* going to be born?
+The old man was taken in by a *salesman*.
+The river *swelled* rapidly because of the heavy rain.
+Like most diseases, it has its own *symptoms*.
+Not only were we hungry, but we were also suffering from *thirst*.
+The company is going through a *transitional* period.
+Do you have *tuna* fish?
+From an objective *viewpoint*, his argument was far from rational.
+The *full stop* is missing at the end of the sentence.
+The shop sells bags, belts and other *accessories*.
+What's the *fax* number for this hotel?
+The *groom* smiled when he saw the bride.
+You're a very good *guitarist*.
+Most fish *reproduce* by laying eggs.
+We went on *safari* with a hire car.
+I was a bit *unlucky*.
+*Canned* food doesn't interest her.
+My socks are still *damp*.
+I wonder what the *fuss* is all about.
+The *gorilla* was one year old at the time.
+He is the *lawful* owner of the company.
+Your *CV* has really impressed me.
+This animal is the size of a *beaver*.
+The *caller* refused to give us his name.
+Our journey was quiet, without any *disturbance*.
+This is a very *informative* article.
+I didn't mean to *interrupt* anything.
+The *mosquitoes* will eat you alive.
+He's the *novelist* I admire the most.
+The event is worthy of *remembrance*.
+At last he *attained* his goal.
+I admit that I was *careless*.
+She's always been a very *cheerful* person.
+My cousin has blonde *curly* hair.
+He is good at *gymnastics*.
+He is of a *humorous* turn of mind.
+I don't know what *motivated* me to come here.
+For two years he had a *prosperous* administration.
+Do you sell *second-hand* computers?
+That *hard working* boy is bound to succeed.
+Black and white television sets have gone *out of date*.
+How do you stay *up to date*?
+I feel *admiration* for his talent.
+Let me *congratulate* you on your success.
+You were *courageous* to tell the truth.
+He rented the *garment* for the day.
+His mother works as a *librarian* at a private school.
+Electrons orbit around the *nucleus* of the atom.
+Trees are living *organisms*.
+A *sponge* absorbs water.
+I looked to see if he was *teasing* me.
+That man is a newspaper *columnist*.
+The little dog had his own *cushion*.
+Fresh snow brought about a *festive* atmosphere.
+With *improper* use, he damaged the machine.
+Do you like *pineapple* drinks?
+There are more *similarities* than differences between us.
+The *trumpet* is a musical instrument.
+Do you have any *wrapping* paper?
+They tried to *discourage* him from going.
+It is impossible to read her *handwriting*.
+We should keep away from the *poisonous* plants.
+Running away is *shameful*, but it's useful.
+In cold weather, her joints become *swollen*.
+Please *undo* the package.
+When we made fun of her, she *blushed*.
+The *calculator* showed the correct answer.
+He had to go through a lot of *hardships*.
+What's the difference between cabbage and *lettuce*?
+This chair is made from *recycled* materials.
+At last, they met *face to face*.
+I'm very happy to make your *acquaintance*.
+I like all vegetables except *cabbage*.
+The glass bowl broke into tiny *fragments*.
+Something is wrong with our electric *heater*.
+Would you pass the *mashed* potatoes, please?
+We must fight to *safeguard* our civil rights.
+He sent me an urgent *telegram*.
+We had a rough flight because of *turbulence*.
+They say this old house is *haunted*.
+The medal had an *inscription*.
+The pot calls the *kettle* black.
+The government is trying to stop *runaway* inflation.
+Are there *waterfalls* in your country?
+The *magician* had the children's attention.
+*Bilingual* dictionaries are allowed.
+My long *cherished* dream finally came true.
+He *chuckled* as he read the letter.
+I wish I could figure out how to *disable* comments on my blog.
+He is, so to speak, a walking *encyclopedia*.
+Are you the medical *examiner*?
+Help me become *fluent* in your language.
+I want to learn to play the *flute*.
+The doctor arranged a *follow-up* in two weeks.
+One cannot judge people only by their *outward* appearances.
+They consider him *unfit* for the job.
+She always *boasts* of her luck.
+The *chemist* discovered a new substance.
+He *dedicated* his life to helping the poor.
+He *derived* great benefit from the book.
+*Diligence* is the mother of good fortune.
+Fresh vegetables contain many *nutrients*.
+Robin Hood was a famous *outlaw*.
+Don't forget to open your *parachute*!
+My son is in *preschool*.
+A mere 529 *spectators* watched the game.
+There are *stripes* only on the sleeves.
+Small businesses will have to *tighten* their belts to survive.
+I believe that he's *trustworthy*.
+*Broccoli* is one of the healthiest vegetables.
+Warm and *humid* weather increases the number of crimes.
+*Raspberry* jam on toast is my favorite breakfast meal.
+Have you ever changed a *diaper* before?
+Sugar *dissolves* in water.
+This *loaf* of bread is small.
+He lost his *paddle* and could not move the boat.
+A *parrot* can imitate human speech.
+I'm a pretty good *swimmer*.
+The bank *teller* counted the money.
+Do people still use *webcams*?
+Humans come from *apes*.
+The accident took place at a *crossroads*.
+The temperature is *currently* ten degrees below zero.
+She was in *ecstasy* when she heard the news.
+Would you like some more *gravy*?
+He spent all of last night *revising* that document.
+Did you eat your *spinach*?
+Effective communication and mutual respect are essential elements of successful *teamwork*.
+I'm just trying to *uncover* the truth.
+That was a very *inconvenient* time to bring up the subject.
+This bit isn't good, *rewrite* it.
+It is illegal to sell alcohol to *underage* customers.
+I watch all the *adverts*, in case they advertise something I need.
+The whole audience got up and started to *applaud*.
+*Boredom* is the beginning of all vices.
+Water is *composed* of hydrogen and oxygen.
+He is much more of a golf *enthusiast* than I am.
+I've *simplified* it a little bit.
+It was a dark and *stormy* night.
+He tossed the ball *towards* the wall.
+He made good as an *entertainer*.
+We had lunch at a *roadside* restaurant.
+She *unfolded* the map on the table.
+A cafeteria is a *self-service* style restaurant.
+The nurse *injected* the medicine into his arm.
+Have you ever ridden a *mule*?
+I have an *orderly* lifestyle.
+I would like to buy some *postcards*.
+The *questionnaire* form was distributed properly.
+You can *reclaim* your bag at the front desk.
+Let's try to solve the *riddle*.
+A *swarm* of bees flew over the garden.
+My legs *ached* after the long walk.
+Is there a youth *hostel* near here?
+He *limped* off the field with a knee injury.
+The man is *mourning* after receiving sad news.
+The farmer *cultivates* a variety of crops.
+The kid *stumbled* and fell to his knees.
+You can go out, *provided* you finish your homework.
+Working from home *via* computer can be lonely.
+A horse doesn't eat *cucumber* salad.
+This *diver*'s watch is a little too expensive.
+I didn't mean to *embarrass* you.
+She has known him only a *fortnight*.
+He's pretty *persuasive*, isn't he?
+The child *tumbled* down the stairs.
+The boy can solve any problem in *arithmetic*.
+Here are the languages I want to learn, in roughly *chronological* order.
+I *completely* forgot the number.
+He had faults, but *despite* that I loved him.
+The *newcomer* sat down at the foot of the table.
+He always wanted to join the *air force*.
+I'm not good at *classifying* things.
+She is beautiful, and what is more, very *graceful*.
+It was a cold and *misty* morning.
+The world's *rainforests* are currently disappearing.
+Don't *scatter* your things about.
+What is the *subconscious*?
+He has worked *throughout* the whole day.
+What you say makes *absolutely* no sense to me.
+I want you to go upstairs *immediately*.
+You'll never know *unless* you try.
+Which do you like better, cycling or *jogging*?
+I prefer drinking *sparkling* water to still water.
+The *firefighters* work hoping to help.
+The pain has *lessened* a little.
+Most *smokers* say that they want to quit.
+He was *stunned* and didn't know how to answer.
+They won't stop arguing; it's *tiring*.
+I like to brush my teeth with this *toothpaste*.
+I have little knowledge of *biochemistry*.
+Game theory is the study of strategic *decision making*.
+That kind of person will *definitely* fail.
+He put out his hand to me for a *handshake*.
+Boys are fond of *mischief*.
+You don't seem *particularly* pleased.
+What kind of *souvenirs* did you buy?
+*Wow*, it's hot today.
+She came hurrying to his *bedside*.
+We had *continual* problems with the computer.
+The new road was built on *farmland*.
+It is *generally* believed that money brings happiness.
+We couldn't stop *giggling*.
+My son wants to be a professional *golfer*.
+I don't like *oily* food.
+I got to my plane five minutes before *takeoff*.
+You should buy some cough medicine and *aspirin*.
+The *burglars* broke into the bank at night.
+It'll become an *annoyance* sooner or later.
+Some people think that hang *gliding* is a dangerous sport.
+Can you *mend* these shoes for me?
+There may be a reduction of *vowels*.
+*None* of my friends could come.
+The city is *characterized* by its narrow streets.
+*Giraffes* have very long necks.
+Let's get a Chinese *takeaway* tonight.
+My flat is located on the *first floor*.
+I found your letter in the *mailbox*.
+Does anyone have any questions *thus* far?
+Why don't you ask him *directly*?
+His encounter with her is *enriching* his inner life.
+The loud noise gave me a terrible *fright*.
+The room was *illuminated* with red lights.
+I think *jogging* is good exercise.
+Where is the yellow *jug* of milk?
+I loaded the dishes into the *dishwasher*.
+I had a *hasty* breakfast and left home.
+Children *imitate* their friends rather than their parents.
+In *retrospect*, I should have studied harder.
+Knowledge without *common sense* will lead you nowhere.
+He's going to have a *heart attack*.
+This mission is *highly* secret and extremely dangerous.
+There's no money left in my *bank account*.
+I'm sure you'll figure it out *eventually*.
+He lost his *eyesight* in an accident.
+Go at once, *otherwise* you will be late.
+Her daughter can *recite* many poems.
+He decided to *specialize* in physics at college.
+I'd suggest a *comma*.
+The advantages *outweigh* the disadvantages.
+The law came into effect on the day it was *proclaimed*.
+Don't respond to *questions marked* with an X.
+We need to cut *wasteful* spending.
+I thought it might be *complicated*.
+She *meditates* for ten minutes every morning.
+Close your eyes and *inhale* slowly.
+These flowers are a source of *nectar* for butterflies and honey bees.
+He wound a *bandage* around the wound.
+The army *liberated* the city in 1945.
+Mathematics is written for *mathematicians*.
+I encourage you to be good and *diligent*.
+His presence *endangered* the entire village.
+In case of fire, telephone the *fire station*.
+The *prefix* 'un-' often means 'not'.
+I am going to *summarize* my speech.
+The building was *totally* destroyed by the earthquake.
+I *bathe* the baby every evening.
+I have to *memorize* a lot of passwords.
+I didn't want to *mislead* anyone.
+This problem is too difficult for *primary school* children to solve.
+Do you eat *seaweed* in your country?
+She was *tempted* to come with me.
+The mother is looking for a *babysitter*.
+The street is too narrow for *lorries*.
+Such a ridiculous *superstition* no longer exists.
+I've got a *brand new* bike.
+This is a *long-standing* problem.
+The *skyscraper* is in the center of the city.
+*Obviously*, he's not that kind of person.
+He was watching the scene with *breathless* interest.
+I bought a *carton* of milk from the supermarket.
+Worrying *deprived* me of sleep last night.
+There were a lot of *shoppers* in this store.
+Our conversation was interrupted by his *sneezes*.
+She dried her eyes with my new *sweatshirt*.
+He picked up a *handkerchief* from the floor.
+I don't know, *nor* do I care.
+You should eat something a little more *nutritious*.
+This medicine will *soothe* your headache.
+I'm tired of the food in the school *canteen*.
+The mountain *climbers* reached the summit before dark.
+My *hairdresser* cut my hair too short.
+Which *pronoun* do you prefer?
+The government had to *ration* food during the war.
+She left her *high-profile* job at the bank.
+Don't throw anything *onto* the floor.
+*Astronomers* think that about 100,000 million comets orbit the Sun.
+The *nightlife* is better in New York.
+I didn't mean to *overwhelm* you.
+*Settlers* were forced off their land.
+But his name is *slightly* familiar to me.
+I have a *fondness* for sweets.
+The room is *furnished* with two beds.
+He makes five *per cent* on what he sells.
+How many *proverbs* have we learned so far?
+He came to school even though he was *unwell*.
+This *wetland* is home to many rare birds.
+The restaurant is on the *ground floor*.
+Anyone can produce salt from *seawater* with a simple experiment.
+My opinion is *entirely* different from yours.
+He gave a party on a *large scale*.
+We will include the usual *acknowledgments*.
+Have you ever tried to play *handball*?
+I can't cut my nails and do the *ironing* at the same time!
+The *postman* was in good spirits this morning.
+He was impatient with her *unfriendly* attitude.
+I want you to answer this very *honestly*.
+*Suddenly*, it started to rain very hard.
+Is there a *campsite* near here?
+This word starts with a *consonant*.
+Many Koreans hope for the *reunification* of the country.
+My *housework* is to wash the dishes.
+Even the merest little thing *irritated* him.
+We have very few good *storytellers*.
+What is the *exchange rate* for dollars now?
+The *lifeguard* is ever ready to help others.
+I am writing *regarding* your recent order.
+He tried to *unify* the various groups.
+Is this a *duty-free* shop?
+She sat in the *farthest* corner of the room.
+Plants help to *purify* the air.
+The computer is a *relatively* recent invention.
+It's a cup without a *saucer*.
+Mother and *motherland* are greater than heaven.
+It was so cold that he was *shivering*.
+The *suffix* '-ness' turns an adjective into a noun.
+Her *nervousness* was noticeable.
+The terrible scene made him *tremble* in fear.
+I haven't *unpacked* my clothes yet.
+It's better to be *approximately* right than completely wrong.
+You've been *properly* led up the garden path.
+Can you arrange a meeting with the *vice president*?
+I am supposed to *babysit* the children tonight.
+We use *public transport*.
+The food in this restaurant is *tasteless*.
+We'll start *whenever* you are ready.
+He was *dazzled* by the bright light.
+What kind of behavior would you generally consider as *typically* male?
+I told him of our plans, but he seemed *uninterested*.
+The flowers *withered* in the hot sun.
+My success is *largely* due to your help.
+*Innovators* think outside the box.
+It was raining all day long without *intermission*.
+The words need *rearranging*.
+Light *refreshments* will be served.
+Melt the butter in a *saucepan* at low heat; reserve.
+We went *backpacking* around Europe last summer.
+She works for a *non-profit* organization.
+I use a *duvet* in winter.
+He and I are from a *faraway* country.
+She stepped *aside* to let me pass.
+Let's ask a *travel agent*.
+She advised him to *fasten* his seat belt.
+How many *idioms* have we studied so far?
+A cat jumped onto the chair and lay *motionless*.
+*Normally*, I wouldn't have been so busy.
+When they saw the star, they were *overjoyed*.
+I *personally* believe that you're right.
+My friend is a *talkative* person.
+He *thumped* the table with his fist.
+Yesterday, an explosion occurred at the *fireworks* factory.
+*Procrastination* is the thief of time.
+I *frequently* recall my happy childhood.
+*Hopefully* you won't lie to me any more.
+*Loudspeakers* strengthen the voice, but not the argument.
+*Surely* no one will look for this sentence.
+The actor appeared on a popular *chat show*.
+Look at it *closely*.
+Computers are *constantly* being improved.
+What strikes me here is people's *friendliness*.
+My sister works at a school for visually *impaired* children.
+I'm *officially* in love.
+*Somehow* I thought you'd say that.
+The library *categorizes* books by subject.
+We support the *environmentalists* completely.
+My *underpants* are wet.
+I often wear *sandals* during warm weather.
+Someone broke the *windscreen* of my new car.
+He admitted his *eagerness* to escape from here.
+Please show me your *identity card* or passport!
+She hasn't seen you since *secondary school*.
+I was *barely* able to work.
+His *calmness* is more apparent than real.
+It was much more difficult than we *initially* thought.
+I lost my sense of direction in the *snowstorm*.
+*Meanwhile*, you can stay with us.
+You had better speak more *naturally*.
+This dictionary is *primarily* intended for high school students.
+The king *oppressed* his people.
+She *undressed* to take a bath.
+Your life is boring and *uninteresting*.
+We'll be back on air *shortly*.
+I'm looking for a *navy blue* raincoat, size 36.
+The problem is that he is *penniless*.
+I've already spent all my *pocket money* for this month.
+The failure is due to his *carelessness*.
+I felt bad *afterwards*.
+A *middle-aged* man was sitting by the window.
+*Newly* printed books smell good.
+He is *rarely* in a good mood.
+*Whoever* he is, he's wise.
+We're late *because of* you.
+I haven't seen him *lately*.
+She *scolded* him for being late.
+He asked me my age, my name, my address, and so *forth*.
+We're in the middle of *nowhere*.
+A famous actor *narrates* the documentary.
+I love all my children *equally*.
+*Occasionally*, things don't go as planned.
+This word is no longer *commonly* used.
+Managing your time is *increasingly* important.
+You're *incredibly* talented.
+A high wall *encloses* the garden.
+Happiness isn't *merely* having many possessions.
+Where's the *remote control* for the TV?
+He's very fond of *science fiction*.
+The city was deserted by its *inhabitants*.
+She worked as an *aerobics* instructor in her twenties.
+You *ought to* have seen the exhibition.
+The movement is *rapidly* gaining ground.
+*Ice hockey* is an exciting sport.
+The interviewer describes the *interviewees*.
+Please make a *photocopy* of this page.
+He was wearing his red *tracksuit*.
+My *wristwatch* is running a bit too fast.
+All of you behave *similarly*.
+Lead is a common environmental *pollutant*.
+Let's not talk about it *any more*.
+I've decided to answer all questions *publicly*.
+Place it *wherever* you like.
+Do you consider yourself an *easygoing* person?
+*Nevertheless*, I want to go there.
+She is *paralyzed* in both legs.
+The hostel is popular with *backpackers*.
+I hid the book *beneath* the carpet.
+Grandpa often *dozes* in his chair.
+*Furthermore*, I don't know how to dance.
+He sent me a funny *video clip*.
+The whole city was *devastated* by water.
+For a day, I had been *overworking* myself.
+*Prepositions* generally cause problems for foreign language students.
+I *accidentally* forgot to bring the house key.
+To put it *briefly* it's your fault.
+Great was her joy when her son returned back *safely*.
+When did you *immigrate* to our country?
+I don't know how to *legally* get around those regulations.
+I've asked you *repeatedly* to do that.
+Your hair really does look *untidy*.
+Are you *mentally* ill?
+I'd like to stay here *overnight*.
+The young *film-maker* won a prize for her first movie.
+The verb 'to go' is an *infinitive*.
+He is a scholar and a musician *simultaneously*.
+The meeting will be held *annually*.
+Please put the rubbish in the *dustbin*.
+His house is small and *moreover* it's old.
+I'd like you to come over *sometime*.
+The next sentence has adjectives and *adverbs*.
+I had barely got *aboard* when the train began to move.
+Is there *central heating* in this building?
+The audience were *fascinated* by his speech.
+I got scolded *severely* by that teacher.
+*Surprisingly*, he was good at singing.
+The bus was late because of the *traffic jam*.
+The shop has closed *permanently*.
+The mouse ran *underneath* the bed.
+The house was *altogether* destroyed by the fire.
+Can I use this room *freely*?
+Half of the *signposts* in the area are pointing in the wrong direction.
+*Traditionally*, gentlemen hold doors open for ladies.
+People tend to react *emotionally* to events.
+Though he was poor, he was *nonetheless* happy.
+I don't usually use a *hairdryer*.
+Today's *weather forecast* proved right.
+I don't believe we've been *formally* introduced.
+He *secretly* showed me her photograph.
+The dress was *specially* made for her.
+I *firmly* believe that your time will come.
+One *minus* one is zero.
+He *accurately* described what happened there.
+His daughter was *continuously* beaten by the soldiers.
+If you go out so *lightly* dressed, you'll catch a cold.
+It is not *socially* acceptable to point at people.
+They *supposedly* have reached a deal.
+*Internationally*, almost 900 million people don't have enough to eat.
+Send a registered letter to be sure that it will reach its *addressee*.
+It rained heavily, and *consequently* the baseball game was called off.
+Your ideas are a little *old-fashioned*.
+I like *social networking* web sites.
+I like people who use language *beautifully*.
+Are you getting along well with your new *schoolmates*?
+My life is a *soap opera*.
+She complained *continually* that there was no money left.
+I am *terribly* afraid of snakes.
+I look *positively* on working with them.
+The *air-conditioning* in the library is too strong.
+She has travelled *extensively* in Asia.
+Many people are living *illegally* in the country.
+I can't walk any *farther*.
+Use your own words to *retell* the content of the lesson.
+She was *sunbathing* at that time.
+I believe *steadily* that a new beginning is possible.
+Can we play now and study *afterward*?
+I had *backache* from lying down on the cold floor.
+Are you *intentionally* trying to confuse me?
+A winter sport that many people enjoy is *ice skating*.
+*Courgettes* are a summer vegetable.
+Their names were *inscribed* on the ring.
+He *flunked* his maths exam.
+*Tightly*-knit carpets are generally more valuable.
+This is an *unusually* long sentence.
+Do you have frequent *earaches*?
+They were *horrified* by what happened.
+His letter *indirectly* refers to the matter.
+Nobody wants to work *outdoors* on a cold day.
+*Unexpectedly* the weather forecast came true yesterday.
+Don't run about *wildly* in the room.
+You can take *whichever* way you like.
+At first, everything proceeded *according to* plan.
+The show was *visually* beautiful.
+I know I've been acting *strangely*.
+He is still not *accustomed* to city life.
+I'm a *genetically* modified organism.
+They split the bill *evenly*.
+Play outside *instead of* watching TV.
+I felt my heart beating *violently*.
+It was raining, so we stayed *indoors*.
+The words delicious and disgusting are *antonyms*.
+I remember it very *distinctly*.
+I was just thinking *aloud*.
+*Anyhow* it will be a good idea to hurry up.
+Do you enjoy living *dangerously*?
+The singer came *onstage* at eight.
+I met your son yesterday and he greeted me *politely*.
+What's your favorite kind of *chewing gum*?
+The sun is shining *brightly*.
+A big spider lives behind the *chest of drawers*.
+Who lives in the house *next door*?
+The information is posted on the *noticeboard*.
+My grandmother has an iron *frying-pan*.
+He complained of having been treated *unfairly*.
+I think you'll be *pleasantly* surprised.
+Woman as she was, she fought *bravely*.
+It is strange how *vividly* I remember the scene.
+We need to be *warmly* welcomed and supported.
+My credit card was rejected by the *cashpoint*.
+The cat looked *curiously* at the box.
+We *anxiously* wait to see it again.
+The children talked *excitedly* about the trip.
+'Can' and 'must' are *modal verbs*.
+How many languages can you speak *fluently*?
+If you drive *carelessly*, you will miss your turn.
+How dare you behave so *rudely*!
+The composition has been written *hurriedly*, so it's probably full of errors.
+Don't run down the stairs so *noisily*.
+'Give up' is a *phrasal verb*.
+I *found* my keys under the sofa.
+The Greeks had a *god* of the sea.
+We are stronger when we are *united*.
+Do come by all *means*.
+Her song is well *known* to the young people.
+He contributed to the good of the *community*.
+The *data* to be discussed below was collected in the following way.
+Why is it the mass *media* didn't report this?
+We need to invest in clean, renewable *energy*.
+We are working on a history *project*.
+Germany is a *federal* state.
+Could you *lower* the volume of the television?
+Many religions have a place like *hell*.
+I found out something deeply *related* to you.
+The difference between the two *versions* isn't clear.
+The foreign *minister* attended the talks.
+Thank you, that was very *moving*.
+Many interesting things were said at the *conference*.
+He lives in the *western* part of town.
+A group started a *campaign* to preserve rain forests.
+Is there something in *particular* that you're looking for?
+The *expected* cost is about 500 pounds.
+A treaty is, as it were, a *contract* between countries.
+There is a *growing* demand for electric cars.
+The dog waited for its *master*.
+The shop has a large *stock* of shoes.
+They called for an end to the *fighting*.
+A dictionary is an important aid in language *learning*.
+I prefer learning *multiple* languages at the same time.
+He gets a 10% *commission* on every car he sells.
+The world is a *grand* ball in which everyone wears a mask.
+A well-balanced diet will benefit your *overall* health.
+The urban *planning* committee has accepted our proposal.
+Honesty is the *primary* reason for his success.
+We must try to protect the *environment*.
+He is an *executive* in an insurance company.
+The *trial* is not open to the public.
+There was a clear *division* of work in the team.
+The *actual* price was lower than I had thought.
+Do you think that the *prior* generations lived better?
+How many animal *species* are there in the world?
+Education is an *investment* in the future.
+He negotiated a lower price with the real *estate* agent.
+You have restored my *faith* in humanity.
+You can change the photo on your *profile*.
+His idea is beyond the reach of my *understanding*.
+That's a matter of *prime* importance.
+There were a lot of human *remains* in that place.
+He *cast* a stone into the water.
+He is the manager of the *marketing* department.
+Every time I practice *shooting*, I miss the target.
+It was a *tough* decision to make.
+There are *billions* of stars in the universe.
+We need to improve the *existing* system.
+You need *technical* knowledge to understand how this system works.
+Science can be used for good or *evil* purposes.
+The government collapsed after a vote in *parliament*.
+List all your *references* at the end of the essay.
+That organization is corrupt to the *core*.
+What was her *reaction* to the news?
+I would be *willing* to help you.
+Many people are against the *proposed* road.
+We will *purchase* a new car next week.
+The *crew* prepared for the voyage to outer space.
+Everyone thought that it was a *fixed* race.
+I made a good *profit* by selling my car.
+The *domestic* market is growing fast.
+Would you like to become a trusted *user*?
+You can get a *loan* from a bank.
+The combination of these *factors* has led to an interesting result.
+*Route* 12 stops near the opera house.
+My brother is a member of the rescue *squad*.
+The law protects children from *abuse*.
+I have a good opinion of the young *candidate*.
+Many *developing* countries need clean water.
+Our school *facilities* are inadequate for foreign students.
+Did you know that *foxes* live on this mountain?
+He is *liberal* with his money and buys a lot of presents.
+Can you save enough money for the down *payment*?
+The financial crisis affected all *sectors* of the economy.
+Most people live in *urban* areas.
+How many missiles can this *aircraft* carry?
+*Corporate* bankruptcies continued at a high level last month.
+She is *determined* to succeed this time.
+We had a *friendly* talk with the gentleman.
+The first *phase* of construction has been completed.
+The mayor thought that he should investigate the decline in tax *revenues*.
+Don't take away what little *remaining* hope I've still got.
+An *estimated* two million people watched the game.
+What is the *theme* of his latest novel?
+The national *assembly* passed the law.
+I am writing a *draft* of the speech.
+There is an urgent need for *improved* living conditions.
+Your question is not *relevant* to the subject.
+Nancy set out on a *solo* journey.
+He based his report on the available *statistics*.
+They increased the *territory* of the empire.
+This *corporation* is well known for its communication equipment.
+They showed the scene in slow *motion*.
+The *resolution* to the problem was close at hand.
+*Rural* life appeals to me very much.
+He put a lot of money in *savings*.
+I had no idea you were so *dedicated*.
+Your story has no *plot*.
+Multiply it by a *random* negative number.
+The *senator* denied repeated requests for an interview.
+What's your *favourite* word?
+The stock market *index* fell by two per cent.
+Why do you want to join the *navy*?
+Do you want to watch this TV *programme*?
+There is a *scheme* to expand the company.
+The soldiers put on their *combat* uniforms.
+Scientific truth is a *creation* of the human mind.
+Try to *identify* your love language.
+We are planning changes to the *manufacturing* process.
+I grew up in a *mining* town.
+Hello, is this the *personnel* department?
+Things are going well from my *perspective*.
+The *revolution* has brought about many changes.
+The treaty *bans* the use of chemical weapons.
+Tropical rainforests produce oxygen and consume *carbon* dioxide.
+He will be my *deputy* while I am away.
+The *interior* of the car is very comfortable.
+Fortune 500 companies were the hardest hit by recent *legislation*.
+I'm going to the cinema with my *mates*.
+A *panel* of experts answered our questions.
+Once outside, I gave a deep sigh of *relief*.
+The *resistance* movement has gone underground.
+In *Soviet* times, each government made propaganda.
+Make sure all the *cables* are plugged in properly.
+My *client* is willing to make a deal.
+The only thing *constant* in this world is change.
+I think it's a *dumb* theory.
+The *expansion* of the universe is speeding up.
+The paper is known for its honest *reporting*.
+Traffic reaches its *peak* at eight in the morning.
+Reduce the size of your *portions*.
+Soon I'm going to lose this source of *protein*.
+The pressure for tax *reform* is growing.
+Of course, many senior citizens are happy with *retirement*.
+The cost is only of *secondary* importance.
+The sun is at the center of our *solar* system.
+Why is life so full of *suffering*?
+What is the *ultimate* purpose of education?
+Please fill out the *attached* job application form.
+How many years are there in a *decade*?
+Save it on the *external* hard drive.
+He chose not to run for the *presidential* election.
+I work for a *shipping* company.
+Are you going to the *theatre* tonight?
+Will the *therapy* cause me any pain?
+He is *commander* of our troops.
+Ignorance of the law is not accepted as a *defence*.
+He gave a *detailed* description of the accident.
+The *injured* man was carried to the hospital.
+I don't understand why she is *opposed* to my opinion.
+I *quoted* some famous phrases in my book.
+It is a social *convention* to shake hands.
+The *employee* stole money from the cash register.
+One mile is *equivalent* to about 1.6 kilometres.
+The police arrested members from two criminal *gangs*.
+What's your favorite *racing* game?
+The cups are in the kitchen *cabinet*.
+Red is not your *colour*.
+The professor is familiar with *contemporary* literature.
+You're exposing yourself to a lot of *criticism*.
+*Extensive* rainfall is expected throughout the region.
+Bread allowed the *formation* of early human societies.
+Could you describe to the *jury* what happened?
+Do we need a *universal* language?
+The *auto* was in the middle of the road.
+You are not *consistent* in your actions.
+All cats are *grey* in the dark.
+They agreed to form a joint *partnership*.
+What *percentage* of the students are admitted to colleges?
+They entered a dark underground *chamber*.
+In her job, she designs electrical *circuits*.
+I usually buy *clothing* at a local store.
+People are *divided* on this issue.
+Some *healthcare* workers spend more time doing paperwork than taking care of patients.
+The *province* supplies its neighbors with various raw materials.
+I was surprised at her immediate *recognition* of me.
+The *accused* said nothing in court.
+I think that's an accurate *assessment*.
+I'm not sure of the name, but the *extension* is 211.
+She is not the *founder*, she's the investor.
+We packed our camping *gear* into the car.
+The maintenance on the water *infrastructures* in this region is insufficient.
+The fox has a long tail and *pointed* ears.
+Information *processing* permeates all aspects of life.
+He is very *sensitive* to cold.
+My *transition* from male to female is going well.
+Lemon juice contains *acid*.
+Please forward the document to the *administrative* office for review.
+The government will adopt *enforcement* measures to solve this problem.
+Her *gross* income is £30,000 a year.
+Failure to observe these regulations will result in *penalties*.
+We are expecting the *publication* of his book.
+The train left at its *scheduled* time.
+These words aren't used in *spoken* language.
+The middle aged man was charged with *assault*.
+The bridge is made of *concrete*.
+I caught cold from *exposure* to the night fog.
+This is the *legend* of a brave king.
+You will save time if you adopt this new *procedure*.
+It's a word I'd like to find a *replacement* for.
+I've added a *tag* indicating the author.
+Which is best, white *thread* or red thread?
+I try to save 10% of my *wages* each month.
+The *commissioner* promised to reform the police.
+Read what's on the *label*.
+The *output* of this factory has increased by 20%.
+This area is as big as a football *pitch*.
+The people in the *rear* of the room could not hear the speaker.
+Penicillin has contributed much to the *welfare* of mankind.
+*Hunting* is banned in national parks.
+Don't you think that's a bit *odd*?
+He was angry when someone called him a *racist*.
+The little girl is *sucking* her finger.
+He must be a good *walker* to have walked such a long distance.
+The advert *boosted* sales by 20%.
+Gas was escaping from a *crack* in the pipe.
+The ship had three *decks*.
+*Evolution* is not an opinion, it's a fact.
+People want more money to expand educational *institutions*.
+They built a *memorial* to the soldiers.
+You really don't have the right *priorities*!
+They found a cat in an *abandoned* house.
+He argued for our forming the *alliance* with that nation.
+The corporation invited *bids* for the construction project.
+I am *convinced* that he did nothing wrong.
+I'm looking for *crystals*; have you seen any?
+I'd like to live in a *decent* house.
+Our future depends on the goodwill of a small *elite*.
+The plane made a perfect *landing*.
+Management of a company is different from *ownership* of a company.
+How much is the *handling* charge?
+I felt like an *idiot* when I forgot her name.
+I wish you both a *lifetime* of happiness.
+More and more people are falling behind in their *mortgage* payments.
+I can't remember of the *subsequent* events.
+There are a lot of sentences without any *translation*.
+Some people want to bring about *amendments* to the constitution.
+*Defensive* driving can help you avoid accidents.
+This tax is applied to all private-sector *enterprises*.
+I contribute to this *forum* almost every day.
+The *mill* is powered by a water wheel.
+The Earth *spins* like a great top.
+This is a *valid* point of view.
+Water is a natural resource of *vital* importance.
+*Commerce* led to the development of cities.
+The child's ball fell into the *creek*.
+He's currently in prison for tax *fraud*.
+You've never seen a *genuine* diamond.
+I give you my word of *honour*.
+We still have to look for the *hook*.
+I don't know anything about computer *programming*.
+How did you get involved in book *publishing*?
+The merger was implemented on a 50-50 *ratio*.
+The court *reversed* the decision.
+Some people think that gambling's a *sin*.
+This child's *behaviour* is just terrible.
+There is no such a thing as a *comprehensive* textbook.
+I interpreted his silence as *consent*.
+Their marriage ended in *divorce*.
+He who seeks to control *fate* shall never find peace.
+The general commanded him to report to *headquarters*.
+We must do more to protect our cultural *heritage*.
+The government announced a new *initiative* to create jobs.
+Let us know if you change your *residence*.
+What's the minimum *salary* in your country?
+The *ambassador* will be recalled from his present post soon.
+The speaker hinted at *corruption* in the political world.
+This is an *exception* to the rule.
+The *input* of data takes a long time.
+I can sing this song without looking at the *lyrics*.
+The game's *outcome* hangs on his performance.
+The result of the *poll* will be known soon.
+The *removal* of the old tree took all day.
+A bear is bigger than a *wolf*.
+Canada and Australia are members of the *Commonwealth*.
+She passed the exam with *ease*.
+Despite all his *fame*, he is not happy.
+I'm very *impressed* by your work.
+I'm going to a monster truck *rally*.
+The painting is a *representation* of village life.
+The lamp *swung* in the wind.
+Rabbits have long ears and short *tails*.
+I'm sure he'll pass the *upcoming* exam.
+Be *alert* when you cross a busy street!
+The concert will be held in a large *arena*.
+He received a large sum of money in *compensation* for his injury.
+It was under these circumstances that the *constitutional* crisis began.
+Cold water has a higher *density* than warm water.
+*Ethnic* minorities struggle against prejudice, poverty, and oppression.
+The Romans built a *fleet* of three hundred ships.
+They did everything they could to *foster* good relations.
+This book is *fundamental* for an understanding of biology.
+He is a *genius* in a sense.
+We encourage your *participation*.
+I'm in my fifth month of *pregnancy*.
+The insurance *premium* goes up every year.
+It's a *proven* fact.
+You'd better leave off such a *radical* idea.
+The *transmission* of data takes only a few seconds.
+A series of *blasts* reduced the laboratory to ruins.
+The *communist* got his dependable supporter at last.
+Discipline is the most important *component* of success.
+Many university *faculty* dislike the university president.
+Please review the contents and provide any appropriate *feedback*.
+Open source is the engine that drives technological *innovation*.
+Parliament has *legislative* power.
+You can find a *listing* of all the shops online.
+He did hard *manual* labor through the day.
+The old man escaped from the *nursing* home.
+Police investigations are *ongoing*.
+The *operator* lost control over the robot.
+He *punched* the ball away from the goal.
+I watched the *trailer* for the new film.
+There is an *underground* car park below the shop.
+Human as a *biological* being belongs to the animal world.
+There was a *chip* of glass on the floor.
+Everyone can feed the *database* to illustrate new vocabulary.
+She has a sleep *disorder*.
+Physics is outside my *domain*.
+It's the *dynamic* interaction between the characters that makes this novel so great.
+The teacher encourages student *engagement*.
+Could you do me a *favour*?
+I deleted all of the original *footage*.
+The concept is good, but the *implementation* is awful.
+The scientists are *investigating* why the experiment failed.
+People wear *masks* to prevent getting a disease.
+I suppose you're already *packed* and ready to go.
+*Psychology* is the science of the mind.
+The *rocket* was launched into space.
+The country enjoyed a long period of *stability*.
+The two countries negotiated a *treaty*.
+*Collective* interests must be protected.
+Your *cooperation* in this matter will be greatly appreciated.
+The man sold his soul to the *devil*.
+How often do you *edit* your profile?
+The new policy aims for *equity* in education.
+Software is getting slower more rapidly than *hardware* becomes faster.
+It is important to have *intellectual* curiosity.
+I heard of his *involvement* in crime.
+I addressed a *petition* to the mayor.
+The people want to overthrow the *regime*.
+Let's go to the zoo to watch them feed the *seals*.
+The goddess gave the warrior a sword and a *shield*.
+I woke up with a sore *throat*.
+I believe *aliens* exist.
+Let me see your health insurance *certificate*.
+*Coaching* is my life.
+It's a little *dated*.
+The *default* value is zero.
+Diplomatic *dialogue* helped put an end to the conflict.
+He has no *distinct* idea of how to proceed.
+She is nice and an *educated* person.
+Everyone is *eligible* regardless of nationality.
+The idea was excellent, but the *execution* was terrible.
+The building will be made of concrete on a steel *framework*.
+She runs a *franchise* of a popular restaurant chain.
+The city has an *integrated* transport system.
+The *lighting* is poor in this part of the city.
+Make a *loop* with the string.
+Why don't you *polish* the shoes with this cloth?
+The *ruling* was announced by the judge this morning.
+The *sole* survivor of the crash was a baby.
+The *timing* is right.
+This car can carry a load of 4 *tons*.
+Many people *worship* at this temple.
+You're a good *bass* player.
+There was not a *bloody* soul.
+Pneumonia causes difficulty in *breathing*.
+This is really *crucial* for you to know.
+I want my children to have *dual* citizenship.
+I'm going to analyze the *experimental* results, and write a report.
+It is not my *intent* to hurt you in any way.
+She is very *mature* for her age.
+I'm just playing the *odds*.
+*Prevention* is better than cure.
+The invention of *printing* is the greatest event in history.
+He was fired after *repeated* warnings.
+*Revenge* is the only thing that keeps me alive.
+He examined the *spare* parts one after another.
+He decided to *submit* his resignation.
+The furniture was bought at an *auction*.
+Aluminum doesn't conduct electricity as well as *copper*.
+Finally *dawn* broke; the long night had ended.
+The countries concerned settled the *dispute* by peaceful means.
+Our *earnings* are in proportion to our real ability.
+He is one of the most *hilarious* comedians.
+Leave a *margin* on the paper when you write.
+The two streets run *parallel* to one another.
+I had a *stroke* last year.
+Water and electricity are public *utilities*.
+Many *weeds* were growing among the flowers.
+The *acquisition* of the company cost two million pounds.
+I don't believe in *conspiracy* theories.
+The senator remained neutral in the furious *controversy*.
+The scholar is an authority on *fiscal* policy.
+Human *intervention* in nature has no limits.
+This author is critical of the *mainstream* media.
+I meant no *offense*.
+I can *rip* you apart with my bare hands.
+Divide this line *segment* into twenty equal parts.
+He leans to the left side of the political *spectrum*.
+Who will provide capital for the *venture*?
+He made a few *conventional* remarks about the event.
+We had to postpone the *gathering* because of rain.
+The suspect told a lie to the *inspector*.
+The poor people were at the *mercy* of the cruel dictator.
+*Racism* is common in many societies.
+This is a small *tribute* to all my teachers.
+What is your favourite music *venue*?
+The laws on *abortion* differ from country to country.
+*Conversion* to the metric system was opposed by tool manufacturers.
+His company makes profits from car *exports*.
+I think everything is *functional*.
+Many offices of the *municipal* government are in the town hall.
+He has received a commission as a *naval* officer.
+It was a *noble* act to give up his seat on the lifeboat.
+The city is gaining *popularity* as a major tourist destination.
+You need to escape a *toxic* work environment.
+Many trains pass through the old stone *tunnel*.
+We will have to *upgrade* our servers.
+An arrest *warrant* was issued for the company's accountant.
+*AI* stands for artificial intelligence.
+You're a valuable *asset* to me.
+He has the *backing* of a certain politician.
+The army use *civilians* as human shield.
+The *coalition* of the willing.
+*Discipline* is the most important part of success.
+It's practical to have a *laptop*.
+Bill is still a *legendary* figure in this company.
+Don't they know the *recipe* for that meal?
+Record the *serial* number in the space provided below.
+Clean out the *shed* and throw away things you don't need.
+This *substance* is not poisonous in itself.
+There is an urgent need for *affordable* housing.
+His age has no *bearing* on the decision.
+This building is near *completion*.
+The mother was given *custody* of the children.
+*Employers* sometimes exploit their workers.
+Water and air are both *fluids*.
+This symbol stands for strength and *integrity*.
+The question permits of only one *interpretation*.
+We consider public libraries a *legitimate* citizen's right.
+Your shoes don't go with that *outfit*.
+The old man lives on his *pension*.
+The *socialist* was accompanied by a female interpreter.
+A girl came running, with her hair *streaming* in the wind.
+She is thinking of *suing* as a last resort.
+The Emperor is the symbol of the *unity* of the people.
+The disabled considered her their best *advocate*.
+The police officer called for *backup*.
+I want a full *evaluation* as soon as possible.
+*Gravity* pulls things toward the center of the earth.
+This is a list of our diplomatic passport *holders*.
+I told you to open the *hood*, not the trunk.
+No two words are *identical* in meaning.
+The *manufacturer* guaranteed the new machine for 5 years.
+The account remains *operational*.
+I'd rather *skip* school and play video games.
+When I *snap* my fingers, you'll wake up.
+Banks withdraw money from economies *transaction* by transaction.
+They congratulated the *veteran* on his promotion.
+This position makes me feel extremely *vulnerable*.
+He looks *wealthy*, but actually he's not.
+You have many *caring* friends.
+She suffers from a *chronic* illness.
+You must leave the *diagnosis* to your doctor.
+The people thought that he was a *distinguished* scientist.
+It's time you had a *dose* of your medicine.
+It's just a *flesh* wound.
+Let's *flip* a coin.
+The school will *implement* the new rules next year.
+I'm checking for *laser* beam alarm triggers.
+You gain one point for every *opponent* piece you capture.
+There was a wet *patch* on the ceiling.
+It was a great *privilege* working with you.
+The boat was equipped with *radar*.
+*Striking* differences existed between the two boys.
+He is bent on buying the seaside *villa*.
+What's the difference between microbes and *bacteria*?
+How often do you change your razor *blade*?
+The *cargo* ship arrived four hours early.
+Am I right in assuming that my *commentaries* irritate you?
+The *congressional* committee will meet next week.
+It is man's *destiny* to suffer.
+He has no equal in the field of *electronics*.
+Her manner of speaking gets on my *nerves*.
+I can tell that you're having *nightmares* again.
+Our army staged a night *raid* against the enemy.
+The team moved up to third in the world *ranking*.
+Go to your *respective* seats.
+The village is *situated* at the foot of a mountain.
+Fruits and vegetables are essential to a *balanced* diet.
+You have to judge the case without *bias*.
+He hung a lamp from the *ceiling*.
+There's an old *cherry* tree in the garden.
+*Classification* is not my specialty.
+The trial lasted for ten *consecutive* days.
+Why are you going in *costume*?
+The young couple were deeply *devoted* to each other.
+You prefer whole-*grain* cereals, don't you?
+The streets are laid out in a *grid*.
+A passport is a valid form of *identification*.
+The child slept on its mother's *lap*.
+Every opinion is a *mixture* of truth and mistakes.
+Did you listen to the *Parliamentary* debate?
+A *patent* right is an important property.
+Our *perception* of beauty has changed over time.
+You should ask a *physician* for his advice before taking this medicine.
+The company started legal *proceedings* against him.
+He knows how to clean his *rifle*.
+He always takes advantage of the mistakes made by his *rivals*.
+They are *spraying* the fruit trees.
+She had the hotel *suite* to herself.
+A collection of her *verses* has just been published.
+The *adoption* of new technology takes time.
+In his time, he was an *anonymous* writer.
+We need you to confirm your *attendance* because places are limited.
+He dates the custom from the *colonial* days.
+Does anyone in your close family have *diabetes*?
+This story belongs clearly to no *genre*.
+Didn't you sign a *lease*?
+I'm looking for my contact *lens*.
+I'm in charge of the *propaganda*.
+The *revolutionary* council met to plan strategy.
+The *scandal* hurt the company's reputation.
+Eventually it was decided that the stores be equipped with *surveillance* cameras.
+The witnesses were able to refute the false *testimony* of the suspect.
+Wealthy older men often marry younger *trophy* wives.
+We still have to solve the *underlying* problem.
+After the fire, only *ash* was left.
+He lost all of his money at the *casino*.
+Shall I stay like this until morning *embracing* you?
+The museum will *exhibit* his paintings next month.
+Double-click the *icon*.
+The language is *indigenous* to the area.
+The game's *installation* took me two hours.
+Still, the GOP currently controls both chambers of 30 state *legislatures*.
+How many kilometers do athletes run in a *marathon*?
+A crowd of people gathered to see the *parade*.
+Before we begin, a number of *preliminary* remarks are in order.
+He finally resigned the *presidency* of the college.
+We climbed a steep, *rocky* path.
+He was still in his *teens* when he founded a company.
+I like *vocal* music better than instrumental music.
+The new production process achieves a high *yield*.
+We must work hard to break down social *barriers*.
+The film tells the story of a *lesbian* couple.
+Do you suffer from diseases that require *medication*?
+I like to listen to *podcasts*.
+She brought her *portfolio* of photographs to the interview.
+A flexible work schedule increases the *productivity* of employees.
+Diplomatic *protocol* prevents authorities from arresting foreign diplomats.
+When does the *screening* start?
+He has a 30% *stake* in the company.
+Life is short and time is *swift*.
+To begin with, we must *tackle* the problem.
+The *timeline* shows the main events of the war.
+International law forbids *torture*.
+Marriage is a type of human rights *violation*.
+Even during work, I secretly indulge my Internet *addiction*.
+This lamp sends out a powerful *beam*.
+Power tends to *corrupt* and absolute power corrupts absolutely.
+For me, regret is the *harshest* punishment.
+You're not *immune* to the virus.
+His salary can't keep pace with *inflation*.
+The storm is gathering in *intensity*.
+The country has an independent *judicial* system.
+The end does not always *justify* the means.
+This species holds the record for long-distance *migration*.
+The *missile* attack took a heavy toll of lives.
+Your problem is you're not *motivated*.
+His teeth are white like a *pearl*.
+Don't give in to *peer* pressure.
+They took enough *provisions* for three years at sea.
+I can provide you with some *statistical* predictions of expected revenues.
+He has a lot of *tattoos* on his body.
+We played the game in *accordance* with the new rules.
+*Activists* try to prevent disease in poor countries.
+This law is *applicable* to all cases.
+Contact us to check *availability*.
+It is beyond the *boundary* of human knowledge.
+These actions constitute a *breach* of privacy.
+The German *chancellor* will visit Seoul next week.
+He regained *consciousness* and was able to talk.
+I'd like to hire you as a *consultant*.
+Every virtue has its *corresponding* vice.
+The President did me the *courtesy* of replying to my letter.
+My job pays well, but it's really *demanding*.
+The *eagle* had to be fed by hand.
+I work at the *embassy*.
+Hers was an *engaging*, emotional and intense story.
+The education system needs to be more *flexible*.
+Why is the *helicopter* flying across the city?
+The hospital quarantined the *infected* patients to avoid cross infection.
+She is a *keen* tennis player.
+We chose the *lesser* of the two evils.
+It's not *mandatory* for us to do it that way.
+I am excited at the *prospect* of seeing her.
+The army had to *retreat*.
+Industrial countries require a lot of *skilled* labor.
+Did you take the clothes out of the *washing* machine?
+The post office is *adjacent* to the library.
+The street is decorated with *banners*.
+The *colony* declared independence and became a republic.
+Is the milk from this *deer* really good?
+The *electoral* law needs to be changed.
+*Entities* should not be multiplied without necessity.
+*Excessive* concern with safety can be dangerous.
+Regardless of that person's gender, they are a *feminist*.
+Please select a language for the Image Viewer *interface*.
+In a democracy, it is important for *journalism* to be independent.
+She spent her life in *pursuit* of the truth.
+A *reminder* from the library has arrived.
+He *resumed* his work after a short break.
+The tower occupied a prominent spot on the *ridge*.
+Those *tribes* inhabit the desert all year round.
+I didn't factor those *variables* into the equation.
+*Worrying* isn't going to help.
+There are pictures on *alternate* pages of the book.
+This *artwork* excited much controversy in the world of art.
+As a matter of fact, *bankruptcy* is inevitable.
+The novel is part of the literary *canon*.
+The school's *closure* was due to the snow.
+My father *converted* a garage into a study.
+When was your most recent *dental* appointment?
+He carried out his *diplomatic* mission with success.
+Did you read the *editorial* I wrote for the newspaper?
+I think that the film is *entertaining*.
+She purchased a *generic* version of a medication.
+He *gripped* the tennis racket tightly.
+He took a *handful* of nuts.
+She is rich and famous but very *humble*.
+I drive a *hybrid*.
+The chances that that happens are *minimal*.
+He is a member of the *parish* committee.
+He is a *promising* young man.
+No one *respected* men like him.
+*Voters* cast their ballots for mayor every four years.
+The Soviet Union and its *allies* refused help.
+The troops were in battle *array*.
+I left my umbrella in the phone *booth*.
+We are late because our car had a *breakdown*.
+The city was ruined by the *brutal* force of nature.
+Can we reach a *consensus* on this issue?
+The slightest mistake may lead to a *fatal* disaster.
+After the *hurricane*, their house was a wreck.
+*Imports* exceeded exports last year.
+I try to be *innovative*.
+She wore a red hat and a *matching* scarf.
+The pen is *mightier* than the sword.
+Tall *pine* trees make a ring around the lake.
+When you *pose* a question, you expect an answer.
+What's the average *rental* for a shop here?
+No supply is *unlimited*.
+The enemies destroyed the plant by *bombing*.
+What's the difference between a religion and a *cult*?
+I seldom eat *dairy* products.
+I knew you'd come, my *darling*.
+You've become a thought leader in the whole corporate-*governance* space.
+He's very *influential* in the world of medicine.
+Ignorance is *invisible* to those who suffer from it.
+What is needed to win a *lawsuit*?
+Don't let this information *leak* out.
+The *olives* are harvested in the fall.
+Marriages based on *passionate*, blind love seldom work out.
+I forgot to lift the *receiver* before dialing the number.
+The *recommendation* from my boss made all the difference.
+The youth was arrested for being involved in a *riot*.
+Money is a good *servant* but a bad master.
+The human *skull* consists of 23 bones.
+The front windshield of a car was *smashed* to pieces.
+Are we going to *surrender* to these monsters?
+Don't look so *suspicious*.
+The meat was soft and *tender*.
+This *vacuum* cleaner makes a lot of noise.
+Ultimately, space flight will be *beneficial* to all mankind.
+The *buds* become beautiful red roses.
+As you know, life is *comparable* to a voyage.
+He got a new game *console* for his birthday.
+*Duo*, the owl, teaches many languages.
+I'd like to have this *fabric* dyed.
+This is going to be *fabulous*.
+I don't want to be a *freak*.
+He wasted his time on *gambling* at the horse races.
+His talk distracted her from *grief*.
+Zurich is considered to be a major financial *hub*.
+I've changed my website's *layout*.
+He confessed his sins to the *pastor*.
+The *rebels* attacked the government building.
+Job *rotation* is essential to running a business.
+There is a *subtle* difference between the two words.
+We must pay a *toll* to drive on this road.
+My *trainer* helps me at the gym.
+Obviously there are many *variations* between these two extremes.
+Flu is a *viral* infection.
+He is working as a security guard at a *warehouse*.
+A woman whose husband has died is a *widow*.
+Below is a list of past *administrators*.
+How do you *assess* your students?
+The facts don't correspond with your *assumption*.
+The new team has the *capability* to win.
+I think she is *charming* and attractive.
+The school *drains* the pool once a month.
+Sulfur burns with a blue *flame*.
+I'm going to give you two *hints*.
+The campaign is gaining *momentum*.
+The police have started a *nationwide* hunt for the criminal.
+At once the birds left their *nests*.
+No man received enough votes to win the *nomination*.
+You have no *obligation* to help us.
+This looks longer than that, but it is an *optical* illusion.
+The *outlook* for our business isn't good.
+I was involved in a *petty* argument.
+The *rainbow* has seven colors.
+Oaks may fall when *reeds* stand the storm.
+The *reign* of Queen Victoria lasted 63 years.
+The life *span* of a butterfly is short.
+This kind of *specialized* knowledge has very little to do with daily life.
+The deadline for the *submission* of essays is Friday.
+The hotel has good *accommodation*.
+I *assure* you that that isn't necessary.
+We have to count all of the *ballots*.
+I buried my dog at the pet *cemetery*.
+Have you ever *cheated* on an exam?
+Eliminating the *deficit* will be a very difficult job.
+A terrible *demon* lives in the forest.
+I'm testing if the language *detection* works again.
+The game of chess requires much concentration and *expertise*.
+Muscles are made of hundreds of thin *fibers*.
+This *grocery* store only sells organic food.
+Willingness to correct is an *indication* of wisdom.
+Watching television isn't *interactive* for most people.
+My acquaintance introduced me to his *intimate* fellows.
+May I wash all my *laundry* at once?
+He speaks with a *pronounced* accent.
+The *prosecution* offered a plea deal.
+The doctor thought the patient's *pulse* was rather rapid.
+She is well known in the *realm* of science.
+I'm still not used to my new *smartphone*!
+I've cancelled the newspaper *subscription*.
+*Tolerance* becomes a crime when applied to evil.
+Is your salary *adequate* to support your family?
+The government had to *alter* its foreign policy.
+Bees always *buzz* near the kitchen window.
+He has made a fine *comeback* on the stage.
+We *detected* a great fault in the system.
+I *dipped* my finger into the honey.
+I'm sure it must have been very *disturbing*.
+The *effectiveness* of this method was confirmed by many people's experiences.
+I know you'll do an *exceptional* job.
+The player was sent off for a *foul*.
+Knowledge has no enemy except an *ignorant* person.
+I specialize in *medieval* history.
+The team lacked *mobility*.
+Children are quick to gain *orientation* to new circumstances.
+He can help you invest the *proceeds* from the sale of the company well.
+Modern finance is becoming increasingly complicated and *sophisticated*.
+He *stacked* the chairs in the corner.
+He had a strong *stance* on the subject.
+For these patients, *surgical* treatment is far from being satisfactory.
+Have you decided the subject of your *thesis*?
+We want welfare, not *warfare*.
+Do you believe global *warming* is the result of human actions?
+The troops *withdrew* from the city.
+You can make a *withdrawal* at any cash machine.
+This financial *audit* also includes an evaluation of the company's assets.
+This restaurant serves *authentic* Italian food.
+We need a nut that will fit that *bolt*.
+You have to *cope* with those difficult problems.
+It's kind of *creepy* in here, isn't it?
+Wouldn't you like to know who *donated* the money?
+I must take advantage to *enhance* my language ability.
+He took advantage of my *ignorance* and deceived me.
+The *immigrants* entered the country in a steady flow.
+He is good at solving complicated *mathematical* problems.
+In the *meantime*, she began to cry.
+I love chocolates, especially those with *nuts*.
+This is the *pipeline* which supplies the town with gas.
+The *placement* of the camera is important.
+Playing go is my only *recreation*.
+Can you *sketch* it for me on this piece of paper please?
+He arrived on time in *spite* of the rain.
+Big companies need an economy *analyst*.
+The island has a harsh *arctic* climate.
+You will soon *cease* to think of her.
+The delegates *elected* him on the first vote.
+How many *kidneys* does a human have?
+Tell him to wait in the *lobby*.
+The policeman was confronted by the angry *mob*.
+They live in a *modest* house.
+Early explorers used the stars for *navigation*.
+We want to invest in *profitable* projects for future generations.
+You had better *supplement* your diet with vitamins.
+His pain exceeded every *threshold*.
+The *tribal* wise man shared his knowledge with all the young.
+The tree has a thick *trunk*.
+In fact, there are countless, *varied* uses for the Internet.
+We can *accommodate* him for the night.
+An *algorithm* is a recipe for solving a problem, step by step.
+The boat is attached to the *anchor* by a chain.
+A rainbow is a seven-colour *arch* in the sky.
+The earth revolves on its *axis* once every 24 hours.
+Each boy student has a school *badge* on his cap.
+It's a very *bizarre* animal.
+We have to try to reduce its *complexity*.
+Your action has offended his *dignity*.
+That adds a new *dimension* to our problem.
+The child cannot solve the third degree *equation*.
+Oil is *extracted* from the seeds.
+I'm fascinated by the extraordinary *flexibility* of this language.
+Horse, lion, dog, *goat*: these are animals.
+You've got a lot of *guts*.
+The crisis could start a revolution in economic *ideology*.
+Am I my brother's *keeper*?
+Efficient *machinery* replaced manual labor.
+Compared to our house, yours is a *mansion*.
+The way she speaks gets on my *nerves*.
+The news of the mayor's *resignation* traveled fast.
+A good horse knows its *rider*.
+*Rituals* were performed in churches.
+He *slammed* the door right in my face.
+I decided to *subscribe* to the magazine.
+What's the *width* of this road?
+*Adaptation* is the key to survival.
+*Aluminum* is a metal.
+The judge denied me *bail* for no reason.
+You still owe me twenty *bucks*.
+The most important thing in the game of chess is knowing how to *evaluate* positions.
+The secretary *inserted* the letter in the envelope.
+A back *massage* relaxes the muscles.
+I wrote the phone number on the writing *pad*.
+I don't understand your *reasoning*.
+He is *sailing* a little boat on the water.
+Her new novel has become a best *seller*.
+There is a *stark* contrast between the two brothers.
+I am going to try to get a good *tan*.
+In addition, our experiments are consistent with our *theoretical* results.
+Thirty years ago, *timber* was the main industry here.
+This *transparent* liquid contains a kind of poison.
+Oranges contain a lot of *vitamin* C.
+Flour is made from *wheat*.
+The rider used a *whip* to make the horse go faster.
+He *wiped* the sweat from his forehead.
+She felt an *acute* pain in her side.
+It's your *civic* duty to vote.
+The old *cottage* has a certain charm about it.
+The dictator seized power in a military *coup*.
+I must *dash* or I'll be late.
+The *disclosure* of the secret shocked everyone.
+I have a lot of money at my *disposal*.
+This artist has a very *distinctive* style.
+Certain religions are against organ *donation*.
+I want to buy a *drone*, but my parents won't let me.
+*Institutional* racism is a serious problem.
+It was only supposed to be an *interim* solution.
+I hadn't realized the *magnitude* of the problems.
+The company has retail *outlets* across the country.
+He *pledged* to marry me when he returned home.
+We don't want any bad *publicity*.
+The *recruitment* team looked for promising employees.
+*Vaccines* can provide some protection during flu season.
+A dangerous criminal has escaped from the insane *asylum*.
+We stored the hay in the *barn*.
+The *cathedral* had a religious painting on its ceiling.
+There is a *clause* in the contract about holidays.
+Grapes grow in thick *clusters* that are easy to pick.
+The main thing that dreams lack is *consistency*.
+The police didn't believe his *denial*.
+The engineers drew up plans for a new *dock*.
+The new venture was financed by a group of *entrepreneurs*.
+Against all *expectations*, we became good friends.
+He was the leader of the great *expedition*.
+I think I can *facilitate* that.
+The international space station is an amazing *feat* of engineering.
+I think you know that's *inappropriate*.
+The young woman was carrying an *infant* in her arms.
+I prefer taking medicine rather than getting an *injection*.
+She was *instrumental* in setting up the school.
+He *insulted* me in front of my friends.
+He wanted to make his own decision without *interference*.
+She always keeps her room *neat* and tidy.
+Is there any way to *offset* those costs?
+Do you want to cause a new *outbreak* of violence?
+I dare not *probe* too deeply, lest I uncover the awful truth!
+He came to take a walk every morning after *rehabilitation*.
+He *snuck* out to meet up with a girl.
+A tiny *spark* may become a great flame.
+The matter of his *successor* is still under debate.
+I created an *archive* of my emails.
+I completely agree with you, my dear *colleague*.
+No *compelling* evidence exists to support these claims.
+Because of the *dense* fog, nothing could be seen.
+That *doctrine* will no doubt lead to serious consequences.
+Even though he apologized, I'm still *furious*.
+The enemy warships bombed our warehouses in the *harbour*.
+Water is made up of oxygen and *hydrogen*.
+The box had been damaged, but its contents were *intact*.
+You should reduce your daily *intake* of salt.
+Your suggestion seems *irrelevant* to our discussion here.
+He got a broken *jaw* and lost some teeth.
+The neighbor's *lawn* is greener.
+The company *manufactures* a variety of paper goods.
+Especially remarkable was her *oval* face.
+A tiger is a beast of *prey*.
+The government put the question to the people in a *referendum*.
+The *refugees* felt safe in their new country.
+The decline is not so deep after *seasonal* adjustment.
+You should be a little more *sensible*.
+Streets are often *twisted* and narrow in the suburbs.
+I love all *berries*, especially strawberries.
+They ended *capitalism* and built a socialist society.
+I've been spending a lot of time studying for IT *certifications* recently.
+There was a violent *clash* of opinions between the two leaders.
+Do you think that games and learning are *compatible*?
+You can adjust game *configuration* options when starting the game for the first time.
+Stoning is a good deal easier than *convincing*.
+Hydrogen is a highly *explosive* gas.
+We crossed the *frontier* yesterday.
+I know how *frustrating* this is for you.
+Luxembourg is separated into two *geographic* regions.
+We fail to *grasp* the meaning of the word.
+The workers have no *incentive* to work harder.
+She doesn't have a driving *licence*.
+Genius is but one remove from *madness*.
+The new government has a clear *mandate* for change.
+The news of the *merger* of the two companies broke yesterday.
+There is no reason why he should *resign*.
+Never *rub* the eyes when the hands are dirty.
+His clothes were *scattered* all over the floor.
+People should not be judged by their *sexuality*.
+She *slapped* her friend in the face.
+My mom spoke with the school *superintendent*.
+All you have to do is *sweep* the floor.
+I'm seeing a *therapist*.
+I am working to save for my college *tuition*.
+I got a stomach *tumor* and had to have it operated on.
+Most of our business is derived from *architectural* competitions.
+What's got you so *bothered*?
+I am a white *canvas* and I am waiting for you to paint on me.
+I'm sure it's a *coincidence*.
+Do you have the *conscience* to do such a thing?
+Hard work and *dedication* will bring you success.
+The suspect was held in *detention* for two days.
+We *employed* her as an assistant.
+Those who *enforce* the law must obey the law.
+He was *explicit* on the point.
+Foreign *investors* backed off because of regional political unrest.
+There are six *nominees* for this year's prize.
+Doctors take an *oath* not to harm anyone.
+The law prescribes certain penalties for this *offence*.
+The *pirates* buried their treasure in the ground.
+There was a special sneak *preview* last night.
+The *reconstruction* of the city took ten years.
+Our museum is among the ten most *renowned* in the country.
+The *revelation* took everyone by surprise.
+The outdoor *spa* at this hot-spring is wonderful.
+He *sprinted* to catch up to them.
+It was a truly *superb* meal.
+We're taking a crash course in first aid before our two-week *trek* through the mountains.
+It's a bit *tricky*.
+Please remove all of your clothes, except your *underwear*.
+We need a more *viable* solution.
+He got wet from the *waist* to the knees.
+I'm at my *wits*' end.
+Divers found the *wreck* of an old ship.
+Three *times* four is twelve.
+We thought it was *absurd* that you got punished.
+The idea of a long holiday is very *appealing*.
+I don't know anything about *ballet*.
+The car exploded a few moments after the *collision*.
+We need to start promoting peace and *compassion* more.
+Two in *distress* make sorrow less.
+Please bring all the necessary *documentation*.
+He has a naturally *elegant* bearing.
+He could not *execute* his plan.
+The fox hid in the *hollow* tree.
+Your *homeland* became foreign to you long ago.
+The horse has been *lame* since the race.
+We took a ferry from the island to the *mainland*.
+Instead of going myself, I sent a *messenger*.
+They had a long *philosophical* discussion about happiness.
+He was deaf to my *pleas*.
+I can't help but feel a little *relieved*.
+What is high *sensitivity*?
+How much time do you spend with your *spouse*?
+You must act under the leadership of your *supervisor*.
+Something *terrifying* happened that day.
+Suitable for vegetarians and *vegans*.
+Could you survive alone in the *wilderness*?
+Do you know how to *grind* beef?
+You must not chew *gum* in class.
+Is love real or is it just an *illusion*?
+We left the motorway at *junction* 11.
+There are a lot of horses in my *neighbourhood*.
+I'm afraid you have to work *overtime*.
+A strike disrupted the *postal* system.
+My lawyer's talking to the *prosecutor*.
+The troops easily put down the *rebellion*.
+She was the *recipient* of a national award.
+I don't want to do anything *risky*.
+It's just a money making *scam*.
+Are we living in a computer *simulation*?
+He is a *so called* liberal.
+Don't *squeeze* any more into the trunk.
+You can't stay here without *supervision*.
+He *threatened* me, but I wasn't scared.
+She was *thrilled* to get the job.
+The *trio* played jazz all evening.
+He was taken *unconscious* to the hospital.
+Patience is a *virtue*.
+Women make up half of the *workforce*.
+The enemy fled in disorder from the *battlefield*.
+'And' is the most common *conjunction*.
+With his income, he cannot afford the *costly* dinners.
+Just drag and drop the file on your *desktop*.
+The *discharge* of waste into the river is illegal.
+The soldiers *halted* at the entrance to the town.
+His psychological *inability* to admit defeat drives me crazy.
+You have been a great *mentor* to me.
+The supermarket has a large stock of *merchandise*.
+Without a basic understanding of certain *norms*, communication is impossible.
+Are your people interested in the *revival* of your language?
+What's your favorite movie *soundtrack*?
+The terrible scene sent shivers down his *spine*.
+Heavy posts are needed to *sustain* this bridge.
+The company grew during his *tenure* as president.
+This material has a rough *texture*.
+Please find the area of the *triangle*.
+In high *altitudes*, people find it hard to breathe.
+I don't need white but *coloured* paper.
+I think he's a *competent* person.
+It was the first *delegation* that the new country had ever received.
+For a long time, she didn't know who the *donor* was.
+Don't *exceed* the speed limit.
+You're going to come up against *fierce* competition.
+The *hail* damaged the crops.
+The book's *illustrations* are very good.
+The government *imposed* a new tax on farmers.
+Price is not always an *indicator* of quality.
+There is still *inequality* between rich and poor.
+I like to eat chocolate *mint* ice cream.
+We didn't receive any *notification* of his having been fired.
+RAID-1 focuses on *reliability*, at the expense of storage size.
+Our *sensors* did not detect any unusual activity.
+The festival *showcases* young musicians.
+We look forward to receiving the *catalog* soon.
+Would you please send me a *catalogue* by mail?
+The garbage *collector* comes three times a week.
+I'd like to talk to the *coordinator* of this project.
+Too much sun can be *damaging* to your skin.
+*Deployment* of the product cannot take place before January.
+What is the most *exotic* language you speak?
+US history is riddled with massacres and *genocides*.
+A red light was *glowing* in the dark.
+*Hay* is for horses.
+*Humanitarian* aid must be increased.
+The vaccine gives you *immunity* to the disease.
+The *massacre* shocked the whole world.
+Food and clothes are *necessities* of life.
+The fact is apparent to the most casual *observer*.
+They built an *offshore* wind farm.
+The car is equipped with numerous *optional* accessories.
+We took *refuge* from the storm in a nearby barn.
+We must develop *renewable* energy sources.
+He carried a *sack* of potatoes.
+On having a talk with him, I found him *troubled* but friendly.
+There was no need for *verbal* communication.
+I am not *accountable* to you for my actions.
+In *aftermath* of the accident he lost his sight.
+Fear causes *aggression* in dogs.
+The *burial* took place on a cold winter day.
+For *clarity*, we'll give an example.
+It has already been explained to you: a battle requires discipline and *coordination*.
+I hope I can count on your *discretion*.
+The *drought* did severe damage to the harvest.
+Thank you for your kindness and *hospitality*.
+I'm being held *hostage*.
+He's a fine young *lad*.
+News *literacy* is the ability to use critical thinking skills to judge news reports.
+The latest exam was difficult and its questions *misleading*.
+I don't understand this *obsession* of yours.
+Many students *opt* to live at home.
+This *particle* turns a noun into a verb.
+His *persistent* efforts resulted in failure.
+This laboratory belongs to a respected *pharmaceutical* company.
+The hat's hanging on the *rack*.
+Every successful writer has a drawer full of *rejection* letters.
+I wrote down his phone number on a *scrap* of paper.
+They prefer the shadows rather than the *spotlight*.
+Our teacher is at once *stern* and kindly.
+I walked till my legs got *stiff*.
+Human *trafficking* is a crime.
+Is *transparency* a bad thing?
+Give me a key, and I will *unlock* the universe.
+Our plane was cancelled because of *adverse* weather conditions.
+Internet Explorer is the world's most popular Web *browser*.
+That *cocktail* is sweet and easy to drink.
+The judge sentenced him to one year's *imprisonment*.
+He fainted in the *midst* of his speech.
+My son goes to *nursery* three days a week.
+We must stop this dangerous *plague*.
+When was the last time you *recruited* workers?
+Do you know a good *specialty* store dealing in herbs?
+There exist *supernatural* beings.
+I wonder who's buried in that *tomb*.
+The *adjustment* of the machinery was taken care of by engineers.
+The *bomber* flew low over the city.
+The drinks were served in *coconut* shells.
+*Confession* is good for the soul.
+The door is at the end of the *corridor*.
+You shouldn't *interfere* in other people's business.
+The *intersection* where the accident happened is near here.
+Profit is only one *metric* of success.
+Life without love is just totally *pointless*.
+They want to build a hotel in *proximity* to the beach.
+Proper *qualifications* are required for the position.
+I was a park *ranger* for several years.
+Could we have a table on the *terrace*?
+My *backyard* can hold more than ten people.
+Haven't you thought of *consulting* a psychologist?
+He *dominates* his family and makes all the decisions.
+This problem has been debated by many *economists*.
+It was only an *informal* party.
+How can you be so *optimistic* about the future?
+*Owls* have big eyes.
+Many countries try to *regulate* the birth rate.
+In this city, there are three beauty *salons*.
+That kind of behavior is *unacceptable*.
+There is one important fact of which you are *unaware*.
+That's not an *uncommon* thing to say.
+Don't forget to write the *zip* code.
+Rio's *carnival* is held in February.
+Thank you for being so *cooperative*.
+*Corals* can live for thousands of years.
+He was sent abroad as a *correspondent*.
+The story I'm about to tell is completely *fictional*.
+Promise me that you will *fulfill* your promises.
+My *instinct* was right.
+*Morality* is simply the attitude we adopt toward people we dislike.
+All human beings are *mortal*.
+The architect boasted that he had received a *prestigious* award.
+We look forward to receiving your *prompt* reply.
+Our team won the 400-metre *relay*.
+The white dove is *symbolic* of peace.
+He did not *clarify* when it had happened.
+She kept all her *correspondence* with the author.
+It would be highly *desirable* for you to come.
+He *dismissed* the idea as nonsense.
+The *explorers* began to suffer from a severe lack of food.
+It's not a *governmental* question.
+In his *lengthy* career, he had never seen the market so high.
+We took a *mock* exam before the real one.
+Leave the box on the *porch*.
+He was shouting like a man *possessed*.
+Everyone hopes the *recession* will end soon.
+There was lipstick on the *rim* of the glass.
+It is hard to win four *successive* games.
+How much longer will it take for the *tub* to fill?
+He is an *undergraduate* in the law department.
+She couldn't *utter* a word.
+Open the *brackets* in the equation.
+The criminal was sent into *exile*.
+Your *outrage* is completely justified.
+She spends over a third of her time doing *paperwork*.
+He is a very *sincere* person.
+When was the last time you *slaughtered* a sheep?
+We face competition from foreign *suppliers*.
+There is a *swan* in the water there.
+Our only witness is refusing to *testify*.
+That's the one thing I won't *tolerate*.
+Can you give me the definition of a *cone*?
+The building has been in *decay* for years.
+He *exploited* his position to build up his fortune.
+A car was blocking the *gateway*.
+The poem is full of beautiful *imagery*.
+None of them could understand what she was *implying*.
+*Investigators* couldn't find who pulled the trigger.
+I cannot tolerate *naughty* children.
+It is our duty to *obey* the law.
+Is eating raw *pumpkin* safe?
+They have paved the on-*ramp*.
+Better to be a happy fool than an unhappy *sage*.
+My father is a hard-working, *straightforward*, and modest person.
+You look very *thoughtful*.
+Double click the map to *zoom* in on a place.
+He is somewhat *addicted* to alcohol.
+*Athletics* are an important part of school life.
+File *compression* makes documents easier to send.
+In the end, we did not *confess*.
+How do you calculate the volume of a *cube*?
+The *decoration* of the church is beautiful.
+That is a direct and *deliberate* lie.
+Natural *dyes* keep a more beautiful color over the years than artificial dyes.
+Nutrition is *inadequate* in some poor areas.
+This flower has a strong *scent*, can you smell it?
+The Great Depression triggered a great *surge* in crime.
+An eight-year-old car is almost *worthless*.
+A white *yacht* was sailing over the sea.
+The *advancement* of science has changed our lives.
+I can give you my personal *assurance* of that.
+The *bidding* for the painting started at $300.
+A feeling of *doom* came over the crew.
+We *exhausted* our supply of water.
+The woman *fled* for the sake of saving herself.
+I'm certain that your intentions are *honorable*.
+You have an *infectious* disease.
+How is this phrase to be *interpreted*?
+The date of manufacture is shown on the *lid*.
+All of his later paintings were considered *masterpiece*.
+I tried to learn the *melody* by heart.
+The *narrator* is very good.
+What does a bike path have to do with *partisan* politics?
+Too long a holiday makes one *reluctant* to start work again.
+COVID-19 affects the *respiratory* system.
+I know your *roommate*.
+Many students live in the *suburbs* of the city.
+The girl, like her parents, was very *sympathetic*.
+The groom left the bride standing at the *altar*.
+He stood in *awe* before her.
+The *conductor* raised his hands and the music began.
+We are *confronted* with a difficult situation.
+The situation called for quick, *decisive* action.
+Do up the box with *decorative* tape.
+The situation has *evolved* into a more complex problem.
+The news caused him to *explode* with anger.
+He has a *hairy* chest.
+Would you like some water, *Madame*?
+If the food's cold, put it in the *microwave*.
+An *ounce* of prevention is worth a pound of cure.
+*Peel* the apple before you eat it.
+The writer receives a *royalty* for every book sold.
+She parked her car in a *vacant* lot.
+We are working hard to *cooperate* more.
+The sound was annoying but *harmless* to the human body.
+Poor personal *hygiene* can be a sign of depression.
+The lazy man frequently *neglects* his duties.
+Let's sing a *patriotic* air.
+It is *probable* that she will come.
+The first *projection* is coming up in a minute.
+The *spokesman* confirmed that the report was true.
+What's for dinner? I'm *starving*!
+He soon got used to the new *surroundings*.
+*Aboriginal* people continue to fight for dignity.
+A *banker*'s life is difficult.
+Expensive meals can't *compensate* for lack of sleep.
+My only *distraction* is the game of Go.
+We cannot *exclude* feeling from our experience.
+Do *penguins* live at the North Pole?
+He didn't *specify* when he would return.
+She tried to *stab* me in the back.
+There's a little *whiskey* in this bottle.
+He had all the *attributes* of a leader.
+I had a few *auditions*, but never got a job.
+What's the best way to *chop* an onion?
+We should try to make the *conquest* of peace.
+I felt something *crawling* up my arm.
+It takes *guts* to tell the truth.
+Traditional medicine often utilizes *herbs*.
+They believe that the soul is *immortal*.
+There is *insufficient* light to take pictures.
+She *licked* her lips.
+He explained the *literal* meaning of the sentence.
+Except for some *modifications*, the project was approved.
+There was pink *mold* in that bathroom.
+She can tell the most *outrageous* lie without batting an eye.
+This instant soup comes in individual *packets*.
+I like fruit such as grapes and *peaches*.
+No wonder that the *presenter* sounded weird, she was sick.
+It's marvelous how quickly the medicine *relieved* my pain.
+The tragedy left a *scar* on my mind.
+I didn't understand anything at today's *seminar*.
+International *traders* are struggling just to get by.
+Television *viewers* see only what the camera shows.
+The early bird gets the *worm*.
+My grandfather can't walk without his *cane*.
+First, I'd like to examine the *catalyst* used in this experiment.
+Do you know how to cook a *crab*?
+She spoke out strongly against *cruelty* to animals.
+I went to school because I wanted a *diploma*.
+We don't want to be *predictable*.
+I *reckon* that's a good idea.
+Critics are coming down hard on tightened economic *restrictions*.
+You are *bound* to fail unless you study harder.
+Add the pasta to the *boiling* water.
+Don't forget that wrong *conceptions* lead to wrong conclusions.
+The new tower *dwarfs* the buildings around it.
+Further assistance is not *forthcoming*.
+It's an *inspirational* story.
+He was given a tip three weeks ago that two companies would *merge*.
+We can build a wall with bricks and *mortar*.
+The problem affects the *prestige* of our school.
+Some *retailers* charge less.
+We use *telescopes* to see far-away objects.
+These personal organizers are different *thicknesses*.
+I set the *tray* down on the table.
+She asked me for an *unreasonable* sum of money.
+I was *unsure* about what to say.
+Atomic energy can be *utilized* for peaceful purposes.
+I will never *violate* a law again.
+Fear is pain arising from the *anticipation* of evil.
+I don't like *arrogant* people.
+*Boxers* have to weigh in before a fight.
+The patient is in a deep *coma*.
+I feel nothing but *contempt* for such dishonest behavior.
+The police are looking into his *disappearance*.
+The *emergence* of the internet changed the way we work.
+You need great *endurance* to run ten thousand meters.
+Police forces proceeded with the square's *evacuation*.
+A dense *hedge* surrounded the garden.
+My father contracted *pneumonia* last month.
+Imagination is a very *potent* tool.
+This soup is too *salty* to eat.
+The *torch* does not light its own stand.
+The situation remains *unchanged*.
+Can you phrase your answer in an *understandable* manner?
+Stand *upright* when I'm talking to you.
+She has begun to play tennis not so much out of curiosity as out of *vanity*.
+I couldn't *anticipate* that that would happen.
+Many small companies went *bankrupt*.
+How many times a minute does the average person *blink*?
+It is time you left off your *childish* ways.
+I am in a terrible *dilemma*.
+Your behavior brought *disgrace* on our family.
+He *excelled* in music even as a child.
+Last year I suffered from an *inflammation* of my middle ear.
+The volcano shoots out flames and *lava*.
+*Metaphors* aren't meant to be taken literally.
+I used to dream about being a *millionaire*.
+You're a true *patriot*.
+During the Renaissance, artists depended on *patrons* for money.
+My jeans *shrank* in the wash.
+It hurts to even walk with my *thigh* muscles aching.
+She *undertook* the responsibility for the project.
+All his endeavors proved *unsuccessful*.
+Fewer graphics and more *captions* would make the description clearer.
+The leaders *condemned* the attack.
+The dirty boy turned out to be a prince in *disguise*.
+I felt an *impulse* to cry out loud.
+Asthma is an *inflammatory* disease.
+The school tries to *integrate* new students.
+You must tighten the *knot*.
+We were deeply impressed by the *lecturer*'s eloquent speech.
+For some reason the *microphone* didn't work earlier.
+He stared at that detailed *miniature* model of a dinosaur.
+What matters is the way the public *perceives* you.
+This poem combines *prose* with poetry.
+There is a long path from desire to *realization*.
+The floor was completely covered by a large *rug*.
+She *steered* our efforts in the right direction.
+Our company *strives* to improve its services.
+The lady did not give in to *temptation*.
+It's always a *thrill* to play with you.
+He is *unpopular* for some reason.
+There is *ample* scope for improvement.
+I see no *analogy* between your problem and mine.
+Social conditions are going *backward* rather than forward.
+Food is *digested* in the stomach.
+Shut up, you're *distracting* me.
+Neither gold nor *greatness* make us happy.
+Humans generate more than 1 million tons of *hazardous* waste every day.
+He *illustrated* the problem with an example.
+You mustn't throw *litter* in the street.
+The bus driver didn't see the *pedestrian*.
+Some people can obtain *relaxation* from reading.
+We walked down a narrow and *winding* path.
+I *adore* going to the cinema.
+She wore a *bikini* at the beach.
+The *captive* escaped in the dark of the night.
+*Compulsory* military service exists in Turkey.
+A good manager knows how to *delegate* work.
+The new version of the app has more *functionality*.
+She *gazed* at me for a long time.
+I spent *idle* days during the vacation.
+The boy was very pale, and trembled in every *limb* with cold.
+She can be *moody* at times.
+The more laws, the more *offenders*.
+The two courses *overlap* in some areas.
+A *pentagon* is a shape with five sides.
+The lion opened its huge mouth and *roared*.
+This *stain* won't come out.
+I need some mental *stimulation*.
+We used the *transcripts* of the recordings of telephone conversations.
+I'm *unwilling* to work.
+The sun goes down in a wild *blaze* of color.
+There are big differences in *broadband* speed and quality from country to country.
+The car *bumper* absorbed some of the impact.
+He has spent most of his working life as a *diplomat*.
+It is thought that manual *firearms* appeared in the 14th century.
+I have a degree in *forestry*.
+The *ghetto* in this town is dangerous at night.
+Don't look so *grim*.
+Are you trying to *manipulate* me?
+The dog *retrieved* the ball from the water.
+I never know when to use the formal or informal *second-person* pronoun.
+Curiosity is a defining *trait* of human beings.
+He had called the rebels *traitors*.
+More than half of the Union *troops* were captured.
+People have a tendency to *underestimate* their future needs.
+I'm a TV *addict*.
+His work occupies his mind to the *exclusion* of all else.
+The first explorers *navigated* by the stars.
+The next *pandemic* could be even worse.
+After a ten-minute break, we resumed our *rehearsal*.
+We need to *reinforce* the roof.
+It *revived* with even greater vigor.
+She twisted a *strand* of hair around her finger.
+The game was *suspended*.
+Pottery usually appears in a culture after the *advent* of agriculture.
+It was completely *astonishing*, as you would expect.
+The traffic in the city was *chaotic*.
+I know that you all are *cowards*.
+There's a white *dove* on the roof.
+This film is indeed an *enduring* masterpiece.
+Your *goodwill* sank into my heart.
+There has been a *gradual* improvement in his health.
+It was *irresponsible* of him to break a promise.
+A boat suddenly appeared out of the *mist*.
+The baby has a red *rash* on her arm.
+This is a *replica* of a dinosaur's egg.
+Praise *stimulates* students to work hard.
+A good *translator* translates not words, but sentences.
+We have to *transmit* our culture to the next generation.
+I hired a private *tutor* to help me with math homework.
+The old bridge is *unsafe*.
+There are a lot of *breweries* in Bavaria.
+*Cardboard* is stronger than paper.
+Food should be *chewed* before being swallowed.
+*Circumstances* did not permit me to help you.
+My grandmother looks after the children during the *daytime*.
+Do you think that I'm a *dictator*?
+Ten *dimes* are equal to one dollar.
+Didn't you *disregard* a stop sign?
+The *distributors* are asking for an exceptional margin.
+I have a feeling that something *dreadful* is going to happen.
+It is *imperative* for you to act at once.
+Luckily, the treatment was only *ineffective* instead of harmful.
+*Needless* to say, he was late for school as usual.
+A *novelty* wears off in time.
+*Optimism* is merely a lack of information.
+Milk is sold by the *pint*.
+My shoes were completely *soaked* after the walk.
+More money for education will *spur* economic growth.
+The news was *suppressed* for the time being.
+A straight line is a *trivial* example of a curve.
+The wolf is Italy's *unofficial* national animal.
+The couple will *wed* in the spring.
+Blood is a red liquid that flows through *arteries* and veins.
+I'm not going to fight a *duel*.
+No government can be long secure without *formidable* opposition.
+The budget appears to be *inaccurate* and unrealistic.
+*Loneliness* and being alone are not the same thing.
+*Malaria* is a disease that mosquitoes carry.
+I want to be a monk in an ancient *monastery*.
+The tourists were ripped off at the *nightclub*.
+Put the pages in *numerical* order.
+A cold drink will *refresh* you.
+The Federal Reserve *slashed* interest rates.
+*Applicants* must be under thirty years old.
+We can only know her *approximate* age.
+We *assembled* the chair in ten minutes.
+The cure for a *breakup* is to find a new partner.
+Who is doing the *catering* for the wedding?
+I break large, time-consuming tasks into *chunks*.
+Chocolate is made from *cocoa* beans.
+Your house has a very *cozy* atmosphere.
+A burnt child *dreads* the fire.
+Press the brake *pedal* to turn on your brake lights.
+I don't care how long *quarantine* lasts!
+That *query* does not find any results.
+Is *scarlet* a fruit or a color?
+The cut on his hand needed five *stitches*.
+I have a salad with oil, *vinegar*, and salt.
+*Astronomy* is the science of the universe.
+You're not prepared for what *awaits* you.
+Freedom of speech is especially important to *broadcasters*.
+Don't expect a *coherent* answer.
+Please *endorse* this check.
+I've been given permission to *inspect* this equipment.
+This has been a *paradox*, but now the time gives it proof.
+She *pleaded* with him to stay.
+I'll *reconsider* the matter.
+My physician advised me to *refrain* from alcohol for the time being.
+This *rite* is part of their religion.
+When was the last time you *squashed* a spider?
+We're running a *statewide* campaign.
+The *subdivision* of the land created ten small farms.
+The mayor is *unavailable* at the moment.
+They *asserted* that it was true.
+No autumn fruit without spring *blossom*.
+They spent the holiday in a *caravan* by the sea.
+The *debit* will appear on your bank statement.
+We saw a *dim* light in the darkness.
+Why does the *donkey* have such long ears?
+Apparently, the brakes on the bus were *faulty*.
+Thank you very much for your *generosity*.
+His way of looking after the animals is very *humane*.
+This box is square, not *rectangular*.
+I am *unfamiliar* with the customs of this country.
+The tourists were fascinated with the *exquisite* scenery.
+Poor sight is a *handicap* to an athlete.
+Copyright *infringement* is against the law.
+An accent can be either charming or *irritating*.
+Don't wash your dirty *linen* in public.
+She turned off the lights so she could enjoy the *moonlight*.
+The government was *overthrown* in a revolutionary coup.
+They cleared the *pavement* of snow.
+Do you like chocolate *pudding*?
+The frying pan is *rusty*.
+*Soak* the beans in water overnight.
+It's a *spectacle* you won't forget.
+In the most *thrilling* moment, everyone looked very tense.
+Racial problems are often the cause of social *unrest*.
+Come on, sit down and rest your *weary* legs.
+Unlike what we expected, the *accusations* were not made.
+He lay in *agony* until the doctor arrived.
+The artistic beauty of the garden is really *breathtaking*.
+He brought our TV set down to the *cellar*.
+A *colon* is a punctuation mark.
+Smiling all the time can be *exhausting*.
+Some people are *fascinated* by shiny new things.
+I can't find a single *flaw* in his theory.
+The system isn't *flawless*.
+Citizens are debating about *health care* at City Hall.
+The *muddy* road has ruined my new shoes.
+She was badly *shaken* by the accident.
+At this point the sea narrows into a *strait*.
+Ancient people liked to tell stories of *bravery*.
+I *browsed* the Internet and found that.
+He was careful not to *disrupt* the meeting.
+Please do not *duplicate* this key.
+Small cars are very *economical* because of their low fuel consumption.
+She *grinned* at me when she came into the room.
+Get rid of that *heap* of old newspapers.
+The *inventor* is known all over the world.
+What's the difference between lions and *leopards*?
+I *mused* on the meaning of his painting.
+We must instill *patriotism* into the young people of today.
+I think this phrase is a little *redundant*.
+Our neighbor has broken a *rib*.
+Edit your work better before you submit it, it's *sloppy*.
+This magic crystal will help eliminate negative *vibrations*.
+Happening in *wartime*, this would amount to disaster.
+The consequence of a wrong translation can sometimes be *catastrophic*.
+*Competence* and performance are two different things.
+The *cyclists* were tired, but happy.
+Have you gotten used to living in the *dorm*?
+The boss hired two *foremen*.
+We should help the *needy*.
+True friendship is *priceless*.
+Cyclists should wear *reflective* clothes at night.
+He is *tolerant* in religious belief of others.
+These days few people suffer from *tuberculosis*.
+Though he is old, he has a *youthful* spirit.
+The meaning of this sentence is *ambiguous*.
+There is a global problem of *comprehension*.
+We solved the problem by mutual *concessions*.
+Love can be messy, complicated, and *heartbreaking*.
+He had complete *mastery* over the necessary mathematics formula.
+I don't want to *offend* you.
+The *organizers* expect a thousand visitors.
+The old church was built of *sandstone*.
+*Sanitation* is a very important part of public health.
+It was impossible to come up with a really *satisfactory* solution.
+The *scooter* won't start.
+*Unauthorized* copying of the software is illegal.
+They robbed the man of all his *belongings*.
+Would you like to eat a *bun* for lunch?
+We will first describe the cause of the *catastrophe*.
+What are some of the side effects of *chemotherapy*?
+Do you *commute* to school by bus?
+We wish him all success in his future *endeavor*.
+Are you a leader or a *follower*?
+The government's decision had far-reaching *implications*.
+She has an *irrational* fear of spiders.
+I think that could be a *lucrative* deal.
+I have never eaten a *mango* before.
+The church sits on the *outskirts* of town.
+That person must be a computer *programmer*.
+The poem does not have to follow a *rhyme*.
+A glass of *sparkling* water, please.
+The bear is quite *tame* and doesn't bite.
+I *vowed* that I would never speak to her again.
+That tree near the river is a *walnut* tree.
+His lecture ended with his *witty* joke.
+This *blurs* the line between news and advertising.
+The *bureaucracy* is expanding to meet the needs of an expanding bureaucracy.
+He smokes like a *chimney* and drinks like a fish.
+I've been told I'm kind and *compassionate*.
+There are many *craters* on the moon.
+The mass of men lead lives of quiet *desperation*.
+Here's some medicine for *diarrhea*.
+It's a gross *distortion* of the truth.
+*Educators* should respect learners' mother tongue.
+A group of *gangsters* stole the money.
+The shop attracted customers with a free *giveaway*.
+A moment's *hesitation* may cost a pilot his life.
+How do you put up with that kind of *humiliation*?
+The mountains are a *lush* green in summer.
+He makes enough money to live a *luxurious* life.
+No *outsiders* are allowed to enter.
+The smell *penetrated* through the whole school.
+Do you like *plum* cake?
+Let's hope this time common sense *prevails*.
+She used a damp *rag* to wipe off the dust.
+It's fun to learn *slang* words in foreign languages.
+The floor is *uneven*.
+My camera is *waterproof*.
+I find it difficult to *articulate* my thoughts into words.
+I *clapped* my hands.
+His kind words were a great *consolation*.
+A book *descriptive* of the wonders of nature.
+Drink brought about his *downfall*.
+The paper discusses the problem in terms of *ethics*.
+The clock is above the *fireplace*.
+It is hard to keep our balance on *icy* streets.
+Young parents often *indulge* their children.
+That *interpreter* is a master of five languages.
+The painting shows a peaceful *pastoral* scene.
+She rose to *prominence* as a singer in the 1990s.
+He will be *prosecuted* to the full extent of the law.
+His plan is *unrealistic*.
+Would you like to taste this *yummy* cake?
+This *booklet* is free of charge.
+I want to *devote* my life to education.
+The people were *evacuated* because of the flood.
+These flowers have a really nice *fragrance*.
+I suppose it's different when you think about it over the *long term*.
+Could you please *overlook* it this time?
+She *persists* in saying that her analysis is correct.
+Have you listened to the *salsa* version of that song?
+She wants to be a *simultaneous* interpreter.
+This movie is indeed a *timeless* masterpiece.
+Frankly speaking, he is an *unreliable* man.
+When was the last time you *vomited*?
+This type of spider doesn't *weave* a web.
+He *concealed* the fact from me.
+She *curled* her hair before the party.
+He was wearing a blue *denim* jacket.
+I am *doubtful* whether he will come.
+That building was *erected* five years ago, I think.
+People suffered heavy losses in the *eruptions*.
+I've always found this song to be so *haunting*.
+My sixty-year-old aunt *inherited* the huge estate.
+I want to become a good *listener*.
+To become popular, you need to be *mediocre*.
+*Piracy* is still a danger to ships in this area.
+She spoke out against *sexism* at work.
+*Starvation* does not give food.
+I would rather *starve* than steal.
+This *stool* is made up of leather and wood.
+This verb is normally used only in the *third person*.
+Fools rush in where angels fear to *tread*.
+Bad laws are the worst sort of *tyranny*.
+The goal is *accessibility*.
+He's the *cheekiest* little monkey I know.
+The city has a long *coastline*.
+The sleeves are gathered at the *cuff*.
+The plane began to *descend*.
+You should not *discriminate* against people based on their gender.
+The accident caused a *diversion* of traffic.
+A man suddenly appeared in the *doorway*.
+A sunny weekend is perfect for a mountain *getaway*.
+This medicine is no protection against *influenza*.
+*Persistence* is the shortest path to success.
+Who would *prohibit* such a thing?
+I must know where these *quotations* originate.
+The seed of revolution is *repression*.
+I was *ushered* to my seat.
+Can you prove the *allegations*?
+*Bartender*, I'd like to have a drink.
+His actions do not always *correspond* to his words.
+I'm sure you *despise* me.
+This laboratory is *equipped* with the latest computers.
+The actress looked *glamorous* in her long dress.
+The problem is that she is *inexperienced*.
+He seldom gets angry or *irritated*.
+Have you ever seen a *kangaroo*?
+Do you know who invented the *microscope*?
+*Multiply* that number by three.
+I hope I'm not being a *nuisance*.
+We should always act in *obedience* to the law.
+Even though it was raining, they went on their *outing*.
+I can't imagine a more *picturesque* place.
+*Preventive* measures are much more effective than the actual treatment.
+The little boy *tugged* at his mother's sleeve.
+What does it mean when a girl *winks* at you?
+*Barley* and wheat grow in the fields around the village.
+I didn't want to *brag*.
+Besides it being incredibly *catchy*, I like nothing about this song.
+My birthday *coincides* with yours.
+The statue *commemorates* the end of the war.
+*Crocodiles* have sharp teeth.
+A sailor saw his friend drown from *exhaustion*.
+The bird *flapped* its wings and flew away.
+The *gardener* planted a rose tree in the middle of the garden.
+I'm a member of the *glee* club.
+At what time did you hear the *gunshot*?
+A parrot can *mimic* a person's voice.
+The wooden pieces are fastened with a *peg*.
+The oil is sent to a *refinery* near the port.
+Time, which strengthens friendship, *weakens* love.
+I thought that system was *abolished* last year.
+He *accumulated* his fortune by hard work.
+Your essay is *admirable* in regard to style.
+Try new or difficult things, be *adventurous*.
+The professor I was arguing with finally *conceded* and said I was right.
+This will almost certainly have *contradictory* consequences and effects.
+She has a cheerful *disposition*.
+Studying languages is my biggest *fascination* and hobby.
+The instinct for survival is *innate*.
+His *paralysis* is progressing, and soon he won't be able to get out of bed.
+The cat was touching the mouse with its *paw*.
+I don't know why the meeting was *postponed*.
+*Repetition* does not transform a lie into a truth.
+Education is the path to happiness, peace, *righteousness*, and success.
+That bird is probably a *sparrow*.
+You put too many carrots in the *stew*.
+She had an *unnatural* desire for money.
+The *unstoppable* march of time continues.
+Everyone *aspires* to have a better life.
+A *cascade* of water fell down the rocks.
+She *hushed* her baby to sleep.
+This is not a real diamond but a cheap *imitation*.
+You know how to make yourself *irresistible*.
+When it rains a lot, it causes *landslides* in the mountains.
+If you want to buy a *leash*, go to a pet shop.
+*Nobility* is no guarantee of wisdom.
+The *ox* is the male of the cow.
+These are *turbulent* times.
+The pain was *unbearable*.
+I hope you're *well paid*.
+The tax agent allowed the *deduction*.
+Does *detachment* from the world really prevent suffering?
+She *disconnects* the phones when she goes to bed.
+You can't imagine how *humiliating* this is.
+It is *immoral* to be wealthy.
+A strange beast is *roaming* through the woods.
+He never forgot his ambition to become a great *statesman*.
+A fox smells its own *stink* first.
+My grandmother is still *vigorous* at 82 years old.
+Many people are not able to use their *first language* correctly.
+You're going to be my *son-in-law*.
+*Alcoholism* is a horrible disease.
+These facts admit of no *contradiction*.
+He was not allowed to *enroll* in the college.
+He was *gasping* for breath as he ran.
+My business is *prospering*.
+The legs of the table are *shaky*.
+My wife's father is my *father-in-law*.
+We're blind to our *blindness*.
+He was arrested on the charge of *burglary*.
+The *clumsy* man envied her extraordinary talent.
+She attained *everlasting* fame through her work.
+He seemed *indifferent* to the result.
+Poverty with honesty is *preferable* to wealth obtained by unfair means.
+There is a large pile of *rubble* where the school building used to be.
+Why do you *sniff* things you see on the ground?
+Alcohol is a useful *solvent* for cleaning.
+I put the ice-cream tub into the *trolley*.
+The word is *expressive* of my feelings.
+I wonder why *karaoke* is so popular.
+I'm getting along with my *mother-in-law* very well.
+He is *obsessive* about keeping his room clean.
+Look at it from his *point of view*.
+The old bridge needs *reinforcement*.
+It's important for every musician to ensure there is variety in their *repertoire*.
+There is no such thing as a good *stereotype*.
+He crossed the room in three *strides*.
+*Sulfur* is used to make matches.
+The *trainee* could hardly bear the burden of the task.
+A good education doesn't imply a good *upbringing*.
+It was a pretty little house, strong and *well-built*.
+The bay is a safe *anchorage* for small boats.
+You look more like you're into romantic *ballads*.
+A true gentleman never *betrays* his friends.
+*Biotechnology* will bring about a revolution in agriculture.
+She *defied* her parents and left home.
+The police *diverted* traffic away from the accident.
+Everybody at the party was charmed by her *elegance*.
+Sorry for the *intrusion*.
+After she removed the bandage, the *irritation* subsided.
+Without the *ozone* layer, we would be in danger.
+They found *prehistoric* paintings in the cave.
+We keep a generator on *standby* in case the power fails.
+I don't think he is *truthful*.
+The statue was *carved* from a block of cherry wood.
+Her dress was made of *coarse* wool.
+Scientists can easily *compute* the distance between planets.
+I want to hire a *helper*.
+I believe in the *immortality* of the soul.
+A *mustache* grows on the upper lip.
+I used to think *obituaries* were depressing.
+The *windshield* of my car was broken.
+He spoke in an *authoritative* voice.
+Nothing grows on this *barren* land.
+I can't *conceive* of living without him.
+The *gorge* looked very deep to him.
+The *housewife* was tired of cooking every day.
+He lives in a *posh* apartment near Central Park.
+Have you ever had a detached *retina*?
+She's a hair *stylist*.
+There must be some way of *traversing* the river.
+He is bent on becoming a *vocalist*.
+*Zebras* and giraffes are found at a zoo.
+There are no *checkpoints* at the border crossing.
+Freedom of speech is the *cornerstone* of democracy.
+The *correctness* of the information is doubtful.
+I got *gloomy* and thought of giving up.
+She spent her last days in a *hospice*.
+The man *peeped* through a hole in the wall.
+We ordered a pizza with potatoes and *pickles*.
+A student visited the house of the great *playwright*.
+The doctor *prescribed* medicine for the patient.
+The book is sold out, but a *reprint* is planned.
+Electronic music is *rhythmic* and sounds like a beating heart.
+Would you like some *scrambled* egg?
+An eagle was *soaring* high up in the air.
+Between you and me, he's a shallow *thinker*.
+We have to somehow come through this *troublesome* situation.
+The ghost *vanished* suddenly.
+I bought an external *hard drive*.
+*Short-term* thinking can create long-term problems.
+Despite *adversity*, the architect achieved worldwide fame.
+I *authorize* my workers to leave early.
+*Botany* deals with the study of plants.
+I'm having some problems *compiling* this software.
+He knows very well how to *deceive* people.
+And his *disciples* put their faith in him.
+Our troops were constantly attacked by the *guerrillas*.
+The journalists who write for this publisher are not *impartial*.
+How should I answer if she *inquires* after you?
+The *misfortune* of the ants makes the elephants laugh.
+The tolerance of *ambiguities* is necessary in learning a language.
+He is in *anguish* over her child.
+Do you know his *birthplace*?
+Could you send me a *brochure*?
+The little boy was *ecstatic*.
+They had no beards, no hair and no *eyebrows*.
+The work was done with great *haste*.
+Changing the system is difficult, not to mention the *interpersonal* relationships.
+I suspect there was an *intruder* who got into the bedroom.
+Bacteria are *microscopic* living things.
+The game *originated* in China.
+The machine learning industry pursues the improvement of our *predictive* ability.
+We discovered *relics* of an ancient civilization.
+The camp had poor *sanitary* conditions.
+Despite all his *setbacks*, he remains an optimist.
+The life of a person is a *transient* thing.
+*Ammonia*'s molecule is composed of four atoms.
+I spent the holidays *decorating* the house.
+They tried to *discredit* the witness.
+The bus driver *glared* at us for shouting.
+Let's not forget *human rights*.
+The virus can easily *infect* a healthy person.
+Discussion resumed after a short *interruption*.
+My whole body *itches*.
+Its *modernization* was far beyond my expectations.
+The *plumber* used many tools to fix our sink.
+My son is a *rebellious* teenager.
+Thus, the *tyrant* succeeded in conquering the kingdom.
+Do you find me *unattractive*?
+He sent me an *affectionate* letter.
+My *brother-in-law* passed away last Wednesday.
+It doesn't matter what I say, she always *contradicts* me.
+You should *lighten* your bag.
+I'm going to cook some orange *pancakes* this afternoon.
+Let's *ponder* that for a moment.
+The windows *rattled* in the wind.
+I thought this was a *wasp* and that was a bee.
+The treatment was made possible by a *benevolent* donor.
+Her book quickly became a *bestseller*.
+There is nothing more *deceptive* than an obvious fact.
+He *deemed* it wise to accept the offer.
+Not every error is to be called *folly*.
+Her financial support is *indispensable* to this project of ours.
+The work I'm doing now requires *originality*.
+I have like 8 tiny *pebbles* in my boots.
+*Perseverance*, as you know, is the key to success.
+You should consult with a *pharmacist* before buying that medicine.
+I think you're too *picky*.
+Few scientists understand the theory of *relativity*.
+I have no doubt as to his *sincerity*.
+No one is free from *worldly* cares.
+If it rains, the *excursion* will be called off.
+I advised him not to *grieve* over the past.
+What animals *inhabit* those islands?
+This is the wrong time to *invoke* patriotism.
+Finally, he gave in to my *persuasion*.
+Our country's climate is *temperate*.
+*Untreated* water can make you ill.
+He cancelled the meeting at the *last minute*.
+His *daughter-in-law* is pregnant.
+I am writing to express my *dissatisfaction*.
+They decorated the tree with stars and *ornaments*.
+He goes to the hospital as an *outpatient* every week.
+In her job, she *supervises* 30 employees.
+This word's stressed on the last *syllable*.
+You have to make the *crease* very straight.
+What makes you so *dissatisfied*?
+He *instructed* me to go to bed early.
+This superstition still *lingers* on among them.
+Don't take his remarks too *literally*.
+I've had a *lousy* day.
+Put on your *pajamas* and go to bed.
+What was the cause of your *quarrel*?
+Once you get the hang of it, *spreadsheet* software is really useful.
+He is extremely pessimistic and has no *aspirations*.
+You need to be more *attentive* in class.
+They have a bent nose, like the *beak* of a crow.
+Good films *broaden* our horizons.
+That's a bit of an *exaggeration*.
+My mistake *incurred* his anger.
+I grow *orchids* in my greenhouse.
+If you hurry, you will soon *overtake* her.
+I didn't take you for such a *selfless* person.
+He just *shrugged* his shoulders.
+I put three *teaspoons* of sugar in your tea.
+I have an interest in *cello* and piano.
+It puts a different *complexion* on the situation.
+This old house needs a good *housekeeper*.
+Your explanation won't wash; it's too *improbable* to be true.
+He showed his *disapproval* by raising an eyebrow.
+We all consider your idea to be *impractical*.
+Insurance protects against unforeseen *predicaments*.
+I am quite *puzzled* by his reply.
+I have no *recollection* of seeing the man.
+Everything is not as *rosy* as one would like.
+In the end, we ended up eating at that *shabby* restaurant.
+I was too *astonished* to speak.
+It's a bad time to be *impulsive*.
+I don't usually burn *incense* at home.
+He was struck with *polio* when he was five.
+The autumn sky is clear and *serene*.
+I could hear her *sobbing* in her bedroom.
+I can't *straighten* my right arm.
+Your dress is *unsuitable* for the occasion.
+This is the *culmination* of years of work.
+Heat speeds up the *decomposition* of food.
+Next week the *electrician* is coming to fix the wires.
+The helicopter *hovered* over the building.
+He plays the piano like a *maestro*.
+I enjoy listening to *orchestral* music.
+His entire life and *worldview* is based on hatred.
+Her *attractiveness* is not immediately obvious.
+She's a *dependable* person, isn't she?
+These are just *guidelines*, not hard and fast rules.
+What *inference* can you draw from this graph?
+In *judo*, technique is more important than strength.
+You're far too *pessimistic*.
+His shoulders *sagged* when he heard the news.
+Don't you read the *tabloids*?
+Television helps us *widen* our knowledge.
+He isn't *appreciative* of my little jokes.
+The storm is moving *eastward*.
+She *knelt* down as she came into the church.
+It is hard to *quantify* the effects of the change.
+Today our artificial satellites are *revolving* around the earth.
+My *stepfather* treats me better than my real father did.
+*Tenderness* is an important element in a person's character.
+The mother *tickled* her child with a feather.
+We need to get this truck *unloaded* before it starts raining.
+His grey and *lifeless* eyes burned like two hot coals.
+*Previously* people believed the earth was flat.
+My *sister-in-law* had four children in five years.
+Where can I find the *subtitle* for this movie?
+Put the words in *alphabetical* order.
+The largest kind of *clam* is the giant clam.
+A good *craftsman* takes pride in his work.
+Studies show that this is a *misconception*.
+He is so *narcissistic* that he only talks about himself.
+The boat *overturned* in the storm.
+Her behavior is worthy of *reverence*.
+The vase fell to the floor and *shattered*.
+What does this sign *signify*?
+The *thermometer* is an instrument for measuring temperature.
+I think your dreams are *achievable*.
+They are considered the *aristocracy* in our town.
+She put on a *cardigan* because it was cold.
+It seems like you're unexpectedly *eloquent*.
+Note that we work with a slight *generalization* of the original definition.
+I am deeply *indebted* to my friends for all their help.
+The *movers* carried the piano upstairs.
+The city began to *pave* streets in 1910.
+I need to bring my *skateboard* tomorrow.
+The invention of the *transistor* introduced a new era.
+Their habitat is threatened by *deforestation*.
+The news was deeply *distressing* for the family.
+Wash your hands to get rid of *germs*.
+*Legislators* in the Diet are struggling to find a solution to the problem.
+Have you ever been in a *long distance* relationship?
+He *amazed* everyone by passing his driving test.
+My parents live a *carefree* life in the countryside.
+She seems to have a tendency to *exaggerate* things.
+It is dangerous to ride a *motorbike* without a helmet.
+He was a great teacher so his children were very *obedient*.
+*Paramedics* are trained to handle emergencies.
+I will not want to *redo* it.
+She *rejoined* the team after her injury.
+The retail price index is a *barometer* of economic activity.
+My whole body was one big *bruise* after the rugby game.
+I regard crab as a great *delicacy*.
+A few old buildings need to be *demolished*.
+There's no way to *foresee* the consequences.
+You need wet snow to make good *snowballs*.
+*Tulips* are in full bloom now.
+I don't think I'm *unbeatable*.
+There were three *absentees* from class today.
+We've tried every *conceivable* method, but absolutely nothing works.
+I can't answer for his *dishonesty*.
+The *footnotes* are at the bottom of the page.
+He spent years *honing* his cooking skills.
+I didn't have much time so I just *skimmed* through the article.
+Countless stars were *twinkling* in the sky.
+His answer was *unforeseen*; none of us there expected it.
+*Neither* answer is correct.
+Within one year, the *stock market* collapsed.
+The speakers *amplify* the sound of the guitar.
+The infection has reached the *bloodstream*.
+The sleepy town has been transformed into a *bustling* city.
+Good planning avoids the *duplication* of work.
+I *inferred* from our conversation that he was unhappy with his job.
+I play board games just to *socialize*.
+This part of the land belongs to my *stepmother*.
+Although our universe is still young, *theorists* are busy exploring its ultimate fate.
+The *attainment* of a goal is a very delightful experience.
+I'm afraid you've *misunderstood* me.
+The new method has already found *proponents* in many countries.
+The *real estate* man told lies to the couple.
+He divorced her after years of *unhappiness*.
+The size of the universe is *unimaginable*.
+A large *warship* entered the harbour.
+It will have taken inspiration from that *animated* cartoon.
+A midnight telephone call gives us both shock and *displeasure*.
+A *lark* was singing high in the sky.
+I won't try to *refute* your theses.
+A beautiful face is half of the *dowry*.
+Power and money are *inseparable*.
+The *jurors* deliberated for three days.
+She *plucked* a flower from the bush.
+The actor has a deep, *resonant* voice.
+Bill is *skillful* in arguing and debating.
+Is there another word for *synonym*?
+Mary has a slightly *tanned* skin.
+A blood *transfusion* is necessary.
+This story may be *adaptable* for a television program.
+We were all *amused* with the comedy.
+You sound like you don't want to be an *archaeologist*.
+Translation is as much *artistry* as it is comprehension.
+My father *disapproved* of my going to the concert.
+The food is very good in the *dormitory* where he lives.
+The *figurative* meaning is no longer in current use.
+This *leaflet* contains necessary information.
+Flunking school is not necessarily a *predictor* of future success.
+A *spokeswoman* for the company answered questions.
+The country has a *stockpile* of medicine for emergencies.
+She is very *frugal*, not to say stingy.
+If this airplane were to be *hijacked*, what in the world would you do?
+Only two sailors survived the *shipwreck*.
+You need to set yourself *attainable* goals.
+The political *dissident* has spent nearly a decade under house arrest.
+If you ignore the past, you *jeopardize* the future.
+The children are learning to add and *subtract*.
+Babies learn through *tactile* experiences.
+It's more complicated than I *originally* thought.
+Your essay lacks *coherence*.
+Is the *cursor* on the screen?
+Do people ever accuse you of being self-*indulgent*?
+Helium is an *inert* gas.
+Chicken, tuna and *soybeans* are good sources of protein.
+I felt that the plan was *unwise*.
+He tried to *certify* the matter as correct.
+He was a college *dropout* who became a millionaire.
+I didn't want to *humiliate* you.
+There was a *momentary* pause in the talk.
+Can I have *silverware* for my meal?
+Your friend is *tiresome*.
+There was the *unmistakable* smell of fresh coffee.
+Fourteen billion years ago, the universe was a *compressed* ball of fire.
+Eight *lawmakers* are sponsoring the bill, which was introduced in parliament Monday.
+Flashing lights transmit messages between ships and to *motorists* along city streets.
+I'm a *nomad* for life.
+She walked with quick, *purposeful* steps.
+I am *yawning* because I feel sleepy.
+He makes young girls' hearts *flutter*.
+The *grown-ups* talked while the children played.
+The *islanders* are being slaughtered for no apparent reason.
+Caffeine is a mild *stimulant*.
+She *sympathized* with the orphan and gave him some money.
+Passengers became nervous when the plane began to *vibrate*.
+The patient's condition *worsened*.
+*Climate change* is happening faster than scientists had expected.
+Japan is the leader of the world's *high-tech* industry.
+What *specifically* do you need me to do?
+*Glorify* the ocean, but stay on the ground.
+I think the film is a very *heartwarming* one.
+He revived the child with artificial *respiration*.
+My business is at a *standstill* because of the recession.
+Citizens woke up about 6:30 Sunday morning to a loud noise and *tremor*.
+I find the plan to be *unsatisfactory* in several ways.
+I use ordinary slips of paper as *bookmarks*.
+Love makes you forget all forms of *impossibility*.
+I am not allergic to *penicillin*.
+I wish I could *strangle* you with my own hands.
+He looks very young, *considering* his age.
+We suffer from an *incurable* disease called hope.
+It's expensive to *modernize* a city.
+Can we humans digest grass and obtain *nourishment* from it?
+I'm too *petrified* to speak.
+She left *showbiz* to become a teacher.
+He is the *stingiest* person I know.
+*Toil* and worry caused his health to break down.
+He packed his *trusty* old camera for the trip.
+The city revived with greater *vigor*.
+I'm amazed at your *fluency* in English.
+In places where it snows a lot, *kerosene* is an indispensable item.
+The castle once belonged to a rich *nobleman*.
+Life always looks better to an *optimist*.
+He is the *prime minister* of this country.
+I like to *adorn* my room with flowers.
+Your *eyelids* are closed, but I know you're awake.
+Stop threatening *inanimate* objects, they can't hear you.
+Have you ever *inflated* a balloon as big as this one?
+Governments should not be in the business of *legislating* morality.
+I prefer *mutton* to beef.
+Write a poem with four three-line *stanzas*.
+To his *amazement*, the door opened all by itself.
+I'm pretty *disorganized*.
+The teacher distributed the *handouts* to the students.
+Good teachers *instill* confidence in their students.
+How many barbers work in that *barbershop*?
+Hair often *clogs* the shower drain.
+Be *detached* from desire your whole life long.
+The new law *infringes* our basic rights.
+The city is built on *lowland*.
+I'll have just a *sliver* of cake, please.
+I can't forget her *softness*.
+The employees are rude and *unhelpful*.
+Some people were kind and others were *unkind*.
+She *bestowed* a gift on me.
+Students *bustled* about all through the night.
+Try this miracle *ointment*.
+The *simplification* of life is one of the steps to inner peace.
+There are *subcultures* within cultures.
+The doctor used *X-rays* to examine my stomach.
+You're being *bossy*, you know.
+I *deduced* a new theory.
+Machines have *displaced* many workers.
+The volcano has *erupted* twice this year.
+There was a *gleam* of hope in her eyes.
+I attended the party just to be *sociable*.
+*Ultimately*, he ended up going to school.
+He thought of them *yearning* for fame.
+The locals are very *hospitable*.
+I like the design, but I doubt its *practicality*.
+You are a magical being who *radiates* with light.
+Don't be such a *scrooge*. It's her birthday!
+The *sonnet* has fourteen verses.
+Keep *taunting* me and see what happens.
+The *workman*, as a rule, works eight hours a day.
+*Self confidence* is the key to success.
+We were *somewhat* surprised at his strange question.
+I'm not a very *communicative* person.
+He was *disqualified* after a false start.
+He is totally *immersed* in family life and has no wish to work.
+The king was buried in a huge marble *mausoleum*.
+I was *significantly* older than her.
+*Typhoid* spreads through dirty water.
+He *gulped* down his coffee and ran out.
+I could eat a horse, and that's not *hyperbole*.
+We look up to him because of his *politeness*.
+India is the largest country on the *subcontinent*.
+*Confine* your remarks to the matter we are discussing.
+The shy boy *murmured* his name.
+*Tiredness* is a common cause of road accidents.
+You cannot *generalize* from only one example.
+The shy boy *mumbled* his name.
+The speaker *aroused* the anger of the audience.
+In the spring, the fields are covered with *dandelions*.
+He is *fed up* with my problems.
+The pain of losing a child is *indescribable*.
+Did you talk to the *landlady*?
+He can *nourish* his elephant, but cannot nourish his child.
+One thing you should know about me is that I'm *obsessed* with punctuality.
+An *orator* is made, but a poet is born.
+*Thoughtless* speech may give rise to great mischief.
+The *villagers* regarded the stranger as their enemy.
+Things are *well organized*.
+Honey is *antibacterial* and it never spoils.
+Studying how to communicate *effectively* is time well spent.
+The *laborers* are murmuring against their working conditions.
+A great scholar is not *necessarily* a good teacher.
+*Regardless* of the bad weather, I decided to go out.
+The *shopkeeper* urged me to buy it.
+Have you experienced *shortness* of breath recently?
+The pain will *subside* in a few hours.
+He ran the risk of being caught and *imprisoned*.
+I like *leeks* and sausages.
+Do you want to eat *prawns*?
+To my *astonishment*, my money was gone.
+Nothing happens unless it is *preceded* by a dream.
+My job is to *publicize* the decisions made during the meeting.
+An *undersea* cable connects the two islands.
+A small road runs *alongside* the river.
+All the seats in this train are *non-smoking*.
+This sentence has a *predicate* but no subject.
+Tom and Ann are 12 and 15 years old, *respectively*.
+The invention of the telescope in the early 1600s *revolutionized* astronomy.
+*Rhinoceroses* are large animals.
+They lost in the *semi-final* of the tournament.
+An *eyelash* got into my eye and it's annoying.
+There are twenty *salespeople* in the store.
+These infections were caused by *contaminated* milk.
+The aim of *eloquence* is to gain the approval of the listeners.
+He slipped the *gaudy* shirt on.
+The value of health cannot be *overestimated*.
+I expect you to be *punctual*.
+The children *trampled* on the grass and the guard scolded them.
+The *categorization* of these animals is still debated.
+Her *conceit* about her beauty annoyed many people.
+It is *essentially* a question of time.
+After *exclaiming* about how lazy I was, my mother hit me.
+In the end, he also *faltered* in the face of great adversity.
+'The wind whispered' is an example of *personification*.
+The boy doesn't have very many *playmates*.
+He tried to *repress* his anger.
+The company is attempting to *stagger* work hours.
+Don't *intrude* your opinions on others.
+The *jeweler* repaired my grandmother's ring.
+The sleeves of this coat have to be *lengthened*.
+I am poor, *whereas* my brothers are very rich.
+Unfortunately I hit the morning *rush hour*.
+Check the *firmness* of the fruit before you buy it.
+We need to *reorganize* it in order to strengthen our business activities.
+The lion *bellows* out a roar.
+Please take a moment to *familiarize* yourself with our privacy policies.
+Nothing *newsworthy* happened this week.
+*Potentially*, that could happen again.
+Some people still cut grass with a *scythe*.
+She felt a growing sense of *unease*.
+This microscope *magnifies* objects by 100 times.
+He *muttered* something under his breath.
+There's a pea in my right *nostril*.
+My *overcoat* is light but warm.
+He's pretty wise but too *self-confident*.
+I changed the *apostrophe* to the straight one that we use.
+Marriage gives some people a sense of *permanence*.
+He was *snoring* loudly while he slept.
+Sorry for *bombarding* you with so many questions.
+If you do not observe these regulations, you will be *penalized*.
+I am *unconcerned* with the problem.
+Do you want me to paint your *fingernails*?
+We heard the *mournful* cry of a wolf.
+He is proud of his *punctuality*.
+I *scribbled* down his address in the back of my diary.
+*E-commerce* has grown quickly in recent years.
+You've *outdone* yourself this time.
+She *outlived* her husband by ten years.
+She dared to walk the *tightrope* without a net.
+It was *unselfish* of you to give him your seat.
+Tonight's match is Korea *versus* Japan.
+The *cellist* played a piece by Bach.
+This ticket *entitles* you to a free drink.
+She was *overshadowed* by her sister's reputation.
+We shared the money evenly *amongst* the three of us.
+He asked me a question *concerning* the contract.
+They began their *homeward* journey at sunset.
+He *sneered* at my old phone.
+How long is the *stopover*?
+He went out without saying *goodbye* to me.
+*Recollect* my mother holding me tight.
+I didn't mean to *startle* you.
+The *tablecloth* is in the cabinet.
+The noise from the street was *bothersome*.
+This sentence needs to be checked by a *native speaker*.
+Another, less polite, word for *perspiration* is sweat.
+The *ecologist* studies how forests change over time.
+We learned that Newton discovered the law of *gravitation*.
+My son has already *outgrown* his shoes.
+I am by turns an optimist and a *pessimist*.
+The fire started in the *bathhouse*.
+The room was *engulfed* in darkness.
+He is better known as an *essayist* than as a novelist.
+Her name was carved on the *gravestone*.
+My *pedantic* teacher corrects every small mistake.
+He wore a grey suit with a matching *waistcoat*.
+The company had to *downsize* and cut a hundred jobs.
+He is skilled in *handicraft*.
+They were afraid of being *overheard*.
+A *sunbeam* came through the curtains.
+He has *consistently* endeavored to help the poor.
+I read detective stories *exclusively*.
+*Formerly* this building was a hospital.
+All these words are spelled with a *hyphen*.
+Monet is a famous painter of *Impressionism*.
+I walked on *tiptoes* so as not to wake the baby.
+A person who is addicted to work is called a *workaholic*.
+She *instantly* fell in love with him.
+He moved to London and *subsequently* became an actor.
+The room was filled with *fumes*.
+*Microbes* in the soil help plants to grow.
+I was hurt by his *offhand* reply.
+A bad smell *permeated* the room.
+The *solidity* of the old bridge surprised the engineers.
+Her *gymnastic* skills amazed the audience.
+He was *impolite*, not to say rude.
+Wash the *paintbrush* after you use it.
+This winter we experienced many *rainstorms*.
+Children love *virtual reality* games.
+The room is small and, *additionally*, very noisy.
+He is *precisely* the one you are looking for.
+One cannot live *solely* on air and love.
+The road was *partially* blocked by snow.
+I wonder whether or not this water is *drinkable*.
+I need a *stopwatch*.
+Fingernails grow nearly four times faster than *toenails*.
+The city was *ravaged* by a tornado.
+It was *uncharacteristic* of her to be late.
+Freud wrote a great deal about *neurosis*.
+A *well-balanced* diet keeps you healthy.
+*Strictly* speaking, there were some mistakes in his speech.
+She suffers from a chronic *malady*.
+Where are the clean *pillowcases*?
+The suspect *reportedly* stole computers.
+The *newscaster* puts too much emphasis on the food crisis.
+Secret gifts are *openly* rewarded.
+They planted flowers to *beautify* the park.
+The flowers began to *droop* in the heat.
+The young player *outshone* the stars of the team.
+I can't *untie* this knot.
+This article contains some *genuinely* new ideas.
+I only found out about it *purely* by accident.
+*Seemingly* impossible things sometimes happen.
+*Mistreated* by his owner, this dog was a sad thing to see.
+She *stammers* when she feels nervous.
+It was necessary to study the matter *thoroughly*.
+I almost *blurted* out the truth.
+I don't understand why people *idolize* criminals.
+You can join two related sentences with a *semicolon*.
+I was *astonished* to hear what had happened.
+Do not expose to temperatures above fifty *centigrade*.
+Two girls played on the *seesaw*.
+That book's done a lot to *popularize* chemistry.
+Most airplane accidents *allegedly* occur at landing or takeoff stages.
+I'm *halfway* through this crime novel.
+The people will *presumably* elect a new ruler.
+The library is *temporarily* closed to the public.
+There's a parrot in the *birdcage*.
+Hamlet's most famous *soliloquy* is about life and death.
+*Frankly* speaking, I don't like the idea.
+You've got your priorities *backwards*.
+Look on me, and do *likewise*.
+I hate to *disillusion* you, but he isn't coming.
+One's success in life has little to do with one's *inborn* gift.
+I don't know any *martial arts*.
+Our office is almost completely *paperless* now.
+They discussed the problem calmly and *reasonably*.
+You must judge the situation and act *accordingly*.
+He *deliberately* ignored me when I passed him in the street.
+It was due a week ago, *namely* on April second.
+The shy boy was *utterly* embarrassed in her presence.
+The *aubergine* is a vegetable.
+I always eat *junk food* when I'm depressed.
+The absence of glasses *notably* affects the quality of life of those who need them.
+Her health seems to have improved *considerably* of late.
+As *global warming* increases, sea levels get higher and higher.
+The horse *pranced* proudly around the field.
+I have no plans *whatsoever*.
+You *desperately* need a vacation.
+*Thereafter* we heard no more from him.
+The situation has changed *dramatically*.
+Hold on to the *handrail*.
+The *masseur* rubbed his tired shoulders.
+He *readily* agreed to my proposal.
+The guard caught a *shoplifter* near the exit.
+The meat, although cooked, isn't completely free of *microorganisms*.
+He accepted the job, *albeit* with some doubts.
+This is *arguably* the best hotel in the area.
+*Polar bears* live in the Arctic.
+Learn to read the news *critically*.
+Someone called the *fire brigade* when they saw smoke.
+That's an unusual thing, *undoubtedly*.
+*Secondly*, we must take steps to correct these errors.
+Being *overly* generous is his greatest fault.
+Turning the *steering wheel* makes the car turn.
+The *quarrelsome* neighbours were always shouting.
+*Broadly* speaking, dogs are more faithful than cats.
+In the story, the lion *personifies* courage.
+The *exultant* fans sang all night.
+His *invariable* answer was "maybe".
+I hope we didn't *agonize* over this decision for nothing.
+*Carbon dioxide* is not a poison in itself.
+There are certain expressions which are now only used *ironically*.
+*Firstly*, I would like to thank you all for coming.
+He was shocked to hear that his daughter had *shoplifted*.
+He *seldom* eats meat.
+Learning *collocations* is one step towards sounding like a native speaker.
+A *ferryboat* takes cars across the river.
+I am paying with this *debit card*.
+She carried an *armful* of flowers into the room.
+The country was *industrialized* very quickly.
+The taxi *abruptly* turned left.
+He is *admittedly* an able leader.
+We called to remind him *lest* he come late.
+He bought a small *woodcarving* of an elephant.
+The *bad-tempered* man snapped at his daughter.
+Hot air rises; *conversely*, cold air sinks.
+His sudden disappearance *mystified* everyone.
+He *knowingly* sold a broken car.
+I'm trying to reduce my *carbon footprint*.
+I *urgently* need to go to the bathroom.
+Nobody has been able to *scientifically* explain the phenomenon.
+He fell *overboard* and was drowned.
+Money problems *preoccupied* him all week.
+They claim that all their products are *environmentally friendly*.
+You speak *tremendously* fast.
+They agreed *verbally* but signed nothing.
+He walked *vigorously* ahead of us.
+She was *visibly* afraid to be here.
+Three of the men involved in the accident were *hospitalized*.
+People were *bewildered* by the unexpected situation.
+Hearing the bell, the *examinees* knew it was time to stop.
+It is impossible to *overemphasize* its importance.
+Bending the cable too tightly can also *adversely* affect signal quality.
+She argued *forcefully* for a new school.
+*Carbon monoxide* has no colour or smell.
+The dogs barked *furiously* at the intruder.
+The vehicles jumped *frantically* and their alarms shouted for help.
+The speech was *powerfully* written.
+His *worktable* was covered with tools.
+This sentence needs more *exclamation marks*.
+Please don't look at me *suspiciously*.
+She was nervous but *outwardly* calm.
+The room was *uncomfortably* hot.
+We *cheerfully* discussed the matter over a drink.
+I *foolishly* imagined that he was going to help me.
+He was *unjustly* sent to prison.
+*Regrettably*, I cannot agree with you.
+Put the speaker's words in *inverted commas*.
+The nurse cared for the patient very *tenderly*.
+All day long today I have been waiting *impatiently* for you.
+He looked *jealously* at his friend's new car.
+He was reading a paper *upside down*.
+*Owing to* bad weather, I didn't go.
+English is the *de facto* language of the company.
+He *impolitely* interrupted the speaker.
+It has been a long and *trying* day.
+*Jersey* Shore gave New Jersey a bad reputation.
+The TV *coverage* of the match was excellent.
+The *premier* met the leaders of both countries.
+Her *debut* was the biggest social event of the season.
+The *clinical* records in most hospitals are kept in alphabetical order.
+Do you have any *grounds* for thinking so?
+The money is a *legacy* from my aunt.
+Existing legislation does not take *diversity* of races into account.
+The airline is the largest *carrier* in Asia.
+The soldier *sacrificed* himself to save his friend's life.
+He has studied the possibility of a *collaboration*.
+They start believing their own *con*.
+He belongs to the diplomatic *corps*.
+The *mechanism* of this machine is complicated.
+They explored the desert in *quest* of buried treasure.
+When you work the night shift, you can end up feeling *isolated* from your friends.
+There is a *suspension* bridge ahead of us.
+The Premier subscribed his name to the *charter*.
+The union exerts a *dominant* influence on the conservative party.
+You are a professional, but I am an *amateur*.
+What *criteria* do you use in deciding who to vote for?
+The electrical appliance must have been damaged in *transit*.
+He finished the *bulk* of his work before dinner.
+That's something like a movie *scenario*.
+The local government is very concerned about *sustainable* development.
+She works for the company in an *advisory* role.
+There was a *chill* in the morning air.
+The earthquake caused *structural* damage to the building.
+We are building your house in *compliance* with your wishes.
+Pigeons can find their way home with the help of the Earth's *magnetic* field.
+The bridge is a *marvel* of engineering.
+He drew some *vertical* lines on the paper.
+He has two *convictions* for theft.
+Please stay in your seats for the *duration* of the flight.
+This accident has caused him psychological *trauma*.
+He's an eccentric man who thought that time was not *linear*.
+The *provisions* ran out after a short time.
+The ruined castle is now under *restoration*.
+Observe his *facial* reaction when we mention a price.
+This case is outside my *jurisdiction*.
+I cannot calculate the final cost until I talk with our *contractors*.
+Would it be *ethical* to sacrifice one person to save many?
+The Soviet Union took a *hostile* attitude toward us.
+Chemistry has made *notable* progress in recent years.
+The success is a *testament* to their hard work.
+The salesman gave us a quick *demo* of the software.
+She wore an *elaborate* costume.
+I didn't *hack* into anybody's computer.
+We shall be pleased to *comply* with your request.
+A humid climate is characteristic of the *peninsula*.
+I didn't even know that these *sentiments* still existed.
+Has the jury reached a *verdict*?
+I look at it from an *aesthetic* point of view.
+I had a *consultation* with a lawyer about my will.
+Nations have their *ego*, just like individuals.
+Everyone coming together is an example of *fusion*.
+We want to achieve accessibility and *inclusion* for all.
+Didn't you remove them from the *premises* some years ago?
+She complained about *harassment* at work.
+*Precision* is important in math.
+She did a lot of *voluntary* work for the Red Cross.
+They made a *crude* boat out of logs.
+Our *fossil*-fuel based industrial civilization will eventually collapse.
+There is *speculation* that the minister will resign.
+It is *wicked* of you to do such things.
+An electric guitar doesn't sound the same as an *acoustic* one.
+We have a *gig* at the club tomorrow night.
+Pray to the Lord and not his *prophets*.
+Every day has a *sequel*.
+These figures are signs of a family or *clan*.
+This list is *inclusive* of the past members of the group.
+He listened to music on a small *portable* speaker.
+The interview was very *revealing* about his childhood.
+After a *succession* of warm days, the weather became cold.
+He works for a big newspaper with a very large *circulation*.
+Any whole number can be written as a *fraction*.
+Music is an *integral* part of her life.
+Outside the Church there is no *salvation*.
+They want to create a *synthetic* life form.
+I feel *profound* sympathy for the victims.
+So far from being *robust*, he was extremely weak.
+Shall we *swap* seats?
+Unfamiliar *terrain* can be difficult to traverse.
+I bought an eight-*acre* farm for my retirement.
+The plane started its *descent* into Seoul.
+The city is going through *demographic* change.
+The *exterior* of the house needs painting.
+In all *likelihood*, the president will serve a second term.
+We are the *pioneers* of this new branch of science.
+Cars are indispensable to *suburban* life.
+The village is at an *elevation* of 2,000 metres.
+After the accident he became quiet and *withdrawn*.
+I wish to know a *landmark* nearby so I can find my way there.
+In a similar situation, the company was held *liable*.
+Make *solidarity* and equal rights the cornerstone of public policy.
+The depiction violated a company's registered *trademark*.
+The child *clutched* her mother's hand.
+He lost his *credibility* because he betrayed a friend.
+Technology has given us *immense* power.
+*Juvenile* crime has increased in recent years.
+The *militia* was formed to defend citizens in an emergency.
+She is very *selective* about the clothes she buys.
+The next day, the *tribunal* sentenced him to death.
+We have no way to *verify* this.
+You're slower than a *villain*'s horse.
+Can pearls and other *gems* heal the body?
+We are *inclined* to forget this fact.
+I need three *markers*.
+This is going to be *problematic*.
+Could you tell me how to operate this word *processor*?
+The company invited their *prospective* customers to the party.
+Have you ever been hospitalized in a *psychiatric* hospital?
+Our *surplus* has swelled by nearly ten percent in this quarter.
+He tried *wooing* her with love poems.
+*Autonomy* was granted in 1969 and independence in 1979.
+Many fears are born of *fatigue* and loneliness.
+Why are pretty things so *fragile*?
+Tone of voice can indicate anger and *irony*.
+You have no right to pass *judgement* on these people.
+This may have *lethal* consequences.
+Everything changes very quickly, which calls for a new *mindset* among today's employees.
+We must pay attention to the fact that no nation claimed *sovereignty* over this region.
+It's costing *taxpayers* tons of money.
+The new design *incorporates* many safety features.
+A 5% consumption tax is *levied* on purchases of most goods and services.
+They like to manipulate, but their *manipulations* don't have desired results.
+It's a *niche* market.
+He is an expert on an *obscure* poet.
+*Atmospheric* pressure falls as you climb higher.
+The traffic *crept* along at a snail's pace.
+She would not *disclose* the secret.
+I fought against the *exploitation* of the people.
+Can you tell a duck from a *goose*?
+Though he long dominated the steel industry, he never achieved a complete *monopoly*.
+She grows many kinds of flowers-roses, *violets*, sunflowers, and so on.
+We sent you an email with an *activation* link.
+His *critique* was totally inappropriate.
+The table has *curved* legs.
+In their *discourse* after dinner, they talked about politics.
+*Dominance* hierarchy is a key part of animal behavior.
+He has a great sense of *humour*.
+The problems are *inherent* in this system.
+There is no *justification* for violence.
+In the previous meeting, we already discussed the *organizational* problem within our company.
+A glass of cold water is very *refreshing* in hot weather.
+The answer leads us to a *vicious* circle.
+*Assassination* has never changed the history of the world.
+A *citation* wasn't needed.
+The priest blessed the *congregation* at the end of the mass.
+Who is going to *coordinate* our activity if we don't do it for ourselves?
+The bank has raised its *dividend* by 20%.
+The *drift* of people to the cities has slowed.
+From an *evolutionary* point of view, fear is useful.
+Can you give me a *geological* explanation of lava?
+When it reaches the *marketplace* our product will go like hot cakes.
+This candidate is significantly better compared to his *predecessor*.
+Life is the art of drawing sufficient conclusions from insufficient *premises*.
+A nerve cell responds to a slight *stimulus*.
+The storm caused *unprecedented* damage.
+I work as a *carpenter* in a furniture factory.
+He was in charge of the *fundraising* efforts.
+People can turn to the law if they want to correct an *injustice*.
+Lend me a *memo* pad or something.
+Daily exercise is effective in overcoming *obesity*.
+I live a *privileged* life.
+Regular review improves the *retention* of new words.
+An *epidemic* disease broke out.
+He bought a house with his *inheritance*.
+The *capitalist* owned three factories.
+The party split into two warring *factions*.
+I enjoyed her *rendering* of the old song.
+Please hold on to the *strap*.
+Sure, it might be *traumatic*, but so what?
+What can be called this Power that created life, time and so many *trillions* of stars?
+My side mirror is out of *alignment*.
+Her unhappiness turned to *bliss* when she heard his voice.
+The trees act as a *buffer* against the noise.
+I don't have much *collaborative* spirit.
+People with a *compromised* immune system should be careful.
+The two countries *forged* a strong friendship.
+The *hierarchy* of rank has long been fixed.
+There is no *precedent* for such a case.
+His negative attitude *rendered* all my efforts useless.
+When the landlord's away, the *tenants* will play.
+This company achieved a remarkable increase in *turnover* last year.
+The team uses *analytics* to understand its customers.
+It was a closely *contested* election.
+Keeping the same teacher gives the children *continuity*.
+If you want to be *credible*, tell people only what they believe.
+Any good theory of justice must consider the question of *fairness*.
+Suspicion that this amounts to *insider* trading has strengthened.
+My mother's father is my *maternal* grandfather.
+This president has written his *memoirs*.
+The border between the two *neighbouring* countries remains closed.
+Things like this are becoming an everyday *occurrence*.
+Some animals are producing *offspring* in zoos.
+A foundation course is a *pathway* to university.
+Use this piece of wood as a *prop* for the door.
+I like the *simplicity* of her dress.
+Bicycles are tools for urban *sustainability*.
+Green *vegetation* is on the decrease on Earth.
+You must *activate* the software before you can use it again.
+This *billionaire* has 5 homes in 4 different countries.
+The new road *bypasses* the town.
+Apparently there's a *cancellation* charge of 30 percent.
+The tower is fifteen *metres* high.
+Click here if you wish to subscribe to the *newsletter*.
+Accepting the other's *norms* is submitting to the other's power.
+He lifted the car with his *phenomenal* strength.
+My left eyelid is *twitching*.
+I'll take my *cue* from you.
+We didn't start with much money or many *endorsements*.
+The police used *forensic* evidence to solve the crime.
+The *infamous* female burglar was never caught.
+The number of young people studying *maths* has decreased.
+Many *migrants* came to the city to find work.
+I'm surprised that you're so *naive*.
+*Relevance* is a key element in communication.
+*Specifications* and price are subject to change.
+It's all about intelligent *allocation* of resources.
+We should strike a balance between our *expenditure* and income.
+She *initiated* a discussion about climate change.
+She doesn't wear that *jewellery* in public.
+Corporate political donations are coming under heavy *scrutiny*.
+Don't *stray* from the path.
+*Aluminium* is a metal.
+The new tax is a matter of *contention*.
+I don't like the *flavour* of tomatoes.
+I thought you'd been *notified*.
+The article *stoked* fears about the economy.
+His business has begun to *thrive* at last.
+I think it looks *classy*.
+I know from experience that such *confrontations* never end well.
+I hope you become an advanced *contributor*.
+The manager threatened him with *dismissal*.
+I am a *flawed* person, but these are flaws that can easily be fixed.
+I'm starting to feel pretty *insecure*.
+*Lust* is one of the seven deadly sins.
+Demand for *occupational* therapy has surged in recent years.
+Everyone has the right to seek and to enjoy in other countries asylum from *persecution*.
+This is a very rare *specimen*.
+The event depends on *sponsorship* from local companies.
+I was very upset by the *disruption* in my normal morning routine.
+He used *induction* to reach a general rule.
+The *magistrate* made his decision.
+There is only a *marginal* difference between the two.
+That day was an important *milestone* in our project.
+They're dangerous, and they have no natural *predators*.
+The rope was too *slack* to hold the tent.
+I wish I could be more *spontaneous*.
+This medicine protects the digestive *tract*.
+A master carpenter works with three *apprentices*.
+The minister met his French *counterpart*.
+You can still *deploy* that strategy.
+One of my major life goals is world *domination*.
+It is said that global warming is directly related to carbon dioxide *emissions*.
+We took a *folding* chair to the beach.
+The human *genome* is the recipe that specifies a human being.
+The *indictment* listed five crimes.
+Don't waste your life on *meaningless* things.
+That *psychiatrist* specialized in eating disorders.
+Embrace your *vulnerability*, feel your fear, love fully.
+There can be no great *accomplishment* without risk.
+The dictator had the absolute loyalty of all his *aides*.
+That is an *apt* description of her.
+The politician visited her *constituency* every weekend.
+The local *councillor* listened to our complaints.
+The war caused a mass *exodus* of people.
+The subject is undoubtedly *intriguing*.
+They have been on good terms with their *neighbours*.
+A *plaque* on the wall says that Dickens lived here.
+The main duty of a priest is to *preach* in church.
+The color white is a symbol of *purity*.
+The novel is praised for its *realism*.
+She wants to be a *solicitor*.
+To be perfect she lacked just one *defect*.
+This seems expensive, but it's so *durable* it will pay in the long run.
+The disease can *manifest* itself in many ways.
+The *preacher* spoke to a full church.
+Rice is a *staple* in many Asian countries.
+She is the only *trustee* of the university who never attended it as a student.
+There was a high *turnout* to the election.
+The article doesn't *cite* the source.
+The football *commentator* shouted when the goal went in.
+You need to eat more *fibre*.
+The price includes the bathroom *fixtures*.
+If not for the ozone layer, we would be in *imminent* danger.
+My *muscular* strength has weakened from lack of exercise.
+So what happens to the *protagonist* at the end?
+The people who *reside* here are our friends.
+A *snail*'s shell is spiral in form.
+Seoul is a *vibrant* city with a busy nightlife.
+The policy will only *accelerate* inflation.
+The internet led to the *demise* of many local shops.
+There is a long way from oil *dependence* to a renewable energy society.
+The *prevalence* of the disease has increased.
+She is a *versatile* actor who can play any role.
+He is hailed as the father of modern *anthropology*.
+I see a lot of *hypocrisy*.
+That country *intervened* in the internal affairs of our nation.
+Yoga can improve your *posture*.
+I had no idea you were so *ruthless*.
+They managed to *salvage* some furniture from the fire.
+I want to *terminate* my lease.
+Many fear that cuts in the defense budget will *undermine* the military's effectiveness.
+I am not *accustomed* to walking long distances.
+The newspapers *dubbed* him "the new Pelé".
+There is a high *incidence* of the disease in this area.
+The story of a great flood is very common in world *mythology*.
+This thing seems very *plausible* to me.
+She was angry, but she spoke with *restraint*.
+Choose a *spokesperson* for every group.
+Maybe the stars were not properly *aligned*.
+An *assertion* isn't a proof.
+She *flicked* her hair over her shoulder.
+I minimized the document and then *maximized* it again.
+In this film they both *portray* notorious gang leaders.
+*Shareholders* were concerned about the company's swift expansion overseas.
+The team *comprises* five men and six women.
+Well over three thousand people signed to prevent the *demolition* of this historic building.
+We must be able to *differentiate* between objects and situations.
+The chef *fuses* Korean and Italian cooking.
+The *militant* group attacked the government office.
+I am nothing but a poor *peasant*.
+Let's *presume* you're right.
+The *regulator* fined the bank two million pounds.
+He spoke with a suggestion of *sarcasm* in his voice.
+The number of *casualties* is still unknown.
+The dentist found a *cavity* in my tooth.
+I'm sensing a little *hostility* here.
+Look, there is a nest of *pigeons* in this tree.
+These white clouds are *reminiscent* of a flock of sheep.
+I'm always wondering what the difference is between *resin* and sap.
+I've always wondered what it'd be like to have *siblings*.
+The course is *tailored* to your needs.
+An *adjustable* wrench is a useful tool for any plumber.
+She thinks that happiness and health should be the *benchmarks* for success.
+The audience sobbed throughout the *climax* of the movie.
+I want to be a *contender*.
+Will humanity be able to prevent the *degradation* of ecosystems?
+We have *isolated* one patient from the rest.
+I *pricked* my thumb with a needle.
+He is a *prolific* writer who has published 60 books.
+The old *quarry* is now a popular swimming hole.
+Rubber is made from the *sap* of the rubber tree.
+Believe it or not, I'm not *sarcastic* this time.
+The *ventilation* in the room was bad since all of the windows were closed.
+Her only interest is the *accumulation* of money.
+High *calorie* foods are bad for my health.
+The meeting will *commence*.
+She received a *conditional* offer from the university.
+Why are people always so *cynical*?
+The band is made of *elastic* material.
+My grandparents didn't have indoor *plumbing*.
+*Vaccinations* help prevent childhood diseases.
+I can't understand the psychology of *adolescents*.
+The mountains made a perfect *backdrop* for the photos.
+Write down what I am going to *dictate*.
+Many scientists have the reputation of being *eccentric*.
+Administrators need to establish a close *liaison* with employees.
+The *miner* asked the lamp spirit for a happy life.
+One sees the *resilience* of a person in a crisis situation.
+The Earth *rotates* round the Sun.
+The wizard wore a long black *cloak*.
+I'm a very *intuitive* person.
+The Prime Minister *nominated* him as Foreign Minister.
+How many apple trees are there in your *orchard*?
+Democracy will be *victorious* in the long run.
+I was *wary* of showing my intention.
+Is there an *aquarium* at this zoo?
+The waves *battered* the ship all night.
+Television and newspapers play *complementary* roles.
+The hotel offers fast internet *connectivity*.
+He *contends* that nuclear weapons are necessary for national defense.
+There wasn't enough evidence to *convict* him of the crime.
+I suddenly got a *craving* to eat some crisp roast chicken skin.
+He has only a *superficial* knowledge of the subject.
+The *waterfront* is a beautiful area.
+The law needs to be *amended*.
+The company *caters* for weddings and parties.
+The flowers seem more *colourful*, and the grass greener.
+Mathematics is not *detrimental* to the appetite.
+Wake up if you want to *fulfil* your dreams.
+He's totally in love with that *gypsy* girl.
+That film was an extremely inaccurate *portrayal* of key historical events.
+The mayor *administers* the affairs of the city.
+We don't have much time, the deadline *expires* tomorrow.
+Society is an insane asylum run by the *inmates*.
+Don't be afraid to trust your *intuition*.
+His sentence was reduced because there were *mitigating* circumstances.
+She became famous after having written the *screenplay* for that movie.
+The plot is good, but the *characterization* is weak.
+You should *conform* to the rules.
+In Japan it is not *customary* to tip for good service.
+How will you *dispose* of this problem?
+The film received *favourable* criticism.
+Civilization has *flourished* for hundreds of years in this hidden land.
+The *heroine* of this story is a little girl.
+You are ignorant, yet imagine yourself to be very *knowledgeable*.
+Birds change the shape of their wings to turn and *maneuver*.
+My fingers are so cold they have gone *numb*.
+Their job is to coat the walls with *plaster*.
+I like her *quirky* sense of humour.
+Each worker has a daily *quota*.
+Soon you will *reap* the fruits of your efforts.
+The students are having a *recess* now.
+The younger sister is more *sentimental* than the other.
+Whenever we talk, he gets my *adrenaline* going.
+What *alleviates* the pain?
+Only a camel could leave *footprints* like that.
+I need to *practise* more.
+How many *subscribers* does this magazine have?
+There was an earthquake and, in addition, there was a *tsunami*.
+The economy is in *turmoil* once again.
+The police must *uphold* the law.
+The doctor said the lump was *benign*.
+We should *collaborate* on the project.
+Education *empowers* people to change their lives.
+She was hired to *oversee* the building work.
+You're nothing more than a social *parasite*!
+The report is highly *speculative* and has few facts.
+A nail penetrated the car *tyre*.
+They booked two *adjoining* rooms.
+My grandpa was an *avid* collector of stamps.
+He denied that he had accepted the *bribe*.
+We went down a river by *canoe*.
+The night was so *chilly* that when I returned I was almost frozen.
+How many *litres* of oil are there in a barrel?
+Don't let yourself be *provoked* into a fight.
+Children are often more *resilient* than adults.
+The difference is *staggering*.
+The long wait at the airport was *tedious*.
+Wet clothes *cling* to the body.
+Health and *intellect* are the two blessings of life.
+A brief *lapse* of concentration caused the accident.
+The news led to a *plunge* in share prices.
+He exhibited no *remorse* for his crime.
+In short, there is a difference between guests and *travellers*.
+The film was the *blockbuster* of the summer.
+That child may have been *kidnapped* on his way home.
+I wouldn't want to *speculate*.
+You cannot *analyse* the data efficiently unless you draw a plot.
+I'm going to do an *apprenticeship*.
+The team *consolidated* its position at the top.
+The heat is making me *crave* for an ice cream.
+The snow leopard is an *elusive* animal.
+The story of her childhood is told in *flashbacks*.
+They *grafted* a branch onto an apple tree.
+The destruction of the environment is *appalling*.
+The prisoner spent a week in solitary *confinement*.
+She set up her own *consultancy* last year.
+Money is not a *criterion* of success.
+In my *estimation*, the work will take two weeks.
+The *extremists* refused to negotiate.
+I think that *globalization* has negative effects as well as positive.
+A short email will *suffice*.
+Her hair was wet and *tangled*.
+I like that young man in that he is honest and *candid*.
+The university offers free *counselling* to students.
+The film's *depiction* of war is realistic.
+We wish you success in your new *endeavour*.
+These *gadgets* seem to be of no use.
+I don't want to seem *insensitive*.
+Winning the gold medal was the *pinnacle* of her career.
+The characters are easily *recognizable*.
+*Statistics* show that the population of the world is increasing.
+Senior executives spend a lot of time training their *subordinates*.
+Sleep *deprivation* increases risk of heart attacks.
+I made myself clear about my feelings for him at the *outset*.
+The male *peacock* has colorful tail feathers.
+After seeing her *provocative* body, he became obsessed with her.
+Since *antiquity*, man has always wanted to fly.
+I love thick, *creamy* mushroom soup.
+The bill is expected to be *enacted* during the present session.
+Stop *fiddling* with your pen and listen.
+Outside, cars *rumbled* and rattled as they passed by.
+It is improper to impose *sanctions* upon the union.
+The new cars are *compliant* with safety rules.
+It is known that music influences the *psyche*.
+This artist's lifestyle is *unconventional*.
+He was carrying a *battered* old suitcase.
+He presented me with a *bouquet* of flowers.
+When I *contemplate* the sea, I feel calm.
+It is impossible to *depict* that by means of words.
+Have you ever been *diagnosed* with a heart condition?
+The long-awaited commission of *enquiry* report was released yesterday afternoon.
+The strike will continue for an *indefinite* period.
+The article was well researched and *insightful*.
+The website helps job *seekers* find work.
+The room is *spacious* and light.
+At half time, both teams made *substitutions*.
+Health and *vitality* are important for long life.
+His acceptance of the present was regarded as *bribery*.
+In fact, this is a major means of *bureaucratic* control.
+Please push the *buzzer*.
+I can't face such a *daunting* task.
+The old couple *embarked* on a tour around the world.
+He went as far as to call you a *hypocrite*.
+The main advantage of our company is *professionalism*.
+My phone needs to be *recharged*.
+Doctors have discovered some *startling* facts.
+The damage from the flood was *negligible*.
+From the top there is a *panorama* of the whole city.
+He had enough *stamina* to run a marathon.
+Babies react to *stimuli* such as light and sound.
+I am done putting up with your childish *antics*.
+The two experts have *divergent* opinions.
+The new song *elevated* her to the top of the charts.
+She *resented* his remarks about her poor driving.
+Have you heard the latest *rumours*?
+I read a *synopsis* of the film.
+The house stands on a *wooded* hill.
+We must try to *conserve* our natural resources.
+The last time we all went out drinking, I was the *designated* driver.
+It's not easy to *discard* a bad habit.
+I have an *eclectic* taste in music.
+The *otter* was playing in the river.
+His room was *spartan*, with only a bed and a desk.
+The view from the mountain top far *surpassed* our expectations.
+He *wrenched* the letter from my hand.
+She *exerted* herself to pass the examination.
+The restaurant is popular with *gourmets*.
+Computer technology is indispensable to access many *pertinent* items of data.
+Snow is a *rarity* in this part of the world.
+A work of art is the unique result of a unique *temperament*.
+I don't want to *torment* you any longer.
+The news spread like *wildfire*.
+We tend to use more and more electric *appliances* in the home.
+Guests receive a *complimentary* breakfast.
+He refused to do the *degrading* work.
+The argument quickly *escalated* into a fight.
+He married an air *hostess*.
+The charity helps children in *impoverished* areas.
+Despite adversity, the *ingenious* man achieved worldwide fame.
+Lemon juice is an example of an *acidic* liquid.
+Beavers rarely *inflict* damage on people.
+Some claim that taxing the rich *inhibits* job creation.
+She wove the cloth on an old wooden *loom*.
+It is *ludicrous* to pay so much for a T-shirt.
+The garden has an *ornamental* pond.
+Dry the pants on the *radiator*.
+It may be *advantageous* to me to proceed in this way.
+She looked at him with *disdain*.
+The meeting was a complete *farce*.
+He was *negligent* of his duties.
+The school *counsellor* helped me choose a course.
+He *forfeited* his deposit when he cancelled the trip.
+He got better, but then had a *relapse*.
+The actor is admired for his *versatility*.
+*Allocate* a room for research purposes.
+You need some evidence to *bolster* your claim.
+Have you ever had any *complications* during past pregnancies?
+There are *explanatory* notes at the back of the book.
+A lot of people are *hypocritical*.
+When your resources are limited, you have to *prioritize*.
+A *silhouette* of a girl appeared on the curtain.
+His *smug* behavior is offensive.
+Your job should not decide your sense of *self-worth*.
+These things are mere *abstractions*.
+This box is too *bulky* to carry.
+They drank tea in the *conservatory*.
+Everyone's interested in *cryptocurrency* all of a sudden.
+The bank *reassured* us that our money was safe.
+In all matters of opinion, our *adversaries* are insane.
+The building *crumbled* to pieces three years ago.
+The gang was arrested for *extortion*.
+The repair for the system *malfunction* lasted for an entire night.
+The swimmer has a strong *physique*.
+It would be good if you wrote it to be more *readable*.
+And now, a *roundup* of today's news.
+This game gets more *unsettling* as it gets more realistic.
+I was *compelled* to do all the work alone.
+I think I've showed considerable *constraint* under the circumstances.
+Advertisements should not *degrade* women.
+Tell your son not to *harass* my daughter anymore.
+The *tinker* went from village to village mending pots.
+An *unmanned* spacecraft landed on Mars.
+This area *abounds* in wild animals.
+The music *evokes* memories of an earlier time.
+You don't need to *flatter* your boss.
+The film has some *gruesome* scenes.
+We paid an *invoice* of more than one thousand dollars.
+The course helped her discover her *latent* talents.
+I strongly believe that human imagination is *limitless*.
+The tongue is the *midwife* of all disasters.
+The *pendulum* of the clock swung back and forth.
+The patient needed *reassurance* from the doctor.
+We said in *unison* that we didn't agree to the suggestion.
+I don't know who that *youngster* is.
+I didn't know he wrote a cello *concerto*.
+He worked long hours, to the *detriment* of his health.
+The rain made the autumn day *dismal*.
+To my *dismay*, my wallet was gone.
+My father's mother is my *paternal* grandmother.
+He's a *realist*, and doesn't believe that miracles are possible.
+Both sides agreed to a *cessation* of fighting.
+Mark is so honest that everybody *commends* him for it.
+The *hedgehog* is a small animal.
+There's a *sauna* and a pool.
+Though *timid* in some respects, he was very bold in others.
+Only the *conscientious* students came to the lecture.
+In a time of universal *deceit*, telling the truth is a revolutionary act.
+A *firewall* will guarantee Internet security.
+These are a kind of *nocturnal* flowers.
+Here he began to *recount* his misfortune in detail.
+He's a science fiction *fanatic*.
+We have to *formulate* a plan if we are to save her!
+Roads can cause the *fragmentation* of forests.
+I admire their *ingenuity*.
+Where can I find the *itinerary* for your business trip?
+His *ploy* almost succeeded.
+Who left all this *clutter* on the floor?
+The police *detained* several suspects for questioning.
+What are the advantages and *drawbacks* of this method?
+A tiger is a very *ferocious* kind of animal.
+My city is fifty *kilometres* from the capital.
+He had a look that *mingled* fright with surprise.
+This castle tower commands a *panoramic* view of the whole city.
+We'd like to order 18 *tonnes* of olive oil.
+She's such a *bubbly* little girl.
+Some people prefer *conformity*, while others seek novelty.
+Are the *flasks* made of glass or plastic?
+The *frosty* winter will soon come to an end.
+*Individuality* is very important in the West.
+The people could *repel* the invasion.
+The first *transatlantic* flight was in 1919.
+The king's portrait was *unveiled* to great applause.
+He is a very *agreeable* person.
+Lonely people *perpetuate* their own loneliness through their fear of others.
+That's a book of incredible *prophetic* power.
+The singer's voice *resonated* through the hall.
+The newspaper *alleged* his involvement in the crime.
+The two doctors *concurred* that she needed rest.
+There was no *respite* from the cold.
+He had to reduce the price of his *wares*.
+A full description of him has been *circulated* in every newspaper.
+There is a wide *divergence* of opinion on this issue.
+They export a lot of fruit, such as oranges, *grapefruits* and lemons.
+We have a good *rapport*.
+He has only a *rudimentary* knowledge of French.
+The *screenwriter* changed the ending of the story.
+The *anthropologist* says odd customs do persist in the region.
+She and her *collaborator* wrote the book together.
+Life has a 100% *fatality* rate.
+The surgeon made a small *incision*.
+The clinic was built by a business *tycoon*.
+Let our secretary take care of these kinds of *formalities*.
+The current situation is *unsustainable*.
+I don't fear the *closeness* between different peoples.
+Use *contextual* clues to guess the meaning of the word.
+She makes dancing look *effortless*.
+His poor reading ability *impedes* his progress in the class.
+I need a lot more protein than a *sedentary* person.
+There are *stylistic* differences between the two writers.
+Why did my sixty-year-old landlord buy a *trampoline*?
+Life in the country is not always *tranquil*.
+Solar energy technology is *cost effective* today.
+Sarcasm should not be confused with *cynicism*.
+Poetry is a search for the *inexplicable*.
+Companies must *innovate* to survive.
+One of his *quirks* is wearing odd socks.
+His face and attitude showed the *scorn* he felt.
+The child threw a *tantrum* because he wanted the toy.
+The country went through a period of political *upheaval*.
+The hall is so small that no *amplification* is needed.
+A walk before breakfast is *exhilarating*.
+You can *neutralize* an acid with a base.
+No one ever seizes power with the intention of *relinquishing* it.
+Let's respect the animals, because they are *sentient* beings.
+It seems unlikely that any society could completely *dispense* with myths.
+The *occupants* of the car were not hurt.
+The museum is closed for *refurbishment*.
+She has international *renown* as a painter.
+After the party the house was a *shambles*.
+There are tiny green *sprouts* in the garden.
+The new concert hall has state-of-the-art *acoustics*.
+He was not sure he could fight the *compulsion* to run.
+This word *conjures* up a new way of life.
+As he stood there he might have been a *fiend*.
+Can you see that *flickering* light?
+I am much *obliged* to you for your help.
+A long piece of thread easily becomes *tangled* up.
+It was a very *pleasurable* experience.
+The poet is *revered* throughout the country.
+Not everyone with the virus is *symptomatic*.
+He often *munches* on snacks while watching TV.
+She failed the math test, so she had to take a *remedial* class.
+She handled the complaint with great *tact*.
+The boat's engine *churned* the water.
+Some people think opera is *elitist*.
+Her novel is on the *shortlist* for the prize.
+Your ideas are a little *antiquated*.
+The dragon is a *mythological* creature.
+The sentence was long and *convoluted*.
+*Expedited* delivery will cost an additional ten dollars.
+Leaders are trying to do away with *impediments* to economic growth.
+We heard *somber* hollow sounds from the cave.
+All forms of life have an *instinctive* urge to survive.
+He has a lot of *poise*.
+The *sanctity* of this place has been fouled.
+How long have you been *alienated* from your family?
+She was *apprehensive* about receiving criticism of her performance.
+An electric current can generate *magnetism*.
+The air in this room's very *stuffy*.
+The US Army is big on *uniformity*.
+He is a *methodical* person.
+Every type of *socialization* requires a lie.
+The city was restored to *tranquility* after a week.
+We watched the *dissection* of a frog in biology class.
+Bears come out of *hibernation* in spring.
+The lake was *placid* in the early morning.
+Having made an *unwavering* decision, he started to make plans to fulfill his dreams.
+I've got *blisters* on my feet.
+The officer received a *commendation* for bravery.
+They sang the old songs with great *gusto*.
+Where can I buy *overalls*?
+The chicken was tender and *succulent*.
+When was the last time you got a *manicure*?
+You're a very *perceptive* person.
+It's a *riveting* story.
+Urban *sprawl* is destroying the countryside.
+We stopped by the *wayside* to have lunch.
+The teacher's voice woke me from my *daydream*.
+The theatre has a large *repertory* of classic plays.
+I think I'll *snooze* for a while.
+He began courting her in earnest when he found out that she had another *suitor*.
+I'm not good at *carpentry*.
+It will be hard to sweep these *crumbs*.
+Those children are in *exuberant* spirits.
+That is a *fanciful* idea, but it will never work.
+He knows that his critics are waiting to *pounce* on any slip that he makes.
+We were surprised to hear him make such *scathing* remarks about his best friend.
+The *chisel* slipped, and I cut my hand.
+She knew that his kind words were only *flattery*.
+She believes in the *restorative* power of sleep.
+She was impressed with the *altruistic* service of nurses.
+He is young and inexperienced, but quite *enterprising*.
+Can't you hear all the car horns *honking* behind us?
+What you have done is absolutely *inexcusable*.
+Everyday life can get a bit *monotonous* at times.
+If you are not careful, you will incur *prohibitive* expenses.
+Please do not power off or *unplug* your machine.
+He gave the money out of pure *altruism*.
+He *professes* ignorance of the fact.
+Some people think that advertising is a form of *brainwashing*.
+*Devotees* of science fiction will enjoy this new film.
+The horse is very *docile* and is ideal for beginner riders.
+The book tells a *macabre* story about a graveyard.
+Pushing a division by zero is *tantamount* to dropping reason.
+The house next door has been *unoccupied* for years.
+Eagles *congregate* here in the spring.
+The main role of the office is the *facilitation* of trade.
+Large hotels can feel cold and *impersonal*.
+Blue eyes are caused by a *recessive* gene.
+Pull the rope until it is *taut*.
+I thought it would be an *uneventful* day, but I was wrong.
+I'm glad I have a friend like you to *confide* in.
+We *dissected* a frog to examine its internal organs.
+The guest house has a warm, *homely* atmosphere.
+I am looking for the *lavatories*.
+The dog had *telltale* crumbs around its mouth.
+He is a *connoisseur* of the art of opera.
+He seems to be *impervious* to criticism.
+I *detest* having to hurry in the morning.
+She has a very *enviable* position.
+My body is not as *supple* as it once was.
+She gave a *wry* smile when she lost.
+Did I tell you that I'm *claustrophobic*?
+Twenty six soldiers were executed for *desertion*.
+The numbers of elephants have quickly *plummeted*.
+The band played with *verve* and confidence.
+My uncle taught me to play *billiards*.
+*Demography* is the study of human populations.
+To cause laughter without joining in greatly *heightens* the effect.
+The letters *implicated* him in the crime.
+He had to pay a fee for his *overdraft*.
+The old man *reminisced* about the old days.
+After school, their lives *diverged*.
+Water is still *gushing* out.
+The final scene is full of *pathos*.
+There is growing *disillusionment* with politics.
+This point needs further *elaboration*.
+The earthquake opened a deep *fissure* in the ground.
+Only a *cynic* would doubt her good intentions.
+The bow tie gives him an air of *extravagance*.
+This *salve* will act as a protective film over the burn.
+Stop acting like a *buffoon*!
+Shakespeare is recognized to be the greatest *dramatist*.
+She would often hear him *grumbling* to himself.
+I'd like to leave the city and *rediscover* nature.
+The storm *dislodged* several tiles from the roof.
+I love the *exuberance* of young children.
+Some early religion's leaders were *persecuted* by their enemies.
+This *showy* dress isn't appropriate for me.
+Stretching can help to *elongate* your muscles.
+The thief *eluded* the police for years.
+*Hence*, I shall have to stay here.
+The shop received calls from *irate* customers.
+I feel *lethargic* on hot afternoons.
+To our surprise, he *scoffed* the lot.
+She always carries a *sketchbook* in her bag.
+*Whilst* it's not broken, it's not necessary to fix it!
+He was seen as an *oddity* in the small village.
+After skiing, I find that I have a *voracious* appetite.
+The *mountaineer* was as hungry as a wolf.
+He *scrutinized* the document one final time before approving it.
+We walked home at a *sedate* pace.
+She has excellent *credentials* for the job.
+He was arrested for *impersonating* a police officer.
+I was bored with the *monotony* of daily life.
+A cat was *prowling* around the garden.
+*Seedlings* are young plants.
+Do people ever accuse you of being *temperamental*?
+The *domestication* of dogs began thousands of years ago.
+It is an *engrossing* novel from start to finish.
+He was accused of *squandering* public funds.
+He has *gleaned* knowledge from various books.
+I heard the leaves *rustling*.
+These industrial parks were *envisaged* as havens for domestic and foreign investors.
+Why don't people *hibernate*?
+She was a *headstrong* child who never listened.
+The hot weather filled us with *lethargy*.
+I would like you to stop *personalizing* disputes.
+Coffee shops have *proliferated* in the city.
+*Retrace* your steps and maybe you'll find your keys.
+His explanation is *unconvincing*.
+I remained *undaunted* as soon as I heard the news.
+He is an *unmanageable* child.
+The show is known for its *zany* humour.
+I think you've been *brainwashed*.
+What are you looking for in the *darkroom*?
+He took an *aimless* walk through the town.
+My stomach is *clenched* with hunger.
+We can *haggle* over price later.
+He was bored by the *minutiae* of the contract.
+They live in a *nondescript* grey building.
+She is a scientist of international *repute*.
+This girl was always good and *dutiful*.
+We are involved in a legal *wrangle* over payments.
+Sometimes it's hard to be *tactful* and honest at the same time.
+He later laughed at his own youthful *naivety*.
+I could not sleep because of the *ceaseless* noise.
+The teacher has *inexhaustible* patience.
+I want you to *refurbish* the house.
+I hope you don't suffer from *claustrophobia*.
+We all know dogs like to *gnaw* on bones.
+She has a *beguiling* smile.
+*Exhilaration* filled her as she raced down the street.
+The story lacks *plausibility*.
+Music helped to relieve the *tedium* of the journey.
+The food was cheap but *uninspiring*.
+Holes *gaped* open in the streets after the earthquake.
+This knot is impossible to *untangle*.
+I didn't feel *self-conscious* at all.
+Why are you so *glum*?
+At that shop they deal in kitchen *utensils*.
+The runners finished a *gruelling* 50-mile race.
+The doctor's warning *stiffened* my resolve to stop drinking.
+He can do five *somersaults* without breaking a sweat.
+He *bequeathed* his house to his son.
+My hands were cold and *clammy* before the interview.
+The smell was *detestable*.
+Nowadays many college students are *neglectful* of their studies.
+Help me move the *settee*.
+He passed the exam, *thereby* earning a scholarship.
+The students *reenacted* the famous battle.
+The reaction leads to the *neutralization* of the acid.
+"That's not true!" she *interjected*.
+We walked under the *remorseless* desert sun.
+House prices have risen *substantially* this year.
+Their house lay *amid* a small stand of trees.
+There was a *scornful* note in his voice.
+The rooms have high ceilings and are well *ventilated*.
+I seem to have *misplaced* my key last night.
+Many cultures *venerate* their ancestors.
+Could you tell me the *Wi-Fi* password, please?
+The bad news *unsettled* the children.
+He had the *unenviable* task of telling them the bad news.
+She was *inducted* into the Hall of Fame.
+After such a long wait, the ending felt *anticlimactic*.
+TV played a big part in the *popularization* of science.
+The secret of her beauty is her *naturalness*.
+The *insubordinate* soldier was punished.
+The audience was *predominantly* young.
+*Thankfully*, this doesn't happen often.
+You have to use your time *efficiently*.
+According to *folktales*, cats have nine lives.
+'Oh!' and 'Wow!' are *interjections*.
+I kept climbing *upwards*.
+The animals which live on farms are *domesticated*.
+The challenges are *daunting*, but we can overcome them.
+How much of this did you know *beforehand*?
+Our garden *adjoins* the park.
+I was *profoundly* disturbed by this news.
+*Notwithstanding* the rain, the game went on.
+*Reluctantly*, the kids got back on the bus.
+She was *engrossed* in her work.
+The influence of computers on chess has increased *enormously*.
+Don't look so *fiercely* at me.
+The crowd *spontaneously* began to sing.
+The two colours are *subtly* different.
+I trust your ability to know what to do *instinctively*.
+The path leads *downwards* to the river.
+*Structurally* it's in good shape.
+I was *acutely* aware of how very important mathematical education was.
+Better to ask the way than go *astray*.
+The living conditions *appalled* the visitors.
+The cold sea air *exhilarated* us.
+Don't treat such serious subjects so *superficially*.
+A reward has been offered for information *pertaining to* the incident.
+You will be *amply* rewarded for your work.
+*Conscientiously* save money for one's old age.
+She argued *persuasively* for a change in the law.
+The drug still needs *regulatory* approval.
+The programme supports the *integration* of new students.
+You should listen to your father's wise *counsel*.
+This psychological study investigates the *cognitive* factors of memory.
+Treat the men well and the *ore* will come.
+I don't know if that's a great *merit*.
+He lives in a small, *provincial* town.
+The ship's *hull* is damaged.
+A *bout* lasts about five minutes.
+I heard the *echo* of my own voice.
+The coach made a *tactical* change at half-time.
+Our victory must *herald* a new and better future for our children.
+This argument is nothing more than *rhetoric*.
+I believe that education should be *secular*, not rooted in religion.
+One is more *prone* to make mistakes when one is tired.
+Corporate governance and *accountability* are being strengthened.
+It is a fine *hypothesis*; it explains many things.
+*Commodity* prices were rising.
+No *correlation* was found.
+The Roman *legion* marched towards the north.
+*Scroll* down to the bottom of the page.
+The private colleges and universities of the United States are *autonomous*.
+I absolutely cannot approve the *proposition*.
+Plants use light for the *synthesis* of sugar.
+In order to overcome the data gap, I developed a simple *methodology*.
+I'm not sure if this is *ironic* or not.
+There are no hospitals in the *vicinity* of his house.
+*Cosmic* rays come from beyond our own solar system.
+The *incumbent* has a big advantage over new companies.
+The detective found a *corpse* in the river.
+Building with blocks develops *spatial* skills.
+The windows are covered with wire *mesh*.
+The idea is of *paramount* importance.
+How the city sits *solitary*, that was full of people!
+*Reconciliation* among religions is the foundation of world peace.
+The team changed *tactics* in the second half.
+There shall be no hindrances to my *malicious* plan.
+The company uses its own *proprietary* software.
+Bad people are at the *helm* of the nation.
+The college offers *vocational* training for chefs.
+The *corpus* is not structured as a table but as a graph.
+My granddaughter's behaviour has caused a *rift* in our family.
+She is an experienced medical *practitioner*.
+Spring in the north sends *gales* to sweep the roads.
+Listening to this song fills my heart with *nostalgia*.
+A *hypothetical* explanation could be that they just forgot it.
+The *proliferation* of Internet usage has given birth to a new generation of young people.
+I doubt the *authenticity* of the document.
+The body must keep a state of *equilibrium*.
+The electricity cost is *proportional* to the total resistance of the circuit.
+The scientists tracked the birds using small radio *transmitters* on their backs.
+This glue will *adhere* to any surface.
+Oxygen is needed for *combustion*.
+The results that you get depend on the values of the *parameters* that you set.
+The monument was erected in honor of the *eminent* philosopher.
+Moderate exercise in the evening helps *induce* sleep.
+He kept silent all the time during the *interrogation*.
+She turned down the *subsidy* that I offered.
+The *curator* showed us around the museum.
+Drunk drivers are a *menace* to everyone.
+Stress causes *physiological* changes in the body.
+The machine records *seismic* activity.
+The economy is expected to *rebound* next year.
+They found gunshot *residue* on the victim's hand.
+Dry your hair to remove any *residual* water.
+He has a thin, *angular* face.
+We stood on the *brink* of a cliff.
+The union has asked for the *mediation* of the government in the dispute.
+The trial was delayed by a *procedural* error.
+The new *annex* of the museum opens in May.
+Steam *locomotives* run less smoothly than electric trains.
+The company's *profitability* improved.
+It's difficult to *reconcile* all the opinions.
+The report looks at the *utilization* of hospital beds.
+The *choreography* is quite simple.
+Time slows down at high speed, and space bends in the presence of *gravitational* fields.
+The family has lived on the *homestead* for a century.
+The night sky was filled with a *myriad* of stars.
+We call these *slabs* of the solid-rock layer 'plates'.
+I once read an interesting *anthology* of poetry generated by a computer program in 1984.
+The whole story was a complete *fabrication*.
+There's no need to get *hysterical*.
+The gallery is holding a *retrospective* exhibition of her work.
+The country has a highly *centralized* government.
+This celebration is an *intrinsic* part of the culture of our country.
+It's better to be a shallow stream than a deep *vortex*.
+The devil has more than twelve *apostles*.
+His income was *diminished* by half after retirement.
+The authorities are striving in vain to *stabilize* the currency.
+I was feeling *nostalgic*.
+Interviews are a form of *qualitative* research.
+A moving car has *kinetic* energy.
+He used a *bogus* passport to enter the country.
+The company has a *contractual* duty to pay you.
+Love is merely a *lyrical* way of referring to lust.
+We need to introduce more *stringent* security measures.
+Everything worked without a *hitch*.
+He likes to spend some time in *solitude* every day.
+The princess looked out from the castle *turret*.
+This athlete is strong and *agile*.
+I heard they found an alien *artifact* on the moon.
+The Spanish government has announced a severe *austerity* budget.
+We felt *constrained* by the small budget.
+Every child needs someone to admire and *emulate*.
+Under the cloak of *anonymity* cowards are acting as big-mouth.
+The newspaper was bought by a media *conglomerate*.
+He didn't come to help, but to *hinder* us.
+There was a feeling of *melancholy* in his music.
+Freezing rain is a rather rare *meteorological* phenomenon.
+Cares and worries were *pervasive* in her mind.
+Jail is a very harsh *punitive* measure.
+The *electrodes* are attached to the patient's chest.
+There was mass *hysteria* when the fire started.
+Possession of firearms is a *misdemeanor*.
+A *rhetorical* question does not require an answer.
+Poor families will be the main *beneficiaries* of the plan.
+You don't know what that small *opaque* bottle contains.
+The company collapsed under *crippling* debts.
+What he said was pure *conjecture*.
+We walked across the windy *moor*.
+The tongue and the *palate* are the taste organs.
+The statue stands on a stone *pedestal*.
+The truth is always obvious in *hindsight*.
+There was no *malice* intended in what she said.
+No *additives* have been added to this jam.
+He is *adept* at telling lies.
+Dolphins demonstrate marvelous *agility*.
+The young engineer was *deficient* in experience.
+General prosperity and satisfaction are the best *deterrents* to revolution.
+I cannot disclose any information about the *informant*.
+He was seen as a *maverick* in the world of politics.
+He has an *uncanny* ability to guess what I'm thinking.
+*Baroque* music refers to Western music composed from 1600 to 1750.
+The school has an *ethos* of hard work and respect.
+The millionaire is known for his *philanthropy*.
+RAID-1 achieves *redundancy* by mirroring data on several disks.
+The weather can be very *treacherous* at this altitude.
+She is the *embodiment* of that way of life.
+The children blow dandelions to see the seeds *disperse* on the wind.
+Now is the time to *clinch* the deal.
+Some satellites have exploded or *collided*.
+A red light *denotes* danger.
+The blue bird is *perched* on a branch, singing cheerfully.
+His last *recourse* will be to go to his father for help.
+The river was once an important *conduit* for trade.
+A great light was *diffused* over the baseball stadium.
+I have a *splinter* in the palm of my hand.
+The *topography* of the island makes farming difficult.
+Artificial intelligence is a broad field *encompassing* numerous technologies and applications.
+Fleas are *parasitic* insects.
+The song is full of teenage *angst*.
+The *dissemination* of scientific knowledge is essential.
+Please be quiet and don't *hamper* my work.
+She hasn't got the *knack* of cooking yet.
+The king paid *mercenaries* to fight for him.
+Education is the best *antidote* against violence.
+Don't *brood* over your mistakes.
+Only two *extant* copies of the book are known.
+Her English is *impeccable*.
+One should not *lament* over past mistakes too long.
+Poverty is a *blight* on our society.
+The film won an award for its *cinematography*.
+The politician pushed for reform by *denouncing* the corruption of the government officials.
+The *euphoria* of victory does not blind us to the realities of the moment.
+The talk was peppered with scientific *jargon* that no one understood.
+He is very *meticulous* in his work.
+He *overlaid* the walls on the inside with gold.
+The *whirlwind* tore the roof off the barn.
+The soldiers returned their weapons to the *armory*.
+The anticipation is always worse than the *calamity*.
+The book explains the *chronology* of the war.
+After years of work, the plan finally came to *fruition*.
+He studied *meteorology* to become a weather forecaster.
+She achieved *eminence* as a doctor.
+It is a *fallacy* that money always brings happiness.
+He dressed himself like a *hermit* for the party last night.
+Venice was once a great *mercantile* city.
+Her *philanthropic* work has helped thousands of children.
+The new medicine may *prolong* his life.
+I finally passed the *aptitude* test for higher management studies.
+High income often *correlates* with good health.
+He made an *oblique* reference to his past.
+The *assimilation* of a new culture takes time.
+We must *devise* some means of escape.
+People protested against the *imposition* of a new tax.
+Chocolate is my only *indulgence*.
+The hacker gained *notoriety* around the world.
+The wardrobe is made from dark wood and has *ornate* gold handles.
+I just bet you were thinking something *perverse* just now.
+A *plume* of smoke rose from the volcano.
+The actions of the opposing party have been nothing but *provocations*.
+Chess can make anyone who wishes to *unravel* its mysteries happy.
+*Zoology* and botany deal with the study of life.
+She went through a long and *arduous* vocational course.
+I am an *intermediary* who introduces business.
+The dog gave a low, *menacing* growl.
+The whole world will be *mobilized* to stop them.
+*Sulphur* is a chemical element with the symbol S.
+I certainly don't *condone* that.
+It is hard to *embody* one's idea in an action.
+The *promenade* is parallel to the shore.
+The audience listened to the music in *rapture*.
+The army was weakened by a long war of *attrition*.
+The problems of air and water pollution will be *intensified* by the growth of inhabitants.
+Air quality has *deteriorated* these past few years.
+He rose to an *exalted* position in the church.
+I have a *grievance* about that, I believe it was unfair.
+Corruption was *rife* in the old government.
+Clean the surface first to improve *adhesion*.
+Non-*avian* dinosaurs are all dinosaurs other than birds.
+Several people tried to break through the *cordon*.
+The wind helps the *dispersal* of seeds.
+The effect of the medicine was almost *instantaneous*.
+My sister spends a lot of time on her little *allotment*.
+The UN tried to *mediate* between the two countries.
+*Modernism* changed the way artists saw the world.
+He was as quiet as the *proverbial* mouse.
+The king never forgave his brother's *treachery*.
+The city has a *burgeoning* music scene.
+There was *condensation* on the inside of the window.
+They used a *hoist* to lift the piano.
+*Mediocrity* knows nothing higher than itself, but talent instantly recognizes genius.
+The *philanthropist* tried to use her wealth to help people in need.
+I collect *snippets* of information from a variety of sources.
+The president ignored the *protesters* outside his office.
+A church *spire* could be seen in the distance.
+The farmers grow just enough food for *subsistence*.
+It will take a lot patience and *tenacity* to complete this project.
+The *derelict* factory will become an arts centre.
+Skin loses its *elasticity* with age.
+His opening *gambit* was to offer a lower price.
+The monks live a simple *monastic* life.
+The teacher told a *parable* about a wise farmer.
+He took it for an implied *rebuke*.
+She is doing *anthropological* research in Peru.
+The actor practised his *articulation* every day.
+There was a short musical *interlude* between the scenes.
+May we ask you to *remit* in full settlement at your earliest convenience?
+I'm very *sceptical* about their claims.
+The father had trouble communicating with his *wayward* son.
+Each day our life becomes more comfortable and more *automated*.
+I saw a *cocoon* on the tree.
+The penguins *huddled* together to stay warm.
+The government supports the *nascent* space industry.
+Which is the most *venomous* snake in the world?
+The story is an *allegory* about good and evil.
+We *banished* him from the country.
+He showed a *callous* lack of concern for the victims.
+The website has *testimonials* from happy customers.
+I'm not *averse* to a good night out.
+He filled the cup to the *brim*.
+The player *dribbled* the ball past two defenders.
+They dream of a more *egalitarian* society.
+A little sugar made the medicine more *palatable*.
+What is your reason for *soliciting* a conversation with me?
+He was weak enough to *succumb* to temptation.
+The family *assimilated* quickly into their new environment.
+They say the government's new measures are *counterproductive*.
+You grew up with too much *materialism*, and now you envy your neighbours.
+It was difficult to live on his *meager* earnings.
+The newspaper has a rather *parochial* view of the world.
+The building is plain and *utilitarian*.
+He became *belligerent* after a few drinks.
+The film is about a *depraved* criminal.
+His popularity was at a low *ebb*.
+Her courage is worthy of *emulation*.
+*Forfeiture* of your assets is the last thing you should be worried about.
+The hotel was built by an oil *magnate*.
+The boxer was a *tenacious* fighter.
+Try to be less *confrontational* in meetings.
+Masks can reduce the risk of *contagion*.
+She *curated* an exhibition of modern art.
+The study looked at *deviant* behaviour in teenagers.
+*Disseminating* knowledge is not the mission of the website.
+The fact that no one ever moves in makes the community more and more *insular*.
+The bright red door looks *jarring* against the old wall.
+The old *mariner* told stories of the sea.
+The study has some *methodological* problems.
+It was a *resounding* success.
+Vultures are *scavengers* that feed on dead animals.
+The police *apprehended* the thief near the station.
+It is an *axiom* of business that customers come first.
+He believes himself to be *infallible*.
+The noise did not *detract* from our enjoyment.
+Whisky is made by *distillation*.
+Those new rules were more of *hindrance* than of help.
+The record company *reissued* the album last year.
+One very high score can *skew* the average.
+Paper is, therefore, a *veritable* miracle created by man.
+*Abject* poverty and lack of work has led people to go to extreme measures.
+The monks lived in *austere* conditions.
+A *consignment* of books arrived this morning.
+Art is the most intense mode of *individualism* that the world has known.
+I wish they would stop that *infernal* noise!
+There is a certain *mystique* about the old castle.
+There was always too much *superfluous* writing in his essays.
+The book explains the *arcane* rules of the court.
+The report was written at the *behest* of the president.
+Love's pleasure is *ephemeral*; regret eternal.
+We have *extracurricular* activities after school.
+The budget is bound to *fluctuate* due to the economy.
+Do you think I'm too *materialistic*?
+Suddenly, a man *materialized* in front of us.
+The *presiding* judge was touched by pity for the accused.
+The cat's ear *swiveled* in the direction of the noise.
+One bad result was just an *aberration*.
+The dancers amazed us with their *athleticism*.
+The old house is no longer fit for human *habitation*.
+Tears *shimmered* in her eyes.
+The very thought is *abhorrent* to me.
+I was *elated*, ecstatic and extremely surprised that we were successful.
+This is a *facsimile* of the original letter.
+The photos were kept for *posterity*.
+His quiet style is the *antithesis* of his brother's.
+He is the *archetype* of a successful businessman.
+She *coaxed* him out of his dark mood.
+Every year farmers *cull* some of the deer.
+He made some *spurious* claims about his past.
+The old barn was full of rats and other *vermin*.
+The cloud was a large, *amorphous* shape.
+The strong wind *toppled* the old tree.
+She makes no *allusion* in the book to her profession.
+The word 'cheap' has negative *connotations*.
+How can I *embed* the debt clock on my Web site?
+The professor has an *idiosyncratic* way of teaching.
+The *plumage* on that peacock is amazing.
+She gave him a look of *reproach*.
+There must have been a *tacit* understanding between them.
+*Colloquial* speech is used in everyday conversation.
+The town hall is an impressive *edifice*.
+She studied *midwifery* at college.
+The quiet suburban neighborhood provides the perfect *milieu* for raising a family.
+Each item was described in *painstaking* detail.
+My knowledge of history is rather *patchy*.
+She saved my life with mouth-to-mouth *resuscitation*.
+It is not uncommon for the government to *subsidize* agriculture.
+Don't waste your time on *trifles*.
+The court's decision was a *vindication* of his actions.
+The term sanitation worker is a *euphemism* for a garbage man.
+Holding a conversation with her feels like walking across a *minefield*.
+The old man lived as a *recluse*.
+The only *stipulation* is that you must be over 18.
+Interest will begin to *accrue* after the first year.
+Why don't you telephone the theatre and *enquire* about tickets?
+Much confusion *ensued* following this news report.
+They stayed in an *opulent* hotel in Paris.
+Their deep love for each other was *unequivocal*.
+The *ferocity* of the storm surprised everyone.
+It's not easy to work under the shadow of *innuendo*.
+The police *interrogated* the suspect for hours.
+Do *magpies* really steal things from humans?
+The *recitation* of the poem took ten minutes.
+The balloon rose into the *stratosphere*.
+The *torrential* rain did quite a bit of damage.
+His scores could only be properly interpreted by authentic *virtuosos*.
+In the past, people used *divination* to predict the future.
+The priest performed an *exorcism*.
+They searched for the *fabled* city of gold.
+Many people did not want to believe that this was a *fabricated* story.
+The *fluctuation* in prices caused a financial crisis.
+He is the *archetypal* English gentleman.
+Good teachers are *attuned* to their students' needs.
+He made a *disparaging* remark about her work.
+The *hapless* tourists lost their passports.
+Walking is the most basic form of *locomotion*.
+Many paradoxes are *paradoxical* only because they sound strange.
+The small shop is *sandwiched* between two banks.
+Young people tend to *gravitate* to big cities.
+His *preoccupation* with work worries his family.
+It is an *allegorical* painting about time and death.
+The novel describes the *depravity* of the rich.
+She was *indignant* at the way she had been treated.
+I was a *precocious* child.
+When you send a telegram, *brevity* is essential because you will be charged for every word.
+The players were *euphoric* after winning the cup.
+My dog likes to *romp* in the snow.
+I like the *spontaneity* of live music.
+Isn't it a bit *unnerving* that doctors call what they do 'practice'?
+People liked the old man in spite of his *eccentricity*.
+Who's your favorite *lyricist*?
+He did *menial* jobs to pay for his studies.
+You can change the *opacity* of the image.
+His hands *quivered* when he began to speak.
+Tom got a job *commensurate* with his training and experience.
+The lost dog looked cold and *forlorn*.
+They stayed in a *seedy* hotel near the station.
+I am going to *substantiate* this theory.
+His strength is *waning*.
+Why, I wouldn't know what this *contraption* is supposed to do.
+Gold is a soft and *malleable* metal.
+I learned with *consternation* that my fears had come to pass.
+The defeat didn't *dampen* his spirits.
+He was *bereft* of all hope.
+His idea was met with *derision*.
+Tom *squints* his eyes when trying to read small print.
+We used a *topographical* map to plan the hike.
+We cannot just stay here *wallowing* in self-pity.
+Tickets will be *allotted* in order of application.
+The *blurb* on the back made me buy the book.
+She is the *preeminent* expert on this subject.
+The witness says that the *vandal* was around 18 years old.
+That tragedy was *etched* in my mind.
+The meat was crawling with *maggots*.
+I find just the memory of his overly polite *patronizing* manner really offensive.
+The boy *squirmed* in his seat with embarrassment.
+Dalí is one of the best-known artists of *surrealism*.
+I do tend to *babble* at times.
+The books were arranged in a *haphazard* way.
+The new rules are too *prescriptive*.
+If you *stipulate* that these things are true, I will sign the contract.
+The king ordered the *banishment* of the traitor.
+He was still mad about the accident despite his wife's *conciliatory* words.
+His actions had *irrevocable* consequences.
+The bird has *mottled* brown feathers.
+Let us begin our analysis by *positing* the following question.
+The *reclusive* writer never gives interviews.
+The weary don't have time for *repose*.
+Is this supposed to be a *surrealist* sentence?
+The two sides chose *conciliation* over conflict.
+Despite her *nonchalant* air, she is paying close attention to everything you say.
+The minister appointed one of his *cronies* to a key position.
+The newspaper printed all the *lurid* details of the crime.
+Before long, he had *recuperated*.
+People get *vaccinated* to create immunity against a disease.
+Don't *patronize* me. I know what I'm doing.
+She gave *cogent* reasons for her decision.
+They walked through the *primeval* forest.
+His *revulsion* was obvious.
+The view from the top is *unsurpassed*.
+He has a *wistful* look on his face.
+The article *alludes* to an event now forgotten.
+*Elation* and despair ebbed and flowed in her.
+The modern chair looked *incongruous* in the old palace.
+The country was caught in a *maelstrom* of violence.
+I was amazed by the *opulence* of the palace.
+The army ordered the *requisition* of all vehicles.
+The deer disappeared into a *thicket*.
+The lambs *frolicked* in the field.
+That *haughty* girl thinks she's better than everyone.
+He lay *prostrate* on the ground.
+The newborn giraffe stumbled around on *rickety* legs.
+I *enrolled* in a language class online.
+The holiday was pure, *unadulterated* fun.
+She's the sole *breadwinner* for the family.
+The situation became so *farcical* that everyone laughed.
+The waiter was polite and *unobtrusive*.
+You *abhor* violence, don't you?
+She was *aghast* at the price of the ticket.
+He is *contemptuous* of his boss's narrow mind.
+After the operation she needed a long *recuperation*.
+It is not white hair that *engenders* wisdom.
+He accepted the pain with great *stoicism*.
+He sends a *remittance* to his family every month.
+The paramedics managed to *resuscitate* the man.
+I only speak a *smattering* of Japanese.
+Violence is *antithetical* to our values.
+The speech was a strong *denunciation* of racism.
+Shouldn't you overlook his *indiscretions* and forgive him?
+Let's be *magnanimous* toward our rivals.
+The critics *lauded* the actor's performance.
+He was deeply *remorseful* about the accident.
+*Virtuosity* requires years of daily practice from childhood.
+He attempted to *sidestep* a conflict with his chief.
+The language of truth must be, with no doubt, simple and without *artifice*.
+We didn't mean to *disparage* our contenders.
+Washing machines freed people from much *drudgery*.
+How do you know that the patient is not *feigning* illness?
+The song of this bird is very *melodious*.
+Nothing can stop the *inexorable* passing of time.
+The new factory brought life to a *moribund* town.
+The plan needs the *concurrence* of all the members.
+The jar has a *hermetic* seal.
+She looked at him with an *inscrutable* expression.
+Her *puritanical* parents did not allow dancing.
+After the war the country was in an *anarchic* state.
+On the religious side, the decision caused serious *dissension* among followers.
+The teacher's method of teaching is so *outmoded*.
+We *subsisted* on what we could find in the forest.
+You think it's *axiomatic*, but I think we need to prove it.
+He presented his research at a *colloquium*.
+He's a well-known *impresario*.
+The doctor noticed signs of an *incipient* illness.
+Her story was *vindicated* by a reporter, who found that the police officer had been lying.
+Stop *blubbering* and tell me what happened.
+The free phone was an *inducement* to sign the contract.
+The snake *slithered* through the grass.
+I hate the *snobbery* of some wine lovers.
+The *sterility* of the equipment must be checked.
+During mating season many animals *exude* strong fragrances.
+The actors are famous for their *improvisational* comedy.
+She has a *predilection* for sweet things.
+Unripe persimmons have an *astringent* taste.
+You will *liaise* with our office in London.
+The *zoologist* spent years studying gorillas.
+The scientist *hypothesizes* that global warming may cause increased rainfall.
+The *ostensible* reason for his visit was business.
+The change was so slow that it was almost *imperceptible*.
+A nail was *protruding* from the wall.
+The plan is *unfeasible* because it costs too much.
+He was *ordained* as a priest last year.
+There is a small *protrusion* on the side of the rock.
+The room was simple, without any *adornment*.
+Now we will *distill* this water.
+Seals are clumsy and *ponderous* on land, but very graceful in the water.
+He was *relegated* to a less important job.
+Some snakes have *vestigial* legs.
+The old letters were *consigned* to the fire.
+English has a lot of *idiomatic* expressions to offer.
+His account of the trip was rather *impressionistic*.
+We met by pure *happenstance*.
+The flood had *calamitous* results.
+*Ecotourism* helps to protect the rainforest.
+I could hear birds *singing* outside my window.
+We could hear the *reverberation* of the bells.
+The band received *rapturous* applause.
+To say that technology changes rapidly is to utter a *truism*.
+He was coughing and *wheezing* all night.
+The village was filled with cries of *lamentation*.
+The bike was *mangled* in its collision with the truck.
+When are those *loitering* kids going to get out?
+He sent a polite *declination* to the invitation.
+She lost her voice because of *laryngitis*.
+He is a *taciturn* man who rarely smiles.
+The army *besieged* the castle for many days.
+His *derisive* laughter made me think that I was wrong.
+He gave me a *disdainful* look.
+*Interrogative* pronouns can be difficult to master in a foreign language.
+He spoke with *ardor* about his new project.
+The team suffered an *ignominious* defeat.
+His *timidity* stopped him from asking questions.
+The baker added *leaven* to the bread.
+The class is suitable for a complete *neophyte*.
+His *affectations* are annoying.
+Her *histrionic* behaviour embarrassed everyone.
+The sound of the gun *reverberated* through the valley.
+After much *rumination*, he decided to leave.
+She took a *surreptitious* look at her watch.
+The hall *resounded* with laughter.
+Magellan's crew was the first to *circumnavigate* the globe.
+He was an *indolent* man, who lived only to eat, drink, and play at cards.
+The captain faced a *mutinous* crew.
+He thought he could get her to like him if he *ingratiated* himself with her mother.
+You can trust him to some degree but not *wholly*.
+She showed *magnanimity* towards her defeated rival.
+She shouted and threatened a policeman by *brandishing* a knife.
+She pulled a map out of her *capacious* bag.
+He noticed the *incongruity* of a palm tree in the snow.
+The government plans to *decentralize* power.
+Someone *vandalized* the bus stop last night.
+He *contrived* a new engine that does not use gas.
+He *ruminated* on the question for several days.
+Your argument rests on a false *presupposition*.
+The doctors found an *unsuspected* illness.
+This book *demystifies* the world of finance.
+An old man came *tottering* along.
+The dancer's movements were *mesmeric*.
+I was shocked by the *belligerence* in his voice.
+The play received *laudatory* reviews.
+Try to listen without any *preconceptions*.
+Conversation between two people *presupposes* four attentive ears.
+My grandfather has *antediluvian* ideas about computers.
+The heat makes people sink into *indolence*.
+The forest is *teeming* with monkeys.
+She had only an *inchoate* idea of what she wanted to do.
+'Passed away' is a *euphemistic* way of saying 'died'.
+The hotel was clean but *unexceptional*.
+Let's *economize* on time.
+The dictator was *reviled* by his own people.
+The word 'home' *connotes* warmth and safety.
+Good books both entertain and *edify* us.
+Wearing a hat indoors is one of his *idiosyncrasies*.
+He *enthused* about his new school.
+She gave an *ingenuous* answer to a difficult question.
+The strange silence *unnerved* me.
+Thick curtains help to *deaden* the noise.
+A dictionary gives the *denotation* of a word.
+The author *interweaves* two different stories.
+We waited years for the *materialization* of the plan.
+She has no *qualms* about being violent towards her children.
+He *deprecated* the use of violence.
+The law *proscribes* the sale of ivory.
+He gets *tetchy* when he is tired.
+The manager ignored the workers' *remonstrances*.
+I *remonstrated* with him about his treatment of his children.
+The end of the year is a time for *retrospection*.
+The weather here is *notoriously* difficult to predict.
+The smell of fresh bread *tantalized* us.
+There is no *all-encompassing* solution to the problem.
+After a short *confabulation*, they agreed on a price.
+The library was built thanks to the *munificence* of one man.
+He went to Paris, *ostensibly* to study art.
+A feeling of *lassitude* came over him in the heat.
+She was *encumbered* by two heavy bags.
+The milk was *adulterated* with water.
+Television programs are *interspersed* with commercials.
+Miguel no longer eats with the *voracity* that he used to.
+He sat by the window in a *ruminative* mood.
+The letters reveal *hitherto* unknown facts.
+She repeated his words *verbatim*.
+There is nothing *intrinsically* wrong with the idea.
+Warm light *suffused* the room.
+Only *bona fide* members may enter the club.
+I've been *mulling over* this problem for days.
+*Paradoxically*, he is right.
+The computer answers *instantaneously*.
+Someone *maliciously* spread false stories about her.
+She managed to *eke out* a living by selling flowers.
+He looked *dubiously* at the old car.
+A boring job can *stultify* your mind.`;
+  const DF44 = `first|coming before all others in time or order
+May|the fifth month of the year
+need|to have to have something because you cannot do without it
+take|to carry something or go with someone to another place
+Mr.|a title used before a man's family name
+show|to let someone see something
+phone|a machine you use to talk to someone who is far away
+March|the third month of the year
+June|the sixth month of the year
+April|the fourth month of the year
+July|the seventh month of the year
+September|the ninth month of the year
+OK|all right or good enough
+picture|a drawing, painting or photo
+October|the tenth month of the year
+November|the eleventh month of the year
+January|the first month of the year
+December|the twelfth and last month of the year
+February|the second month of the year
+Friday|the day after Thursday and before Saturday
+train|a line of carriages that runs on a railway
+Sunday|the day after Saturday and before Monday
+closed|not open; not doing business now
+Mrs.|a title used before a married woman's family name
+broken|in pieces, or not working
+Saturday|the day after Friday and before Sunday
+Monday|the day after Sunday and before Tuesday
+copy|something made to look exactly like another thing
+quarter|one of four equal parts
+email|a message sent from one computer or phone to another
+feed|to give food to a person or an animal
+how|in what way
+smile|to make a happy shape with your mouth
+Tuesday|the day after Monday and before Wednesday
+Thursday|the day after Wednesday and before Friday
+Wednesday|the day after Tuesday and before Thursday
+kiss|to touch someone with your lips to show love
+sentence|a group of words that gives a complete idea
+dancing|the activity of moving your body to music
+back|to the place where someone or something was before
+much|a large amount of
+spell|to say or write the letters of a word in order
+dish|a plate or bowl used for food
+last name|the name that you share with your family
+else|other; different; in addition
+either|one or the other of two
+near|not far away from
+outside|not in a building or place, but close to it
+inside|in a building, room or container
+interviewer|a person who asks the questions in an interview
+snowy|with a lot of snow
+mine|the one or ones that belong to me
+hi|a friendly word you say when you meet someone
+credit card|a small plastic card used to buy things and pay later
+T-shirt|a simple cotton top with short sleeves and no buttons
+anybody|any person
+beside|next to; at the side of
+ours|the one or ones that belong to us
+dining room|a room where people eat meals
+o'clock|used after a number to say what hour it is
+hers|the one or ones that belong to her
+each other|used to say that each of two people does the same thing to the other
+good night|what you say when you leave at night or go to bed
+good morning|what you say when you meet someone before noon
+good afternoon|what you say when you meet someone after noon
+whole|all of something; complete
+least|smallest in amount
+given|already decided or stated
+lost|not knowing where you are, or impossible to find
+running|the sport or activity of moving fast on foot
+film|a story told in moving pictures
+likely|expected to happen or be true
+sense|one of the five powers of sight, hearing, smell, taste and touch
+original|existing at the beginning, before any changes
+crazy|very strange or foolish
+mark|a spot, line or stain on a surface
+episode|one part of a story shown on TV or radio
+developed|having advanced industry and a high standard of living
+wonder|to want to know something and think about it
+worse|less good than something else
+attempt|to try to do something difficult
+hero|a person admired for being very brave or doing great things
+opposite|as different as possible from something else
+armed|carrying a weapon
+empty|with nothing or nobody inside
+load|something heavy that is carried
+organized|planned and arranged in a clear, orderly way
+speaker|a person who is talking or giving a speech
+pleased|happy about something
+retired|having stopped working because of age
+comic|funny; making people laugh
+dressed|wearing clothes
+remote|far away from towns and other people
+annoying|making you feel slightly angry
+cricket|a game played with a bat and ball by two teams of eleven
+banking|the business of keeping and lending money
+instant|happening immediately
+explore|to travel around a place to learn about it
+fortune|a very large amount of money
+slide|to move smoothly over a surface
+relax|to rest and stop feeling worried
+passage|a short part of a book or piece of writing
+instrument|an object used for making music
+while|during the time that
+fascinating|extremely interesting
+climbing|the sport of going up mountains or rocks
+harmony|a state in which people or things go well together
+stamp|a small piece of paper stuck on a letter to show you have paid to send it
+cycling|the activity of riding a bicycle
+drill|a way of learning something by repeating it many times
+meter|the American spelling of metre, a unit of length equal to 100 centimetres
+curse|words that are believed to bring bad luck to someone
+fried|cooked in hot oil
+sailing|the sport or activity of travelling in a boat with sails
+toast|bread made brown and crisp by heat
+bargain|something sold for less than its usual price
+brake|to make a vehicle slow down or stop
+hike|a long walk in the countryside
+enough|as much or as many as you need
+though|used to add a fact that makes the main idea surprising
+first name|the name that comes before your family name
+less|a smaller amount of
+good-looking|having an attractive face
+envy|the feeling of wanting what someone else has
+yeah|an informal word for yes
+grilled|cooked under or over direct heat
+further|to a greater distance or degree
+right-hand|on the right side
+well-known|known by many people
+boiled|cooked in very hot water
+clone|a plant or animal that is an exact genetic copy of another
+confuse|to make someone unable to understand clearly
+frightening|making you feel afraid
+pence|British money; 100 of them make a pound
+barbecue|a meal cooked on a fire outdoors
+left-hand|on the left side
+plural|showing that a word means more than one
+amused|thinking that something is funny
+board game|a game played by moving pieces on a board
+forward|towards the front
+hey|a word used to get someone's attention
+cheque|a printed paper that you sign to pay from your bank account
+main course|the largest part of a meal
+half-price|costing half the usual amount
+car park|a place where you can leave your car
+headphone|a small speaker worn over the ears to listen privately
+thunderstorm|a storm with loud noise and flashes of light in the sky
+police officer|a member of the police
+sleepless|without any sleep
+bus stop|a place at the side of the road where buses pick people up
+sitting room|a room in a house where people relax
+sports center|a building where you can do many different sports
+out of|from the inside to the outside of
+text message|a short written message sent from a mobile phone
+bus station|a building where buses start and end their journeys
+kilogram|a unit of weight equal to 1,000 grams
+web page|a document that you can look at on the internet
+no one|not a single person
+shop assistant|a person whose job is to help customers in a shop
+ID card|a card that shows who you are
+brainstorm|to think of many ideas quickly, often in a group
+headteacher|the person in charge of a school
+omelet|eggs mixed together and cooked flat in a pan
+washing-up|the job of cleaning dishes after a meal
+next to|at the side of, with nothing between
+swimming costume|a piece of clothing worn for swimming
+theirs|the one or ones that belong to them
+petrol station|a place where you buy fuel for your car
+angrily|in a way that shows you are angry
+based|using something as the main idea or starting point
+able|having the skill, time or power to do something
+worth|having a particular value
+paid|given money for work, or done for money
+involved|taking part in or connected with something
+terms|the conditions of an agreement
+written|expressed on paper or a screen, not in speech
+included|being part of the whole
+associated|connected with something
+Christian|a person who follows the teachings of Jesus Christ
+killing|the act of causing a person or animal to die
+app|a program for a phone or computer
+located|in a particular place
+finding|something learned from research
+covered|having a layer of something on top
+concerned|worried about something
+prepared|ready for something
+flying|the activity of travelling through the air
+turning|a place where one road leads off from another
+intended|planned or meant
+connected|joined or related to something
+stuck|unable to move or continue
+testing|the process of checking whether something works
+mixed|made of different kinds of things
+determine|to decide something officially
+funding|money given for a particular purpose
+trading|the activity of buying and selling
+struggle|to try very hard to do something difficult
+voting|the act of choosing someone or something in an election
+offering|something that is made available to people
+crash|an accident in which a vehicle hits something
+blind|not able to see
+engaged|having formally agreed to marry
+burning|on fire
+contain|to have something inside
+all-time|the best, highest or lowest ever recorded
+surrounding|all around a place
+complicated|having many parts and hard to understand
+proposal|a plan that is suggested for people to consider
+offensive|rude and likely to upset people
+qualified|having the skills or exams needed for a job
+hire|to give someone a job
+damaged|harmed or broken
+fallen|having dropped to the ground
+routine|the usual order in which you do things
+frozen|turned into ice, or kept very cold to stay fresh
+challenging|difficult in an interesting way
+shocked|very surprised and upset
+stunning|extremely beautiful or impressive
+vessel|a large ship or boat
+worn|damaged or thin because of long use
+healing|the process of becoming healthy again
+filling|food put inside a pie, cake or sandwich
+stressed|worried and tired because of too many problems
+encouraging|giving you hope or confidence
+plug|an object that connects a machine to electricity
+charm|a quality that makes people like you
+urge|to strongly advise someone to do something
+delighted|very pleased
+well-being|the state of being healthy and happy
+part-time|working for only some of the day or week
+demonstration|an act of showing how something works
+packing|the job of putting things into bags or boxes
+freezing|extremely cold
+tablet|a small flat computer controlled by touching the screen
+divorced|no longer married because the marriage was legally ended
+tin|a soft silver-coloured metal
+tire|to make someone feel that they need rest
+Mediterranean|of the sea between southern Europe and North Africa
+bump|to hit something by accident
+characteristic|a typical quality of a person or thing
+forbidden|not allowed
+annoyed|slightly angry
+dull|not interesting
+set-up|the way something is organized
+including|having as part of a group
+alcoholic|containing alcohol
+amazed|extremely surprised
+glance|to look quickly
+relaxing|helping you to rest and feel calm
+start-up|a new small company
+gifted|having a natural ability to do something well
+full-time|working for the whole of the working week
+bark|the hard outer covering of a tree
+line-up|the people chosen to take part in an event or team
+depressing|making you feel sad and without hope
+telecommunications|the technology of sending messages over long distances
+glimpse|a very quick and incomplete look at something
+pupil|a child who is taught at school
+daisy|a small white flower with a yellow centre
+faint|not strong or clear
+full stop|the mark (.) used at the end of a sentence
+canned|kept in a closed metal container
+CV|a document listing your education and work experience
+second-hand|not new; owned by someone else before
+hard-working|putting a lot of effort into work
+out-of-date|old and no longer useful or valid
+up-to-date|modern, or having the latest information
+recycled|made from materials that were used before
+face-to-face|meeting in the same place, not by phone or online
+follow-up|something done to continue or check earlier work
+chemist|a scientist who studies chemicals
+preschool|a school for children under five
+raspberry|a small soft red fruit
+diaper|a soft cloth or paper worn by a baby instead of underwear
+swimmer|a person who moves through water using arms and legs
+webcam|a small camera connected to a computer
+ape|a large animal like a monkey but without a tail
+gravy|a brown sauce made from meat juices
+rewrite|to write something again in a different way
+underage|too young to do something legally
+stormy|with strong wind and heavy rain
+self-service|where customers get things for themselves
+orderly|neat and well arranged
+hostel|a cheap place to stay, often with shared rooms
+provided|only if
+fortnight|a period of two weeks
+tumble|to fall and roll over
+chronological|arranged in the order in which things happened
+subconscious|in your mind without your knowing it
+decision-making|the process of choosing what to do
+mischief|playful bad behaviour, especially by children
+bedside|the area next to a bed
+burglar|a person who enters a building to steal
+glide|to move smoothly and quietly
+takeaway|a meal you buy and eat somewhere else
+first floor|in Britain, the level above the ground; in America, the ground level
+enrich|to improve something by adding to it
+jug|a container with a handle for pouring liquids
+heart attack|a sudden serious illness when the heart stops working normally
+bank account|an arrangement to keep your money in a bank
+eyesight|the ability to see
+memorize|to learn something so that you remember it exactly
+primary school|a school for children from about 5 to 11
+seaweed|a plant that grows in the sea
+babysitter|a person who looks after children while their parents are out
+brand-new|completely new
+long-standing|having existed for a long time
+skyscraper|a very tall building in a city
+carton|a cardboard box for food or drink
+sweatshirt|a warm, thick cotton top with long sleeves
+nutritious|containing things that help you stay healthy
+high-profile|getting a lot of public attention
+nightlife|entertainment such as bars and clubs in the evening
+per cent|one part in every hundred
+unwell|ill
+ground floor|the level of a building at street height
+large-scale|happening over a wide area or involving many people
+ironing|the job of making clothes smooth with a hot tool
+unfriendly|not kind or pleasant to people
+reunification|the act of joining a divided country together again
+lifeguard|a person who saves swimmers in danger
+regarding|about; concerning
+duty-free|sold without tax, for example at an airport
+farthest|at the greatest distance
+saucer|a small plate that goes under a cup
+nervousness|the feeling of being worried or a little afraid
+unpack|to take things out of a bag or suitcase
+babysit|to look after children while their parents are out
+public transport|buses, trains and other vehicles that everyone can use
+tasteless|having no flavour
+dazzle|to make someone unable to see for a moment with bright light
+rearrange|to put things in a different order or change the time of something
+refreshments|drinks and light snacks at an event
+saucepan|a deep metal pot with a long handle
+backpacking|travelling cheaply with your things in a bag on your back
+non-profit|not trying to make money
+duvet|a thick, soft cover for a bed
+travel agent|a person whose job is to arrange trips
+motionless|not moving at all
+overjoyed|extremely happy
+procrastination|the habit of delaying things you should do
+loudspeaker|a machine that makes a voice or sound louder
+chat show|a TV programme where famous guests are interviewed
+friendliness|kind and pleasant behaviour
+categorize|to put things into groups by type
+environmentalist|a person who works to protect nature
+sandal|a light open shoe for warm weather
+eagerness|a strong wish to do or have something
+identity card|an official card that proves who you are
+secondary school|a school for young people from about 11 to 18
+undress|to take off your clothes
+penniless|having no money at all
+middle-aged|between about 45 and 65 years old
+whoever|any person who
+science fiction|stories about the future, space or imaginary science
+ought to|used to say what is the right thing to do
+ice hockey|a team game played on ice with sticks and a flat disc
+interviewee|the person who answers questions in an interview
+tracksuit|loose trousers and a top worn for sport
+any more|now, when something was true before
+backpacker|a person who travels cheaply with a bag on their back
+video clip|a short piece of film
+preposition|a word such as 'in' or 'on' used before a noun
+untidy|not neat
+film-maker|a person who directs or produces movies
+dustbin|a large container for rubbish
+sometime|at a time that is not known exactly
+central heating|a system that warms a whole building from one place
+hairdryer|a machine that blows warm air to dry your hair
+weather forecast|a report on what the weather will be like
+minus|made less by taking away
+consequently|as a result
+old-fashioned|not modern
+social networking|using websites and apps to communicate with people
+schoolmate|a friend from your school
+air conditioning|a system that keeps the air in a building cool
+retell|to tell a story again
+sunbathe|to lie in the sun to make your skin darker
+ice skating|the activity of moving on ice in special boots
+courgette|a long dark green vegetable
+horrify|to shock someone very much
+whichever|any one from a group; it does not matter which
+dangerously|in a way that may cause harm
+onstage|in front of the audience in a theatre
+chest of drawers|a piece of furniture with sliding boxes for clothes
+next door|in the next house or room
+noticeboard|a board on a wall for putting up information
+cashpoint|a machine that gives you money from your bank account
+curiously|in a way that shows you want to know more
+anxiously|in a worried way
+modal verb|a verb such as 'can' or 'must' used with another verb
+phrasal verb|a verb with a small word such as 'up' that has its own meaning
+known|recognized by people
+related|connected in some way
+moving|making you feel strong emotion
+expected|thought likely to happen
+growing|becoming larger
+fighting|the act of using force against each other
+understanding|knowledge about how or why something is
+cast|to throw
+shooting|the act of firing a gun
+existing|already present now
+reference|a note telling you where information came from
+willing|happy to do something if needed
+proposed|suggested but not yet decided
+developing|trying to build up industry and become richer
+facilities|buildings, rooms and equipment for a purpose
+remaining|still left
+estimated|calculated roughly
+improved|better than before
+resolution|the act of solving a problem
+saving|an amount of something that you do not need to use or spend
+dedicated|working very hard for something you care about
+combat|fighting between armed forces
+suffering|great physical or mental pain
+attached|joined to something
+injured|hurt in an accident or fight
+opposed|disagreeing strongly with something
+convention|the usual and accepted way of doing something
+racing|the sport of competing to be the fastest
+divided|separated into parts or groups
+accused|the person said to be guilty in a court
+pointed|having a sharp end
+scheduled|planned for a certain time
+spoken|said aloud, not written
+pitch|an area of ground marked for playing a sport
+abandoned|left and no longer wanted or used
+convinced|completely sure
+handling|the way a situation is dealt with
+initiative|a new plan to solve a problem
+poll|a study asking people for their opinions
+ease|lack of difficulty
+alert|quick to notice things
+foster|to help something to develop
+proven|shown to be true
+manual|done with the hands
+underground|below the surface of the earth
+chip|a small piece broken off something
+packed|extremely full of people or things
+dated|no longer fashionable
+default|what happens or is used if you do not choose anything else
+educated|having learned a lot at school or university
+integrated|with different parts working closely together
+ruling|an official decision by a judge
+repeated|done or happening many times
+naval|of a country's force of warships
+AI|computer systems that can do things that normally need human thinking
+backing|support or help
+fluid|a substance that can flow
+streaming|playing sound or video directly from the internet
+caring|kind and helpful to others
+balanced|with all parts in the right amounts
+adoption|the act of starting to use a new idea or method
+lease|a contract to use a building or land for a period of time
+underlying|real and important but not easily seen
+rocky|full of large stones
+teens|the years between the ages of 13 and 19
+motivated|very keen to do something
+corresponding|matching or related to something else
+demanding|needing a lot of time and effort
+engaging|pleasant and holding your interest
+infected|having a disease caused by germs
+keen|very interested and wanting to do something
+washing|the job of cleaning clothes
+resume|to begin again after stopping
+worrying|making you feel anxious
+entertaining|amusing and enjoyable
+handful|the amount you can hold in one hand
+respected|admired by many people
+matching|having the same colour or pattern
+pose|to cause a problem or danger
+cult|a small religious group with extreme beliefs
+console|a machine for playing video games
+gambling|the activity of risking money on games or races
+rebel|a person who fights against the government or rules
+charming|very pleasant and attractive
+drain|to make liquid flow away
+reign|the period when a king or queen rules
+specialized|made for one particular purpose
+smartphone|a mobile phone that can also run apps and use the internet
+dip|to put something into liquid quickly and take it out
+disturbing|making you feel worried or upset
+stack|to put things one on top of another
+warming|the process of becoming hotter
+modest|not very large
+varied|including many different types
+nerves|feelings of worry before something difficult
+whip|a long thin rope or strip of leather used for hitting
+acute|becoming very serious very quickly
+instrumental|important in making something happen
+spark|a tiny piece of fire
+compelling|making you believe or agree with it
+twisted|bent out of its normal shape
+convincing|making you believe that something is true
+explosive|able to blow up suddenly
+scattered|spread over a wide area
+bothered|caring or worried about something
+nominee|a person officially suggested for a job or prize
+viable|able to be done successfully
+times|multiplied by
+appealing|attractive or interesting
+terrifying|extremely frightening
+so-called|called by this name, often wrongly
+thrilled|very excited and pleased
+conjunction|a word such as 'and' or 'but' that joins parts of a sentence
+coloured|not black, white or clear
+showcase|to show the best qualities of something
+damaging|causing harm
+troubled|having many problems
+scrap|a small piece of something
+stiff|hard to bend or move
+possessed|controlled by an evil spirit
+decay|the process of slowly being destroyed
+addicted|unable to stop taking or doing something harmful
+bidding|the act of offering a price for something
+exhaust|to use something up completely
+royalty|money paid to a writer or musician each time their work is sold
+neglect|to fail to look after someone or something
+starving|very hungry, or dying from lack of food
+guts|courage
+catalyst|something that causes a change to happen
+boiling|hot enough to turn into steam
+dwarf|to make something look small beside it
+disguise|something you wear to hide who you are
+inflammatory|causing part of the body to become red, hot and sore
+winding|having many bends
+enduring|lasting for a long time
+soaked|extremely wet
+wed|to marry
+catering|the business of providing food for events
+coherent|clear and with parts that fit together well
+rite|a traditional religious ceremony
+blossom|the flowers on a tree
+thrilling|very exciting
+fascinated|extremely interested
+shaken|upset by something unpleasant
+duplicate|to make an exact copy
+muse|to think about something carefully for a long time
+heartbreaking|causing great sadness
+bun|a small round piece of bread
+follower|a person who supports someone or reads their posts online
+lucrative|making a lot of money
+sparkling|shining with small points of light, or full of bubbles
+tame|not wild; used to people
+ethic|a set of beliefs about right behaviour
+yummy|tasting very good
+long-term|lasting far into the future
+curl|to form a round or curved shape
+haunting|beautiful or sad and hard to forget
+diversion|a change of direction
+doorway|the opening where you enter a room or building
+getaway|a short holiday, or an escape
+glamorous|attractive in an exciting and expensive way
+inexperienced|having done something only a little
+irritated|annoyed
+kangaroo|an Australian animal that jumps and carries its baby in a pouch
+picturesque|pretty like a scene in a painting
+catchy|pleasant and easy to remember
+crocodile|a large reptile with sharp teeth that lives in rivers
+glee|great happiness
+mimic|to copy the way someone speaks or moves
+peg|a small piece of wood or plastic used to hang or fasten things
+refinery|a factory where oil or sugar is made pure
+paw|the foot of an animal such as a dog or cat
+stew|meat and vegetables cooked slowly in liquid
+unstoppable|impossible to prevent from continuing
+hush|to make someone be quiet
+irresistible|too attractive to refuse
+ox|a male cow used for farm work
+unbearable|too painful or unpleasant to accept
+well-paid|earning a lot of money
+detachment|a lack of emotional involvement
+statesman|a wise and respected political leader
+first language|the language you learn as a small child
+son-in-law|the husband of your child
+alcoholism|the condition of being unable to stop drinking alcohol
+shaky|not steady or certain
+father-in-law|the father of your husband or wife
+burglary|the crime of entering a building to steal
+preferable|better or more suitable
+rubble|broken stones and bricks from a destroyed building
+sniff|to breathe in through your nose with a noise
+trolley|a basket or frame on wheels for carrying things
+expressive|clearly showing feelings
+mother-in-law|the mother of your husband or wife
+well-built|strong, or made in a solid way
+biotechnology|the use of living cells in industry and medicine
+prehistoric|from the time before written history
+standby|a person or thing kept ready for use
+truthful|honest
+windshield|the glass at the front of a car
+conceive|to think of an idea or plan
+posh|expensive and high-class
+stylist|a person whose job is to arrange hair or clothes
+correctness|the quality of being right
+troublesome|causing problems
+hard drive|the part of a computer that stores data
+short-term|lasting only a small amount of time
+impartial|not supporting either side
+interpersonal|connected with relations between people
+intruder|a person who enters a place without permission
+sanitary|connected with health and cleanliness
+setback|a problem that delays progress
+discredit|to make people stop trusting someone or something
+unattractive|not pleasant to look at
+brother-in-law|the brother of your husband or wife, or your sister's husband
+bestseller|a book bought by a very large number of people
+deceptive|making you believe something that is not true
+perseverance|the quality of continuing in spite of difficulty
+worldly|connected with everyday life, not spiritual things
+excursion|a short trip for pleasure
+invoke|to use a law or idea as a reason for doing something
+untreated|not given medical care or not cleaned with chemicals
+last-minute|done at the latest possible time
+daughter-in-law|the wife of your child
+syllable|a part of a word with one vowel sound
+spreadsheet|a computer document with numbers in rows and columns
+improbable|not likely
+disapproval|the feeling that something is bad or wrong
+impractical|not sensible or realistic
+puzzled|confused because you do not understand
+rosy|pink, or likely to be good
+shabby|old and in bad condition
+astonished|very surprised
+electrician|a person whose job is to repair wires and electrical equipment
+orchestral|written for a large group of musicians
+worldview|the way a person understands life
+attractiveness|the quality of being pleasant to look at
+dependable|able to be trusted
+sag|to hang or bend down in the middle
+appreciative|showing that you are grateful
+tenderness|gentle and loving feeling
+lifeless|dead or without energy
+sister-in-law|the sister of your husband or wife, or your brother's wife
+misconception|a wrong idea based on poor understanding
+narcissistic|admiring yourself too much
+reverence|great respect
+achievable|possible to do with effort
+aristocracy|the highest social class, with titles and land
+eloquent|able to express ideas clearly and beautifully
+indebted|owing money or thanks
+transistor|a small electronic part that controls current
+distressing|making you very upset
+long-distance|travelling or covering a great length
+carefree|having no worries
+motorbike|a two-wheeled vehicle with an engine
+paramedic|a person trained to give emergency medical help
+redo|to do something again
+rejoin|to go back to a group
+tulip|a cup-shaped spring flower
+unbeatable|impossible to defeat; the best
+dishonesty|the habit of lying or cheating
+hone|to improve a skill until it is excellent
+unforeseen|not expected
+amplify|to make something louder or stronger
+duplication|the act of doing or making the same thing twice
+proponent|a person who supports an idea
+unimaginable|impossible to picture in your mind
+inseparable|always together
+tanned|with skin made darker by the sun
+transfusion|the act of putting new blood into a patient's body
+adaptable|able to change to suit new conditions
+archaeologist|a person who studies the past by digging up old objects
+artistry|great skill in making or performing something
+disapprove|to think that something is bad or wrong
+figurative|using words in an imaginative, not literal, way
+spokeswoman|a woman who speaks officially for a group
+hijack|to take control of a plane by force
+attainable|possible to reach or get
+dissident|a person who publicly criticizes their government
+tactile|connected with the sense of touch
+indulgent|allowing someone to have whatever they want
+inert|not moving or not reacting
+tiresome|making you feel bored or annoyed
+unmistakable|impossible to confuse with anything else
+motorist|a person who drives a car
+purposeful|having a clear aim
+grown-up|an adult
+islander|a person who lives on land surrounded by water
+high-tech|using the most modern machines and methods
+heartwarming|making you feel happy because of kindness
+standstill|a situation in which nothing moves
+tremor|a small shaking movement
+impossibility|something that cannot happen or be done
+penicillin|a medicine that kills bacteria
+strangle|to kill someone by pressing their throat
+considering|when you think about a particular fact
+incurable|impossible to make well
+petrified|extremely frightened
+showbiz|the entertainment industry
+stingy|not willing to spend or give money
+trusty|reliable after long use
+vigor|physical or mental energy
+nobleman|a man from the highest social class
+optimist|a person who expects good things to happen
+inanimate|not alive
+amazement|a feeling of great surprise
+disorganized|badly planned or not in order
+clog|to block something so that nothing can pass
+sliver|a small thin piece
+softness|the quality of being gentle or not hard
+unhelpful|not giving any useful support
+unkind|cruel or not nice to someone
+simplification|the process of making something easier
+subculture|a smaller group with its own customs within a society
+X-ray|a picture of the inside of the body
+bossy|always telling other people what to do
+hospitable|friendly and welcoming to guests
+radiate|to send out light or heat
+sonnet|a poem with fourteen lines
+taunt|to say cruel things to make someone angry
+workman|a man who works with his hands
+self-confidence|belief in your own abilities
+communicative|willing or able to talk to people
+immerse|to put something completely in liquid, or give it all your attention
+mausoleum|a large building that contains graves
+hyperbole|the use of exaggeration for effect
+subcontinent|a large area of land that is part of a continent
+fed up|bored and annoyed with something
+indescribable|too extreme to put into words
+landlady|a woman who rents a room or house to people
+nourish|to give a living thing the food it needs
+well-organized|planned or arranged efficiently
+antibacterial|killing bacteria
+effectively|in a way that produces the result you want
+shortness|the quality of not being long or enough
+publicize|to make something widely known
+undersea|below the surface of the ocean
+non-smoking|where people are not allowed to use cigarettes
+semi-final|one of the two matches before the last one
+eyelash|one of the hairs along the edge of the eye
+punctual|arriving at the right time
+exclaim|to say something suddenly and loudly
+playmate|a friend a child has fun with
+familiarize|to help someone learn about something
+newsworthy|interesting enough to be reported
+unease|a feeling of worry
+magnify|to make something look bigger
+self-confident|sure of your own abilities
+apostrophe|the mark (') used in words like "don't"
+fingernail|the hard part at the end of a finger
+punctuality|the habit of arriving on time
+e-commerce|buying and selling on the internet
+tightrope|a high rope that performers walk along
+unselfish|caring about others more than yourself
+versus|against another person or team
+overshadow|to make someone or something seem less important
+amongst|surrounded by; in the middle of a group
+concerning|about a particular subject
+homeward|going towards the place where you live
+sneer|to smile or speak with no respect
+startle|to surprise someone suddenly
+perspiration|liquid that comes from your skin when you are hot
+gravitation|the force that pulls objects towards each other
+outgrow|to become too big or too old for something
+pessimist|a person who expects bad things to happen
+engulf|to cover or surround something completely
+gravestone|a stone that marks where a dead person is buried
+waistcoat|a sleeveless piece of clothing worn over a shirt
+overhear|to hear what others are saying by accident
+impressionism|a style of painting that shows the effects of light
+workaholic|a person who cannot stop working
+microbe|a living thing too small to see without a microscope
+offhand|not friendly or interested
+solidity|the quality of being firm and strong
+gymnastic|connected with exercises that need strength and balance
+paintbrush|a tool used for putting colour on a surface
+virtual reality|images made by a computer that seem real around you
+drinkable|safe or pleasant to drink
+ravage|to damage something very badly
+uncharacteristic|not typical of someone
+well-balanced|having a good mixture of things
+newscaster|a person who reads the news on TV or radio
+outshine|to be much better than someone else
+blurt|to say something suddenly without thinking
+semicolon|the mark (;) used to separate parts of a sentence
+centigrade|a scale of temperature in which water freezes at 0 degrees
+seesaw|a long board on which two children go up and down
+martial art|a fighting sport such as judo or karate
+paperless|using computers instead of paper
+aubergine|a large dark purple vegetable
+junk food|food that is quick to eat but bad for your health
+masseur|a person whose job is to rub people's bodies to relax them
+shoplifter|a person who steals from shops
+albeit|although
+fire brigade|the group of people whose job is to put out fires
+quarrelsome|often arguing with people
+invariable|never changing
+carbon dioxide|the gas that people and animals breathe out
+shoplift|to steal things from a shop
+debit card|a card that takes money directly from your bank account
+industrialize|to develop many factories in a country
+lest|in order to prevent something from happening
+bad-tempered|often angry
+conversely|in the opposite way
+mystify|to confuse someone completely
+knowingly|while understanding exactly what you are doing
+carbon footprint|the amount of carbon dioxide your activities produce
+urgently|in a way that needs immediate action
+scientifically|using the methods of science
+overboard|over the side of a ship into the water
+preoccupy|to fill someone's mind completely
+environmentally friendly|not harmful to nature
+tremendously|very much
+verbally|in spoken words
+visibly|in a way that can be seen
+bewilder|to confuse someone
+overemphasize|to give something too much importance
+adversely|in a harmful way
+forcefully|in a strong and powerful way
+carbon monoxide|a poisonous gas produced when fuel burns badly
+furiously|very angrily or with great energy
+frantically|in a hurried and worried way
+suspiciously|in a way that shows you do not trust someone
+outwardly|on the surface; as it appears to others
+uncomfortably|in a way that does not feel relaxed or pleasant
+cheerfully|in a happy way
+foolishly|in a silly way
+regrettably|used to say that you are sorry about something
+inverted commas|the marks (' ') used around spoken words
+tenderly|in a gentle and loving way
+impatiently|in a way that shows you do not want to wait
+jealously|in a way that shows you want what others have
+upside down|with the top part at the bottom
+owing to|because of
+impolitely|in a rude way
+trying|difficult and annoying
+jersey|a shirt worn by a sports player
+grounds|a good reason for doing or believing something
+carrier|a company that moves goods or people
+con|a trick to get money from someone
+chill|a feeling of coldness
+conviction|a decision in court that someone is guilty
+provisions|supplies of food and drink
+revealing|giving interesting information that was not known
+succession|a number of things that follow one after another
+withdrawn|very quiet and not wanting to talk to people
+inclined|likely to do or think something
+curved|bent in a smooth, round way
+inherent|existing as a natural part of something
+unprecedented|never having happened before
+fundraising|the activity of collecting money for a cause
+privileged|having advantages that most people do not have
+rendering|a performance or translation of something
+compromised|weakened or put in danger
+forge|to build a strong relationship with effort
+render|to cause something to be in a particular state
+turnover|the total amount of money a business takes in
+analytics|the careful study of data to find patterns
+contested|argued about or competed for
+neighbouring|next to or near another place
+norms|the usual and accepted ways of behaving in a society
+maths|the study of numbers and shapes
+stoke|to make a feeling stronger, or add fuel to a fire
+flawed|having a mistake or weakness
+marginal|very small and not important
+folding|able to be bent flat for storage
+intriguing|very interesting because it is unusual
+manifest|to show something clearly
+undermine|to make something gradually weaker
+plausible|seeming likely to be true
+fuse|to join together to make one thing
+contender|a person who may win a competition
+prick|to make a tiny hole with something sharp
+craving|a very strong desire for something
+detrimental|causing harm
+administer|to manage and organize something
+characterization|the way a writer creates people in a story
+plaster|a soft mixture spread on walls that becomes hard
+alleviate|to make pain or a problem less severe
+speculative|based on guesses, not facts
+adjoining|next to and joined to something
+avid|extremely keen
+staggering|so great that it is hard to believe
+cling|to hold on tightly
+lapse|a small mistake or failure to remember
+speculate|to guess without having all the facts
+elusive|difficult to find or catch
+flashback|a part of a film or story that shows an earlier event
+appalling|shocking and extremely bad
+consultancy|a company that gives expert advice
+suffice|to be enough
+tangled|twisted together in an untidy way
+candid|honest and direct
+counselling|professional advice for people with problems
+pinnacle|the most successful point
+recognizable|easy to know or identify
+peacock|a large male bird with a long blue and green tail
+creamy|thick, smooth and soft
+fiddle|to keep touching or moving something with your fingers
+psyche|the mind and deepest feelings of a person
+unconventional|different from what is usual
+battered|old and damaged by much use
+enquiry|a question asking for information
+indefinite|with no fixed end
+bribery|the crime of giving money to make someone act dishonestly
+daunting|seeming so difficult that you feel worried
+professionalism|the skill and behaviour expected of trained workers
+startling|very surprising
+negligible|so small that it does not matter
+stamina|the strength to keep doing something for a long time
+stimuli|things that cause a reaction
+antics|funny or silly behaviour
+divergent|developing in different directions
+synopsis|a short description of the main points of a story
+wooded|covered with trees
+eclectic|choosing from many different styles or ideas
+spartan|very simple and without comfort
+pertinent|directly connected with the subject
+rarity|something that does not happen or exist often
+complimentary|given free of charge
+degrading|making a person lose their self-respect
+escalate|to become more serious
+ingenious|very clever and original
+ornamental|used for decoration
+farce|a situation so badly organized that it is ridiculous
+relapse|a return to being ill after getting better
+versatility|the ability to do many different things
+prioritize|to decide what is most important and do it first
+smug|too pleased with yourself
+self-worth|the feeling that you are a valuable person
+conservatory|a room with glass walls and roof
+cryptocurrency|digital money that is not controlled by a bank
+reassure|to say something to make someone less worried
+adversary|an enemy or opponent
+malfunction|a failure to work properly
+roundup|a short summary of news
+unsettling|making you feel nervous
+unmanned|operated without people inside
+abound|to exist in large numbers
+gruesome|extremely unpleasant and shocking
+reassurance|words that make someone feel less worried
+unison|the state of acting or speaking together at the same time
+detriment|harm or damage
+dismay|a feeling of shock and disappointment
+paternal|of or like a father
+realist|a person who accepts things as they really are
+cessation|the stopping of something
+commend|to praise someone officially
+nocturnal|active at night
+recount|to tell a story of what happened
+fanatic|a person who is extremely enthusiastic about something
+fragmentation|the process of breaking into small parts
+ingenuity|skill at finding clever new solutions
+ploy|a clever trick to get an advantage
+clutter|a lot of things in an untidy state
+panoramic|with a wide view of an area
+bubbly|lively and cheerful
+conformity|behaviour that follows the usual rules
+frosty|very cold, or unfriendly
+individuality|the qualities that make a person different from others
+transatlantic|crossing the ocean between Europe and America
+agreeable|pleasant
+prophetic|correctly saying what will happen in the future
+concur|to agree
+respite|a short rest from something difficult
+wares|things that someone is selling
+divergence|a difference between two or more things
+grapefruit|a large, round, sour yellow fruit
+rapport|a friendly relationship with good understanding
+rudimentary|basic; not advanced
+screenwriter|a person who writes films
+anthropologist|a scientist who studies human societies
+collaborator|a person who works with another on a project
+fatality|a death caused by an accident or violence
+incision|a cut made by a doctor in an operation
+unsustainable|not able to continue at the same level
+contextual|depending on the situation or surrounding words
+impede|to slow down or prevent progress
+sedentary|involving a lot of sitting and little exercise
+stylistic|connected with the way something is written or done
+cost-effective|giving good results for the money spent
+inexplicable|impossible to explain
+quirk|a strange habit
+tantrum|a sudden burst of childish anger
+exhilarating|very exciting
+sentient|able to feel or experience things
+dispense|to give something out to people
+refurbishment|the work of repairing and decorating a building
+renown|the state of being famous for something good
+shambles|a state of complete disorder
+acoustics|the way sound behaves in a room
+conjure|to make something appear in the mind or by magic
+fiend|a very cruel person, or a person who loves something too much
+pleasurable|giving enjoyment
+symptomatic|showing signs of an illness or problem
+munch|to eat something noisily
+remedial|intended to correct or improve something
+tact|skill in not upsetting people
+churn|to move or mix something with force
+elitist|favouring a small, powerful or educated group
+shortlist|a small group chosen from many before the final choice
+antiquated|too old to be useful
+mythological|connected with ancient stories of gods and heroes
+convoluted|too complicated to follow easily
+expedite|to make something happen faster
+impediment|something that makes progress difficult
+poise|calm and confident behaviour
+sanctity|the state of being holy or very important
+apprehensive|worried about something in the future
+magnetism|the power to attract metal, or to attract people
+methodical|careful and following a system
+placid|calm and not easily upset
+commendation|official praise
+gusto|great energy and enjoyment
+overalls|loose work clothes worn over other clothes
+succulent|full of juice and good to eat
+perceptive|quick to notice and understand things
+riveting|so interesting that you cannot look away
+repertory|the plays or pieces that a group can perform
+snooze|to sleep lightly for a short time
+carpentry|the work of making things from wood
+exuberant|full of energy and happiness
+fanciful|imaginary and unlikely
+pounce|to jump suddenly to catch something
+scathing|criticizing very strongly
+restorative|making you feel healthy and strong again
+enterprising|good at thinking of and doing new things
+inexcusable|too bad to be forgiven
+monotonous|boring because it never changes
+prohibitive|so expensive that people cannot afford it
+unplug|to disconnect a machine from the electricity
+profess|to claim something, often falsely
+brainwashing|forcing someone to believe something by repeating it
+macabre|strange and frightening because it is about death
+tantamount|having the same bad effect as something else
+unoccupied|empty, with nobody using it
+congregate|to come together in a group
+facilitation|the act of making something easier
+impersonal|not showing human feelings
+taut|stretched tight
+uneventful|with nothing interesting or unusual happening
+homely|simple but comfortable
+telltale|showing that something exists or has happened
+connoisseur|an expert on art, food or drink
+impervious|not affected by something
+enviable|so good that others want it
+supple|able to bend easily
+wry|showing that you find something funny but also disappointing
+claustrophobic|making you feel trapped in a small space
+desertion|the act of leaving a person or the army without permission
+verve|energy and enthusiasm
+heighten|to make a feeling or effect stronger
+implicate|to show that someone is involved in a crime
+diverge|to separate and go in different directions
+pathos|a quality that makes people feel pity or sadness
+disillusionment|disappointment when something is not as good as you believed
+fissure|a long narrow crack
+cynic|a person who believes that people are only selfish
+salve|a cream for treating wounds
+dislodge|to force something out of its position
+exuberance|great energy and happiness
+elude|to escape from someone or something
+irate|very angry
+lethargic|without energy
+scoff|to laugh at something you think is silly
+whilst|during the time that; although
+oddity|a strange person or thing
+sedate|calm and slow
+credential|a document or quality that proves your ability
+impersonate|to pretend to be another person
+monotony|boring lack of change
+prowl|to move around quietly, looking for something
+seedling|a young plant grown from a seed
+engrossing|so interesting that you think of nothing else
+glean|to collect information in small amounts
+envisage|to imagine something as a future possibility
+proliferate|to increase quickly in number
+unconvincing|not seeming true
+undaunted|not afraid to continue in spite of difficulty
+zany|strange in an amusing way
+aimless|without a purpose
+minutiae|very small and unimportant details
+nondescript|having no interesting features
+repute|the opinion people have of someone
+tactful|careful not to upset people
+inexhaustible|never coming to an end
+refurbish|to clean and decorate a building again
+claustrophobia|fear of being in a small closed space
+gnaw|to keep biting something hard
+beguiling|attractive and interesting, sometimes in a false way
+exhilaration|a feeling of great excitement
+plausibility|the quality of seeming likely to be true
+tedium|the state of being boring
+uninspiring|not exciting or interesting
+gape|to stare with your mouth open
+untangle|to separate things that are twisted together
+self-conscious|worried about what others think of you
+glum|sad and quiet
+utensil|a tool used in the kitchen
+gruelling|very tiring and difficult
+detestable|deserving to be hated
+neglectful|not giving enough care or attention
+settee|a long comfortable seat for two or more people
+interject|to interrupt with a remark
+remorseless|without pity, or never stopping
+amid|in the middle of; during
+scornful|showing that you have no respect for something
+venerate|to respect someone or something deeply
+Wi-Fi|a way of connecting to the internet without wires
+unsettle|to make someone feel nervous
+unenviable|difficult or unpleasant, so that nobody wants it
+induct|to formally accept someone into a job or organization
+anticlimactic|disappointing after great expectation
+insubordinate|refusing to obey orders
+predominantly|mostly
+daunt|to make someone feel afraid or less confident
+profoundly|very deeply
+notwithstanding|in spite of
+reluctantly|in a way that shows you do not want to do it
+enormously|very much
+fiercely|in a strong or violent way
+spontaneously|without planning
+subtly|in a way that is not easy to notice
+instinctively|naturally, without thinking
+structurally|in the way that parts are arranged or built
+acutely|very strongly
+astray|away from the right path
+appall|to shock someone very much
+exhilarate|to make someone feel very happy and excited
+superficially|only on the surface, not deeply
+pertain to|to be connected with something
+amply|more than enough
+conscientiously|carefully and with a sense of duty
+persuasively|in a way that makes people agree
+corpus|a large collection of texts used for study
+procedural|connected with the usual or correct way of doing something
+utilization|the use of something for a purpose
+gravitational|caused by the force that pulls things down to the ground
+homestead|a farmhouse with its land
+myriad|a very large number
+slab|a thick, flat piece of something hard
+hysterical|unable to control your emotions, or extremely funny
+retrospective|looking back at the past
+centralized|controlled from one main place
+vortex|a mass of air or water that spins quickly
+diminish|to become or make something smaller or weaker
+nostalgic|thinking happily and a little sadly about the past
+bogus|not real
+contractual|agreed in a legal document
+lyrical|expressing strong feelings in a beautiful way
+stringent|very strict
+hitch|a small problem
+turret|a small tower on top of a building
+austerity|a situation in which governments and people spend very little
+constrained|limited by something
+emulate|to try to be as good as someone by copying them
+meteorological|connected with the study of weather
+pervasive|spreading through every part of something
+punitive|intended as a punishment
+rhetorical|used for effect, not to get an answer
+opaque|not able to be seen through
+crippling|causing very serious damage
+moor|an open area of wild, high land
+pedestal|the base on which a statue stands
+hindsight|understanding of an event only after it has happened
+adept|very skilful
+agility|the ability to move quickly and easily
+deficient|not having enough of something
+deterrent|something that makes people less likely to do something
+maverick|a person who thinks and acts independently
+uncanny|strange and difficult to explain
+baroque|of the highly decorated European style of the 17th century
+philanthropy|the act of giving money to help others
+treacherous|dangerous, or not to be trusted
+clinch|to finally succeed in getting something
+denote|to mean or be a sign of something
+perch|to sit on the edge or top of something
+recourse|something you can turn to for help
+conduit|a pipe or channel through which something passes
+parasitic|living on another plant or animal
+angst|deep worry about life
+hamper|to make it difficult to do something
+knack|a natural skill
+extant|still existing
+blight|something that damages or spoils a thing
+cinematography|the art of filming movies
+euphoria|a feeling of extreme happiness
+jargon|special words used by a group that others cannot understand
+overlay|to cover the surface of something with a layer
+calamity|a terrible event
+chronology|the order in which past events happened
+eminence|the state of being famous and respected
+mercantile|connected with trade
+philanthropic|giving help or money to people in need
+oblique|not direct
+indulgence|the act of having too much of something you enjoy
+perverse|deliberately behaving in an unreasonable way
+plume|a cloud of smoke rising in the air, or a large feather
+unravel|to undo something twisted, or solve a mystery
+arduous|needing great effort
+menacing|seeming likely to harm you
+mobilize|to organize people for action
+sulphur|a yellow chemical element with a strong smell
+condone|to accept behaviour that is wrong
+promenade|a wide path for walking beside the sea
+attrition|a gradual loss of strength or numbers
+grievance|a complaint about unfair treatment
+rife|very common, used for bad things
+avian|connected with birds
+cordon|a line of police that stops people entering an area
+dispersal|the act of spreading over a wide area
+modernism|a 20th-century style that broke with tradition in art
+proverbial|well known, as in a common saying
+burgeoning|growing quickly
+mediocrity|the quality of being only average
+philanthropist|a rich person who gives money to help others
+snippet|a small piece of information
+subsistence|the state of having just enough to stay alive
+derelict|not used and in bad condition
+gambit|a clever action taken at the beginning to gain an advantage
+monastic|connected with monks
+parable|a short story that teaches a lesson
+anthropological|connected with the study of human societies
+wayward|difficult to control
+huddle|to stay close together in a group
+nascent|just beginning to develop
+callous|not caring about the suffering of others
+testimonial|a statement praising someone or something
+egalitarian|believing that all people are equal
+palatable|pleasant to taste, or acceptable
+solicit|to ask for something such as money or support
+succumb|to stop fighting against something
+counterproductive|having the opposite effect to the one you want
+meager|very small and not enough
+parochial|only interested in local matters
+depraved|morally bad
+emulation|the act of copying someone you admire
+forfeiture|the loss of property as a punishment
+confrontational|likely to cause arguments
+contagion|the spreading of a disease from person to person
+curate|to choose and arrange items for an exhibition
+deviant|different from what is considered normal
+disseminate|to spread information widely
+insular|not interested in new ideas or other people
+jarring|unpleasantly different or surprising
+mariner|a sailor
+resounding|very great or very loud
+scavenger|an animal that eats dead animals or waste
+infallible|never making mistakes
+detract|to make something seem less good
+reissue|to produce something again
+veritable|used to emphasize that something is truly like that
+abject|extremely bad or hopeless
+austere|strict and very plain
+consignment|a quantity of goods sent somewhere
+infernal|very annoying
+mystique|a quality that makes something seem mysterious and special
+superfluous|more than is needed
+arcane|known or understood by very few people
+behest|an order or request from someone
+extracurricular|outside the normal school course
+materialistic|caring too much about money and possessions
+materialize|to become real or appear
+preside|to be in charge of a meeting
+swivel|to turn around a fixed point
+aberration|something that is different from what is normal
+athleticism|physical strength and skill in sport
+shimmer|to shine with a soft, trembling light
+abhorrent|causing deep disgust
+elated|extremely happy and excited
+facsimile|an exact copy
+antithesis|the exact opposite
+archetype|a perfect or typical example
+cull|to select and remove some from a group
+spurious|false, although seeming real
+vermin|small animals or insects that cause damage
+allusion|an indirect mention of something
+idiosyncratic|unusual and particular to one person
+plumage|all the feathers on a bird
+colloquial|used in informal conversation
+midwifery|the work of helping women give birth
+milieu|the social world around a person
+painstaking|done with great care
+patchy|good or present only in some parts
+subsidize|to pay part of the cost of something
+vindication|proof that someone was right
+euphemism|a polite expression used for something unpleasant
+stipulation|a condition in an agreement
+enquire|to ask for information
+opulent|rich and expensive in appearance
+ferocity|the quality of being violent or intense
+innuendo|a remark that suggests something rude or bad indirectly
+torrential|falling very heavily
+exorcism|a ceremony to drive out an evil spirit
+fabled|famous from many stories
+fluctuation|a change up and down
+archetypal|very typical of its kind
+attuned|able to understand or recognize something
+disparaging|showing that you think something has little value
+hapless|unlucky
+locomotion|the ability to move from place to place
+sandwiched|in a narrow space between two things
+gravitate|to be naturally attracted towards something
+allegorical|using characters as symbols of ideas
+indignant|angry about something unfair
+brevity|the quality of being short
+euphoric|extremely happy
+spontaneity|the quality of doing things without planning
+unnerving|making you feel nervous
+lyricist|a person who writes the words of songs
+menial|boring and needing little skill
+opacity|the quality of being hard to see through
+commensurate|matching something in size or quality
+forlorn|sad and lonely
+seedy|dirty and connected with dishonest activities
+wane|to become gradually weaker or smaller
+contraption|a strange-looking machine
+consternation|a feeling of worry and shock
+dampen|to make something less strong or slightly wet
+bereft|completely without something
+derision|unkind laughter at something
+squint|to look with your eyes partly closed
+topographical|connected with the shape of the land
+wallow|to roll in mud, or enjoy feeling sorry for yourself
+blurb|a short text on the back of a book
+preeminent|better than all others
+vandal|a person who damages property on purpose
+etch|to cut lines into a hard surface
+patronizing|treating someone as if they were less clever
+surrealism|a style of art that shows strange, dreamlike images
+haphazard|without any plan or order
+prescriptive|telling people exactly what to do
+banishment|the punishment of being sent away
+conciliatory|trying to make someone less angry
+irrevocable|impossible to change
+reclusive|living alone and avoiding people
+surrealist|an artist who creates strange, dreamlike images
+nonchalant|calm and not seeming to care
+crony|a close friend of a powerful person who gets unfair favours
+lurid|shocking, or too brightly coloured
+cogent|clear and convincing
+revulsion|a strong feeling of disgust
+unsurpassed|better than any other
+wistful|sadly wishing for something
+allude|to mention something indirectly
+incongruous|strange because it does not fit the situation
+maelstrom|a situation full of confusion and violence
+opulence|great wealth and luxury
+frolic|to play in a happy, lively way
+prostrate|lying flat with the face down
+rickety|weak and likely to break
+unadulterated|pure and complete
+breadwinner|the person who earns the money for a family
+farcical|so silly that it cannot be taken seriously
+unobtrusive|not attracting attention
+abhor|to hate something very much
+aghast|filled with horror and surprise
+contemptuous|showing that you think someone deserves no respect
+engender|to cause a feeling or situation
+resuscitate|to bring someone back to life
+smattering|a very small amount of knowledge
+antithetical|completely opposite
+denunciation|strong public criticism
+remorseful|very sorry for something you did
+virtuosity|very great skill in performing
+sidestep|to avoid dealing with something
+artifice|a clever trick to deceive people
+disparage|to say that something is of little value
+melodious|pleasant to listen to
+inexorable|impossible to stop
+moribund|close to dying or ending
+hermetic|closed so tightly that no air can get in
+inscrutable|impossible to understand or read
+puritanical|having very strict morals and disliking pleasure
+anarchic|without any control or order
+dissension|disagreement within a group
+outmoded|no longer modern or useful
+subsist|to manage to live on very little
+axiomatic|so clearly true that it needs no proof
+colloquium|an academic meeting where experts discuss a subject
+impresario|a person who arranges shows and concerts
+incipient|just starting to happen
+slither|to move smoothly along the ground like a snake
+snobbery|the attitude of people who think they are better than others
+sterility|the state of being free from bacteria, or unable to have children
+exude|to show a quality strongly, or let liquid out slowly
+improvisational|created while performing, without preparation
+predilection|a special liking for something
+liaise|to communicate and work together with another group
+zoologist|a scientist who studies animals
+hypothesize|to suggest an explanation that is not yet proved
+ostensible|seeming to be true but perhaps not
+imperceptible|too small to be noticed
+unfeasible|not possible to do
+ordain|to officially make someone a priest
+adornment|something used to decorate
+ponderous|slow and heavy
+vestigial|remaining as a small, useless part of something
+consign|to put someone or something in an unpleasant place
+idiomatic|sounding natural to a native speaker
+impressionistic|based on feelings instead of facts
+happenstance|chance
+calamitous|causing great damage
+ecotourism|travel to natural areas without harming them
+rapturous|full of great pleasure and excitement
+truism|a statement so obviously true that it says nothing new
+wheeze|to breathe with difficulty and a whistling sound
+lamentation|an expression of great sadness
+mangle|to damage something by crushing or twisting it
+taciturn|saying very little
+besiege|to surround a place with an army
+derisive|laughing at something in an unkind way
+disdainful|showing no respect because you feel superior
+interrogative|having the form of a question
+ardor|very strong enthusiasm
+ignominious|causing public shame
+timidity|a lack of courage or confidence
+neophyte|a person who is new to an activity
+affectation|behaviour that is not natural but meant to impress
+histrionic|too emotional and dramatic
+surreptitious|done secretly
+circumnavigate|to sail all the way around something
+mutinous|refusing to obey a leader
+ingratiate|to try to make someone like you to gain an advantage
+magnanimity|kindness towards someone you have beaten
+brandish|to wave something in a threatening way
+capacious|having a lot of space
+incongruity|the state of not fitting the situation
+decentralize|to move power from one main place to several smaller ones
+vandalize|to damage property on purpose
+contrive|to manage to do something, or plan it cleverly
+presupposition|something that you assume to be true
+unsuspected|not known or thought to exist
+demystify|to make something easier to understand
+mesmeric|holding your attention completely
+belligerence|unfriendly behaviour that shows a wish to fight
+laudatory|expressing praise
+presuppose|to assume that something is true
+antediluvian|extremely old-fashioned
+teem|to be full of moving people or animals
+inchoate|only just begun and not fully formed
+unexceptional|ordinary
+economize|to use less money or time
+revile|to criticize someone with hatred
+edify|to improve someone's mind or character
+idiosyncrasy|an unusual habit that one person has
+enthuse|to talk in an excited way about something
+ingenuous|honest and trusting, like a child
+unnerve|to make someone lose confidence
+deaden|to make a sound or feeling less strong
+interweave|to twist or mix things together
+qualm|a feeling of doubt about whether something is right
+deprecate|to express strong disapproval of something
+proscribe|to officially forbid something
+tetchy|easily annoyed
+remonstrate|to protest or argue against something
+retrospection|the act of thinking about the past
+notoriously|in a way that is well known for something bad
+tantalize|to make someone want something they cannot have
+all-encompassing|including everything
+munificence|great generosity
+ostensibly|as it appears, but perhaps not in fact
+lassitude|a lack of energy
+encumber|to make it difficult for someone to move or act
+intersperse|to put things here and there among other things
+ruminative|thinking deeply
+hitherto|until now
+verbatim|using exactly the same words
+intrinsically|in its basic nature
+suffuse|to spread through or over something
+bona fide|real and honest
+mull over|to think carefully about something for a time
+paradoxically|in a way that seems impossible but may be true
+instantaneously|immediately
+maliciously|with the wish to hurt someone
+eke out|to make a small amount last by using it carefully
+stultify|to make someone feel bored and unable to think freely
+one|the number 1
+time|minutes, hours, days and years
+make|to create or produce something
+get|to receive, buy or find something
+like|to enjoy something or think it is good
+man|an adult male person
+own|belonging to you and nobody else
+game|something you play that has rules
+give|to let someone have something
+keep|to stay in a state, or continue to have something
+team|a group of people who play or work together
+left|on the side opposite to right
+number|a word or sign such as 1, 2 or 3
+city|a very large town
+play|to do things for fun, like games
+doing|acting or making something
+group|a number of people or things together
+top|the highest part of something
+business|the work of buying and selling things
+care|the act of looking after someone or something
+hard|not easy to do or understand
+mean|to have a certain meaning
+music|sounds arranged in a way that is nice to hear
+stop|to not move or do something any more
+call|to give someone a name, or shout to someone
+small|not big
+line|a long thin mark on a surface
+thank|to tell someone that you are grateful
+black|having the darkest colour, like the night sky
+war|fighting between countries or groups
+five|the number 5
+story|a description of real or imaginary events
+hope|to want something to happen
+news|new information about things that have just happened
+early|before the usual or expected time
+social|connected with people and how they live together
+half|one of two equal parts of something
+food|things that people and animals eat
+guy|a man
+class|a group of students who learn together
+due|expected at a certain time
+woman|an adult female person
+late|after the usual or expected time
+saw|noticed with your eyes; the past form of 'see'
+check|to look at something to make sure it is right
+form|a type or kind of something, or its shape
+art|paintings, music and other beautiful things people make
+building|a structure with walls and a roof
+six|the number 6
+street|a road in a town with houses or shops
+bring|to come to a place with something or someone
+college|a place where people study after high school
+example|one thing that shows what others are like
+meet|to come together with someone
+program|a plan of activities, or a set of computer instructions
+baby|a very young child
+song|a piece of music with words
+word|a group of letters that has a meaning
+action|something that a person does
+cut|to divide something with a knife or scissors
+summer|the hottest season of the year
+TV|a machine with a screen that shows programmes
+club|a group of people who share an interest
+happen|to take place
+hold|to have something in your hands
+player|a person who takes part in a game or sport
+sorry|feeling sad about something bad that you did or that happened
+boy|a male child
+gold|a yellow metal that costs a lot of money
+guess|to give an answer when you are not sure
+king|a man who rules a country because of his family
+church|a building where Christians go to pray
+cool|a little cold in a pleasant way
+ground|the surface of the earth
+reading|the activity of looking at and understanding words
+blue|having the colour of a clear sky
+feeling|something that you feel in your body or mind
+football|a game in which two teams kick a ball into a goal
+mom|an informal word for mother
+review|to look at something again carefully
+vote|to choose someone or something in an election
+stage|one part of a process
+kill|to make a person or animal die
+code|a system of secret letters or numbers
+cover|to put something over another thing
+hair|the thin threads that grow on your head
+pick|to choose something
+seven|the number 7
+super|very good
+bed|a piece of furniture that you sleep on
+paper|the thin material that you write or print on
+Internet|the system that connects computers all over the world
+sir|a polite word for a man you do not know
+sleep|to rest with your eyes closed at night
+ten|the number 10
+ball|a round thing that you throw, hit or kick in games
+box|a container with straight sides
+card|a small piece of stiff paper with words or pictures
+note|a short piece of writing to help you remember
+piece|a part of something
+straight|without a bend or curve
+officer|a person who gives orders in the army
+write|to make words with a pen or computer
+album|a collection of songs or photos
+cold|having a low temperature
+eight|the number 8
+eye|one of the two things you see with
+peace|a time without war or fighting
+brown|having the colour of earth or chocolate
+island|a piece of land with water all around it
+radio|a machine that lets you listen to programmes
+ice|water that is so cold it has become hard
+join|to become a member of a group
+travel|to go from one place to another
+sale|the act of selling something
+welcome|to greet someone in a friendly way when they arrive
+sell|to give something to someone for money
+clean|not dirty
+coach|a person who teaches a sport
+collection|a group of things that someone has gathered
+judge|the person who decides in a court
+leader|the person in charge of a group
+brain|the part of the head that you think with
+successful|getting the result that you wanted
+beach|an area of sand next to the sea
+fan|a person who likes a singer or team very much
+wear|to have clothes on your body
+color|red, blue, green, yellow and so on
+dream|pictures and stories in your mind when you sleep
+doctor|a person whose job is to help sick people
+drink|to take liquid into your mouth and swallow it
+glad|happy about something
+grow|to become bigger
+sit|to rest with your bottom on a chair
+carry|to hold something and take it somewhere
+smith|a person who makes things out of metal
+spot|a particular place
+camera|a machine for taking photos
+nine|the number 9
+pop|modern music that many young people like
+weather|how hot, cold, wet or sunny it is outside
+glass|the hard clear material used for windows
+wonderful|very good and making you happy
+airport|a place where planes land and take off
+bottom|the lowest part of something
+sad|not happy
+just|a very short time ago
+mouth|the part of your face that you eat and speak with
+owner|the person that something belongs to
+smart|quick to learn and understand
+throw|to send something through the air with your hand
+rose|a flower with a sweet smell and thorns
+seat|a place where you can sit
+animal|a living thing such as a dog, bird or fish
+ring|a round piece of jewellery for your finger
+grade|a mark that shows how good your work is
+stone|a hard natural material, or a small piece of rock
+bag|a container that you carry things in
+camp|a place where people stay in tents
+correct|right; without mistakes
+television|a machine with a screen that shows programmes
+cat|a small furry animal that people keep as a pet
+gift|something that you give to someone
+garden|a piece of land where flowers or vegetables grow
+when|at what time
+apple|a round red or green fruit
+birthday|the day of the year when you were born
+dress|a piece of clothing for a woman or girl, with a top and skirt
+horse|a large animal that people ride
+map|a drawing that shows where places are
+wake|to stop sleeping
+conversation|a talk between two or more people
+farm|land where people grow food and keep animals
+file|information kept together on a computer
+magazine|a thin book with pictures that comes out every week or month
+excellent|extremely good
+medicine|something you take to feel better when you are ill
+mountain|a very high piece of land
+tea|a hot drink made with dried leaves
+afternoon|the part of the day between noon and evening
+clothes|the things that you wear
+festival|a time when people celebrate something
+kick|to hit something with your foot
+mail|letters and packages that are sent and delivered
+boat|a small vehicle that travels on water
+rain|water that falls from the sky
+afraid|feeling fear
+jump|to push yourself off the ground with your legs
+pool|a place filled with water for swimming
+smoke|the grey cloud that comes from something burning
+discuss|to talk about something with other people
+hole|an empty space or opening in something
+holiday|a day when you do not have to work
+laugh|to make sounds that show you think something is funny
+lunch|the meal you eat in the middle of the day
+milk|the white liquid that comes from cows
+snow|soft white pieces of ice that fall from the sky
+actor|a person who plays a part in films or plays
+fill|to make something full
+truck|a large vehicle for carrying things
+bird|an animal with feathers and wings
+bowl|a deep round dish for food
+chicken|a bird that farmers keep for its eggs and meat
+meat|the parts of animals that people eat
+neck|the part of the body between the head and shoulders
+orange|a round sweet fruit with thick skin
+newspaper|large folded sheets of paper with news
+also|in addition
+bell|a metal thing that makes a ringing sound
+boyfriend|a man or boy that someone is dating
+careful|thinking about what you do so that nothing goes wrong
+cry|to have tears coming from your eyes
+dollar|the money used in the United States
+now|at this time
+cheese|a food made from milk
+fruit|a food such as an apple or banana that grows on plants
+tight|fitting very close to the body
+basketball|a game in which two teams throw a ball into a high net
+button|a small round thing used to close clothes
+describe|to say what something or someone is like
+turkey|a large bird that people eat at Christmas
+concert|a show where people play music
+noise|a loud or unpleasant sound
+rice|small white grains that people cook and eat
+baseball|a game played with a bat and ball by two teams of nine
+bathroom|a room where you wash yourself
+hide|to put something where nobody can see it
+sight|the power of seeing
+sing|to make music with your voice
+bike|a vehicle with two wheels that you ride
+cake|a sweet food made from flour, eggs and sugar
+contest|a game or event that people try to win
+hat|something you wear on your head
+only|no more than; nobody or nothing else
+pink|having a light red colour
+nose|the part of your face that you smell with
+bread|a food made from flour and water and baked
+engineer|a person who designs machines, roads or bridges
+wheel|a round thing that turns under a car or bike
+chocolate|a sweet brown food made from cocoa
+pocket|a small bag in your clothes for keeping things
+soccer|a game in which two teams kick a ball into a goal
+bone|one of the hard white parts inside the body
+fishing|the sport or job of catching fish
+bedroom|a room that you sleep in
+egg|a round thing that a bird lays and that people eat
+wash|to clean something with water
+gray|having the colour between black and white
+math|the study of numbers and shapes
+palace|a large house where a king or queen lives
+temple|a building where people pray
+uncle|the brother of your mother or father
+bath|the act of washing your whole body in water
+ideal|perfect for a particular purpose
+ear|one of the two parts of the head you hear with
+pizza|flat round bread with cheese and tomato on top
+swimming|the activity of moving through water with your body
+worker|a person who does a job
+flower|the pretty coloured part of a plant
+skill|the ability to do something well
+cousin|the child of your uncle or aunt
+knife|a tool with a sharp edge for cutting
+mum|an informal British word for mother
+butter|a soft yellow food made from cream
+pray|to speak to a god
+vacation|a time when you do not work or go to school
+grass|thin green plants that cover the ground
+pen|a thing with ink that you write with
+thirty|the number 30
+collect|to get things and bring them together
+cop|an informal word for a police officer
+daddy|a child's word for father
+tube|a long hollow pipe
+reporter|a person who writes or speaks the news
+tennis|a game in which players hit a ball over a net
+theater|a building where you watch plays or films
+too|more than is needed or wanted
+twelve|the number 12
+delicious|very good to eat
+glasses|two pieces of glass in a frame that help you see
+reader|a person who reads
+knee|the part in the middle of your leg where it bends
+shake|to move something quickly up and down or from side to side
+why|for what reason
+purple|having a colour between red and blue
+mouse|a small animal with a long tail
+piano|a large musical instrument with black and white keys
+beef|the meat of a cow
+candy|a small sweet food made of sugar
+celebration|a party or special event for a happy day
+fifty|the number 50
+opera|a play in which people sing the words
+all right|good enough; not hurt or ill
+grandfather|the father of your mother or father
+habit|something that you do often without thinking
+shoe|a thing you wear on your foot
+brush|a tool with hairs for painting or cleaning
+strict|making people follow rules
+suggestion|an idea that you offer to someone
+climb|to go up something
+dig|to make a hole in the ground
+leaf|one of the flat green parts of a plant
+clever|quick to learn and understand
+scientist|a person who studies science as a job
+swim|to move through water using your arms and legs
+forty|the number 40
+pollution|dirty or harmful things in the air, water or land
+corn|a tall plant with yellow seeds that you eat
+poster|a large picture or notice on a wall
+sheep|a farm animal kept for its wool and meat
+garbage|things that you throw away
+cinema|a place where you watch films
+couch|a long soft seat for two or more people
+grammar|the rules for how words are put together
+rat|an animal like a large mouse
+shy|nervous about meeting and talking to people
+classroom|a room where lessons are taught
+farmer|a person who owns or works on a farm
+salad|a cold dish of raw vegetables
+soup|a hot liquid food made with meat or vegetables
+fifteen|the number 15
+grandmother|the mother of your mother or father
+hurry|to move or do something quickly
+drum|an instrument that you hit to make music
+neighbor|a person who lives near you
+cafe|a small restaurant that serves drinks and light meals
+jeans|trousers made of strong blue cotton
+fairy|a small imaginary person with wings and magic powers
+burger|a flat round piece of meat in a bun
+cookie|a small sweet flat cake
+monkey|an animal with a long tail that climbs trees
+rabbit|a small animal with long ears
+cloth|material used for making clothes
+dictionary|a book that explains what words mean
+musician|a person who plays music as a job
+banana|a long yellow fruit
+bean|a seed that is eaten as a vegetable
+bicycle|a vehicle with two wheels that you ride
+headache|a pain in your head
+skirt|a piece of clothing that hangs from a woman's waist
+lily|a tall plant with large white flowers
+sixteen|the number 16
+hobby|something you like doing in your free time
+butterfly|an insect with large colourful wings
+sixty|the number 60
+airplane|a vehicle with wings that flies
+hometown|the town where you were born or grew up
+thirteen|the number 13
+umbrella|a thing you hold over your head to stay dry in the rain
+fourteen|the number 14
+seventeen|the number 17
+together|with each other
+volleyball|a game in which two teams hit a ball over a high net
+ruler|a person who controls a country
+pardon|the act of forgiving someone
+eighteen|the number 18
+sofa|a long soft seat for two or more people
+grandpa|an informal word for grandfather
+picnic|a meal that you eat outdoors
+seventy|the number 70
+supermarket|a large shop that sells food and things for the house
+eighty|the number 80
+notebook|a book of plain paper for writing in
+rainy|with a lot of rain
+nationality|the fact of belonging to a particular country
+ninety|the number 90
+haircut|the act of cutting someone's hair
+yogurt|a thick white food made from milk
+waiter|a man who brings food to your table
+nineteen|the number 19
+waitress|a woman who brings food to your table
+kite|a toy that flies in the wind on a string
+hamburger|a flat round piece of meat in a bun
+living room|the room in a house where people relax
+tonight|this evening or night
+apron|a thing you wear over your clothes when cooking
+classmate|a person in the same class as you
+foggy|with thick low cloud that is hard to see through
+everywhere|in or to every place
+underline|to draw a line under a word
+ice cream|a sweet frozen food made from milk
+carefully|with attention, so that nothing goes wrong
+swimming pool|a place filled with water for swimming
+eleven|the number 11
+twenty|the number 20
+two|the number 2
+three|the number 3
+four|the number 4
+new|made or bought a short time ago; not old
+court|a place where a judge decides about crimes
+south|the direction on your right when you face the rising sun
+international|connected with two or more countries
+north|the direction on your left when you face the rising sun
+report|to tell people about something that happened
+education|the process of teaching and learning
+road|a hard surface that cars travel on
+common|happening often or found in many places
+military|connected with soldiers and armies
+certain|completely sure
+hate|to dislike someone or something very much
+modern|of the present time; new
+writing|the activity of putting words on paper
+rock|a large piece of stone
+committee|a group of people chosen to make decisions
+gas|a substance like air that is not solid or liquid
+beginning|the first part of something
+female|belonging to the sex that can have babies
+search|to look carefully for something
+claim|to say that something is true
+secretary|a person who does office work for someone
+necessary|needed
+basic|simple and most important
+nation|a country and its people
+purpose|the reason for doing something
+drug|a chemical used as a medicine, or taken illegally for pleasure
+meaning|the idea that a word or sign expresses
+freedom|the state of being able to do what you want
+screen|the flat part of a phone or computer that shows pictures
+traffic|the cars and other vehicles on a road
+lie|to be flat on a bed or on the ground
+realize|to suddenly understand or notice something
+metal|a hard material such as iron or gold
+chairman|the person in charge of a meeting or company
+strength|the quality of being strong
+impossible|not able to happen or be done
+shut|to close
+labor|hard work, especially physical work
+magic|a special power that makes impossible things happen
+beauty|the quality of being very pleasant to look at
+guard|a person who protects a place or person
+electric|using electricity
+proper|right or suitable
+useful|helping you to do something
+fantastic|extremely good
+museum|a building where interesting old things are shown
+beer|an alcoholic drink made from grain
+ancient|very old
+download|to copy something from the internet to your computer
+planet|a very large round object that moves around a star
+lawyer|a person whose job is to help people with the law
+apartment|a set of rooms to live in, inside a larger building
+thousand|the number 1,000
+familiar|well known to you
+creative|good at making new ideas or things
+gender|the fact of being male or female
+replace|to take the place of something, or put in something new
+chemical|a substance used in or produced by chemistry
+diet|the food that a person usually eats
+lane|one part of a wide road, marked by lines
+crown|a gold circle that a king or queen wears on the head
+golf|a game in which you hit a small ball into holes in the ground
+expression|a word or phrase, or the look on someone's face
+print|to put words or pictures on paper with a machine
+anniversary|a day that is exactly a year or more after an event
+lock|to close something with a key
+wealth|a large amount of money and property
+wise|having good judgement and a lot of experience
+operate|to work, or to make a machine work
+tone|the way your voice sounds, showing how you feel
+loose|not tight
+shock|a sudden bad surprise
+soldier|a person in an army
+bonus|extra money added to someone's pay
+castle|a large strong building made in the past for protection
+mystery|something that nobody can explain
+unusual|not common or normal
+explanation|something that makes a thing easy to understand
+shadow|a dark shape made when something blocks the light
+marry|to become someone's husband or wife
+smooth|with no rough parts
+citizen|a person who legally belongs to a country
+discover|to find something for the first time
+seed|the small hard part of a plant that a new plant grows from
+landscape|everything you can see in a large area of land
+flood|a large amount of water covering dry land
+trap|a thing used for catching animals
+complaint|a statement that you are not happy with something
+bite|to cut something with your teeth
+slave|a person who is owned by another person
+intelligent|able to learn and think well
+alarm|a loud sound that warns people of danger
+complain|to say that you are not happy with something
+fence|a wooden or wire wall around a piece of land
+soap|a thing you use with water for washing
+dam|a wall built across a river to hold back water
+apologize|to say that you are sorry
+earthquake|a sudden strong shaking of the ground
+wallet|a small flat case for money and cards
+pepper|a powder that gives food a hot taste
+sweat|liquid that comes out of your skin when you are hot
+teenage|aged between 13 and 19
+hug|to put your arms around someone to show love
+blanket|a thick warm cover for a bed
+rope|very thick, strong string
+retire|to stop working because of your age
+slim|thin in an attractive way
+convenience|the quality of being easy and useful
+fridge|a machine that keeps food cold
+organize|to plan and arrange something
+satisfy|to give someone what they want or need
+admire|to respect and like someone
+robbery|the crime of stealing from a place or person by force
+leisure|time when you are not working
+wool|the soft thick hair of sheep
+champagne|a French white wine with bubbles
+fog|thick cloud close to the ground
+swallow|to make food go down your throat
+wheelchair|a chair with wheels for someone who cannot walk
+grandson|the son of your child
+vocabulary|all the words that a person knows
+colorful|having many bright colours
+sausage|meat cut very small and put into a long thin skin
+playground|an area where children can play outside
+glove|a thing you wear on your hand to keep it warm
+sunglasses|dark glasses that protect your eyes from the sun
+mug|a large cup with a handle
+stove|a machine for cooking or heating
+sleepy|wanting to sleep
+criticize|to say what is bad about someone or something
+refrigerator|a machine that keeps food cold
+granddaughter|the daughter of your child
+comb|to make your hair tidy with a flat tool
+post office|a place where you can send letters and packages
+surname|the name that all your family shares
+ancestor|a person in your family who lived long ago
+cafeteria|a place where you choose food and carry it to a table
+lemonade|a sweet drink made from lemons
+timetable|a list of the times when things happen
+flea|a tiny jumping insect that bites animals
+toothbrush|a small brush for cleaning your teeth
+sunflower|a tall plant with a large yellow flower
+racket|a thing with a net that you use to hit the ball in tennis
+melon|a large round fruit with a lot of juice
+tights|thin clothing that covers the legs and feet
+therefore|for that reason
+stair|one of a set of steps inside a building
+armchair|a comfortable chair with places to rest your arms
+department store|a large shop that sells many kinds of things
+napkin|a piece of cloth or paper used to keep clean when eating
+tablespoon|a large spoon used for measuring or serving food
+forever|for all time
+traffic light|a set of red, yellow and green lights that controls cars
+escalator|moving stairs that carry people up or down
+tour guide|a person who shows tourists around a place
+soft drink|a cold drink without alcohol
+table tennis|a game in which players hit a small ball across a table
+driver's license|a card that shows you are allowed to drive
+season|one of the four parts of the year
+president|the leader of a country or organization
+security|the things that are done to keep people safe
+relationship|the way two people or things are connected
+various|several different
+election|a time when people vote to choose a leader
+race|a competition to see who is fastest
+sort|a type
+safety|the state of not being in danger
+battle|a fight between armies
+cancer|a serious disease in which cells grow out of control
+protect|to keep someone or something safe
+equipment|the things needed for an activity
+engine|the part of a vehicle that makes it move
+critical|saying what is wrong with something
+fourth|coming after the third
+score|the number of points in a game
+basis|the main idea that something is built on
+bet|to risk money on the result of a game or race
+leadership|the ability to be in charge of a group
+prove|to show that something is true
+connection|something that joins two things or people
+stick|a long thin piece of wood
+cultural|connected with art, ideas and customs
+guide|a book or person that helps you find your way
+investigation|an official search for the facts
+iron|a strong grey metal
+religion|belief in a god or gods
+blog|a website where someone writes regularly
+victory|success in a war or game
+fuel|something you burn to get heat or power
+governor|the person in charge of a state or region
+command|an order to do something
+environmental|connected with the natural world
+limit|the greatest amount that is allowed or possible
+ocean|a very large area of sea
+debt|money that you owe
+appeal|a serious request for help or money
+era|a period of time in history
+equal|the same in size, amount or value
+identity|who or what someone is
+surgery|medical treatment in which a doctor cuts open the body
+jail|a place where criminals are kept
+literature|novels, poems and plays
+suicide|the act of ending your own life
+facility|a building or equipment for a special purpose
+delivery|the act of taking goods to a place
+warning|something that tells you about possible danger
+tank|a large container for liquid or gas
+transportation|a way of moving people or things from place to place
+depression|a time when there is little business and many people have no jobs
+pregnant|having a baby growing inside the body
+tournament|a competition with many games until one winner is left
+victim|a person hurt or killed by a crime or accident
+deliver|to take something to a place or person
+existence|the state of being real or alive
+maintenance|the work of keeping something in good condition
+calm|quiet and not worried
+breath|the air that goes in and out of your body
+fantasy|a pleasant idea that is not likely to become real
+recognize|to know someone because you have seen them before
+comedy|a funny film or play
+comparison|the act of looking at how things are similar or different
+defeat|to win against someone
+recording|sound or pictures stored so you can play them again
+hunt|to chase wild animals to catch or kill them
+improvement|a change that makes something better
+vast|extremely large
+format|the way something is arranged
+impressive|so good or large that you admire it
+membership|the state of belonging to a club or group
+discovery|the act of finding something new
+protest|a strong public show that people disagree with something
+awareness|knowledge that something exists
+guarantee|to promise that something will happen
+rank|a position in an army or organization
+avenue|a wide street, often with trees
+behalf|used in 'on behalf of', meaning for or instead of someone
+electrical|connected with electricity
+establishment|the act of starting an organization
+ordinary|normal and not special
+prayer|words that you say to a god
+poetry|poems in general
+liquid|something like water that you can pour
+narrative|a description of events; a story
+angle|the space between two lines that meet
+connect|to join two things together
+journalist|a person who writes for newspapers or TV news
+tongue|the soft part in your mouth that you taste with
+ward|a large room in a hospital for patients
+achievement|something good that you did by working hard
+chemistry|the study of what things are made of
+cotton|a soft cloth made from a plant
+dozen|a group of twelve
+conservation|the protection of nature or old buildings
+railroad|the tracks that trains run on
+registration|the act of putting a name on an official list
+announcement|something that is told to people publicly
+jazz|music with strong rhythms, first played by Black Americans
+praise|words that say someone did well
+presentation|a talk in which you show and explain something
+terminal|a building where journeys by plane or bus begin and end
+darkness|the state of having no light
+racial|connected with a person's race
+stem|the long thin part of a plant that holds the flower
+tale|a story
+consideration|careful thought about something
+dependent|needing someone or something in order to live
+filter|a thing that cleans liquid or gas as it passes through
+judgment|the ability to make good decisions, or an opinion
+logo|a sign or picture that a company uses
+tourism|the business of providing things for travellers
+volunteer|a person who works without being paid
+chaos|a state with no order at all
+moderate|not too much and not too little
+overcome|to succeed in dealing with a problem
+clip|a small thing that holds papers or hair together
+equality|the state of having the same rights
+inquiry|a question asked to get information
+outer|on the outside
+oxygen|a gas in the air that we need to live
+shelter|a place that protects you from weather or danger
+spider|a small animal with eight legs that makes webs
+trigger|to make something start happening
+copyright|the legal right to control the use of your work
+destination|the place that you are going to
+relate|to show how two things are connected
+robot|a machine that can do jobs like a person
+disgusting|extremely unpleasant
+invasion|an attack in which an army enters another country
+syndrome|a set of signs that show a particular illness
+biology|the study of living things
+canal|a river made by people for boats
+lightning|a sudden bright light in the sky during a storm
+magical|having special powers, or wonderful
+disability|a condition that makes it hard to do some things
+farming|the job of growing crops or keeping animals
+nail|the hard part at the end of a finger or toe
+attract|to make someone interested or come closer
+wrap|to cover something with paper or cloth
+yoga|exercises that make your body bend and your mind calm
+emotion|a strong feeling such as love or anger
+exploration|a journey to learn about an unknown place
+graphics|pictures made with a computer
+insight|a clear understanding of something
+pie|fruit or meat baked inside pastry
+animation|a film made from moving drawings
+carpet|a thick cover for the floor
+conscious|noticing that something exists or is happening
+significance|the importance of something
+loyalty|the quality of always supporting someone
+partial|not complete
+hammer|a tool for hitting nails
+realistic|seeing things as they really are
+sheriff|the head of the police in an American county
+mathematics|the study of numbers and shapes
+strain|worry or pressure caused by too much to do
+workshop|a place where things are made or repaired
+horn|one of the hard pointed parts on the head of a cow or goat
+install|to put a machine or program in place ready to use
+invitation|a request to come to an event
+lecture|a long talk to teach a group of people
+patrol|the act of going around an area to check that it is safe
+goodness|the quality of being kind and good
+publisher|a company that produces books
+separation|the act of moving apart
+theft|the crime of stealing
+rage|a feeling of great anger
+selfish|caring only about yourself
+declaration|an official statement
+faithful|always supporting someone
+laughter|the sound of people laughing
+lighter|a small thing that makes a flame
+architect|a person who designs buildings
+excellence|the quality of being extremely good
+graduation|the act of finishing school or university
+supporter|a person who helps or agrees with someone
+ambulance|a vehicle that takes sick people to hospital
+password|a secret word that lets you use a computer or phone
+technological|connected with modern machines and methods
+accomplish|to succeed in doing something
+apology|words that say you are sorry
+declare|to say something officially
+graph|a picture that shows how numbers change
+measurement|the size or amount of something, found by measuring
+passport|a small book that lets you enter other countries
+tide|the regular rise and fall of the sea
+eager|wanting very much to do something
+bounce|to hit a surface and move away again
+ferry|a boat that carries people across water
+helmet|a hard hat that protects your head
+warn|to tell someone about possible danger
+orchestra|a large group of musicians playing together
+salmon|a large fish with pink meat
+indirect|not going straight to the point
+negotiate|to try to reach an agreement by talking
+upload|to send a file from your computer to the internet
+curiosity|the wish to know about things
+frustration|the feeling of being annoyed because you cannot do something
+suspicion|a feeling that someone has done something wrong
+marble|a hard smooth stone used for buildings and statues
+scholar|a person who has studied a subject deeply
+stir|to move a liquid around with a spoon
+cough|to push air out of your throat with a noise
+feast|a large meal for many people
+meditation|the practice of sitting quietly to calm the mind
+purse|a small bag for money
+tense|the form of a verb that shows time
+ginger|a root with a hot taste used in cooking
+monk|a man who lives in a religious community
+educate|to teach someone
+runway|a long road where planes take off and land
+liberation|the act of making someone free
+nickname|an informal name used by friends
+monument|a structure built to remember a person or event
+peanut|a small nut that grows under the ground
+rebuild|to build something again
+cod|a large sea fish with white meat
+trim|to cut a small amount off something to make it neat
+candle|a stick of wax that you burn for light
+whistle|a small thing that makes a high sound when you blow it
+calculate|to find a number by using maths
+dynasty|a family of rulers over many years
+booking|an arrangement to have a room or seat at a later time
+maple|a tree whose leaves turn red in autumn
+referee|the person who makes sure players follow the rules
+blogger|a person who writes a blog
+necklace|a piece of jewellery worn around the neck
+shave|to cut hair off your face or body
+sickness|the state of being ill
+hatch|to come out of an egg
+submarine|a ship that can travel under water
+spicy|having a strong hot taste
+warmth|the state of being warm
+cautious|careful to avoid danger
+goalkeeper|the player who stops the ball from going into the goal
+hesitate|to stop for a moment before doing something
+mechanic|a person who repairs machines and cars
+shrimp|a small sea animal with a shell and many legs
+backpack|a bag that you carry on your back
+ecosystem|all the living things in an area and how they affect each other
+negotiation|a talk to reach an agreement
+participant|a person who takes part in something
+vegetarian|a person who does not eat meat
+herd|a large group of animals of the same kind
+accountant|a person whose job is to check money records
+calculation|the act of using numbers to find an answer
+volcano|a mountain that can throw out hot melted rock
+devotion|great love and loyalty
+resemble|to look like someone or something
+warranty|a written promise to repair a product if it breaks
+slogan|a short phrase that is easy to remember
+tile|a flat square piece used to cover floors or walls
+bracelet|a piece of jewellery worn on the wrist
+capsule|a small container with medicine inside
+pottery|dishes and pots made from clay
+gardening|the activity of growing plants
+molecule|the smallest unit of a substance, made of atoms
+advertise|to tell people about something so that they buy it
+freezer|a machine that keeps food frozen
+knit|to make clothes from wool with two long needles
+remark|something that you say
+camel|a desert animal with one or two humps
+comet|a bright object in space with a long tail
+swell|to become bigger and rounder
+safari|a trip to see wild animals in Africa
+gorilla|a very large African ape
+curly|having many small curves, as some hair does
+congratulate|to tell someone you are happy about their success
+garment|a piece of clothing
+sponge|a soft thing that takes in water, used for washing
+pineapple|a large tropical fruit with rough skin
+trumpet|a metal musical instrument that you blow
+safeguard|to protect something from harm
+kettle|a container for boiling water
+encyclopedia|a book or website with facts about many subjects
+boast|to talk too proudly about yourself
+parachute|a large piece of cloth that lets a person fall slowly from a plane
+tighten|to make something tighter
+dissolve|to mix into a liquid and disappear
+ecstasy|a feeling of extreme happiness
+spinach|a vegetable with dark green leaves
+mule|an animal whose parents are a horse and a donkey
+questionnaire|a list of questions to collect information
+riddle|a difficult question with a clever answer
+mourn|to feel sad because someone has died
+cucumber|a long green vegetable eaten in salads
+arithmetic|adding, subtracting, multiplying and dividing numbers
+toothpaste|the substance you use to clean your teeth
+biochemistry|the study of the chemistry of living things
+handshake|the act of holding and shaking someone's hand in greeting
+giggle|to laugh in a quiet, silly way
+takeoff|the moment when a plane leaves the ground
+mend|to repair something
+vowel|one of the sounds shown by a, e, i, o or u
+giraffe|an African animal with a very long neck
+mailbox|a box where letters are delivered
+illuminate|to shine light on something
+dishwasher|a machine that washes plates and cups
+common sense|the ability to think in a practical way
+proclaim|to announce something publicly
+inhale|to breathe in
+liberate|to set someone free
+prefix|letters added to the beginning of a word
+summarize|to give only the main points
+sneeze|a sudden burst of air from the nose
+pronoun|a word such as 'he' or 'it' used instead of a noun
+handball|a game in which players throw a ball into a goal
+postman|a man who delivers letters
+consonant|a letter that is not a vowel
+housework|cleaning, cooking and other jobs at home
+motherland|the country where you were born
+suffix|letters added to the end of a word
+idiom|a phrase whose meaning is different from its words
+somehow|in a way that is not known
+scold|to speak angrily to a child who did something wrong
+equally|to the same degree
+remote control|a thing used to control a machine from far away
+safely|without danger
+infinitive|the basic form of a verb, such as 'to go'
+adverb|a word that describes a verb or adjective
+specially|for a particular purpose
+addressee|the person a letter is sent to
+unexpectedly|in a way that surprises people
+granny|an informal word for grandmother
+inconvenient|causing trouble or extra effort
+salesperson|a person whose job is to sell things
+backache|a pain in your back
+alarm clock|a clock that makes a noise to wake you up
+defy|to refuse to obey someone
+villain|a bad person in a story
+god|a being that people believe in and pray to
+campaign|a planned set of actions to reach a goal
+multiple|many
+marketing|the work of making people want to buy a product
+parliament|the group of people who make a country's laws
+route|the way from one place to another
+statistics|facts shown as numbers
+corporation|a large company
+mining|the work of getting coal or metal from under the ground
+expansion|the act of becoming larger
+reporting|the work of giving news
+protein|a substance in meat, eggs and beans that the body needs
+retirement|the time after you stop working
+secondary|less important than something else
+quote|to repeat someone's exact words
+criticism|a statement that something is bad
+percentage|an amount out of every hundred
+clothing|clothes in general
+province|a large area of a country with its own government
+founder|the person who started a company or organization
+gear|equipment for a particular activity
+acid|a chemical that can burn or taste sour
+enforcement|the act of making people obey a law
+penalty|a punishment for breaking a rule
+concrete|a hard building material made from cement and stones
+exposure|the state of not being protected from something
+replacement|a person or thing that takes the place of another
+thread|a long thin piece of cotton used for sewing
+hunting|the activity of chasing and killing wild animals
+bid|an offer to pay a certain price
+elite|a small group with the most power or skill
+ownership|the fact of owning something
+enterprise|a company or business
+commerce|the buying and selling of goods
+headquarters|the main office of an organization
+ambassador|a person who represents their country abroad
+corruption|dishonest behaviour by people in power
+commonwealth|a group of countries with political or trade links
+representation|the way something is shown
+fleet|a group of ships
+transmission|the process of sending signals or information
+trailer|a short film that advertises a new movie
+database|a large amount of information stored in a computer
+treaty|a written agreement between countries
+seal|a sea animal that eats fish and lives in cold places
+alien|a creature from another planet
+loop|a round shape made by a line that crosses itself
+prevention|the act of stopping something bad from happening
+revenge|the act of hurting someone who hurt you
+auction|a sale where the highest offer wins
+copper|a red-brown metal used for wires
+earnings|the money that you get for your work
+spectrum|a wide range of different things
+inspector|a person who checks that rules are followed
+mercy|kindness to someone you could punish
+functional|practical and useful
+tunnel|a long passage under the ground
+substance|a particular kind of material
+interpretation|an explanation of what something means
+backup|a copy of computer files kept in case of problems
+skip|to leave something out
+diagnosis|a doctor's decision about what illness someone has
+radar|a system that finds planes or ships using radio waves
+commentary|a spoken description of an event as it happens
+electronics|the study of small parts used in computers and phones
+nerve|a thin thread in the body that carries messages to the brain
+ranking|a position in a list from best to worst
+devoted|loving and loyal
+patent|the legal right to be the only maker of an invention
+lens|a curved piece of glass used in cameras and glasses
+trophy|a cup given to the winner of a competition
+embrace|to accept a new idea gladly
+installation|the act of putting equipment in place
+preliminary|coming before the main part
+medication|medicine
+portfolio|a collection of a person's work
+screening|the showing of a film
+timeline|a line that shows when events happened
+violation|the act of breaking a law or rule
+addiction|the state of being unable to stop a harmful habit
+courtesy|polite behaviour
+retreat|to move back from a fight or danger
+colony|a country or area controlled by another country
+deer|a wild animal that runs fast and may have branch-like horns
+journalism|the work of writing and reporting news
+pursuit|the act of trying to get something
+tribe|a group of people with the same language and customs
+editorial|an article that gives the opinion of a newspaper
+parish|an area that has its own church
+hurricane|a storm with very strong winds
+innovative|using new ideas
+bombing|an attack with bombs
+lawsuit|a case brought to a court by a person or company
+olive|a small green or black fruit used for oil
+receiver|a person who is given something
+recommendation|a suggestion that something is good
+riot|violent behaviour by a crowd
+variation|a change or difference from the usual
+assumption|something you believe without proof
+nest|a place that a bird makes for its eggs
+rainbow|a curve of colours in the sky after rain
+submission|the act of giving in a document
+detection|the act of finding something hidden
+indication|a sign that something is true
+prosecution|the act of taking someone to court for a crime
+tolerance|the ability to accept people who are different
+foul|an action that is against the rules in sport
+orientation|the direction that something faces, or a person's main interest
+stance|an opinion that is stated publicly
+withdraw|to move back or take something out
+audit|an official check of money records
+donate|to give money or goods to help others
+immigrant|a person who comes to live in another country
+meantime|the time between two events
+pipeline|a long pipe for carrying oil or gas
+placement|the act of putting something in a position
+sketch|to draw something quickly
+anchor|a heavy metal object that stops a ship from moving
+badge|a small sign worn on clothes to show who you are
+bizarre|very strange
+goat|a farm animal with horns and hair under its chin
+resignation|the act of giving up your job
+adaptation|the process of changing to suit new conditions
+reasoning|the process of thinking about something in a logical way
+vitamin|a natural substance in food that keeps you healthy
+disposal|the act of getting rid of something
+drone|a small aircraft without a pilot
+institutional|connected with a large organization
+vaccine|a substance that protects people from a disease
+cathedral|the main church of an area
+cluster|a small group of things close together
+dock|a place where ships are loaded
+injection|the act of putting medicine into the body with a needle
+interference|the act of getting involved where you are not wanted
+jaw|one of the two bones that hold your teeth
+referendum|a vote by all the people on one question
+seasonal|happening only at a certain time of year
+merger|the joining of two companies
+resign|to give up your job officially
+sexuality|a person's sexual feelings and identity
+conscience|the inner feeling that tells you what is right or wrong
+dedication|hard work because you care about something
+detention|the state of being kept in prison or at school
+investor|a person who puts money into a business to make a profit
+ballet|a kind of dance that tells a story without words
+homeland|the country where you were born
+messenger|a person who carries a message
+philosophical|connected with ideas about life and knowledge
+supervisor|a person who is in charge of workers
+grind|to crush something into powder
+prosecutor|a lawyer who tries to prove that someone is guilty
+rebellion|an attempt to change a government by force
+simulation|a model of a real situation, often on a computer
+supervision|the act of watching over work or people
+halt|to stop
+spine|the row of bones down the middle of the back
+texture|the way something feels when you touch it
+altitude|the height above the sea
+donor|a person who gives money, blood or an organ
+fierce|very strong or violent
+illustration|a picture in a book
+indicator|a sign that shows what something is like
+inequality|a situation in which people are not treated the same
+sensor|a device that notices heat, light or movement
+glow|to give out a soft steady light
+accountable|responsible for what you do
+discretion|the freedom to decide what should be done
+obsession|something you cannot stop thinking about
+browser|a program for looking at websites
+cocktail|an alcoholic drink made by mixing others
+supernatural|not able to be explained by science
+adjustment|a small change to make something better
+confession|a statement that you did something wrong
+interfere|to get involved where you are not wanted
+proximity|the state of being near
+terrace|a flat area outside a house or restaurant
+owl|a bird with large eyes that hunts at night
+fictional|not real; from a story
+fulfill|to do what you promised or hoped to do
+explorer|a person who travels to unknown places
+governmental|connected with the government
+tub|a round container
+paperwork|the work of writing reports and forms
+obey|to do what a person or law tells you
+dye|a substance used to change the colour of cloth or hair
+lid|the top of a container
+narrator|the person who tells a story
+roommate|a person who shares a room or home with you
+explode|to burst with a loud noise
+microwave|an oven that heats food very quickly
+hygiene|the practice of keeping things clean to prevent illness
+patriotic|showing love for your country
+penguin|a black and white sea bird that cannot fly
+whiskey|a strong alcoholic drink made from grain
+crawl|to move on your hands and knees
+peach|a soft round fruit with a large seed
+seminar|a class in which a small group discusses a subject
+cane|a stick that helps someone to walk
+merge|to join together to make one thing
+prestige|the respect that someone or something has
+disappearance|the fact of becoming impossible to find
+pneumonia|a serious illness of the lungs
+dilemma|a difficult choice between two things
+inflammation|a red, hot and painful condition in the body
+lava|hot liquid rock from a volcano
+metaphor|a phrase that describes one thing as if it were another
+patriot|a person who loves their country
+knot|a place where string or rope is tied
+miniature|much smaller than usual
+realization|the moment when you understand something
+rug|a small thick piece of cloth for the floor
+analogy|a comparison between two similar things
+distract|to take someone's attention away
+greatness|the quality of being very important or skilful
+bikini|a piece of clothing in two parts for swimming
+roar|to make a loud deep sound like a lion
+stimulation|something that makes a person or body active
+bumper|the bar on the front or back of a car
+dove|a white bird used as a sign of peace
+rash|red spots on the skin
+translator|a person who changes writing into another language
+chew|to break food with your teeth
+novelty|the quality of being new and unusual
+malaria|a serious disease spread by mosquitoes
+breakup|the end of a relationship
+cocoa|a brown powder used to make chocolate
+quarantine|a time of being kept apart to stop a disease spreading
+stitch|one of the small lines of thread made in sewing
+astronomy|the study of stars and planets
+endorse|to say publicly that you support someone or something
+reconsider|to think again about a decision
+assert|to say something firmly
+donkey|an animal like a small horse with long ears
+bravery|the quality of not being afraid
+inventor|a person who makes something for the first time
+leopard|a large wild cat with yellow fur and black spots
+patriotism|love for your country
+tuberculosis|a serious disease of the lungs
+comprehension|the ability to understand
+rhyme|the use of words that end with the same sound
+walnut|a nut with a hard shell that looks like a small brain
+chimney|a pipe that takes smoke out of a building
+diarrhea|an illness that makes you go to the toilet often
+giveaway|something given free, often in a competition
+penetrate|to go into or through something
+prominence|the state of being important or well known
+prosecute|to take someone to court for a crime
+unrealistic|not likely to happen
+devote|to give your time or effort to something
+salsa|a lively dance from Latin America, or a spicy sauce
+vomit|to bring food up from the stomach
+weave|to make cloth by crossing threads
+inherit|to receive something from someone who has died
+accessibility|the quality of being easy to reach or use
+quotation|words taken from a book or speech
+repression|the use of force to control people
+allegation|a claim, without proof, that someone did wrong
+bartender|a person who serves drinks in a bar
+microscope|an instrument that makes tiny things look bigger
+obedience|the act of doing what you are told
+commemorate|to do something to remember an event or person
+weaken|to make or become less strong
+abolish|to end a law or system officially
+fascination|a very strong interest
+sparrow|a small brown bird
+unnatural|not normal or not real
+imitation|a copy of something
+landslide|a mass of earth falling down a mountain
+nobility|the people of the highest social class
+deduction|an amount taken away from a total
+humiliating|making someone feel ashamed
+contradiction|a difference between two statements that cannot both be true
+solvent|a liquid that can dissolve other substances
+obsessive|thinking about one thing too much
+reinforcement|the act of making something stronger
+repertoire|all the songs or plays that a performer knows
+elegance|the quality of being graceful and stylish
+irritation|the feeling of being annoyed
+ozone|a gas high in the sky that protects us from the sun
+mustache|the hair that grows above a man's mouth
+obituary|a report in a newspaper about someone who has died
+zebra|an African animal like a horse with black and white lines
+checkpoint|a place where people must stop and be checked
+thinker|a person who has serious new ideas
+adversity|a very difficult time or situation
+authorize|to give official permission
+eyebrow|the line of hair above the eye
+originate|to begin in a particular place
+rebellious|not wanting to obey rules
+pancake|a thin round cake cooked in a pan
+wasp|a yellow and black insect that can sting
+picky|hard to please
+persuasion|the act of making someone agree
+supervise|to watch over people to be sure they work correctly
+housekeeper|a person paid to clean and cook in a house
+incense|a substance that smells sweet when burned
+polio|a disease that can make people unable to walk
+inference|an idea you reach from the facts you have
+kneel|to go down on your knees
+clam|a sea animal with a shell in two parts
+signify|to be a sign of something
+generalization|a general statement based on only a few facts
+pave|to cover the ground with a hard surface
+skateboard|a short board with wheels that you stand on
+theorist|a person who develops ideas about a subject
+lark|a small brown bird that sings
+refute|to prove that something is wrong
+dormitory|a building where students live
+soybean|a bean used to make oil, tofu and sauce
+nomad|a person who moves from place to place with no fixed home
+yawn|to open your mouth wide because you are tired
+eyelid|the skin that covers the eye when it is closed
+infringe|to break a rule or limit someone's rights
+scrooge|a person who hates spending money
+confine|to keep someone in a closed place
+generalize|to say something is always true based on a few cases
+dandelion|a small wild plant with a yellow flower
+obsess|to fill someone's mind all the time
+villager|a person who lives in a village
+prawn|a sea animal like a large shrimp
+falter|to become weaker or stop being sure
+personification|the act of describing a thing as if it were a person
+rush hour|the time when roads are full because people go to or from work
+reorganize|to arrange something in a new way
+nostril|one of the two holes in the nose
+penalize|to punish someone for breaking a rule
+pedantic|caring too much about small rules
+stopwatch|a watch used to time races
+toenail|the hard part at the end of a toe
+neurosis|a mental condition that causes strong fear or worry
+strictly|in a way that must be obeyed
+droop|to hang down because of weakness
+thoroughly|completely and carefully
+temporarily|for a short time only
+deliberately|on purpose
+handrail|a bar that you hold on stairs
+personify|to be a perfect example of a quality
+ferryboat|a boat that carries people and cars across water
+hospitalize|to send someone to hospital
+worktable|a table used for making things
+transit|the moving of people or goods from place to place
+ethical|connected with ideas of right and wrong
+hack|to get into someone's computer without permission
+comply|to obey a rule or request
+fusion|the joining of two things into one
+sequel|a book or film that continues an earlier story
+fraction|a part of a whole number, such as a half
+descent|the act of going down
+pioneer|one of the first people to do something
+elevation|the height of a place above the sea
+immense|extremely large
+autonomy|the right to govern or decide for yourself
+irony|the use of words to mean the opposite, often as a joke
+lethal|able to kill
+exploitation|the act of using someone unfairly
+monopoly|complete control of a product by one company
+violet|a small purple flower
+dividend|a part of a company's profit paid to its owners
+premise|an idea that an argument is based on
+stimulus|something that causes a reaction
+carpenter|a person who makes things from wood
+injustice|unfair treatment
+memo|a short note sent to people at work
+obesity|the condition of being dangerously overweight
+epidemic|the quick spread of a disease to many people
+alignment|the state of being in a straight line
+insider|a person who knows secret information about a group
+memoir|a book someone writes about their own life
+offspring|the children of a person or animal
+simplicity|the quality of being easy or plain
+cancellation|the act of deciding that something will not happen
+newsletter|a regular report sent to members of a group
+migrant|a person who moves to another place to find work
+relevance|the state of being connected to the subject
+notify|to tell someone officially
+contributor|a person who gives something to help
+dismissal|the act of removing someone from a job
+occupational|connected with a person's job
+persecution|cruel treatment because of race or beliefs
+domination|control over other people
+accomplishment|something difficult that you succeeded in doing
+aide|an assistant to an important person
+preach|to give a religious talk
+purity|the state of being clean or not mixed
+realism|the practice of seeing or showing things as they are
+commentator|a person who describes an event on TV or radio
+snail|a small slow animal with a shell on its back
+dependence|the state of needing someone or something
+anthropology|the study of human societies
+accustomed|used to something
+spokesperson|a person who speaks for a group
+assertion|a strong statement
+flick|to move something with a quick finger movement
+portray|to describe or show someone in a certain way
+shareholder|a person who owns part of a company
+militant|willing to use force to get what you want
+pigeon|a grey bird often seen in cities
+sap|the liquid inside a plant
+accumulation|a gradual increase in the amount of something
+plumbing|the water pipes in a building
+aquarium|a glass container or building for keeping fish
+connectivity|the ability to connect to a computer or network
+gypsy|a member of a people who traditionally travelled from place to place; many now prefer the word Roma
+intuition|a feeling that you know something without thinking
+subscriber|a person who pays to receive a service regularly
+oversee|to be in charge of work and check it
+canoe|a light narrow boat moved with a paddle
+litre|a unit for measuring liquid
+plunge|a sudden large fall
+kidnap|to take someone away by force and demand money
+confinement|the state of being kept in a small space
+globalization|the growth of business and culture across the whole world
+enact|to make a plan into a law
+sanction|a punishment by one country against another
+diagnose|to find out what illness someone has
+recharge|to fill a battery with power again
+surpass|to be better than someone or something
+wrench|to twist a part of the body and hurt it
+pendulum|a weight that swings from side to side in a clock
+firewall|a program that protects a computer from attack
+itinerary|a plan of a journey
+cynicism|the belief that people only care about themselves
+innovate|to introduce new ideas
+sprout|a new part growing on a plant
+tangle|to twist into an untidy mass
+socialization|the process of learning how to behave in society
+dissection|the act of cutting up a dead body to study it
+hibernation|the winter sleep of some animals
+altruistic|caring about others more than yourself
+dissect|to cut up a dead animal or plant to study it
+billiards|a game in which balls are hit with sticks on a table
+rediscover|to find something again
+persecute|to treat someone cruelly because of race or beliefs
+hibernate|to sleep through the winter
+brainwash|to force someone to believe something
+darkroom|a room without light for developing photos
+haggle|to argue about a price
+somersault|a movement in which you roll over in the air or on the ground
+neutralization|the act of stopping something from having an effect
+popularization|the act of making something liked by many people
+interjection|a word such as 'Oh!' that shows a feeling
+integration|the act of combining things so that they work together
+scroll|to move text up or down on a screen
+autonomous|able to govern or work by itself
+proposition|an idea or offer for people to consider
+tactic|a planned way of doing something
+curator|a person in charge of the objects in a museum
+profitability|the ability to make money
+anthology|a book of poems or stories by different writers
+intrinsic|being a natural part of something
+apostle|one of the first followers of Jesus
+anonymity|the state of not having your name known
+hysteria|a state of uncontrolled fear or excitement
+additive|a substance added to food
+embodiment|a perfect example of an idea or quality
+disperse|to go away in different directions
+armory|a place where weapons are kept
+meteorology|the study of the weather
+prolong|to make something last longer
+imposition|the act of forcing people to accept a rule or tax
+zoology|the study of animals
+rapture|great joy
+treachery|the act of deceiving someone who trusts you
+elasticity|the ability to stretch and go back into shape
+rebuke|a strong criticism of something someone did
+remit|to send money to someone
+banish|to send someone away as a punishment
+ebb|the movement of the sea away from the land
+distillation|the process of making a liquid pure by boiling it
+individualism|the belief that personal freedom is most important
+topple|to become unsteady and fall over
+tacit|understood without being said
+interrogate|to ask someone many questions in a forceful way
+magpie|a black and white bird with a long tail
+allot|to give someone a share of something
+stipulate|to say exactly what must be done
+mottled|covered with patches of different colours
+recuperate|to get better after an illness
+thicket|a group of bushes growing close together
+remittance|an amount of money that is sent
+indiscretion|a careless or foolish act
+distill|to make a liquid pure by boiling it
+reverberate|to be heard many times as the sound bounces back
+resound|to fill a place with sound
+ruminate|to think about something for a long time
+preconception|an opinion formed before you have the facts
+connote|to make you think of another idea`;
+  const FX44 = `thanks|n 감사, 고마움|words or feelings that show you are grateful
+shopping|n 쇼핑, 장보기|the activity of going to shops and buying things
+smoking|n 흡연|the habit of using cigarettes
+advanced|adj 고급의, 앞선|at a high or difficult level
+advertising|n 광고|the business of telling people about products to make them buy
+killer|n 살인자|a person or thing that kills
+cooking|n 요리|the activity of preparing food
+relaxed|adj 느긋한, 편안한|calm and not worried
+camping|n 캠핑, 야영|staying in a tent for a holiday
+cooler|n 아이스박스, 냉각기|a container that keeps food and drinks cold
+skating|n 스케이트 타기|the sport of moving on ice or on wheels
+skiing|n 스키 타기|the sport of moving over snow on long narrow boards
+frightened|adj 겁먹은|feeling afraid
+surfing|n 파도타기, 서핑|the sport of riding on waves on a board
+pear|n 배(과일)|a sweet juicy fruit that is narrow at the top
+tram|n 전차, 트램|an electric vehicle that runs on rails in the street
+uneasy|adj 불안한|slightly worried
+roundabout|n 로터리, 회전 교차로|a circular place where several roads meet
+police station|n 경찰서|the building where the local police work
+sightseeing|n 관광|the activity of visiting interesting places
+drugstore|n 약국(미국)|a shop that sells medicine and other small things
+guidebook|n 여행 안내서|a book with information for tourists
+raincoat|n 비옷|a coat that keeps you dry in the rain
+classical music|n 클래식 음악|serious music by composers such as Mozart
+grocery store|n 식료품점|a shop that sells food
+thinking|n 생각, 사고|the activity of using your mind
+arms|n 무기|weapons
+spending|n 지출|the money that is used by a person or government
+dating|n 데이트하기, 교제|the activity of going out with someone you like
+experienced|adj 경험이 많은|having a lot of skill because you have done something for a long time
+hidden|adj 숨겨진|not easy to see or find
+marked|adj 뚜렷한|easy to notice
+crossing|n 건널목, 횡단|a place where you can go across a road or river
+satisfied|adj 만족한|pleased because you got what you wanted
+boxing|n 권투, 복싱|a sport in which two people fight with their fists
+depressed|adj 우울한|very sad and without hope
+lasting|adj 오래가는|continuing for a long time
+exhausted|adj 몹시 지친|extremely tired
+animated|adj 생기 있는, 만화 영화의|full of energy and interest
+embarrassed|adj 당황한, 창피한|feeling shy or ashamed in front of others
+diving|n 다이빙, 잠수|the sport of jumping into or swimming under water
+terrified|adj 겁에 질린|extremely frightened
+counseling|n 상담|professional advice for people with problems
+wrapping|n 포장지, 포장|paper used to cover a present or product
+trustworthy|adj 믿을 만한|able to be trusted
+teller|n (은행) 창구 직원|a person who works at the desk in a bank
+crossroads|n 교차로|a place where two roads meet and cross
+applaud|v 박수 치다|to clap your hands to show you enjoyed something
+boredom|n 지루함|the feeling of having nothing interesting to do
+unfold|v 펼치다, 전개되다|to open something that is folded
+reclaim|v 되찾다|to get something back
+swarm|n 떼, 무리|a large group of insects moving together
+limp|v 절뚝거리다|to walk with difficulty because one leg is hurt
+newcomer|n 새로 온 사람|a person who has recently arrived
+misty|adj 안개 낀|with a lot of thin cloud near the ground
+tiring|adj 피곤하게 하는|making you feel that you need rest
+annoyance|n 짜증, 성가신 일|the feeling of being slightly angry
+fright|n 공포, 놀람|a sudden feeling of fear
+hasty|adj 성급한|done too quickly
+retrospect|n 회상, 돌이켜 봄|the act of thinking about the past
+recite|v 암송하다, 낭송하다|to say a poem or text aloud from memory
+wasteful|adj 낭비하는|using more of something than you need
+meditate|v 명상하다|to sit quietly and clear your mind
+bathe|v 목욕하다, 씻기다|to wash yourself or someone in water
+mislead|v 잘못 이끌다, 속이다|to make someone believe something that is not true
+soothe|v 달래다, 가라앉히다|to make someone feel calmer or less pain
+climber|n 등반가|a person who goes up mountains as a sport
+fondness|n 좋아함, 애정|a warm feeling of liking
+proverb|n 속담|a well-known sentence that gives advice about life
+fire station|n 소방서|a building where fire engines are kept
+storyteller|n 이야기꾼|a person who tells tales
+purify|v 정화하다|to make something clean
+shiver|v (추워서) 떨다|to shake slightly because you are cold
+tremble|v 떨다|to shake because of fear, cold or excitement
+vice president|n 부통령, 부사장|the person directly below the head of a country or company
+wither|v 시들다|to become dry and die, as plants do
+intermission|n (공연 중) 휴식 시간|a short break in the middle of a show
+faraway|adj 멀리 있는|a long distance from here
+fasten|v 매다, 고정하다|to close or join something so that it stays in place
+thump|v 쿵 하고 치다|to hit something with a dull, heavy sound
+underpants|n 속옷 팬티|underwear that covers the lower part of the body
+calmness|n 침착함, 고요함|the state of being quiet and peaceful
+uninteresting|adj 재미없는|boring
+navy blue|n 짙은 남색|a very dark blue colour
+carelessness|n 부주의|the quality of not paying enough attention
+narrate|v 이야기하다, 내레이션을 하다|to tell a story
+photocopy|n 복사(본)|a copy of a page made by a machine
+easygoing|adj 느긋한, 태평한|relaxed and not easily upset
+doze|v 깜빡 졸다|to sleep lightly for a short time
+overwork|v 과로하다|to do too much at your job
+traffic jam|n 교통 체증|a long line of cars that cannot move quickly
+soap opera|n (TV) 연속극|a TV story about the daily lives of a group of people
+inscribe|v (글자를) 새기다|to cut or write words on a surface
+flunk|v (시험에) 떨어지다|to fail a test
+earache|n 귀 통증|pain inside the ear
+brightly|adv 밝게|with a lot of light or colour
+pleasantly|adv 즐겁게, 기분 좋게|in a nice, enjoyable way
+bravely|adv 용감하게|without showing fear
+vividly|adv 생생하게|in a way that is very clear in your mind
+warmly|adv 따뜻하게|in a friendly way, or keeping heat in
+excitedly|adv 신이 나서|in a happy and eager way
+fluently|adv 유창하게|easily and well, when speaking a language
+noisily|adv 시끄럽게|with a lot of sound
+means|n 수단, 방법|a way of doing something
+planning|n 계획 세우기|the process of deciding how to do something
+remains|n 유적, 나머지|the parts of something that are left
+fixed|adj 고정된|not changing or moving
+determined|adj 단호한, 결심이 굳은|having firmly decided to do something
+detailed|adj 상세한|including a lot of information
+processing|n 처리, 가공|the act of treating materials or information in a series of steps
+landing|n 착륙|the arrival of a plane on the ground
+publishing|n 출판|the business of producing books and magazines
+impressed|adj 감명받은|feeling admiration for someone or something
+nursing|n 간호|the job of taking care of sick people
+coaching|n 지도, 코칭|the work of training a person or team
+breathing|n 호흡|the process of taking air in and out
+printing|n 인쇄|the process of putting words or pictures on paper by machine
+gathering|n 모임|a meeting of a group of people
+distinguished|adj 저명한, 뛰어난|successful and respected by many people
+lesbian|n 레즈비언|a woman who is attracted to other women
+promising|adj 유망한|likely to be successful
+proceeds|n 수익금|the money made from a sale or event
+relieved|adj 안심한|happy because something bad did not happen
+second person|n 2인칭|the form 'you' in grammar
+third person|n 3인칭|the forms 'he', 'she', 'it' and 'they' in grammar
+firearm|n 총기, 화기|a gun
+subdivision|n 세분, 분양지|a part of something that has been divided again
+exhausting|adj 몹시 피곤하게 하는|making you extremely tired
+health care|n 의료, 보건|the services that look after sick people
+sloppy|adj 엉성한, 대충 한|done without care
+influenza|n 독감, 인플루엔자|the full name for flu, an illness like a bad cold
+persistence|n 끈기, 지속|the quality of not giving up
+usher|v 안내하다|to show someone where to go
+outing|n 야유회, 나들이|a short trip for fun
+brag|v 자랑하다, 뽐내다|to talk too proudly about yourself
+flap|v 펄럭이다, 퍼덕거리다|to move wings quickly up and down
+admirable|adj 존경스러운, 훌륭한|deserving respect
+righteousness|n 정의로움, 올바름|the quality of being morally right
+immoral|adj 부도덕한|morally wrong
+stink|n 악취|a very bad smell
+vigorous|adj 활발한, 격렬한|full of energy and strength
+gasp|v 숨이 턱 막히다, 헐떡거리다|to take a sudden short breath in surprise
+stride|n 큰 걸음, 진전|a long step
+anchorage|n (배의) 정박지|a place where ships can stop safely
+divert|v 방향을 바꾸다, 돌리다|to make something go in a different direction
+intrusion|n 침입, 방해|the act of entering a place where you are not wanted
+authoritative|adj 권위 있는|showing that you expect to be obeyed or trusted
+retina|n (눈의) 망막|the part at the back of the eye that senses light
+gloomy|adj 우울한, 어둑한|dark, or sad and without hope
+peep|v 엿보다|to look quickly and secretly
+pickle|n 피클, 절인 오이|a vegetable kept in vinegar or salt water
+reprint|n 다시 찍은 책, 재인쇄|a new copy of a book that was printed before
+scramble|v 재빨리 움직이다, 앞다투다|to move quickly, using your hands to help you
+guerrilla|n 게릴라|a fighter in a small army that is not official
+inquire|v 문의하다|to ask for information
+misfortune|n 불운, 불행|bad luck
+anguish|n 괴로움, 고뇌|very great mental pain
+birthplace|n 출생지, 발상지|the place where someone was born or something began
+ecstatic|adj 황홀해하는|extremely happy
+transient|adj 일시적인|lasting only for a short time
+glare|v 노려보다|to look at someone in an angry way
+itch|v 가렵다|to have a feeling on your skin that makes you want to scratch
+affectionate|adj 다정한|showing that you love someone
+ponder|v 곰곰이 생각하다|to think carefully about something
+rattle|v 덜컹거리다, 덜거덕거리다|to make a series of short, hard sounds
+benevolent|adj 자비로운, 인자한|kind and helpful
+folly|n 어리석음|a stupid act or idea
+originality|n 독창성|the quality of being new and different
+relativity|n 상대성|Einstein's idea about time and space
+sincerity|n 진심, 성실|the quality of being honest and meaning what you say
+grieve|v 몹시 슬퍼하다|to feel very sad because someone has died
+temperate|adj 온화한|never very hot or very cold
+ornament|n 장식품|a pretty object used as decoration
+outpatient|n 외래 환자|a person who visits a hospital but does not stay the night
+linger|v 오래 남아 있다, 머뭇거리다|to stay longer than expected
+lousy|adj 형편없는|very bad
+pajamas|n 잠옷|loose clothes worn in bed
+selfless|adj 이타적인|caring more about others than yourself
+shrug|v 어깨를 으쓱하다|to raise your shoulders to show you do not know or care
+complexion|n 안색, 얼굴빛|the natural colour of the skin on your face
+predicament|n 곤경|a difficult situation
+recollection|n 기억, 회상|something that you remember
+serene|adj 고요한, 평화로운|calm and peaceful
+sob|v 흐느껴 울다|to cry noisily
+straighten|v 똑바로 펴다|to make something not bent
+culmination|n 정점, 절정|the final and highest point
+decomposition|n 부패, 분해|the process of slowly breaking down
+eastward|adv 동쪽으로|towards the east
+quantify|v 수량으로 나타내다|to measure something as a number
+revolve|v 회전하다, 돌다|to turn around a central point
+tickle|v 간지럽히다|to touch someone lightly to make them laugh
+unload|v 짐을 내리다|to take things off a vehicle
+subtitle|n 자막, 부제|words shown at the bottom of a film
+craftsman|n 장인|a person who makes things skilfully by hand
+mover|n 이삿짐 운반인|a person whose job is to help people change houses
+germ|n 세균|a tiny living thing that causes disease
+barometer|n 기압계, 지표|an instrument that measures air pressure
+bruise|n 멍, 타박상|a dark mark on the skin after a knock
+delicacy|n 별미, 섬세함|a rare or expensive food
+footnote|n 각주|a note at the bottom of a page
+twinkle|v 반짝이다|to shine with a light that changes from bright to faint
+socialize|v 사람들과 어울리다|to spend time with other people for fun
+stepfather|n 새아버지|the man who is married to your mother but is not your father
+stepmother|n 새어머니|the woman who is married to your father but is not your mother
+displeasure|n 불쾌함, 불만|the feeling of being annoyed
+dowry|n (결혼) 지참금|money or property a bride's family gives when she marries
+pluck|v 뽑다, 뜯다|to pull something out quickly
+resonant|adj 깊게 울리는|deep, clear and continuing for some time
+skillful|adj 솜씨 좋은|good at doing something
+predictor|n 예측 변수, 예측하는 것|something that helps show what will happen
+stockpile|n 비축량|a large supply kept for future use
+frugal|adj 검소한|careful not to spend too much money
+unwise|adj 현명하지 못한|not sensible
+dropout|n 중퇴자|a person who leaves school before finishing
+flutter|v 펄럭이다|to move lightly and quickly in the air
+stimulant|n 자극제, 흥분제|a substance that makes you more active
+glorify|v 미화하다, 찬미하다|to make something seem better than it is
+modernize|v 현대화하다|to make something more suitable for the present time
+nourishment|n 영양(분)|food that you need to stay healthy
+toil|n 힘든 일, 노고|hard, tiring work
+prime minister|n 총리, 수상|the head of the government in some countries
+adorn|v 꾸미다, 장식하다|to decorate
+legislate|v 법을 제정하다|to make laws
+stanza|n (시의) 연|a group of lines in a poem
+handout|n 유인물|a sheet of information given to a class
+instill|v (생각을) 심어 주다|to gradually put an idea or feeling into someone's mind
+bestow|v 수여하다, 주다|to give someone an honour or gift
+bustle|v 바쁘게 움직이다|to move around in a busy way
+gleam|n 반짝임, 희미한 빛|a small, soft light
+yearn|v 갈망하다, 그리워하다|to want something very much
+practicality|n 실용성, 현실성|the quality of being useful or likely to work
+disqualify|v 자격을 박탈하다|to stop someone from taking part because of a broken rule
+gulp|v 꿀꺽 삼키다|to swallow quickly
+politeness|n 공손함, 예의|good manners
+murmur|v 중얼거리다, 속삭이다|to speak in a soft, quiet voice
+tiredness|n 피로|the state of needing rest or sleep
+arouse|v 불러일으키다|to make someone have a feeling
+orator|n 연설가, 웅변가|a person who is good at public speaking
+thoughtless|adj 생각 없는, 배려 없는|not caring about how others feel
+laborer|n 노동자|a person who does hard physical work
+shopkeeper|n 가게 주인|a person who owns or runs a small store
+subside|v 가라앉다, 진정되다|to become less strong
+leek|n 리크, 서양 대파|a long white and green vegetable like an onion
+predicate|n (문법) 술부|the part of a sentence that says something about the subject
+revolutionize|v 혁신을 일으키다|to completely change the way something is done
+eloquence|n 유창한 말솜씨|the ability to speak well and clearly
+gaudy|adj 야하고 촌스러운|too brightly coloured and in bad taste
+categorization|n 분류|the act of putting things into groups
+conceit|n 자만심|too much pride in yourself
+repress|v 억누르다, 억압하다|to hold back a feeling
+stagger|v 비틀거리다|to walk as if you are about to fall
+intrude|v 방해하다, 침범하다|to enter a place where you are not wanted
+lengthen|v 길게 하다, 길어지다|to make or become longer
+firmness|n 단단함, 확고함|the quality of being hard or strong
+bellow|v 고함치다|to shout in a deep voice
+mutter|v 중얼거리다|to speak in a low, unclear voice
+overcoat|n 외투|a long warm coat
+permanence|n 영속성|the state of lasting for ever
+snore|v 코를 골다|to breathe noisily while sleeping
+unconcerned|adj 신경 쓰지 않는|not worried or interested
+mournful|adj 슬픔에 잠긴|very sad
+scribble|v 휘갈겨 쓰다|to write quickly and carelessly
+outdo|v 능가하다|to do better than someone else
+outlive|v ~보다 오래 살다|to live longer than someone else
+stopover|n (여행 중) 잠깐 머무는 곳, 경유|a short stay in a place during a long trip
+recollect|v 기억해 내다|to remember something
+downsize|v 규모를 줄이다, 감원하다|to make a company smaller
+handicraft|n 수공예(품)|an object made skilfully by hand
+sunbeam|n 햇살, 햇빛 줄기|a line of light from the sun
+hyphen|n 하이픈, 붙임표|the mark (-) used to join words
+tiptoe|n 발끝, 까치발|the end of your foot, used for walking quietly
+permeate|v 스며들다, 퍼지다|to spread into every part of something
+impolite|adj 무례한|rude
+malady|n 병, 병폐|a disease or serious problem
+beautify|v 아름답게 꾸미다|to make something more attractive
+untie|v 풀다|to undo a knot
+mistreat|v 학대하다|to be cruel to a person or animal
+stammer|v 말을 더듬다|to speak with many pauses and repeated sounds
+disillusion|v 환상을 깨뜨리다|to make someone realize that a belief was wrong
+prance|v 껑충거리며 다니다|to walk with high, lively steps
+exultant|adj 크게 기뻐하는|very happy and proud after a success
+agonize|v 몹시 고민하다|to spend a long time worrying about a decision
+collocation|n 연어(함께 자주 쓰는 말)|words that are often used together
+armful|n 한 아름|the amount that you can carry in your arms
+woodcarving|n 목각, 나무 조각|an object cut from wood
+exclamation mark|n 느낌표|the mark (!) used after a strong feeling
+unjustly|adv 부당하게|in an unfair way
+de facto|adj 사실상의|existing in fact, although not official
+corps|n 군단, 단체|a large part of an army, or a group with a special job
+isolated|adj 외딴, 고립된|far away from other places or people
+clutch|v 꽉 움켜쥐다|to hold something tightly
+twitch|v 씰룩거리다, 경련하다|to make a small, sudden movement
+degradation|n 악화, 저하|the process of becoming worse
+portrayal|n 묘사|the way someone or something is shown in a book or film
+heroine|n 여주인공, 여자 영웅|the main female character in a story
+parasite|n 기생충|an animal or plant that lives on another
+chilly|adj 쌀쌀한|rather cold
+remorse|n 깊은 후회|a deep feeling of being sorry for something you did
+estimation|n 추정, 판단|a judgement about the size or value of something
+extremist|n 극단주의자|a person with very strong political or religious views
+depiction|n 묘사|the way something is shown in words or pictures
+subordinate|n 부하 직원|a person with a lower position at work
+outset|n 처음, 시작|the beginning
+antiquity|n 고대, 유물|the ancient past
+rumble|v 우르릉거리다|to make a long, deep sound
+spacious|adj 널찍한|having a lot of room
+vitality|n 활력|energy and strength
+embark|v 배에 타다, 시작하다|to go onto a ship, or start something new
+impoverished|adj 가난한|very poor
+loom|n 베틀|a machine for making cloth
+disdain|n 업신여김, 경멸|the feeling that someone does not deserve respect
+negligent|adj 부주의한, 태만한|not taking enough care
+abstraction|n 추상(적 개념)|a general idea not based on a real thing
+bulky|adj 부피가 큰|large and difficult to carry
+crumble|v 부서지다, 무너지다|to break into small pieces
+degrade|v 품위를 떨어뜨리다, 질을 낮추다|to treat someone without respect
+tinker|n 땜장이|in the past, a person who travelled around mending pots
+evoke|v (기억이나 감정을) 불러일으키다|to bring a memory or feeling into the mind
+dismal|adj 음울한, 형편없는|sad and dark, or very bad
+conscientious|adj 성실한, 양심적인|careful to do your work well
+deceit|n 속임수, 사기|dishonest behaviour
+ferocious|adj 사나운, 맹렬한|very violent or strong
+mingle|v 섞이다, 어울리다|to mix, or to talk to different people at a party
+resonate|v 울려 퍼지다, 공감을 일으키다|to make a deep, clear sound that continues
+formality|n 형식적인 절차|something that must be done as part of an official process
+effortless|adj 힘들이지 않는|seeming easy to do
+tranquil|adj 고요한, 평온한|quiet and peaceful
+amplification|n 증폭|the act of making a sound louder
+neutralize|v 무력화하다, 중화하다|to stop something from having any effect
+relinquish|v 포기하다, 넘겨주다|to give up something, often unwillingly
+compulsion|n 강요, 충동|a strong wish that is hard to control
+flicker|v 깜박거리다|to shine with an unsteady light
+revere|v 깊이 존경하다|to respect someone very much
+somber|adj 침울한, 어두침침한|sad and serious
+alienate|v 멀어지게 하다, 소외시키다|to make someone stop feeling friendly to you
+stuffy|adj (공기가) 답답한|without enough fresh air
+uniformity|n 균일성|the state of being all the same
+tranquility|n 고요함, 평온|a state of peace and quiet
+unwavering|adj 흔들리지 않는|not changing or becoming weaker
+sprawl|n 무질서한 확장|the untidy spread of a city over a large area
+wayside|n 길가|the edge of a road
+honk|v 경적을 울리다|to make a loud noise with a car horn
+altruism|n 이타주의|caring about others more than yourself
+devotee|n 열성 팬, 신봉자|a very enthusiastic fan
+docile|adj 고분고분한, 온순한|quiet and easy to control
+lavatory|n 화장실|a toilet
+plummet|v 급락하다|to fall suddenly and quickly
+reminisce|v 추억에 잠기다|to talk happily about the past
+gush|v (물이) 뿜어져 나오다|to flow out quickly in large amounts
+elaboration|n 자세한 설명, 정교함|the act of adding more detail
+extravagance|n 사치, 낭비|the act of spending too much money
+buffoon|n 어릿광대|a silly person who makes people laugh
+grumble|v 투덜거리다|to complain in a quiet, unhappy way
+showy|adj 화려한, 눈에 띄는|attracting attention by being bright or big
+voracious|adj 식욕이 왕성한, 열성적인|wanting a lot of food or new information
+scrutinize|v 자세히 살피다|to look at something very carefully
+temperamental|adj 변덕스러운, 신경질적인|often changing mood suddenly
+domestication|n 길들이기, 가축화|the process of training wild animals to live with people
+squander|v 낭비하다|to waste money or time
+rustle|v 바스락거리다|to make a soft, dry sound like leaves
+lethargy|n 무기력|a lack of energy
+retrace|v 되짚어 가다|to go back along the same way
+unmanageable|adj 다루기 힘든|difficult to control
+clench|v (이나 주먹을) 꽉 쥐다|to close your teeth or hand tightly
+dutiful|adj 의무를 다하는, 순종적인|doing everything that you are expected to do
+wrangle|n 언쟁|a long argument
+naivety|n 순진함|lack of experience and too much trust in people
+stiffen|v 뻣뻣해지다, 굳어지다|to become hard to bend
+bequeath|v 유산으로 남기다|to leave money or property to someone when you die
+clammy|adj 축축하고 끈적한|slightly wet and cold in an unpleasant way
+misplace|v 둔 곳을 잊다, 잘못 두다|to lose something because you forget where you put it
+naturalness|n 자연스러움|the quality of being real and not forced
+adjoin|v 인접하다|to be next to something
+engross|v 몰두하게 하다|to hold someone's complete attention
+mediation|n 중재|the act of helping two sides to agree
+annex|n 별관|a building joined to or near a larger one
+fabrication|n 꾸며 낸 것, 제작|a story that someone has made up
+agile|adj 민첩한|able to move quickly and easily
+melancholy|n 우울함|a long-lasting feeling of sadness
+beneficiary|n 수혜자|a person who gets money or advantages from something
+conjecture|n 추측|an opinion based on incomplete information
+malice|n 악의|the wish to hurt someone
+informant|n 정보 제공자|a person who gives secret information
+ethos|n 기풍, 정신|the ideas and beliefs of a group
+splinter|n (나무 등의) 가시, 조각|a small sharp piece of wood
+brood|v 곱씹다, 골똘히 생각하다|to keep thinking about something unhappy
+lament|v 한탄하다|to express great sadness about something
+whirlwind|n 회오리바람|a wind that spins very fast
+fruition|n 결실, 성취|the successful result of a plan
+fallacy|n 잘못된 생각, 오류|a false idea that many people believe
+hermit|n 은둔자|a person who lives alone, away from others
+exalted|adj 고위의, 고귀한|of very high rank or importance
+adhesion|n 접착(력)|the ability to stick to something
+allotment|n 할당량, 배당|an amount of something that is given to someone
+mediate|v 중재하다|to help two sides to reach an agreement
+hoist|n 들어 올리는 장치|a machine for lifting heavy things
+tenacity|n 끈기|the quality of never giving up
+brim|n (컵의) 가장자리, 모자챙|the top edge of a cup or the edge of a hat
+dribble|v 드리블하다, 침을 흘리다|to move a ball forward with small touches
+assimilate|v 동화되다, 받아들이다|to become part of a new group or culture
+venomous|adj 독이 있는|producing poison
+apprehend|v 체포하다, 이해하다|to catch and arrest someone
+hindrance|n 방해(물)|something that makes progress difficult
+posterity|n 후세|all the people who will live in the future
+coax|v 달래서 하게 하다|to gently persuade someone
+amorphous|adj 형태가 뚜렷하지 않은|having no clear shape
+connotation|n 함축된 의미|an idea that a word makes you think of
+reproach|n 책망, 비난|criticism or blame
+resuscitation|n 소생(술)|the act of making someone breathe again
+trifle|n 하찮은 것|something of little importance
+virtuoso|n (연주의) 거장|a person with very great musical skill
+divination|n 점(占), 점치기|the practice of seeing the future by magic
+preoccupation|n 집착, 몰두|something you think about all the time
+romp|v 뛰놀다|to play in a noisy, happy way
+quiver|v 떨다|to shake slightly
+squirm|v 몸을 꿈틀거리다|to twist your body because you are uncomfortable
+repose|n 휴식, 평온|rest or sleep
+conciliation|n 화해, 달램|the act of ending an argument in a friendly way
+patronize|v 깔보다, 단골로 이용하다|to treat someone as if they were less clever
+elation|n 큰 기쁨, 의기양양|great happiness and excitement
+haughty|adj 거만한|too proud and unfriendly
+recuperation|n 회복|the process of getting well again
+stoicism|n (고통을 참는) 금욕, 의연함|the ability to suffer without complaining
+magnanimous|adj 관대한, 도량이 넓은|kind and generous, especially to a rival
+laud|v 칭찬하다|to praise
+drudgery|n 고된 일|hard, boring work
+feign|v ~인 척하다|to pretend to have a feeling
+concurrence|n 동의, 일치|agreement
+vindicate|v 정당함을 입증하다|to prove that someone was right
+blubber|v 엉엉 울다|to cry in a noisy way
+inducement|n 유인책|something offered to persuade someone
+protrude|v 튀어나오다|to stick out from a surface
+relegate|v 좌천시키다, 격하하다|to move someone to a lower position
+singe|v 살짝 태우다, 그슬리다|to burn something slightly on the surface
+reverberation|n 울림, 반향|a sound that continues like an echo
+loiter|v 어슬렁거리다|to stand around without a clear reason
+declination|n 거절, 하강|a polite refusal
+indolent|adj 게으른|lazy
+totter|v 비틀거리다|to walk in a weak, unsteady way
+indolence|n 게으름|laziness
+rumination|n 깊은 생각, 되새김|deep thinking about something
+leaven|n 효모|a substance such as yeast that makes bread rise
+denotation|n (말의) 본래 뜻|the basic meaning of a word
+materialization|n 실현|the act of becoming real
+remonstrance|n 항의|a strong complaint
+confabulation|n 담소|a friendly, private conversation
+adulterate|v 불순물을 섞다|to make something less pure by adding something
+voracity|n 왕성한 식욕|the state of being very hungry or eager
+dubiously|adv 의심스럽게|in a way that shows doubt
+bothersome|adj 성가신|causing trouble or worry
+overturn|v 뒤집다|to turn upside down
+appreciation|n 감사, 진가를 알아봄|the feeling of being grateful, or of seeing the value of something
+conductor|n 지휘자, 전도체|a person who leads an orchestra, or a material that carries electricity
+inheritance|n 유산, 상속|money or property that you receive when someone dies
+integral|adj 필수적인, 없어서는 안 될|necessary as a part of something
+eccentricity|n 별남, 기이한 행동|strange or unusual behaviour
+attraction|n 매력, 관광 명소|something that makes people interested, or a place tourists visit
+momentum|n 기세, 추진력|the force that keeps something moving or developing
+buffer|n 완충 장치, 완충 역할을 하는 것|something that protects against harm
+make-up|n 화장, 화장품|coloured powders and creams people put on their faces
+patch|n 작은 조각, 부분|a small area or piece that is different from the rest
+transitional|adj 과도기의, 바뀌어 가는|happening while something is changing to a new state
+hail|n 우박|small balls of ice that fall like rain
+self|n 자신, 자아|the person that you really are
+nut|n 견과류|a dry fruit with a hard shell
+flag|n 깃발, 국기|a piece of cloth with the colours of a country
+hall|n 복도, 넓은 방|a long passage inside a building, or a large room`;
+  const IP44 = `Mr.|ˈmɪstə
+TV|ˌtiːˈviː
+OK|ˌəʊˈkeɪ
+have to|ˈhæv tuː
+Mrs.|ˈmɪsɪz
+everyday|ˌevrɪˈdeɪ
+all right|ˈɔːl ˈraɪt
+last name|ˈlæst ˈneɪm
+yogurt|ˈjɒgɜːt
+interviewer|ˈɪntəˌvjuːə
+snowy|ˈsnəʊi
+hamburger|ˈhæmbɜːgə
+living room|ˈlɪvɪŋ ˈruːm
+bookstore|ˈbʊkˌstɔː
+hi|haɪ
+apron|ˈeɪprən
+foggy|ˈfɒgi
+credit card|ˈkredɪt ˈkɑːd
+mobile phone|ˈməʊbaɪl ˈfəʊn
+underline|ˌʌndəˈlaɪn
+T-shirt|ˈtiːʃɜːt
+ice cream|ˈaɪs ˈkriːm
+swimming pool|ˈswɪmɪŋ ˈpuːl
+dining room|ˈdaɪnɪŋ ˈruːm
+o'clock|əˈklɒk
+each other|ˈiːtʃ ˈʌðə
+good night|ˈgʊd ˈnaɪt
+good morning|ˈgʊd ˈmɔːnɪŋ
+good afternoon|ˈgʊd ˌæftəˈnuːn
+make-up|ˈmeɪˌkʌp
+underwater|ˌʌndəˈwɔːtə
+first name|ˈfɜːst ˈneɪm
+good-looking|ˈgʊd ˈlʊkɪŋ
+superstar|ˈsuːpəˌstɑː
+high school|ˈhaɪ ˈskuːl
+colorful|ˈkʌləfəl
+cola|ˈkəʊlə
+overweight|ˌəʊvəˈweɪt
+chili|ˈtʃɪli
+grilled|grɪld
+right-hand|ˈraɪt ˈhænd
+well-known|ˌwelˈnəʊn
+footballer|ˈfʊtbɔːlə
+boiled|bɔɪld
+frightening|ˈfraɪtnɪŋ
+pence|pens
+spaghetti|spəˈgeti
+video game|ˈvɪdɪəʊ ˈgeɪm
+barbecue|ˈbɑːbɪˌkjuː
+left-hand|ˈleft ˈhænd
+amused|əˈmjuːzd
+board game|ˈbɔːd ˈgeɪm
+post office|ˈpəʊst ˈɒfɪs
+surname|ˈsɜːˌneɪm
+cheque|tʃek
+pear|peə
+motorway|ˈməʊtəˌweɪ
+tram|træm
+uneasy|ʌˈniːzi
+cafeteria|ˌkæfɪˈtɪərɪə
+lemonade|ˌleməˈneɪd
+dizzy|ˈdɪzi
+main course|ˈmeɪn ˈkɔːs
+flea|fliː
+handbag|ˈhændˌbæg
+half-price|ˈhɑːf ˈpraɪs
+car park|ˈkɑː ˈpɑːk
+pilgrim|ˈpɪlgrɪm
+toothbrush|ˈtuːθbrʌʃ
+weep|wiːp
+learner|ˈlɜːnə
+fast food|ˈfæst ˈfuːd
+lunchtime|ˈlʌntʃˌtaɪm
+racket|ˈrækɪt
+roundabout|ˈraʊndəˌbaʊt
+melon|ˈmelən
+headphone|ˈhedfəʊn
+punctuation|ˌpʌŋktʃuːˈeɪʃən
+badminton|ˈbædmɪntən
+swimsuit|ˈswɪmsuːt
+thunderstorm|ˈθʌndəˌstɔːm
+police officer|pəˈliːs ˈɒfɪsə
+police station|pəˈliːs ˈsteɪʃən
+armchair|ˈɑːmtʃeə
+department store|dɪˈpɑːtmənt ˈstɔː
+sleepless|ˈsliːpləs
+laziness|ˈleɪzinəs
+napkin|ˈnæpkɪn
+bus stop|ˈbʌs ˈstɒp
+sitting room|ˈsɪtɪŋ ˈruːm
+sports center|ˈspɔːts ˈsentə
+tablespoon|ˈteɪbəlˌspuːn
+out of|ˌaʊtəv
+sightseeing|ˈsaɪtsiːɪŋ
+traffic light|ˈtræfɪk ˈlaɪt
+text message|ˈtekst ˈmesɪdʒ
+earring|ˈɪərɪŋ
+capital letter|ˈkæpɪtəl ˈletə
+drugstore|ˈdrʌgstɔː
+blackboard|ˈblækbɔːd
+escalator|ˈeskʌˌleɪtə
+bus station|ˈbʌs ˈsteɪʃən
+kilogram|ˈkɪləˌgræm
+web page|ˈweb ˈpeɪdʒ
+chimpanzee|ˌtʃɪmpænˈziː
+guidebook|ˈgaɪdbʊk
+digital camera|ˈdɪdʒɪtəl ˈkæmrə
+tour guide|ˈtʊə ˈgaɪd
+bookshelf|ˈbʊkʃelf
+no one|ˈnəʊˈwɒn
+shop assistant|ˈʃɒp əˈsɪstənt
+soft drink|ˈsɒft ˈdrɪŋk
+ID card|ˌaɪˈdiː kɑːd
+brainstorm|ˈbreɪnstɔːm
+bookcase|ˈbʊkkeɪs
+toothache|ˈtuːθeɪk
+headteacher|ˈhedtiːtʃə
+raincoat|ˈreɪŋkəʊt
+table tennis|ˈteɪbəl ˈtenɪs
+classical music|ˈklæsɪkəl ˈmjuːzɪk
+omelet|ˈɒmlət
+policewoman|pəˈliːswʊmən
+washing-up|ˈwɒʃɪŋ ˈʌp
+next to|ˈnekst tuː
+washing machine|ˈwɒʃɪŋ məˈʃiːn
+alarm clock|əˈlɑːm ˈklɒk
+olive oil|ˈɒlɪv ˈɔɪl
+mineral water|ˈmɪnərəl ˈwɔːtə
+grocery store|ˈgrəʊsəri ˈstɔː
+swimming costume|ˈswɪmɪŋ ˈkɒstjuːm
+driver's license|ˈdraɪvəz ˈlaɪsəns
+petrol station|ˈpetrəl ˈsteɪʃən
+stomachache|ˈstʌməˌkeɪk
+angrily|ˈæŋgrɪli
+ad|æd
+all-time|ˈɔːl ˈtaɪm
+used to|ˈjuːzd tuː
+well-being|ˈwel ˈbiːɪŋ
+part-time|ˌpɑːtˈtaɪm
+set-up|ˈset ˈʌp
+relaxing|rɪˈlæksɪŋ
+start-up|ˈstɑːt ˈʌp
+unite|juːˈnaɪt
+gifted|ˈgɪftɪd
+mankind|ˌmænˈkaɪnd
+full-time|ˈfʊlˌtaɪm
+line-up|ˈlaɪn ˈʌp
+worthwhile|ˌwɜːθˈwaɪl
+sticker|ˈstɪkə
+gardening|ˈgɑːdnɪŋ
+fashionable|ˈfæʃnəbəl
+full stop|ˈfʊl ˈstɒp
+fax|fæks
+canned|kænd
+CV|ˌsiːˈviː
+second-hand|ˈsekənd ˈhænd
+hard-working|ˈhɑːd ˈwɜːkɪŋ
+out-of-date|ˌaʊtəv ˈdeɪt
+up-to-date|ˌʌp tə ˈdeɪt
+librarian|laɪˈbreəriən
+nucleus|ˈnjuːkliəs
+wrapping|ˈræpɪŋ
+recycled|rɪˈsaɪkəld
+face-to-face|ˈfeɪs tə ˈfeɪs
+encyclopedia|enˌsaɪkləʊˈpiːdɪə
+follow-up|ˈfɒləʊ ˈʌp
+diligence|ˈdɪlɪdʒəns
+nutrient|ˈnjuːtriənt
+outlaw|ˈaʊtlɔː
+preschool|ˈpriːskuːl
+spectator|spekˈteɪtə
+stripe|straɪp
+trustworthy|ˈtrʌstwɜːði
+broccoli|ˈbrɒkli
+raspberry|ˈrɑːzbri
+diaper|ˈdaɪpə
+paddle|ˈpædəl
+parrot|ˈpærət
+swimmer|ˈswɪmə
+teller|ˈtelə
+webcam|ˈwebkæm
+ape|eɪp
+crossroads|ˈkrɒsrəʊdz
+ecstasy|ˈekstəsi
+gravy|ˈgreɪvi
+spinach|ˈspɪnɪtʃ
+rewrite|riːˈraɪt
+underage|ˌʌndəˈreɪdʒ
+advert|ædˈvɜːt
+applaud|əˈplɔːd
+boredom|ˈbɔːdəm
+stormy|ˈstɔːmi
+entertainer|ˌentəˈteɪnə
+roadside|ˈrəʊdsaɪd
+unfold|ʌnˈfəʊld
+self-service|ˈself ˈsɜːvɪs
+mule|mjuːl
+orderly|ˈɔːdəli
+reclaim|rɪˈkleɪm
+riddle|ˈrɪdəl
+swarm|swɔːm
+ache|eɪk
+hostel|ˈhɒstəl
+limp|lɪmp
+fortnight|ˈfɔːtˌnaɪt
+tumble|ˈtʌmbəl
+chronological|ˌkrɒnəˈlɒdʒɪkəl
+newcomer|ˈnjuːˌkʌmə
+air force|ˈeə ˈfɔːs
+graceful|ˈgreɪsfəl
+misty|ˈmɪsti
+subconscious|sʌbˈkɒnʃəs
+jogging|ˈdʒɒgɪŋ
+firefighter|ˈfaɪəfaɪtə
+lessen|ˈlesən
+tiring|ˈtaɪərɪŋ
+toothpaste|ˈtuːθpeɪst
+biochemistry|ˌbaɪəʊˈkemɪstri
+decision-making|dɪˈsɪʒənˌmeɪkɪŋ
+handshake|ˈhændʃeɪk
+mischief|ˈmɪstʃɪf
+souvenir|ˈsuːvəˌnɪə
+bedside|ˈbedsaɪd
+giggle|ˈgɪgəl
+golfer|ˈgɒlfə
+oily|ˈɔɪli
+takeoff|ˈteɪkɒf
+burglar|ˈbɜːglə
+annoyance|əˈnɔiəns
+glide|glaɪd
+mend|mend
+vowel|ˈvaʊəl
+giraffe|dʒɪˈrɑːf
+takeaway|ˈteɪkəˌweɪ
+first floor|ˈfɜːst ˈflɔː
+mailbox|ˈmeɪlbɒks
+enrich|enˈrɪtʃ
+fright|fraɪt
+illuminate|ɪˈluːmɪˌneɪt
+jog|dʒɒg
+jug|dʒʌg
+dishwasher|ˈdɪʃˌwɒʃə
+hasty|ˈheɪsti
+imitate|ˈɪmɪˌteɪt
+retrospect|ˈretrəˌspekt
+common sense|ˈkɒmən ˈsens
+heart attack|ˈhɑːt əˈtæk
+bank account|ˈbæŋk əˈkaʊnt
+eyesight|ˈaɪsaɪt
+recite|rɪˈsaɪt
+comma|ˈkɒmə
+outweigh|aʊˈtweɪ
+question mark|ˈkwestʃən ˈmɑːk
+wasteful|ˈweɪstfəl
+meditate|ˈmedɪˌteɪt
+inhale|ɪnˈheɪl
+bandage|ˈbændɪdʒ
+diligent|ˈdɪlɪdʒənt
+fire station|ˈfaɪə ˈsteɪʃən
+prefix|ˈpriːfɪks
+summarize|ˈsʌməˌraɪz
+bathe|beɪð
+memorize|ˈmeməˌraɪz
+mislead|mɪˈsliːd
+primary school|ˈpraɪməri ˈskuːl
+seaweed|ˈsiːwiːd
+babysitter|ˈbeɪbɪˌsɪtə
+superstition|ˈsuːpəˈstɪʃən
+brand-new|ˈbrænd ˈnjuː
+long-standing|ˈlɒŋ ˈstændɪŋ
+skyscraper|ˈskaɪskreɪpə
+breathless|ˈbreθləs
+carton|ˈkɑːtən
+sneeze|sniːz
+sweatshirt|ˈswetʃɜːt
+handkerchief|ˈhæŋkətʃɪf
+nutritious|njuːˈtrɪʃəs
+soothe|suːð
+climber|ˈklaɪmə
+pronoun|ˈprəʊnaʊn
+high-profile|ˈhaɪ ˈprəʊfaɪl
+astronomer|ʌˈstrɒnəmə
+nightlife|ˈnaɪtˌlaɪf
+settler|ˈsetlə
+fondness|ˈfɒndnəs
+per cent|pə ˈsent
+proverb|ˈprɒvɜːb
+unwell|ʌnˈwel
+wetland|ˈwetlənd
+ground floor|ˈgraʊnd ˈflɔː
+large-scale|ˈlɑːdʒˌskeɪl
+acknowledgment|əkˈnɒlɪdʒmənt
+handball|ˈhændbɔːl
+ironing|ˈaiənɪŋ
+postman|ˈpəʊstmən
+unfriendly|ʌnˈfrendli
+campsite|ˈkæmpsaɪt
+consonant|ˈkɒnsənənt
+reunification|ˌriːˌjuːnɪfɪˈkeɪʃən
+housework|ˈhaʊˌswɜːk
+storyteller|ˈstɔːriˌtelə
+exchange rate|eksˈtʃeɪndʒ ˈreɪt
+lifeguard|ˈlaɪfgɑːd
+duty-free|ˈdjuːti ˈfriː
+farthest|ˈfɑːðɪst
+purify|ˈpjʊərɪˌfaɪ
+saucer|ˈsɔːsə
+motherland|ˈmʌðəlænd
+shiver|ˈʃɪvə
+suffix|ˈsʌfɪks
+nervousness|ˈnɜːvəsnəs
+tremble|ˈtrembəl
+unpack|ʌnˈpæk
+vice president|ˈvaɪs ˈprezɪdənt
+babysit|ˈbeɪbɪˌsɪt
+public transport|ˈpʌblɪk ˈtrænspɔːt
+tasteless|ˈteɪstləs
+dazzle|ˈdæzəl
+uninterested|ʌˈnɪntərəstɪd
+wither|ˈwɪðə
+intermission|ˌɪntəˈmɪʃən
+refreshments|rɪˈfreʃmənts
+saucepan|ˈsɔːˌspæn
+backpacking|ˈbækpækɪŋ
+non-profit|ˈnɒn ˈprɒfɪt
+duvet|ˈduːveɪ
+faraway|ˌfɑːrəˈweɪ
+travel agent|ˈtrævəl ˈeɪdʒənt
+fasten|ˈfɑːsən
+idiom|ˈɪdiəm
+motionless|ˈməʊʃənləs
+overjoyed|ˌəʊvəˈdʒɔɪd
+talkative|ˈtɔːkəˌtɪv
+thump|θʌmp
+firework|ˈfaɪəwɜːk
+procrastination|prəʊˌkræstɪˈneɪʃən
+loudspeaker|ˈlaʊdspiːkə
+chat show|ˈtʃæt ˈʃəʊ
+friendliness|ˈfrendlinəs
+categorize|ˈkætɪgəˌraɪz
+environmentalist|enˌvaɪrənˈmentəˌlɪst
+underpants|ˌʌndəˈpænts
+sandal|ˈsændəl
+windscreen|ˈwɪndskriːn
+eagerness|ˈiːgənəs
+identity card|aɪˈdentɪti ˈkɑːd
+secondary school|ˈsekəndəri ˈskuːl
+calmness|ˈkɑːmnəs
+snowstorm|ˈsnəʊstɔːm
+undress|ʌnˈdres
+uninteresting|ʌˈnɪntərəstɪŋ
+navy blue|ˈneɪvi ˈbluː
+penniless|ˈpenɪləs
+pocket money|ˈpɒkɪt ˈmʌni
+carelessness|ˈkeələsnəs
+middle-aged|ˈmɪdəleɪdʒd
+because of|bɪˈkɒz ɒv
+scold|skəʊld
+narrate|nəˈreɪt
+remote control|rɪˈməʊt kənˈtrəʊl
+science fiction|ˈsaiəns ˈfɪkʃən
+aerobics|eəˈrəʊbɪks
+ought to|ˈɔːt tuː
+ice hockey|ˈaɪs ˈhɒki
+interviewee|ˌɪntəvjuːˈiː
+photocopy|ˈfəʊtəˌkɒpi
+tracksuit|ˈtræksuːt
+wristwatch|ˈrɪstwɒtʃ
+any more|ˌeni ˈmɔː
+easygoing|ˈiːzɪˌgəʊɪŋ
+paralyze|ˈpærəˌlaɪz
+backpacker|ˈbækpækə
+doze|dəʊz
+video clip|ˈvɪdɪəʊ ˈklɪp
+overwork|ˌəʊvəˈwɜːk
+preposition|ˌprepəˈzɪʃən
+untidy|ʌnˈtaɪdi
+film-maker|ˈfɪlm ˈmeɪkə
+infinitive|ɪnˈfɪnɪˌtɪv
+dustbin|ˈdʌstbɪn
+adverb|ˈædvɜːb
+central heating|ˈsentrəl ˈhiːtɪŋ
+traffic jam|ˈtræfɪk ˈdʒæm
+signpost|ˈsaɪnpəʊst
+emotionally|ɪˈməʊʃənəli
+hairdryer|ˈheədraɪə
+weather forecast|ˈweðə ˈfɔːkæst
+addressee|əˈdresiː
+old-fashioned|əʊldˈfæʃənd
+social networking|ˈsəʊʃəl ˈnetwɜːkɪŋ
+schoolmate|ˈskuːlmeɪt
+soap opera|ˈsəʊp ˈɒpərə
+air conditioning|ˈeə kənˈdɪʃənɪŋ
+retell|rɪˈtel
+sunbathe|ˈsʌnbeɪð
+backache|ˈbækeɪk
+ice skating|ˈaɪs ˈskeɪtɪŋ
+courgette|kɔːˈʒet
+inscribe|ɪnˈskraɪb
+flunk|flʌŋk
+earache|ˈɪəreɪk
+horrify|ˈhɒrɪˌfaɪ
+whichever|wɪˈtʃevə
+according to|əˈkɔːdɪŋ tuː
+visually|ˈvɪʒuːəli
+genetically|dʒəˈnetɪkəli
+instead of|ɪnˈsted ɒv
+antonym|ˈæntəˌnɪm
+anyhow|ˈenɪˌhaʊ
+dangerously|ˈdeɪndʒərəsli
+onstage|ˈɒnsteɪdʒ
+chewing gum|ˈtʃuːɪŋ ˈgʌm
+brightly|ˈbraɪtli
+chest of drawers|ˈtʃest ɒv ˈdrɔːz
+next door|ˈnekst ˈdɔː
+noticeboard|ˈnəʊtɪsˌbɔːd
+frying pan|ˈfraɪɪŋ ˈpæn
+pleasantly|ˈplezəntli
+bravely|ˈbreɪvli
+vividly|ˈvɪvɪdli
+warmly|ˈwɔːmli
+cashpoint|ˈkæʃpɔɪnt
+curiously|ˈkjʊəriəsli
+anxiously|ˈæŋʃəsli
+excitedly|ekˈsaɪtɪdli
+modal verb|ˈməʊdəl ˈvɜːb
+fluently|ˈfluːəntli
+rudely|ˈruːdli
+hurriedly|ˈhʌrɪdli
+noisily|ˈnɔɪzili
+phrasal verb|ˈfreɪzəl ˈvɜːb
+detailed|ˈdiːteɪld
+headquarters|ˌhedˈkwɔːtəz
+default|ˈdiːfɔːlt
+AI|ˌeɪˈaɪ
+smartphone|ˈsmɑːtfəʊn
+scattered|ˈskætəd
+dedication|ˌdedɪˈkeɪʃən
+nominee|ˌnɒmɪni
+terrifying|ˈterɪˌfaɪɪŋ
+so-called|ˈsəʊˌkɔːld
+thrilled|θrɪld
+troubled|ˈtrʌbəld
+trafficking|ˈtræfɪkɪŋ
+fulfill|fʊlˈfɪl
+straightforward|ˌstreɪtˈfɔːwəd
+addicted|əˈdɪktɪd
+narrator|nəˈreɪtə
+forthcoming|ˌfɔːθˈkʌmɪŋ
+disappearance|ˌdɪsəˈpɪərəns
+endurance|ɪnˈdjʊərəns
+pneumonia|njuːˈməʊnɪə
+millionaire|ˌmɪlɪəˈneə
+realization|ˌriəlaɪˈzeɪʃən
+pedestrian|pɪˈdestriən
+winding|ˈwaɪndɪŋ
+bikini|bɪˈkiːni
+pentagon|ˈpentægən
+firearm|ˈfaɪərɑːm
+second person|ˈsekənd ˈpɜːsən
+underestimate|ˌʌndəˈrestɪmət
+addict|ˈædɪkt
+dove|dʌv
+enduring|enˈdjʊərɪŋ
+gradual|ˈgrædjʊəl
+brewery|ˈbrʊəri
+soaked|səʊkt
+trivial|ˈtrɪviəl
+wed|wed
+malaria|məˈleərɪə
+nightclub|ˈnaɪtklʌb
+catering|ˈkeɪtərɪŋ
+cozy|ˈkəʊzi
+rite|raɪt
+subdivision|ˈsʌbdɪˌvɪʒən
+exquisite|ekˈskwɪsɪt
+moonlight|ˈmuːnˌlaɪt
+overthrow|ˌəʊvəˈθrəʊ
+thrilling|ˈθrɪlɪŋ
+exhausting|egˈzɔːstɪŋ
+fascinated|ˈfæsɪˌneɪtɪd
+health care|ˈhelθ ˈkeə
+shaken|ˈʃeɪkən
+muse|mjuːz
+patriotism|ˈpætrɪəˌtɪzəm
+sloppy|ˈslɒpi
+cyclist|ˈsaɪklɪst
+heartbreaking|ˈhɑːtbreɪkɪŋ
+bun|bʌn
+endeavor|enˈdevə
+follower|ˈfɒləʊə
+sparkling|ˈspɑːklɪŋ
+diarrhea|ˌdaɪəˈrɪə
+luxurious|lʌgˈʒʊəriəs
+outsider|ˈaʊtsaɪdə
+consolation|kɒnsəˈleɪʃən
+ethic|ˈeθɪk
+unrealistic|ʌnrɪəˈlɪstɪk
+yummy|ˈjʌmi
+long-term|ˈlɒŋtɜːm
+overlook|əʊvəˈlʊk
+salsa|ˈsælsə
+haunting|ˈhɔːntɪŋ
+piracy|ˈpaɪərəsi
+third person|ˈθɜːd ˈpɜːsən
+doorway|ˈdɔːˌweɪ
+getaway|ˈgetəˌweɪ
+influenza|ˌɪnfluːˈenzə
+persistence|pəˈsɪstəns
+quotation|kwəʊˈteɪʃən
+repression|rɪˈpreʃən
+usher|ˈʌʃə
+bartender|ˈbɑːtendə
+despise|dɪˈspaɪz
+glamorous|ˈglæmərəs
+inexperienced|ˌɪnekˈspɪəriənst
+irritated|ˈɪrɪˌteɪtɪd
+kangaroo|ˈkæŋgʌˌruː
+nuisance|ˈnjuːsəns
+obedience|əʊˈbiːdiəns
+outing|ˈaʊtɪŋ
+picturesque|ˌpɪktʃəˈresk
+tug|tʌg
+wink|wɪŋk
+brag|bræg
+catchy|ˈkætʃi
+coincide|kəʊˈɪnˌsaɪd
+commemorate|kəˈmeməˌreɪt
+crocodile|ˈkrɒkədaɪl
+flap|flæp
+glee|gliː
+gunshot|ˈgʌnˌʃɒt
+mimic|ˈmɪmɪk
+peg|peg
+refinery|rɪˈfaɪnəri
+admirable|ˈædmɪrəbəl
+adventurous|ədˈventʃərəz
+disposition|ˌdɪspəˈzɪʃən
+fascination|ˌfæsɪˈneɪʃən
+innate|ˈɪneɪt
+paralysis|pəˈrælɪsɪs
+paw|pɔː
+righteousness|ˈraɪtʃəsnəs
+sparrow|ˈspærəʊ
+stew|stjuː
+unnatural|ʌnˈnætʃərəl
+unstoppable|ʌnˈstɒpəbəl
+aspire|əˈspaɪə
+cascade|ˌkæˌskeɪd
+hush|hʌʃ
+imitation|ˌɪmɪˈteɪʃən
+irresistible|ɪrɪˈzɪstɪbəl
+leash|liːʃ
+nobility|nəʊˈbɪlɪti
+ox|ɒks
+unbearable|ʌnˈbeərəbəl
+well-paid|ˈwel ˈpeɪd
+deduction|dɪˈdʌkʃən
+detachment|dɪˈtætʃmənt
+humiliating|hjuːˈmɪlɪˌeɪtɪŋ
+immoral|ɪˈmɒrəl
+roam|rəʊm
+statesman|ˈsteɪtsmən
+stink|stɪŋk
+vigorous|ˈvɪgərəs
+first language|ˈfɜːst ˈlæŋgwɪdʒ
+son-in-law|ˈsʌn ɪn ˈlɔː
+alcoholism|ˈælkəˌhəʊlɪzəm
+gasp|gɑːsp
+shaky|ˈʃeɪki
+father-in-law|ˈfɑːðər ɪn ˈlɔː
+burglary|ˈbɜːgləri
+clumsy|ˈklʌmzi
+everlasting|ˌevəˈlæstɪŋ
+indifferent|ɪnˈdɪfrənt
+preferable|prɪˈfɜːrəbəl
+rubble|ˈrʌbəl
+sniff|snɪf
+trolley|ˈtrɒli
+expressive|ekˈspresɪv
+karaoke|ˌkærɪˈəʊki
+mother-in-law|ˈmʌðərɪnˌlɔː
+obsessive|ɒbˈsesɪv
+point of view|ˈpɔɪnt ɒv ˈvjuː
+reinforcement|ˌriːɪnˈfɔːsmənt
+repertoire|ˈrepəˌtwɑː
+stereotype|ˈsterɪəˌtaɪp
+stride|straɪd
+trainee|treɪˈniː
+upbringing|ʌpbrɪŋɪŋ
+well-built|ˈwel ˈbɪlt
+anchorage|ˈæŋkərɪdʒ
+ballad|ˈbæləd
+biotechnology|ˌbaɪəʊtekˈnɒlədʒi
+defy|dɪˈfaɪ
+divert|ˈdaɪvɜːt
+elegance|ˈelɪgəns
+intrusion|ɪnˈtruːʒən
+irritation|ˌɪrɪˈteɪʃən
+prehistoric|ˌpriːhɪˈstɒrɪk
+standby|ˈstændˌbaɪ
+truthful|ˈtruːθfəl
+coarse|kɔːs
+helper|ˈhelpə
+immortality|ɪmɔːˈtælɪti
+mustache|ˈmʌstæʃ
+obituary|ɒˈbɪtʃʊəri
+windshield|ˈwɪndʃiːld
+authoritative|ɔːˈθɒrɪtəˌtɪv
+barren|ˈbærən
+gorge|gɔːdʒ
+housewife|ˈhaʊˌswaɪf
+posh|pɒʃ
+retina|ˈretɪnə
+stylist|ˈstaɪlɪst
+traverse|trəˈvɜːs
+vocalist|ˈvəʊkəˌlɪst
+checkpoint|ˈtʃekpɔɪnt
+cornerstone|ˈkɔːnəˌstəʊn
+correctness|kəˈrektnəs
+gloomy|ˈgluːmi
+hospice|ˈhɒspɪs
+peep|piːp
+pickle|ˈpɪkəl
+playwright|ˈpleɪˌraɪt
+reprint|ˈriːprɪnt
+rhythmic|ˈrɪðmɪk
+scramble|ˈskræmbəl
+thinker|ˈθɪŋkə
+troublesome|ˈtrʌbəlˌsʌm
+hard drive|ˈhɑːd ˈdraɪv
+short-term|ˌʃɔːtˈtɜːm
+adversity|ædˈvəsɪti
+authorize|ˈɔːθəˌraɪz
+botany|ˈbɒtəni
+guerrilla|gəˈrɪlə
+impartial|ɪmˈpɑːʃəl
+inquire|ɪnˈkwaɪə
+misfortune|mɪsˈfɔːtʃuːn
+anguish|ˈæŋgwɪʃ
+birthplace|ˈbɜːθpleɪs
+brochure|ˈbrəʊʃə
+ecstatic|ekˈstætɪk
+haste|heɪst
+interpersonal|ˌɪntəˈpɜːsənəl
+intruder|ɪnˈtruːdə
+relic|ˈrelɪk
+sanitary|ˈsænɪtəri
+setback|ˈsetbæk
+transient|ˈtranziənt
+ammonia|æˈməʊnɪə
+discredit|dɪˈskredɪt
+glare|gleə
+human rights|ˈhjuːmən ˈraɪts
+itch|ɪtʃ
+modernization|ˌmɒdənaɪˈzeɪʃən
+rebellious|rɪˈbeliəs
+unattractive|ʌnʌˈtræktɪv
+affectionate|əˈfekʃənət
+brother-in-law|ˈbrʌðər ɪn ˈlɔː
+lighten|ˈlaɪtən
+ponder|ˈpɒndə
+rattle|ˈrætəl
+wasp|wɒsp
+benevolent|bəˈnevələnt
+bestseller|bestˈselə
+deceptive|dɪˈseptɪv
+folly|ˈfɒli
+originality|əˌrɪdʒɪˈnælɪti
+pebble|ˈpebəl
+perseverance|ˌpɜːsɪˈvɪərəns
+pharmacist|ˈfɑːmʌˌsɪst
+picky|ˈpɪki
+relativity|ˌreləˈtɪvɪti
+sincerity|sɪnˈserɪti
+worldly|ˈwɜːldli
+excursion|ekˈskɜːʃən
+grieve|griːv
+invoke|ɪnˈvəʊk
+persuasion|pəˈsweɪʒən
+temperate|ˈtempərət
+untreated|ʌnˈtriːtɪd
+last-minute|ˈlæst ˈmɪnɪt
+daughter-in-law|ˈdɔːtər ɪn ˈlɔː
+ornament|ˈɔːnəmənt
+outpatient|aʊtˈpeɪʃənt
+syllable|ˈsɪləbəl
+crease|kriːs
+linger|ˈlɪŋgə
+lousy|ˈlaʊzi
+pajamas|pəˈdʒɑːməz
+quarrel|ˈkwɒrəl
+spreadsheet|ˈspredˌʃiːt
+attentive|əˈtentɪv
+exaggeration|egˌzædʒəˈreɪʃən
+orchid|ˈɔːkɪd
+selfless|ˈselfləs
+shrug|ʃrʌg
+teaspoon|ˈtiːspuːn
+cello|ˈtʃeləʊ
+complexion|kəmˈplekʃən
+housekeeper|ˈhaʊskiːpə
+improbable|ɪmˈprɒbəbəl
+disapproval|dɪsəˈpruːvəl
+impractical|ɪmˈpræktɪkəl
+predicament|prɪˈdɪkəmənt
+puzzled|ˈpʌzəld
+recollection|ˌrekəˈlekʃən
+rosy|ˈrəʊzi
+shabby|ˈʃæbi
+astonished|əˈstɒnɪʃt
+impulsive|ɪmˈpʌlsɪv
+incense|ɪnˈsens
+polio|ˈpəʊlɪəʊ
+serene|səˈriːn
+sob|sɒb
+straighten|ˈstreɪtən
+culmination|ˌkʌlmɪˈneɪʃən
+decomposition|ˌdiːkɒmpəˈzɪʃən
+electrician|ɪlekˈtrɪʃən
+maestro|ˈmaɪstrəʊ
+orchestral|ˈɔːkɪstrəl
+worldview|ˈwɜːldvjuː
+attractiveness|əˈtræktɪvnəs
+dependable|dɪˈpendəbəl
+inference|ˈɪnfərəns
+judo|ˈdʒuːdəʊ
+sag|sæg
+tabloid|ˈtæblɔɪd
+appreciative|əˈpriːʃɪəˌtɪv
+eastward|ˈiːstwəd
+kneel|niːl
+quantify|ˈkwɒntɪˌfaɪ
+revolve|rɪˈvɒlv
+stepfather|ˈstepfɑːðə
+tenderness|ˈtendənəs
+tickle|ˈtɪkəl
+unload|ʌnˈləʊd
+lifeless|ˈlaɪfləs
+sister-in-law|ˈsɪstər ɪn ˈlɔː
+subtitle|ˈsʌbtaɪtəl
+clam|klæm
+craftsman|ˈkræftsmən
+misconception|mɪskənˈsepʃən
+narcissistic|ˌnɑːsɪˈsɪstɪk
+overturn|ˌəʊvəˈtɜːn
+reverence|ˈrevərəns
+signify|ˈsɪgnɪˌfaɪ
+achievable|əˈtʃiːvəbəl
+aristocracy|ˌærɪˈstɒkrəsi
+cardigan|ˈkɑːdɪgən
+generalization|ˌdʒenərəlaɪˈzeɪʃən
+indebted|ˌɪnˈdetɪd
+mover|ˈmuːvə
+transistor|trænˈzɪstə
+distressing|dɪˈstresɪŋ
+germ|dʒɜːm
+long-distance|ˈlɒŋ ˈdɪstəns
+carefree|ˈkeəfriː
+motorbike|ˈməʊtəˌbaɪk
+obedient|əʊˈbiːdiənt
+paramedic|ˌpærəˈmedɪk
+redo|riːˈduː
+rejoin|rɪˈdʒɔɪn
+barometer|bəˈrɒmɪtə
+bruise|bruːz
+delicacy|ˈdelɪkəsi
+foresee|ˌfɔːˈsiː
+tulip|ˈtjuːlɪp
+unbeatable|ʌnˈbiːtəbəl
+absentee|ˌæbsənˈtiː
+dishonesty|dɪˈsɒnɪsti
+footnote|ˈfʊtˌnəʊt
+hone|həʊn
+twinkle|ˈtwɪŋkəl
+unforeseen|ʌnfɔːˈsiːn
+stock market|ˈstɒk ˈmɑːkɪt
+amplify|ˈæmplɪˌfaɪ
+bloodstream|ˈblʌdstriːm
+bustling|ˈbʌslɪŋ
+duplication|ˌdjuːplɪˈkeɪʃən
+socialize|ˈsəʊʃəˌlaɪz
+stepmother|ˈstepmʌðə
+attainment|əˈteɪnmənt
+real estate|ˈriəl ɪˈsteɪt
+unhappiness|ʌnˈhæpɪnəs
+unimaginable|ˌʌnɪˈmædʒɪnəbəl
+warship|ˈwɔːʃɪp
+animate|ˈænɪˌmeɪt
+displeasure|dɪˈspleʒə
+lark|lɑːk
+dowry|ˈdaʊri
+inseparable|ɪnˈsepərəbəl
+juror|ˈdʒʊərə
+pluck|plʌk
+resonant|ˈrezənənt
+skillful|ˈskɪlfəl
+synonym|ˈsɪnəˌnɪm
+tanned|tænd
+transfusion|trænsˈfjuːʒən
+adaptable|əˈdæptəbəl
+archaeologist|ˌɑːkiːˈɒləˌdʒɪst
+artistry|ˈɑːtɪstri
+disapprove|dɪsəˈpruːv
+figurative|ˈfɪgjərəˌtɪv
+predictor|prɪˈdɪktə
+spokeswoman|ˈspəʊkswʊmən
+stockpile|ˈstɒkpaɪl
+frugal|ˈfruːgəl
+hijack|ˈhaɪdʒæk
+shipwreck|ˈʃɪprek
+attainable|əˈteɪnəbəl
+dissident|ˈdɪsɪdənt
+tactile|ˈtæktaɪl
+coherence|kəʊˈhɪərəns
+cursor|ˈkɜːsə
+indulgent|ɪnˈdʌldʒənt
+inert|ɪˈnɜːt
+soybean|ˈsɔɪbiːn
+unwise|ʌnˈwaɪz
+dropout|ˈdrɒpaʊt
+momentary|ˈməʊməntəri
+silverware|ˈsɪlvəˌweə
+tiresome|ˈtaiəsʌm
+unmistakable|ʌnmɪˈsteɪkəbəl
+compress|kəmˈpres
+motorist|ˈməʊtəˌrɪst
+nomad|ˈnəʊmæd
+purposeful|ˈpɜːpəsfəl
+yawn|jɔːn
+flutter|ˈflʌtə
+grown-up|ˈgrəʊn ˈʌp
+islander|ˈaɪləndə
+stimulant|ˈstɪmjʊlənt
+sympathize|ˈsɪmpəˌθaɪz
+vibrate|vaɪˈbreɪt
+climate change|ˈklaɪmət ˈtʃeɪndʒ
+high-tech|ˈhaɪ ˈtek
+glorify|ˈglɔːrɪˌfaɪ
+heartwarming|ˈhɑːtwɔːmɪŋ
+standstill|ˈstændstɪl
+tremor|ˈtremə
+bookmark|ˈbʊkˌmɑːk
+impossibility|ɪmˌpɒsəˈbɪlɪti
+penicillin|ˌpenɪˈsɪlɪn
+strangle|ˈstræŋgəl
+incurable|ɪŋˈkjʊərəbəl
+modernize|ˈmɒdəˌnaɪz
+nourishment|ˈnʌrɪʃmənt
+petrified|ˈpetrɪˌfaɪd
+showbiz|ˈʃəʊbɪz
+stingy|ˈstɪndʒi
+toil|tɔɪl
+trusty|ˈtrʌsti
+vigor|ˈvɪgə
+kerosene|ˈkerəˌsiːn
+nobleman|ˈnəʊbəlmən
+optimist|ˈɒptɪˌmɪst
+prime minister|ˈpraɪm ˈmɪnɪstə
+adorn|əˈdɔːn
+eyelid|ˈaɪlɪd
+inanimate|ɪˈnænɪmət
+legislate|ˈledʒɪˌsleɪt
+mutton|ˈmʌtən
+stanza|ˈstænzə
+amazement|əˈmeɪzmənt
+disorganized|dɪˈsɔːgəˌnaɪzd
+handout|ˈhændaʊt
+instill|ɪnˈstɪl
+barbershop|ˈbɑːbəˌʃɒp
+clog|klɒg
+infringe|ɪnˈfrɪndʒ
+sliver|ˈslɪvə
+softness|ˈsɒftnəs
+unhelpful|ʌnˈhelpfəl
+unkind|ʌŋˈkaɪnd
+bestow|bɪˈstəʊ
+bustle|ˈbʌsəl
+ointment|ˈɔɪntmənt
+simplification|ˌsɪmplɪfɪˈkeɪʃən
+subculture|ˈsʌbkʌltʃə
+X-ray|ˈeksreɪ
+bossy|ˈbɒsi
+gleam|gliːm
+sociable|ˈsəʊʃɪəbəl
+yearn|jɜːn
+hospitable|hɒˈspɪtəbəl
+practicality|ˈpræktɪˈkælɪti
+radiate|ˈreɪdɪˌeɪt
+scrooge|skruːdʒ
+sonnet|ˈsɒnɪt
+taunt|tɔːnt
+workman|ˈwɜːkmən
+self-confidence|ˈself ˈkɒnfɪdəns
+somewhat|ˌsʌmˈwɒt
+communicative|kəˈmjuːnɪkətɪv
+disqualify|dɪˈskwɒlɪˌfaɪ
+immerse|ɪˈmɜːs
+mausoleum|ˌmɔːsəˈliːəm
+typhoid|ˈtaɪfɔɪd
+gulp|gʌlp
+hyperbole|haɪˈpɜːbəli
+politeness|pəˈlaɪtnəs
+subcontinent|sʌbˈkɒntɪnənt
+murmur|ˈmɜːmə
+tiredness|ˈtaɪədnəs
+generalize|dʒenərəlaɪz
+mumble|ˈmʌmbəl
+arouse|əˈraʊz
+dandelion|ˈdændɪˌlaiən
+fed up|ˈfed ˈʌp
+indescribable|ˌɪndɪˈskraɪbəbəl
+landlady|ˈlændleɪdi
+nourish|ˈnʌrɪʃ
+orator|ˈɒrətə
+thoughtless|ˈθɔːtləs
+well-organized|ˈwel ˈɔːgəˌnaɪzd
+antibacterial|ˌæntɪbækˈtɪəriəl
+laborer|ˈleɪbərə
+shopkeeper|ˈʃɒpkiːpə
+shortness|ˈʃɔːtnəs
+subside|sʌbˈsaɪd
+leek|liːk
+prawn|prɔːn
+astonishment|əˈstɒnɪʃmənt
+publicize|ˈpʌblɪˌsaɪz
+undersea|ˌʌndəˈsiː
+non-smoking|ˈnɒn ˈsməʊkɪŋ
+predicate|ˈpredɪˌkeɪt
+revolutionize|ˌrevəˈluːʃəˌnaɪz
+rhinoceros|raɪˈnɒsərəs
+semi-final|ˌsemɪˈfaɪnəl
+eyelash|ˈaɪˌlæʃ
+eloquence|ˈeləkwəns
+gaudy|ˈgɔːdi
+punctual|ˈpʌŋktʃuəl
+trample|ˈtræmpəl
+categorization|ˌkætɪgəraɪˈzeɪʃən
+conceit|kənˈsiːt
+exclaim|ɪksˈkleɪm
+falter|ˈfɒltə
+personification|pəˌsɒnɪfɪˈkeɪʃən
+playmate|ˈpleɪmeɪt
+repress|rɪˈpres
+stagger|ˈstægə
+intrude|ɪnˈtruːd
+jeweler|ˈdʒuːələ
+lengthen|ˈleŋθən
+rush hour|ˈrʌʃ ˈaʊə
+firmness|ˈfɜːmnəs
+reorganize|rɪˈɔːgəˌnaɪz
+bellow|ˈbeləʊ
+familiarize|fəˈmɪlɪəˌraɪz
+newsworthy|ˈnjuːzwɜːði
+scythe|saɪð
+unease|ʌˈniːz
+magnify|ˈmægnɪˌfaɪ
+mutter|ˈmʌtə
+nostril|ˈnɒstrɪl
+overcoat|ˈəʊvəˌkəʊt
+self-confident|ˈself ˈkɒnfɪdənt
+apostrophe|əˈpɒstrəfi
+permanence|ˈpɜːmənəns
+snore|snɔː
+bombard|bəmˈbɑːd
+penalize|ˈpiːnəˌlaɪz
+unconcerned|ʌŋkənˈsɜːnd
+fingernail|ˈfɪŋgəˌneɪl
+mournful|ˈmɔːnfəl
+punctuality|ˌpʌŋktjʊˈæləti
+scribble|ˈskrɪbəl
+e-commerce|ˈiː ˈkɒmɜːs
+outdo|aʊtˈduː
+outlive|aʊtˈlɪv
+tightrope|ˈtaɪtrəʊp
+unselfish|ʌnˈselfɪʃ
+cellist|ˈtʃelɪst
+overshadow|ˌəʊvəˈʃædəʊ
+homeward|ˈhəʊmwəd
+sneer|snɪə
+stopover|ˈstɒpəʊvə
+recollect|ˈrekəˌlekt
+startle|ˈstɑːtəl
+tablecloth|ˈteɪbəlˌklɒθ
+bothersome|ˈbɒðəˌsʌm
+native speaker|ˈneɪtɪv ˈspiːkə
+perspiration|ˌpɜːspɪˈreɪʃən
+gravitation|ˌgrævɪˈteɪʃən
+outgrow|aʊtˈgrəʊ
+pessimist|ˈpesɪˌmɪst
+bathhouse|ˈbæθhaʊs
+engulf|eŋˈgʌlf
+essayist|ˈeseɪˌɪst
+gravestone|ˈgreɪvstəʊn
+pedantic|peˈdæntɪk
+waistcoat|ˈweɪstkəʊt
+downsize|ˈdaʊnsaɪz
+handicraft|ˈhændɪˌkræft
+overhear|ˌəʊvəˈhɪə
+sunbeam|ˈsʌnbiːm
+hyphen|ˈhaɪfən
+impressionism|ɪmˈpreʃəˌnɪzəm
+tiptoe|ˈtɪptəʊ
+workaholic|ˌwɜːkəˈhɒlɪk
+microbe|ˈmaɪkrəʊb
+offhand|ɒfˈhænd
+permeate|ˈpɜːmɪˌeɪt
+solidity|səˈlɪdɪti
+gymnastic|dʒɪmˈnæstɪk
+impolite|ɪmpəˈlaɪt
+paintbrush|ˈpeɪntbrʌʃ
+rainstorm|ˈreɪnstɔːm
+virtual reality|ˈvɜːtʃuːəl rɪˈælɪti
+drinkable|ˈdrɪŋkəbəl
+stopwatch|ˈstɒpwɒtʃ
+toenail|ˈtəʊˌneɪl
+ravage|ˈrævɪdʒ
+uncharacteristic|ʌŋˌkærɪktəˈrɪstɪk
+neurosis|njuːˈrəʊsɪs
+well-balanced|ˈwel ˈbælənst
+malady|ˈmælədi
+pillowcase|ˈpɪləʊˌkeɪs
+newscaster|ˈnjuːzkæstə
+beautify|ˈbjuːtɪˌfaɪ
+droop|druːp
+outshine|aʊˈtʃaɪn
+untie|ʌnˈtaɪ
+mistreat|mɪˈstriːt
+stammer|ˈstæmə
+blurt|blɜːt
+idolize|ˈaɪdəˌlaɪz
+semicolon|ˌsemɪˈkəʊlən
+centigrade|ˈsentɪˌgreɪd
+seesaw|ˈsiːsɔː
+popularize|ˈpɒpjʊləˌraɪz
+birdcage|ˈbɜːdkeɪdʒ
+soliloquy|səˈlɪləˌkwɪ
+disillusion|dɪsɪˈluːʒən
+inborn|ˈɪnbɔːn
+martial art|ˈmɑːʃəl ˈɑːt
+paperless|ˈpeɪpələs
+aubergine|ˈəʊbəˌdʒiːn
+junk food|ˈdʒʌŋk ˈfuːd
+global warming|ˈgləʊbəl ˈwɔːmɪŋ
+prance|prɑːns
+handrail|ˈhændreɪl
+masseur|məˈsɜː
+shoplifter|ˈʃɒplɪftə
+polar bear|ˈpəʊlə ˈbeə
+fire brigade|ˈfaɪə brɪˈgeɪd
+steering wheel|ˈstɪərɪŋ ˈwiːl
+quarrelsome|ˈkwɒrəlˌsʌm
+personify|pɜːˈsɒnɪˌfaɪ
+exultant|egˈzʌltənt
+invariable|ɪnˈveərɪəbəl
+agonize|ˈægəˌnaɪz
+carbon dioxide|ˈkɑːbən daɪˈɒksaɪd
+shoplift|ˈʃɒplɪft
+collocation|ˌkɒləʊˈkeɪʃən
+ferryboat|ˈferɪˌbəʊt
+debit card|ˈdebɪt ˈkɑːd
+armful|ˈɑːmfəl
+industrialize|ɪnˈdʌstrɪəˌlaɪz
+lest|lest
+woodcarving|ˈwʊdkɑːvɪŋ
+bad-tempered|ˈbæd ˈtempəd
+mystify|ˈmɪstɪˌfaɪ
+knowingly|ˈnəʊɪŋli
+carbon footprint|ˈkɑːbən ˈfʊtprɪnt
+urgently|ˈɜːdʒəntli
+scientifically|saiənˈtɪfɪkli
+overboard|ˌəʊvəˈbɔːd
+preoccupy|prɪˈɒkjʊˌpaɪ
+environmentally friendly|enˌvaɪrənˈmentəli ˈfrendli
+tremendously|trəˈmendəsli
+verbally|ˈvɜːbəli
+vigorously|ˈvɪgərəsli
+visibly|ˈvɪzɪbli
+hospitalize|ˈhɒspɪtəˌlaɪz
+bewilder|bɪˈwɪldə
+examinee|egˈzæmɪˌniː
+overemphasize|ˌəʊvəˈremfʌˌsaɪz
+adversely|ædˈvɜːsli
+forcefully|ˈfɔːsfəli
+carbon monoxide|ˈkɑːbən məˈnɒksaɪd
+furiously|ˈfjʊəriəsli
+frantically|ˈfræntɪkli
+powerfully|ˈpaʊəfəli
+worktable|ˈwɜːkteɪbəl
+exclamation mark|ekskləˈmeɪʃən ˈmɑːk
+suspiciously|səˈspɪʃəsli
+outwardly|ˈaʊtwədli
+uncomfortably|ʌŋˈkʌmftəbli
+cheerfully|ˈtʃɪəfəli
+foolishly|ˈfuːlɪʃli
+unjustly|ʌnˈdʒʌstli
+regrettably|rɪˈgretəbli
+inverted commas|ɪnˈvɜːtɪd ˈkɒməz
+tenderly|ˈtendəli
+impatiently|ɪmˈpeɪʃəntli
+jealously|ˈdʒeləsli
+upside down|ˈʌpsaɪd ˈdaʊn
+owing to|ˈəʊɪŋ tuː
+de facto|də ˈfæktəʊ
+impolitely|ɪmpəˈlaɪtli
+militia|məˈlɪʃə
+curved|kɜːvd
+refreshing|rɪˈfreʃɪŋ
+trillion|ˈtrɪliən
+compromised|ˈkɒmprəˌmaɪzd
+analytics|ˌænəˈlɪtɪks
+contested|kənˈtestɪd
+billionaire|ˌbɪlɪəˈneə
+maths|mæθs
+jewellery|ˈdʒuːəlri
+flawed|flɔːd
+insecure|ˌɪnsɪˈkjʊə
+spontaneous|spɒnˈteɪniəs
+folding|ˈfəʊldɪŋ
+constituency|kənˈstɪtʃʊənsi
+councillor|ˈkaʊnslə
+intriguing|ɪnˈtriːgɪŋ
+realism|ˈriəlɪzəm
+casualty|ˈkæʒjʊəlti
+contender|kənˈtendə
+degradation|dɪgrəˈdeɪʃən
+prick|prɪk
+plumbing|ˈplʌmɪŋ
+rotate|rəʊˈteɪt
+victorious|vɪkˈtɔːriəs
+aquarium|əˈkweəriəm
+complementary|ˌkɒmplɪˈmentəri
+craving|ˈkreɪvɪŋ
+colourful|ˈkʌləfəl
+gypsy|ˈdʒɪpsi
+portrayal|pɔːˈtreiəl
+expire|ɪkˈspaɪə
+characterization|ˌkæræktəraɪˈzeɪʃən
+heroine|ˈherəʊˌɪn
+oversee|ˌəʊvəˈsiː
+parasite|ˈpærəˌsaɪt
+speculative|ˈspekjʊləˌtɪv
+tyre|ˈtaɪə
+adjoining|əˈdʒɔɪnɪŋ
+avid|ˈævɪd
+bribe|braɪb
+canoe|kəˈnuː
+chilly|ˈtʃɪli
+resilient|rɪˈsɪliənt
+staggering|ˈstægərɪŋ
+tedious|ˈtiːdiəs
+cling|klɪŋ
+intellect|ˈɪntəˌlekt
+lapse|læps
+plunge|plʌndʒ
+remorse|rɪˈmɔːs
+blockbuster|ˈblɒkbʌstə
+kidnap|ˈkɪdˌnæp
+consolidate|kənˈsɒlɪˌdeɪt
+elusive|ɪˈluːsɪv
+flashback|ˈflæʃbæk
+graft|grɑːft
+appalling|əˈpɔːlɪŋ
+confinement|kənˈfaɪnmənt
+consultancy|kənˈsʌltənsi
+criterion|kraɪˈtɪəriən
+estimation|ˌestɪˈmeɪʃən
+extremist|ekˈstriːmɪst
+globalization|ˌgləʊbəlaɪˈzeɪʃən
+suffice|səˈfaɪs
+tangled|ˈtæŋgəld
+candid|ˈkændɪd
+counselling|ˈkaʊnsəlɪŋ
+depiction|dɪˈpɪkʃən
+insensitive|ɪnˈsensɪˌtɪv
+pinnacle|ˈpɪnəkəl
+recognizable|ˈrekəgˌnaɪzəbəl
+subordinate|sʌˈbɔːdɪnət
+outset|ˈaʊtˌset
+peacock|ˈpiːˌkɒk
+provocative|prəˈvɒkəˌtɪv
+antiquity|ænˈtɪkwɪti
+creamy|ˈkriːmi
+fiddle|ˈfɪdəl
+rumble|ˈrʌmbəl
+psyche|ˈsaɪkiː
+unconventional|ʌŋkənˈvenʃənəl
+battered|ˈbætəd
+bouquet|bəʊˈkeɪ
+diagnose|ˈdaɪəgˌnəʊz
+enquiry|ɪnˈkwaɪəri
+insightful|ɪnˈsaɪtfəl
+spacious|ˈspeɪʃəs
+vitality|vaɪˈtælɪti
+bribery|ˈbraɪbəri
+buzzer|ˈbʌzə
+daunting|ˈdɔːntɪŋ
+embark|ɪmˈbɑːk
+hypocrite|ˈhɪpəˌkrɪt
+professionalism|prəˈfeʃənəˌlɪzəm
+startling|ˈstɑːtəlɪŋ
+panorama|ˌpænəˈrɑːmə
+stamina|ˈstæmɪnə
+stimuli|ˈstɪmjʊˌlaɪ
+antics|ˈæntɪks
+divergent|daɪˈvɜːdʒənt
+synopsis|sɪˈnɒpsɪs
+wooded|ˈwʊdɪd
+eclectic|ɪˈklektɪk
+otter|ˈɒtə
+spartan|ˈspɑːtən
+wrench|rentʃ
+exert|ɪgˈzɜːt
+gourmet|ˈgʊəˌmeɪ
+pertinent|ˈpɜːtɪnənt
+rarity|ˈreərəti
+temperament|ˈtemprəmənt
+torment|ˈtɔːment
+complimentary|ˌkɒmplɪˈmentəri
+degrading|dɪˈgreɪdɪŋ
+escalate|ˈeskʌˌleɪt
+hostess|ˈhəʊstes
+impoverished|ɪmˈpɒvərɪʃt
+ingenious|ɪnˈdʒiːnjəs
+loom|luːm
+ludicrous|ˈluːdɪkrəs
+ornamental|ˌɔːnəˈmentəl
+radiator|ˈreɪdɪˌeɪtə
+disdain|dɪsˈdeɪn
+farce|fɑːs
+negligent|ˈneglɪdʒənt
+relapse|rɪˈlæps
+versatility|ˌvɜːsəˈtɪlɪti
+bolster|ˈbəʊlstə
+hypocritical|ˌhɪpəˈkrɪtɪkəl
+prioritize|praɪˈɒrɪˌtaɪz
+silhouette|ˌsɪlʊˈwet
+smug|smʌg
+self-worth|ˈself ˈwɜːθ
+abstraction|ʌbˈstrækʃən
+bulky|ˈbʌlki
+conservatory|kənˈsɜːvətəri
+cryptocurrency|ˈkrɪptəˌkʌrənsi
+reassure|ˌriːəˈʃʊə
+adversary|ˈædvəsəri
+crumble|ˈkrʌmbəl
+extortion|ekˈstɔːʃən
+malfunction|ˌmælˈfʌŋkʃən
+physique|fɪˈziːk
+roundup|ˈraʊndʌp
+unsettling|ʌnˈsetəlɪŋ
+degrade|dɪˈgreɪd
+tinker|ˈtɪŋkə
+unmanned|ʌnˈmænd
+abound|əˈbaʊnd
+evoke|ɪˈvəʊk
+flatter|ˈflætə
+gruesome|ˈgruːsəm
+limitless|ˈlɪmɪtləs
+midwife|ˈmɪdwaɪf
+reassurance|ˌriːəˈʃʊərəns
+unison|ˈjuːnɪsən
+concerto|kənˈtʃeətəʊ
+detriment|ˈdetrɪmənt
+dismal|ˈdɪzməl
+dismay|dɪˈsmeɪ
+paternal|pəˈtɜːnəl
+realist|ˈriəlɪst
+cessation|seˈseɪʃən
+commend|kəˈmend
+hedgehog|ˈhedʒˌhɒg
+sauna|ˈsɔːnə
+timid|ˈtɪmɪd
+conscientious|ˌkɒnʃɪˈenʃəs
+deceit|dɪˈsiːt
+firewall|ˈfaɪˌwɔːl
+nocturnal|nɒkˈtɜːnəl
+recount|rɪˈkaʊnt
+fanatic|fəˈnætɪk
+fragmentation|ˌfrægmənˈteɪʃən
+ingenuity|ˌɪndʒɪˈnjuːɪti
+itinerary|aɪˈtɪnərəri
+ploy|plɔɪ
+clutter|ˈklʌtə
+ferocious|fəˈrəʊʃəs
+kilometre|ˈkɪləˌmiːtə
+mingle|ˈmɪŋgəl
+panoramic|ˌpænəˈræmɪk
+bubbly|ˈbʌbli
+conformity|kənˈfɔːmɪti
+frosty|ˈfrɒsti
+individuality|ˌɪndɪˌvɪdjuːˈælɪti
+transatlantic|trænsətˈlæntɪk
+agreeable|əˈgriːəbəl
+prophetic|prɒˈfetɪk
+resonate|ˈrezəˌneɪt
+concur|kəŋˈkɜː
+respite|ˈrespaɪt
+wares|weəz
+divergence|daɪˈvɜːdʒəns
+grapefruit|ˈgreɪpˌfruːt
+rapport|ræˈpɔː
+rudimentary|ˌruːdɪˈmentəri
+screenwriter|ˈskriːnraɪtə
+anthropologist|ˌænθrəˈpɒləˌdʒɪst
+collaborator|kəˈlæbɔːˌreɪtə
+fatality|feɪˈtælɪti
+incision|ɪnˈsɪʒən
+tycoon|taɪˈkuːn
+formality|fɔːˈmælɪti
+unsustainable|ʌnsəˈsteɪnəbəl
+closeness|ˈkləʊsnəs
+contextual|kənˈtekstʃuːəl
+effortless|ˈefətləs
+sedentary|ˈsedəntəri
+stylistic|staɪˈlɪstɪk
+trampoline|ˈtræmpəˌliːn
+tranquil|ˈtræŋkwɪl
+cost-effective|ˈkɒst ɪˈfektɪv
+cynicism|ˈsɪnɪˌsɪzəm
+inexplicable|ˌɪnekˈsplɪkəbəl
+innovate|ˈɪnəˌveɪt
+quirk|kwɜːk
+scorn|skɔːn
+tantrum|ˈtæntrəm
+upheaval|ʌpˈhiːvəl
+amplification|ˌæmplɪfɪˈkeɪʃən
+exhilarating|egˈzɪlʌrətɪŋ
+neutralize|ˈnjuːtrəˌlaɪz
+relinquish|rɪˈlɪŋkwɪʃ
+sentient|ˈsenʃənt
+dispense|dɪˈspens
+occupant|ˈɒkjʊpənt
+refurbishment|rɪˈfɜːbɪʃmənt
+renown|rɪˈnaʊn
+shambles|ˈʃæmbəlz
+sprout|spraʊt
+acoustics|əˈkuːstɪks
+compulsion|kəmˈpʌlʃən
+conjure|ˈkʌndʒə
+fiend|fiːnd
+flicker|ˈflɪkə
+tangle|ˈtæŋgəl
+pleasurable|ˈpleʒərəbəl
+revere|rɪˈvɪə
+symptomatic|ˌsɪmptəˈmætɪk
+munch|mʌntʃ
+remedial|rɪˈmiːdiəl
+tact|tækt
+churn|tʃɜːn
+elitist|ɪˈliːtɪst
+shortlist|ˈʃɔːtlɪst
+antiquated|ˈæntɪˌkweɪtɪd
+mythological|ˌmɪθəˈlɒdʒɪkəl
+convoluted|ˌkɒnvəˈluːtɪd
+expedite|ˈekspəˌdaɪt
+impediment|ɪmˈpedɪmənt
+somber|ˈsɒmə
+instinctive|ɪnˈstɪŋktɪv
+poise|pɔɪz
+sanctity|ˈsæŋktɪti
+alienate|ˈeɪlɪəˌneɪt
+apprehensive|ˌæprɪˈhensɪv
+magnetism|ˈmægnɪˌtɪzəm
+stuffy|ˈstʌfi
+uniformity|ˌjuːnɪˈfɔːmɪti
+methodical|meˈθɒdɪkəl
+socialization|ˌsəʊʃəlaɪˈzeɪʃən
+tranquility|træŋˈkwɪlɪti
+dissection|daɪˈsekʃən
+hibernation|ˌhaɪbəˈneɪʃən
+placid|ˈplæsɪd
+unwavering|ʌnˈweɪvərɪŋ
+blister|ˈblɪstə
+commendation|ˌkɒmənˈdeɪʃən
+gusto|ˈgʌstəʊ
+overalls|ˌəʊvəˈrɔːlz
+succulent|ˈsʌkjʊlənt
+manicure|ˈmænɪˌkjʊə
+perceptive|pəˈseptɪv
+riveting|ˈrɪvɪtɪŋ
+sprawl|sprɔːl
+wayside|ˈweɪsaɪd
+daydream|ˈdeɪˌdriːm
+repertory|ˈrepətəri
+snooze|snuːz
+suitor|ˈsuːtə
+carpentry|ˈkɑːpəntri
+crumb|krʌm
+exuberant|egˈzjuːbərənt
+fanciful|ˈfænsifəl
+pounce|paʊns
+scathing|ˈskeɪðɪŋ
+chisel|ˈtʃɪzəl
+flattery|ˈflætəri
+restorative|rɪˈstɔːrəˌtɪv
+altruistic|ˌɔːltruːˈɪstɪk
+enterprising|ˈentəˌpraɪzɪŋ
+honk|hɒŋk
+inexcusable|ˌɪneksˈkjuːsəbəl
+monotonous|məˈnɒtənəs
+prohibitive|prəˈhɪbɪˌtɪv
+unplug|ʌnˈplʌg
+altruism|ˈɔːltruːˌɪzəm
+profess|prəˈfes
+brainwashing|ˈbreɪnwɒʃɪŋ
+devotee|ˌdevəˈtiː
+docile|ˈdəʊsaɪl
+macabre|məˈkɑːbrə
+tantamount|ˈtæntʌˌmaʊnt
+unoccupied|ʌˈnɒkjʊˌpaɪd
+congregate|ˈkɒŋgrɪˌgeɪt
+facilitation|fəˌsɪlɪˈteɪʃən
+impersonal|ɪmˈpɜːsənəl
+taut|tɔːt
+uneventful|ʌnɪˈventfəl
+confide|kənˈfaɪd
+dissect|daɪˈsekt
+homely|ˈhəʊmli
+lavatory|ˈlævətəri
+telltale|ˈtelteɪl
+connoisseur|ˌkɒnɪˈsɜː
+impervious|ɪmˈpɜːviəs
+detest|dɪˈtest
+enviable|ˈenvɪəbəl
+supple|ˈsʌpəl
+wry|raɪ
+claustrophobic|ˌklɒstrəˈfəʊbɪk
+desertion|dɪˈzɜːʃən
+plummet|ˈplʌmɪt
+verve|vɜːv
+billiards|ˈbɪlɪədz
+heighten|ˈhaɪtən
+implicate|ˈɪmplɪˌkeɪt
+reminisce|ˌremɪˈnɪs
+gush|gʌʃ
+pathos|ˈpeɪθɒs
+disillusionment|dɪsɪˈluːʒənmənt
+elaboration|ɪˌlæbəˈreɪʃən
+fissure|ˈfɪʃə
+cynic|ˈsɪnɪk
+extravagance|ekˈstrævəgəns
+salve|sælv
+buffoon|bəˈfuːn
+dramatist|ˈdræməˌtɪst
+grumble|ˈgrʌmbəl
+rediscover|ˌriːdɪˈskʌvə
+dislodge|dɪˈslɒdʒ
+exuberance|ɪgˈzjuːbərəns
+persecute|ˈpɜːsɪˌkjuːt
+showy|ˈʃəʊi
+elude|ɪˈluːd
+irate|aɪˈreɪt
+lethargic|leˈθɑːdʒɪk
+scoff|skɒf
+sketchbook|ˈsketʃbʊk
+oddity|ˈɒdɪti
+voracious|vɔːˈreɪʃəs
+mountaineer|ˌmaʊntɪˈnɪə
+scrutinize|ˈskruːtɪˌnaɪz
+sedate|sɪˈdeɪt
+credential|krɪˈdenʃəl
+impersonate|ɪmˈpɜːsəˌneɪt
+monotony|məˈnɒtəni
+prowl|praʊl
+seedling|ˈsiːdlɪŋ
+temperamental|ˌtemprəˈmentəl
+domestication|dəˌmestɪˈkeɪʃən
+engrossing|eŋˈgrəʊsɪŋ
+squander|ˈskwɒndə
+glean|gliːn
+rustle|ˈrʌsəl
+envisage|ɪnˈvɪzɪdʒ
+hibernate|ˈhaɪbəˌneɪt
+headstrong|ˈhedstrɒŋ
+lethargy|ˈleθədʒi
+personalize|ˈpɜːsənəˌlaɪz
+retrace|rɪˈtreɪs
+unconvincing|ʌŋkənˈvɪnsɪŋ
+undaunted|ʌnˈdɔːntɪd
+unmanageable|ʌnˈmænɪdʒəbəl
+zany|ˈzeɪni
+brainwash|ˈbreɪnwɒʃ
+darkroom|ˈdɑːkruːm
+aimless|ˈeɪmləs
+clench|klentʃ
+haggle|ˈhægəl
+minutiae|mɪˈnjuːʃɪˌiː
+nondescript|ˌnɒndɪˈskrɪpt
+repute|rɪˈpjuːt
+dutiful|ˈdjuːtifəl
+wrangle|ˈræŋgəl
+tactful|ˈtæktfəl
+naivety|nɑːˈiːvəti
+ceaseless|ˈsiːsləs
+inexhaustible|ˌɪnegˈzɔːstɪbəl
+refurbish|rɪˈfɜːbɪʃ
+claustrophobia|ˌklɒstrəˈfəʊbɪə
+gnaw|nɔː
+beguiling|bɪˈgaɪlɪŋ
+exhilaration|egˌzɪləˈreɪʃən
+plausibility|ˌplɔːzɪˈbɪlɪti
+tedium|ˈtiːdiəm
+uninspiring|ˌʌnɪnˈspaɪərɪŋ
+gape|geɪp
+untangle|ʌnˈtæŋgəl
+self-conscious|ˈself ˈkɒnʃəs
+glum|glʌm
+utensil|juːˈtensəl
+gruelling|ˈgruːəlɪŋ
+stiffen|ˈstɪfən
+somersault|ˈsʌməˌsɒlt
+bequeath|bɪˈkwiːθ
+clammy|ˈklæmi
+detestable|dɪˈtestəbəl
+neglectful|nɪˈglektfəl
+settee|seˈtiː
+thereby|ˌðeəˈbaɪ
+reenact|riːeˈnækt
+neutralization|ˌnjuːtrəlaɪˈzeɪʃən
+interject|ˌɪntəˈdʒekt
+remorseless|rɪˈmɔːsləs
+scornful|ˈskɔːnfəl
+ventilate|ˈventɪˌleɪt
+misplace|mɪˈspleɪs
+venerate|ˈvenəˌreɪt
+Wi-Fi|ˈwaɪfaɪ
+unsettle|ʌnˈsetəl
+unenviable|ˌʌˈnenvɪəbəl
+induct|ɪnˈdʌkt
+anticlimactic|ˌæntɪklaɪˈmæktɪk
+popularization|ˌpɒpjʊləraɪˈzeɪʃən
+naturalness|ˈnætʃərəlnəs
+insubordinate|ˌɪnsəˈbɔːdɪnət
+folktale|ˈfəʊkteɪl
+interjection|ˌɪntəˈdʒekʃən
+domesticate|dəˈmestɪˌkeɪt
+daunt|dɔːnt
+adjoin|əˈdʒɔɪn
+profoundly|prəˈfaʊndli
+reluctantly|rɪˈlʌktəntli
+engross|eŋˈgrəʊs
+enormously|ɪˈnɔːməsli
+fiercely|ˈfiəsli
+spontaneously|spɒnˈteɪniəsli
+subtly|ˈsʌtəˌlɪ
+instinctively|ɪnˈstɪŋktɪvli
+structurally|ˈstrʌktʃərəli
+acutely|əˈkjuːtli
+astray|ʌˈstreɪ
+appall|əˈpɔːl
+exhilarate|ɪgˈzɪləˌreɪt
+superficially|ˈsuːpəˈfɪʃəli
+pertain to|pəˈteɪn tuː
+amply|ˈæmpli
+conscientiously|ˌkɒnsɪˈenʃəsli
+persuasively|pəˈsweɪsɪvli
+corpus|ˈkɔːpəs
+practitioner|prækˈtɪʃnə
+physiological|ˌfɪzɪəˈlɒdʒɪkəl
+mediation|ˌmiːdɪˈeɪʃən
+procedural|prəˈsiːdʒərəl
+annex|ˈæˌneks
+locomotive|ˌləʊkəˈməʊtɪv
+utilization|ˌjuːtɪlaɪˈzeɪʃən
+choreography|ˌkɔːrɪˈɒgrəfi
+gravitational|ˌgrævɪˈteɪʃənəl
+homestead|ˈhəʊmsted
+myriad|ˈmɪrɪˌæd
+slab|slæb
+anthology|ænˈθɒlədʒi
+fabrication|ˌfæbrɪˈkeɪʃən
+hysterical|hɪˈsterɪkəl
+retrospective|ˌretrəʊˈspektɪv
+centralized|ˈsentrəˌlaɪzd
+vortex|ˈvɔːteks
+apostle|əˈpɒsəl
+stabilize|ˈsteɪbɪˌlaɪz
+nostalgic|nəˈstældʒɪk
+bogus|ˈbəʊgəs
+contractual|kənˈtræktʃʊəl
+lyrical|ˈlɪrɪkəl
+stringent|ˈstrɪndʒənt
+hitch|hɪtʃ
+solitude|ˈsɒlɪˌtjuːd
+turret|ˈtʌrɪt
+agile|ˈædʒaɪl
+constrained|kənˈstreɪnd
+emulate|ˈemjʊˌleɪt
+anonymity|ˌænəˈnɪmɪti
+melancholy|ˈmelənˌkəli
+meteorological|ˌmiːtɪˌɔːrəˈlɒdʒɪkəl
+pervasive|pəˈveɪsɪv
+punitive|ˈpjuːnɪˌtɪv
+hysteria|hɪˈstɪərɪə
+misdemeanor|ˌmɪsdɪˈmiːnə
+rhetorical|reˈtɒrɪkəl
+beneficiary|ˌbenɪˈfɪʃəri
+opaque|əʊˈpeɪk
+crippling|ˈkrɪplɪŋ
+conjecture|kənˈdʒektʃə
+moor|mɔː
+palate|ˈpælət
+pedestal|ˈpedɪstəl
+hindsight|ˈhaɪndsaɪt
+malice|ˈmælɪs
+additive|ˈædɪˌtɪv
+adept|əˈdept
+agility|æˈdʒɪlɪti
+deterrent|dɪˈterənt
+informant|ɪnˈfɔːmənt
+maverick|ˈmævərɪk
+uncanny|ʌŋˈkæni
+baroque|bəˈrɒk
+ethos|ˈiːˈθɒs
+treacherous|ˈtretʃərəs
+embodiment|emˈbɒdɪmənt
+clinch|klɪntʃ
+denote|dɪˈnəʊt
+perch|pɜːtʃ
+recourse|rɪˈkɔːs
+conduit|ˈkɒndjuːˌɪt
+diffuse|dɪˈfjuːz
+splinter|ˈsplɪntə
+parasitic|ˌpærəˈsɪtɪk
+angst|ˌæŋst
+dissemination|dɪˌsemɪˈneɪʃən
+hamper|ˈhæmpə
+knack|næk
+mercenary|ˈmɜːsənəri
+antidote|ˈæntɪˌdəʊt
+brood|bruːd
+extant|ekˈstænt
+impeccable|ɪmˈpekəbəl
+lament|ləˈment
+blight|blaɪt
+cinematography|ˌsɪnɪməˈtɒgrəfi
+denounce|dɪˈnaʊns
+euphoria|juːˈfɔːrɪə
+jargon|ˈdʒɑːgən
+meticulous|meˈtɪkjʊləs
+overlay|ˌəʊvəˈleɪ
+whirlwind|ˈwɜːlwɪnd
+armory|ˈɑːməri
+calamity|kəˈlæmɪti
+chronology|krəˈnɒlədʒi
+fruition|fruːˈɪʃən
+meteorology|ˌmiːtɪəˈrɒlədʒi
+eminence|ˈemɪnəns
+fallacy|ˈfæləsi
+hermit|ˈhɜːmɪt
+mercantile|ˈmɜːkænˌtaɪl
+philanthropic|fɪlʌnˈθrɒpɪk
+aptitude|ˈæptɪˌtjuːd
+assimilation|əˌsɪmɪˈleɪʃən
+imposition|ɪmpəˈzɪʃən
+indulgence|ɪnˈdʌldʒəns
+notoriety|ˌnəʊtɔːˈraɪətɪ
+ornate|ɔːˈneɪt
+perverse|pəˈvɜːs
+plume|pluːm
+provocation|ˌprɒvəˈkeɪʃən
+unravel|ʌnˈrævəl
+zoology|zuːˈɒlədʒi
+arduous|ˈɑːdjuːəs
+menacing|ˈmenɪsɪŋ
+mobilize|ˈməʊbɪˌlaɪz
+sulphur|ˈsʌlfə
+condone|kənˈdəʊn
+promenade|ˌprɒməˈnɑːd
+rapture|ˈræptʃə
+attrition|əˈtrɪʃən
+deteriorate|dɪˈtɪərɪəˌreɪt
+exalted|ɪgˈzɔːltɪd
+grievance|ˈgriːvəns
+rife|raɪf
+adhesion|ədˈhiːʒən
+avian|ˈeɪviən
+cordon|ˈkɔːdən
+dispersal|dɪˈspɜːsəl
+allotment|əˈlɒtmənt
+mediate|ˈmiːdɪˌeɪt
+modernism|ˈmɒdəˌnɪzəm
+proverbial|prəˈvɜːbiəl
+treachery|ˈtretʃəri
+burgeoning|ˈbɜːdʒənɪŋ
+hoist|hɔɪst
+mediocrity|ˌmiːdɪˈɒkrɪti
+philanthropist|fɪˈlænθrəˌpɪst
+snippet|ˈsnɪpɪt
+protester|prəˈtestə
+spire|ˈspaɪə
+subsistence|sʌbˈsɪstəns
+tenacity|teˈnæsɪti
+derelict|ˈderɪˌlɪkt
+gambit|ˈgæmbɪt
+monastic|məˈnæstɪk
+parable|ˈpærəbəl
+rebuke|rɪˈbjuːk
+anthropological|ˌænθrəpəˈlɒdʒɪkəl
+interlude|ˈɪntəˌluːd
+remit|ˈriːmɪt
+sceptical|ˈskeptɪkəl
+wayward|ˈweɪwəd
+cocoon|kəˈkuːn
+huddle|ˈhʌdəl
+nascent|ˈneɪsənt
+venomous|ˈvenəməs
+allegory|ˈælɪgəri
+banish|ˈbænɪʃ
+callous|ˈkæləs
+testimonial|ˌtestɪˈməʊniəl
+brim|brɪm
+dribble|ˈdrɪbəl
+egalitarian|ɪˌgælɪˈteəriən
+palatable|ˈpælətəbəl
+solicit|səˈlɪsɪt
+succumb|səˈkʌm
+assimilate|əˈsɪmɪˌleɪt
+counterproductive|ˌkaʊntəprəˈdʌktɪv
+materialism|məˈtɪərɪəˌlɪzəm
+meager|ˈmiːgə
+parochial|pəˈrəʊkiəl
+belligerent|bɪˈlɪdʒərənt
+depraved|dɪˈpreɪvd
+ebb|eb
+emulation|ˌemjʊˈleɪʃən
+forfeiture|ˈfɔːfɪtʃə
+magnate|ˈmægneɪt
+tenacious|teˈneɪʃəs
+confrontational|kɒnfrənˈteɪʃənəl
+contagion|kənˈteɪdʒən
+curate|ˈkjʊəreɪt
+deviant|ˈdiːviənt
+insular|ˈɪnsjuːlə
+jarring|ˈdʒɑːrɪŋ
+mariner|ˈmærɪnə
+methodological|ˌmeθədəˈlɒdʒɪkəl
+resounding|rɪˈzaʊndɪŋ
+scavenger|ˈskævɪndʒə
+apprehend|ˌæprɪˈhend
+axiom|ˈæksiəm
+infallible|ɪnˈfælɪbəl
+detract|dɪˈtrækt
+hindrance|ˈhɪndrəns
+reissue|riːˈɪʃuː
+veritable|ˈverɪtəbəl
+abject|ˈæbdʒekt
+austere|ɒˈstɪə
+consignment|kənˈsaɪnmənt
+infernal|ɪnˈfɜːnəl
+mystique|mɪˈstiːk
+superfluous|suːˈpɜːfluːəs
+arcane|ɑːˈkeɪn
+behest|bɪˈhest
+extracurricular|ˌekstrəkəˈrɪkjʊlə
+materialistic|məˈtɪərɪəˈlɪstɪk
+materialize|məˈtɪərɪəˌlaɪz
+preside|prɪˈsaɪd
+swivel|ˈswɪvəl
+aberration|ˌæbəˈreɪʃən
+athleticism|æθˈletɪˌsɪzəm
+habitation|ˌhæbɪˈteɪʃən
+shimmer|ˈʃɪmə
+abhorrent|əbˈhɒrənt
+elated|ɪˈleɪtɪd
+facsimile|fækˈsɪmɪˌlɪ
+posterity|pɒˈsterɪti
+antithesis|ænˈtɪθəˌsɪs
+archetype|ˈɑːkɪˌtaɪp
+coax|kəʊks
+cull|kʌl
+spurious|ˈspjʊəriəs
+vermin|ˈvɜːmɪn
+amorphous|əˈmɔːfəs
+topple|ˈtɒpəl
+allusion|əˈluːʒən
+connotation|ˌkɒnəˈteɪʃən
+idiosyncratic|ˌɪdɪˌɒsɪŋˈkrætɪk
+plumage|ˈpluːmɪdʒ
+reproach|rɪˈprəʊtʃ
+colloquial|kəˈləʊkwiəl
+edifice|ˈedɪfɪs
+midwifery|ˈmɪdwɪfəri
+milieu|ˈmiːljɜː
+painstaking|ˈpeɪnsteɪkɪŋ
+patchy|ˈpætʃi
+resuscitation|rɪˌsʌsɪˈteɪʃən
+subsidize|ˈsʌbsɪˌdaɪz
+trifle|ˈtraɪfəl
+vindication|ˌvɪndɪˈkeɪʃən
+euphemism|ˈjuːfəˌmɪzəm
+minefield|ˈmaɪnfiːld
+recluse|rɪˈkluːs
+stipulation|ˌstɪpjʊˈleɪʃən
+enquire|ɪnˈkwaɪə
+opulent|ˈɒpjʊlənt
+ferocity|fəˈrɒsɪti
+innuendo|ɪnnjuːˈendəʊ
+interrogate|ɪnˈterəˌgeɪt
+magpie|ˈmægpaɪ
+recitation|rɪsɪˈteɪʃən
+stratosphere|ˈstrætəsˌfɪə
+torrential|təˈrenʃəl
+virtuoso|ˌvɜːtjuːˈəʊsəʊ
+divination|dɪvɪˈneɪʃən
+exorcism|ˈeksəˌsɪzəm
+fabled|ˈfeɪbəld
+fabricate|ˈfæbrɪˌkeɪt
+fluctuation|ˌflʌktʃuːˈeɪʃən
+archetypal|ˌɑːkɪˈtaɪpəl
+attuned|əˈtjuːnd
+disparaging|dɪˈspærɪdʒɪŋ
+hapless|ˈhæpləs
+locomotion|ˌləʊkəˈməʊʃən
+paradoxical|ˌpærəˈdɒksɪkəl
+sandwiched|ˈsændwɪtʃt
+gravitate|ˈgrævɪˌteɪt
+preoccupation|prɪˌɒkjʊˈpeɪʃən
+allegorical|ˌælɪˈgɒrɪkəl
+depravity|dɪˈprævɪti
+indignant|ɪnˈdɪgnənt
+precocious|prɪˈkəʊʃəs
+brevity|ˈbrevɪti
+euphoric|juːˈfɒrɪk
+romp|rɒmp
+spontaneity|ˌspɒntəˈneɪɪti
+unnerving|ʌnˈnɜːvɪŋ
+lyricist|ˈlɪrɪˌsɪst
+menial|ˈmiːniəl
+opacity|ɒˈpæsɪti
+quiver|ˈkwɪvə
+commensurate|kəˈmensərət
+forlorn|ˈfɔːlɔːn
+seedy|ˈsiːdi
+wane|weɪn
+contraption|kənˈtræpʃən
+malleable|ˈmæləbəl
+consternation|kɒnstəˈneɪʃən
+dampen|ˈdæmpən
+bereft|bɪˈreft
+derision|dɪˈrɪʒən
+squint|skwɪnt
+topographical|ˌtɒpəˈgræfɪkəl
+wallow|ˈwɒləʊ
+allot|əˈlɒt
+blurb|blɜːb
+preeminent|priːˈemɪnənt
+vandal|ˈvændəl
+etch|etʃ
+maggot|ˈmægət
+patronizing|ˈpætrəˌnaɪzɪŋ
+squirm|skwɜːm
+surrealism|səˈriəlɪzəm
+babble|ˈbæbəl
+haphazard|hæpˈhæzəd
+prescriptive|prɪˈskrɪptɪv
+stipulate|ˈstɪpjʊˌleɪt
+banishment|ˈbænɪʃmənt
+conciliatory|kənˈsɪlɪətəri
+irrevocable|ɪrɪˈvɒkəbəl
+mottled|ˈmɒtəld
+reclusive|rɪˈkluːsɪv
+repose|rɪˈpəʊz
+surrealist|səˈriəlɪst
+conciliation|kənˌsɪlɪˈeɪʃən
+nonchalant|ˈnɒnʃələnt
+crony|ˈkrəʊni
+lurid|ˈlʊərɪd
+recuperate|rɪˈkjuːpəˌreɪt
+patronize|ˈpætrəˌnaɪz
+cogent|ˈkəʊdʒənt
+primeval|praɪˈmiːvəl
+revulsion|rɪˈvʌlʃən
+unsurpassed|ʌnsəˈpæst
+wistful|ˈwɪstfəl
+allude|əˈluːd
+elation|ɪˈleɪʃən
+incongruous|ɪnˈkɒŋgrʊəs
+maelstrom|ˈmeɪlstrɒm
+opulence|ˈɒpjʊləns
+requisition|ˌrekwɪˈsɪʃən
+thicket|ˈθɪkɪt
+frolic|ˈfrɒlɪk
+haughty|ˈhɔːti
+prostrate|ˈprɒstreɪt
+rickety|ˈrɪkɪti
+enrol|enˈrəʊl
+unadulterated|ʌnʌˈdʌltəˌreɪtɪd
+breadwinner|ˈbredwɪnə
+farcical|ˈfɑːsɪkəl
+unobtrusive|ʌnɒbˈtruːsɪv
+abhor|əbˈhɔː
+aghast|əˈgæst
+contemptuous|kənˈtemptʃuːəs
+recuperation|rɪˌkjuːpəˈreɪʃən
+engender|enˈdʒendə
+stoicism|ˈstəʊɪˌsɪzəm
+remittance|rɪˈmɪtəns
+resuscitate|rɪˈsʌsɪˌteɪt
+smattering|ˈsmætərɪŋ
+antithetical|ˌæntɪˈθetɪkəl
+denunciation|dɪˌnʌnsɪˈeɪʃən
+indiscretion|ˌɪndɪˈskreʃən
+magnanimous|mægˈnænɪməs
+laud|lɔːd
+remorseful|rɪˈmɔːsfəl
+virtuosity|ˌvɜːtjuːˈɒsɪti
+sidestep|ˈsaɪdstep
+artifice|ˈɑːtɪfɪs
+disparage|dɪˈspærɪdʒ
+drudgery|ˈdrʌdʒri
+feign|feɪn
+melodious|meˈləʊdiəs
+inexorable|ɪˈneksərəbəl
+moribund|ˈmɔːrɪˌbʌnd
+concurrence|kəŋˈkʌrəns
+hermetic|hɜːˈmetɪk
+inscrutable|ɪnˈskruːtəbəl
+puritanical|ˌpjʊərɪˈtænɪkəl
+anarchic|æˈnɑːkɪk
+dissension|dɪˈsenʃən
+outmoded|aʊtˈməʊdɪd
+subsist|sʌbˈsɪst
+axiomatic|ˌæksɪəˈmætɪk
+colloquium|kəˈləʊkwiəm
+impresario|ˌɪmprɪˈsɑːrɪˌəʊ
+incipient|ɪnˈsɪpiənt
+vindicate|ˈvɪndɪˌkeɪt
+blubber|ˈblʌbə
+inducement|ɪnˈdjuːsmənt
+slither|ˈslɪðə
+snobbery|ˈsnɒbəri
+sterility|steˈrɪlɪti
+exude|ɪgˈzjuːd
+improvisational|ˌɪmprəvaɪˈzeɪʃənəl
+predilection|ˌpriːdɪˈlekʃən
+astringent|ʌˈstrɪndʒənt
+liaise|liːˈeɪz
+zoologist|zuːˈɒləˌdʒɪst
+hypothesize|haɪˈpɒθəˌsaɪz
+ostensible|ɒˈstensɪbəl
+imperceptible|ɪmpəˈseptɪbəl
+protrude|prəˈtruːd
+unfeasible|ʌnˈfiːzɪbəl
+ordain|ɔːˈdeɪn
+protrusion|prəˈtruːʒən
+adornment|əˈdɔːnmənt
+distill|dɪˈstɪl
+ponderous|ˈpɒndərəs
+relegate|ˈrelɪˌgeɪt
+vestigial|ˈvestɪdʒəl
+consign|kənˈsaɪn
+idiomatic|ˌɪdɪəˈmætɪk
+impressionistic|ɪmˈpreʃəˈnɪstɪk
+happenstance|ˈhapənstans
+calamitous|kəˈlæmɪtəs
+ecotourism|ˈiːkəʊˌtʊərɪzəm
+singe|sɪndʒ
+reverberation|rɪˌvɜːbəˈreɪʃən
+rapturous|ˈræptʃərəs
+truism|ˈtruːɪzəm
+wheeze|wiːz
+lamentation|lʌmənˈteɪʃən
+mangle|ˈmæŋgəl
+loiter|ˈlɔɪtə
+declination|dɪklɪˈneɪʃən
+laryngitis|ˌlærɪnˈdʒaɪtɪs
+taciturn|ˈtæsɪˌtɜːn
+besiege|bɪˈsiːdʒ
+derisive|dɪˈraɪsɪv
+disdainful|dɪsˈdeɪnfəl
+interrogative|ɪnˈterəgəˌtɪv
+ardor|ˈɑːdə
+ignominious|ˌɪgnəˈmɪniəs
+timidity|tɪˈmɪdɪti
+leaven|ˈlevən
+neophyte|ˈniːəʊˌfaɪt
+affectation|ʌfɪkˈteɪʃən
+histrionic|ˌhɪstrɪˈɒnɪk
+reverberate|rɪˈvɜːbəˌreɪt
+rumination|ˌruːmɪˈneɪʃən
+surreptitious|sərɪpˈtɪʃəs
+resound|rɪˈzaʊnd
+circumnavigate|ˌsɜːkəmˈnævɪˌgeɪt
+indolent|ˈɪndələnt
+mutinous|ˈmjuːtɪnəs
+ingratiate|ɪŋˈgreɪʃɪˌeɪt
+magnanimity|ˌmægnəˈnɪmɪti
+brandish|ˈbrændɪʃ
+capacious|kəˈpeɪʃəs
+incongruity|ɪŋkɒŋˈgruːɪti
+decentralize|dɪˈsentrəˌlaɪz
+vandalize|ˈvændəˌlaɪz
+contrive|kənˈtraɪv
+ruminate|ˈruːmɪˌneɪt
+presupposition|ˌpriːsəpəˈzɪʃən
+unsuspected|ʌnsəˈspektɪd
+demystify|ˌdiːˈmɪstɪˌfaɪ
+totter|ˈtɒtə
+mesmeric|meˈsmerɪk
+belligerence|bɪˈlɪdʒərəns
+laudatory|ˈlɔːdətəri
+preconception|ˌpriːkənˈsepʃən
+presuppose|ˌpriːsəˈpəʊz
+antediluvian|ˌæntɪdɪˈluːviən
+indolence|ˈɪndələns
+teem|tiːm
+inchoate|ɪnˈkəʊət
+euphemistic|ˌjuːfɪˈmɪstɪk
+unexceptional|ˌʌnekˈsepʃənəl
+economize|ɪˈkɒnəˌmaɪz
+revile|rɪˈvaɪl
+connote|kəˈnəʊt
+edify|ˈedɪˌfaɪ
+idiosyncrasy|ˈɪdɪˌɒsɪŋkrəsi
+enthuse|enˈθjuːs
+ingenuous|ɪnˈdʒenjuːəs
+unnerve|ʌnˈnɜːv
+deaden|ˈdedən
+denotation|dɪnəʊˈteɪʃən
+interweave|ɪntəˈwiːv
+materialization|məˌtɪəriəlaɪˈzeɪʃən
+qualm|kwɑːm
+deprecate|ˈdeprɪˌkeɪt
+proscribe|prəˈskraɪb
+tetchy|ˈtetʃi
+remonstrance|ˈremɒnstrəns
+remonstrate|ˈremənˌstreɪt
+retrospection|ˌretrəʊˈspekʃən
+notoriously|nəʊˈtɔːriəsli
+tantalize|ˈtæntəˌlaɪz
+all-encompassing|ˈɔːl eŋˈkʌmpəsɪŋ
+confabulation|kənˌfæbjʊˈleɪʃən
+munificence|mjuːˈnɪfɪsəns
+ostensibly|ɒˈstensɪbli
+lassitude|ˈlæsɪˌtjuːd
+encumber|eŋˈkʌmbə
+adulterate|əˈdʌltəˌreɪt
+intersperse|ˌɪntəˈspɜːs
+voracity|vɔːˈræsɪti
+ruminative|ˈruːmɪnəˌtɪv
+hitherto|ˌhɪðəˈtuː
+verbatim|vɜːˈbeɪtɪm
+intrinsically|ɪnˈtrɪnsɪkli
+suffuse|səˈfjuːz
+bona fide|ˈbəʊnə ˈfaɪd
+mull over|ˈmʌl ˈəʊvə
+paradoxically|ˌpærəˈdɒksɪkli
+maliciously|məˈlɪʃəsli
+eke out|ˈiːk ˈaʊt
+dubiously|ˈdjuːbiəsli
+stultify|ˈstʌltɪˌfaɪ`;
+  const LO44 = new Set(`game|music|party|program|father|design|blue|card|album|radio|computer|hotel|band|camera|coffee|bus|animal|television|file|email|shopping|truck|cream|dollar|cheese|pink|guitar|pizza|butter|tennis|many|piano|jet|opera|lonely|poster|taxi|salad|soup|sandwich|eleven|cafe|banana|tomato|ribbon|sofa|yogurt|waitress|ice cream|ours|each other|state|couple|online|situation|website|double|agency|fashion|software|attitude|golf|battery|campus|plastic|inch|tape|belt|diamond|rugby|medal|terrorist|exam|menu|garage|lemon|meter|oven|fork|camping|steak|curry|chess|printer|pasta|wheelchair|bra|skating|superstar|quiz|balcony|disco|sweater|jelly|gram|cereal|cola|folder|violin|petrol|sunglasses|spaghetti|video game|shampoo|board game|forward|cafeteria|lemonade|flea|handbag|fast food|melon|headphone|badminton|kilometer|napkin|tablespoon|basically|escalator|bus station|kilogram|chimpanzee|digital camera|classical music|olive oil|league|network|channel|blog|stress|session|giant|wing|info|mile|tank|tournament|origin|motor|virus|insane|cure|pound|railroad|documentary|terminal|filter|logo|pump|clip|worn|jealous|terrorism|graphic|graphics|stressed|bacon|accent|plug|visa|ink|penny|graph|tent|diving|disk|spelling|puzzle|alcoholic|curtain|blogger|tornado|goalkeeper|daisy|gallon|gown|tile|sticker|capsule|fax|safari|gorilla|columnist|cushion|pineapple|trumpet|flute|broccoli|raspberry|webcam|gravy|hostel|jogging|golfer|aspirin|bandage|canteen|handball|surely|sandal|forth|aerobics|hairdryer|socially|social networking|ice skating|frying pan|version|campaign|stock|profile|marketing|programme|panel|cable|concrete|label|elite|creek|programming|lyrics|genius|feedback|database|mask|timing|copper|tunnel|recipe|backup|laser|radar|cherry|lap|lens|trophy|casino|lesbian|podcast|immune|inflation|missile|chancellor|helicopter|skilled|booth|hurricane|olive|toll|trainer|viral|hint|reed|smartphone|bolt|recreation|lobby|algorithm|aluminum|pad|vitamin|drone|vaccine|spark|berry|canvas|ballet|spouse|scam|mentor|revival|browser|cocktail|zip|roommate|penguin|whiskey|seminar|dilemma|rug|thrill|bikini|bumper|pint|malaria|nightclub|pedal|donkey|linen|pudding|scooter|mango|programmer|salsa|bartender|kangaroo|barley|stew|karaoke|repertoire|ballad|ozone|stylist|pickle|thinker|hard drive|guerrilla|ammonia|pancake|bestseller|pajamas|spreadsheet|teaspoon|cello|orchestral|tabloid|cardigan|skateboard|transistor|tulip|tremor|penicillin|X-ray|sonnet|workman|leek|rush hour|apostrophe|cellist|hyphen|neurosis|pillowcase|semicolon|junk food|jealously|debut|scenario|metre|aluminium|calorie|adrenaline|tsunami|canoe|litre|blockbuster|bouquet|buzzer|panorama|otter|radiator|sauna|kilometre|flask|trampoline|elitist|manicure|sketchbook|ironic|vicinity|curator|bogus|hysteria|ornate|modernism`.split('|'));
+  let ex44 = null, df44 = null, fx44 = null, ip44 = null;
+  const lines44 = t => new Map(t.split('\n').map(l => { const i = l.indexOf('|'); return [l.slice(0,i),l.slice(i+1)]; }));
+  const sent44 = w => { if (!ex44) { ex44 = new Map(); const E = EX44.split('\n'); let k = 0; levels43().forEach(L => L.forEach(x => ex44.set(x,E[k++] || ''))); } return ex44.get(w) || ''; };
+  const plain44 = w => sent44(w).replace(/\*/g,'');
+  const ipaOf44 = w => { const p = ipa26(w); if (p) return p[0]; ip44 ||= lines44(IP44); return ip44.get(w) || ''; };
+  const PO44 = { consequently:'adv', foster:'v', compelling:'adj', viable:'adj', catalyst:'n', coherent:'adj', lucrative:'adj', eloquent:'adj', proponent:'n', conversely:'adv', inherent:'adj', unprecedented:'adj', marginal:'adj', undermine:'v', plausible:'adj', detrimental:'adj', alleviate:'v', negligible:'adj', impede:'v', diverge:'v', proliferate:'v', predominantly:'adv', notwithstanding:'prep', diminish:'v', deficient:'adj', disseminate:'v' };
+  const means43 = w => { // the main meaning first
+    const k = w.toLowerCase(), d0 = () => (df44 ||= lines44(DF44)).get(w) || '', f = (fx44 ||= lines44(FX44)).get(w);
+    if (f) { const [m,d] = f.split('|'), i = m.indexOf(' '); return [{p:m.slice(0,i),k:m.slice(i+1),d}]; }
+    if (FIX43[k]) return FIX43[k].split('|').map((x,i) => ({p:x.slice(0,x.indexOf(' ')),k:x.slice(x.indexOf(' ')+1),d:i ? '' : d0()}));
+    return (koAll30().get(k) || []).filter(x => x.k).map((x,i) => i ? x : {...x,p:x.p || PO44[w] || "",d:d0() || x.d});
+  };
   const short43 = w => means43(w).slice(0,2).map(x => x.k).join(' / ');
   const put43 = (w,b,gap) => { ST.wd43[w] = pack43(b,dayNo43()+(gap ?? GAP43[b]),Math.floor((Date.now()-DAY0)/6e4)); };
   const get43 = w => read43(ST.wd43[w]);
   const due43 = () => { const t = dayNo43(); return Object.keys(ST.wd43).filter(w => level43(w) !== undefined && get43(w).b < 7 && get43(w).due <= t).sort((x,y) => get43(x).due - get43(y).due); };
   const done43 = i => levels43()[i].filter(w => ST.wd43[w]).length;
-  const start43 = () => ST.wdLv === '' ? -1 : +ST.wdLv;
+  /* Which words come next. ST.wdSel: chosen levels, such as '234'. Empty means an account from SAFE43, which kept only the first level (wdLv).
+     ST.wdOrd: 0 in order (level, then common words first), 1 shuffled, 2 alphabetical. ST.wdMy: the level found by the test. */
+  const sel44 = () => /^[0-5]+$/.test(ST.wdSel || '') ? [...new Set(ST.wdSel)].sort().map(Number) : ST.wdLv === '' ? [] : [0,1,2,3,4,5].slice(+ST.wdLv);
+  const setSel44 = L => { const s = [...new Set(L)].filter(x => x >= 0 && x < 6).sort(); if (!s.length) return; ST.wdSel = s.join(''); ST.wdLv = String(s[0]); };
+  const selName44 = () => { const s = sel44(); return s.length === 6 ? 'A1부터 C2까지 전체' : s.length > 1 && s[s.length-1]-s[0] === s.length-1 ? `${CEFR_LEVELS[s[0]]}부터 ${CEFR_LEVELS[s[s.length-1]]}까지` : s.map(i => CEFR_LEVELS[i]).join(', '); };
+  const hash44 = t => { let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i),16777619); h ^= h >>> 15; h = Math.imul(h,2246822519); h ^= h >>> 13; return h >>> 0; };
+  const start43 = () => sel44()[0] ?? -1;
   const newDone43 = () => ST.wdNew && ST.wdNew.d === todayStr() ? ST.wdNew.n : 0;
-  function next43(n) { // new words, from the chosen level upwards
-    const out = [];
-    for (let i = Math.max(0,start43()); i < 6 && out.length < n; i++) for (const w of levels43()[i]) { if (out.length >= n) break; if (!ST.wd43[w] && !ST.awlOk[w]) out.push(w); }
-    return out;
+  const goal44 = () => ST.awlGoal || 15, left44 = () => Math.max(0,goal44()-newDone43());
+  function next43(n, skip) { // new words from the chosen levels
+    const open = w => !ST.wd43[w] && !ST.awlOk[w] && !skip?.has(w), L = sel44().map(i => levels43()[i]);
+    if (ST.wdOrd !== '1' && ST.wdOrd !== '2') { const out = []; for (const l of L) for (const w of l) { if (out.length >= n) return out; if (open(w)) out.push(w); } return out; }
+    const all = L.flat().filter(open);
+    if (ST.wdOrd === '2') return all.sort((a,b) => a.toLowerCase() < b.toLowerCase() ? -1 : 1).slice(0,n);
+    const seed = todayStr(); return all.map(w => [hash44(seed+w),w]).sort((a,b) => a[0]-b[0]).slice(0,n).map(x => x[1]);
   }
-  let w43 = null, wq43 = null, wt43 = null, wl43 = { lv:0, f:'all', p:0 }, w43Tab = 'today';
+  let w43 = null, wq43 = null, wt43 = null, wl43 = { lv:0, f:'all', p:0 }, w43Tab = 'today', set44 = false;
   const counted43 = () => { const td = todayStr(); if (!ST.awlToday || ST.awlToday.d !== td) ST.awlToday = { d:td, n:0 }; ST.awlToday.n++; markDaily('q1'); };
   function begin43(extra) {
-    const rev = extra ? [] : due43().slice(0,60), n = extra || Math.max(0,(ST.awlGoal || 15) - newDone43());
-    w43 = { q:[...rev.map(w => ({w})),...next43(n).map(w => ({w,nw:1}))], i:0, open:false, seen:{}, r:[0,0,0], rev:rev.length };
+    const rev = extra ? [] : due43().slice(0,100), n = extra || left44(), r = ST.wdOrd === '1' ? shuffle(rev) : rev;
+    w43 = { q:[...r.map(w => ({w})),...next43(n).map(w => ({w,nw:1}))], i:0, open:false, seen:{}, paid:{}, r:[0,0,0,0], undo:[] };
     w43.total = w43.q.length;
   }
-  function rate43(v) { // 0 don't know, 1 not sure, 2 know, 3 knew it before
-    const x = w43.q[w43.i], o = get43(x.w), first = !(x.w in w43.seen);
-    if (v === 3) put43(x.w,7);
-    else if (v === 2) put43(x.w, first && o ? Math.min(6,(o.b || 0)+1) : 1);
-    else if (v === 1) put43(x.w, Math.max(1,o?.b || 1), Math.max(1,Math.floor(GAP43[Math.max(1,o?.b || 1)]/2)));
-    else put43(x.w,0);
+  /* Days until the word comes back, for the four buttons. 0 means later in this session.
+     A new or forgotten word: 0, 0, 1, 4. After that the last gap grows: hard x1.2, good x2.3, easy x3.2. A word answered late has earned part of the extra days. */
+  const dayAt44 = t => { const d = new Date(DAY0+t*6e4); return Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-DAY0)/864e5); };
+  const box44 = g => g < 1 ? 0 : g < 3 ? 1 : g < 7 ? 2 : g < 14 ? 3 : g < 30 ? 4 : g < 60 ? 5 : 6;
+  function gaps44(x) {
+    const o = get43(x.w); if (!o || o.b === 0 || o.b === 7 || x.again) return [0,0,1,x.nw && !x.again ? 4 : 3];
+    const iv = Math.max(1,o.due-dayAt44(o.t)), late = Math.max(0,dayNo43()-o.due), cap = n => Math.min(365,Math.round(n));
+    const hard = cap(Math.max(1,iv*1.2)); let good = iv === 1 && !late ? 3 : cap((iv+late/2)*2.3);
+    if (good >= 7) good = cap(good+(hash44(x.w)%3-1)*Math.max(1,Math.round(good*.05))); // words learned together do not all return on one day
+    good = Math.max(hard+1,good); return [0,hard,Math.min(365,good),Math.min(400,Math.max(good+1,cap((iv+late)*3.2)))];
+  }
+  const gapName44 = (g, v) => g < 1 ? v ? '조금 뒤' : '바로 다시' : g < 30 ? g+'일 뒤' : g < 365 ? Math.round(g/30)+'개월 뒤' : '1년 뒤';
+  function rate43(v) { // 0 again, 1 hard, 2 good, 3 easy, 4 knew it before
+    const x = w43.q[w43.i], g = v === 4 ? 0 : gaps44(x)[v], first = !(x.w in w43.seen);
+    w43.undo.push({ i:w43.i, q:w43.q.slice(), seen:{...w43.seen}, r:w43.r.slice(), w:x.w, was:ST.wd43[x.w], nw:ST.wdNew && {...ST.wdNew} }); if (w43.undo.length > 30) w43.undo.shift();
+    if (v === 4) put43(x.w,7); else put43(x.w,box44(g),g);
     if (first) {
-      w43.seen[x.w] = v; w43.r[Math.min(v,2)]++; counted43();
-      if (x.nw) ST.wdNew = { d:todayStr(), n:newDone43()+(v === 3 ? 0 : 1) };
-      if (x.nw && v === 3 && !w43.more) { const have = new Set(w43.q.map(y => y.w)), w = next43(w43.q.length+1).find(y => !have.has(y)); if (w) w43.q.push({w,nw:1}); } // a known word does not use up today's new words
+      w43.seen[x.w] = v; w43.r[Math.min(v,3)]++; if (!w43.paid[x.w]) { w43.paid[x.w] = 1; counted43(); }
+      if (x.nw) ST.wdNew = { d:todayStr(), n:newDone43()+(v === 4 ? 0 : 1) };
+      if (x.nw && v === 4) { const w = next43(1,new Set(w43.q.map(y => y.w)))[0]; if (w) w43.q.push({w,nw:1}); } // a known word does not use up today's new words
     }
-    if (v === 0) w43.q.splice(Math.min(w43.i+5,w43.q.length),0,{w:x.w,again:1});
+    if (v < 2 && g < 1) w43.q.splice(Math.min(w43.i+(v ? 9 : 4),w43.q.length),0,{w:x.w,again:1});
     w43.i++; w43.open = false; saveSt();
+  }
+  function undo44() {
+    const u = w43?.undo.pop(); if (!u) return false;
+    Object.assign(w43,{ i:u.i, q:u.q, seen:u.seen, r:u.r, open:true });
+    if (u.was) ST.wd43[u.w] = u.was; else delete ST.wd43[u.w];
+    if (u.nw) ST.wdNew = u.nw; saveSt(); return true;
+  }
+  const say44 = w => { if (!window.speechSynthesis) { window.toast?.('이 브라우저에서는 소리를 낼 수 없어요. 크롬이나 사파리에서 열어 주세요.'); return; } speakUK(w,.9); };
+  const auto44 = () => { const x = w43?.q[w43.i]; if (x && !w43.open && ST.wdSnd !== '0' && window.speechSynthesis) speakUK(x.w,.9,false,true); };
+  /* What the reminder needs. due[i]: words waiting on day i from today, nw: new words left today, more: whether any new word is left. */
+  function wordPlan() {
+    const on = sel44().length > 0, t = dayNo43(), due = Array(30).fill(0), n = Object.keys(ST.wd43);
+    if (!on && !n.length) return { on:false, due, nw:0, more:false };
+    for (const w of n) { const o = get43(w); if (o.b === 7 || level43(w) === undefined) continue; const k = Math.max(0,o.due-t); if (k < 30) due[k]++; }
+    for (let i = 1; i < 30; i++) due[i] += due[i-1];
+    const more = on && next43(1).length > 0; return { on:true, due, nw:more ? left44() : 0, more };
   }
   // Wrong choices: the same kind of word, near in level, with no shared Korean or English meaning.
   function wrong43(w, n = 3) {
@@ -67578,45 +81264,82 @@ zoologist|n 동물학자`;
     const all = Object.keys(ST.wd43).filter(w => level43(w) !== undefined && get43(w).b < 7), L = shuffle(all).sort((x,y) => get43(x).b - get43(y).b).slice(0,30);
     wq43 = { qs:shuffle(L).slice(0,10).map((w,i) => ask43(w, i % 3 === 2 && !window.speechSynthesis ? 0 : i % 3)), i:0, ok:0, bad:[] };
   }
-  // Level check: five words a level, from A1 up. It stops at the first level with fewer than four right.
-  function test43() { wt43 = { lv:0, k:0, ok:0, res:[], q:null }; step43(); }
-  function step43() { const L = levels43()[wt43.lv], used = wt43.used = wt43.used || new Set(); let w; do w = _p(L); while (used.has(w) || !means43(w).length || /[ A-Z]/.test(w)); used.add(w); wt43.q = ask43(w,0); }
+  /* Level test. Each word has a difficulty from 0 (easiest A1) to 6 (rarest C2): its level plus its place inside the level.
+     After every answer the estimate moves, and the next word is taken from near that estimate, so the questions are different each time.
+     Words from the last tests and loanwords are left out. p44: chance of a right answer, with a little room for lucky guesses. */
+  const T44 = 30, TH44 = Array.from({length:65},(_,i) => -1+i*.125), know44 = (th,d) => 1/(1+Math.exp(-1.5*(th-d))), p44 = (th,d) => .1+.88*know44(th,d);
+  const est44 = t => { const s = t.post.reduce((a,b) => a+b,0), m = t.post.reduce((a,p,i) => a+p*TH44[i],0)/s, v = t.post.reduce((a,p,i) => a+p*(TH44[i]-m)**2,0)/s; return [m,Math.sqrt(v)]; };
+  function test43() { wt43 = { k:0, post:TH44.map(x => Math.exp(-((x-2.4)**2)/9)), used:new Set((ST.wdUsed || '').split('|')), n:[0,0,0,0,0,0], ok:[0,0,0,0,0,0], bad:[], q:null }; step43(); }
+  function step43() {
+    const t = wt43, aim = t.k < 6 ? [1.5,.5,2.5,3.5,4.5,5.4][t.k] : est44(t)[0]+(Math.random()*1.8-.9), d = Math.max(.05,Math.min(5.95,aim)), lv = Math.min(5,Math.floor(d)), L = levels43()[lv];
+    const fits = w => !t.used.has(w) && !LO44.has(w) && !/[ A-Z.-]/.test(w) && means43(w).length;
+    for (let r = .04; r < 3; r *= 1.8) {
+      const a = Math.max(0,Math.floor((d-lv-r)*L.length)), S = shuffle(L.slice(a,Math.max(a+1,Math.ceil((d-lv+r)*L.length))).filter(fits));
+      for (const w of S) { const q = ask43(w,0); if (q.opts.length === 4 && new Set(q.opts).size === 4) { t.used.add(w); t.q = q; t.lv = lv; t.d = lv+L.indexOf(w)/L.length; return; } }
+    }
+    t.used.clear(); step43();
+  }
   function answer43(right) {
-    const t = wt43; if (right) t.ok++; t.k++;
-    if (t.k < 5) return step43();
-    t.res.push(t.ok); if (t.ok >= 4 && t.lv < 5) { t.lv++; t.k = 0; t.ok = 0; return step43(); }
-    t.end = 1; ST.wdLv = String(t.lv); saveSt();
+    const t = wt43; t.k++; t.n[t.lv]++; if (right) t.ok[t.lv]++; else t.bad.push(t.q.w);
+    t.post = t.post.map((p,i) => p*(right ? p44(TH44[i],t.d) : 1-p44(TH44[i],t.d))); const s = t.post.reduce((a,b) => a+b,0); t.post = t.post.map(p => p/s);
+    if (t.k < T44) return step43();
+    const [m,sd] = est44(t), part = (th,i) => Array.from({length:10},(_,j) => know44(th,i+(j+.5)/10)).reduce((a,b) => a+b,0)/10, size = th => Math.round(levels43().reduce((a,L,i) => a+part(th,i)*L.length,0)/50)*50;
+    t.part = [0,1,2,3,4,5].map(i => part(m,i)); let lv = 0; while (lv < 5 && t.part[lv+1] >= .6) lv++;
+    t.res = lv; t.size = size(m); t.range = [size(m-sd),size(m+sd)]; t.end = 1;
+    ST.wdMy = String(lv); ST.wdUsed = [...t.used].filter(Boolean).slice(-240).join('|');
+    ST.wdHis = [...(ST.wdHis || '').split(';').filter(Boolean),[todayStr(),lv,t.size].join(':')].slice(-20).join(';'); saveSt();
   }
   const LN43 = ['기초','초급','중급','중상급','고급','최상급'];
   const v43 = (v,t,c = 'b') => `<button type="button" class="${c}" data-a="eng" data-v="${v}">${t}</button>`;
   const head43 = tab => `<div class="gap" style="gap:12px"><div><button type="button" class="b s" data-a="enghome">← 영어 홈</button></div>
     <div class="row" role="group" aria-label="단어 메뉴" style="gap:6px">${[['today','오늘의 단어'],['quiz','뜻 퀴즈'],['list','단어 목록'],['acad','학술 단어'],['mine','내 단어장']].map(([k,t]) => `<button type="button" class="chip" data-a="eng" data-v="w43:${k}" aria-pressed="${tab === k}">${t}</button>`).join('')}</div></div>`;
-  const speak43 = w => `<button type="button" class="b s" data-a="eng" data-v="aplay:${esc(w)}">🔊 발음</button>`;
-  const sound43 = w => { const p = ipa26(w); return p ? `<p class="sm mu" style="${IPAF30};margin:0">${esc(slash26(p[0]))}</p>` : ''; };
-  const full43 = w => `<div class="w43m">${means43(w).slice(0,3).map(x => `<div><p style="margin:0;font-size:19px"><span class="sm mu">${esc(POS30[x.p] || '')}</span> <b>${esc(x.k)}</b></p>${x.d && level43(w) > 1 ? `<p class="sm mu" lang="en" style="margin:2px 0 0">${esc(x.d)}</p>` : ''}</div>`).join('')}</div>`;
+  const speak43 = w => `<button type="button" class="b s" data-a="eng" data-v="w43say:${esc(w)}">🔊 발음</button>`;
+  const sound43 = w => { const p = ipaOf44(w); return p ? `<p class="w44i" style="${IPAF30}">${esc(slash26(p))}</p>` : ''; };
+  const pos44 = w => [...new Set(means43(w).map(x => POS30[x.p]).filter(Boolean))].join(' · ');
+  const mark44 = w => esc(sent44(w)).replace(/\*(.+?)\*/g,'<b>$1</b>');
+  const front44 = (w,tag) => `<p lang="en" class="w43t">${esc(w)}</p>${sound43(w)}${pos44(w) ? `<p class="mu w44p">${pos44(w)}</p>` : ''}${tag || ''}`;
+  // The back of a card: English meaning, Korean meaning, example.
+  const full43 = w => { const m = means43(w).slice(0,3), s = sent44(w); return `<div class="w43m">${m.map(x => `<div>${x.d ? `<p lang="en" class="w44d">${m.length > 1 && x.p ? `<span class="sm mu" lang="ko">${esc(POS30[x.p] || '')}</span> ` : ''}${esc(x.d)}</p>` : ''}<p class="w44k">${!x.d && m.length > 1 && x.p ? `<span class="sm mu">${esc(POS30[x.p] || '')}</span> ` : ''}<b>${esc(x.k)}</b></p></div>`).join('')}${s ? `<div class="w44e"><p lang="en">${mark44(w)}</p><button type="button" class="b s q" data-a="eng" data-v="w43ex:${esc(w)}" aria-label="예문 듣기">🔊</button></div>` : ''}</div>`; };
   const bars43 = () => `<div class="gap" style="gap:9px">${levels43().map((L,i) => { const n = done43(i), skip = start43() > i; return `<div class="w43b"><b>${CEFR_LEVELS[i]}</b><span class="qbar" aria-hidden="true"><i style="width:${n ? Math.max(1,n/L.length*100) : 0}%"></i></span><span class="sm mu tn">${n.toLocaleString()} / ${L.length.toLocaleString()}${skip && !n ? ' · 건너뜀' : ''}</span></div>`; }).join('')}</div>`;
-  const pickLv43 = () => `<div class="row" role="group" aria-label="시작할 수준" style="gap:6px">${CEFR_LEVELS.map((l,i) => `<button type="button" class="chip" data-a="eng" data-v="w43lv:${i}" aria-pressed="${start43() === i}">${l} ${LN43[i]}</button>`).join('')}</div>`;
-  const src43 = '<p class="sm mu">단어 수준: CEFR-J Wordlist 1.5 (Yukio Tono, TUFS), Octanove Vocabulary Profile C1/C2 (CC BY-SA 4.0). 순서: wordfreq (CC BY-SA 4.0). 일부 뜻: 국립국어원 한국어기초사전 (CC BY-SA 2.0 KR)</p>';
+  const src43 = '<details class="sm mu"><summary>자료 출처</summary><p class="sm mu">단어 수준: CEFR-J Wordlist 1.5 (Yukio Tono, TUFS), Octanove Vocabulary Profile C1/C2 (CC BY-SA 4.0). 순서: wordfreq (CC BY-SA 4.0). 일부 뜻: 국립국어원 한국어기초사전 (CC BY-SA 2.0 KR). 예문: Tatoeba (CC BY 2.0 FR)와 직접 쓴 문장. 일부 발음 기호: Britfone (MIT), eSpeak NG</p></details>';
+  const chip44 = (v,t,on) => `<button type="button" class="chip" data-a="eng" data-v="${v}" aria-pressed="${!!on}">${t}</button>`;
+  const same44 = (a,b) => a.join() === b.join();
+  function deck44() { // level, order, daily amount and sound
+    const s = sel44(), my = ST.wdMy === '' ? -1 : +ST.wdMy, all = [0,1,2,3,4,5], up = my < 0 ? [] : all.slice(my), k = my > 0 && same44(s,up) ? 'my' : same44(s,all) ? 'all' : '';
+    return `<div class="gap" style="gap:18px">
+      <div class="gap" style="gap:8px"><b class="sm">어떤 단어를 외울까요?</b><div class="row" role="group" aria-label="외울 범위" style="gap:6px">${chip44('w43deck:easy','쉬운 단어부터 (전체)',k === 'all')}${chip44('w43deck:my',my < 0 ? '내 레벨부터 (테스트하기)' : `내 레벨부터 (${CEFR_LEVELS[my]})`,k === 'my')}</div>
+        <div class="row" role="group" aria-label="레벨 골라서 외우기" style="gap:6px">${CEFR_LEVELS.map((l,i) => chip44('w43pickl:'+i,`${l} ${LN43[i]}`,s.includes(i))).join('')}</div><p class="sm mu">레벨을 누르면 넣거나 뺄 수 있어요. 복습은 고른 레벨과 상관없이 외운 단어가 모두 나와요.</p></div>
+      <div class="gap" style="gap:8px"><b class="sm">새 단어 순서</b><div class="row" role="group" aria-label="새 단어 순서" style="gap:6px">${[['0','순서대로 (자주 쓰는 단어부터)'],['1','랜덤'],['2','ABC 순']].map(([v,t]) => chip44('w43ord:'+v,t,(ST.wdOrd || '0') === v)).join('')}</div></div>
+      <div class="gap" style="gap:8px"><b class="sm">하루에 외울 새 단어</b><div class="row" role="group" aria-label="하루 새 단어 개수" style="gap:6px">${[5,10,15,20,30,40,60].map(n => chip44('awlgoal:'+n,n+'개',goal44() === n)).join('')}</div></div>
+      <div class="gap" style="gap:8px"><b class="sm">단어 음성</b><div class="row" role="group" aria-label="단어 음성" style="gap:6px">${chip44('w43snd:1','카드가 나올 때 자동으로 듣기',ST.wdSnd !== '0')}${chip44('w43snd:0','눌렀을 때만 듣기',ST.wdSnd === '0')}</div></div></div>`;
+  }
+  function week44() { // reviews waiting on each of the next seven days
+    const p = wordPlan(), n = p.due.slice(0,7).map((x,i) => i ? x-p.due[i-1] : x), m = Math.max(1,...n), d0 = new Date().getDay();
+    return `<div class="gap" style="gap:8px"><b class="sm">앞으로 7일 복습</b><div class="w44w">${n.map((x,i) => `<div><span class="sm tn">${x}</span><i style="height:${Math.round(x/m*56)+2}px"></i><span class="sm mu">${i ? '일월화수목금토'[(d0+i)%7] : '오늘'}</span></div>`).join('')}</div></div>`;
+  }
+  const his44 = () => { const L = (ST.wdHis || '').split(';').filter(Boolean).slice(-5).reverse(); return L.length ? `<div class="gap" style="gap:4px"><b class="sm">레벨 테스트 기록</b>${L.map(x => { const [d,lv,n] = x.split(':'); return `<p class="sm" style="margin:0"><span class="mu">${esc(d.slice(5).replace('-','월 '))}일</span> <b>${CEFR_LEVELS[+lv] || ''}</b> · 아는 단어 약 ${(+n || 0).toLocaleString()}개</p>`; }).join('')}</div>` : ''; };
   function today43() {
-    if (start43() < 0) return `<div class="eng-card gap"><h2>쉬운 단어부터 하나씩 외워요</h2><p>A1부터 C2까지 단어 ${levels43().reduce((t,L) => t+L.length,0).toLocaleString()}개가 있어요. 수준마다 자주 쓰는 단어가 먼저 나와요. 외운 단어는 1일, 3일, 7일, 14일, 30일, 60일 뒤에 다시 나와요.</p>
-      <div class="row">${v43('w43lv:0','A1부터 시작','b p')}${v43('w43test','내 수준 찾기 (2분)')}</div><p class="sm mu">나중에 언제든 바꿀 수 있어요. 수준을 직접 골라도 돼요.</p>${pickLv43()}</div>`;
+    if (!sel44().length) return `<div class="eng-card gap"><h2>먼저 내 단어 레벨을 찾아봐요</h2><p>A1부터 C2까지 단어 ${levels43().reduce((t,L) => t+L.length,0).toLocaleString()}개가 있어요. ${T44}문제를 풀면 지금 레벨을 알려 줘요. 3분쯤 걸려요.</p>
+      <div class="row">${v43('w43test','레벨 테스트','b p')}${v43('w43deck:easy','A1부터 바로 시작')}</div></div>
+      <div class="eng-card gap"><h2>레벨을 직접 고르기</h2><div class="row" role="group" aria-label="외울 레벨" style="gap:6px">${CEFR_LEVELS.map((l,i) => chip44('w43pickl:'+i,`${l} ${LN43[i]}`,false)).join('')}</div></div>${src43}`;
     if (!w43) {
-      const due = due43().length, n = Math.max(0,(ST.awlGoal || 15)-newDone43()), left = next43(1).length;
-      return `<div class="eng-card gap"><h2>오늘의 영어 단어</h2>
-        <div class="eng-stats"><div><b>${due}</b><span>복습할 단어</span></div><div><b>${left ? n : 0}</b><span>새 단어</span></div><div><b>${Object.keys(ST.wd43).length.toLocaleString()}</b><span>지금까지 본 단어</span></div></div>
-        ${due || n && left ? `<div>${v43('w43go', due ? '복습부터 시작' : '새 단어 외우기','b p')}</div>` : `<p><b>오늘 단어를 다 외웠어요.</b> 내일 복습할 단어가 다시 나와요.</p><div class="row">${left ? v43('w43more','새 단어 10개 더','b p') : ''}${v43('w43:quiz','뜻 퀴즈로 확인')}</div>`}
-        <div class="gap" style="gap:8px"><span class="sm"><b>하루에 외울 새 단어</b></span><div class="row" role="group" aria-label="하루 새 단어 개수" style="gap:6px">${[5,10,15,20,30,40,60].map(k => `<button type="button" class="chip" data-a="eng" data-v="awlgoal:${k}" aria-pressed="${(ST.awlGoal || 15) === k}">${k}개</button>`).join('')}</div></div></div>
-      <div class="eng-card gap"><div class="hd2"><h2>수준별 진도</h2>${v43('w43test','내 수준 다시 찾기','b s')}</div>${bars43()}<p class="sm mu">새 단어는 고른 수준부터 위로 올라가며 나와요.</p>${pickLv43()}</div>${src43}`;
+      const due = due43().length, left = next43(1).length, n = left ? left44() : 0, my = ST.wdMy === '' ? -1 : +ST.wdMy;
+      return `<div class="eng-card gap"><div class="hd2"><h2>오늘의 영어 단어</h2><span class="sm mu">${selName44()}</span></div>
+        <div class="eng-stats"><div><b class="ank-n">${n}</b><span>새 단어</span></div><div><b class="ank-r">${due}</b><span>복습할 단어</span></div><div><b>${Object.keys(ST.wd43).length.toLocaleString()}</b><span>지금까지 본 단어</span></div></div>
+        ${due || n ? `<div>${v43('w43go', due ? '복습부터 시작' : '새 단어 외우기','b p')}</div>` : `<p><b>오늘 단어를 다 외웠어요.</b> 복습할 날이 되면 다시 나와요.</p><div class="row">${left ? v43('w43more','새 단어 10개 더','b p') : ''}${v43('w43:quiz','뜻 퀴즈로 확인')}</div>`}</div>
+      <div class="eng-card gap"><div class="hd2"><h2>내 단어 레벨</h2>${v43('w43test',my < 0 ? '레벨 테스트' : '다시 테스트','b s'+(my < 0 ? ' p' : ''))}</div>${my < 0 ? `<p class="sm">${T44}문제로 지금 레벨을 알 수 있어요. 문제는 할 때마다 달라요.</p>` : his44()}</div>
+      <div class="eng-card gap"><h2>단어장 설정</h2>${deck44()}</div>
+      <div class="eng-card gap"><h2>진도</h2>${bars43()}${week44()}</div>${src43}`;
     }
     const x = w43.q[w43.i];
-    if (!x) return `<div class="eng-card gap"><h2>오늘 단어 끝!</h2><p>${w43.total ? `단어 ${Object.keys(w43.seen).length}개를 봤어요. 바로 안 것 <b>${w43.r[2]}개</b>, 헷갈린 것 <b>${w43.r[1]}개</b>, 몰랐던 것 <b>${w43.r[0]}개</b>예요.` : '지금 볼 단어가 없어요.'}</p><p class="sm mu">몰랐던 단어는 내일 다시 나와요.</p><div class="row">${v43('w43:quiz','뜻 퀴즈로 확인','b p')}${next43(1).length ? v43('w43more','새 단어 10개 더') : ''}${v43('w43stop','단어 화면으로')}</div></div>`;
-    const o = get43(x.w), tag = x.again ? '다시 나온 단어' : x.nw ? '새 단어' : '복습';
-    return `<div class="eng-card gap w43c"><div class="hd2"><span class="eng-tag ${x.nw ? 'ielts' : 'eap'}">${tag} · ${CEFR_LEVELS[level43(x.w)]}</span><span class="sm mu tn">${Math.min(w43.i+1,w43.q.length)} / ${w43.q.length}</span></div>
+    if (!x) { const more = due43().length, r = w43.r; return `<div class="eng-card gap"><h2>${more ? '여기까지 잘했어요' : '오늘 단어 끝!'}</h2><p>${w43.total ? `단어 ${Object.keys(w43.seen).length}개를 봤어요. 다시 <b>${r[0]}개</b>, 어려움 <b>${r[1]}개</b>, 알맞음 <b>${r[2]}개</b>, 쉬움 <b>${r[3]}개</b>예요.` : '지금 볼 단어가 없어요.'}</p>${more ? `<p>복습할 단어가 ${more}개 더 있어요.</p>` : ''}<div class="row">${more ? v43('w43go','복습 이어서 하기','b p') : v43('w43:quiz','뜻 퀴즈로 확인','b p')}${!more && next43(1).length ? v43('w43more','새 단어 10개 더') : ''}${w43.undo.length ? v43('w43undo','되돌리기') : ''}${v43('w43stop','단어 화면으로')}</div></div>`; }
+    const rest = w43.q.slice(w43.i), learn = y => y.again || !y.nw && get43(y.w)?.b === 0, c = [rest.filter(y => y.nw && !y.again).length,rest.filter(learn).length,rest.filter(y => !y.nw && !learn(y)).length], now = learn(x) ? 1 : x.nw ? 0 : 2, g = gaps44(x);
+    return `<div class="w44t"><span class="ank-cnt" role="img" aria-label="남은 카드: 새 단어 ${c[0]}개, 다시 볼 단어 ${c[1]}개, 복습 ${c[2]}개">${['n','l','r'].map((k,i) => `<span class="ank-${k}"${now === i ? ' style="text-decoration:underline;text-underline-offset:4px"' : ''}>${['새 단어','다시','복습'][i]} ${c[i]}</span>`).join('')}</span><span class="sm mu">${CEFR_LEVELS[level43(x.w)]}</span></div>
       <div class="qbar" aria-hidden="true"><i style="width:${w43.i/Math.max(1,w43.q.length)*100}%"></i></div>
-      <div class="w43w"><p lang="en" class="w43t">${esc(x.w)}</p>${sound43(x.w)}<div>${speak43(x.w)}</div></div>
-      ${w43.open ? `${full43(x.w)}<div class="w43r">${v43('w43r:0','몰랐어요','b')}${v43('w43r:1','헷갈려요','b')}${v43('w43r:2','알았어요','b p')}</div>${x.nw && !o ? `<div>${v43('w43r:3','원래 알던 단어예요. 안 나와도 돼요','b s q')}</div>` : ''}`
-        : `<p class="sm mu" style="text-align:center">뜻을 먼저 떠올려 보세요.</p><div class="w43r one">${v43('w43open','뜻 보기','b p')}</div>`}</div>
-      <div>${v43('w43stop','그만하기','b s')} <span class="sm mu">여기까지 한 것은 저장돼 있어요.</span></div>`;
+      <div class="eng-card w43c" id="w44c"><div class="w43w">${front44(x.w)}</div>${w43.open ? full43(x.w) : ''}<div class="w44s">${v43('w43say:'+esc(x.w),'🔊 음성 듣기','b')}</div></div>
+      ${w43.open ? `<div class="ank-rates w44c4">${['다시','어려움','알맞음','쉬움'].map((t,i) => `<button type="button" class="b ank-b${i}" data-a="eng" data-v="w43r:${i}">${t}<small>${gapName44(g[i],i)}</small></button>`).join('')}</div>` : `<div class="w43r one">${v43('w43open','정답 보기','b p')}</div>`}
+      <div class="row">${w43.undo.length ? v43('w43undo','되돌리기','b s') : ''}${x.nw && !x.again ? v43('w43r:4','이미 아는 단어예요','b s') : ''}${v43('w43stop','그만하기','b s')}</div>
+      <p class="sm mu ank-kbd">스페이스: 정답 보기 · 1 다시 · 2 어려움 · 3 알맞음 · 4 쉬움 · R 음성 · Z 되돌리기</p>`;
   }
   function quizView43() {
     const ready = Object.keys(ST.wd43).filter(w => level43(w) !== undefined && get43(w).b < 7).length;
@@ -67631,9 +81354,13 @@ zoologist|n 동물학자`;
   }
   function testView43() {
     const t = wt43;
-    if (t.end) return `<div class="eng-card gap"><h2>${CEFR_LEVELS[t.lv]}부터 시작하면 좋아요</h2>${t.res.map((n,i) => `<p style="margin:0">${CEFR_LEVELS[i]}: 5개 중 <b>${n}개</b></p>`).join('')}<p class="sm mu">단어 5개씩만 본 간단한 확인이에요. 너무 쉽거나 어려우면 수준을 직접 바꾸세요.</p><div class="row">${v43('w43go','단어 외우기 시작','b p')}${v43('w43:today','수준 바꾸기')}</div></div>`;
-    return `<div class="eng-card gap"><div class="hd2"><span class="eng-tag eap">내 수준 찾기 · ${CEFR_LEVELS[t.lv]}</span><span class="sm mu tn">${t.k+1} / 5</span></div><div class="w43w"><p lang="en" class="w43t">${esc(t.q.w)}</p></div>
-      <div class="opt">${t.q.opts.map((o,i) => `<button type="button" data-a="eng" data-v="w43t:${i}">${esc(o)}</button>`).join('')}</div><div>${v43('w43t:-2','모르겠어요','b')}</div><p class="sm mu">찍지 말고 모르면 ‘모르겠어요’를 누르세요. 그래야 수준이 맞아요.</p></div>`;
+    if (t.end) { const lv = t.res, bad = t.bad.filter(w => { const o = get43(w); return !o || o.b === 7; }); return `<div class="eng-card gap"><span class="sm mu">레벨 테스트 결과</span><h2 style="font-size:34px;margin:0">${CEFR_LEVELS[lv]} <span style="font-size:20px">${LN43[lv]}</span></h2><p>이 앱의 단어 ${levels43().reduce((a,L) => a+L.length,0).toLocaleString()}개 가운데 <b>약 ${t.size.toLocaleString()}개</b>를 아는 것으로 보여요. <span class="mu">(${t.range.map(x => x.toLocaleString()).join('~')}개)</span></p>
+      <div class="gap" style="gap:9px"><b class="sm">레벨마다 아는 단어 비율 (추정)</b>${t.part.map((p,i) => `<div class="w43b"><b>${CEFR_LEVELS[i]}</b><span class="qbar" aria-hidden="true"><i style="width:${Math.round(p*100)}%"></i></span><span class="sm mu tn">${Math.round(p*100)}%${t.n[i] ? ` · ${t.n[i]}문제 중 ${t.ok[i]}개` : ''}</span></div>`).join('')}</div>
+      <div class="row">${v43('w43deck:my',`${CEFR_LEVELS[lv]}부터 외우기`,'b p')}${lv ? v43('w43deck:easy','A1부터 외우기') : ''}${v43('w43test','다시 테스트')}</div>
+      <p class="sm mu">뜻을 아는지만 본 테스트예요. 읽기나 말하기를 합친 영어 실력과는 다를 수 있어요. 문제가 매번 달라서 결과도 조금씩 달라져요.</p></div>
+      ${t.bad.length ? `<div class="eng-card gap"><div class="hd2"><h2>몰랐던 단어 ${t.bad.length}개</h2>${bad.length ? v43('w43bad','복습에 넣기','b s') : '<span class="sm mu">복습에 있어요</span>'}</div>${t.bad.map(w => `<div class="w43l"><div><b lang="en">${esc(w)}</b> <span class="sm mu">${CEFR_LEVELS[level43(w)]}</span><br>${esc(short43(w))}</div>${speak43(w)}<span></span></div>`).join('')}</div>` : ''}`; }
+    return `<div class="eng-card gap w43c"><div class="hd2"><span class="eng-tag eap">단어 레벨 테스트</span><span class="sm mu tn">${t.k+1} / ${T44}</span></div><div class="qbar" aria-hidden="true"><i style="width:${t.k/T44*100}%"></i></div><div class="w43w"><p lang="en" class="w43t">${esc(t.q.w)}</p></div>
+      <div class="opt">${t.q.opts.map((o,i) => `<button type="button" data-a="eng" data-v="w43t:${i}">${esc(o)}</button>`).join('')}</div><div>${v43('w43t:-2','모르겠어요','b')}</div><p class="sm mu">찍지 말고 모르면 ‘모르겠어요’를 누르세요. 답에 맞춰 문제가 쉬워지거나 어려워져요.</p></div><div>${v43('w43:today','그만하기','b s')}</div>`;
   }
   function listView43() {
     const L = levels43()[wl43.lv], F = { all:() => 1, ing:w => { const x = get43(w); return x && x.b < 5; }, ok:w => { const x = get43(w); return x && x.b >= 5; }, no:w => !ST.wd43[w] }, R = L.filter(F[wl43.f]), P = Math.max(1,Math.ceil(R.length/50)); wl43.p = Math.min(wl43.p,P-1);
@@ -67641,13 +81368,22 @@ zoologist|n 동물학자`;
     return `<div class="eng-card gap"><div class="row" role="group" aria-label="수준" style="gap:6px">${CEFR_LEVELS.map((l,i) => `<button type="button" class="chip" data-a="eng" data-v="w43ls:lv:${i}" aria-pressed="${wl43.lv === i}">${l}</button>`).join('')}</div>
       <div class="row" role="group" aria-label="상태" style="gap:6px">${[['all','전체'],['ing','외우는 중'],['ok','외움'],['no','아직']].map(([k,t]) => `<button type="button" class="chip" data-a="eng" data-v="w43ls:f:${k}" aria-pressed="${wl43.f === k}">${t}</button>`).join('')}</div>
       <p class="sm mu">${R.length.toLocaleString()}개${R.length ? ` · ${wl43.p+1} / ${P}쪽` : ''}</p>
-      <div>${R.slice(wl43.p*50,wl43.p*50+50).map(w => `<div class="w43l"><div><b lang="en">${esc(w)}</b> <span class="sm mu">${st(w)}</span><br><span>${esc(short43(w))}</span></div><button type="button" class="b s" data-a="eng" data-v="aplay:${esc(w)}" aria-label="${esc(w)} 발음 듣기">🔊</button><button type="button" class="b s" data-a="eng" data-v="w43k:${esc(w)}">${ST.wd43[w] ? '처음으로' : '알아요'}</button></div>`).join('') || '<p>여기에 해당하는 단어가 없어요.</p>'}</div>
+      <div>${R.slice(wl43.p*50,wl43.p*50+50).map(w => `<div class="w43l"><div><b lang="en">${esc(w)}</b> <span class="sm mu">${st(w)}</span><br><span>${esc(short43(w))}</span>${sent44(w) ? `<br><span class="sm mu" lang="en">${mark44(w)}</span>` : ''}</div><button type="button" class="b s" data-a="eng" data-v="aplay:${esc(w)}" aria-label="${esc(w)} 발음 듣기">🔊</button><button type="button" class="b s" data-a="eng" data-v="w43k:${esc(w)}">${ST.wd43[w] ? '처음으로' : '알아요'}</button></div>`).join('') || '<p>여기에 해당하는 단어가 없어요.</p>'}</div>
       ${P > 1 ? `<div class="row">${wl43.p ? v43('w43ls:p:'+(wl43.p-1),'이전 쪽') : ''}${wl43.p < P-1 ? v43('w43ls:p:'+(wl43.p+1),'다음 쪽') : ''}</div>` : ''}</div>`;
   }
   function render43() {
-    return `<style>.w43c{padding:20px}.w43w{display:grid;gap:8px;justify-items:center;text-align:center;padding:14px 0}.w43t{font-size:clamp(30px,8vw,40px);font-weight:750;line-height:1.25;margin:0;overflow-wrap:anywhere}.w43t.ko{font-size:26px}.w43m{display:grid;gap:12px;padding:16px;border-radius:14px;background:var(--tint)}.w43r{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.w43r.one{grid-template-columns:minmax(0,1fr)}.w43r .b{min-height:58px;padding-inline:6px}.w43b{display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:10px;align-items:center}.w43l{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}</style>
-    <section class="w gap eng-wrap" style="max-width:820px">${head43(w43Tab)}${wt43 ? testView43() : w43Tab === 'quiz' ? quizView43() : w43Tab === 'list' ? listView43() : today43()}</section>`;
+    return `<style>.w43c{padding:20px}.w43w{display:grid;gap:8px;justify-items:center;text-align:center;padding:14px 0}.w43t{font-size:clamp(30px,8vw,40px);font-weight:750;line-height:1.25;margin:0;overflow-wrap:anywhere}.w43t.ko{font-size:26px}.w43m{display:grid;gap:12px;padding:16px;border-radius:14px;background:var(--tint)}.w43r{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.w43r.one{grid-template-columns:minmax(0,1fr)}.w43r .b{min-height:58px;padding-inline:6px}.w43b{display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:10px;align-items:center}.w43l{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.w44t{display:flex;justify-content:space-between;align-items:center;gap:10px}.w44i{font-size:18px;margin:0;color:var(--mu)}.w44p{margin:0;font-size:15px}.w44d{margin:0;font-size:17px;line-height:1.5}.w44k{margin:4px 0 0;font-size:18px}.w44e{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding-top:12px;border-top:1px solid var(--line)}.w44e p{margin:0;font-size:17px;line-height:1.5}.w44s{display:grid;margin-top:14px}.ank-rates .ank-b0{background:light-dark(#fee2e2,#3f181c);border-color:light-dark(#dc2626,#f87171);color:light-dark(#991b1b,#fecaca)}.ank-rates .ank-b1{background:light-dark(#fef3c7,#3d2e0f);border-color:light-dark(#d97706,#fbbf24);color:light-dark(#92400e,#fde68a)}.ank-rates .ank-b2{background:light-dark(#dcfce7,#153724);border-color:light-dark(#16a34a,#4ade80);color:light-dark(#166534,#bbf7d0)}.ank-rates .ank-b3{background:light-dark(#dbeafe,#172d4d);border-color:light-dark(#2563eb,#60a5fa);color:light-dark(#1e40af,#bfdbfe)}@media(max-width:520px){.w44c4{grid-template-columns:repeat(4,minmax(0,1fr))}}.w44w{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;text-align:center}.w44w div{display:grid;gap:4px;justify-items:center}.w44w i{display:block;width:100%;max-width:44px;border-radius:5px 5px 0 0;background:light-dark(#16a34a,#4ade80)}</style>
+    <section class="w gap eng-wrap" style="max-width:820px">${wt43 && !wt43.end || !wt43 && w43Tab === 'today' && w43?.q[w43.i] ? '' : head43(w43Tab)}${wt43 ? testView43() : w43Tab === 'quiz' ? quizView43() : w43Tab === 'list' ? listView43() : today43()}</section>`;
   }
+  document.addEventListener('keydown', e => { // word card shortcuts, as in Anki
+    if (!w43 || curMode !== 'w43' || e.repeat || e.isComposing || e.metaKey || e.ctrlKey || e.altKey || !document.getElementById('w44c') || document.querySelector('#lvp,#p5p,#ptp,#fop') || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName || '')) return;
+    const k = e.key, hit = v => { const b = document.querySelector(`[data-a="eng"][data-v="${v}"]`); if (b) { e.preventDefault(); e.stopPropagation(); b.click(); } };
+    if (k === ' ' || k === 'Enter') { if (e.target?.closest?.('button,a,summary') && !e.target.closest('[data-v="w43open"],.ank-rates')) return; hit(w43.open ? 'w43r:2' : 'w43open'); }
+    else if (/^[1-4]$/.test(k)) hit('w43r:'+(k-1));
+    else if (/^[rRㄱ]$/.test(k)) { e.preventDefault(); const x = w43.q[w43.i]; if (x) say44(x.w); }
+    else if (/^[zZㅋ]$/.test(k)) hit('w43undo');
+  });
+  const show44 = () => { const c = document.querySelector('.w44t'); if (c && c.getBoundingClientRect().top < 0) c.scrollIntoView({ block:'start' }); };
   function act43(cmd, parts, renderFn) { // true when the command belongs to the word course
     const go = top => { saveSt(); renderFn(); if (top) scrollTo(0,0); return true; }, open = () => { if (curMode !== 'w43') { stopTimer(); setMode('w43'); } };
     if (cmd === 'w43') {
@@ -67655,14 +81391,28 @@ zoologist|n 동물학자`;
       if (k === 'acad') { act('awl:card',renderFn); return true; } if (k === 'mine') { act('mywords',renderFn); return true; }
       open(); w43Tab = k; w43 = null; wq43 = null; return go(1);
     }
-    if (cmd === 'w43lv') { const n = +parts[1]; if (n >= 0 && n < 6) { ST.wdLv = String(n); w43 = null; const y = scrollY; go(); scrollTo(0,y); } return true; }
+    if (cmd === 'w43lv') { const n = +parts[1]; if (n >= 0 && n < 6) { setSel44([0,1,2,3,4,5].slice(n)); w43 = null; const y = scrollY; go(); scrollTo(0,y); } return true; }
+    if (cmd === 'w43deck') {
+      open(); w43 = null; if (parts[1] === 'my' && ST.wdMy === '') { w43Tab = 'today'; test43(); return go(1); }
+      const top = !!wt43 || !sel44().length, y = scrollY; setSel44([0,1,2,3,4,5].slice(parts[1] === 'my' ? +ST.wdMy : 0)); wt43 = null; w43Tab = 'today'; go(top); if (!top) scrollTo(0,y); return true;
+    }
+    if (cmd === 'w43pickl') {
+      const n = +parts[1], s = sel44(), y = scrollY; if (!(n >= 0 && n < 6)) return true;
+      if (s.includes(n) && s.length === 1) { window.toast?.('레벨을 하나는 골라야 해요.'); return true; }
+      setSel44(s.includes(n) ? s.filter(x => x !== n) : [...s,n]); w43 = null; go(!s.length); if (s.length) scrollTo(0,y); return true;
+    }
+    if (cmd === 'w43ord' || cmd === 'w43snd') { const y = scrollY; if (cmd === 'w43ord' && /^[012]$/.test(parts[1])) ST.wdOrd = parts[1]; if (cmd === 'w43snd') ST.wdSnd = parts[1] === '0' ? '0' : '1'; w43 = null; go(); scrollTo(0,y); return true; }
+    if (cmd === 'w43say') { say44(parts.slice(1).join(':')); return true; }
+    if (cmd === 'w43ex') { say44(plain44(parts.slice(1).join(':'))); return true; }
+    if (cmd === 'w43undo') { if (undo44()) { renderFn(); show44(); } return true; }
+    if (cmd === 'w43bad') { if (wt43?.end) { let n = 0; for (const w of wt43.bad) { const o = get43(w); if (!o || o.b === 7) { put43(w,0); n++; } } window.toast?.(`${n}개를 오늘 복습에 넣었어요.`); } const y = scrollY; go(); scrollTo(0,y); return true; }
     if (cmd === 'w43test') { open(); w43 = null; w43Tab = 'today'; test43(); return go(1); }
     if (cmd === 'w43t') { if (!wt43 || wt43.end) return true; answer43(+parts[1] === wt43.q.a); return go(wt43.end); }
-    if (cmd === 'w43go') { open(); if (start43() < 0) ST.wdLv = '0'; wt43 = null; w43Tab = 'today'; begin43(); return go(1); }
-    if (cmd === 'w43more') { open(); w43Tab = 'today'; begin43(10); return go(1); }
+    if (cmd === 'w43go') { open(); if (!sel44().length) setSel44([0,1,2,3,4,5]); wt43 = null; w43Tab = 'today'; begin43(); go(1); auto44(); return true; }
+    if (cmd === 'w43more') { open(); w43Tab = 'today'; begin43(10); go(1); auto44(); return true; }
     if (cmd === 'w43stop') { w43 = null; return go(1); }
     if (cmd === 'w43open') { if (w43 && !w43.open) { w43.open = true; renderFn(); } return true; }
-    if (cmd === 'w43r') { const v = +parts[1]; if (w43?.open && w43.q[w43.i] && v >= 0 && v < 4) { rate43(v); renderFn(); } return true; }
+    if (cmd === 'w43r') { const v = +parts[1], x = w43?.q[w43.i]; if (x && (w43.open && v >= 0 && v < 4 || v === 4 && x.nw && !x.again)) { rate43(v); renderFn(); show44(); auto44(); } return true; }
     if (cmd === 'w43quiz') { w43Tab = 'quiz'; quiz43(); renderFn(); scrollTo(0,0); if (wq43.qs[0]?.kind === 2) speakUK(wq43.qs[0].w,.9); return true; }
     if (cmd === 'w43pick') {
       const q = wq43?.qs[wq43.i]; if (!q || q.pick !== -1) return true;
@@ -68952,13 +82702,14 @@ zoologist|n 동물학자`;
   }
   function awlBanner() {
     const k = kanSummary();
-    if (k.awlLeft <= 0 && k.wrongN === 0) return '';
+    const p = wordPlan(), due = p.due[0]; // IEN_SAFE44_V1
+    if (p.on ? !due && !p.nw && k.wrongN === 0 : k.awlLeft <= 0 && k.wrongN === 0) return '';
     return `<div class="start gap" role="region" aria-label="영어 단어 알림">
-      <p><b>오늘 외울 영어 단어가 남았어요.</b> ${k.awlDone}/${k.awlGoal}개${k.wrongN ? ` · 밀린 영어 오답 ${k.wrongN}개` : ''}</p>
+      <p>${p.on ? `<b>${due ? `오늘 복습할 영어 단어가 ${due}개 있어요.` : p.nw ? `오늘 외울 새 영어 단어가 ${p.nw}개 남았어요.` : '오늘 영어 단어는 다 했어요.'}</b>${due && p.nw ? ` 새 단어는 ${p.nw}개예요.` : ''}` : `<b>오늘 외울 영어 단어가 남았어요.</b> ${k.awlDone}/${k.awlGoal}개`}${k.wrongN ? ` · 밀린 영어 오답 ${k.wrongN}개` : ''}</p>
       <div class="row"><button class="b p" data-a="engawlgo">영어 단어 외우기</button><button class="b s q" data-a="vrx">오늘은 그만 보기</button></div>
     </div>`;
   }
   function pauseKan() { stopKanTimer(false); }
 
-  window.ENG_MOD = { resetStudy, resetInfo, firstMeet, ieltsOn, engLbl, setIelts, view, pauseKan, examHold, kanSummary, todayCard, awlBanner, act, onInput, stopTimer, leaveMsg, resetActive, isMockActive, mockView, mockSection, setGoal, goalCard, goalInline, setupRows, goalControls, trackRow, calcBand, buildOutlineText, analyzeWriting, checkParaphrase, buildHarvard, genListenItem, EAP_DRILLS, READING_PASSAGES, WRITING_PROMPTS, EAP_LECTURES, SPEAK_BANK, AWL_WORDS, PARA_SOURCES, PHRASE_BANK, EAP_GRADES, IELTS_BANDS, oxfordUrl, revPending, ddayInfo, PRES_QA, genEapDrillQ, allWords, cefrProfile, genDynamicReading, genDynamicLecture, genDynamicCueCard, genDynamicWriting, exportCloud, mergeCloud, importCloud, reloadLocal, genVocabQ, genGrammarQ, CEFR_LEVELS, isAdaptOn, getKanGoal, getKanDone, addKanDone };
+  window.ENG_MOD = { wordPlan, resetStudy, resetInfo, firstMeet, ieltsOn, engLbl, setIelts, view, pauseKan, examHold, kanSummary, todayCard, awlBanner, act, onInput, stopTimer, leaveMsg, resetActive, isMockActive, mockView, mockSection, setGoal, goalCard, goalInline, setupRows, goalControls, trackRow, calcBand, buildOutlineText, analyzeWriting, checkParaphrase, buildHarvard, genListenItem, EAP_DRILLS, READING_PASSAGES, WRITING_PROMPTS, EAP_LECTURES, SPEAK_BANK, AWL_WORDS, PARA_SOURCES, PHRASE_BANK, EAP_GRADES, IELTS_BANDS, oxfordUrl, revPending, ddayInfo, PRES_QA, genEapDrillQ, allWords, cefrProfile, genDynamicReading, genDynamicLecture, genDynamicCueCard, genDynamicWriting, exportCloud, mergeCloud, importCloud, reloadLocal, genVocabQ, genGrammarQ, CEFR_LEVELS, isAdaptOn, getKanGoal, getKanDone, addKanDone };
 })();
