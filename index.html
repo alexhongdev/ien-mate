@@ -367,6 +367,17 @@ nav button[aria-current=page]{
   .hgo .b:not(.p):hover:not(:disabled){background:rgba(255,255,255,.20)}
 }
 
+/* IEN_HERO_CHIP_V1 */
+.hero .chip:not([aria-pressed=true]){
+  background:rgba(255,255,255,.11);
+  border-color:rgba(255,255,255,.3);
+  color:#fff;
+}
+@media(hover:hover){
+  .hero .chip:not([aria-pressed=true]):hover{background:rgba(255,255,255,.2)}
+  .hero .chip[aria-pressed=true]:hover{background:#e9edf8;color:#1d2b4f}
+}
+
 /* Main content spacing */
 main section.w,#app>section.w{padding-block:28px 40px}
 
