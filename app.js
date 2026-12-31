@@ -2143,8 +2143,8 @@ const ntMate = () => { if (!PU || !ntHas) return ''; const d = ntD(), on = ntOn(
 const rdNote = () => !devOn && PU && !ntOn() && (ntCan || ntAdd) && ntD() && !LS('oreumak-nx') ? `<div class="ppn" id="rdn"><div><p><b>이 기기에서도 알림을 받을까요?</b></p><p>다른 기기에서 알림을 받고 있어요. 이 기기에서 한 번만 켜면, 그다음부터는 어느 기기에서 바꿔도 똑같이 와요.</p></div><div class="row"><button class="b p" data-a="rdgo">알림 켜기</button><button class="b s q" data-a="rdnx">이 기기는 안 받을래요</button></div></div>` : rdO().in || PU && ntOn() ? '' : PU && (ntCan || ntAdd) ? `<div class="ppn" id="rdn"><div><p><b>공부할 시간에 알림을 받으세요.</b></p><p>한 번만 켜면 앱을 닫아 두어도 정한 시각에 알려 줘요.</p></div><div class="row"><button class="b p" data-a="rdgo">알림 켜기</button><button class="b s q" data-a="rdin">안 받을래요</button></div></div>` : '';
 function rdBox() {
   const o = rdO();
-  return `<div class="mock gap" id="rdb"><h2>매일 공부 알림</h2><p>정한 시각에 알려 줘요. 그날 공부를 다 했으면 보내지 않아요. 과제 마감도 고른 날 오전 7시에 알려 줘요.</p><label class="f">알릴 시각<input id="rdt" type="time" value="${o.t}" style="max-width:180px"></label><div class="gap" style="gap:8px"><p class="sm">공부하는 날</p>${rdChips()}<p class="sm mu">고른 요일에만 알려 줘요. ${lpNm()}이 끝나는 날도 이 요일로 계산해요.</p>${(L => L.c ? `<p>${dSay(S.level)} 하면 <b>${lapD(L.days)}쯤</b> ${lpNm()}을 끝내요.</p>` : '')(lapCalc(lapO(), S.level))}</div>
-  ${ntBox('study')}${ntOn() ? `<div class="gap" style="gap:8px;border-top:1px solid var(--line);padding-top:14px"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b>단어 외우기 알림</b><button type="button" class="b s sw" style="flex:none" data-a="ntw" data-v="${vrO().p === 0 ? 1 : 0}" aria-pressed="${vrO().p !== 0}" aria-label="단어 외우기 알림">${vrO().p === 0 ? '꺼짐' : '켜짐'}</button></div><p class="sm">${vrO().p === 0 ? '꺼 두었어요.' : `${vrO().r.length ? `일주일에 ${7 - vrO().r.length}일` : '매일'} ${vrO().t}에 와요. 그날 단어를 외웠으면 안 와요.`} <button type="button" class="b s" data-a="vrset">시각 바꾸기</button></p></div>` : '<p class="sm mu">단어 외우기 알림도 같이 와요. 시각은 단어 탭에서 바꿀 수 있어요.</p>'}</div>`;
+  return `<div class="mock gap" id="rdb" style="scroll-margin-top:150px"><h2>매일 공부 알림</h2><p>정한 시각에 알려 줘요. 그날 공부를 다 했으면 보내지 않아요. 과제 마감도 고른 날 오전 7시에 알려 줘요.</p><label class="f">알릴 시각<input id="rdt" type="time" value="${o.t}" style="max-width:180px"></label><div class="gap" style="gap:8px"><p class="sm">공부하는 날</p>${rdChips()}<p class="sm mu">고른 요일에만 알려 줘요. ${lpNm()}이 끝나는 날도 이 요일로 계산해요.</p>${(L => L.c ? `<p>${dSay(S.level)} 하면 <b>${lapD(L.days)}쯤</b> ${lpNm()}을 끝내요.</p>` : '')(lapCalc(lapO(), S.level))}</div>
+  ${ntBox('study')}${ntOn() ? `<div class="gap" style="gap:8px;border-top:1px solid var(--line);padding-top:14px"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b>영어 단어 복습 알림</b><button type="button" class="b s sw" style="flex:none" data-a="ntw" data-v="${vrO().p === 0 ? 1 : 0}" aria-pressed="${vrO().p !== 0}" aria-label="영어 단어 복습 알림">${vrO().p === 0 ? '꺼짐' : '켜짐'}</button></div><p class="sm">${vrO().p === 0 ? '꺼 두었어요.' : `${vrO().r.length ? `일주일에 ${7 - vrO().r.length}일` : '매일'} ${vrO().t}에 와요. 그날 영어 단어를 다 외웠으면 안 와요.`} <button type="button" class="b s" data-a="vrset">시각 바꾸기</button></p></div>` : '<p class="sm mu">영어 단어 복습 알림도 같이 와요. 시각은 아래 ‘영어 단어 복습 알림’에서 바꿀 수 있어요.</p>'}</div>`;
 }
 /* ---------- 과제 탭. IEN_SAFE36_V1 ----------
    S.wk의 모양은 그대로다. hw: 화면에만 쓰는 상태 {add 추가 칸 열림, big 여러 날 과제, day 고른 날, und 되돌릴 일, said 알림 글, done 낸 과제 펼침} */
@@ -2265,7 +2265,7 @@ const KACT = {
   hwday25(v) { if (!S.wk[v]) return; wkLog(v); hw.und = null; hw.said = '오늘 몫 25분을 기록했어요.'; save(); render(); scrollTo(0, 0); },
   hwdone() { hw.done = hw.done ? 0 : 1; const y = scrollY; render(); scrollTo(0, y); app.querySelector('[data-a=hwdone]')?.focus({ preventScroll: true }); },
   wkback() { const o = S.wk[wv.id]; o.done = ''; if (o.st.length === 1) o.st[0][2] = 0; wv.said = '아직 안 낸 과제로 되돌렸어요.'; save(); render(); }, wkopen(v) { wkGo({ id: v }); }, wkedit() { wkGo({ id: wv.id, form: 1 }); }, wkcancel() { wkGo({ id: wv.id }); },
-  rdgo() { go('goal'); document.getElementById('rdb')?.scrollIntoView(); }, rdnx() { if (devOn) return; LS('oreumak-nx', 1); const y = scrollY; render(); scrollTo(0, y); }, rdin() { S.rd = { ...S.rd, in: 1 }; save(); const y = scrollY; render(); scrollTo(0, y); },
+  rdgo() { go('settings'); document.getElementById('rdb')?.scrollIntoView(); }, rdnx() { if (devOn) return; LS('oreumak-nx', 1); const y = scrollY; render(); scrollTo(0, y); }, rdin() { S.rd = { ...S.rd, in: 1 }; save(); const y = scrollY; render(); scrollTo(0, y); },
   rdd(v) { const o = rdO(), i = +v, r = o.r.includes(i) ? o.r.filter(x => x !== i) : o.r.concat(i); if (r.length < 7) S.rd = { ...S.rd, r, v: 1 }; save(); const y = scrollY; render(); scrollTo(0, y); app.querySelector(`[data-a=rdd][data-v="${v}"]`)?.focus({ preventScroll: true }); },
   wkseen(v) { S.wk[v].seen = wkTrig(S.wk[v]); save(); render(); app.querySelector('[data-a=wkseen],[data-a=start]')?.focus({ preventScroll: true }); },
   wktick(v) { const o = S.wk[wv.id], x = o.st[+v]; x[2] = x[2] ? 0 : 1; if (x[2]) { wkLog(wv.id); if (o.st.length === 1) o.done = day(); } else o.done = ''; wv.said = x[2] ? '끝낸 단계로 표시했어요. 잘못 눌렀으면 아래에서 한 번 더 누르세요.' : '되돌렸어요.'; const y = scrollY; save(); render(); scrollTo(0, y); app.querySelector(`.hk6-t[data-v="${+v}"]`)?.focus({ preventScroll: true }); },
@@ -2557,7 +2557,7 @@ const vrNote = () => {
 };
 function vrBox() {
   const o = vrO();
-  return `<div class="mock gap" id="vrb"><h2>단어 외우기 알림</h2><p>IFY 용어나 영어 단어가 남아 있으면 오늘 탭에 알려 줘요. 알림을 켜면 정한 시각에 앱이 알려 주고, 다 외운 날에는 안 보내요.</p><div class="row" role="group" aria-label="오늘 탭 알림"><button class="chip" data-a="vroff" data-v="0" aria-pressed="${!o.off}">오늘 탭에 띄우기</button><button class="chip" data-a="vroff" data-v="1" aria-pressed="${!!o.off}">안 띄우기</button></div>
+  return `<div class="mock gap" id="vrb" style="scroll-margin-top:150px"><h2>영어 단어 복습 알림</h2><p>복습할 영어 단어나 오늘 외울 새 단어가 남아 있으면 오늘 탭에 알려 줘요. 알림을 켜면 정한 시각에 앱이 알려 주고, 다 외운 날에는 안 보내요.</p>${window.ENG_MOD?.wordPlan?.().on ? '' : '<p class="sm">아직 영어 단어를 시작하지 않아서 알림이 안 와요.</p><div><button type="button" class="b s" data-a="engawlgo">영어 단어 시작하기</button></div>'}<div class="row" role="group" aria-label="오늘 탭 알림"><button class="chip" data-a="vroff" data-v="0" aria-pressed="${!o.off}">오늘 탭에 띄우기</button><button class="chip" data-a="vroff" data-v="1" aria-pressed="${!!o.off}">안 띄우기</button></div>
   <label class="f">알릴 시각<input id="vrt" type="time" value="${o.t}" style="max-width:180px"></label><div class="gap" style="gap:8px"><p class="sm">알릴 요일</p><div class="row" role="group" aria-label="단어를 알릴 요일" style="gap:8px">${WDO.map(i => `<button type="button" class="chip" data-a="vrd" data-v="${i}" aria-pressed="${!o.r.includes(i)}">${WD[i]}</button>`).join('')}</div></div>
   ${ntBox('words')}</div>`;
 }
@@ -4431,10 +4431,10 @@ function ntList() {
     if (F && !(!i && (S.lk && (S.lk.au || new Date().toTimeString().slice(0, 5) >= f.t) || lkDid(T, f.t)))) { const [h0, m0] = f.t.split(':').map(Number), at = q => { const z = h0 * 60 + m0 + q; return z < 1435 ? String(Math.floor(z / 60)).padStart(2, '0') + ':' + String(z % 60).padStart(2, '0') : ''; }, P = [['약속한 공부 시간이에요', `오늘 ${f.n}칸을 채울 시간이에요.`], ['지금이 그 시간이에요', `스스로 정한 ${f.n}칸, 시작해요.`], ['약속 시각이 됐어요', '앱을 열면 공부 화면만 열려요.'], [`${f.n}칸 할 시간이에요`, '첫 칸만 시작하면 반은 한 거예요.']], X = [['약속 시각에서 30분이 지났어요', '지금 시작해도 오늘 약속은 지킬 수 있어요.'], ['아직 기다리고 있어요', `30분 늦었어요. ${f.n}칸, 지금 시작해요.`]], c = wdOf(d) + i;
       add(d, f.t, 'promise', ...P[(c + +d.slice(8)) % P.length], 'today'); if (at(30)) add(d, at(30), 'promise', ...X[+d.slice(8) % X.length], 'today'); if (at(90)) add(d, at(90), 'promise', '오늘 약속이 아직 남았어요', `${f.n}칸을 못 채우면 내일 이유를 적어야 해요.`, 'today'); }
     if (!R.r.includes(w(d)) && !(!i && did) && !(F && f.t === R.t)) add(d, R.t, 'study', '공부할 시간이에요', '오늘 첫 칸부터 시작해요.', 'today');
-    if (W.p !== 0 && !W.r.includes(w(d))) { // IEN_SAFE44_V1: IFY 용어와 영어 단어를 한 알림에. 개수는 어림수라서 카드를 넘길 때마다 서버에 알리지 않는다
-      const io = i || S.fd !== T, E = ntW, ed = E ? E.due[i] : 0, en = E ? i ? E.more : E.nw > 0 : false, about = n => n <= 10 ? `${n < 5 ? '몇 ' : '10'}개${n < 5 ? '' : ' 안쪽'}` : `약 ${Math.round(n / 10) * 10}개`, n = i ? 0 : vrDue(), P = [['단어 외울 시간이에요', fp().k === 'lap' ? '오늘 몫의 단어가 기다리고 있어요.' : `카드 ${Math.min(fp().n, 20)}장이면 돼요. 5분쯤 걸려요.`], ['오늘 단어, 아직이에요', '지금 외우면 내일 덜 까먹어요.'], ['단어 한 바퀴 돌까요?', '누워서 넘기기만 해도 돼요.'], ['단어 카드가 기다려요', '딱 5장만 봐도 괜찮아요.'], ['시험지에 나올 단어예요', '뜻을 떠올려 보고 넘기세요.']];
-      if (ed || en) add(d, W.t, 'words', ed ? '복습할 영어 단어가 있어요' : '새 영어 단어 외울 시간이에요', ed ? `${i ? '잊을 때가 된 단어가 기다려요.' : `오늘 복습할 단어가 ${about(ed)} 있어요.`}${io && n >= 5 ? ' IFY 용어도 같이 봐요.' : ' 지금 보면 오래 기억해요.'}` : '오늘 정한 새 단어를 외워 봐요. 5분이면 돼요.', 'eng');
-      else if (io) add(d, W.t, 'words', ...(n >= 5 ? ['다시 볼 단어가 있어요', `오늘 까먹기 전에 볼 단어가 ${about(n)} 있어요.`] : E ? ['IFY 용어 외울 시간이에요', '영어 단어 말고 IFY 용어 카드도 5장만 봐요.'] : P[+d.slice(8) % P.length]), 'words');
+    if (W.p !== 0 && !W.r.includes(w(d)) && ntW) { // IEN_SAFE45_V1: 영어 단어만 알린다. 개수는 어림수라서 카드를 넘길 때마다 서버에 알리지 않는다
+      const ed = ntW.due[i], en = i ? ntW.more : ntW.nw > 0, about = n => n <= 10 ? `${n < 5 ? '몇 ' : '10'}개${n < 5 ? '' : ' 안쪽'}` : `약 ${Math.round(n / 10) * 10}개`;
+      if (ed) add(d, W.t, 'words', '영어 단어 복습할 시간이에요', i ? '잊을 때가 된 단어가 기다려요. 지금 보면 오래 기억해요.' : `오늘 복습할 단어가 ${about(ed)} 있어요. 지금 보면 오래 기억해요.`, 'eng');
+      else if (en) add(d, W.t, 'words', '새 영어 단어 외울 시간이에요', '오늘 정한 새 단어를 외워 봐요. 5분이면 돼요.', 'eng');
     }
   }
   for (const id in S.wk) { const o = wkOn(id); if (o) for (const r of o.rm || [7, 3, 1, 0]) add(addD(o.due, -r), '07:00', 'work-' + id, wW(id).t, r ? `마감까지 ${r}일 남았어요.` : '오늘이 마감이에요.', 'hw');
@@ -4490,7 +4490,7 @@ const NTACT = {
     ntDraw(m, 'nttest');
   },
   awt() { S.aw = S.aw === 0 ? 1 : 0; save(); ntDraw('', 'awt'); },
-  vrset() { go('words'); document.getElementById('vrb')?.scrollIntoView(); },
+  vrset() { if (view !== 'settings') go('settings'); document.getElementById('vrb')?.scrollIntoView(); }, // IEN_SAFE45_V1: 설정 칸이 어느 화면에도 없어서 눌러도 바꿀 수 없었다
   ntw(v) { S.vr = { ...S.vr, p: +v }; save(); ntDraw('', 'ntw'); }
 };
 /* ---------- 강제 모드에서 나갔을 때 부르기 ----------
@@ -5745,7 +5745,7 @@ const V = {
       <div class="mock gap"><h2>학습 목표</h2><div class="row">
       <button class="b" data-a="enggoal">영어 목표와 시험일</button>
       <button class="b" data-a="go" data-v="goal">IFY 목표와 학습 계획</button></div></div>
-      <div class="duo">${setBox()}${rdBox()}</div>${fmCard()}
+      <div class="duo">${setBox()}${rdBox()}</div>${vrBox()}${fmCard()}
     </section>`;
   },
   setup() {
