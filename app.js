@@ -788,52 +788,70 @@ b24|A small firm grows quickly > The owner cannot supervise everyone > Managers 
   function nzN(a, b) { let n; do n = R(a, b); while (!n); return n; }
   for (const [id, L] of Object.entries(C)) for (const [k, f] of Object.entries(L)) put(id, k + '24', f);
 }
+/* IEN_SAFE41_V1: a question type comes once before it can come again.
+   typ41 also treats the shared formats as one type each: true sentence, false sentence, two statements, numbered statements, wrong line, order, reading a graph. */
+const nam41 = k => { const p = String(k).split(':'); return p[1] === 'g' ? p[2] : k; };
+const typ41 = k => { const n = nam41(k), m = String(k).split(':')[1] === 'g' && /^(s[TFPR](?=[a-z]+\d+$)|ln_|chN|gr(?=[A-Z]))/.exec(n); return m ? '~' + m[1] : n; };
+// Make n questions from keys in the given order. First all types differ, then all templates, and only then may a template return with new numbers.
+function pick41(keys, n, used = { t: new Set(), n: new Set(), q: new Set() }) {
+  const out = [], tx = q => String(q.q).replace(/\s+/g, ' ').trim();
+  for (let pass = 0; pass < 3; pass++) for (const k of keys) {
+    if (out.length >= n) return out;
+    if (pass < 2 && used.n.has(nam41(k)) || !pass && used.t.has(typ41(k))) continue;
+    const q = make(k); if (!q) continue;
+    const a = q.key || k; // make may switch to another template of the unit
+    if (pass < 2 && used.n.has(nam41(a)) || !pass && used.t.has(typ41(a)) || used.q.has(tx(q))) continue;
+    used.t.add(typ41(a)); used.n.add(nam41(a)); used.q.add(tx(q)); out.push(q);
+  }
+  return out;
+}
+const SEM41 = ['기초', '1학기', '2학기'];
+let flow41 = 'all';
 function flowBox18() {
+  const on = v => `value="${v}"${flow41 === v ? ' selected' : ''}`;
   return `<div class="study gap" style="padding:18px;gap:12px"><h2>무제한 연습</h2>
-    <p class="sm mu">한 문제씩 새로 뽑아요. 유형은 반복될 수 있어요. 채점한 답은 정답률과 오답 복습에 반영되고, 단원 진도는 그대로예요.</p>
+    <p class="sm mu">한 문제씩 새로 뽑아요. 고른 범위의 유형이 한 번씩 다 나온 다음에야 같은 유형이 새 숫자로 다시 나와요. 채점한 답은 정답률과 오답 복습에 반영되고, 단원 진도는 그대로예요.</p>
     <div class="row"><select aria-label="연습 범위" id="flow-unit" style="font:inherit;max-width:100%;min-width:0;padding:10px;border-radius:10px;color:inherit;background:inherit">
-    <option value="all">선택 과목 전체</option>${SK.map(s => `<optgroup label="${SUBJECTS[s].ko}"><option value="s:${s}">${SUBJECTS[s].ko} 전체</option>${UNITS.filter(u=>u.s===s && inR(u)).map(u=>`<option value="${u.id}">${esc(u.t)}</option>`).join('')}</optgroup>`).join('')}</select>
+    <option ${on('all')}>선택 과목 전체</option>${SK.map(s => { const nm = SUBJECTS[s].ko, L = [0, 1, 2].map(m => [m, UNITS.filter(u => u.s === s && (u.sem || 0) === m && inR(u))]).filter(x => x[1].length);
+      return `<optgroup label="${nm}"><option ${on('s:' + s)}>${nm} 전체</option>${L.map(([m, us]) => `<option ${on('s:' + s + ':' + m)}>${nm} ${SEM41[m]} 전체 (${us.length}단원)</option>`).join('')}</optgroup>${L.map(([m, us]) => `<optgroup label="${nm} · ${SEM41[m]}">${us.map(u => `<option ${on(u.id)}>[${SEM41[m]}] ${esc(u.t)}</option>`).join('')}</optgroup>`).join('')}`; }).join('')}</select>
     <button class="b p" data-a="flow18">연습 시작</button></div></div>`;
 }
-function flowQuestion18(pool, recent) {
-  let best, rank = Infinity;
-  const offer = q => {
-    if (!q?.q || (q.opts && (new Set(q.opts.map(o=>String(o.t).trim())).size !== q.opts.length || q.opts.filter(o=>o.r).length!==1)) ||
-        (!q.opts && !(q.parts || [q]).every(p=>Number.isFinite(p.a)))) return false;
-    const index = recent.indexOf(sigQ(q));
-    if (index < rank) { best = q; rank = index; }
-    return index < 0;
-  };
-  for (let j=0;j<20;j++) {
-    const id = pick18(pool), k = pick18(BY[id].gen || []);
-    if (typeof GEN[k]!=='function') continue;
-    const g = ifyPrecision17(GEN[k]());
-    if (offer({key:id+':g:'+k, u:id, num:g.opts||g.parts?0:1, ...g, ...(g.parts?{pr:[]}:{})})) break;
+// Every type of the chosen units once: units take turns, and the least seen types of each unit come first.
+function deck41(pool) {
+  const seen = new Set(), L = mix(pool.slice()).map(id => newer((BY[id].gen || []).filter(g => typeof GEN[g] === 'function').map(g => id + ':g:' + g).concat(BY[id].q.map((_, i) => id + ':' + i)))), out = [];
+  for (let i = 0; L.some(a => i < a.length); i++) for (const a of L) if (i < a.length && !seen.has(nam41(a[i]))) { seen.add(nam41(a[i])); out.push(a[i]); }
+  return out;
+}
+function flowNext41(f) {
+  for (let turn = 0; turn < 2; turn++) {
+    while (f.deck.length) {
+      const fm = f.last.slice(-8).map(typ41), u0 = f.last.length ? f.last[f.last.length - 1].split(':')[0] : '', ok = k => !fm.includes(typ41(k));
+      let i = f.deck.findIndex(k => ok(k) && (f.pool.length < 2 || k.split(':')[0] !== u0));
+      if (i < 0) i = f.deck.findIndex(ok); if (i < 0) i = f.deck.reduce((b, k, j) => fm.lastIndexOf(typ41(k)) < fm.lastIndexOf(typ41(f.deck[b])) ? j : b, 0);
+      const k = f.deck.splice(i, 1)[0], [id, kind, name] = k.split(':'); let q = null;
+      if (kind === 'g') { try { const g = genNew(GEN[name]); delete g.fresh; q = Object.assign({ key: k, u: id, num: g.opts || g.parts ? 0 : 1 }, g, g.parts ? { pr: [] } : {}); for (const o of [q, ...(q.parts || [])]) for (const x of ['ko', 'how', 'pr']) if (typeof o[x] === 'string') o[x] = nJ(o[x]); } catch (e) { q = null; } }
+      else q = make(k);
+      if (!q?.q || (q.opts && (new Set(q.opts.map(o => String(o.t).trim())).size !== q.opts.length || q.opts.filter(o => o.r).length !== 1)) || (!q.opts && !(q.parts || [q]).every(p => Number.isFinite(p.a)))) continue;
+      f.last = f.last.concat(k).slice(-12); f.at++; return q;
+    }
+    f.deck = deck41(f.pool); f.all = f.deck.length; f.at = 0; f.lap++;
   }
-  if (rank >= 0) {
-    const id = pick18(pool);
-    for (const i of mix(BY[id].q.map((_,i)=>i))) if (offer(make(id+':'+i))) break;
-  }
-  if (best) {
-    recent.push(sigQ(best));
-    if (recent.length>12) recent.shift();
-  }
-  return best;
+  return null;
 }
 function startFlow18() {
-  const v = document.getElementById('flow-unit')?.value || 'all';
-  const candidates = UNITS.filter(u=>inR(u) && (v==='all'||v===u.id||v==='s:'+u.s));
+  const v = flow41 = document.getElementById('flow-unit')?.value || 'all', [, s, m] = v.split(':');
+  const candidates = UNITS.filter(u => inR(u) && (v === 'all' || v === u.id || v.startsWith('s:') && u.s === s && (m == null || (u.sem || 0) === +m)));
   if (!candidates.length) return alert('지금 학기의 단원을 골라 주세요.');
   const pool = candidates.filter(u=>!needsReview(u)).map(u=>u.id);
   if (!pool.length) return reviewFirst(candidates[0].id);
-  const recent = [], q = flowQuestion18(pool,recent);
+  const flow = { pool, deck: [], last: [], all: 0, at: 0, lap: 0 }, q = flowNext41(flow);
   if (!q) return alert('문제를 만들 수 없어요. 다른 범위를 골라 주세요.');
-  ses = {k:'flow18',pool,recent,step:'quiz',t0:Date.now(),qs:[q],i:0,n:0,idx:-1,count18:1};
+  ses = {k:'flow18',pool,flow,step:'quiz',t0:Date.now(),qs:[q],i:0,n:0,idx:-1,count18:1};
   render(); scrollTo(0,0);
 }
 function continue18() {
   if (!ses.done) return;
-  const q = flowQuestion18(ses.pool,ses.recent);
+  const f = ses.flow = ses.flow || { pool: ses.pool, deck: [], last: [], all: 0, at: 0, lap: 0 }, q = flowNext41(f);
   if (!q) return alert('문제를 만들 수 없어요. 다른 범위를 골라 주세요.');
   Object.assign(ses,{ko:0,open:0,done:null,qs:[q],count18:ses.count18+1});
   render(); scrollTo(0,0);
@@ -860,9 +878,8 @@ function quiz(u, lv) {
   }
   // 수학은 쉬운 것부터 풀고 마지막에 여러 단계 문제나 틀린 줄 찾기. 한 번 통과한 단원은 두 개
   const H = u.hard || [], K = g => u.id + ':g:' + g, st0 = newer(u.q.map((_, i) => u.id + ':' + i)), gn = (u.gen || []).length, st = gn > 1 ? st0.filter(k => !S.seen[k]) : st0, gs = newer((u.gen || []).filter(g => !H.includes(g)).map(K)), hd = newer(H.map(K)).slice(0, S.units[u.id]?.ok ? (lpO().n > 2 ? 3 : 2) : 1), n = 5 - hd.length;
-  let ks = gs.slice(0, /^(math|tech|fm)$/.test(u.s) ? n - 1 : 3); ks = ks.concat(st.slice(0, n - ks.length));
-  while (ks.length < n && gs.length) ks.push(gs[ks.length % gs.length]);
-  return mix(ks).concat(hd).map(make);
+  const a = /^(math|tech|fm)$/.test(u.s) ? n - 1 : 3, used = { t: new Set(), n: new Set(), q: new Set() }, last = pick41(hd, hd.length, used);
+  return mix(pick41(gs.slice(0, a).concat(st, gs.slice(a), st0.filter(k => !st.includes(k)), hd), 5 - last.length, used)).concat(last);
 }
 // IEN_SAFE17_V1
 const num = t => {
@@ -1012,8 +1029,8 @@ const knT = id => S.knt && S.knt.d === day() ? S.knt.c[id] || 0 : 0, knOk = id =
 // 시험 수준에서만 고른다. 덜 본 것부터, 어려운 것 하나는 꼭 넣고 마지막에 묻는다
 function knQs(u) {
   const H = u.hard || [], K = g => u.id + ':g:' + g, hx = u.hx || 1e9, st = u.q.map((_, i) => i), hd = newer(H.map(K).concat(st.filter(i => i >= hx).map(i => u.id + ':' + i))).slice(0, 1), gs = newer((u.gen || []).filter(g => !H.includes(g)).map(K)), sq = newer(st.map(i => u.id + ':' + i).filter(k => !hd.includes(k))), n = KNN - hd.length;
-  let ks = gs.slice(0, /^(econ|biz|bio)$/.test(u.s) ? 2 : 3); ks = ks.concat(sq.slice(0, n - ks.length)); for (let i = 0; ks.length < n && i < gs.length; i++) if (!ks.includes(gs[i])) ks.push(gs[i]); for (let i = 0; ks.length < n && gs.length; i++) ks.push(gs[i % gs.length]);
-  return mix(ks).concat(hd).map(make).filter(Boolean);
+  const a = /^(econ|biz|bio)$/.test(u.s) ? 2 : 3, used = { t: new Set(), n: new Set(), q: new Set() }, last = pick41(hd, 1, used), ez0 = EASY[u.id] ? newer(EASY[u.id].q.map((_, i) => u.id + ':e:' + i)) : [];
+  return mix(pick41(gs.slice(0, a).concat(sq, gs.slice(a), ez0), KNN - last.length, used)).concat(last);
 }
 function knStart(id) {
   if (needsReview(BY[id])) return reviewFirst(id, 'kn1');
@@ -1567,8 +1584,9 @@ function prep5(title, sub, goFn, sec = 60) {
 }
 function startTest(s, n, idx = -1) { // 여러 단원을 섞어 푸는 점검. 채점은 끝에 한 번에
   const us = studied().filter(u => s === 'all' || u.s === s).map(u => [acc(u.id) + Math.random() * .5, newer(keysOf(u)).reverse()]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
-  const ks = []; while (ks.length < n && us.some(k => k.length)) for (const k of us) if (k.length && ks.length < n) ks.push(k.pop());
-  const qs = mix(ks).map(make).filter(Boolean); if (!qs.length) return go('review');
+  const ks = []; while (us.some(k => k.length)) for (const k of us) if (k.length) ks.push(k.pop());
+  const old = newer(studied().filter(u => s === 'all' || u.s === s).flatMap(u => u.q.map((_, i) => u.id + ':' + i)).filter(k => !ks.includes(k)));
+  const qs = mix(pick41(ks.concat(old), n)); if (!qs.length) return go('review');
   const lim = Math.round(qs.length * 1.5), from = view;
   prep5('짧은 모의시험', `${qs.length}문제 · ${lim}분 · 노트와 펜을 준비하세요.`, () => {
     ses = { k: 'test', s, idx, from, qs, i: 0, n: 0, step: 'quiz', t0: Date.now(), ans: [], lim };
@@ -1816,8 +1834,8 @@ function startTest(s, n, idx = -1) { // 여러 단원을 섞어 푸는 점검. �
 const geoU = () => Object.keys(GEO).filter(u => ACTU.has(u) && inR({ sem: BY[u].sem || 1 })).sort((a, b) => BY[a].sem - BY[b].sem || UNITS.indexOf(BY[a]) - UNITS.indexOf(BY[b])); // 배우는 순서대로. 기초가 먼저
 const geoK = k => GKD[k] ? Object.keys(GKD[k]).filter(u => ACTU.has(u) && inR({ sem: BY[u].sem || 1 })) : [];
 function startGeo(k) {
-  const M = GKD[k] || GEO, by = mix(GKD[k] ? geoK(k) : geoU()).map(u => mix(M[u]).map(g => u + ':g:' + g)), ks = []; while (ks.length < 8 && by.some(k => k.length)) for (const k of by) if (k.length && ks.length < 8) ks.push(k.pop());
-  const qs = mix(ks).map(make).filter(Boolean); if (!qs.length) return; const from = view;
+  const M = GKD[k] || GEO, by = mix(GKD[k] ? geoK(k) : geoU()).map(u => mix(M[u]).map(g => u + ':g:' + g)), ks = []; while (by.some(k => k.length)) for (const k of by) if (k.length) ks.push(k.pop());
+  const qs = mix(pick41(ks, Math.min(8, ks.length))); if (!qs.length) return; const from = view;
   prep5('도형·그래프 문제 모아 풀기', `${qs.length}문제 · 30분 · 노트와 펜을 준비하세요.`, () => { ses = { k: 'test', s: MS || 'fm', idx: -1, from, geo: 1, qs, i: 0, n: 0, step: 'quiz', t0: Date.now(), ans: [], lim: 30 }; render(); scrollTo(0, 0); });
 }
 const geoBox = () => { const L = [['plane', '평면도형'], ['solid', '입체도형'], ['graph', '그래프']].filter(([k]) => geoK(k).length); return L.length ? `<div class="mock gap"><h2>도형과 그래프 문제 모아 풀기</h2><p>그림을 보고 푸는 수학 문제예요. 숫자와 그림이 매번 바뀌어요.</p><p class="sm mu">${geoU().map(u => BY[u].t).join(', ')} 단원에서 나와요.</p><div class="row"><button class="b" data-a="geo">섞어서 8문제</button>${L.map(([k, n]) => `<button class="b s" data-a="geo" data-v="${k}">${n}만</button>`).join('')}</div></div>` : ''; };
@@ -3532,7 +3550,7 @@ function mxBuild(s, r, h, m = 'std') {
     const chosen = [];
     let pts = 0;
     for (const id of mxvAll) {
-      if (chosen.length >= 4 || pts >= 34) break;
+      if (chosen.length >= Math.max(1, Math.min(4, Math.ceil(mxvAll.length / 2))) || pts >= 34) break; // leave the others for the next paper
       chosen.push(id); pts += hsum(HQ[id]);
     }
     for (const id of inR) {
@@ -3543,7 +3561,7 @@ function mxBuild(s, r, h, m = 'std') {
     if (chosen.length) Q.hq = chosen.map(id => [id, hsk(id)]);
     if (s === 'biz' || s === 'econ') {
       const D = Object.entries(DG).filter(([, [k, u]]) => k === s && mxIn(BY[u[0]], r)).map(([id]) => id + '|' + hsk(id));
-      if (D.length) Q.d = [mix(D)[0]];
+      if (D.length) Q.d = [mix(D).sort((a, b) => (mu[a.split('|')[0]] || 0) - (mu[b.split('|')[0]] || 0))[0]];
     }
     return { s, r, h: 0, m: 'new', t0: Date.now(), st: 'do', tab: 0, used: 0, Q, a: {}, sa: {}, pk: [], ck: {}, lim: 40 };
   }
@@ -3952,20 +3970,20 @@ function addWriting(){
 addWriting();
 
 function mxMake(s, r, h, X, attempt=0, opt=null) { // X: 최종 테스트의 틀
-  const [nm, nh, ns, nd, np, ne, t, nq = 0] = X || mxSet(s, r, h), us = UNITS.filter(u => u.s === s && mxIn(u, r) && !/^(e17|b34|b35|c13)$/.test(u.id)), Q = {}, mu = S.mxu || {}, tm = t, tried = id => (mu[id] || 0) * 4 + (S.wr[id] ? 1 : 0);
+  const [nm, nh, ns, nd, np, ne, t, nq = 0] = X || mxSet(s, r, h), us = UNITS.filter(u => u.s === s && mxIn(u, r) && !/^(e17|b34|b35|c13)$/.test(u.id)), Q = {}, mu = S.mxu || {}, on41 = { n: new Set(), t: new Set() }, tm = t, tried = id => (mu[id] || 0) * 4 + (S.wr[id] ? 1 : 0);
   if (nm) { // 셋 중 둘은 쓰인 문제, 나머지는 그때그때 만들어지는 문제. 안 나온 어려운 문제, 안 나온 다른 문제 순서로 담는다
-    const w = k => (opt?.weak ? (acc(k.split(':')[0]) * 10 - (S.wrong[k] ? 6 : 0)) : (mu[k] || 0) * 2 + (+k.split(':')[1] >= BY[k.split(':')[0]].hx ? 0 : 1)), by = (opt?.weak ? us.slice().sort((x, y) => acc(x.id) - acc(y.id)) : mix(us)).map(u => ({ a: newer(u.q.map((_, i) => u.id + ':' + i).filter(k => +k.split(':')[1] >= u.hx || mxFit(u.q[+k.split(':')[1]]))).sort((x, y) => w(x) - w(y)), g: mix((u.gen || []).filter(k => !/^gr/.test(k))).map(k => u.id + ':g:' + k) })), L = []; let a = 0, tf = 0; // tf: 맞는 문장·틀린 문장 고르기는 셋에 하나까지
+    const w = k => (opt?.weak ? (acc(k.split(':')[0]) * 10 - (S.wrong[k] ? 6 : 0)) : (mu[k] || 0) * 2 + (+k.split(':')[1] >= BY[k.split(':')[0]].hx ? 0 : 1)), by = (opt?.weak ? us.slice().sort((x, y) => acc(x.id) - acc(y.id)) : mix(us)).map(u => ({ a: newer(u.q.map((_, i) => u.id + ':' + i).filter(k => +k.split(':')[1] >= u.hx || mxFit(u.q[+k.split(':')[1]]))).sort((x, y) => w(x) - w(y)), g: mix((u.gen || []).filter(k => !/^gr/.test(k))).sort((x, y) => (mu['g:' + x] || 0) - (mu['g:' + y] || 0)).map(k => u.id + ':g:' + k) })), L = []; let a = 0, tf = 0; // tf: 맞는 문장·틀린 문장 고르기는 셋에 하나까지
     for (let k = 0; L.length < nm && k < 60; k++) for (const b of by) { if (L.length >= nm) break; let e = null; if (k < 30 && !(b.a.length && !mu[b.a[0]]) && !(b.g.length && a >= Math.max(1, L.length * .66))) continue; // 앞의 서른 번은 한 번도 안 나온 문제만
-      while (!e && b.g.length && a >= Math.max(1, L.length * .66)) { const g = b.g.shift(), y = /:s[TF][^:]*$/.test(g); if (y && tf >= nm * .3) continue; e = mxGen(g); if (e && y) tf++; } if (!e && b.a.length && (k >= 30 || !mu[b.a[0]])) { const x = b.a.shift(), [u, i] = x.split(':'); e = [x, mix(BY[u].q[+i][2].map((_, j) => j))]; a++; } if (e) {
+      while (!e && b.g.length && a >= Math.max(1, L.length * .66)) { const gi = b.g.findIndex(x => !on41.n.has(nam41(x)) && (k >= 45 || !on41.t.has(typ41(x)))); if (gi < 0) break; const g = b.g.splice(gi, 1)[0], y = /:s[TF][^:]*$/.test(g); if (y && tf >= nm * .3) continue; e = mxGen(g); if (e) { on41.n.add(nam41(g)); on41.t.add(typ41(g)); } if (e && y) tf++; } if (!e && b.a.length && (k >= 30 || !mu[b.a[0]])) { const x = b.a.shift(), [u, i] = x.split(':'); e = [x, mix(BY[u].q[+i][2].map((_, j) => j))]; a++; } if (e) {
         const v=mxQ(e), norm=t=>String(t).trim().replace(/\s+/g,' ');
         if(v.r>=0 && v.r<4 && v.o.length===4 && v.o.every(t=>norm(t)) && new Set(v.o.map(norm)).size===4 && !L.some(z=>norm(mxQ(z).q)===norm(v.q))) L.push(e);
       } }
     Q.mc = mix(L);
   }
   if (nq && (X || !(s === 'math' && r === '1'))) { // 숫자가 바뀌는 짧은 풀이. 여러 단계 문제 두 개(절반이면 하나)와 한 줄짜리
-    const G = mix(us).flatMap(u => mix(u.gen || []).map((g, i) => [i, u.id + ':g:' + g])).sort((a, b) => a[0] - b[0]).map(x => x[1]), L = [], on = {}; { const i = G.findIndex(k => /:g:sg/.test(k)); if (i > 0) G.unshift(...G.splice(i, 1)); } // 과학은 그래프 문제 하나가 꼭 나온다
+    const G = mix(us).flatMap(u => mix(u.gen || []).sort((x, y) => (mu['g:' + x] || 0) - (mu['g:' + y] || 0)).map((g, i) => [i, u.id + ':g:' + g])).sort((a, b) => a[0] - b[0]).map(x => x[1]), L = [], on = {}; { const i = G.findIndex(k => /:g:sg/.test(k)); if (i > 0) G.unshift(...G.splice(i, 1)); } // 과학은 그래프 문제 하나가 꼭 나온다
     let left = nq, big = h ? 1 : 2;
-    for (const two of [1, 0]) for (const k of G) { const u = k.split(':')[0]; if (left < 2 || two && !big || on[u] >= (two ? 1 : 2)) continue; const g = genNew(GEN[k.split(':')[2]]), n = g.parts ? g.parts.length * 2 : 2; if ((Q.mc||[]).some(x=>x[0]===k||mxQ(x).q===g.q) || !(g.parts||[g]).every(p=>Number.isFinite(p.a)) || g.opts || !!g.parts !== !!two || n > left) continue; L.push({ k, q: g.q, g: sigQ(g), p: (g.parts || [{ q: '', a: g.a, tol: g.tol, how: g.how }]).map(p => ({ q: p.q, a: p.a, tol: p.tol ?? .011, how: p.how })) }); on[u] = (on[u] || 0) + 1; left -= n; if (two) big--; }
+    for (const two of [1, 0]) for (const k of G) { const u = k.split(':')[0]; if (left < 2 || two && !big || on[u] >= (two ? 1 : 2) || on41.n.has(nam41(k)) || L.some(x => nam41(x.k) === nam41(k))) continue; const g = genNew(GEN[k.split(':')[2]]), n = g.parts ? g.parts.length * 2 : 2; if ((Q.mc||[]).some(x=>x[0]===k||mxQ(x).q===g.q) || !(g.parts||[g]).every(p=>Number.isFinite(p.a)) || g.opts || !!g.parts !== !!two || n > left) continue; L.push({ k, q: g.q, g: sigQ(g), p: (g.parts || [{ q: '', a: g.a, tol: g.tol, how: g.how }]).map(p => ({ q: p.q, a: p.a, tol: p.tol ?? .011, how: p.how })) }); on[u] = (on[u] || 0) + 1; left -= n; if (two) big--; }
     if(L.length) Q.sh = L.sort((a, b) => a.p.length - b.p.length);
   }
   // 실생활 문제에는 상황이 여러 개라, 다시 낼 때는 다음 상황이 나오는 씨앗을 준다 (r.k)
@@ -4095,16 +4113,17 @@ function mxDg(q, m) {
 const mxPk = M => M.st === 'mark' ? `고른 문제 <b>${M.pk.length} / ${mxPN(M)}</b>` : `Selected: <b>${M.pk.length} / ${mxPN(M)}</b>`;
 const mxRN = (s, r) => r === 'fin' ? '최종 테스트' : (mxR(s).find(x => x[0] === r) || ['', ''])[1];
 let tf = null, cz = null;
+const shown41 = new Set(); // questions shown since the app was opened
 function tfNew(s) {
   const us = UNITS.filter(u => u.s === s && u.q && u.q.length), items = [];
-  const pool = mix(us).flatMap(u => u.q.map((q, i) => ({ u: u.id, t: u.t, q })));
+  const all = mix(us.flatMap(u => u.q.map((q, i) => ({ u: u.id, t: u.t, q, k: 'tf' + u.id + i })))), on = {}, pool = all.sort((a, b) => shown41.has(a.k) - shown41.has(b.k)).map(x => [on[x.u] = (on[x.u] || 0) + 1, x]).sort((a, b) => shown41.has(a[1].k) - shown41.has(b[1].k) || a[0] - b[0]).map(x => x[1]);
   for (const x of pool) {
     if (items.length >= 10) break;
     const opts = x.q[2]; if (!opts || opts.length < 4) continue;
     const isT = Math.random() < 0.5;
     const stmt = isT ? opts[0] : opts[1 + Math.floor(Math.random() * (opts.length - 1))];
     if (!stmt || !x.q[0]) continue;
-    items.push({ u: x.u, ut: x.t, q: x.q[0], stmt, ok: opts[0], ans: isT, how: x.q[3] || '' });
+    shown41.add(x.k); items.push({ u: x.u, ut: x.t, q: x.q[0], stmt, ok: opts[0], ans: isT, how: x.q[3] || '' });
   }
   tf = { s, items, a: {}, st: 'do', t0: Date.now() };
 }
@@ -4122,7 +4141,7 @@ function tfView() {
   }).join('')}<div class="row">${mk ? `<button class="b p" data-a="tfgo" data-v="${T.s}">새 문제 10개 풀기</button><button class="b s" data-a="tfx">모의고사 목록으로</button>` : `<button class="b p" data-a="tfend">Submit &amp; Grade</button>`}</div></div></section>`;
 }
 function czNew(s) {
-  const us = mix(UNITS.filter(u => u.s === s && u.sent && u.terms && u.terms.length));
+  const us = mix(UNITS.filter(u => u.s === s && u.sent && u.terms && u.terms.length)).sort((a, b) => shown41.has('cz' + a.id) - shown41.has('cz' + b.id));
   const cl = x => x.replace(/[^A-Za-z-]/g, '');
   const wordBank = [...new Set(UNITS.filter(u => u.s === s).flatMap(u => (u.terms || []).map(t => t[0]).concat((u.sent || '').split(' ').map(cl))).map(w => w.trim()).filter(w => /^[A-Za-z][A-Za-z-]{3,22}$/.test(w)))];
   const items = [];
@@ -4135,7 +4154,7 @@ function czNew(s) {
       const o = n < 0 ? 0 : cl(w[n]).length + (cl(w[n]).length > 3 && key2.includes(cl(w[n]).toLowerCase()) ? 10 : 0);
       if (i && v.length >= 4 && sc > o) n = i;
     });
-    if (n < 0) continue;
+    if (n < 0) continue; shown41.add('cz' + u.id);
     const ans = cl(w[n]);
     const blanked = w.map((x, i) => i === n ? esc(x).replace(ans, '<u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>') : esc(x)).join(' ');
     const full = w.map((x, i) => i === n ? esc(x).replace(ans, `<b>${ans}</b>`) : esc(x)).join(' ');
@@ -4258,12 +4277,12 @@ const LPACT = {
   lpq() { // 확실히 아는 단원 확인: 단원마다 안 본 문제 두 개, 하나는 되도록 어려운 것
     const us = lpFa().slice(0, 8), blocked = us.find(id => needsReview(BY[id]));
     if (blocked) return reviewFirst(blocked, 'lpq');
-    const qs = us.flatMap(id => { const u = BY[id], H = u.hard || [], h = k => H.includes(k.split(':')[2]), a = newer(keysOf(u)), x = a.filter(h).slice(0, 1); return x.concat(a.filter(k => !x.includes(k))).slice(0, 2).map(make).filter(Boolean); });
+    const used = { t: new Set(), n: new Set(), q: new Set() }, qs = us.flatMap(id => { const u = BY[id], H = u.hard || [], h = k => H.includes(k.split(':')[2]), a = newer(keysOf(u)), x = a.filter(h).slice(0, 1); return pick41(x.concat(a.filter(k => !x.includes(k)), newer(u.q.map((_, i) => id + ':' + i))), 2, used); });
     if (!qs.length) return; const lim = Math.max(5, Math.round(qs.length * 1.5)); prep5('확실히 아는 단원 확인', `${qs.length}문제 · ${lim}분 · 카운트다운이 끝나면 타이머가 시작돼요.`, () => { ses = { k: 'test', s: 'all', lq: us, idx: -1, from: 'lap', qs, i: 0, n: 0, step: 'quiz', t0: Date.now(), ans: [], lim }; render(); scrollTo(0, 0); });
   }
 };
 const mxY = (q) => { const y = scrollY; render(); scrollTo(0, y); app.querySelector(q)?.focus({ preventScroll: true }); };
-const mxUse = () => { const Q = S.mx.Q, U = S.mxu = S.mxu || {}, G = [...(Q.mc || []).filter(x => x[2]).map(x => x[2].g), ...(Q.sh || []).map(x => x.g)]; for (const id of [...(Q.mc || []).filter(x => !x[2]).map(x => x[0]), ...(Q.hq || []).map(x => x[0]), ...(Q.sw || []), ...(Q.d || []).map(x => x.split('|')[0]), ...(Q.p || []), ...(Q.e || [])]) U[id] = (U[id] || 0) + 1; S.rq = (S.rq || []).filter(x => !G.includes(x)).concat(G).slice(-1500); }; // 나온 문제를 적어 둔다. 다음에는 안 나온 것부터 나온다
+const mxUse = () => { const Q = S.mx.Q, U = S.mxu = S.mxu || {}, G = [...(Q.mc || []).filter(x => x[2]).map(x => x[2].g), ...(Q.sh || []).map(x => x.g)]; for (const id of [...(Q.mc || []).filter(x => !x[2]).map(x => x[0]), ...(Q.hq || []).map(x => x[0]), ...(Q.sw || []), ...(Q.d || []).map(x => x.split('|')[0]), ...(Q.p || []), ...(Q.e || [])]) U[id] = (U[id] || 0) + 1; for (const n of new Set([...(Q.mc || []).filter(x => x[2]).map(x => x[0]), ...(Q.sh || []).map(x => x.k)].map(k => 'g:' + nam41(k)))) U[n] = (U[n] || 0) + 1; S.rq = (S.rq || []).filter(x => !G.includes(x)).concat(G).slice(-1500); }; // 나온 문제를 적어 둔다. 다음에는 안 나온 것부터 나온다
 const MACT = {
   mxs(v) { mxo = { s: v, r: '1', h: mxo.h, m: mxo.m || 'std' }; mxY(`[data-a=mxs][data-v=${v}]`); }, mxr(v) { mxo.r = v; mxY(`[data-a=mxr][data-v="${v}"]`); }, mxl(v) { mxo.h = +v; mxY(`[data-a=mxl][data-v="${v}"]`); }, mxm(v) { mxo.m = v; mxY(`[data-a=mxm][data-v="${v}"]`); },
   mxnew() { const d = mxDr(); if (!(mxTot(d)>0)) return window.alert('이 범위에는 출제할 문제가 없어요. 범위를 바꿔 주세요.'); prep5(`${SUBJECTS[d.s].ko} ${mxMN(d.m)}`, `${mxTot(d)}점 · ${hm(d.lim)} · 노트, 펜, 계산기를 준비하세요.`, () => { S.mx = { ...d, t0: Date.now() }; mxD = {}; mxUse(); save(); render(); scrollTo(0, 0); }); }, geo: v => startGeo(v), mxgo() { delete S.mx.off; save(); render(); scrollTo(0, 0); },
@@ -5859,7 +5878,7 @@ const V = {
     if (q.c) return cardView(q);
     if (q.rc) return recallView(q);
     if (q.cq) return cqView(q);
-    return top + `<section class="w"><div class="study ${BY[q.u].s}"><div class="gap" style="gap:8px"><div class="hd2"><p class="sm mu"><span class="nm">${ses.kn ? '확인 시험: ' + BY[ses.kn].t : ses.lq ? '아는 단원 확인' : ses.k === 'test' ? '모의시험' : BY[q.u].t}</span>${q.again ? ' · 다시 한 번' : ''} · <b class="tn">${ses.k === 'flow18' ? '연습 ' + ses.count18 + '번' : (ses.i+1)+' / '+ses.qs.length}</b></p>${ses.k !== 'test' ? `<span class="sm mu tn">맞힘 ${ses.n}</span>` : ''}</div><div class="qbar" aria-hidden="true"><i style="width:${Math.round(((ses.i + (d ? 1 : 0)) / Math.max(1, ses.qs.length)) * 100)}%"></i></div></div><div class="qq" lang="en">${q.q}</div>${ses.k === 'test' ? '' : (ses.k === 'review' && canSay && /[A-Za-z]{2,}/.test(sayT(q.q)) ? `<div class="row" style="gap:8px">${sayB(sayT(q.q), '🔊 영어 듣기')}${!(ses.ko || d || !BY[q.u].sem || /:e:/.test(q.key)) ? '<button class="b s" data-a="ko">한국어로 보기</button>' : ''}</div>${ses.ko || d || !BY[q.u].sem || /:e:/.test(q.key) ? `<p class="mu">${q.ko}</p>` : ''}` : (ses.ko || d || !BY[q.u].sem || /:e:/.test(q.key) ? `<p class="mu">${q.ko}</p>` : '<div><button class="b s" data-a="ko">한국어로 보기</button></div>'))}
+    return top + `<section class="w"><div class="study ${BY[q.u].s}"><div class="gap" style="gap:8px"><div class="hd2"><p class="sm mu"><span class="nm">${ses.kn ? '확인 시험: ' + BY[ses.kn].t : ses.lq ? '아는 단원 확인' : ses.k === 'test' ? '모의시험' : BY[q.u].t}</span>${q.again ? ' · 다시 한 번' : ''} · <b class="tn">${ses.k === 'flow18' ? '연습 ' + ses.count18 + '번' + (ses.flow ? ` · 유형 ${ses.flow.at} / ${ses.flow.all}${ses.flow.lap > 1 ? ` (${ses.flow.lap}바퀴째)` : ''}` : '') : (ses.i+1)+' / '+ses.qs.length}</b></p>${ses.k !== 'test' ? `<span class="sm mu tn">맞힘 ${ses.n}</span>` : ''}</div><div class="qbar" aria-hidden="true"><i style="width:${Math.round(((ses.i + (d ? 1 : 0)) / Math.max(1, ses.qs.length)) * 100)}%"></i></div></div><div class="qq" lang="en">${q.q}</div>${ses.k === 'test' ? '' : (ses.k === 'review' && canSay && /[A-Za-z]{2,}/.test(sayT(q.q)) ? `<div class="row" style="gap:8px">${sayB(sayT(q.q), '🔊 영어 듣기')}${!(ses.ko || d || !BY[q.u].sem || /:e:/.test(q.key)) ? '<button class="b s" data-a="ko">한국어로 보기</button>' : ''}</div>${ses.ko || d || !BY[q.u].sem || /:e:/.test(q.key) ? `<p class="mu">${q.ko}</p>` : ''}` : (ses.ko || d || !BY[q.u].sem || /:e:/.test(q.key) ? `<p class="mu">${q.ko}</p>` : '<div><button class="b s" data-a="ko">한국어로 보기</button></div>'))}
     ${q.parts ? partsView(q, d, ses.k === 'test') : ''}${q.num || q.parts ? (d ? '' : `<form id="num" class="row"><input id="ans" inputmode="text" autocomplete="off" aria-label="답" placeholder="답" style="width:9em;font-size:20px"><button class="b p">확인</button></form><p class="sm mu" id="hint">음수는 -3, 분수는 3/4처럼 써요. 계산기를 써도 돼요.${piH(q)}</p>`) : `<div class="opt">${q.opts.map((o, i) => `<button data-a="pick" data-v="${i}" lang="en"${d ? ' disabled' : ''} class="${d ? (o.r ? 'r' : d.got === i ? 'x' : '') : ''}">${o.t}</button>`).join('')}</div>`}
     ${d ? `<div class="ans ${d.right ? 'r' : 'x'}" role="status"><p><b>${q.parts ? (d.right ? '모든 단계를 맞혔어요.' : `${q.parts.length}단계 중 ${q.pr.filter(r => r.right).length}단계를 맞혔어요. 모두 맞혀야 맞은 문제로 세요.`) : d.right ? '맞았어요.' : q.num ? `정답은 ${String(+q.a.toFixed(Math.abs(q.a) < .1 ? 5 : 3)).replace('-', '−')}${d.got != null ? ` (내 답 ${esc(d.got)})` : ''}` : '틀렸어요. 색이 칠해진 답을 확인하세요.'}</b></p>${q.how ? `<p>${q.how}</p>` : ''}</div>${d.right || q.again ? '' : whyBox(q)}<div><button class="b p" data-a="next" id="nx">${ses.k === 'flow18' || ses.i + 1 < ses.qs.length ? '다음 문제' : '결과 보기'}</button></div>${rpB('q|' + q.key)}` : '<div><button class="b s" data-a="idk">아직 모르겠어요</button></div>'}</div></section>`;
   }
