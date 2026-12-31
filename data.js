@@ -24932,7 +24932,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       const dl = o.daily && o.daily.d === td ? o.daily : { d: td, q1: 0, q2: 0, q3: 0 };
       return {
         track: o.track || 'all',
-        device: o.device || '', syncAt: +o.syncAt || 0, changes: o.changes || {}, counts: o.counts || {},
+        device: o.device || '', rz: +o.rz || 0, syncAt: +o.syncAt || 0, changes: o.changes || {}, counts: o.counts || {},
         mode: curMode,
         drillId: o.drillId || 'tone',
         readId: o.readId || 'vf',
@@ -26344,7 +26344,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     const drafts = {};
     for (const [k, v] of Object.entries(s.drafts || {})) if (typeof v === 'string' && (v.trim() || s.draftTimes?.[k])) drafts[k] = v; /* IEN_SAFE4_V1 */
     return {
-      v: 3, ts: s.syncAt || 0, changes: s.changes || {}, counts: s.counts || {},
+      v: 3, rz: s.rz || 0, ts: s.syncAt || 0, changes: s.changes || {}, counts: s.counts || {},
       ...Object.fromEntries(Object.keys(prefs).map(k=>[k,s[k] ?? prefs[k]])),
       awlToday:s.awlToday, kanStreak:s.kanStreak, solved: s.solved || 0, right: s.right || 0,
       doneDrills: s.doneDrills || {}, awlOk: s.awlOk || {}, mockBest: s.mockBest, path19: cleanPath19(s.path19), voc20: cleanVoc20(s.voc20),
@@ -26357,6 +26357,8 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   function mergeCloud(a, b) {
     if (!a) return b || null;
     if (!b) return a;
+    // IEN_SAFE25_V1: after a reset, records from before it must not come back. The later reset wins, as in app.js.
+    if ((a.rz || 0) !== (b.rz || 0)) return JSON.parse(JSON.stringify((a.rz || 0) > (b.rz || 0) ? a : b));
     const newer = (a.ts || 0) >= (b.ts || 0) ? a : b;
     const older = newer === a ? b : a;
     const doneDrills = { ...(older.doneDrills || {}) };
@@ -26414,7 +26416,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       draftTimes[k] = Math.max(x,y);
     }
     return {
-      v:3, ts:Math.max(a.ts||0,b.ts||0), changes, ...prefs, ...settings,
+      v:3, rz:a.rz||0, ts:Math.max(a.ts||0,b.ts||0), changes, ...prefs, ...settings,
       counts, ...totals, daily, kanStreak, goal, doneDrills, awlOk, mockBest:mb,
       mockHist, myWords:myWords.slice(0,100), wrong:wrong.slice(0,50),
       drafts, draftTimes, path19: mergePath19(a.path19, b.path19), voc20: mergeVoc20(a.voc20, b.voc20)
@@ -26432,6 +26434,38 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       ST = activeState();
     } catch (e) { window.toast?.('영어 동기화 내용을 저장하지 못했어요. 저장 공간을 확인해 주세요.'); }
   }
+  // IEN_SAFE25_V1. all = 0 keeps goals, settings and words the student saved. One copy of the old record stays on this device.
+  function resetStudy(all) {
+    resetActive();
+    const old = loadSt(), key = stKey();
+    try { const raw = localStorage.getItem(key); if (raw && !isDev() && (old.solved || Object.keys(old.drafts).length || Object.keys(old.awlOk).length)) localStorage.setItem('oreumak-eng-bak', raw); } catch (e) {}
+    try { localStorage.removeItem(key); } catch (e) {}
+    ST = activeState();
+    if (!all) {
+      for (const k of Object.keys(prefs)) ST[k] = old[k];
+      ST.goal = old.goal; ST.myWords = old.myWords;
+      for (const [k,t] of Object.entries(old.changes || {})) if (Object.hasOwn(prefs,k) || /^[gw]:/.test(k)) ST.changes[k] = t;
+    }
+    ST.device = old.device;
+    ST.rz = Math.max(Date.now(), (old.rz || 0) + 1);
+    ST.syncAt = Math.max(ST.rz, (old.syncAt || 0) + 1);
+    kanTmr.phase = 'study'; kanTmr.leftSec = 1500; kanTmr.running = false; kanTmr.sprint5 = false;
+    readDraft21 = {};
+    starter18 = null;
+    invalidateGrade();
+    const { mode, ...persist } = ST;
+    try { localStorage.setItem(key, JSON.stringify(persist)); }
+    catch (e) { window.toast?.('영어 기록을 지운 상태로 저장하지 못했어요. 저장 공간을 확인해 주세요.'); }
+    ST = activeState();
+  }
+  // Signing in on a new device must join both records, so a reset made before signing in is not passed on.
+  function firstMeet(cloud) {
+    if (isDev()) return;
+    const s = loadSt(); if ((s.rz || 0) === (cloud?.rz || 0)) return;
+    const { mode, ...persist } = s; persist.rz = cloud?.rz || 0;
+    try { localStorage.setItem(stKey(), JSON.stringify(persist)); ST = activeState(); } catch (e) {}
+  }
+  const resetInfo = () => { const s = loadSt(); return `푼 영어 문제 ${s.solved}개, 영어로 쓴 글 ${Object.values(s.drafts).filter(t => typeof t === 'string' && t.trim()).length}개, 영어 오답 ${s.wrong.length}개, 외운 AWL 단어 ${Object.keys(s.awlOk).length}개`; };
   /* IEN_SAFE9_V1 */
   function reloadLocal(stopKan) {
     if (stopKan) resetActive();
@@ -30142,5 +30176,5 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   }
   function pauseKan() { stopKanTimer(false); }
 
-  window.ENG_MOD = { ieltsOn, engLbl, setIelts, view, pauseKan, examHold, kanSummary, todayCard, awlBanner, act, onInput, stopTimer, leaveMsg, resetActive, isMockActive, mockView, mockSection, setGoal, goalCard, goalInline, setupRows, goalControls, trackRow, calcBand, buildOutlineText, analyzeWriting, checkParaphrase, buildHarvard, genListenItem, EAP_DRILLS, READING_PASSAGES, WRITING_PROMPTS, EAP_LECTURES, SPEAK_BANK, AWL_WORDS, PARA_SOURCES, PHRASE_BANK, EAP_GRADES, IELTS_BANDS, oxfordUrl, revPending, ddayInfo, PRES_QA, genEapDrillQ, allWords, cefrProfile, genDynamicReading, genDynamicLecture, genDynamicCueCard, genDynamicWriting, exportCloud, mergeCloud, importCloud, reloadLocal, genVocabQ, genGrammarQ, CEFR_LEVELS, isAdaptOn, getKanGoal, getKanDone, addKanDone };
+  window.ENG_MOD = { resetStudy, resetInfo, firstMeet, ieltsOn, engLbl, setIelts, view, pauseKan, examHold, kanSummary, todayCard, awlBanner, act, onInput, stopTimer, leaveMsg, resetActive, isMockActive, mockView, mockSection, setGoal, goalCard, goalInline, setupRows, goalControls, trackRow, calcBand, buildOutlineText, analyzeWriting, checkParaphrase, buildHarvard, genListenItem, EAP_DRILLS, READING_PASSAGES, WRITING_PROMPTS, EAP_LECTURES, SPEAK_BANK, AWL_WORDS, PARA_SOURCES, PHRASE_BANK, EAP_GRADES, IELTS_BANDS, oxfordUrl, revPending, ddayInfo, PRES_QA, genEapDrillQ, allWords, cefrProfile, genDynamicReading, genDynamicLecture, genDynamicCueCard, genDynamicWriting, exportCloud, mergeCloud, importCloud, reloadLocal, genVocabQ, genGrammarQ, CEFR_LEVELS, isAdaptOn, getKanGoal, getKanDone, addKanDone };
 })();
