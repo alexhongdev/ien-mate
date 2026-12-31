@@ -24177,7 +24177,29 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   const SURNAMES = ['HENDERSON', 'MACLEOD', 'WHITAKER', 'GALLAGHER', 'CHAMBERS', 'FLETCHER', 'PATTERSON', 'MORRISON', 'CRAWFORD', 'SUTHERLAND', 'BANNISTER', 'HARGREAVES', 'PENNINGTON', 'CALLAGHAN', 'BRADSHAW'];
 
+  // IEN_SAFE18_V1
+  const recent18 = new Map();
+  function fresh18(name, make, key) {
+    const recent = recent18.get(name) || [];
+    let best, signature, rank = Infinity;
+    for (let i=0;i<20;i++) {
+      const q = make(), k = key(q), index = recent.indexOf(k);
+      if (index < rank) { best=q; signature=k; rank=index; }
+      if (index < 0) break;
+    }
+    recent18.set(name,recent.filter(x=>x!==signature).concat(signature).slice(-8));
+    return best;
+  }
+  function writing18(kind) {
+    return fresh18(kind,()=>{
+      const seed = Math.floor(Math.random()*4294967296);
+      return {seed, q:genDynamicWriting(kind,seed,2)};
+    },x=>x.q.svg || x.q.prompt.split(' Write a structured')[0]);
+  }
   function genListenItem() {
+    return fresh18('genListenItem',()=>genListenItemRaw18(),q=>q.script);
+  }
+  function genListenItemRaw18() {
     const kind = _p(['postcode', 'code', 'date', 'price', 'surname']);
     if (kind === 'postcode') {
       const a = _p(UK_AREAS), n1 = _r(1, 19), n2 = _r(1, 9), l1 = UK_LTRS[_r(0, UK_LTRS.length - 1)], l2 = UK_LTRS[_r(0, UK_LTRS.length - 1)];
@@ -25403,6 +25425,9 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   const DYN_AUTHORS = ['Prof. H. Bennett', 'Dr. S. Takahashi', 'Prof. M. Lindqvist', 'Dr. R. Patel', 'Prof. E. Gallagher', 'Dr. K. Morales'];
 
   function genDynamicReading(targetCefr) {
+    return fresh18('genDynamicReading',()=>genDynamicReadingRaw18(targetCefr),q=>q.paras[0].sents[0].t);
+  }
+  function genDynamicReadingRaw18(targetCefr) {
     const cf = targetCefr || cefrProfile().code;
     const isAdv = cf === 'C1' || cf === 'C2';
     const isBasic = cf === 'A1' || cf === 'A2' || cf === 'B1';
@@ -25466,6 +25491,16 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   }
   let lastDynLecType = -1;
   function genDynamicLecture() {
+    const previous = lastDynLecType;
+    const result = fresh18('genDynamicLecture',()=>{
+      lastDynLecType = previous;
+      const q = genDynamicLectureRaw18();
+      return {q,type:lastDynLecType};
+    },x=>x.q.script);
+    lastDynLecType=result.type;
+    return result.q;
+  }
+  function genDynamicLectureRaw18() {
     const th = _p(DYN_READ_THEMES);
     const reg = _p(DYN_REGIONS), yr = _r(2022, 2026), pct = _r(18, 48);
     // Pick one of 6 distinct academic question types without repeating the previous type
@@ -25639,6 +25674,9 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     return { topic, qs, expr: speakingStarts[part] };
   }
   function genDynamicCueCard() {
+    return fresh18('genDynamicCueCard',()=>genDynamicCueCardRaw18(),q=>q.title);
+  }
+  function genDynamicCueCardRaw18() {
     const subjs = [
       ['an innovative technology you use for studying', 'what it is', 'when you first started using it', 'how it improves your daily routine'],
       ['a quiet public place where you like to focus', 'where this place is located', 'how often you visit it', 'what makes its atmosphere productive'],
@@ -25664,12 +25702,12 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   }
 
   // IEN_SAFE5_V1. Keep v1 generation stable so each draft reopens its own prompt.
-  const generatedId = /^dyn_(bar|essay)_v1_([0-9]+)_([0-9]+)$/;
+  const generatedId = /^dyn_(bar|essay)_v[12]_([0-9]+)_([0-9]+)$/;
   function writingPrompt() {
     const m = generatedId.exec(ST.writeId);
     if (!m) return WRITING_PROMPTS.find(x => x.id === ST.writeId) || WRITING_PROMPTS[0];
     if (dynWrite?.id !== ST.writeId) {
-      dynWrite = genDynamicWriting('dyn_' + m[1], Number(m[3]));
+      dynWrite = genDynamicWriting('dyn_' + m[1], Number(m[3]), ST.writeId.includes('_v2_') ? 2 : 1);
       dynWrite.id = ST.writeId;
     }
     return dynWrite;
@@ -25688,7 +25726,8 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     const b = document.querySelector('[data-v="wai"]');
     if (b?.disabled) { b.disabled = false; b.textContent = '🤖 AI 채점'; }
   }
-  function genDynamicWriting(kind, seed) {
+  function genDynamicWriting(kind, seed, version = 2) {
+    if (seed == null) return writing18(kind).q;
     const rnd = () => seed == null ? Math.random() : ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
     const _r = (a,b) => a + Math.floor(rnd() * (b-a+1));
     const _p = a => a[_r(0,a.length-1)];
@@ -25731,6 +25770,25 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       ['Some argue governments should subsidise public transit to be completely free, while others believe fares are necessary to maintain quality. Discuss both views and give your opinion.', '대중교통 전면 무료화 찬반 양론을 다루고 본인 의견을 서술하세요.', 'IELTS', false],
       ['In many countries, young adults are delaying home ownership and living in cities longer. What are the causes of this trend and is it positive or negative?', '청년층의 내 집 마련 지연과 도심 거주 장기화의 원인과 장단점을 논하세요.', 'IELTS', false]
     ];
+    if (version === 2) {
+      for (const [policy,ko] of [
+        ['extending public library opening hours','공공 도서관 운영 시간 연장'],
+        ['providing free school meals','학교 무상 급식'],
+        ['making city centres car-free','도심 차량 통행 제한'],
+        ['subsidising rooftop solar panels','옥상 태양광 패널 보조금 지급'],
+        ['introducing a four-day working week','주 4일 근무제 도입'],
+        ['offering free childcare','무상 보육 제공'],
+        ['funding adult education','성인 교육 지원'],
+        ['expanding urban green spaces','도시 녹지 확대'],
+        ['providing free internet access in rural areas','농촌 무료 인터넷 보급'],
+        ['replacing printed textbooks with digital editions','종이 교과서의 디지털 전환'],
+        ['limiting short-term holiday rentals','단기 숙박 임대 제한'],
+        ['introducing compulsory work placements at university','대학 현장 실습 의무화']
+      ]) {
+        topics.push([`Some people support ${policy}. Do the advantages of this policy outweigh the disadvantages?`,ko+'의 장점이 단점보다 큰지 논하세요.','IELTS',false],
+          [`Assess the likely distribution of costs and benefits of ${policy}. Which groups might be overlooked?`,ko+'의 비용과 혜택이 누구에게 돌아가는지 평가하고 소외될 수 있는 집단을 논하세요.','EAP',true]);
+      }
+    }
     const tp = _p(topics), au = _p(['Turner', 'Patel', 'Kim', 'O\'Connor', 'Lindqvist']), yr = _r(2022, 2025);
     return {
       id: 'dyn_essay', track: tp[2], title: `♾ 랜덤 ${tp[2]} 에세이 논제`, minWords: tp[2] === 'EAP' ? 200 : 250, mins: tp[2] === 'EAP' ? 30 : 40, needCite: tp[3],
@@ -26129,7 +26187,11 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     }
     return tasks;
   }
-  function genVocabQ(adaptOn, task = _p(vocabTasks(adaptOn))) {
+  function genVocabQ(adaptOn, task) {
+    if (task) return genVocabQRaw18(adaptOn, task);
+    return fresh18('genVocabQ',()=>genVocabQRaw18(adaptOn),q=>q.q);
+  }
+  function genVocabQRaw18(adaptOn, task = _p(vocabTasks(adaptOn))) {
     const { target, mode } = task;
     const field = mode === 2 ? 'syn' : 'w';
     const distractors = differentChoices(target[field], vocabBank
@@ -26238,7 +26300,11 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     }
     return allowedLevels(adaptOn).flatMap(lvl => banks[lvl].map(make => ({lvl,make})));
   }
-  function genGrammarQ(adaptOn, task = _p(grammarTasks(adaptOn))) {
+  function genGrammarQ(adaptOn, task) {
+    if (task) return genGrammarQRaw18(adaptOn, task);
+    return fresh18('genGrammarQ',()=>genGrammarQRaw18(adaptOn),q=>q.q);
+  }
+  function genGrammarQRaw18(adaptOn, task = _p(grammarTasks(adaptOn))) {
     const {lvl,make} = task;
     const raw = make();
     const tagged = shuffle(raw.opts.map((t, i) => ({ t, r: i === raw.a })));
@@ -26272,7 +26338,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       seen.add(key);
       qs.push(q);
     };
-    if (domain === 'smart') {
+    if (domain === 'smart' || mode === 'quiz') {
       for (let t=0; t<count*8 && qs.length<count; t++) add(makeOne());
     }
     if (qs.length < count) {
@@ -26408,7 +26474,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         <div class="eng-card gap">
           <span class="eng-tag eap">약점 맞춤 처방 완료</span>
           <h2>${vgSes.rightCnt}/${vgSes.qs.length} 정답!</h2>
-          <p class="sm mu">방금 푼 약점 처방 문제는 매번 새로 생성돼서 외울 틈 없이 실력이 쌓여요.</p>
+          <p class="sm mu">틀린 표현을 다시 보고 새 세트를 풀어 보세요.</p>
           <div class="row" style="gap:8px"><button type="button" class="b p" data-a="eng" data-v="vgstart:smart:quiz:0">♾ 새 약점 6문제 다시 풀기</button><button type="button" class="b" data-a="enghome">영어 홈</button></div>
         </div>
       </section>`;
@@ -26422,7 +26488,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       <div class="eng-card gap">
         <div class="hd2">
           <span class="eng-tag ielts">${esc(q.cat)}</span>
-          <button type="button" class="chip" data-a="eng" data-v="vgtoggle">${vgSes.adapt ? `🎯 ${cefrProfile().code} 맞춤 ON` : '🌐 A1~C2 전체 OFF'}</button>
+          <button ${vgSes.domain==='smart'?'hidden':''} type="button" class="chip" data-a="eng" data-v="vgtoggle">${vgSes.adapt ? `🎯 ${cefrProfile().code} 맞춤 ON` : '🌐 A1~C2 전체 OFF'}</button>
         </div>
         <p class="qq" lang="en" style="white-space:pre-line">${esc(q.q)}</p>
         <p class="sm mu">${esc(q.ko)}</p>
@@ -26899,6 +26965,9 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
 
 
   function mkAwlQuiz() {
+    return fresh18('mkAwlQuiz',()=>mkAwlQuizRaw18(),q=>q.target.w);
+  }
+  function mkAwlQuizRaw18() {
     const pool = allWords();
     const target = _p(pool);
     const others = differentChoices(target.syn, [...pool,...AWL_WORDS].filter(x => x.w !== target.w).map(x => x.syn));
@@ -27120,6 +27189,9 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     };
   }
   function genEapDrillQ(id) {
+    return fresh18('genEapDrillQ',()=>genEapDrillQRaw18(id),q=>q.q);
+  }
+  function genEapDrillQRaw18(id) {
     if (id === 'tone') return genToneQ();
     if (id === 'harvard') return genHarvardQ();
     return genParaQ();
@@ -27163,7 +27235,11 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
             <button type="button" class="chip" data-a="eng" data-v="track:ielts" aria-pressed="${tr === 'ielts'}">IELTS</button>
           </div>
         </div>
-        <p class="mu">기존 3과목 학습 계획은 그대로 두고, NCUK EAP 내신 감점 방지 훈련과 IELTS 독해·라이팅을 바로 연습할 수 있어요.</p>
+        <div class="eng-daily" style="gap:10px">
+          <h2>영어 첫걸음</h2><p class="sm mu">알파벳부터 짧은 독해와 학술 문장까지 6단계로 연습해요.</p>
+          ${(() => { const lock = revPending(); return lock ? `<p class="sm">${esc(lock.reason)}</p><div><button type="button" class="b s" data-a="eng" data-v="${esc(lock.act)}">${esc(lock.btn)}</button></div>` : `<div class="row"><button type="button" class="b p" data-a="eng" data-v="start18:0">기초부터 시작</button>
+          <button type="button" class="b s" data-a="eng" data-v="start18:4">짧은 독해부터</button></div>`; })()}
+        </div>
         <div class="eng-stats">
           <div><b>${ST.solved}문제</b><span>푼 영어 문제</span></div>
           <div><b>${ST.solved ? acc + '%' : '—'}</b><span>정답률</span></div>
@@ -28452,9 +28528,75 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     </section>`;
   }
 
+  const path18 = [
+    ['알파벳','대문자와 소문자는 같은 글자의 두 가지 모습이야. A와 a, B와 b처럼 짝을 찾아봐.'],
+    ['생활 단어','단어를 보고 뜻을 고른 뒤, 소리 내서 한 번 따라 해 봐.'],
+    ['be동사','I am, he·she·it is, you·we·they are. 주어에 맞게 골라 봐.'],
+    ['현재형','평소 하는 일에는 현재형을 써. he·she처럼 한 사람을 말할 때는 동사 끝에 보통 s가 붙어.'],
+    ['짧은 독해','먼저 질문에서 사람 이름을 확인한 다음 그 사람이 언제 무엇을 하는지 찾아봐.'],
+    ['학술 문장','근거가 제한적이라면 may나 suggests로 결론의 강도를 조절해. 관찰 결과만으로 원인을 단정하지 마.']
+  ];
+  let starter18 = null;
+  function basic18(level) {
+    const words = [['bread','빵'],['water','물'],['bag','가방'],['desk','책상'],['door','문'],['friend','친구'],['school','학교'],['tree','나무'],['house','집'],['bus','버스'],['apple','사과'],['milk','우유'],['book','책'],['chair','의자'],['sun','태양'],['rain','비'],['train','기차'],['window','창문'],['pencil','연필'],['shoes','신발']];
+    const item = (q,answer,others,why,audio) => {
+      const opts = shuffle([answer,...shuffle(others.filter(x=>x!==answer)).slice(0,2)]);
+      return {level,q,opts,a:opts.indexOf(answer),why,audio,pick:-1};
+    };
+    if (!level) {
+      const az = [...'abcdefghijklmnopqrstuvwxyz'], l = _p(az), u = l.toUpperCase();
+      return item(u+'의 소문자는?',l,az,u+'와 '+l+'는 같은 글자야.',u);
+    }
+    if (level===1) {
+      const [w,ko] = _p(words);
+      return item(w,ko,words.map(x=>x[1]),w+'는 ‘'+ko+'’라는 뜻이야.',w);
+    }
+    const name = _p(['Mina','Ben','Ana','Sam','Tom','Ali','Kate','Jun','Leo','Sara']);
+    const sub = _p(['I','You','She','He','We','They',name]), singular = [name,'She','He'].includes(sub);
+    if (level===2) {
+      const be = sub==='I'?'am':singular?'is':'are', [adj,ko]=_p([['ready','준비된'],['here','여기에'],['happy','행복한'],['tired','피곤한'],['busy','바쁜']]);
+      const line=sub+' '+be+' '+adj+'.';
+      return item(sub+' ___ '+adj+'.',be,['am','is','are'],line+' · '+adj+'는 ‘'+ko+'’라는 뜻이야.',line);
+    }
+    if (level===3) {
+      const [verb,rest,ko] = _p([['read','books','책을 읽다'],['play','tennis','테니스를 치다'],['eat','breakfast','아침을 먹다'],['drink','tea','차를 마시다'],['walk','to school','걸어서 등교하다'],['listen','to music','음악을 듣다']]);
+      const answer = singular?verb+'s':verb, line=sub+' '+answer+' '+rest+' every day.';
+      return item(sub+' ___ '+rest+' every day.',answer,[verb,verb+'s',verb+'ing'],line+' · '+verb+' '+rest+'는 ‘'+ko+'’라는 뜻이야.',line);
+    }
+    if (level===4) {
+      const [t,b,c] = shuffle(['eight','nine','ten','eleven','twelve']);
+      const [d,f] = shuffle(['Mondays','Tuesdays','Wednesdays','Thursdays','Fridays']);
+      const line = `On ${d}, ${name} starts class at ${t}. On ${f}, class starts at ${b}.`;
+      return item(line+` What time does ${name} start class on ${d}?`,t,[b,c],d+'가 있는 문장에서 at '+t+'를 찾아봐.',line);
+    }
+    const [activity,result,ko] = _p([['read daily','higher vocabulary scores','매일 읽기와 어휘 점수'],['walk to school','lower stress levels','도보 등교와 스트레스'],['attend study groups','higher marks','스터디 참석과 성적'],['keep a diary','better writing scores','일기 쓰기와 작문 점수'],['exercise regularly','better sleep','운동과 수면']]);
+    const line=`In a survey of ${_r(35,240)} students, those who ${activity} reported ${result}.`;
+    return item(line+' Which conclusion is justified?',`The habit may be associated with ${result}.`,[`The habit always causes ${result}.`,'The survey proves the same effect for everyone.'],ko+' 사이에 관련이 있을 수 있어. 설문만으로 원인과 결과를 증명할 수는 없어.',line);
+  }
+  function newBasic18(level) {
+    starter18 = fresh18('basic'+level,()=>basic18(level),x=>x.q);
+  }
+  function starterView18() {
+    const x=starter18, d=x.pick>=0, i=x.level;
+    const btn=(cmd,label,cls='b s')=>`<button type="button" class="${cls}" data-a="eng" data-v="${cmd}">${label}</button>`;
+    return `<section class="w gap eng-wrap">
+      <div class="hd2">${btn('home','← 영어 홈')}<span class="sm mu">기초 영어 · ${i+1} / 6단계</span></div>
+      <div class="row">${path18.map(([title],j)=>btn('start18:'+j,(j+1)+' '+title,j===i?'b s p':'b s')).join('')}</div>
+      <div class="eng-card gap">
+        <h2>${path18[i][0]}</h2><p class="mu">${path18[i][1]}</p>
+        <p class="qq">${esc(x.q)}</p>
+        ${i<2||i===4||d?'<div>'+btn('sqplay:'+encodeURIComponent(x.audio),'🔊 듣기')+'</div>':''}
+        <div class="opt">${x.opts.map((o,j)=>`<button type="button" data-a="eng" data-v="pick18:${j}" ${d?'disabled':''} class="${d?(j===x.a?'r':j===x.pick?'x':''):''}">${esc(o)}</button>`).join('')}</div>
+        ${d?`<div role="status"><b>${x.pick===x.a?'맞았어!':'정답은 '+esc(x.opts[x.a])+'야.'}</b><p>${esc(x.why)}</p></div><div class="row">${btn('more18','한 문제 더','b p')}${i<5?btn('start18:'+(i+1),'다음 단계 →'):btn('drill:tone','EAP 문체 연습 →')}</div>`:''}
+      </div>
+      <div class="eng-card gap"><h2>기초 다음에는</h2><p class="sm mu">단어와 문법부터 익히고, 지문 한 편을 읽은 뒤 학술 문장과 에세이에 도전해 봐.</p>
+        <div class="row">${btn('vgstart:vocab:quiz:0','단어')}${btn('vgstart:grammar:quiz:0','문법')}${btn('read:dyn','독해')}${btn('drill:tone','EAP 문체')}${btn('write:ielts_t2','IELTS 작문')}</div></div>
+      </section>`;
+  }
   function view() {
     ST = activeState();
     const _b = ST.mode === 'home' ? kanNudgeBanner() : kanMiniBar();
+    if (ST.mode === 'starter18' && starter18) return _b + starterView18();
     if (ST.mode === 'drill') return _b + renderDrill();
     if (ST.mode === 'read') return _b + renderReading();
     if (ST.mode === 'write') return _b + renderWriting();
@@ -28480,13 +28622,28 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
 
   function act(v, renderFn) {
     const parts = String(v || '').split(':'), cmd = parts[0];
-    if (['drill', 'read', 'listen', 'speak', 'write', 'para_sim', 'mock', 'fmstart', 'vgstart'].includes(cmd) && revPending()) {
+    if (['start18', 'drill', 'read', 'listen', 'speak', 'write', 'para_sim', 'mock', 'fmstart', 'vgstart'].includes(cmd) && revPending()) {
       setMode('home'); renderFn(); scrollTo(0, 0); return;
     }
-    if (['drill', 'read', 'listen', 'speak', 'write', 'para_sim', 'mock', 'fmstart', 'vgstart', 'awl', 'wrong', 'mywords'].includes(cmd)) ensureKanAutoStart(renderFn);
+    if (['start18', 'drill', 'read', 'listen', 'speak', 'write', 'para_sim', 'mock', 'fmstart', 'vgstart', 'awl', 'wrong', 'mywords'].includes(cmd)) ensureKanAutoStart(renderFn);
     if (cmd === 'kan5m') { startMicro5m(renderFn); return; }
     if (cmd === 'kanresume') { kanTmr.returnedMsg = ''; startKanTimer(renderFn); renderFn(); return; }
     if (cmd === 'kandismiss') { kanTmr.returnedMsg = ''; renderFn(); return; }
+    if (cmd === 'start18') {
+      const level = Number(parts[1]);
+      if (!Number.isInteger(level) || !path18[level]) return;
+      stopTimer(); clearListening(); clearSpeaking(); setMode('starter18');
+      newBasic18(level); renderFn(); scrollTo(0,0); return;
+    }
+    if (cmd === 'pick18' && starter18 && ST.mode === 'starter18') {
+      const i = Number(parts[1]);
+      if (starter18.pick >= 0 || !Number.isInteger(i) || !starter18.opts[i]) return;
+      starter18.pick=i; ST.solved++; if (i===starter18.a) ST.right++;
+      saveSt(); renderFn(); return;
+    }
+    if (cmd === 'more18' && starter18 && starter18.pick>=0 && ST.mode==='starter18') {
+      newBasic18(starter18.level); renderFn(); scrollTo(0,0); return;
+    }
     if (cmd === 'home') { stopTimer(); clearListening(); clearSpeaking(); setMode('home'); writeDiag = null; writeAi = null; writeShowModel = false; saveSt(); renderFn(); scrollTo(0, 0); return; }
     if (cmd === 'track') { ST.track = parts[1] || 'all'; saveSt(); renderFn(); return; }
     if (cmd === 'drill') { stopTimer(); startDrill(parts[1]); renderFn(); scrollTo(0, 0); return; }
@@ -28510,7 +28667,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       }
       renderFn(); scrollTo(0, 0); return;
     }
-    if (cmd === 'read') { stopTimer(); setMode('read'); ST.readId = parts[1] || 'vf'; if (ST.readId === 'dyn') { dynRead = genDynamicReading(); readAns[dynRead.id] = {}; } readEv = null; saveSt(); renderFn(); scrollTo(0, 0); return; }
+    if (cmd === 'read') { stopTimer(); setMode('read'); ST.readId = parts[1] || 'vf'; if (ST.readId === 'dyn') { if (dynRead) delete readAns[dynRead.id]; dynRead = genDynamicReading(); readAns[dynRead.id] = {}; } readEv = null; saveSt(); renderFn(); scrollTo(0, 0); return; }
     if (cmd === 'rpick') {
       const pid = parts[1], qi = +parts[2], oi = +parts[3];
       const p = (dynRead && dynRead.id === pid) ? dynRead : READING_PASSAGES.find(x => x.id === pid); if (!p) return;
@@ -28545,7 +28702,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       stopTimer();
       setMode('write'); ST.writeId = parts[1] || 'ielts_t1';
       if (['dyn_bar','dyn_essay'].includes(ST.writeId)) {
-        ST.writeId += '_v1_' + Date.now() + '_' + Math.floor(Math.random()*4294967296);
+        ST.writeId += '_v2_' + Date.now() + '_' + writing18(ST.writeId).seed;
       }
       const w = writingPrompt();
       writeTimer = { leftSec: w.mins * 60, running: false, tid: null };
@@ -28993,7 +29150,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (cmd === 'mwnext') { if (myWordQuiz) { myWordQuiz.i++; myWordQuiz.pick = -1; renderFn(); } return; }
     if (cmd === 'vgstart') { startVg(parts[1] || 'vocab', parts[2] || 'quiz', parts[3] === '1', renderFn); renderFn(); scrollTo(0, 0); return; }
     if (cmd === 'vgskipprep') { if (vgSes && vgSes.onPrep) { vgSes.onPrep = false; vgSes.leftSec = vgSes.examSec; renderFn(); scrollTo(0, 0); } return; }
-    if (cmd === 'vgtoggle') { ST.vgAdapt = !isAdaptOn('vg'); saveSt(); if (vgSes) { vgSes.adapt = isAdaptOn('vg'); vgSes.qs[vgSes.i] = vgSes.domain === 'grammar' ? genGrammarQ(vgSes.adapt) : genVocabQ(vgSes.adapt); vgSes.pick = -1; } renderFn(); return; }
+    if (cmd === 'vgtoggle') { if (vgSes?.domain === 'smart') return; ST.vgAdapt = !isAdaptOn('vg'); saveSt(); if (vgSes) { vgSes.adapt = isAdaptOn('vg'); vgSes.qs[vgSes.i] = vgSes.domain === 'grammar' ? genGrammarQ(vgSes.adapt) : genVocabQ(vgSes.adapt); vgSes.pick = -1; } renderFn(); return; }
     if (cmd === 'vgpick') {
       if (!vgSes || vgSes.pick >= 0) return;
       vgSes.pick = +parts[1]; vgSes.totalDone++;
@@ -29005,8 +29162,9 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (cmd === 'vgnext') {
       if (!vgSes) return;
       if (vgSes.domain === 'smart') { vgSes.i++; vgSes.pick = -1; renderFn(); scrollTo(0, 0); return; }
-      vgSes.qs.push(vgSes.domain === 'grammar' ? genGrammarQ(vgSes.adapt) : genVocabQ(vgSes.adapt));
-      vgSes.i++; vgSes.pick = -1; renderFn(); scrollTo(0, 0); return;
+      if (vgSes.pick < 0) return;
+      vgSes.qs = [vgSes.domain === 'grammar' ? genGrammarQ(vgSes.adapt) : genVocabQ(vgSes.adapt)];
+      vgSes.i=0; vgSes.pick = -1; renderFn(); scrollTo(0, 0); return;
     }
     if (cmd === 'vgex') { if (vgSes) { vgSes.ans[+parts[1]] = +parts[2]; const y = window.scrollY; renderFn(); window.scrollTo(0, y); } return; }
     if (cmd === 'vgsubmit') { finishVgExam(); renderFn(); scrollTo(0, 0); return; }
