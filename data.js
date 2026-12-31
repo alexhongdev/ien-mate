@@ -24915,6 +24915,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         writeId: o.writeId || 'ielts_t1',
         solved: o.solved || 0,
         right: o.right || 0,
+        path19: cleanPath19(o.path19),
         drafts: o.drafts || {}, draftTimes: o.draftTimes || {},
         doneDrills: o.doneDrills || {},
         awlOk: o.awlOk || {},
@@ -24940,8 +24941,51 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         cefrManual: CEFR_LEVELS.includes(o.cefrManual) ? o.cefrManual : 'B2'
       };
     } catch (e) {
-      return { track: 'all', mode: curMode, drillId: 'tone', readId: 'vf', writeId: 'ielts_t1', solved: 0, right: 0, drafts: {}, doneDrills: {}, awlOk: {}, goal: { eapCur: 'C', eapTar: 'B', ieltsCur: '5.5', ieltsTar: '6.5' }, wrong: [], mockBest: null, daily: { d: td, q1: 0, q2: 0, q3: 0 }, awlGoal: 15, awlToday: { d: td, n: 0 }, revLock: false, mockHist: [], examDate: '', myWords: [], kanGoal: 2, kanToday: { d: td, n: 0 }, kanSec: 1500, kanPhase: 'study', kanStreak: { days: 0, lastDay: '' }, mockAdapt: true, vgAdapt: true, cefrMode: 'auto', cefrManual: 'B2' };
+      return { track: 'all', mode: curMode, drillId: 'tone', readId: 'vf', writeId: 'ielts_t1', solved: 0, right: 0, path19: cleanPath19(), drafts: {}, doneDrills: {}, awlOk: {}, goal: { eapCur: 'C', eapTar: 'B', ieltsCur: '5.5', ieltsTar: '6.5' }, wrong: [], mockBest: null, daily: { d: td, q1: 0, q2: 0, q3: 0 }, awlGoal: 15, awlToday: { d: td, n: 0 }, revLock: false, mockHist: [], examDate: '', myWords: [], kanGoal: 2, kanToday: { d: td, n: 0 }, kanSec: 1500, kanPhase: 'study', kanStreak: { days: 0, lastDay: '' }, mockAdapt: true, vgAdapt: true, cefrMode: 'auto', cefrManual: 'B2' };
     }
+  }
+  // IEN_SAFE19_V1. Beginner progress: {last,at,s:{stage:{p:{device:[solved,right]},h:last ten,t,done}}}
+  function cleanPath19(x) {
+    const out = {last: typeof x?.last === 'string' ? x.last : '', at: +x?.at || 0, s: {}};
+    for (const [id,e] of Object.entries(x?.s || {})) {
+      const p = {};
+      for (const [dev,c] of Object.entries(e?.p || {})) {
+        const n = Math.max(0, Math.floor(+c?.[0] || 0)), r = Math.max(0, Math.floor(+c?.[1] || 0));
+        if (n) p[dev] = [n,Math.min(n,r)];
+      }
+      out.s[id] = {p, h: String(e?.h || '').replace(/[^01]/g,'').slice(-10), t: +e?.t || 0, done: e?.done ? 1 : 0};
+    }
+    return out;
+  }
+  function mergePath19(a, b) {
+    a = cleanPath19(a); b = cleanPath19(b);
+    const out = (a.at > b.at || (a.at === b.at && a.last >= b.last)) ? {last:a.last,at:a.at,s:{}} : {last:b.last,at:b.at,s:{}};
+    for (const id of new Set([...Object.keys(a.s),...Object.keys(b.s)])) {
+      const x = a.s[id], y = b.s[id];
+      if (!x || !y) { out.s[id] = x || y; continue; }
+      const z = x.t > y.t || (x.t === y.t && x.h >= y.h) ? x : y, p = {...x.p};
+      for (const [dev,c] of Object.entries(y.p))
+        if (!p[dev] || c[0] > p[dev][0] || (c[0] === p[dev][0] && c[1] > p[dev][1])) p[dev] = c;
+      out.s[id] = {p, h:z.h, t:z.t, done: x.done || y.done ? 1 : 0};
+    }
+    return out;
+  }
+  function record19(id, right) {
+    const path = ST.path19 = cleanPath19(ST.path19), now = Date.now();
+    const e = path.s[id] ||= {p:{},h:'',t:0,done:0};
+    const c = e.p[ST.device ||= Math.random().toString(36).slice(2)] ||= [0,0];
+    c[0]++; if (right) c[1]++;
+    e.h = (e.h + (right ? '1' : '0')).slice(-10); e.t = now;
+    path.last = id; path.at = now;
+    if (e.done || e.h.length < 10 || e.h.replaceAll('0','').length < 8) return false;
+    e.done = 1;
+    return true;
+  }
+  function stat19(id) {
+    const e = ST.path19?.s?.[id];
+    if (!e) return {n:0,r:0,pct:0,h:'',done:0};
+    const n = Object.values(e.p).reduce((t,c)=>t+c[0],0), r = Object.values(e.p).reduce((t,c)=>t+c[1],0);
+    return {n,r,pct:n ? Math.round(r/n*100) : 0,h:e.h,done:e.done};
   }
   // IEN_SAFE6_V1. Only actual edits advance the clock, never a backup read.
   let baseline;
@@ -24998,7 +25042,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       }
       dirty = true;
     }
-    for (const k of ['drafts','draftTimes','mockHist','mockBest','daily','doneDrills','kanStreak'])
+    for (const k of ['path19','drafts','draftTimes','mockHist','mockBest','daily','doneDrills','kanStreak'])
       if (JSON.stringify(baseline[k]) !== JSON.stringify(ST[k])) dirty = true;
     if (dirty) ST.syncAt = now;
     return dirty;
@@ -25877,7 +25921,14 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     kanTmr.awayTimer = null;
     kanTmr.hiddenAt = null;
   }
+  // IEN_SAFE19_V1: the focus clock waits while an exam is in its preparation or break time.
+  function examHold() {
+    if (curMode === 'fullmock' && fullMock && !fullMock.end) return fullMock.onPrep ? 'prep' : fullMock.onBreak ? 'break' : '';
+    if (curMode === 'vgexam' && vgSes && !vgSes.end && vgSes.onPrep) return 'prep';
+    return '';
+  }
   function pauseIfAway() {
+    if (examHold()) return false;
     if (!kanTmr.running || kanTmr.hiddenAt == null || Date.now() - kanTmr.hiddenAt < 10000) return false;
     stopKanTimer(false);
     kanTmr.returnedMsg = '돌아왔어요! ' + fmtT(kanTmr.leftSec) + ' 남았어요. 이어서 할까요?';
@@ -25898,6 +25949,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     kanTmr.userPaused = false;
     kanTmr.tid = setInterval(() => {
       if (!kanTmr.running || pauseIfAway()) return;
+      if (kanTmr.phase === 'study' && examHold()) return;
       kanTmr.leftSec = Math.max(0, kanTmr.leftSec - 1);
       kanTmr.tickN = (kanTmr.tickN + 1) % 10;
       if (kanTmr.tickN === 0) syncKanPersist();
@@ -25975,12 +26027,13 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   }
   function kanMiniBar() {
     const rest = kanTmr.phase === 'rest';
-    const label = rest ? '휴식' : kanTmr.sprint5 ? '워밍업' : '집중';
+    const hold = !rest && kanTmr.running ? examHold() : '';
+    const label = hold ? (hold === 'prep' ? '시험 준비 중' : '쉬는 시간') : rest ? '휴식' : kanTmr.sprint5 ? '워밍업' : '집중';
     return `<ien-focus role="group" aria-label="영어 집중 타이머"><div class="w">
       <span class="eng-tag ${rest ? 'eap' : 'ielts'}">${label}</span>
       <b id="eng-kanmini" role="timer" aria-label="남은 시간">${fmtT(kanTmr.leftSec)}</b>
       <span class="sm mu">오늘 ${getKanDone()}/${getKanGoal()}칸</span>
-      <button type="button" class="b s" data-a="eng" data-v="kantoggle">${kanTmr.running ? '일시정지' : '계속하기'}</button>
+      <button type="button" class="b s" data-a="eng" data-v="kantoggle"${hold ? ' disabled title="시험이 시작되면 집중 시간이 이어져요"' : ''}>${hold ? '잠시 멈춤' : kanTmr.running ? '일시정지' : '계속하기'}</button>
     </div></ien-focus>`;
   }
   if (typeof document !== 'undefined' && !window._ENG_VIS_HOOK) {
@@ -26011,7 +26064,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       v: 3, ts: s.syncAt || 0, changes: s.changes || {}, counts: s.counts || {},
       ...Object.fromEntries(Object.keys(prefs).map(k=>[k,s[k] ?? prefs[k]])),
       awlToday:s.awlToday, kanStreak:s.kanStreak, solved: s.solved || 0, right: s.right || 0,
-      doneDrills: s.doneDrills || {}, awlOk: s.awlOk || {}, mockBest: s.mockBest,
+      doneDrills: s.doneDrills || {}, awlOk: s.awlOk || {}, mockBest: s.mockBest, path19: cleanPath19(s.path19),
       wrong: (s.wrong || []).slice(0, 60), goal: s.goal || { eapCur: '?', eapTar: 'A', ieltsCur: '?', ieltsTar: '7.0' },
       daily: s.daily || { d: todayStr(), q1: 0, q2: 0, q3: 0 },
       dailyWords: s.awlGoal || 15, mockHist: (s.mockHist || []).slice(0, 20),
@@ -26081,7 +26134,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       v:3, ts:Math.max(a.ts||0,b.ts||0), changes, ...prefs, ...settings,
       counts, ...totals, daily, kanStreak, goal, doneDrills, awlOk, mockBest:mb,
       mockHist, myWords:myWords.slice(0,100), wrong:wrong.slice(0,50),
-      drafts, draftTimes
+      drafts, draftTimes, path19: mergePath19(a.path19, b.path19)
     };
   }
   function importCloud(snap) {
@@ -27236,9 +27289,11 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
           </div>
         </div>
         <div class="eng-daily" style="gap:10px">
-          <h2>영어 첫걸음</h2><p class="sm mu">알파벳부터 짧은 독해와 학술 문장까지 6단계로 연습해요.</p>
-          ${(() => { const lock = revPending(); return lock ? `<p class="sm">${esc(lock.reason)}</p><div><button type="button" class="b s" data-a="eng" data-v="${esc(lock.act)}">${esc(lock.btn)}</button></div>` : `<div class="row"><button type="button" class="b p" data-a="eng" data-v="start18:0">기초부터 시작</button>
-          <button type="button" class="b s" data-a="eng" data-v="start18:4">짧은 독해부터</button></div>`; })()}
+          <div class="hd2"><h2>영어 첫걸음</h2><span class="sm"><b>${done19()} / ${path19.length}</b>단계 완료</span></div>
+          <div class="qbar" aria-hidden="true"><i style="width:${Math.round(done19() / path19.length * 100)}%"></i></div>
+          <p class="sm mu">알파벳과 파닉스부터 짧은 독해, 학술 문장까지 ${path19.length}단계예요. 최근 10문제 중 8개를 맞히면 그 단계를 완료해요.</p>
+          ${(() => { const lock = revPending(); return lock ? `<p class="sm">${esc(lock.reason)}</p><div><button type="button" class="b s" data-a="eng" data-v="${esc(lock.act)}">${esc(lock.btn)}</button></div>` : `<div class="row"><button type="button" class="b p" data-a="eng" data-v="start18:${resume19()}">${ST.path19.last ? `이어서 하기 · ${esc(path19.find(x => x.id === resume19()).t)}` : '기초부터 시작'}</button>
+          <button type="button" class="b s" data-a="eng" data-v="start18:read">짧은 독해부터</button></div>`; })()}
         </div>
         <div class="eng-stats">
           <div><b>${ST.solved}문제</b><span>푼 영어 문제</span></div>
@@ -28528,67 +28583,142 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     </section>`;
   }
 
-  const path18 = [
-    ['알파벳','대문자와 소문자는 같은 글자의 두 가지 모습이야. A와 a, B와 b처럼 짝을 찾아봐.'],
-    ['생활 단어','단어를 보고 뜻을 고른 뒤, 소리 내서 한 번 따라 해 봐.'],
-    ['be동사','I am, he·she·it is, you·we·they are. 주어에 맞게 골라 봐.'],
-    ['현재형','평소 하는 일에는 현재형을 써. he·she처럼 한 사람을 말할 때는 동사 끝에 보통 s가 붙어.'],
-    ['짧은 독해','먼저 질문에서 사람 이름을 확인한 다음 그 사람이 언제 무엇을 하는지 찾아봐.'],
-    ['학술 문장','근거가 제한적이라면 may나 suggests로 결론의 강도를 조절해. 관찰 결과만으로 원인을 단정하지 마.']
+  // IEN_SAFE19_V1: stage ids are saved with progress. Never rename them; add new ids instead.
+  const path19 = [
+    {id:'abc', t:'알파벳', d:'대문자와 소문자는 같은 글자의 두 가지 모습이야. A와 a, B와 b처럼 짝을 찾아봐.'},
+    {id:'ph1', t:'짧은 모음', d:'파닉스 1. a, e, i, o, u의 짧은 소리야. 가운데 글자 하나가 바뀌면 다른 단어가 돼.'},
+    {id:'ph2', t:'자음 구별', d:'파닉스 2. l과 r, f와 p, v와 b처럼 헷갈리는 첫소리를 듣고 구별해 봐.'},
+    {id:'ph3', t:'두 글자 소리', d:'파닉스 3. sh, ch, th처럼 글자 여러 개가 모여 새 소리를 내기도 해.'},
+    {id:'ph4', t:'긴 모음', d:'파닉스 4. kite처럼 끝의 e는 소리가 없고 앞 모음이 길어져. ee, oa, ai처럼 모음이 나란히 오기도 해.'},
+    {id:'word', t:'생활 단어', d:'단어를 보고 뜻을 고른 뒤, 소리 내서 한 번 따라 해 봐.'},
+    {id:'be', t:'be동사', d:'I am, he·she·it is, you·we·they are. 주어에 맞게 골라 봐.'},
+    {id:'now', t:'현재형', d:'평소 하는 일에는 현재형을 써. he·she처럼 한 사람을 말할 때는 동사 끝에 보통 s가 붙어.'},
+    {id:'read', t:'짧은 독해', d:'먼저 질문에서 사람 이름을 확인한 다음 그 사람이 언제 무엇을 하는지 찾아봐.'},
+    {id:'acad', t:'학술 문장', d:'근거가 제한적이라면 may나 suggests로 결론의 강도를 조절해. 관찰 결과만으로 원인을 단정하지 마.'}
   ];
+  // [앞 글자, 뒤 글자, {빈칸에 들어갈 글자: 뜻}]
+  const phon19 = {
+    ph1: [
+      ['c','t',{a:'고양이',u:'자르다',o:'아기 침대'}], ['h','t',{a:'모자',o:'뜨거운',i:'치다',u:'오두막'}],
+      ['p','n',{a:'프라이팬',e:'펜',i:'핀'}], ['b','g',{a:'가방',u:'벌레',i:'큰',e:'간청하다'}],
+      ['b','t',{a:'야구 방망이',e:'내기하다',i:'조금',u:'그러나'}], ['n','t',{e:'그물',u:'견과',o:'아니다'}],
+      ['l','g',{o:'통나무',e:'다리',a:'뒤처지다'}], ['f','n',{a:'선풍기',i:'지느러미',u:'재미'}],
+      ['t','n',{e:'숫자 십',i:'깡통',a:'햇볕에 타다'}], ['d','g',{i:'파다',o:'개',u:'팠다'}],
+      ['p','t',{e:'반려동물',o:'냄비',i:'구덩이',a:'토닥이다'}], ['t','p',{a:'수도꼭지',o:'꼭대기',i:'뾰족한 끝'}],
+      ['s','t',{i:'앉다',e:'놓다',a:'앉았다'}], ['r','d',{e:'빨간',o:'막대',i:'없애다'}]
+    ],
+    ph2: [
+      ['','ight',{l:'빛',r:'오른쪽',n:'밤'}], ['','ock',{r:'바위',l:'자물쇠',s:'양말'}],
+      ['','an',{f:'선풍기',v:'승합차',p:'프라이팬'}], ['','est',{v:'조끼',b:'최고의',w:'서쪽'}],
+      ['','erry',{b:'산딸기 같은 열매',v:'매우',f:'여객선'}], ['','ile',{p:'더미',f:'서류철',m:'마일'}],
+      ['','ink',{th:'생각하다',s:'싱크대',p:'분홍색'}], ['','ick',{th:'두꺼운',s:'아픈',p:'고르다'}],
+      ['','ass',{gl:'유리',gr:'잔디',cl:'수업'}], ['','ate',{l:'늦은',r:'비율',g:'문'}],
+      ['','oad',{r:'길',l:'짐',t:'두꺼비'}], ['','ip',{z:'지퍼를 잠그다',s:'홀짝이다',l:'입술'}],
+      ['','oat',{b:'배',c:'외투',g:'염소'}], ['','y',{fl:'날다',fr:'튀기다',dr:'마른'}],
+      ['','et',{v:'수의사',b:'내기하다',w:'젖은'}]
+    ],
+    ph3: [
+      ['','ip',{sh:'큰 배',ch:'감자튀김 한 조각',wh:'채찍'}], ['','op',{sh:'가게',ch:'썰다',st:'멈추다'}],
+      ['','in',{th:'얇은',ch:'턱',sh:'정강이'}], ['','eep',{sh:'양',sl:'자다',d:'깊은'}],
+      ['wi','',{sh:'바라다',ng:'날개',n:'이기다'}], ['ba','',{ck:'등',ng:'쾅 하는 소리',th:'목욕'}],
+      ['ri','',{ch:'부유한',ng:'반지',d:'없애다'}], ['','air',{ch:'의자',h:'머리카락',p:'한 쌍'}],
+      ['','ree',{th:'숫자 삼',t:'나무',f:'자유로운'}], ['lu','',{nch:'점심',ck:'행운',ng:'폐'}],
+      ['','eat',{wh:'밀',ch:'속이다',m:'고기'}], ['ki','',{ck:'발로 차다',ng:'왕',ss:'키스하다'}],
+      ['','ick',{th:'두꺼운',ch:'병아리',k:'발로 차다'}], ['so','',{ng:'노래',ck:'양말',b:'흐느끼다'}],
+      ['','ell',{sh:'조개껍데기',sm:'냄새',b:'종'}]
+    ],
+    ph4: [
+      {cap:'챙 모자',cape:'망토',cup:'컵'}, {kit:'도구 세트',kite:'연',cut:'자르다'}, {hop:'깡충 뛰다',hope:'희망',hip:'엉덩이'},
+      {tap:'수도꼭지',tape:'테이프',type:'종류'}, {bit:'조금',bite:'물다',boat:'배'}, {man:'남자',main:'주요한',moon:'달'},
+      {met:'만났다',meet:'만나다',mat:'매트'}, {ship:'큰 배',sheep:'양',shop:'가게'}, {sit:'앉다',seat:'좌석',set:'놓다'},
+      {rain:'비',ran:'달렸다',run:'달리다'}, {not:'아니다',note:'메모',net:'그물'}, {cot:'아기 침대',coat:'외투',cat:'고양이'},
+      {cub:'새끼 곰',cube:'정육면체',cab:'택시'}, {pin:'핀',pine:'소나무',pain:'고통'}, {fell:'떨어졌다',feel:'느끼다',fill:'채우다'},
+      {pull:'당기다',pool:'수영장',pole:'장대'}
+    ]
+  };
+  const tips19 = {
+    ph1: {a:'입을 크게 벌리는 ‘애’에 가까운 소리',e:'짧은 ‘에’에 가까운 소리',i:'힘을 뺀 짧은 ‘이’에 가까운 소리',o:'짧은 ‘오’에 가까운 영국식 소리',u:'짧은 ‘어’에 가까운 소리'},
+    ph2: {l:'혀끝을 윗잇몸에 대는 소리',r:'혀끝을 어디에도 대지 않는 소리',f:'윗니를 아랫입술에 대고 바람을 내는 소리',v:'f와 같은 입 모양에서 목을 울리는 소리',p:'두 입술을 붙였다 터뜨리는 소리',b:'두 입술을 붙였다 떼며 목을 울리는 소리',th:'혀끝을 윗니와 아랫니 사이에 살짝 대는 소리',s:'혀를 이 사이에 내밀지 않고 바람을 내는 소리',z:'s와 같은 입 모양에서 목을 울리는 소리',w:'입술을 동그랗게 모았다 펴는 소리'},
+    ph3: {sh:'조용히 하라고 할 때의 ‘쉬’에 가까운 소리',ch:'‘치’에 가까운 소리',th:'혀끝을 이 사이에 살짝 대는 소리',wh:'보통 w와 같은 소리',ng:'받침 ‘ㅇ’에 가까운 소리',ck:'글자는 두 개지만 k 소리 하나'}
+  };
+  const ira19 = w => { const c = w.charCodeAt(w.length-1) - 44032; return '‘' + w + '’' + (c >= 0 && c < 11172 && c % 28 ? '이라는' : '라는') + ' 뜻이야.'; };
+  const done19 = () => path19.filter(x => stat19(x.id).done).length;
+  function resume19() {
+    const at = path19.findIndex(x => x.id === ST.path19?.last);
+    if (at < 0) return path19[0].id;
+    if (!stat19(path19[at].id).done) return path19[at].id;
+    return (path19.slice(at+1).concat(path19.slice(0,at)).find(x => !stat19(x.id).done) || path19[at]).id;
+  }
   let starter18 = null;
-  function basic18(level) {
+  function basic18(id) {
     const words = [['bread','빵'],['water','물'],['bag','가방'],['desk','책상'],['door','문'],['friend','친구'],['school','학교'],['tree','나무'],['house','집'],['bus','버스'],['apple','사과'],['milk','우유'],['book','책'],['chair','의자'],['sun','태양'],['rain','비'],['train','기차'],['window','창문'],['pencil','연필'],['shoes','신발']];
-    const item = (q,answer,others,why,audio) => {
+    const item = (q,answer,others,why,audio,more) => {
       const opts = shuffle([answer,...shuffle(others.filter(x=>x!==answer)).slice(0,2)]);
-      return {level,q,opts,a:opts.indexOf(answer),why,audio,pick:-1};
+      return {id,q,opts,a:opts.indexOf(answer),why,audio,pick:-1,...more};
     };
-    if (!level) {
+    if (id==='abc') {
       const az = [...'abcdefghijklmnopqrstuvwxyz'], l = _p(az), u = l.toUpperCase();
-      return item(u+'의 소문자는?',l,az,u+'와 '+l+'는 같은 글자야.',u);
+      return item(u+'의 소문자는?',l,az,u+'와 '+l+'는 같은 글자야.',u,{snd:1});
     }
-    if (level===1) {
+    if (phon19[id]) {
+      const raw = _p(phon19[id]), frame = Array.isArray(raw);
+      const list = frame ? Object.entries(raw[2]).map(([m,ko])=>({m,w:raw[0]+m+raw[1],ko})) : Object.entries(raw).map(([w,ko])=>({w,ko}));
+      const x = _p(list), tip = frame && tips19[id]?.[x.m];
+      const long = /[aiouy][^aeiou]e$/.test(x.w) ? ' 끝의 e는 소리가 없고 앞 모음이 길어져.' : /ee|ea|oa|ai|oo/.test(x.w) ? ' 모음 두 개가 만나 한 소리를 내.' : ' 모음이 하나라서 짧게 읽어.';
+      const why = x.w+' · '+ira19(x.ko)+(tip ? ' '+x.m+' : '+tip+'야.' : id==='ph4' ? long : '');
+      const canHear = typeof window !== 'undefined' && 'speechSynthesis' in window;
+      if (canHear && Math.random()<.6) return item('소리를 듣고 들은 단어를 골라 봐.',x.w,list.map(y=>y.w),why,x.w,{snd:1,ear:1,ko:x.ko});
+      if (frame) return item(raw[0]+'＿'+raw[1]+' · '+x.ko,x.m,list.map(y=>y.m),why,x.w,{snd:canHear?1:0});
+      return item('‘'+x.ko+'’에 맞는 단어는?',x.w,list.map(y=>y.w),why,x.w);
+    }
+    if (id==='word') {
       const [w,ko] = _p(words);
-      return item(w,ko,words.map(x=>x[1]),w+'는 ‘'+ko+'’라는 뜻이야.',w);
+      return item(w,ko,words.map(x=>x[1]),w+' · '+ira19(ko),w,{snd:1});
     }
     const name = _p(['Mina','Ben','Ana','Sam','Tom','Ali','Kate','Jun','Leo','Sara']);
     const sub = _p(['I','You','She','He','We','They',name]), singular = [name,'She','He'].includes(sub);
-    if (level===2) {
+    if (id==='be') {
       const be = sub==='I'?'am':singular?'is':'are', [adj,ko]=_p([['ready','준비된'],['here','여기에'],['happy','행복한'],['tired','피곤한'],['busy','바쁜']]);
       const line=sub+' '+be+' '+adj+'.';
-      return item(sub+' ___ '+adj+'.',be,['am','is','are'],line+' · '+adj+'는 ‘'+ko+'’라는 뜻이야.',line);
+      return item(sub+' ___ '+adj+'.',be,['am','is','are'],line+' · '+adj+'는 '+ira19(ko),line);
     }
-    if (level===3) {
+    if (id==='now') {
       const [verb,rest,ko] = _p([['read','books','책을 읽다'],['play','tennis','테니스를 치다'],['eat','breakfast','아침을 먹다'],['drink','tea','차를 마시다'],['walk','to school','걸어서 등교하다'],['listen','to music','음악을 듣다']]);
       const answer = singular?verb+'s':verb, line=sub+' '+answer+' '+rest+' every day.';
-      return item(sub+' ___ '+rest+' every day.',answer,[verb,verb+'s',verb+'ing'],line+' · '+verb+' '+rest+'는 ‘'+ko+'’라는 뜻이야.',line);
+      return item(sub+' ___ '+rest+' every day.',answer,[verb,verb+'s',verb+'ing'],line+' · '+verb+' '+rest+'는 '+ira19(ko),line);
     }
-    if (level===4) {
+    if (id==='read') {
       const [t,b,c] = shuffle(['eight','nine','ten','eleven','twelve']);
       const [d,f] = shuffle(['Mondays','Tuesdays','Wednesdays','Thursdays','Fridays']);
       const line = `On ${d}, ${name} starts class at ${t}. On ${f}, class starts at ${b}.`;
-      return item(line+` What time does ${name} start class on ${d}?`,t,[b,c],d+'가 있는 문장에서 at '+t+'를 찾아봐.',line);
+      return item(line+` What time does ${name} start class on ${d}?`,t,[b,c],d+'가 있는 문장에서 at '+t+'를 찾아봐.',line,{snd:1});
     }
     const [activity,result,ko] = _p([['read daily','higher vocabulary scores','매일 읽기와 어휘 점수'],['walk to school','lower stress levels','도보 등교와 스트레스'],['attend study groups','higher marks','스터디 참석과 성적'],['keep a diary','better writing scores','일기 쓰기와 작문 점수'],['exercise regularly','better sleep','운동과 수면']]);
     const line=`In a survey of ${_r(35,240)} students, those who ${activity} reported ${result}.`;
     return item(line+' Which conclusion is justified?',`The habit may be associated with ${result}.`,[`The habit always causes ${result}.`,'The survey proves the same effect for everyone.'],ko+' 사이에 관련이 있을 수 있어. 설문만으로 원인과 결과를 증명할 수는 없어.',line);
   }
-  function newBasic18(level) {
-    starter18 = fresh18('basic'+level,()=>basic18(level),x=>x.q);
+  function newBasic18(id) {
+    starter18 = fresh18('basic'+id,()=>basic18(id),x=>x.q+'|'+(x.ear||phon19[id]?x.audio:''));
   }
+  function autoSay19() { if (starter18?.ear) speakUK(starter18.audio, .8); }
   function starterView18() {
-    const x=starter18, d=x.pick>=0, i=x.level;
+    const x=starter18, d=x.pick>=0, i=path19.findIndex(p=>p.id===x.id), st=stat19(x.id), next=path19[i+1];
     const btn=(cmd,label,cls='b s')=>`<button type="button" class="${cls}" data-a="eng" data-v="${cmd}">${label}</button>`;
+    const go=next?btn('start18:'+next.id,'다음 단계 · '+next.t+' →',st.done?'b p':'b s'):btn('drill:tone','EAP 문체 연습 →',st.done?'b p':'b s');
+    const recent=[...st.h].filter(c=>c==='1').length;
     return `<section class="w gap eng-wrap">
-      <div class="hd2">${btn('home','← 영어 홈')}<span class="sm mu">기초 영어 · ${i+1} / 6단계</span></div>
-      <div class="row">${path18.map(([title],j)=>btn('start18:'+j,(j+1)+' '+title,j===i?'b s p':'b s')).join('')}</div>
+      <div class="hd2">${btn('home','← 영어 홈')}<span class="sm mu">영어 첫걸음 · ${i+1} / ${path19.length}단계</span></div>
       <div class="eng-card gap">
-        <h2>${path18[i][0]}</h2><p class="mu">${path18[i][1]}</p>
+        <div class="hd2"><h2>${path19[i].t}</h2><span class="sm">${st.done?'<b>✓ 완료</b>':st.n?`최근 ${st.h.length}문제 중 <b>${recent}개</b> 정답`:'첫 문제'}</span></div><p class="mu">${path19[i].d}</p>
         <p class="qq">${esc(x.q)}</p>
-        ${i<2||i===4||d?'<div>'+btn('sqplay:'+encodeURIComponent(x.audio),'🔊 듣기')+'</div>':''}
+        ${x.snd||d?'<div class="row">'+btn('say19','🔊 듣기',x.ear&&!d?'b p':'b s')+(x.ear&&!d&&!x.hint?btn('hint19','소리가 안 나와요','b s q'):'')+'</div>':''}
+        ${x.ear&&x.hint&&!d?`<p class="sm">뜻이 <b>‘${esc(x.ko)}’</b>인 단어를 골라 봐.</p>`:''}
         <div class="opt">${x.opts.map((o,j)=>`<button type="button" data-a="eng" data-v="pick18:${j}" ${d?'disabled':''} class="${d?(j===x.a?'r':j===x.pick?'x':''):''}">${esc(o)}</button>`).join('')}</div>
-        ${d?`<div role="status"><b>${x.pick===x.a?'맞았어!':'정답은 '+esc(x.opts[x.a])+'야.'}</b><p>${esc(x.why)}</p></div><div class="row">${btn('more18','한 문제 더','b p')}${i<5?btn('start18:'+(i+1),'다음 단계 →'):btn('drill:tone','EAP 문체 연습 →')}</div>`:''}
+        ${d?`<div role="status"><b>${x.pick===x.a?'맞았어!':'정답: '+esc(x.opts[x.a])}</b><p>${esc(x.why)}</p>${x.passed?`<p><b>🎉 ${path19[i].t} 단계를 완료했어!</b></p>`:''}</div><div class="row">${btn('more18','한 문제 더',st.done?'b s':'b p')}${go}</div>`:''}
       </div>
+      <div class="eng-card gap"><div class="hd2"><h2>단계별 진도</h2><span class="sm"><b>${done19()} / ${path19.length}</b> 완료</span></div>
+        <p class="sm mu">최근 10문제 중 8개를 맞히면 완료예요. 아무 단계나 먼저 골라도 돼요.</p>
+        <div class="eng-actions eng-cols-3">${path19.map((p,j)=>{ const s=stat19(p.id); return btn('start18:'+p.id,`${s.done?'✓ ':''}${j+1} ${p.t}<br><span class="sm">${s.n?`${s.n}문제 · 정답 ${s.pct}%`:'아직 안 함'}</span>`,j===i?'b s p':'b s'); }).join('')}</div></div>
       <div class="eng-card gap"><h2>기초 다음에는</h2><p class="sm mu">단어와 문법부터 익히고, 지문 한 편을 읽은 뒤 학술 문장과 에세이에 도전해 봐.</p>
         <div class="row">${btn('vgstart:vocab:quiz:0','단어')}${btn('vgstart:grammar:quiz:0','문법')}${btn('read:dyn','독해')}${btn('drill:tone','EAP 문체')}${btn('write:ielts_t2','IELTS 작문')}</div></div>
       </section>`;
@@ -28630,19 +28760,22 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (cmd === 'kanresume') { kanTmr.returnedMsg = ''; startKanTimer(renderFn); renderFn(); return; }
     if (cmd === 'kandismiss') { kanTmr.returnedMsg = ''; renderFn(); return; }
     if (cmd === 'start18') {
-      const level = Number(parts[1]);
-      if (!Number.isInteger(level) || !path18[level]) return;
+      if (!path19.some(x => x.id === parts[1])) return;
       stopTimer(); clearListening(); clearSpeaking(); setMode('starter18');
-      newBasic18(level); renderFn(); scrollTo(0,0); return;
+      newBasic18(parts[1]); renderFn(); scrollTo(0,0); autoSay19(); return;
     }
     if (cmd === 'pick18' && starter18 && ST.mode === 'starter18') {
       const i = Number(parts[1]);
       if (starter18.pick >= 0 || !Number.isInteger(i) || !starter18.opts[i]) return;
-      starter18.pick=i; ST.solved++; if (i===starter18.a) ST.right++;
+      const right = i === starter18.a;
+      starter18.pick=i; ST.solved++; if (right) ST.right++;
+      starter18.passed = record19(starter18.id, right);
       saveSt(); renderFn(); return;
     }
+    if (cmd === 'say19' && starter18 && ST.mode === 'starter18') { speakUK(starter18.audio, .8); return; }
+    if (cmd === 'hint19' && starter18 && ST.mode === 'starter18') { starter18.hint = 1; renderFn(); return; }
     if (cmd === 'more18' && starter18 && starter18.pick>=0 && ST.mode==='starter18') {
-      newBasic18(starter18.level); renderFn(); scrollTo(0,0); return;
+      newBasic18(starter18.id); renderFn(); scrollTo(0,0); autoSay19(); return;
     }
     if (cmd === 'home') { stopTimer(); clearListening(); clearSpeaking(); setMode('home'); writeDiag = null; writeAi = null; writeShowModel = false; saveSt(); renderFn(); scrollTo(0, 0); return; }
     if (cmd === 'track') { ST.track = parts[1] || 'all'; saveSt(); renderFn(); return; }
@@ -29409,5 +29542,5 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   }
   function pauseKan() { stopKanTimer(false); }
 
-  window.ENG_MOD = { view, pauseKan, kanSummary, todayCard, awlBanner, act, onInput, stopTimer, leaveMsg, resetActive, isMockActive, mockView, mockSection, setGoal, goalCard, goalInline, setupRows, goalControls, trackRow, calcBand, buildOutlineText, analyzeWriting, checkParaphrase, buildHarvard, genListenItem, EAP_DRILLS, READING_PASSAGES, WRITING_PROMPTS, EAP_LECTURES, SPEAK_BANK, AWL_WORDS, PARA_SOURCES, PHRASE_BANK, EAP_GRADES, IELTS_BANDS, oxfordUrl, revPending, ddayInfo, PRES_QA, genEapDrillQ, allWords, cefrProfile, genDynamicReading, genDynamicLecture, genDynamicCueCard, genDynamicWriting, exportCloud, mergeCloud, importCloud, reloadLocal, genVocabQ, genGrammarQ, CEFR_LEVELS, isAdaptOn, getKanGoal, getKanDone, addKanDone };
+  window.ENG_MOD = { view, pauseKan, examHold, kanSummary, todayCard, awlBanner, act, onInput, stopTimer, leaveMsg, resetActive, isMockActive, mockView, mockSection, setGoal, goalCard, goalInline, setupRows, goalControls, trackRow, calcBand, buildOutlineText, analyzeWriting, checkParaphrase, buildHarvard, genListenItem, EAP_DRILLS, READING_PASSAGES, WRITING_PROMPTS, EAP_LECTURES, SPEAK_BANK, AWL_WORDS, PARA_SOURCES, PHRASE_BANK, EAP_GRADES, IELTS_BANDS, oxfordUrl, revPending, ddayInfo, PRES_QA, genEapDrillQ, allWords, cefrProfile, genDynamicReading, genDynamicLecture, genDynamicCueCard, genDynamicWriting, exportCloud, mergeCloud, importCloud, reloadLocal, genVocabQ, genGrammarQ, CEFR_LEVELS, isAdaptOn, getKanGoal, getKanDone, addKanDone };
 })();

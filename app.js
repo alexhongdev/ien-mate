@@ -4422,12 +4422,12 @@ function lkTick() {
   if (document.hidden || syHold()) return; const L0 = lkMine() ? S.lk.a : lkA; lkSeen(); const L = S.lk; if (!L) return; const T = Date.now(), dt = Math.max(0, Math.min(LKG, (T - L0) / 1000));
   if (L.bu && L.bu <= T) { L.bu = 0; act = T; poRest(); lkm = lkm || { k: 'back' }; poBeep(2); save(); lkPop(); }
   if (!L.bu && !lkm && lkFin() && L.g >= lkNeed()) return lkEnd(1); // 결과 화면에서도 바로 푼다
-  const run = !L.bu && !lkm && lkOnStudy();
+  const run = !L.bu && !lkm && lkOnStudy() && !exHold19();
   if (run && T - act > lkIdle()) { lkm = { k: 'idle' }; lkPop(); }
   else if (run && (document.hasFocus() || view === 'lkpaper')) { const m = Math.floor(L.g / 60), um = Math.floor(T / 6e4); L.g += dt; if (lkMine()) lkT = 0; else { if (!lkT && PU && L.ep) awPost('/back', { ep: L.ep, o: 1 }); lkT += dt; if (!(L.um = L.um || {})[um]) { L.um[um] = 1; save(); } if (lkT > 20) { if (PU && L.ep) awPost('/back', { ep: L.ep, o: 1 }); L.dv = DV(); L.ds = T; L.a = T; L.ep = ''; lkT = 0; save(); awArm(); } } if (view === 'lkpaper' && !ses) L.pg[L.p] = (L.pg[L.p] || 0) + dt; if (L.g >= lkNeed()) return lkEnd(1); if (Math.floor(L.g / 60) !== m) save(); poTick(dt); }
   lkKeep(); lkTxt(); awTick();
 }
-const lkWhy = () => !S.lk ? '' : S.lk.bu ? `쉬는 시간 ${mss((S.lk.bu - Date.now()) / 1000)}` : lkFin() ? '분량 끝! 조금만 더' : !lkOnStudy() ? '공부를 고르세요' : !document.hasFocus() && view !== 'lkpaper' ? '화면을 누르면 다시 가요' : S.lk.o ? `${S.lk.o}번 나갔어요` : '잠금이 풀릴 때까지';
+const lkWhy = () => !S.lk ? '' : S.lk.bu ? `쉬는 시간 ${mss((S.lk.bu - Date.now()) / 1000)}` : lkFin() ? '분량 끝! 조금만 더' : !lkOnStudy() ? '공부를 고르세요' : exHold19() ? '시험을 시작하면 이어져요' : !document.hasFocus() && view !== 'lkpaper' ? '화면을 누르면 다시 가요' : S.lk.o ? `${S.lk.o}번 나갔어요` : '잠금이 풀릴 때까지';
 const lkTxt = () => { document.querySelectorAll('[data-lk=t]').forEach(e => { e.textContent = mss(lkRest()); }); document.querySelectorAll('[data-lk=w]').forEach(e => { const w = lkWhy(); if (e.textContent !== w) e.textContent = w; }); };
 const alN = () => S.lk ? Math.max(0, ALN - (S.lk.an || 0)) : 0;
 const lkBar = () => S.lk ? `<div class="lkb" id="lkb"><div class="w"><span><b class="tn" data-lk="t">${mss(lkRest())}</b> <span class="sm" data-lk="w">${lkWhy()}</span></span>${!ses && view !== 'lkhome' ? `<button class="b s" data-a="go" data-v="lkhome">공부 고르기</button>` : ses && alN() ? `<button class="b s" data-a="lkal">허용 앱 ${alN()}</button>` : '<b class="sm">잠금 중</b>'}</div></div>` : ses && lke && lke.ok ? `<div class="lkb ok" id="lkb" role="status"><div class="w"><span><b>${lke.fin ? '오늘 분량을 끝냈어요.' : `${lke.n + lke.x}분을 다 채웠어요.`}</b> <span class="sm">잠금이 풀렸어요.</span></span></div></div>` : '';
@@ -4504,6 +4504,8 @@ const poDay = () => { if (pm.d !== day()) { pm.d = day(); pm.n = pm.c = 0; } };
 const poSet = () => { const k = ses ? ses.step === 'end' ? 'end' : ses.k + ':' + (ses.u || ses.s || '') : S.lk && view !== 'lkhome' ? view : ''; if (k && k !== pm.k) { pm.k = k; pm.g = 0; } };
 const poLeft = () => (poSet(), Math.max(0, PMW - (Date.now() - pm.t > PMB * 1000 && !pm.bs ? 0 : pm.g))), buOf = () => S.lk ? S.lk.bu : pm.bu;
 const poHold = () => ses ? ses.k === 'test' && ses.step !== 'end' : mxOn() || view === 'hand' && !!S.hv && S.hv.st === 'do' && !S.hv.off || view === 'write' && wr.t1 > Date.now(); // 시간을 재는 시험 중에는 끊지 않고 끝나면 쉰다
+// IEN_SAFE19_V1: 시험 시작 전 준비 시간과 영어 시험의 쉬는 시간에는 집중 시간을 세지 않는다
+const exHold19 = () => !!cancelPrep || !ses && (view === 'eng' || view === 'mx') && !!window.ENG_MOD?.examHold?.();
 const poDone = () => { poDay(); pm.n++; pm.c++; pm.g = pm.w = 0; };
 // 브라우저가 소리를 허용할 수 있게 사용자 동작 중 오디오를 준비한다.
 function prepareRestSound(){
@@ -4559,7 +4561,7 @@ function poRest() { const T = Date.now(), d = pm.bs ? Math.min(T, pm.bu || T) - 
 let poT = Date.now(); document.addEventListener('visibilitychange', () => { poT = Date.now(); }); // 마지막으로 본 시각. 화면을 떠나 있던 시간은 안 센다
 function poTick(dt) { // dt: 잠금이 센 초. 잠금이 없으면 여기서 센다. 타이머가 밀렸어도 1분까지는 지난 만큼 다 센다
   const T = Date.now(), pt = Math.min(60, Math.max(0, (T - poT) / 1000)); poT = T; if (pm.bs && !S.lk) { if (pm.bu <= T) { if (document.hidden) { if (ntOn() && (!PU || navigator.onLine === false) && !pm.ntSent) { pm.ntSent = 1; poKeep(); navigator.serviceWorker?.ready?.then(g => g.showNotification('쉬는 시간이 끝났어요', { body: pm.unit ? '다음 공부를 시작할 시간이에요.' : '다시 공부할 시간이에요.', tag: 'rest', icon: 'icon-512.png', badge: 'icon-180.png', lang: 'ko', data: { u: '-' }, renotify: true })).catch(() => {}); } return; } const old = T - pm.bu > 6e5, unit=inlineRest(); poRest(); if(unit){ if(!old)poBeep(2); act=T; if(ses?.step==="end"){ses.restEnded=true;render();} return; } if (!old) { lkm = { k: 'back' }; poBeep(2); } act = T; lkPop(); } return; }
-  if (document.hidden || lkm || S.lk && S.lk.bu) return; const gap = (T - pm.t) / 1000;
+  if (document.hidden || lkm || S.lk && S.lk.bu) return; if (exHold19()) { if (T - pm.t <= PMB * 1000) pm.t = T; return; } const gap = (T - pm.t) / 1000;
   if (!poOn()) { if (pm.g >= PMW && gap < PMB && !poHold()) poBreak(); return; } // 시험을 보느라 미룬 쉬는 시간
   if (dt === undefined && T - act > PMI) return; // 10분 동안 손을 안 대면 멈춘다
   poDay(); poSet(); if (gap > PMB) { pm.g = pm.w = 0; if (gap > 1800) pm.c = 0; } const q = dt === undefined ? pt : dt; pm.t = T; pm.g = Math.min(PMW, pm.g + q); pm.w += q; if ((pm.g >= PMW || pm.w >= PMW && ses && ses.step === 'end' || pm.w >= PMW * 2) && !poHold()) return poBreak(); poKeep();
