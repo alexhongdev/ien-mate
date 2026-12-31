@@ -458,7 +458,20 @@ function replan() {
 const hsh = t => { let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 ^ t.charCodeAt(i)) >>> 0; return h.toString(36); };
 const sigQ = q => hsh(q.q + '|' + (q.opts ? q.opts.map(o => o.t).sort().join('|') : q.parts ? q.parts.map(p => p.a).join('|') : q.a)); let made = [];
 const sawQ = q => { if (!/:g:/.test(q.key)) return; const k = sigQ(q); S.rq = (S.rq || []).filter(x => x !== k).concat(k).slice(-1500); };
-function genNew(f) { let g, k; for (let i = 0; i < 20; i++) { g = f(); k = sigQ(g); g.fresh = !(S.rq || []).includes(k) && !made.includes(k) && !(g.opts && new Set(g.opts.map(o => o.t)).size < g.opts.length); if (g.fresh) break; } if (g.fresh) made = made.concat(k).slice(-60); return g; }
+// Round only the tolerance. Keep the original key and full precision for later parts.
+function ifyPrecision17(g) {
+  for (const p of g.parts || [g]) {
+    if (!Number.isFinite(p.a)) continue;
+    const match = /\b([1-6]|one|two|three)\s+decimal places?\b/i.exec(p.q || '');
+    if (!match) continue;
+    const places = Number(match[1]) || ({one:1,two:2,three:3})[match[1].toLowerCase()];
+    const half = 0.5 * 10 ** -places;
+    const eps = Math.min(half * 1e-6, Number.EPSILON * Math.max(1, Math.abs(p.a)) * 8);
+    p.tol = Math.min(p.tol ?? .011, half + eps);
+  }
+  return g;
+}
+function genNew(f) { let g, k; for (let i = 0; i < 20; i++) { g = f(); k = sigQ(g); g.fresh = !(S.rq || []).includes(k) && !made.includes(k) && !(g.opts && new Set(g.opts.map(o => o.t)).size < g.opts.length); if (g.fresh) break; } if (g.fresh) made = made.concat(k).slice(-60); return ifyPrecision17(g); }
 // 숫자를 읽는 소리에 맞춰 바로 뒤의 조사를 고친다 (4은 → 4는, 2이에요 → 2예요). 분수나 지수처럼 태그가 낀 것은 건드리지 않는다
 const nJ = (() => { const B = { 0: 1, 1: 2, 2: 0, 3: 1, 4: 0, 5: 0, 6: 1, 7: 2, 8: 2, 9: 0 }, J = [['은', '는'], ['을', '를'], ['과', '와'], ['이', '가'], ['이에요', '예요'], ['이라서', '라서']], P = {}; J.forEach(x => { P[x[0]] = P[x[1]] = x; });
   return t => typeof t !== 'string' ? t : t.replace(/(^|[^\w.,^/⁄⁰-₉])(\d[\d,]*(?:\.\d+)?)(이에요|예요|이라서|라서|으로|로|은|는|을|를|과|와|이|가)(?=[\s,.)?!]|$)/g, (m, a, n, j) => { const e = B[n.slice(-1)]; return a + n + (j === '로' || j === '으로' ? (e === 1 ? '으로' : '로') : P[j][e ? 0 : 1]); }); })();
@@ -484,7 +497,14 @@ function quiz(u, lv) {
   while (ks.length < n && gs.length) ks.push(gs[ks.length % gs.length]);
   return mix(ks).concat(hd).map(make);
 }
-const num = t => { t = t.replace(/[−–]/g, '-').replace(/[£$%,\s]/g, ''); const m = /^(-?\d*\.?\d+)\/(\d*\.?\d+)$/.exec(t); return m ? m[1] / m[2] : /^-?(\d+\.?\d*|\.\d+)$/.test(t) ? +t : NaN; };
+// IEN_SAFE17_V1
+const num = t => {
+  const s = String(t).replace(/[−–]/g, '-').replace(/[£$%,\s]/g, '');
+  const m = /^([+-]?(?:\d+\.?\d*|\.\d+))(?:\/(\d*\.?\d+))?$/.exec(s);
+  if (!m) return NaN;
+  const a = Number(m[1]), b = Number(m[2] ?? 1);
+  return Number.isFinite(a) && Number.isFinite(b) && b > 0 && Number.isFinite(a/b) ? a/b : NaN;
+};
 function begin(item, idx) {
   if (item.k === 'review') return startReview('all', idx);
   if (item.k === 'test') return startTest('all', 10, idx);
@@ -732,7 +752,7 @@ const PL_GEN_V2 = {
   },
   plv_ineq() {
     const a = _plR(2, 6), x0 = _plR(-4, 9), b = _plNz(-8, 8), r = _plR(1, a), c = a * x0 + b + r;
-    return { q: `Find the largest integer x satisfying ${a}x${_plCst(b)} < ${c}.`, ko: `부등식 ${a}x${_plCst(b)} < ${c}를 만족하는 가장 큰 정수 x를 구하세요.`, a: x0, how: `${a}x < ${c - b}에서 x < ${(c - b) / a}이므로 가장 큰 정수는 ${x0}이에요.`, num: 1 };
+    return { q: `Find the largest integer x satisfying ${a}x${_plCst(b)} < ${c}.`, ko: `부등식 ${a}x${_plCst(b)} < ${c}를 만족하는 가장 큰 정수 x를 구하세요.`, a: x0, how: `${a}x < ${c - b}에서 x < ${c - b}/${a}예요. ${x0}은 조건을 만족하고 ${x0 + 1}은 만족하지 않아요.`, num: 1 };
   },
   plv_tb1() {
     const b = _plR(2, 7), c = _plNz(-5, 8), a = _plNz(-9, 9), ans = b * c - a;
