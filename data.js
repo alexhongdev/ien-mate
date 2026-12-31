@@ -23562,6 +23562,19 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
           why: '패러프레이징은 남의 아이디어를 내 언어로 표현한 것이므로 반드시 본문 인용을 넣어야 해요. 전문 용어는 그대로 유지해도 돼요.'
         }
       ]
+    },
+    // IEN_SAFE24_V1
+    link: {
+      id: 'link', title: "연결어 고르기", tag: 'EAP', desc: "원인, 대조, 예시, 추가 관계에 맞는 말을 고르고 뒤에 절이 오는지 명사가 오는지 확인해요",
+      qs: [{"q": "The first experiment failed. ___, the team changed only one condition and tried again.", "ko": "두 문장의 관계에 맞는 연결어를 고르세요.", "opts": ["Therefore", "For example", "Similarly", "In contrast"], "a": 0, "why": "실패했기 때문에 조건을 바꿨으니 Therefore예요."}, {"q": "Cities use more energy than villages in total. ___, energy use per person is often lower.", "ko": "두 문장의 관계에 맞는 연결어를 고르세요.", "opts": ["However", "Therefore", "For example", "Moreover"], "a": 0, "why": "앞의 말에서 예상하는 것과 반대라서 However예요."}, {"q": "___ the sample was small, the results were clear.", "ko": "빈칸 뒤의 형태를 보고 고르세요.", "opts": ["Although", "Despite", "In spite of", "However"], "a": 0, "why": "뒤에 주어와 동사가 오니까 Although예요."}]
+    },
+    hedge: {
+      id: 'hedge', title: "주장의 세기 맞추기", tag: 'EAP', desc: "근거보다 너무 강하거나 약한 주장을 피하는 연습이에요",
+      qs: [{"q": "Which sentence is suitable when only one small study supports the idea?", "ko": "근거의 세기에 맞는 문장을 고르세요.", "opts": ["This may indicate that sleep affects memory.", "This proves that sleep affects memory.", "Sleep has no effect on anything.", "Sleep always controls memory."], "a": 0, "why": "작은 연구 하나라면 may indicate가 알맞아요."}, {"q": "Which verb makes the weakest claim?", "ko": "가장 조심스러운 동사를 고르세요.", "opts": ["suggests", "proves", "demonstrates", "confirms"], "a": 0, "why": "suggest는 가능성만 보여 주는 조심스러운 동사예요."}, {"q": "Which phrase should be avoided in an academic essay?", "ko": "에세이에서 피할 표현을 고르세요.", "opts": ["It is totally obvious that", "It appears that", "The evidence indicates that", "It is likely that"], "a": 0, "why": "근거 없이 단정하는 표현이라 피해야 해요."}]
+    },
+    peel: {
+      id: 'peel', title: "PEEL 문단 구조", tag: 'EAP', desc: "문장이 주장, 근거, 설명, 연결 가운데 무슨 일을 하는지 찾고 빠진 문장을 채워요",
+      qs: [{"q": "Which sentence is the best topic sentence for a paragraph about the cost of electric cars?", "ko": "문단의 첫 문장으로 알맞은 것을 고르세요.", "opts": ["Purchase price remains a major barrier to wider use of electric cars.", "Electric cars are cars.", "In 2021, one model cost £30,000.", "For example, some people prefer trains."], "a": 0, "why": "문단 전체의 주장을 한 문장으로 말해야 해요."}, {"q": "What should come directly after a piece of evidence in a PEEL paragraph?", "ko": "근거 다음에 오는 것을 고르세요.", "opts": ["An explanation of what the evidence shows", "A new and unrelated point", "The reference list", "A personal story"], "a": 0, "why": "근거가 무엇을 뜻하는지 설명해야 주장과 이어져요."}]
     }
   };
 
@@ -24193,7 +24206,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   function writing18(kind) {
     return fresh18(kind,()=>{
       const seed = Math.floor(Math.random()*4294967296);
-      return {seed, q:genDynamicWriting(kind,seed,2)};
+      return {seed, q:genDynamicWriting(kind,seed,3)};
     },x=>x.q.svg || x.q.prompt.split(' Write a structured')[0]);
   }
   function genListenItem() {
@@ -25509,7 +25522,24 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     { topic: 'Micro-Grid Battery Storage for Island Communities', subj: 'community micro-grid batteries', metric: 'imported diesel generator use', unit: '%', barrier: 'grid-balancing technical expertise', policy: 'regional technician training hubs', sector: 'energy engineering' },
     { topic: 'Wearable Gait Sensors in Post-Surgery Rehabilitation', subj: 'wearable gait-tracking sensors', metric: 'clinic readmission rates', unit: '%', barrier: 'patient data privacy concerns', policy: 'encrypted hospital-owned cloud portals', sector: 'clinical rehabilitation' },
     { topic: 'Urban Sponge Parks and Stormwater Retention', subj: 'permeable sponge parks', metric: 'peak street runoff volumes', unit: '%', barrier: 'limited central-city land availability', policy: 'converting underused parking lots into rain gardens', sector: 'urban hydrology' },
-    { topic: 'Digital Twin Simulations in Supply Chain Logistics', subj: 'digital twin logistics models', metric: 'warehouse inventory bottlenecks', unit: '%', barrier: 'fragmented supplier software systems', policy: 'standardised cross-border data protocols', sector: 'operations management' }
+    { topic: 'Digital Twin Simulations in Supply Chain Logistics', subj: 'digital twin logistics models', metric: 'warehouse inventory bottlenecks', unit: '%', barrier: 'fragmented supplier software systems', policy: 'standardised cross-border data protocols', sector: 'operations management' },
+    // IEN_SAFE24_V1: more subjects for passages and lectures
+    { topic: "Community Seed Libraries and Crop Diversity", subj: "community seed libraries", metric: "local crop variety losses", unit: '%', barrier: "low visitor numbers in winter", policy: "joint programmes with public gardens", sector: "agricultural heritage" },
+    { topic: "Reusable Packaging in Online Retail", subj: "reusable delivery boxes", metric: "cardboard waste", unit: '%', barrier: "slow returns from customers", policy: "small refundable deposits", sector: "online retail" },
+    { topic: "Audio Guides and Museum Accessibility", subj: "multilingual audio guides", metric: "early visitor departures", unit: '%', barrier: "high translation costs", policy: "shared national recording studios", sector: "museum management" },
+    { topic: "Early Reading Clubs in Primary Schools", subj: "after-school reading clubs", metric: "weak reading scores", unit: '%', barrier: "a shortage of trained volunteers", policy: "paid training for teaching assistants", sector: "primary education" },
+    { topic: "Night Trains and Short-Haul Flights", subj: "cross-border night trains", metric: "short-haul flight demand", unit: '%', barrier: "limited track capacity after midnight", policy: "coordinated international timetables", sector: "passenger transport" },
+    { topic: "Urban Beekeeping and City Biodiversity", subj: "rooftop pollinator gardens", metric: "losses of wild plant species", unit: '%', barrier: "strict limits on roof weight", policy: "planning rules that favour green roofs", sector: "urban ecology" },
+    { topic: "Digital Archives of Endangered Languages", subj: "digital language archives", metric: "gaps in recorded vocabulary", unit: '%', barrier: "a lack of fluent speakers", policy: "grants for community-led recording", sector: "linguistics" },
+    { topic: "Heat Maps and Public Shade", subj: "street-level heat maps", metric: "heat-related hospital visits", unit: '%', barrier: "poor data from private land", policy: "tree planting in the hottest districts", sector: "urban geography" },
+    { topic: "Tourism Limits at Historic Sites", subj: "timed entry systems", metric: "crowding at historic sites", unit: '%', barrier: "opposition from local traders", policy: "higher fees in peak months", sector: "heritage tourism" },
+    { topic: "Peer Mentoring in the First Year of University", subj: "peer mentoring schemes", metric: "first-year withdrawal rates", unit: '%', barrier: "uneven mentor training", policy: "academic credit for student mentors", sector: "higher education" },
+    { topic: "Coastal Mangrove Restoration", subj: "replanted mangrove belts", metric: "shoreline erosion", unit: '%', barrier: "unclear land ownership", policy: "long-term contracts with fishing villages", sector: "coastal management" },
+    { topic: "Repair Cafés and Product Life", subj: "neighbourhood repair workshops", metric: "electronic waste", unit: '%', barrier: "the high price of spare parts", policy: "laws that guarantee access to spare parts", sector: "consumer electronics" },
+    { topic: "Injury Prevention in Youth Football", subj: "structured warm-up routines", metric: "knee injuries among young players", unit: '%', barrier: "limited time at evening training", policy: "free online courses for coaches", sector: "sports science" },
+    { topic: "Satellite Images and Archaeological Discovery", subj: "satellite mapping surveys", metric: "damage to undiscovered ruins", unit: '%', barrier: "dense forest cover", policy: "open image libraries for local researchers", sector: "archaeology" },
+    { topic: "Food-Sharing Apps and Surplus Meals", subj: "food-sharing platforms", metric: "unsold restaurant meals", unit: '%', barrier: "worries about food safety", policy: "clear legal protection for donors", sector: "the restaurant industry" },
+    { topic: "Fair Pay Reports in Large Firms", subj: "public pay reports", metric: "unexplained pay gaps", unit: '%', barrier: "incomplete staff records", policy: "one national reporting standard", sector: "human resource management" }
   ];
   const DYN_REGIONS = ['Norway', 'South Korea', 'the United Kingdom', 'the Netherlands', 'Canada', 'Australia', 'Germany', 'Singapore'];
   const DYN_AUTHORS = ['Prof. H. Bennett', 'Dr. S. Takahashi', 'Prof. M. Lindqvist', 'Dr. R. Patel', 'Prof. E. Gallagher', 'Dr. K. Morales'];
@@ -25658,7 +25688,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     ];
     const pD = [
       { id: uid + '8', t: `Consequently, a growing cohort of scholars—including ${au3} (${yr2})—advocates phased, context-sensitive ${th.policy} rather than uniform national mandates.` },
-      { id: uid + '9', t: `Without targeted subsidies for under-resourced regions, ${th.subj} risks widening existing disparities rather than resolving them.` }
+      { id: uid + '9', t: `Without targeted subsidies for under-resourced regions, ${th.subj} may widen existing disparities rather than resolve them.` }
     ];
     const mcOpts = shuffle([
       { t: 'They may overstate impact because better-funded institutions were more likely to join pilots', r: true },
@@ -25862,8 +25892,8 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (part === 'p2') return genDynamicCueCard();
     const personal = part === 'p1';
     const topics = personal
-      ? ['reading for pleasure', 'cooking at home', 'studying with friends', 'taking photographs', 'listening to podcasts', 'walking outdoors']
-      : ['online learning', 'public transport', 'urban green space', 'adult education', 'digital privacy', 'renewable energy'];
+      ? ['reading for pleasure', 'cooking at home', 'studying with friends', 'taking photographs', 'listening to podcasts', 'walking outdoors', 'playing sport', 'watching football', 'learning languages', 'drawing or painting', 'visiting museums', 'shopping for clothes', 'playing board games', 'looking at maps', 'writing messages by hand', 'growing plants', 'listening to live music', 'exploring new places']
+      : ['online learning', 'public transport', 'urban green space', 'adult education', 'digital privacy', 'renewable energy', 'working from home', 'tourism', 'traditional crafts', 'fast fashion', 'life in small towns', 'competitive sport', 'advertising to children', 'reading printed books', 'volunteering', 'museums and history', 'food waste', 'an ageing population'];
     const topic = _p(topics.filter(t => t !== dynSpeak?.topic));
     const qs = personal ? [
       'How much time do you spend ' + topic + ' each week?',
@@ -25886,10 +25916,20 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       ['a challenging academic skill you recently developed', 'what the skill is', 'why you decided to learn it', 'what difficulties you overcame'],
       ['an inspiring lecture, documentary, or podcast you encountered', 'what topic it covered', 'where you found it', 'what key insight stayed with you'],
       ['a sustainable habit you would recommend to university students', 'what the habit involves', 'how easy or hard it is to maintain', 'what impact it has on the community'],
-      ['a cross-cultural misunderstanding or discovery you experienced', 'when and where it happened', 'who was involved', 'what you learned from the experience']
+      ['a cross-cultural misunderstanding or discovery you experienced', 'when and where it happened', 'who was involved', 'what you learned from the experience'],
+      ['a historical place you would like to visit', 'where it is', 'how you learned about it', 'what you would do there'],
+      ['a map or journey that you remember well', 'where you were going', 'who was with you', 'what surprised you'],
+      ['a sports match you enjoyed watching', 'which teams or players took part', 'where you watched it', 'what the most exciting moment was'],
+      ['a person who taught you something useful', 'who the person is', 'what you learned', 'how the person taught you'],
+      ['a book or article that changed your opinion', 'what it was about', 'when you read it', 'how your opinion changed'],
+      ['a time when you helped someone', 'who you helped', 'what the problem was', 'how the person reacted'],
+      ['a decision that was difficult to make', 'what the choices were', 'who gave you advice', 'what you finally decided'],
+      ['a natural place that you find beautiful', 'where it is', 'what it looks like', 'what people do there'],
+      ['a small business that you like', 'what it sells', 'how you found it', 'what makes it different'],
+      ['a goal you hope to reach in the next five years', 'what the goal is', 'what you have done so far', 'what might make it difficult']
     ];
     const pick = _p(subjs);
-    const ctx = _p(['during your preparation for university', 'in the past two years', 'that influenced your future goals', 'that you would recommend to a friend']);
+    const ctx = _p(subjs.indexOf(pick) > 5 ? ['that you often think about', 'that you would like to tell a friend about'] : ['during your preparation for university', 'in the past two years', 'that influenced your future goals', 'that you would recommend to a friend']);
     return {
       title: `Describe ${pick[0]} ${ctx}.`,
       q: `Describe ${pick[0]} ${ctx}.`,
@@ -25897,7 +25937,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       bullets: [pick[1], pick[2], pick[3], 'and explain why it is meaningful to you.'],
       topic: '무제한 랜덤 주제',
       qs: [
-        `How do you think ${pick[0]} will change over the next ten years?`,
+        `Why do some people find this kind of experience more important than others do?`,
         `Why do different generations often hold contrasting views on this topic?`,
         `Should universities or governments play a larger role in supporting this area?`
       ]
@@ -25905,12 +25945,12 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   }
 
   // IEN_SAFE5_V1. Keep v1 generation stable so each draft reopens its own prompt.
-  const generatedId = /^dyn_(bar|essay|line|pie|table|map|proc|opin|disc|adv|prob|two)_v[12]_([0-9]+)_([0-9]+)$/;
+  const generatedId = /^dyn_(bar|essay|line|pie|table|map|proc|opin|disc|adv|prob|two)_v[123]_([0-9]+)_([0-9]+)$/;
   function writingPrompt() {
     const m = generatedId.exec(ST.writeId);
     if (!m) return WRITING_PROMPTS.find(x => x.id === ST.writeId) || WRITING_PROMPTS[0];
     if (dynWrite?.id !== ST.writeId) {
-      dynWrite = genDynamicWriting('dyn_' + m[1], Number(m[3]), ST.writeId.includes('_v2_') ? 2 : 1);
+      dynWrite = genDynamicWriting('dyn_' + m[1], Number(m[3]), ST.writeId.includes('_v3_') ? 3 : ST.writeId.includes('_v2_') ? 2 : 1);
       dynWrite.id = ST.writeId;
     }
     return dynWrite;
@@ -25939,6 +25979,9 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     prob:[['In many cities, traffic congestion is getting worse every year.','도시의 교통 체증이 해마다 심해지고 있다.'],['Large amounts of food are thrown away in many countries.','많은 나라에서 음식이 대량으로 버려진다.'],['Many young people do not take enough physical exercise.','운동이 부족한 젊은이가 많다.'],['In some rural areas, schools are closing because there are too few pupils.','학생이 부족해 문을 닫는 농촌 학교가 있다.'],['Many employees report high levels of stress at work.','직장에서 큰 스트레스를 겪는 사람이 많다.'],['Household waste is increasing in many parts of the world.','가정 쓰레기가 세계 곳곳에서 늘고 있다.'],['Many elderly people in cities feel isolated from their communities.','도시의 많은 노인이 지역 사회에서 고립감을 느낀다.'],['Some languages are disappearing because few young people speak them.','젊은 사용자가 적어 사라지는 언어가 있다.']],
     two:[['More people are reading on screens rather than on paper.','종이보다 화면으로 읽는 사람이 늘고 있다.'],['Many people now move to another country to study or work.','공부나 일을 위해 다른 나라로 가는 사람이 많다.'],['In some countries, the average age at which people have children is rising.','아이를 갖는 평균 나이가 올라가는 나라가 있다.'],['Many people buy new products even when their old ones still work.','쓰던 물건이 멀쩡해도 새 제품을 사는 사람이 많다.'],['More adults are returning to education later in life.','나이가 들어 다시 공부하는 어른이 늘고 있다.'],['Young people today spend less time outdoors than previous generations.','요즘 젊은이는 이전 세대보다 야외에서 보내는 시간이 적다.'],['More people are choosing to live alone.','혼자 사는 사람이 늘고 있다.'],['Many consumers now prefer locally produced food.','지역에서 생산한 음식을 선호하는 소비자가 많다.']]
   };
+  // IEN_SAFE24_V1: used only by v3 drafts
+  const E24 = {"opin": [["Schools should teach students how to manage money.", "학교에서 돈 관리하는 법을 가르쳐야 한다."], ["Cities should be planned for walking and cycling rather than for cars.", "도시는 자동차보다 걷기와 자전거에 맞춰 설계해야 한다."], ["Historic buildings should be kept even when they are expensive to repair.", "수리비가 비싸도 역사적인 건물을 보존해야 한다."], ["Professional sports players are paid too much.", "프로 운동선수는 돈을 너무 많이 받는다."], ["Every student should do some voluntary work before leaving school.", "모든 학생이 졸업 전에 봉사활동을 해야 한다."], ["People learn more from travel than from books.", "사람은 책보다 여행에서 더 많이 배운다."]], "disc": [["Some people think history is a vital school subject, while others believe science and technology matter more today.", "역사가 꼭 필요한 과목이라는 의견과 오늘날에는 과학기술이 더 중요하다는 의견"], ["Some people think that tourists should pay more than residents at famous sites, while others say everyone should pay the same.", "관광객이 주민보다 입장료를 더 내야 한다는 의견과 모두 같아야 한다는 의견"], ["Some people believe that talent is something we are born with, while others say it comes from practice.", "재능은 타고난다는 의견과 연습에서 나온다는 의견"], ["Some people like to plan their free time carefully, while others prefer to decide at the last minute.", "여가를 꼼꼼히 계획하는 것이 좋다는 의견과 그때그때 정하는 것이 좋다는 의견"], ["Some people say big sports events help a country, while others think the money should be spent on services.", "큰 스포츠 행사가 나라에 도움이 된다는 의견과 그 돈을 공공 서비스에 써야 한다는 의견"]], "adv": [["More people are buying second-hand clothes instead of new ones.", "새 옷 대신 중고 옷을 사는 사람이 늘고 있다."], ["Some companies now let staff choose their own working hours.", "직원이 근무 시간을 직접 고르게 하는 회사가 있다."], ["Many museums now put their whole collections online.", "소장품 전체를 온라인에 올리는 박물관이 많아졌다."], ["In some cities, tourists now rent rooms in ordinary homes rather than stay in hotels.", "호텔 대신 일반 가정집을 빌리는 관광객이 늘었다."], ["More students are choosing to study abroad for their first degree.", "학부 과정을 외국에서 공부하는 학생이 늘고 있다."]], "prob": [["Many young people cannot afford to rent a home near their workplace.", "직장 근처에 집을 구할 돈이 부족한 젊은이가 많다."], ["Popular tourist sites are being damaged by too many visitors.", "방문객이 너무 많아 유명 관광지가 망가지고 있다."], ["Many small local shops are closing.", "동네의 작은 가게가 많이 문을 닫고 있다."], ["Fewer students are choosing to become teachers.", "교사가 되려는 학생이 줄고 있다."], ["Many languages are in danger of disappearing.", "사라질 위기에 놓인 언어가 많다."]], "two": [["More adults are taking up new hobbies online.", "온라인으로 새 취미를 시작하는 어른이 늘고 있다."], ["In some countries, fewer people are learning to drive.", "운전을 배우는 사람이 줄어드는 나라가 있다."], ["Many people now watch sports at home rather than in a stadium.", "경기장 대신 집에서 스포츠를 보는 사람이 많다."], ["More people are living alone than in the past.", "혼자 사는 사람이 예전보다 많아졌다."], ["Interest in local history is growing in many towns.", "많은 마을에서 지역 역사에 대한 관심이 커지고 있다."]]};
+  const P24 = [["how glass bottles are recycled", "유리병을 재활용하는 과정", ["Used bottles are collected", "The glass is sorted by colour", "It is washed and crushed", "The pieces are melted in a furnace", "The liquid glass is shaped in moulds", "The new bottles are filled and sold"]], ["how cheese is produced", "치즈를 만드는 과정", ["Milk is heated", "A culture is added so that the milk becomes thick", "The solid part is cut into pieces", "The liquid is removed", "The cheese is salted and pressed", "It is stored until it is ready to sell"]], ["how a printed book is made", "종이책을 만드는 과정", ["The text is written and edited", "The pages are designed", "The pages are printed on large sheets", "The sheets are folded and cut", "The pages are fixed to a cover", "The books are sent to shops"]], ["how electricity is produced from water", "물로 전기를 만드는 과정", ["Water is held behind a dam", "A gate is opened", "Water flows down through a pipe", "The moving water turns a turbine", "The turbine drives a generator", "The electricity is carried to homes"]], ["how wool becomes a jumper", "양털이 스웨터가 되는 과정", ["The wool is cut from the sheep", "It is sorted and washed", "The fibres are combed", "They are spun into yarn", "The yarn is dyed", "The yarn is knitted into a jumper"]]];
   const Q21 = {
     opin:['To what extent do you agree or disagree?','어느 정도 동의하는지 의견을 쓰세요.',['서론: 논제를 바꿔 쓰고 동의 정도를 분명히 밝히기','본론: 내 입장의 이유 두 가지와 구체적인 예','반대 의견을 짧게 인정하고 답한 뒤 결론'],'This essay largely agrees with the statement, because it brings clear benefits to both individuals and society, although some exceptions should be allowed.'],
     disc:['Discuss both these views and give your own opinion.','두 의견을 모두 다루고 내 의견을 쓰세요.',['서론: 두 의견과 내 입장 소개','본론 1과 2: 의견마다 한 문단씩 이유와 예','결론: 어느 쪽에 더 설득되는지 분명히'],'While there are sound reasons for both positions, this essay argues that the second view is more convincing in most situations.'],
@@ -25955,12 +25998,13 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     ['how drinking water is treated','수돗물을 만드는 과정',['Water is taken from a river','Large objects are removed by a screen','Chemicals are added so that dirt sticks together','The dirt sinks in a tank','The water passes through sand filters','The water is disinfected and stored']]
   ];
   function write21(k, r) {
-    const {_r,_p,shuffle} = r, svg = (h,w,body) => `<div style="overflow-x:auto" tabindex="0" aria-label="그림. 좁은 화면에서는 옆으로 밀어서 보세요"><svg viewBox="0 0 ${w} ${h}" style="width:100%;min-width:${w-20}px;max-width:${w}px;height:auto;display:block;margin:10px auto;border-radius:12px;background:rgba(127,127,127,.06)">${body}</svg></div>`;
+    // Old drafts (v2) must keep the old lists, or their saved seed would open another question.
+    const {_r,_p,shuffle} = r, more = r.version >= 3, svg = (h,w,body) => `<div style="overflow-x:auto" tabindex="0" aria-label="그림. 좁은 화면에서는 옆으로 밀어서 보세요"><svg viewBox="0 0 ${w} ${h}" style="width:100%;min-width:${w-20}px;max-width:${w}px;height:auto;display:block;margin:10px auto;border-radius:12px;background:rgba(127,127,127,.06)">${body}</svg></div>`;
     const tx = (x,y,t,o='') => `<text x="${x}" y="${y}" font-size="11" fill="currentColor" ${o}>${t}</text>`, C = ['#2563eb','#d97706','#0d9488','#9333ea'];
     const t1 = (title,data,o) => ({id:'dyn_'+k,track:'IELTS',title:`♾ 랜덤 Task 1 ${WK21[k]} · ${title}`,minWords:150,mins:20,needCite:false,data,...o});
     const tail = ' Summarise the information by selecting and reporting the main features, and make comparisons where relevant.';
     if (Q21[k]) {
-      const [s,ko] = _p(E21[k]), [ask,askKo,tips,model] = Q21[k];
+      const [s,ko] = _p(more ? E21[k].concat(E24[k]) : E21[k]), [ask,askKo,tips,model] = Q21[k];
       return {id:'dyn_'+k,track:'IELTS',title:`♾ 랜덤 Task 2 · ${WK21[k]}`,minWords:250,mins:40,needCite:false,prompt:s+' '+ask,ko:ko+(k === 'disc' ? '이 있다.' : '')+' '+askKo,tips,model};
     }
     const places = shuffle(['the UK','Germany','South Korea','Sweden','Japan','Canada','France','Spain']);
@@ -25993,7 +26037,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         model:`Overall, ${rows[hi]} recorded the highest combined figure, while ${rows[lo]} had the lowest. In ${rows[hi]}, the figure for ${cols[0].toLowerCase()} was ${v[hi][0]}, compared with ${v[lo][0]} in ${rows[lo]}.`});
     }
     if (k === 'proc') {
-      const [m,ko,st] = _p(P21);
+      const [m,ko,st] = _p(more ? P21.concat(P24) : P21);
       const html = `<ol style="list-style:none;margin:10px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px" lang="en">${st.map((q,i) => `<li style="padding:12px;border-radius:12px;border:1.5px solid rgba(37,99,235,.4);background:rgba(37,99,235,.06)"><b>${i+1}${i+1 < st.length ? ' →' : ''}</b><br>${q}</li>`).join('')}</ol>`;
       return t1(ko,st.map((q,i) => (i+1)+'. '+q).join('; '),{svg:html,prompt:`The diagram shows ${m}. Summarise the information by selecting and reporting the main features.`,ko:`${ko}을 순서대로 150단어 이상으로 설명하세요.`,tips:['Overview: 단계 수, 시작과 끝','현재 수동태 쓰기: is collected, are washed','순서 표현: First, After that, Once this is complete, Finally'],
         model:`Overall, the process has ${st.length} stages. It begins when ${st[0][0].toLowerCase()+st[0].slice(1)}, and it ends when ${st[st.length-1][0].toLowerCase()+st[st.length-1].slice(1)}. After the first stage, ${st[1][0].toLowerCase()+st[1].slice(1)}. Following this, ${st[2][0].toLowerCase()+st[2].slice(1)}.`});
@@ -26020,7 +26064,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       }
       return a;
     };
-    if (!['dyn_bar','dyn_essay'].includes(kind) && WK21[kind.slice(4)]) return write21(kind.slice(4),{_r,_p,shuffle});
+    if (!['dyn_bar','dyn_essay'].includes(kind) && WK21[kind.slice(4)]) return write21(kind.slice(4),{_r,_p,shuffle,version});
     if (kind === 'dyn_bar') {
       const cs = shuffle(['UK', 'Germany', 'Korea', 'Sweden', 'Japan', 'Canada', 'France', 'Spain']).slice(0, 4);
       const y1 = _r(2012, 2016), y2 = y1 + 10;
@@ -26053,8 +26097,8 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       ['Some argue governments should subsidise public transit to be completely free, while others believe fares are necessary to maintain quality. Discuss both views and give your opinion.', '대중교통 전면 무료화 찬반 양론을 다루고 본인 의견을 서술하세요.', 'IELTS', false],
       ['In many countries, young adults are delaying home ownership and living in cities longer. What are the causes of this trend and is it positive or negative?', '청년층의 내 집 마련 지연과 도심 거주 장기화의 원인과 장단점을 논하세요.', 'IELTS', false]
     ];
-    if (version === 2) {
-      for (const [policy,ko] of [
+    if (version >= 2) {
+      for (const [policy,ko] of (version >= 3 ? [["protecting historic town centres from new buildings", "역사적인 도심에 새 건물을 짓지 못하게 하는 정책"], ["teaching two foreign languages in primary school", "초등학교에서 외국어 두 개를 가르치는 정책"], ["charging tourists a daily city tax", "관광객에게 하루 단위 도시세를 받는 정책"], ["paying farmers to protect wildlife", "야생동물을 보호하는 농부에게 돈을 주는 정책"], ["giving every teenager a free museum pass", "모든 십 대에게 무료 박물관 이용권을 주는 정책"], ["banning advertising of unhealthy food", "몸에 나쁜 음식의 광고 금지"], ["moving government offices out of the capital", "정부 기관을 수도 밖으로 옮기는 정책"], ["requiring large firms to publish pay data", "대기업의 임금 자료 공개 의무화"]] : []).concat([
         ['extending public library opening hours','공공 도서관 운영 시간 연장'],
         ['providing free school meals','학교 무상 급식'],
         ['making city centres car-free','도심 차량 통행 제한'],
@@ -26067,7 +26111,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         ['replacing printed textbooks with digital editions','종이 교과서의 디지털 전환'],
         ['limiting short-term holiday rentals','단기 숙박 임대 제한'],
         ['introducing compulsory work placements at university','대학 현장 실습 의무화']
-      ]) {
+      ])) {
         topics.push([`Some people support ${policy}. Do the advantages of this policy outweigh the disadvantages?`,ko+'의 장점이 단점보다 큰지 논하세요.','IELTS',false],
           [`Assess the likely distribution of costs and benefits of ${policy}. Which groups might be overlooked?`,ko+'의 비용과 혜택이 누구에게 돌아가는지 평가하고 소외될 수 있는 집단을 논하세요.','EAP',true]);
       }
@@ -26469,6 +26513,46 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     return { w:a.w, cefr:i%2===0?'B2':'C1', ko:a.ko, syn:a.syn,
       def:`academic term meaning "${a.ko}" (synonym: ${a.syn})`, ctx };
   })];
+  // IEN_SAFE24_V1: collocations, word forms, confusing pairs and formal verbs. [level, type, question, answer, three others, reason]
+  const VX24 = [["A1", "어울리는 단어", "I usually ___ breakfast at seven.", "have", "do", "make up", "play", "have breakfast라고 해요."],
+    ["A1", "어울리는 단어", "Please ___ the door. It is cold.", "close", "turn off", "put out", "finish", "문은 close, 불이나 기계는 turn off예요."],
+    ["A1", "헷갈리는 단어", "Can you ___ me your pen for a minute?", "lend", "borrow", "take", "rent from", "내게 빌려주는 것은 lend, 내가 빌리는 것은 borrow예요."],
+    ["A1", "단어 모양 바꾸기", "She is a very good ___. She sings every day.", "singer", "sing", "singing", "song", "노래하는 사람은 singer예요."],
+    ["A2", "어울리는 단어", "We need to ___ a decision today.", "make", "do", "take on", "give", "make a decision이라고 해요."],
+    ["A2", "어울리는 단어", "He wants to ___ a photo of the bridge.", "take", "make", "do", "get up", "take a photo라고 해요."],
+    ["A2", "헷갈리는 단어", "I am really ___ in history.", "interested", "interesting", "interest", "interestingly", "사람이 느끼는 것은 -ed예요."],
+    ["A2", "헷갈리는 단어", "The match was very ___. We shouted all evening.", "exciting", "excited", "excite", "excitedly", "감정을 주는 쪽은 -ing예요."],
+    ["A2", "단어 모양 바꾸기", "You should drive ___ in the snow.", "carefully", "careful", "care", "careless", "동사 drive를 꾸미니까 부사 carefully예요."],
+    ["B1", "어울리는 단어", "The two reports ___ a similar conclusion.", "reach", "arrive", "make up", "get to know", "reach a conclusion이라고 해요."],
+    ["B1", "어울리는 단어", "You should ___ notes during the lecture.", "take", "do", "catch", "have", "take notes라고 해요."],
+    ["B1", "헷갈리는 단어", "The new law will ___ thousands of families.", "affect", "effect", "effort", "afford", "영향을 준다는 동사는 affect예요. effect는 주로 명사예요."],
+    ["B1", "헷갈리는 단어", "The company gave us some useful ___.", "advice", "advise", "advices", "adviser", "advice는 명사이고 셀 수 없어요. advise는 동사예요."],
+    ["B1", "단어 모양 바꾸기", "There was a clear ___ between the two groups.", "difference", "different", "differ", "differently", "a clear 뒤에는 명사 difference가 와요."],
+    ["B1", "단어 모양 바꾸기", "The course will ___ your writing skills.", "strengthen", "strong", "strength", "strongly", "will 뒤에는 동사 strengthen이 와요."],
+    ["B1", "격식 있는 단어", "The team <u>found out</u> the cause of the problem.", "discovered", "got", "looked after", "made up", "find out의 격식 있는 말은 discover예요."],
+    ["B1", "격식 있는 단어", "We need to <u>get</u> more data.", "obtain", "take off", "grab", "bring up", "get 대신 obtain을 써요."],
+    ["B2", "어울리는 단어", "The study ___ light on how children learn.", "sheds", "makes", "gives up", "turns", "shed light on은 새로 알게 해 준다는 뜻이에요."],
+    ["B2", "어울리는 단어", "Several factors ___ a role in this change.", "play", "do", "make", "hold", "play a role이라고 해요."],
+    ["B2", "어울리는 단어", "Researchers ___ an experiment with 60 volunteers.", "conducted", "made up", "did over", "produced out", "conduct an experiment라고 해요."],
+    ["B2", "어울리는 단어", "The evidence lends ___ to this theory.", "support", "supporter", "help out", "aids", "lend support to는 뒷받침한다는 뜻이에요."],
+    ["B2", "헷갈리는 단어", "The ___ of the study was to compare two methods.", "objective", "objection", "object to", "objectively", "목적은 objective예요. objection은 반대예요."],
+    ["B2", "헷갈리는 단어", "Prices ___ sharply between 2020 and 2022.", "rose", "raised", "arose", "risen", "스스로 오르는 것은 rise이고 과거형은 rose예요."],
+    ["B2", "단어 모양 바꾸기", "The results have practical ___ for teachers.", "implications", "imply", "implicit", "implied", "practical 뒤에는 명사 implications가 와요."],
+    ["B2", "단어 모양 바꾸기", "The two methods are ___ effective.", "equally", "equal", "equality", "equalise", "형용사 effective를 꾸미니까 부사 equally예요."],
+    ["B2", "격식 있는 단어", "The council decided to <u>put off</u> the vote.", "postpone", "cancel out", "tolerate", "remove", "put off는 미루다, 곧 postpone이에요."],
+    ["B2", "격식 있는 단어", "The writer <u>points out</u> a weakness in the plan.", "identifies", "sharpens", "ignores", "reaches", "point out은 identify로 바꿀 수 있어요."],
+    ["C1", "어울리는 단어", "The findings are ___ line with earlier research.", "in", "on", "at", "by", "in line with는 일치한다는 뜻이에요."],
+    ["C1", "어울리는 단어", "This argument does not ___ up to close examination.", "stand", "sit", "take", "bring", "stand up to examination은 따져 봐도 버틴다는 뜻이에요."],
+    ["C1", "어울리는 단어", "The policy ___ into question the value of exams.", "calls", "asks", "says", "puts out", "call into question은 의심하게 한다는 뜻이에요."],
+    ["C1", "헷갈리는 단어", "A judge should be ___ in the result of a case.", "disinterested", "uninterested", "interesting", "disinteresting", "disinterested는 이해관계가 없다는 뜻이고 uninterested는 관심이 없다는 뜻이에요."],
+    ["C1", "헷갈리는 단어", "The two events were ___, but not connected.", "simultaneous", "spontaneous", "similarity", "synonymous", "동시에 일어난 것은 simultaneous예요."],
+    ["C1", "단어 모양 바꾸기", "There is considerable ___ about the future of the project.", "uncertainty", "uncertain", "certainly", "uncertainly", "considerable 뒤에는 명사 uncertainty가 와요."],
+    ["C1", "격식 있는 단어", "The new evidence <u>backs up</u> her theory.", "substantiates", "reverses", "dismisses", "postpones", "back up은 근거로 뒷받침한다는 substantiate예요."],
+    ["C1", "격식 있는 단어", "The government must <u>deal with</u> youth unemployment.", "address", "trade", "describe", "admire", "문제를 다룬다는 뜻으로 address를 써요."],
+    ["C2", "어울리는 단어", "The report ___ short of recommending a ban.", "stops", "falls down", "ends up", "leaves", "stop short of는 거기까지는 하지 않는다는 뜻이에요."],
+    ["C2", "헷갈리는 단어", "His ___ remarks offended several guests.", "tactless", "tactile", "tactical", "intact", "눈치 없는 말은 tactless예요. tactile은 촉각의 뜻이에요."],
+    ["C2", "단어 모양 바꾸기", "The author's ___ of the sources is careful.", "interpretation", "interpretive", "interpret", "interpretable", "소유격 뒤에는 명사 interpretation이 와요."]];
+  const vx24 = adapt => VX24.filter(x => allowedLevels(adapt).includes(x[0])).map(x => ({target:{w:x[2],cefr:x[0]},mode:3,x}));
   function vocabTasks(adapt) {
     const levels = allowedLevels(adapt);
     const tasks = [];
@@ -26477,14 +26561,20 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       if ((target.ctx?.match(/___/g) || []).length === 1) tasks.push({target,mode:0});
       tasks.push({target,mode:1}, {target,mode:2});
     }
-    return tasks;
+    return tasks.concat(vx24(adapt));
   }
+  const VK24 = {'어울리는 단어':'함께 쓰는 단어를 고르세요.','단어 모양 바꾸기':'문장에 맞는 단어 모양을 고르세요.','헷갈리는 단어':'뜻이나 쓰임이 다른 단어를 구별하세요.','격식 있는 단어':'밑줄 친 말을 에세이에 맞게 바꾸세요.'};
   function genVocabQ(adaptOn, task) {
     if (task) return genVocabQRaw18(adaptOn, task);
     return fresh18('genVocabQ',()=>genVocabQRaw18(adaptOn),q=>q.q);
   }
-  function genVocabQRaw18(adaptOn, task = _p(vocabTasks(adaptOn))) {
+  function genVocabQRaw18(adaptOn, task) {
+    if (!task) { const more = vx24(adaptOn); task = _p(more.length && Math.random() < .4 ? more : vocabTasks(adaptOn)); }
     const { target, mode } = task;
+    if (mode === 3) {
+      const [cefr,cat,q,right,x,y,z,why] = task.x, opts = shuffle([right,x,y,z]);
+      return {cefr,cat:`${cat} (${cefr})`,q,ko:VK24[cat],opts,a:opts.indexOf(right),why:`정답은 <b>${right}</b>. ${why}`};
+    }
     const field = mode === 2 ? 'syn' : 'w';
     const distractors = differentChoices(target[field], vocabBank
       .filter(x => choiceKey(x.w) !== choiceKey(target.w) && x.syn !== target.syn)
@@ -26549,7 +26639,36 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     ["C2", "No sooner had the figures been released ___ the ministry issued a correction.", "상관 구문", ["than", "when", "that", "as"], "no sooner와 짝을 이루는 접속사는 than이에요."],
     ["C2", "The assumption ___ the two populations are identical remains untested.", "내용절과 관계절 구별", ["that", "which", "what", "whose"], "뒤의 완전한 절이 assumption의 내용을 밝히므로 that이 와요."],
     ["C2", "Under no circumstances ___ disclosed to third parties without consent.", "부정어 도치와 수동태", ["may the records be", "the records may be", "may be the records", "the records be may"], "부정 부사구가 문두에 오면 조동사만 주어 앞으로 이동하고 수동태의 be는 뒤에 남아요."],
-    ["C2", "The study is valuable, if only because it casts doubt on ___ had long been regarded as settled fact.", "융합관계사", ["what", "that", "which it", "whether"], "전치사 on의 목적어이면서 뒤 절에서 주어 역할을 하는 것은 선행사를 포함한 what이에요."]
+    ["C2", "The study is valuable, if only because it casts doubt on ___ had long been regarded as settled fact.", "융합관계사", ["what", "that", "which it", "whether"], "전치사 on의 목적어이면서 뒤 절에서 주어 역할을 하는 것은 선행사를 포함한 what이에요."],
+    // IEN_SAFE24_V1
+    ["A1", "Which sentence is correct?", "be동사와 형용사", ["I am hungry.", "I hungry am.", "I is hungry.", "I be hungry."], "주어 I에는 am을 쓰고 형용사가 뒤에 와요."],
+    ["A1", "Which sentence is correct?", "부정문", ["He does not like tea.", "He not likes tea.", "He do not like tea.", "He does not likes tea."], "does not 뒤에는 동사원형을 써요."],
+    ["A1", "Ben can ___ three languages.", "조동사 뒤의 동사", ["speak", "speaks", "to speak", "speaking"], "can 뒤에는 동사원형을 써요."],
+    ["A1", "___ are my keys. They are in my hand.", "가까운 여러 개를 가리키는 말", ["These", "This", "That", "It"], "가까운 여러 개는 these예요."],
+    ["A2", "Which sentence is correct?", "과거 의문문", ["Where did you go yesterday?", "Where did you went yesterday?", "Where you went yesterday?", "Where do you went yesterday?"], "did 뒤에는 동사원형 go를 써요."],
+    ["A2", "Which sentence is correct?", "빈도 부사의 자리", ["She is usually late on Mondays.", "She usually is late on Mondays always.", "Usually she late on Mondays.", "She is late usually always on Mondays."], "빈도 부사는 be동사 뒤에 와요."],
+    ["A2", "There are not ___ seats left on the train.", "부정문의 수량", ["any", "some", "much", "a"], "부정문에서 셀 수 있는 복수 명사 앞에는 any를 써요."],
+    ["A2", "My new flat is ___ than my old one.", "비교급", ["bigger", "big", "more big", "the biggest"], "짧은 형용사는 -er을 붙여요."],
+    ["B1", "Which sentence is correct?", "간접의문문", ["Can you tell me where the station is?", "Can you tell me where is the station?", "Can you tell me where does the station?", "Can you tell me the station is where?"], "간접의문문은 주어 다음에 동사가 와요."],
+    ["B1", "Which sentence is correct?", "현재완료와 과거", ["I saw that film last week.", "I have seen that film last week.", "I have saw that film last week.", "I seen that film last week."], "last week처럼 끝난 때가 있으면 단순과거를 써요."],
+    ["B1", "This town ___ to be much quieter than it is now.", "과거의 상태", ["used", "is used", "uses", "using"], "지금과 다른 과거의 상태는 used to예요."],
+    ["B1", "She was so tired ___ she fell asleep on the bus.", "결과를 나타내는 구문", ["that", "than", "because", "what"], "so 형용사 that은 결과를 나타내요."],
+    ["B1", "You ___ bring a dictionary. The library has one.", "필요 없음", ["don't have to", "must not", "cannot", "should not have"], "안 해도 된다는 뜻은 don't have to예요. must not은 금지예요."],
+    ["B2", "Which sentence is correct?", "수식어의 위치", ["Walking home, I saw a rainbow.", "Walking home, a rainbow was seen.", "Walking home, a rainbow appeared to me.", "Walking home, the sky had a rainbow."], "분사구문의 주어는 주절의 주어와 같아야 해요. 걸어간 것은 나예요."],
+    ["B2", "Which sentence is correct?", "병렬 구조", ["The course teaches students to plan, write and edit.", "The course teaches students to plan, writing and editing.", "The course teaches students planning, to write and edit.", "The course teaches students plan, to write and editing."], "and로 잇는 말은 모양이 같아야 해요."],
+    ["B2", "A number of students ___ absent today.", "a number of의 수일치", ["are", "is", "was", "has been"], "a number of 뒤는 복수로 봐요."],
+    ["B2", "The number of applicants ___ risen this year.", "the number of의 수일치", ["has", "have", "are", "were"], "the number of는 숫자 하나라서 단수예요."],
+    ["B2", "He is thought ___ the country last month.", "완료 부정사", ["to have left", "to leave", "leaving", "that he left"], "생각하는 것보다 떠난 것이 먼저라 to have left예요."],
+    ["B2", "The data ___ collected before the policy changed.", "과거완료 수동태", ["had been", "has been", "have", "having been"], "정책이 바뀌기 전에 이미 모은 것이라 had been이에요."],
+    ["C1", "Which sentence is correct?", "쉼표로 이은 두 문장", ["The sample was small; however, the trend was clear.", "The sample was small, however, the trend was clear.", "The sample was small however the trend was clear.", "The sample was small, however the trend was clear."], "however는 접속사가 아니라서 세미콜론이나 마침표로 나눠야 해요."],
+    ["C1", "Which sentence is correct?", "비교 대상 맞추기", ["The climate of Spain is warmer than that of Norway.", "The climate of Spain is warmer than Norway.", "The climate of Spain is warmer than those of Norway.", "The climate of Spain is warmer than it of Norway."], "기후는 기후와 견줘야 해서 that of를 써요."],
+    ["C1", "Not until 1998 ___ the site opened to the public.", "부정어 도치", ["was", "it was", "did", "the site was"], "Not until이 앞에 오면 조동사나 be동사가 주어 앞으로 와요."],
+    ["C1", "The report recommends that every school ___ a safety plan.", "권고의 원형", ["have", "has", "had", "will have"], "recommend that 뒤에는 동사원형을 써요."],
+    ["C1", "The findings, ___ were published in May, have been widely discussed.", "수량과 관계사", ["most of which", "most of them", "most which", "which most"], "두 절을 이어야 하니 관계사 which가 필요해요."],
+    ["C2", "Which sentence is correct?", "도치와 수일치", ["Among the findings was a surprising link between diet and sleep.", "Among the findings were a surprising link between diet and sleep.", "Among the findings a surprising link was between diet and sleep it.", "Among the findings being a surprising link between diet and sleep."], "주어는 뒤에 있는 a surprising link라서 단수 was예요."],
+    ["C2", "Little ___ that the letter would change the law.", "부정어 도치", ["did they realise", "they realised", "they did realise", "realised they did"], "Little이 앞에 오면 did가 주어 앞으로 와요."],
+    ["C2", "The theory is elegant, ___ largely untested.", "양보", ["albeit", "despite", "however", "in spite of"], "albeit는 though의 뜻이고 뒤에 형용사구가 바로 올 수 있어요."],
+    ["C2", "Were the funding ___, the project would end within a month.", "가정법 도치", ["to be withdrawn", "withdraw", "being withdraw", "to withdrawing"], "If the funding were to be withdrawn에서 if를 뺀 모양이에요."]
   ];
   function grammarTasks(adaptOn) {
     const s = _p(['The research team', 'The university committee', 'The urban planner', 'The clinical study', 'The policy analyst']);
@@ -27334,7 +27453,23 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     ['microplastic pollution', 'coastal ecosystems', 'marine biologists'],
     ['university tuition reforms', 'student enrolment', 'public universities'],
     ['preventive healthcare funding', 'hospital readmission rates', 'national health services'],
-    ['automated hiring algorithms', 'workplace diversity', 'corporate recruiters']
+    ['automated hiring algorithms', 'workplace diversity', 'corporate recruiters'],
+    ['museum entry fees', 'visitor numbers', 'cultural institutions'],
+    ['shorter school days', 'student concentration', 'secondary schools'],
+    ['plastic bag charges', 'household waste', 'supermarket customers'],
+    ['online medical consultations', 'waiting times', 'rural patients'],
+    ['later retirement ages', 'youth employment', 'older workers'],
+    ['city cycling lanes', 'road safety', 'daily commuters'],
+    ['minimum wage increases', 'staff turnover', 'small businesses'],
+    ['language exchange programmes', 'cultural understanding', 'overseas students'],
+    ['open-access journals', 'research visibility', 'early-career researchers'],
+    ['compulsory voting laws', 'political participation', 'young citizens'],
+    ['school breakfast programmes', 'classroom behaviour', 'primary pupils'],
+    ['urban tree planting', 'summer temperatures', 'local residents'],
+    ['four-day working weeks', 'job satisfaction', 'office workers'],
+    ['sports scholarships', 'academic performance', 'student athletes'],
+    ['fair-trade certification', 'farm incomes', 'coffee growers'],
+    ['social media advertising', 'consumer choice', 'teenage users']
   ];
   const _ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
   function genToneQ() {
@@ -27480,12 +27615,54 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       why: '능동태→수동태 구조 전환 + 어휘 치환(dramatically reshapes → substantially transformed) + 출처 유지가 모두 갖춰져야 표절(Patchwriting)을 피할 수 있어요.'
     };
   }
+  // IEN_SAFE24_V1: three more EAP exercises. The first option is the answer; startDrill shuffles them.
+  // Only topics that are policies or choices, so that "a case for ..." and "funding for ..." make sense.
+  const topic24 = () => _p(_EAP_TOPICS.filter(t => !/pollution|advertising|reforms|algorithms/.test(t[0])));
+  const cap24 = t => t[0].toUpperCase()+t.slice(1);
+  function linkQ24() {
+    const [sub,obj,actor] = topic24();
+    const [q,opts,why] = _p([
+      [`Supporters say that ${sub} can improve results. ___, the cost may be too high for some ${actor}.`,['However','Therefore','For example','Similarly'],'앞은 장점, 뒤는 단점이라 반대를 나타내는 However예요.'],
+      [`Funding for ${sub} was cut last year. ___, many ${actor} had to change their plans.`,['As a result','In contrast','For instance','Nevertheless'],'앞이 원인이고 뒤가 결과라서 As a result예요.'],
+      [`The policy on ${sub} may save public money. ___, it may create local jobs.`,['In addition','However','Otherwise','In contrast'],'비슷한 장점을 하나 더 붙이니까 In addition이에요.'],
+      [`Some governments have spent more on ${sub}. ___, one country doubled its budget in a single year.`,['For instance','Nevertheless','Consequently','On the other hand'],'앞의 말을 보여 주는 예라서 For instance예요.'],
+      [`___ there is wide support for ${sub}, the effect on ${obj} is still debated.`,['Although','Despite','However','Because of'],'뒤에 주어와 동사가 있는 절이 오니까 접속사 Although예요. Despite 뒤에는 명사가 와요.'],
+      [`___ the high cost of ${sub}, many ${actor} still support the idea.`,['Despite','Although','Even though','While'],'뒤에 명사구가 오니까 전치사 Despite예요.'],
+      [`Many ${actor} delayed their plans ___ the rising cost of ${sub}.`,['because of','because','although','so that'],'뒤가 명사구라서 because of예요. because 뒤에는 절이 와요.'],
+      [`Early reports on ${sub} were positive. ___, later studies found little change in ${obj}.`,['By contrast','Likewise','Therefore','In other words'],'앞뒤 결과가 서로 달라서 By contrast예요.'],
+      [`The rules on ${sub} must be clear. ___, ${actor} may not follow them.`,['Otherwise','Similarly','For example','In addition'],'그렇게 하지 않으면 생길 결과를 말하니까 Otherwise예요.'],
+      [`The survey covered only one city. ___, its findings on ${sub} should be used with care.`,['For this reason','In contrast','For example','Even so'],'앞 문장이 조심해야 하는 이유라서 For this reason이에요.']]);
+    return {q:'Choose the best linking expression.\n“'+q+'”',ko:'앞뒤 내용의 관계와 뒤에 오는 말의 형태를 함께 보세요.',opts,a:0,why};
+  }
+  function hedgeQ24() {
+    const [sub,obj,actor] = topic24(), n = _ri(3,9)*10;
+    const [q,opts,why] = _p([
+      [`A study of ${n} ${actor} found a weak link between ${sub} and ${obj}.`,[`The findings suggest a possible link between ${sub} and ${obj}, but more research is needed.`,`The study proves that the effect of ${sub} on ${obj} is always large.`,`Everyone knows about the link between ${sub} and ${obj}.`,`No further study of ${sub} is needed.`],'표본이 작고 관계도 약하니 suggest와 possible로 조심스럽게 말해요.'],
+      [`Ten large studies in different countries reached the same result on ${sub} and ${obj}.`,[`There is strong evidence of a link between ${sub} and ${obj}.`,`It is certain that ${obj} will change in every possible case because of ${sub}.`,`There might perhaps be some sort of tiny link between ${sub} and ${obj}.`,`Nothing at all can be said about ${sub}.`],'근거가 많으면 strong evidence라고 자신 있게 써요. 지나치게 약하게 써도 틀려요.'],
+      [`Interest in ${sub} grew at the same time as changes in ${obj} appeared.`,[`Interest in ${sub} is associated with changes in ${obj}, although this does not show cause and effect.`,`Changes in ${obj} can only be caused by ${sub}.`,`Changes in ${obj} obviously led to ${sub}.`,`The timing proves the success of ${sub}.`],'함께 나타났다고 원인이라고 할 수는 없어요.'],
+      [`In a survey, 62% of the ${actor} supported ${sub}.`,[`A majority of the ${actor} surveyed supported ${sub}.`,`All ${actor} support ${sub}.`,`Hardly any of the ${actor} surveyed supported ${sub}.`,`${cap24(actor)} everywhere will always support ${sub}.`],'62%는 절반이 넘으니 majority이고, 조사한 사람에게만 해당해요.'],
+      [`In one city, ${sub} had little effect on ${obj}. In another city, the effect was large.`,[`The effect of ${sub} on ${obj} may depend on local conditions.`,`There is never any effect of ${sub} on ${obj}.`,`The effect of ${sub} on ${obj} is large in every city.`,`The two cities must have lied about ${sub}.`],'결과가 다르면 조건에 따라 다르다고 말해요.'],
+      [`The report on ${sub} was paid for by a company that would profit from the policy.`,[`The conclusions on ${sub} should be treated with some caution.`,`Every number in the report is false.`,`The report is the best possible source on ${sub}.`,`The company has proved its case beyond all doubt.`],'이해관계가 있으면 조심해서 쓰되, 모두 거짓이라고 단정하지 않아요.']]);
+    return {q:'Which claim best matches the evidence?\n“'+q+'”',ko:'근거의 세기와 주장의 세기가 맞는 문장을 고르세요.',opts,a:0,why};
+  }
+  function peelQ24() {
+    const [sub,obj,actor] = topic24(), au = _p(_EAP_AUTHORS), yr = _ri(2018,2025), n = _ri(12,90)*10, k = _ri(0,3);
+    const role = ['Point: it states the main idea','Evidence: it gives data from a source','Explanation: it says why or how','Link: it connects back to the argument'], ko = ['Point(주장)','Evidence(근거)','Explanation(설명)','Link(연결)'];
+    const s = [`One important argument for ${sub} concerns ${obj}.`,`A survey of ${n} ${actor} by ${au} (${yr}) reported clear improvements within two years.`,'This may be because small, regular changes are easier to maintain than sudden ones.',`For this reason, there is a reasonable case for ${sub}.`];
+    const why = `${ko[k]}예요. PEEL 문단은 주장, 근거, 설명, 연결 순서로 써요.`;
+    if (_ri(0,1)) return {q:`Read the paragraph. What does sentence ${k+1} do?\n`+s.map((x,i) => (i+1)+'. '+x).join('\n'),ko:'문장이 문단에서 하는 일을 고르세요.',opts:[role[k],...role.filter((_,i) => i !== k)],a:0,why};
+    const bad = [[`Therefore, this essay has now ended.`,`${au} was born in ${yr-45}.`,'This is because of the reason above.'],['Many people have many different opinions.','This topic is very interesting to study.','In conclusion, both sides are right.'],['Another survey used a different number of people.','The next paragraph is about history.','Everybody already knows this.'],['However, the weather also changed that year.','For example, a second survey had more questions.','The first survey was written in English.']][k];
+    return {q:`Which sentence best completes the paragraph?\n`+s.map((x,i) => i === k ? '[ ______ ]' : x).join(' '),ko:`빈칸에는 ${ko[k]} 문장이 필요해요.`,opts:[s[k],...bad],a:0,why};
+  }
   function genEapDrillQ(id) {
     return fresh18('genEapDrillQ',()=>genEapDrillQRaw18(id),q=>q.q);
   }
   function genEapDrillQRaw18(id) {
     if (id === 'tone') return genToneQ();
     if (id === 'harvard') return genHarvardQ();
+    if (id === 'link') return linkQ24();
+    if (id === 'hedge') return hedgeQ24();
+    if (id === 'peel') return peelQ24();
     return genParaQ();
   }
 
@@ -27731,7 +27908,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
           <div class="eng-card" style="border-color:rgba(37,99,235,.45)">
             <div class="hd2"><span class="eng-tag ielts">♾ 무제한 랜덤</span><span class="sm mu">매번 새 지문·수치</span></div>
             <h3>문제 외우기 방지 · 무한 새 지문</h3>
-            <p class="sm mu">10가지 유형이 한 문제씩 나와요. 학술 분야 8개와 국가, 수치가 새로 조합돼요</p>
+            <p class="sm mu">10가지 유형이 한 문제씩 나와요. 소재 ${DYN_READ_THEMES.length}개와 국가, 수치가 새로 조합돼요</p>
             <button type="button" class="b p" data-a="eng" data-v="read:dyn">♾ 새 지문 즉시 생성</button>
           </div>
           ${(() => { const cf = cefrProfile(); return READING_PASSAGES.map(p => { const rec = (p.cefr || '').includes(cf.code); return `<div class="eng-card">
@@ -29258,7 +29435,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       if (/^dyn_[a-z]+$/.test(ST.writeId) && WK21[ST.writeId.slice(4)]) {
         let w = writing18(ST.writeId);
         for (let i=0; i<40 && !ieltsOn() && ST.writeId === 'dyn_essay' && w.q.track !== 'EAP'; i++) w = writing18(ST.writeId);
-        ST.writeId += '_v2_' + Date.now() + '_' + w.seed;
+        ST.writeId += '_v3_' + Date.now() + '_' + w.seed;
       }
       const w = writingPrompt();
       writeTimer = { leftSec: w.mins * 60, running: false, tid: null };
