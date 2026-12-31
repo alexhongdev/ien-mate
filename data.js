@@ -24915,7 +24915,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         writeId: o.writeId || 'ielts_t1',
         solved: o.solved || 0,
         right: o.right || 0,
-        path19: cleanPath19(o.path19),
+        path19: cleanPath19(o.path19), voc20: cleanVoc20(o.voc20),
         drafts: o.drafts || {}, draftTimes: o.draftTimes || {},
         doneDrills: o.doneDrills || {},
         awlOk: o.awlOk || {},
@@ -24941,7 +24941,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         cefrManual: CEFR_LEVELS.includes(o.cefrManual) ? o.cefrManual : 'B2'
       };
     } catch (e) {
-      return { track: 'all', mode: curMode, drillId: 'tone', readId: 'vf', writeId: 'ielts_t1', solved: 0, right: 0, path19: cleanPath19(), drafts: {}, doneDrills: {}, awlOk: {}, goal: { eapCur: 'C', eapTar: 'B', ieltsCur: '5.5', ieltsTar: '6.5' }, wrong: [], mockBest: null, daily: { d: td, q1: 0, q2: 0, q3: 0 }, awlGoal: 15, awlToday: { d: td, n: 0 }, revLock: false, mockHist: [], examDate: '', myWords: [], kanGoal: 2, kanToday: { d: td, n: 0 }, kanSec: 1500, kanPhase: 'study', kanStreak: { days: 0, lastDay: '' }, mockAdapt: true, vgAdapt: true, cefrMode: 'auto', cefrManual: 'B2' };
+      return { track: 'all', mode: curMode, drillId: 'tone', readId: 'vf', writeId: 'ielts_t1', solved: 0, right: 0, path19: cleanPath19(), voc20: {}, drafts: {}, doneDrills: {}, awlOk: {}, goal: { eapCur: 'C', eapTar: 'B', ieltsCur: '5.5', ieltsTar: '6.5' }, wrong: [], mockBest: null, daily: { d: td, q1: 0, q2: 0, q3: 0 }, awlGoal: 15, awlToday: { d: td, n: 0 }, revLock: false, mockHist: [], examDate: '', myWords: [], kanGoal: 2, kanToday: { d: td, n: 0 }, kanSec: 1500, kanPhase: 'study', kanStreak: { days: 0, lastDay: '' }, mockAdapt: true, vgAdapt: true, cefrMode: 'auto', cefrManual: 'B2' };
     }
   }
   // IEN_SAFE19_V1. Beginner progress: {last,at,s:{stage:{p:{device:[solved,right]},h:last ten,t,done}}}
@@ -24969,6 +24969,28 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       out.s[id] = {p, h:z.h, t:z.t, done: x.done || y.done ? 1 : 0};
     }
     return out;
+  }
+  // IEN_SAFE20_V1. Word review: {word:[box,due day,last answered]}. Boxes return after 1, 3, 7, 14, 30 days.
+  function cleanVoc20(x) {
+    const out = {};
+    for (const [w,v] of Object.entries(x && typeof x === 'object' ? x : {}))
+      if (Array.isArray(v) && /^\d{4}-\d{2}-\d{2}$/.test(v[1])) out[w] = [Math.max(0,Math.min(5,Math.floor(+v[0] || 0))),v[1],+v[2] || 0];
+    return out;
+  }
+  function mergeVoc20(a, b) {
+    const out = cleanVoc20(a);
+    for (const [w,v] of Object.entries(cleanVoc20(b))) {
+      const o = out[w];
+      if (!o || v[2] > o[2] || (v[2] === o[2] && JSON.stringify(v) > JSON.stringify(o))) out[w] = v;
+    }
+    return out;
+  }
+  function word20(w, right) {
+    const v = ST.voc20 = cleanVoc20(ST.voc20), td = todayStr(), o = v[w];
+    if (right && o && o[1] > td) return;
+    const box = right ? Math.min(5,(o?.[0] || 0)+1) : 0, d = new Date();
+    d.setDate(d.getDate() + [0,1,3,7,14,30][box]);
+    v[w] = [box,d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),Date.now()];
   }
   function record19(id, right) {
     const path = ST.path19 = cleanPath19(ST.path19), now = Date.now();
@@ -25042,7 +25064,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       }
       dirty = true;
     }
-    for (const k of ['path19','drafts','draftTimes','mockHist','mockBest','daily','doneDrills','kanStreak'])
+    for (const k of ['path19','voc20','drafts','draftTimes','mockHist','mockBest','daily','doneDrills','kanStreak'])
       if (JSON.stringify(baseline[k]) !== JSON.stringify(ST[k])) dirty = true;
     if (dirty) ST.syncAt = now;
     return dirty;
@@ -25210,6 +25232,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   // IEN_SAFE15_V1: keep transient text on the current question only.
   document.addEventListener('input', e => {
     const el = e.target;
+    if (el?.id === 'eng-in20' && starter18?.typed) starter18.draft = el.value;
     if (el?.id === 'eng-lans' && curMode === 'listen' && listenSub === 'dict' && listenItem) {
       listenItem.draft = el.value;
       const feedback = document.getElementById('eng-lfeedback');
@@ -25369,6 +25392,11 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     const doneAwl = (ST.awlToday && ST.awlToday.d === todayStr()) ? (ST.awlToday.n || 0) : 0;
     if (doneAwl < needAwl) return { reason: `오늘 AWL 단어 ${doneAwl}/${needAwl}개를 먼저 봐야 학습·모의시험이 열려요. (Harvard·표현·사전·계산기·에세이 빌더는 언제든 사용 가능)`, btn: `AWL 단어 먼저 보기 (${doneAwl}/${needAwl})`, act: 'awl:card' };
     return null;
+  }
+  // IEN_SAFE20_V1: beginners may start without the daily AWL words. Overdue mistakes still come first.
+  function starterLock20() {
+    const lock = revPending();
+    return lock?.act === 'wrong' ? lock : null;
   }
   function pushMockHist(entry) {
     entry = { ...entry, at: Date.now(), attempt: Date.now().toString(36)+'-'+Math.random().toString(36).slice(2) };
@@ -26064,7 +26092,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       v: 3, ts: s.syncAt || 0, changes: s.changes || {}, counts: s.counts || {},
       ...Object.fromEntries(Object.keys(prefs).map(k=>[k,s[k] ?? prefs[k]])),
       awlToday:s.awlToday, kanStreak:s.kanStreak, solved: s.solved || 0, right: s.right || 0,
-      doneDrills: s.doneDrills || {}, awlOk: s.awlOk || {}, mockBest: s.mockBest, path19: cleanPath19(s.path19),
+      doneDrills: s.doneDrills || {}, awlOk: s.awlOk || {}, mockBest: s.mockBest, path19: cleanPath19(s.path19), voc20: cleanVoc20(s.voc20),
       wrong: (s.wrong || []).slice(0, 60), goal: s.goal || { eapCur: '?', eapTar: 'A', ieltsCur: '?', ieltsTar: '7.0' },
       daily: s.daily || { d: todayStr(), q1: 0, q2: 0, q3: 0 },
       dailyWords: s.awlGoal || 15, mockHist: (s.mockHist || []).slice(0, 20),
@@ -26134,7 +26162,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       v:3, ts:Math.max(a.ts||0,b.ts||0), changes, ...prefs, ...settings,
       counts, ...totals, daily, kanStreak, goal, doneDrills, awlOk, mockBest:mb,
       mockHist, myWords:myWords.slice(0,100), wrong:wrong.slice(0,50),
-      drafts, draftTimes, path19: mergePath19(a.path19, b.path19)
+      drafts, draftTimes, path19: mergePath19(a.path19, b.path19), voc20: mergeVoc20(a.voc20, b.voc20)
     };
   }
   function importCloud(snap) {
@@ -27292,8 +27320,9 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
           <div class="hd2"><h2>영어 첫걸음</h2><span class="sm"><b>${done19()} / ${path19.length}</b>단계 완료</span></div>
           <div class="qbar" aria-hidden="true"><i style="width:${Math.round(done19() / path19.length * 100)}%"></i></div>
           <p class="sm mu">알파벳과 파닉스부터 짧은 독해, 학술 문장까지 ${path19.length}단계예요. 최근 10문제 중 8개를 맞히면 그 단계를 완료해요.</p>
-          ${(() => { const lock = revPending(); return lock ? `<p class="sm">${esc(lock.reason)}</p><div><button type="button" class="b s" data-a="eng" data-v="${esc(lock.act)}">${esc(lock.btn)}</button></div>` : `<div class="row"><button type="button" class="b p" data-a="eng" data-v="start18:${resume19()}">${ST.path19.last ? `이어서 하기 · ${esc(path19.find(x => x.id === resume19()).t)}` : '기초부터 시작'}</button>
-          <button type="button" class="b s" data-a="eng" data-v="start18:read">짧은 독해부터</button></div>`; })()}
+          ${(() => { const lock = starterLock20(); return lock ? `<p class="sm">${esc(lock.reason)}</p><div><button type="button" class="b s" data-a="eng" data-v="${esc(lock.act)}">${esc(lock.btn)}</button></div>` : `<div class="row"><button type="button" class="b p" data-a="eng" data-v="start18:${resume19()}">${ST.path19.last ? `이어서 하기 · ${esc(path19.find(x => x.id === resume19()).t)}` : '기초부터 시작'}</button>
+          <button type="button" class="b s" data-a="eng" data-v="start18:read">짧은 독해부터</button>
+          ${due20().length ? `<button type="button" class="b s" data-a="eng" data-v="start18:rev">단어 복습 · ${due20().length}개</button>` : ''}</div>`; })()}
         </div>
         <div class="eng-stats">
           <div><b>${ST.solved}문제</b><span>푼 영어 문제</span></div>
@@ -28591,8 +28620,10 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     {id:'ph3', t:'두 글자 소리', d:'파닉스 3. sh, ch, th처럼 글자 여러 개가 모여 새 소리를 내기도 해.'},
     {id:'ph4', t:'긴 모음', d:'파닉스 4. kite처럼 끝의 e는 소리가 없고 앞 모음이 길어져. ee, oa, ai처럼 모음이 나란히 오기도 해.'},
     {id:'word', t:'생활 단어', d:'단어를 보고 뜻을 고른 뒤, 소리 내서 한 번 따라 해 봐.'},
+    {id:'dict', t:'짧은 받아쓰기', d:'소리를 듣고 단어나 짧은 문장을 그대로 써 봐. 대문자와 마침표는 채점하지 않아.'},
     {id:'be', t:'be동사', d:'I am, he·she·it is, you·we·they are. 주어에 맞게 골라 봐.'},
     {id:'now', t:'현재형', d:'평소 하는 일에는 현재형을 써. he·she처럼 한 사람을 말할 때는 동사 끝에 보통 s가 붙어.'},
+    {id:'sent', t:'한 문장 쓰기', d:'뜻을 보고, 아래 단어를 모두 써서 영어 문장 하나를 만들어 봐.'},
     {id:'read', t:'짧은 독해', d:'먼저 질문에서 사람 이름을 확인한 다음 그 사람이 언제 무엇을 하는지 찾아봐.'},
     {id:'acad', t:'학술 문장', d:'근거가 제한적이라면 may나 suggests로 결론의 강도를 조절해. 관찰 결과만으로 원인을 단정하지 마.'}
   ];
@@ -28636,6 +28667,33 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       {pull:'당기다',pool:'수영장',pole:'장대'}
     ]
   };
+  // IEN_SAFE20_V1: everyday words. The English word is the saved key.
+  const words20 = [
+    ['bread','빵'],['water','물'],['bag','가방'],['desk','책상'],['door','문'],['friend','친구'],['school','학교'],['tree','나무'],['house','집'],['bus','버스'],
+    ['apple','사과'],['milk','우유'],['book','책'],['chair','의자'],['sun','태양'],['rain','비'],['train','기차'],['window','창문'],['pencil','연필'],['shoes','신발'],
+    ['mother','어머니'],['father','아버지'],['baby','아기'],['family','가족'],['teacher','선생님'],['student','학생'],['doctor','의사'],
+    ['head','머리'],['hand','손'],['foot','발'],['eye','보는 눈'],['ear','귀'],['mouth','입'],['nose','코'],
+    ['rice','밥'],['egg','달걀'],['fish','물고기'],['meat','고기'],['tea','마시는 차'],['coffee','커피'],['sugar','설탕'],['salt','소금'],['breakfast','아침 식사'],['lunch','점심 식사'],['dinner','저녁 식사'],
+    ['room','방'],['kitchen','부엌'],['bathroom','욕실'],['shop','가게'],['park','공원'],['station','역'],['hospital','병원'],['library','도서관'],['street','거리'],['city','도시'],
+    ['phone','전화기'],['key','열쇠'],['clock','벽시계'],['table','탁자'],['bed','침대'],['cup','컵'],['ticket','표'],['money','돈'],['coat','외투'],['shirt','셔츠'],['hat','모자'],['umbrella','우산'],['computer','컴퓨터'],
+    ['dog','개'],['cat','고양이'],['bird','새'],['flower','꽃'],['snow','하늘에서 내리는 눈'],['moon','달'],['star','별'],['sky','하늘'],['sea','바다'],
+    ['morning','아침'],['night','밤'],['week','일주일'],['year','한 해'],['today','오늘'],['tomorrow','내일'],['yesterday','어제'],
+    ['go','가다'],['come','오다'],['eat','먹다'],['drink','마시다'],['sleep','자다'],['read','읽다'],['write','글을 쓰다'],['listen','귀 기울여 듣다'],['speak','말하다'],['buy','사다'],['open','열다'],['close','닫다'],['help','돕다'],
+    ['big','큰'],['small','작은'],['hot','뜨거운'],['cold','차가운'],['new','새로운'],['old','오래된'],['good','좋은'],['bad','나쁜'],['happy','행복한'],['tired','피곤한']
+  ];
+  // [문장, 뜻, 함께 정답으로 볼 문장...]
+  const lines20 = [
+    ['I am a student.','나는 학생이야.'],['She is my teacher.','그녀는 내 선생님이야.'],['He is a doctor.','그는 의사야.'],['We are friends.','우리는 친구야.'],['They are happy.','그들은 행복해.'],
+    ['The bag is new.','그 가방은 새것이야.'],['My room is small.','내 방은 작아.'],['The tea is hot.','그 차는 뜨거워.'],['The water is cold.','그 물은 차가워.'],['This is my book.','이것은 내 책이야.'],
+    ['That is your desk.','저것은 네 책상이야.'],['It is a big house.','그것은 큰 집이야.'],['I have a dog.','나는 개가 한 마리 있어.'],['I have two bags.','나는 가방이 두 개 있어.'],['She has a red hat.','그녀는 빨간 모자가 하나 있어.'],
+    ['He has a new phone.','그는 새 전화기가 하나 있어.'],['We have a small car.','우리는 작은 자동차가 한 대 있어.'],['I like apples.','나는 사과를 좋아해.'],['She likes coffee.','그녀는 커피를 좋아해.'],['He likes music.','그는 음악을 좋아해.'],
+    ['They like football.','그들은 축구를 좋아해.'],['I drink milk.','나는 우유를 마셔.'],['She drinks tea.','그녀는 차를 마셔.'],['He reads books.','그는 책을 읽어.'],['We play tennis.','우리는 테니스를 쳐.'],
+    ['I go to school.','나는 학교에 다녀.'],['He walks to the station.','그는 역까지 걸어가.'],['We live in a big city.','우리는 큰 도시에 살아.'],['The book is on the table.','그 책은 탁자 위에 있어.'],['My key is in the bag.','내 열쇠는 그 가방 안에 있어.'],
+    ['The cat is under the chair.','그 고양이는 의자 아래에 있어.'],['The shop is near the park.','그 가게는 공원 근처에 있어.'],['I do not like milk.','나는 우유를 좋아하지 않아.'],['She does not eat meat.','그녀는 고기를 먹지 않아.'],['He is not a teacher.','그는 선생님이 아니야.'],
+    ['We are not ready.','우리는 준비가 안 됐어.'],['Do you like tea?','너는 차를 좋아해?'],['Is this your bag?','이것은 네 가방이야?'],['Are you a student?','너는 학생이야?'],['Where is the station?','역은 어디에 있어?'],
+    ['What is your name?','네 이름은 뭐야?'],['Can you help me?','나를 도와줄 수 있어?'],['I can speak English.','나는 영어를 말할 수 있어.'],['She can play the piano.','그녀는 피아노를 칠 수 있어.'],['Please open the window.','창문을 열어 줘.','Open the window please.'],
+    ['Please close the door.','문을 닫아 줘.','Close the door please.'],['I need a ticket.','나는 표가 한 장 필요해.'],['He wants a new coat.','그는 새 외투를 원해.']
+  ];
   const tips19 = {
     ph1: {a:'입을 크게 벌리는 ‘애’에 가까운 소리',e:'짧은 ‘에’에 가까운 소리',i:'힘을 뺀 짧은 ‘이’에 가까운 소리',o:'짧은 ‘오’에 가까운 영국식 소리',u:'짧은 ‘어’에 가까운 소리'},
     ph2: {l:'혀끝을 윗잇몸에 대는 소리',r:'혀끝을 어디에도 대지 않는 소리',f:'윗니를 아랫입술에 대고 바람을 내는 소리',v:'f와 같은 입 모양에서 목을 울리는 소리',p:'두 입술을 붙였다 터뜨리는 소리',b:'두 입술을 붙였다 떼며 목을 울리는 소리',th:'혀끝을 윗니와 아랫니 사이에 살짝 대는 소리',s:'혀를 이 사이에 내밀지 않고 바람을 내는 소리',z:'s와 같은 입 모양에서 목을 울리는 소리',w:'입술을 동그랗게 모았다 펴는 소리'},
@@ -28649,9 +28707,52 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (!stat19(path19[at].id).done) return path19[at].id;
     return (path19.slice(at+1).concat(path19.slice(0,at)).find(x => !stat19(x.id).done) || path19[at]).id;
   }
+  const canHear20 = () => typeof window !== 'undefined' && 'speechSynthesis' in window;
+  const due20 = () => { const td = todayStr(); return words20.filter(x => ST.voc20?.[x[0]] && ST.voc20[x[0]][1] <= td); };
+  function norm20(s) {
+    return String(s || '').toLowerCase().replace(/[‘’`´]/g,"'").replace(/\bcan't\b/g,'can not').replace(/\bcannot\b/g,'can not').replace(/n't\b/g,' not')
+      .replace(/'m\b/g,' am').replace(/'re\b/g,' are').replace(/'s\b/g,' is').replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim();
+  }
+  function review20() {
+    const due = due20(), rest = due.filter(x => x[0] !== starter18?.audio), [w,ko] = _p(rest.length ? rest : due);
+    const kind = _r(0,canHear20() ? 2 : 1), i = kind ? 0 : 1, answer = kind ? w : ko;
+    const opts = shuffle([answer,...shuffle(words20.filter(x => x[0] !== w)).slice(0,2).map(x => x[i])]);
+    return {id:'rev',q:kind === 0 ? w : kind === 1 ? '‘'+ko+'’에 맞는 단어는?' : '소리를 듣고 들은 단어를 골라 봐.',opts,a:opts.indexOf(answer),why:w+' · '+ira19(ko),audio:w,pick:-1,word:w,ko,snd:kind !== 1,ear:kind === 2};
+  }
+  function typed20(id) {
+    if (id === 'dict' && (!canHear20() || Math.random() < .6)) {
+      const [w,ko] = _p(words20);
+      return {id,typed:1,q:canHear20() ? '소리를 듣고 단어를 써 봐. 뜻은 ‘'+ko+'’' : '‘'+ko+'’에 맞는 단어를 영어로 써 봐.',audio:w,why:w+' · '+ira19(ko),word:w,ko,pick:-1,draft:'',opts:[],snd:1,ear:1};
+    }
+    const [line,ko,...alts] = _p(id === 'dict' ? lines20.filter(x => x[0].split(' ').length <= 5) : lines20);
+    if (id === 'dict') return {id,typed:1,q:'소리를 듣고 짧은 문장을 써 봐.',audio:line,why:'뜻: '+ko,ko,pick:-1,draft:'',opts:[],snd:1,ear:1,line:1};
+    const bank = line.replace(/[.?]/g,'').split(' ').map(x => /^(I|English)$/.test(x) ? x : x.toLowerCase());
+    let mixed = shuffle(bank);
+    for (let i=0;i<8 && mixed.join() === bank.join();i++) mixed = shuffle(bank);
+    return {id,typed:1,q:ko,audio:line,alts,why:'',bank:mixed,pick:-1,draft:'',opts:[],line:1};
+  }
+  function tip20(x) {
+    const a = norm20(x.audio).split(' '), b = norm20(x.draft).split(' ').filter(Boolean);
+    if (x.ok) return x.line && (!/^[A-Z]/.test(x.draft) || !/[.?!]$/.test(x.draft)) ? '문장은 대문자로 시작하고 마침표나 물음표로 끝내면 완벽해.' : '';
+    if (!b.length || !x.line) return '';
+    const left = b.slice(), miss = a.filter(w => { const i = left.indexOf(w); if (i < 0) return true; left.splice(i,1); return false; });
+    return miss.length ? '빠졌거나 철자가 다른 단어: '+miss.map(w => w === 'i' ? 'I' : w).join(', ') : left.length ? '필요 없는 단어: '+left.join(', ') : '단어는 다 맞았어. 순서를 다시 봐.';
+  }
+  function finish20(right) {
+    const x = starter18;
+    x.ok = !!right; ST.solved++; if (right) ST.right++;
+    if (x.word) word20(x.word,right);
+    if (x.id !== 'rev') x.passed = record19(x.id,right);
+    saveSt();
+  }
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' || e.isComposing || e.repeat || e.target?.id !== 'eng-in20') return;
+    e.preventDefault(); document.querySelector('[data-v="check20"]')?.click();
+  });
   let starter18 = null;
   function basic18(id) {
-    const words = [['bread','빵'],['water','물'],['bag','가방'],['desk','책상'],['door','문'],['friend','친구'],['school','학교'],['tree','나무'],['house','집'],['bus','버스'],['apple','사과'],['milk','우유'],['book','책'],['chair','의자'],['sun','태양'],['rain','비'],['train','기차'],['window','창문'],['pencil','연필'],['shoes','신발']];
+    if (id==='rev') return review20();
+    if (id==='dict' || id==='sent') return typed20(id);
     const item = (q,answer,others,why,audio,more) => {
       const opts = shuffle([answer,...shuffle(others.filter(x=>x!==answer)).slice(0,2)]);
       return {id,q,opts,a:opts.indexOf(answer),why,audio,pick:-1,...more};
@@ -28672,8 +28773,9 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       return item('‘'+x.ko+'’에 맞는 단어는?',x.w,list.map(y=>y.w),why,x.w);
     }
     if (id==='word') {
-      const [w,ko] = _p(words);
-      return item(w,ko,words.map(x=>x[1]),w+' · '+ira19(ko),w,{snd:1});
+      const fresh = words20.filter(x=>!ST.voc20?.[x[0]]);
+      const [w,ko] = _p(fresh.length && Math.random()<.6 ? fresh : words20);
+      return item(w,ko,words20.map(x=>x[1]),w+' · '+ira19(ko),w,{snd:1,word:w});
     }
     const name = _p(['Mina','Ben','Ana','Sam','Tom','Ali','Kate','Jun','Leo','Sara']);
     const sub = _p(['I','You','She','He','We','They',name]), singular = [name,'She','He'].includes(sub);
@@ -28698,28 +28800,37 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     return item(line+' Which conclusion is justified?',`The habit may be associated with ${result}.`,[`The habit always causes ${result}.`,'The survey proves the same effect for everyone.'],ko+' 사이에 관련이 있을 수 있어. 설문만으로 원인과 결과를 증명할 수는 없어.',line);
   }
   function newBasic18(id) {
-    starter18 = fresh18('basic'+id,()=>basic18(id),x=>x.q+'|'+(x.ear||phon19[id]?x.audio:''));
+    starter18 = fresh18('basic'+id,()=>basic18(id),x=>x.q+'|'+x.audio);
   }
-  function autoSay19() { if (starter18?.ear) speakUK(starter18.audio, .8); }
+  function autoSay19() {
+    if (starter18?.ear) speakUK(starter18.audio, .8);
+    if (starter18?.typed && window.matchMedia?.('(pointer:fine)').matches) document.getElementById('eng-in20')?.focus({preventScroll:true});
+  }
   function starterView18() {
-    const x=starter18, d=x.pick>=0, i=path19.findIndex(p=>p.id===x.id), st=stat19(x.id), next=path19[i+1];
+    const x=starter18, d=x.pick>=0, rev=x.id==='rev', i=path19.findIndex(p=>p.id===x.id), st=stat19(x.id), next=path19[i+1], due=due20().length;
+    const stage=rev?{t:'단어 복습',d:'배운 단어가 1일, 3일, 7일, 14일, 30일 뒤에 다시 나와. 틀린 단어는 맞힐 때까지 오늘 다시 나와.'}:path19[i];
     const btn=(cmd,label,cls='b s')=>`<button type="button" class="${cls}" data-a="eng" data-v="${cmd}">${label}</button>`;
-    const go=next?btn('start18:'+next.id,'다음 단계 · '+next.t+' →',st.done?'b p':'b s'):btn('drill:tone','EAP 문체 연습 →',st.done?'b p':'b s');
-    const recent=[...st.h].filter(c=>c==='1').length;
+    const go=rev?'':next?btn('start18:'+next.id,'다음 단계 · '+next.t+' →',st.done?'b p':'b s'):btn('drill:tone','EAP 문체 연습 →',st.done?'b p':'b s');
+    const recent=[...st.h].filter(c=>c==='1').length, tip=d&&x.typed?tip20(x):'';
+    const answer=x.typed?`${x.bank?`<p class="mu" lang="en">${x.bank.map(w=>`<span class="eng-qchip" style="display:inline-block;margin:2px">${esc(w)}</span>`).join(' ')}</p>`:''}
+        <input id="eng-in20" type="text" lang="en" aria-label="영어로 답 쓰기" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" maxlength="120" placeholder="여기에 영어로 써 봐" value="${esc(x.draft||'')}" ${d?'disabled':''} style="width:100%">
+        ${d?'':'<div class="row">'+btn('check20','정답 확인','b p')+btn('skip20','모르겠어','b s q')+'</div>'}`
+      :`<div class="opt">${x.opts.map((o,j)=>`<button type="button" data-a="eng" data-v="pick18:${j}" ${d?'disabled':''} class="${d?(j===x.a?'r':j===x.pick?'x':''):''}">${esc(o)}</button>`).join('')}</div>`;
     return `<section class="w gap eng-wrap">
-      <div class="hd2">${btn('home','← 영어 홈')}<span class="sm mu">영어 첫걸음 · ${i+1} / ${path19.length}단계</span></div>
+      <div class="hd2">${btn('home','← 영어 홈')}<span class="sm mu">영어 첫걸음 · ${rev?'단어 복습':`${i+1} / ${path19.length}단계`}</span></div>
       <div class="eng-card gap">
-        <div class="hd2"><h2>${path19[i].t}</h2><span class="sm">${st.done?'<b>✓ 완료</b>':st.n?`최근 ${st.h.length}문제 중 <b>${recent}개</b> 정답`:'첫 문제'}</span></div><p class="mu">${path19[i].d}</p>
+        <div class="hd2"><h2>${stage.t}</h2><span class="sm">${rev?`남은 단어 <b>${due}개</b>`:st.done?'<b>✓ 완료</b>':st.n?`최근 ${st.h.length}문제 중 <b>${recent}개</b> 정답`:'첫 문제'}</span></div><p class="mu">${stage.d}</p>
         <p class="qq">${esc(x.q)}</p>
-        ${x.snd||d?'<div class="row">'+btn('say19','🔊 듣기',x.ear&&!d?'b p':'b s')+(x.ear&&!d&&!x.hint?btn('hint19','소리가 안 나와요','b s q'):'')+'</div>':''}
-        ${x.ear&&x.hint&&!d?`<p class="sm">뜻이 <b>‘${esc(x.ko)}’</b>인 단어를 골라 봐.</p>`:''}
-        <div class="opt">${x.opts.map((o,j)=>`<button type="button" data-a="eng" data-v="pick18:${j}" ${d?'disabled':''} class="${d?(j===x.a?'r':j===x.pick?'x':''):''}">${esc(o)}</button>`).join('')}</div>
-        ${d?`<div role="status"><b>${x.pick===x.a?'맞았어!':'정답: '+esc(x.opts[x.a])}</b><p>${esc(x.why)}</p>${x.passed?`<p><b>🎉 ${path19[i].t} 단계를 완료했어!</b></p>`:''}</div><div class="row">${btn('more18','한 문제 더',st.done?'b s':'b p')}${go}</div>`:''}
+        ${x.snd||d?'<div class="row">'+btn('say19','🔊 듣기',x.ear&&!d?'b p':'b s')+(x.ear&&!d&&!x.hint&&!(x.typed&&x.word)?btn('hint19','소리가 안 나와요','b s q'):'')+'</div>':''}
+        ${x.ear&&x.hint&&!d?`<p class="sm">뜻이 <b>‘${esc(x.ko)}’</b>인 ${x.line?'문장을 써':'단어를 골라'} 봐.</p>`:''}
+        ${answer}
+        ${d?`<div role="status"><b>${x.ok?'맞았어!':'정답: '+esc(x.typed?x.audio:x.opts[x.a])}</b>${x.ok&&x.typed&&x.line?`<p lang="en">${esc(x.audio)}</p>`:''}${tip?`<p>${esc(tip)}</p>`:''}${x.why?`<p>${esc(x.why)}</p>`:''}${x.passed?`<p><b>🎉 ${stage.t} 단계를 완료했어!</b></p>`:''}</div><div class="row">${btn('more18',rev&&!due?'복습 마치기':'한 문제 더',st.done?'b s':'b p')}${go}</div>`:''}
       </div>
       <div class="eng-card gap"><div class="hd2"><h2>단계별 진도</h2><span class="sm"><b>${done19()} / ${path19.length}</b> 완료</span></div>
         <p class="sm mu">최근 10문제 중 8개를 맞히면 완료예요. 아무 단계나 먼저 골라도 돼요.</p>
-        <div class="eng-actions eng-cols-3">${path19.map((p,j)=>{ const s=stat19(p.id); return btn('start18:'+p.id,`${s.done?'✓ ':''}${j+1} ${p.t}<br><span class="sm">${s.n?`${s.n}문제 · 정답 ${s.pct}%`:'아직 안 함'}</span>`,j===i?'b s p':'b s'); }).join('')}</div></div>
-      <div class="eng-card gap"><h2>기초 다음에는</h2><p class="sm mu">단어와 문법부터 익히고, 지문 한 편을 읽은 뒤 학술 문장과 에세이에 도전해 봐.</p>
+        <div class="eng-actions eng-cols-3">${path19.map((p,j)=>{ const s=stat19(p.id); return btn('start18:'+p.id,`${s.done?'✓ ':''}${j+1} ${p.t}<br><span class="sm">${s.n?`${s.n}문제 · 정답 ${s.pct}%`:'아직 안 함'}</span>`,j===i?'b s p':'b s'); }).join('')}</div>
+        <div class="hd2"><span class="sm">배운 생활 단어 <b>${words20.filter(w=>ST.voc20?.[w[0]]).length} / ${words20.length}</b> · 오늘 복습 <b>${due}개</b></span>${due&&!rev?btn('start18:rev','단어 복습하기'):''}</div></div>
+      <div class="eng-card gap"><h2>기초 다음에는</h2><p class="sm mu">단어와 문법부터 익히고, 지문 한 편을 읽은 뒤 학술 문장과 에세이에 도전해 봐.${revPending()?.act==='awl:card'?' 이 메뉴들은 오늘 AWL 단어 5개를 본 다음에 열려.':''}</p>
         <div class="row">${btn('vgstart:vocab:quiz:0','단어')}${btn('vgstart:grammar:quiz:0','문법')}${btn('read:dyn','독해')}${btn('drill:tone','EAP 문체')}${btn('write:ielts_t2','IELTS 작문')}</div></div>
       </section>`;
   }
@@ -28752,7 +28863,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
 
   function act(v, renderFn) {
     const parts = String(v || '').split(':'), cmd = parts[0];
-    if (['start18', 'drill', 'read', 'listen', 'speak', 'write', 'para_sim', 'mock', 'fmstart', 'vgstart'].includes(cmd) && revPending()) {
+    if (cmd === 'start18' ? starterLock20() : ['drill', 'read', 'listen', 'speak', 'write', 'para_sim', 'mock', 'fmstart', 'vgstart'].includes(cmd) && revPending()) {
       setMode('home'); renderFn(); scrollTo(0, 0); return;
     }
     if (['start18', 'drill', 'read', 'listen', 'speak', 'write', 'para_sim', 'mock', 'fmstart', 'vgstart', 'awl', 'wrong', 'mywords'].includes(cmd)) ensureKanAutoStart(renderFn);
@@ -28760,21 +28871,30 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (cmd === 'kanresume') { kanTmr.returnedMsg = ''; startKanTimer(renderFn); renderFn(); return; }
     if (cmd === 'kandismiss') { kanTmr.returnedMsg = ''; renderFn(); return; }
     if (cmd === 'start18') {
-      if (!path19.some(x => x.id === parts[1])) return;
+      if (parts[1] !== 'rev' && !path19.some(x => x.id === parts[1])) return;
+      if (parts[1] === 'rev' && !due20().length) return;
       stopTimer(); clearListening(); clearSpeaking(); setMode('starter18');
       newBasic18(parts[1]); renderFn(); scrollTo(0,0); autoSay19(); return;
     }
-    if (cmd === 'pick18' && starter18 && ST.mode === 'starter18') {
+    if (cmd === 'pick18' && starter18 && ST.mode === 'starter18' && !starter18.typed) {
       const i = Number(parts[1]);
       if (starter18.pick >= 0 || !Number.isInteger(i) || !starter18.opts[i]) return;
-      const right = i === starter18.a;
-      starter18.pick=i; ST.solved++; if (right) ST.right++;
-      starter18.passed = record19(starter18.id, right);
-      saveSt(); renderFn(); return;
+      starter18.pick=i; finish20(i === starter18.a); renderFn(); return;
+    }
+    if ((cmd === 'check20' || cmd === 'skip20') && starter18?.typed && ST.mode === 'starter18') {
+      if (starter18.pick >= 0) return;
+      const inp = document.getElementById('eng-in20'), got = String(inp?.value ?? starter18.draft ?? '').trim();
+      if (cmd === 'check20' && !norm20(got)) { window.toast?.('답을 먼저 써 봐.'); inp?.focus(); return; }
+      starter18.draft = cmd === 'skip20' ? '' : got; starter18.pick = 0;
+      finish20(cmd === 'check20' && [starter18.audio,...(starter18.alts || [])].some(s => norm20(s) === norm20(got)));
+      renderFn();
+      if (window.matchMedia?.('(pointer:fine)').matches) document.querySelector('[data-v="more18"]')?.focus({preventScroll:true});
+      return;
     }
     if (cmd === 'say19' && starter18 && ST.mode === 'starter18') { speakUK(starter18.audio, .8); return; }
     if (cmd === 'hint19' && starter18 && ST.mode === 'starter18') { starter18.hint = 1; renderFn(); return; }
     if (cmd === 'more18' && starter18 && starter18.pick>=0 && ST.mode==='starter18') {
+      if (starter18.id === 'rev' && !due20().length) { setMode('home'); window.toast?.('오늘 단어 복습을 다 했어!'); renderFn(); scrollTo(0,0); return; }
       newBasic18(starter18.id); renderFn(); scrollTo(0,0); autoSay19(); return;
     }
     if (cmd === 'home') { stopTimer(); clearListening(); clearSpeaking(); setMode('home'); writeDiag = null; writeAi = null; writeShowModel = false; saveSt(); renderFn(); scrollTo(0, 0); return; }
