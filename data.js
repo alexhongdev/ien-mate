@@ -24948,11 +24948,12 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         kanStreak: o.kanStreak && typeof o.kanStreak === 'object' ? { days: Math.max(0, +o.kanStreak.days || 0), lastDay: String(o.kanStreak.lastDay || '') } : { days: 0, lastDay: '' },
         mockAdapt: o.mockAdapt !== false,
         vgAdapt: o.vgAdapt !== false,
+        ielts: ['on','off'].includes(o.ielts) ? o.ielts : '',
         cefrMode: o.cefrMode === 'manual' ? 'manual' : 'auto',
         cefrManual: CEFR_LEVELS.includes(o.cefrManual) ? o.cefrManual : 'B2'
       };
     } catch (e) {
-      return { track: 'all', mode: curMode, drillId: 'tone', readId: 'vf', writeId: 'ielts_t1', solved: 0, right: 0, path19: cleanPath19(), voc20: {}, drafts: {}, doneDrills: {}, awlOk: {}, goal: { eapCur: 'C', eapTar: 'B', ieltsCur: '5.5', ieltsTar: '6.5' }, wrong: [], mockBest: null, daily: { d: td, q1: 0, q2: 0, q3: 0 }, awlGoal: 15, awlToday: { d: td, n: 0 }, revLock: false, mockHist: [], examDate: '', myWords: [], kanGoal: 2, kanToday: { d: td, n: 0 }, kanSec: 1500, kanPhase: 'study', kanStreak: { days: 0, lastDay: '' }, mockAdapt: true, vgAdapt: true, cefrMode: 'auto', cefrManual: 'B2' };
+      return { track: 'all', mode: curMode, drillId: 'tone', readId: 'vf', writeId: 'ielts_t1', solved: 0, right: 0, path19: cleanPath19(), voc20: {}, drafts: {}, doneDrills: {}, awlOk: {}, goal: { eapCur: 'C', eapTar: 'B', ieltsCur: '5.5', ieltsTar: '6.5' }, wrong: [], mockBest: null, daily: { d: td, q1: 0, q2: 0, q3: 0 }, awlGoal: 15, awlToday: { d: td, n: 0 }, revLock: false, mockHist: [], examDate: '', myWords: [], kanGoal: 2, kanToday: { d: td, n: 0 }, kanSec: 1500, kanPhase: 'study', kanStreak: { days: 0, lastDay: '' }, mockAdapt: true, vgAdapt: true, ielts: '', cefrMode: 'auto', cefrManual: 'B2' };
     }
   }
   // IEN_SAFE19_V1. Beginner progress: {last,at,s:{stage:{p:{device:[solved,right]},h:last ten,t,done}}}
@@ -25029,7 +25030,12 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   }
   let ST = activeState();
   const prefs = {track:'all', awlGoal:15, kanGoal:2, revLock:false, examDate:'',
-    mockAdapt:true, vgAdapt:true, cefrMode:'auto', cefrManual:'B2'};
+    mockAdapt:true, vgAdapt:true, cefrMode:'auto', cefrManual:'B2', ielts:''};
+  // IEN_SAFE22_V1: EAP is required, IELTS is optional. Empty means an account made before this choice, so it stays on.
+  const ieltsOn = () => ST.ielts !== 'off', engLbl = () => ieltsOn() ? 'EAP · IELTS' : 'EAP';
+  function setIelts(v) { ST = activeState(); ST.ielts = v === 'on' ? 'on' : 'off'; saveSt(); }
+  const eapCards = (html, re) => ieltsOn() ? html : html.replace(/<div class="eng-card">[\s\S]*?<\/button>\s*<\/div>/g, m => re.test(m) ? '' : m);
+  const IM22 = /fmstart:(ielts_full|ielts_half|full4|sec_ws|sec_lr)"/;
   function indexState(s) {
     const items = new Map();
     for (const k of Object.keys(prefs)) items.set(k,s[k]);
@@ -25458,7 +25464,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       return { cefr: `CEFR ${code}`, code, ...m, mode: 'manual', trust: '직접 선택함', trustColor: '#2563eb' };
     }
     const g = ST.goal || {}, hist = ST.mockHist || [];
-    const ic = g.ieltsCur, ec = g.eapCur;
+    const ic = ieltsOn() ? g.ieltsCur : '?', ec = g.eapCur;
     const band = ic && ic !== '?' ? parseFloat(ic) : null;
     const eapMap = { 'U': 3.0, 'E': 4.0, 'D': 5.0, 'C': 5.5, 'B': 6.5, 'A': 7.5, 'A*': 8.5 };
     const inputB = band != null && !isNaN(band) ? band : (ec && ec !== '?' && eapMap[ec] ? eapMap[ec] : null);
@@ -27505,17 +27511,17 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
 
   /* ---------- 5. VIEWS ---------- */
   function renderHome() {
-    const tr = ST.track;
+    const io = ieltsOn(), tr = io ? ST.track : 'eap';
     const acc = ST.solved ? Math.round((ST.right / ST.solved) * 100) : 0;
     const draftCnt = Object.values(ST.drafts || {}).filter(t => (t || '').trim().split(/\s+/).filter(Boolean).length >= 20).length;
     const showEap = tr === 'all' || tr === 'eap';
-    const showIelts = tr === 'all' || tr === 'ielts';
+    const showIelts = io && (tr === 'all' || tr === 'ielts');
 
     return `<section class="w gap eng-wrap">
       <div class="eng-hero gap">
         <div class="hd2">
-          <div><span class="eng-badge">NCUK IFY · 무료 영어 실전</span><h1>EAP &amp; IELTS</h1></div>
-          <div class="row" role="group" aria-label="영어 트랙">
+          <div><span class="eng-badge">NCUK IFY · 무료 영어 실전</span><h1>${io ? 'EAP &amp; IELTS' : 'EAP 영어'}</h1></div>
+          <div class="row" role="group" aria-label="영어 트랙"${io ? '' : ' hidden'}>
             <button type="button" class="chip" data-a="eng" data-v="track:all" aria-pressed="${tr === 'all'}">전체</button>
             <button type="button" class="chip" data-a="eng" data-v="track:eap" aria-pressed="${tr === 'eap'}">EAP</button>
             <button type="button" class="chip" data-a="eng" data-v="track:ielts" aria-pressed="${tr === 'ielts'}">IELTS</button>
@@ -27535,7 +27541,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
           <div><b>${Object.keys(ST.awlOk || {}).length}/${AWL_WORDS.length}</b><span>AWL 학술 단어</span></div>
         </div>
         <div class="eng-goal-bar">
-          <span class="sm">🎯 목표: <b>EAP ${esc(fmtSc(ST.goal.eapCur))} → ${esc(fmtSc(ST.goal.eapTar))}</b> · <b>IELTS ${esc(fmtSc(ST.goal.ieltsCur))} → ${esc(fmtSc(ST.goal.ieltsTar))}</b></span>
+          <span class="sm">🎯 목표: <b>EAP ${esc(fmtSc(ST.goal.eapCur))} → ${esc(fmtSc(ST.goal.eapTar))}</b>${io ? ` · <b>IELTS ${esc(fmtSc(ST.goal.ieltsCur))} → ${esc(fmtSc(ST.goal.ieltsTar))}</b>` : ''}</span>
           <button type="button" class="b s" data-a="eng" data-v="goal">목표 설정</button>
         </div>
         ${(() => { const dd = ddayInfo(); return dd ? `<div class="eng-goal-bar"><span class="sm">🗓 <b>영어 시험 ${dd.label}</b> (${esc(ST.examDate)}) · ${esc(dd.tip)}</span></div>` : ''; })()}
@@ -27607,7 +27613,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
           </div>
           <div class="eng-card">
             <div class="hd2"><span class="eng-tag ielts">Band 계산기</span><span class="sm mu">1.0–9.0 · EAP 환산</span></div>
-            <h3>IELTS 점수 계산 &amp; EAP 환산기</h3>
+            <h3>${io ? 'IELTS 점수 계산 &amp; EAP 환산기' : 'EAP · IELTS 점수 비교'}</h3>
             <p class="sm mu">L·R·W·S 4영역 점수로 공식 반올림 Overall Band와 NCUK EAP 등급·영국 대학 커트라인을 바로 확인해요</p>
             <button type="button" class="b p" data-a="eng" data-v="calc">점수 계산기 열기</button>
           </div>
@@ -27632,7 +27638,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
           <div class="eng-card">
             <div class="hd2"><span class="eng-tag ielts">모의고사 탭 통합</span>${(ST.mockHist || []).length ? `<span class="sm mu">최근 ${esc(ST.mockHist[0].score)}</span>` : ''}</div>
             <h3>영어 실전 모의시험</h3>
-            <p class="sm mu">IELTS 풀 4영역 · NCUK EAP 종합 · L+R 집중 · 10분 미니 모의시험은 상단 <b>모의고사 탭</b>으로 통합됐어요</p>
+            <p class="sm mu">${io ? 'IELTS 풀 4영역 · ' : ''}NCUK EAP 종합 · 10분 미니 모의시험은 상단 <b>모의고사 탭</b>으로 통합됐어요</p>
             <button type="button" class="b p" data-a="go" data-v="mx">모의고사 탭에서 보기 →</button>
           </div>
           <div class="eng-card">
@@ -27651,7 +27657,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       </div>
 
       <div class="gap">
-        <div class="hd2"><h2>AWL 핵심 학술 단어 &amp; 패러프레이징</h2><span class="sm mu">EAP 에세이 · IELTS Band 7+ 필수 어휘 ${AWL_WORDS.length}개</span></div>
+        <div class="hd2"><h2>AWL 핵심 학술 단어 &amp; 패러프레이징</h2><span class="sm mu">${io ? 'EAP 에세이 · IELTS Band 7+' : 'EAP 에세이'} 필수 어휘 ${AWL_WORDS.length}개</span></div>
         <div class="eng-grid">
           <div class="eng-card">
             <div class="hd2"><span class="eng-tag eap">AWL 카드</span><span class="sm mu">${Object.keys(ST.awlOk || {}).length}/${AWL_WORDS.length} 암기</span></div>
@@ -27662,7 +27668,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
           <div class="eng-card">
             <div class="hd2"><span class="eng-tag ielts">Paraphrase</span><span class="sm mu">무제한 랜덤 퀴즈</span></div>
             <h3>학술 동의어 매칭 퀴즈</h3>
-            <p class="sm mu">IELTS Reading·Writing 핵심인 학술 동의어 짝을 무한 랜덤으로 훈련해요</p>
+            <p class="sm mu">Reading과 Writing의 핵심인 학술 동의어 짝을 무한 랜덤으로 훈련해요</p>
             <button type="button" class="b p" data-a="eng" data-v="awl:quiz">동의어 퀴즈 풀기</button>
           </div>
           <div class="eng-card">
@@ -27717,8 +27723,8 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         </div>
       </div>` : ''}
 
-      ${showIelts ? `<div class="gap">
-        <div class="hd2"><h2>IELTS Reading 실전 (${READING_PASSAGES.length}지문 + 무제한 랜덤)</h2><span class="sm mu">CEFR 수준 맞춤 · 10가지 유형 · 정답 근거 하이라이트</span></div>
+      ${`<div class="gap">
+        <div class="hd2"><h2>${io ? 'EAP · IELTS' : 'EAP'} Reading 실전 (${READING_PASSAGES.length}지문 + 무제한 랜덤)</h2><span class="sm mu">CEFR 수준 맞춤 · 10가지 유형 · 정답 근거 하이라이트</span></div>
         <div class="eng-card gap"><h3>유형 골라 연습하기</h3><p class="sm mu">고른 유형만 한 지문에서 4~5문제 나와요. 새 지문은 숫자와 주제가 바뀌고 글의 뼈대는 비슷해요.</p>
           <div class="eng-actions eng-cols-4">${Object.entries(RT21).map(([k,x]) => `<button type="button" class="b s" data-a="eng" data-v="read:dyn:${k}">${x[1]}<br><span class="sm" lang="en">${x[0]}</span></button>`).join('')}</div></div>
         <div class="eng-grid">
@@ -27731,11 +27737,11 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
           ${(() => { const cf = cefrProfile(); return READING_PASSAGES.map(p => { const rec = (p.cefr || '').includes(cf.code); return `<div class="eng-card">
             <div class="hd2"><span class="eng-tag ielts">${esc(p.cefr || 'B2')}</span><span class="sm mu">${rec ? '★ 내 수준 추천 · ' : ''}${readQs21(p).length}문제</span></div>
             <h3 lang="en">${esc(p.title)}</h3>
-            <p class="sm mu">${esc(p.level)}</p>
+            <p class="sm mu">${io ? esc(p.level) : 'EAP 학술 지문'}</p>
             <button type="button" class="b p" data-a="eng" data-v="read:${p.id}">지문 풀기</button>
           </div>`; }).join(''); })()}
         </div>
-      </div>` : ''}
+      </div>`}
 
       <div class="gap">
         <div class="hd2"><h2>Listening &amp; Speaking 실전</h2><span class="sm mu">100% 무료 영국식 TTS · 브라우저 마이크 자가 녹음</span></div>
@@ -27766,7 +27772,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
             <div class="hd2"><span class="eng-tag ielts">♾ 무제한 랜덤</span><span class="sm mu">실시간 SVG 차트</span></div>
             <h3>무제한 새 그래프 · 에세이 출제</h3>
             <p class="sm mu">국가·연도·수치가 매번 바뀌는 Task 1 차트와 새 Task 2/EAP 논제를 무한 생성해요</p>
-            <div class="row" style="gap:6px"><button type="button" class="b p" data-a="eng" data-v="write:dyn_bar">♾ 새 차트</button><button type="button" class="b" data-a="eng" data-v="write:dyn_essay">♾ 새 에세이</button></div>
+            <div class="row" style="gap:6px">${io ? '<button type="button" class="b p" data-a="eng" data-v="write:dyn_bar">♾ 새 차트</button>' : ''}<button type="button" class="b" data-a="eng" data-v="write:dyn_essay">♾ 새 에세이</button></div>
           </div>
           ${Object.keys(ST.drafts).filter(k => generatedId.test(k) && ST.drafts[k].trim())
             .sort((a,b) => (ST.draftTimes?.[b] || 0) - (ST.draftTimes?.[a] || 0))
@@ -28157,8 +28163,9 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         <div class="gap" style="gap:14px">
           <div><p class="sm"><b>EAP 현재 예상 등급</b> <span class="mu">(최저 U ~ 최고 A*)</span></p><div class="row eng-band-grid" style="gap:6px;margin-top:6px">${mkBtns('eapCur', EAP_GRADES, g.eapCur)}</div></div>
           <div><p class="sm"><b>EAP 목표 등급</b> <span class="mu">(최저 U ~ 최고 A*)</span></p><div class="row eng-band-grid" style="gap:6px;margin-top:6px">${mkBtns('eapTar', EAP_GRADES, g.eapTar)}</div></div>
-          <div><p class="sm"><b>IELTS 현재 예상 Band</b> <span class="mu">(최저 1.0 ~ 최고 9.0)</span></p><div class="row eng-band-grid" style="gap:6px;margin-top:6px">${mkBtns('ieltsCur', IELTS_BANDS, g.ieltsCur)}</div></div>
-          <div><p class="sm"><b>IELTS 목표 Band</b> <span class="mu">(최저 1.0 ~ 최고 9.0)</span></p><div class="row eng-band-grid" style="gap:6px;margin-top:6px">${mkBtns('ieltsTar', IELTS_BANDS, g.ieltsTar)}</div></div>
+          <div><p class="sm"><b>IELTS도 준비할까요?</b> <span class="mu">(선택. EAP는 필수예요)</span></p><div class="row" style="gap:6px;margin-top:6px"><button type="button" class="chip" data-a="eng" data-v="ielts:off" aria-pressed="${!ieltsOn()}">안 해요</button><button type="button" class="chip" data-a="eng" data-v="ielts:on" aria-pressed="${ieltsOn()}">같이 할래요</button></div><p class="sm mu">안 해도 IELTS 기록과 쓴 글은 지워지지 않아요. 다시 켜면 그대로 보여요.</p></div>
+          ${ieltsOn() ? `<div><p class="sm"><b>IELTS 현재 예상 Band</b> <span class="mu">(최저 1.0 ~ 최고 9.0)</span></p><div class="row eng-band-grid" style="gap:6px;margin-top:6px">${mkBtns('ieltsCur', IELTS_BANDS, g.ieltsCur)}</div></div>
+          <div><p class="sm"><b>IELTS 목표 Band</b> <span class="mu">(최저 1.0 ~ 최고 9.0)</span></p><div class="row eng-band-grid" style="gap:6px;margin-top:6px">${mkBtns('ieltsTar', IELTS_BANDS, g.ieltsTar)}</div></div>` : ''}
         </div>
         <div class="gap" style="gap:6px;margin-top:4px">
           <label class="f"><b>영어 시험 목표 날짜 (IELTS / EAP 마감일 · 선택)</b><input id="eng-dday" type="date" value="${esc(ST.examDate || '')}"></label>
@@ -28181,36 +28188,38 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   function goalInline() {
     ST = activeState();
     const g = ST.goal;
-    return `<span class="eng-gbadge"><span class="nm">EAP</span> ${esc(fmtSc(g.eapCur))} → <b>${esc(fmtSc(g.eapTar))}</b></span> · <span class="eng-gbadge"><span class="nm">IELTS</span> ${esc(fmtSc(g.ieltsCur))} → <b>${esc(fmtSc(g.ieltsTar))}</b></span>`;
+    return `<span class="eng-gbadge"><span class="nm">EAP</span> ${esc(fmtSc(g.eapCur))} → <b>${esc(fmtSc(g.eapTar))}</b></span>${ieltsOn() ? ` · <span class="eng-gbadge"><span class="nm">IELTS</span> ${esc(fmtSc(g.ieltsCur))} → <b>${esc(fmtSc(g.ieltsTar))}</b></span>` : ''}`;
   }
 
-  function setupRows() {
+  const ieltsSel = (id, on) => `<select id="${id}" aria-label="IELTS도 준비하기"><option value="off"${on ? '' : ' selected'}>IELTS는 안 해요</option><option value="on"${on ? ' selected' : ''}>IELTS도 같이 할래요</option></select>`;
+  function setupRows(first) {
     ST = activeState();
-    const g = ST.goal;
-    return `<div class="set eng-set"><span class="nm">EAP 영어</span><select id="eng-cur-eap" aria-label="EAP 지금 예상 등급">${_optsHtml(EAP_GRADES, g.eapCur)}</select><select id="eng-tar-eap" aria-label="EAP 목표 등급">${_optsHtml(EAP_GRADES, g.eapTar)}</select></div>` +
-      `<div class="set eng-set"><span class="nm">IELTS</span><select id="eng-cur-ielts" aria-label="IELTS 지금 예상 Band">${_optsHtml(IELTS_BANDS, g.ieltsCur, 'Band ')}</select><select id="eng-tar-ielts" aria-label="IELTS 목표 Band">${_optsHtml(IELTS_BANDS, g.ieltsTar, 'Band ')}</select></div>`;
+    const g = ST.goal, on = first && !ST.ielts ? false : ieltsOn();
+    return `<div class="set eng-set"><span class="nm">EAP 영어 <span class="tag">필수</span></span><select id="eng-cur-eap" aria-label="EAP 지금 예상 등급">${_optsHtml(EAP_GRADES, g.eapCur)}</select><select id="eng-tar-eap" aria-label="EAP 목표 등급">${_optsHtml(EAP_GRADES, g.eapTar)}</select></div>` +
+      `<label class="f">IELTS (선택)${ieltsSel('eng-ielts', on)}</label>` +
+      `<div class="set eng-set" id="eng-irow"${on ? '' : ' hidden'}><span class="nm">IELTS</span><select id="eng-cur-ielts" aria-label="IELTS 지금 예상 Band">${_optsHtml(IELTS_BANDS, g.ieltsCur, 'Band ')}</select><select id="eng-tar-ielts" aria-label="IELTS 목표 Band">${_optsHtml(IELTS_BANDS, g.ieltsTar, 'Band ')}</select></div>`;
   }
 
   function goalControls() {
     ST = activeState();
     const g = ST.goal;
     return `<div class="gset eng-set"><b class="nm">EAP 영어</b><div class="g2"><label class="sm">지금 예상<select id="eng-gcur-eap">${_optsHtml(EAP_GRADES, g.eapCur)}</select></label><label class="sm">목표<select id="eng-gtar-eap">${_optsHtml(EAP_GRADES, g.eapTar)}</select></label></div></div>` +
-      `<div class="gset eng-set"><b class="nm">IELTS</b><div class="g2"><label class="sm">지금 예상<select id="eng-gcur-ielts">${_optsHtml(IELTS_BANDS, g.ieltsCur, 'Band ')}</select></label><label class="sm">목표<select id="eng-gtar-ielts">${_optsHtml(IELTS_BANDS, g.ieltsTar, 'Band ')}</select></label></div></div>`;
+      `<div class="gset eng-set"><b class="nm">IELTS (선택)</b>${ieltsSel('eng-gielts', ieltsOn())}<div class="g2"${ieltsOn() ? '' : ' hidden'}><label class="sm">지금 예상<select id="eng-gcur-ielts">${_optsHtml(IELTS_BANDS, g.ieltsCur, 'Band ')}</select></label><label class="sm">목표<select id="eng-gtar-ielts">${_optsHtml(IELTS_BANDS, g.ieltsTar, 'Band ')}</select></label></div></div>`;
   }
 
   function trackRow() {
     ST = activeState();
     const g = ST.goal, kGoal = getKanGoal(), kDone = getKanDone();
     const boxes = Array.from({ length: kGoal }, (_, i) => `<i class="${i < kDone ? 'f' : ''}"></i>`).join('');
-    return `<div class="eng-trk" role="img" aria-label="영어 오늘 ${kDone}/${kGoal}칸 완료"><div class="hd"><b class="nm">영어 (EAP · IELTS)</b><span>오늘 ${kDone} / ${kGoal}칸 (25분=1칸) · 목표 EAP ${esc(fmtSc(g.eapTar))} · IELTS ${esc(fmtSc(g.ieltsTar))}</span></div><div class="se"><div style="flex:1">${boxes}</div></div></div>`;
+    return `<div class="eng-trk" role="img" aria-label="영어 오늘 ${kDone}/${kGoal}칸 완료"><div class="hd"><b class="nm">영어 (${engLbl()})</b><span>오늘 ${kDone} / ${kGoal}칸 (25분=1칸) · 목표 EAP ${esc(fmtSc(g.eapTar))}${ieltsOn() ? ` · IELTS ${esc(fmtSc(g.ieltsTar))}` : ''}</span></div><div class="se"><div style="flex:1">${boxes}</div></div></div>`;
   }
 
   function goalCard() {
     ST = activeState();
     const g = ST.goal, awlN = Object.keys(ST.awlOk || {}).length;
     return `<div class="eng-card gap" style="margin-top:8px">
-      <div class="hd2"><h2>영어 목표 (EAP · IELTS)</h2><div class="row" style="gap:6px"><button type="button" class="b s" data-a="enggoal">점수 설정</button><button type="button" class="b s" data-a="go" data-v="eng">영어 탭 열기</button></div></div>
-      <p><b>EAP</b> ${esc(fmtSc(g.eapCur))} → <b>${esc(fmtSc(g.eapTar))}</b> · <b>IELTS</b> ${esc(fmtSc(g.ieltsCur, 'Band '))} → <b>${esc(fmtSc(g.ieltsTar, 'Band '))}</b></p>
+      <div class="hd2"><h2>영어 목표 (${engLbl()})</h2><div class="row" style="gap:6px"><button type="button" class="b s" data-a="enggoal">점수 설정</button><button type="button" class="b s" data-a="go" data-v="eng">영어 탭 열기</button></div></div>
+      <p><b>EAP</b> ${esc(fmtSc(g.eapCur))} → <b>${esc(fmtSc(g.eapTar))}</b>${ieltsOn() ? ` · <b>IELTS</b> ${esc(fmtSc(g.ieltsCur, 'Band '))} → <b>${esc(fmtSc(g.ieltsTar, 'Band '))}</b>` : ''}</p>
       <p class="sm mu">푼 영어 문제 ${ST.solved}개 · AWL 학술 단어 ${awlN}/${AWL_WORDS.length}개 암기 · 기존 3과목 점수와 별도로 관리돼요.</p>
     </div>`;
   }
@@ -28832,8 +28841,14 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     {id:'dict', t:'짧은 받아쓰기', d:'소리를 듣고 단어나 짧은 문장을 그대로 써 봐. 대문자와 마침표는 채점하지 않아.'},
     {id:'be', t:'be동사', d:'I am, he·she·it is, you·we·they are. 주어에 맞게 골라 봐.'},
     {id:'now', t:'현재형', d:'평소 하는 일에는 현재형을 써. he·she처럼 한 사람을 말할 때는 동사 끝에 보통 s가 붙어.'},
+    {id:'noun', t:'명사와 a·the', d:'하나면 a나 an, 여러 개면 복수형을 써. 이미 말한 그것은 the야.'},
+    {id:'past', t:'과거형', d:'지난 일은 동사 모양이 바뀌어. go는 went, walk는 walked야.'},
+    {id:'prep', t:'전치사', d:'시간과 장소를 말하는 작은 단어야. on Monday, at nine, in May처럼 묶어서 외워.'},
     {id:'sent', t:'한 문장 쓰기', d:'뜻을 보고, 아래 단어를 모두 써서 영어 문장 하나를 만들어 봐.'},
+    {id:'join', t:'문장 잇기', d:'because는 이유, so는 결과, but은 반대되는 내용을 이어 줘.'},
     {id:'read', t:'짧은 독해', d:'먼저 질문에서 사람 이름을 확인한 다음 그 사람이 언제 무엇을 하는지 찾아봐.'},
+    {id:'para', t:'한 문단 읽기', d:'질문의 핵심 단어를 먼저 찾아. because, however 뒤에 답이 자주 나와.'},
+    {id:'order', t:'문단 순서', d:'First, However, As a result 같은 말을 따라가면서 문장을 순서대로 이어 봐.'},
     {id:'acad', t:'학술 문장', d:'근거가 제한적이라면 may나 suggests로 결론의 강도를 조절해. 관찰 결과만으로 원인을 단정하지 마.'}
   ];
   // [앞 글자, 뒤 글자, {빈칸에 들어갈 글자: 뜻}]
@@ -28950,6 +28965,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   function finish20(right) {
     const x = starter18;
     x.ok = !!right; ST.solved++; if (right) ST.right++;
+    set22.n++; if (right) set22.ok++;
     if (x.word) word20(x.word,right);
     if (x.id !== 'rev') x.passed = record19(x.id,right);
     saveSt();
@@ -28960,6 +28976,59 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (e.target?.id !== 'eng-in20') return;
     e.preventDefault(); document.querySelector('[data-v="check20"]')?.click();
   });
+  // IEN_SAFE22_V1: the bridge from first sentences to short academic texts.
+  const past22 = [['go','went','to school','학교에 갔어'],['eat','ate','lunch at home','집에서 점심을 먹었어'],['see','saw','a big bird','큰 새를 봤어'],['buy','bought','a new coat','새 외투를 샀어'],['write','wrote','a letter','편지를 썼어'],['drink','drank','cold water','찬물을 마셨어'],['make','made','dinner','저녁을 만들었어'],['take','took','a photo','사진을 찍었어'],['find','found','the key','그 열쇠를 찾았어'],['speak','spoke','to the teacher','그 선생님과 이야기했어'],['walk','walked','to the park','공원까지 걸었어'],['play','played','tennis','테니스를 쳤어'],['watch','watched','a film','영화를 봤어'],['clean','cleaned','the kitchen','부엌을 청소했어'],['study','studied','English','영어를 공부했어'],['visit','visited','the museum','그 박물관에 갔어']];
+  const es22 = v => /(s|sh|ch|x|o)$/.test(v) ? v+'es' : /[^aeiou]y$/.test(v) ? v.slice(0,-1)+'ies' : v+'s';
+  const noun22 = [
+    ['She has ___ apple.','an',['a','two'],'그녀는 사과가 하나 있어.','모음 소리로 시작하는 단어 앞에는 an을 써.'],['I need ___ umbrella.','an',['a','three'],'나는 우산이 하나 필요해.','모음 소리로 시작하는 단어 앞에는 an을 써.'],['He is ___ student.','a',['an','two'],'그는 학생이야.','자음 소리로 시작하는 단어 앞에는 a를 써.'],['The test takes ___ hour.','an',['a','two'],'그 시험은 한 시간 걸려.','hour는 h 소리가 안 나서 모음 소리로 시작해.'],['She goes to ___ university in London.','a',['an','two'],'그녀는 런던의 대학에 다녀.','university는 ‘유’ 소리로 시작해서 a를 써.'],
+    ['I have three ___.','boxes',['box','boxs'],'나는 상자가 세 개 있어.','x로 끝나면 es를 붙여.'],['There are two ___ in the park.','children',['child','childs'],'공원에 아이가 두 명 있어.','child의 복수는 children이야.'],['Many ___ are busy at night.','cities',['city','citys'],'많은 도시가 밤에 붐벼.','자음+y는 y를 i로 바꾸고 es를 붙여.'],['My ___ are cold.','feet',['foot','foots'],'내 발이 차가워.','foot의 복수는 feet이야.'],['Five ___ work here.','women',['woman','womans'],'여성 다섯 명이 여기서 일해.','woman의 복수는 women이야.'],['She bought four ___.','books',['book','bookes'],'그녀는 책을 네 권 샀어.','보통 복수는 s를 붙여.'],
+    ['There is ___ water in the cup.','some',['a','many'],'컵에 물이 좀 있어.','water는 셀 수 없어서 a나 many와 쓰지 않아.'],['How ___ money do you need?','much',['many','a'],'돈이 얼마나 필요해?','money는 셀 수 없어서 much를 써.'],['How ___ students are there?','many',['much','a'],'학생이 몇 명이야?','students는 셀 수 있어서 many를 써.'],['I bought a book. ___ book is very good.','The',['A','An'],'나는 책을 샀어. 그 책은 아주 좋아.','이미 말한 그 책이니까 the를 써.'],['___ sun is hot.','The',['A','An'],'태양은 뜨거워.','하나뿐인 것에는 the를 써.']];
+  const prep22 = [
+    ['The meeting is ___ Monday.','on',['in','at'],'그 회의는 월요일에 있어.','요일 앞에는 on이야.'],["Class starts ___ nine o'clock.",'at',['in','on'],'수업은 아홉 시에 시작해.','시각 앞에는 at이야.'],['My birthday is ___ May.','in',['on','at'],'내 생일은 5월이야.','달 앞에는 in이야.'],['The school opened ___ 2015.','in',['on','at'],'그 학교는 2015년에 문을 열었어.','연도 앞에는 in이야.'],['We study ___ the evening.','in',['on','at'],'우리는 저녁에 공부해.','the evening 앞에는 in이야.'],['She works ___ night.','at',['in','on'],'그녀는 밤에 일해.','at night으로 외워.'],
+    ['The book is ___ the table.','on',['under','between'],'그 책은 탁자 위에 있어.','표면 위에 닿아 있으면 on이야.'],['The cat is ___ the chair.','under',['on','in'],'그 고양이는 의자 아래에 있어.','아래에 있으면 under야.'],['The key is ___ my bag.','in',['on','under'],'그 열쇠는 내 가방 안에 있어.','안에 있으면 in이야.'],['The shop is ___ the bank and the park.','between',['in','under'],'그 가게는 은행과 공원 사이에 있어.','둘 사이는 between A and B야.'],['She lives ___ Seoul.','in',['on','at'],'그녀는 서울에 살아.','도시 앞에는 in이야.'],['I go to work ___ bus.','by',['on','with'],'나는 버스로 출근해.','교통수단은 by bus야.'],
+    ['I walk ___ school every day.','to',['from','at'],'나는 매일 학교까지 걸어가.','도착하는 곳 앞에는 to야.'],['The shop is open ___ nine to five.','from',['to','on'],'그 가게는 9시부터 5시까지 열어.','from A to B는 A부터 B까지야.'],['He writes ___ a pencil.','with',['by','at'],'그는 연필로 글을 써.','도구 앞에는 with야.']];
+  const join22 = [
+    ['I stayed at home ___ it was raining.','because',['so','but'],'비가 와서 나는 집에 있었어.','뒤에 이유가 오면 because야.'],['It was raining, ___ I took an umbrella.','so',['because','but'],'비가 와서 나는 우산을 가져갔어.','뒤에 결과가 오면 so야.'],['She was tired, ___ she finished the report.','but',['because','so'],'그녀는 피곤했지만 보고서를 끝냈어.','앞과 반대되는 내용이면 but이야.'],['He likes tea, ___ he does not like coffee.','but',['so','because'],'그는 차를 좋아하지만 커피는 좋아하지 않아.','두 내용이 반대라서 but이야.'],['___ the test was hard, Mina passed.','Although',['Because','So'],'시험은 어려웠지만 미나는 합격했어.','Although는 ‘~이지만’이라는 뜻이야.'],['___ it was cold, they swam in the sea.','Although',['Because','So'],'추웠지만 그들은 바다에서 수영했어.','예상과 다른 결과라서 Although야.'],
+    ['I was cooking ___ you called me.','when',['so','although'],'네가 전화했을 때 나는 요리하고 있었어.','그때 일어난 일은 when이야.'],['Wash your hands ___ you eat.','before',['because','but'],'먹기 전에 손을 씻어.','before는 ‘~하기 전에’야.'],['You will pass ___ you study every day.','if',['but','although'],'매일 공부하면 너는 합격할 거야.','조건은 if로 말해.'],['The bus was late, ___ we missed the film.','so',['because','but'],'버스가 늦어서 우리는 영화를 놓쳤어.','뒤가 결과라서 so야.'],['He studied hard ___ he wanted a good job.','because',['so','but'],'좋은 직업을 원해서 그는 열심히 공부했어.','뒤가 이유라서 because야.'],['Ana speaks French, ___ she also speaks Korean.','and',['because','so'],'아나는 프랑스어를 하고 한국어도 해.','비슷한 내용을 더하면 and야.'],['I like this room ___ it is quiet.','because',['so','but'],'조용해서 나는 이 방이 좋아.','뒤가 이유라서 because야.']];
+  const order22 = [
+    ['First, boil some water.','Then, put the tea in the cup.','Finally, pour the water into the cup.'],['Mina lost her key on Monday.','She looked for it in every room.','At last, she found it in her coat.'],['Many people drive to work in this city.','As a result, the roads are very busy.','Therefore, the city plans to add more buses.'],['Tom wanted to learn Spanish.','So he joined an evening class.','After six months in the class, he could speak to his Spanish neighbour.'],['Some students study very late at night.','However, this can make them tired the next day.','For this reason, teachers advise them to sleep earlier.'],
+    ['A team asked 100 people about exercise.','Most of these people said they walked every day.','This result suggests that walking is popular.'],['Plastic bags are cheap and light.','But they can stay in the sea for many years.','That is why many shops now sell cloth bags.'],["Ben's alarm did not ring on Friday.",'He woke up late and missed his bus.','Because of this, he arrived late for the test.'],['First, read the question carefully.','Next, underline the key words in it.','After that, look for those words in the text.'],['Online classes can save travel time.','On the other hand, some students feel lonely in them.','A mix of online and classroom lessons may solve this problem.']];
+  const tone22 = [['The results suggest a link between sleep and memory.',['The results totally prove everything.','Sleep is super good for you.'],'근거의 한계를 인정하는 suggest가 학술적이야.'],['A large number of students use online libraries.',['Tons of kids use online libraries.','Loads of guys go online.'],'tons of, kids, guys는 말할 때 쓰는 표현이야.'],['The new policy may reduce traffic.',["The new policy's gonna fix traffic.",'The new policy will definitely end all traffic.'],'may로 가능성을 조심스럽게 말해.'],['It is important to check the source.',["You've gotta check the source.",'Check the source, OK?'],'명령하거나 줄인 말 대신 It is important to를 써.'],['Prices increased significantly in 2020.',['Prices went crazy in 2020.','Prices got really, really big in 2020.'],'정도는 significantly처럼 객관적으로 말해.'],['However, the study has some limitations.',["But, you know, the study isn't great.",'The study is kind of bad.'],'However와 limitations로 차분하게 지적해.'],['This essay discusses the causes of the problem.',["I'm gonna talk about the problem.",'Let me tell you about the problem!'],'에세이에서는 나 대신 essay를 주어로 쓸 수 있어.'],['Many children do not eat enough fruit.',["Lots of kids don't eat enough fruit.",'Kids never eat fruit!'],'줄임말과 지나친 일반화를 피해.']];
+  function para22() {
+    const [n,he,him] = _p([['Mina','she','her'],['Sara','she','her'],['Ben','he','him'],['Leo','he','him']]), He = he[0].toUpperCase()+he.slice(1), day = _p(['Monday','Tuesday','Thursday','Friday']);
+    const others = (a,l) => shuffle(l.filter(x => x !== a)).slice(0,2);
+    const S = [
+      () => { const city = _p(['York','Leeds','Bristol']), club = _p(['book','chess','film']); return [`${n} moved to ${city} last year. At first, ${he} felt lonely because ${he} did not know anyone. Then ${he} joined a ${club} club at the library. Now ${he} meets friends there every ${day}.`,
+        [[`Why did ${n} feel lonely at first?`,`${He} did not know anyone.`,[`${He} lost ${him === 'her' ? 'her' : 'his'} job.`,`${He} did not like ${club}s.`],'because 뒤에 이유가 나와.'],[`When does ${n} meet friends?`,`Every ${day}`,others(`Every ${day}`,['Every Monday','Every Tuesday','Every Thursday','Every Friday']),'마지막 문장에 요일이 나와.'],['What is the best title?','Making friends in a new city',['How to build a library','A cheap holiday in summer'],'글 전체가 새 도시에서 친구를 사귄 이야기야.']]]; },
+      () => { const m = _p(['March','June','October']), f = _p(['soup','cakes','sandwiches']), place = _p(['station','university','hospital']); return [`A small cafe opened near the ${place} in ${m}. It sells ${f} and coffee. Many students go there because it is quiet. The owner hopes to open another cafe next year.`,
+        [['Why do many students go to the cafe?','It is quiet.',['It is very large.','It gives free books.'],'because it is quiet라고 나와.'],['Where is the cafe?',`Near the ${place}`,others(`Near the ${place}`,['Near the station','Near the university','Near the hospital','Near the airport']),'첫 문장에 위치가 나와.'],['What does the owner want to do?','Open another cafe',['Sell the cafe','Move to another country'],'hopes to open another cafe라고 나와.']]]; },
+      () => { const k = _p([15,20,25,30]); return [`Every morning, ${n} walks to work. The walk takes ${k} minutes. In the past, ${he} took the bus, but it was often late. ${He} says that walking also helps ${him} sleep well.`,
+        [[`How long is the walk?`,`${k} minutes`,others(`${k} minutes`,['15 minutes','20 minutes','25 minutes','30 minutes']),'두 번째 문장에 시간이 나와.'],[`Why did ${n} stop taking the bus?`,'It was often late.',['It was too fast.','It was always empty.'],'but 뒤에 버스의 문제가 나와.'],['What is another good result of walking?',`It helps ${him} sleep well.`,[`It makes ${him} late.`,`It costs more money.`],'마지막 문장의 also 뒤를 봐.']]]; },
+      () => { const h = _p(['eight','nine','ten']); return [`The city library now closes at ${h} p.m. instead of six. Many students are happy because they can study there after class. However, the library needs more staff in the evening. For this reason, it is looking for new workers.`,
+        [['When does the library close now?',`At ${h} p.m.`,others(`At ${h} p.m.`,['At six p.m.','At eight p.m.','At nine p.m.','At ten p.m.']),'instead of six는 ‘여섯 시 대신’이라는 뜻이야.'],['Why are many students happy?','They can study there after class.',['They can work there for free.','They get free books.'],'because 뒤에 이유가 나와.'],['What problem does the library have?','It needs more evening staff.',['It has no students.','It has too many books.'],'However 뒤에 문제가 나와.']]]; },
+      () => { const p = _r(55,85); return [`Researchers asked ${_r(80,300)} students about breakfast. About ${p} percent said they ate it every day. These students also reported feeling less tired in class. However, the study did not show that breakfast was the cause.`,
+        [['How many students ate breakfast every day?',`About ${p} percent`,[`About ${p-20} percent`,`About ${100-p === p-20 ? 10 : 100-p} percent`],'두 번째 문장의 숫자를 봐.'],['What did the breakfast group report?','Feeling less tired in class',['Getting up later','Spending more money'],'세 번째 문장에 나와.'],['What can we say from this study?','Breakfast may be linked to feeling less tired.',['Breakfast always makes students clever.','Students should not eat breakfast.'],'원인이 증명된 것은 아니라서 may로 말해야 해.']]]; }
+    ];
+    const [text,qs] = _p(S)(), [q,a,w,why] = _p(qs);
+    return {text,q,a,w,why};
+  }
+  function mid22(id, item) {
+    if (id === 'past') {
+      const n = _p(['Mina','Ben','Ana','Tom','Sara']), [v,p,rest,ko] = _p(past22);
+      if (Math.random() < .35) return item(n+' did not ___ '+rest+' yesterday.',v,[p,es22(v)],n+' did not '+v+' '+rest+' yesterday. · did not 뒤에는 원래 모양을 써.',n+' did not '+v+' '+rest+' yesterday.');
+      const line = 'Yesterday, '+n+' '+p+' '+rest+'.';
+      return item('Yesterday, '+n+' ___ '+rest+'.',p,[v,es22(v)],line+' · 어제 '+ko+'. 지난 일은 과거형으로 써.',line);
+    }
+    const set = {noun:noun22,prep:prep22,join:join22}[id];
+    if (set) { const [q,a,w,ko,why] = _p(set), line = q.replace('___',a); return item(q+'\n'+ko,a,w,line+' · '+why,line); }
+    if (id === 'para') { const x = para22(); return item(x.text+'\n\n'+x.q,x.a,x.w,x.why,x.text,{snd:1}); }
+    const s = _p(order22), at = shuffle([0,1,2]), key = 'ABC', name = o => o.map(i => key[at.indexOf(i)]).join(' → '), right = name([0,1,2]);
+    return item('글의 순서를 맞춰 봐.\n'+at.map((i,j) => key[j]+'. '+s[i]).join('\n'),right,[[0,2,1],[1,0,2],[2,0,1],[1,2,0]].map(name),right+' · 이어 주는 말(First, However, Because of this)과 it, this가 가리키는 것을 봐.',s.join(' '));
+  }
+  // Ten questions make one set. The count is for the open screen only; progress is saved separately.
+  const SET22 = 10;
+  let set22 = {n:0,ok:0};
+  const GR22 = [['소리와 글자',['abc','ph1','ph2','ph3','ph4']],['단어와 기본 문장',['word','dict','be','now']],['기초 문법',['noun','past','prep','sent','join']],['글 읽기와 EAP 준비',['read','para','order','acad']]];
   let starter18 = null;
   function basic18(id) {
     if (id==='rev') return review20();
@@ -28988,6 +29057,8 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       const [w,ko] = _p(fresh.length && Math.random()<.6 ? fresh : words20);
       return item(w,ko,words20.map(x=>x[1]),w+' · '+ira19(ko),w,{snd:1,word:w});
     }
+    if (['noun','past','prep','join','para','order'].includes(id)) return mid22(id,item);
+    if (id==='acad' && Math.random()<.5) { const [a,w,why] = _p(tone22); return item('에세이에 가장 알맞은 문장은?',a,w,why,a); }
     const name = _p(['Mina','Ben','Ana','Sam','Tom','Ali','Kate','Jun','Leo','Sara']);
     const sub = _p(['I','You','She','He','We','They',name]), singular = [name,'She','He'].includes(sub);
     if (id==='be') {
@@ -29021,7 +29092,8 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     const x=starter18, d=x.pick>=0, rev=x.id==='rev', i=path19.findIndex(p=>p.id===x.id), st=stat19(x.id), next=path19[i+1], due=due20().length;
     const stage=rev?{t:'단어 복습',d:'배운 단어가 1일, 3일, 7일, 14일, 30일 뒤에 다시 나와. 틀린 단어는 맞힐 때까지 오늘 다시 나와.'}:path19[i];
     const btn=(cmd,label,cls='b s')=>`<button type="button" class="${cls}" data-a="eng" data-v="${cmd}">${label}</button>`;
-    const go=rev?'':next?btn('start18:'+next.id,'다음 단계 · '+next.t+' →',st.done?'b p':'b s'):btn('drill:tone','EAP 문체 연습 →',st.done?'b p':'b s');
+    const over=!rev&&d&&set22.n>=SET22, no=Math.min(SET22,set22.n+(d?0:1));
+    const go=rev||!(over||st.done)?'':next?btn('start18:'+next.id,'다음 단계 · '+next.t+' →',over&&st.done?'b p':'b s'):btn('drill:tone','EAP 문체 연습 →',over&&st.done?'b p':'b s');
     const recent=[...st.h].filter(c=>c==='1').length, tip=d&&x.typed?tip20(x):'';
     const answer=x.typed?`${x.bank?`<p class="mu" lang="en">${x.bank.map(w=>`<span class="eng-qchip" style="display:inline-block;margin:2px">${esc(w)}</span>`).join(' ')}</p>`:''}
         <input id="eng-in20" type="text" lang="en" aria-label="영어로 답 쓰기" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" maxlength="120" placeholder="여기에 영어로 써 봐" value="${esc(x.draft||'')}" ${d?'disabled':''} style="width:100%">
@@ -29030,19 +29102,21 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     return `<section class="w gap eng-wrap">
       <div class="hd2">${btn('home','← 영어 홈')}<span class="sm mu">영어 첫걸음 · ${rev?'단어 복습':`${i+1} / ${path19.length}단계`}</span></div>
       <div class="eng-card gap">
-        <div class="hd2"><h2>${stage.t}</h2><span class="sm">${rev?`남은 단어 <b>${due}개</b>`:st.done?'<b>✓ 완료</b>':st.n?`최근 ${st.h.length}문제 중 <b>${recent}개</b> 정답`:'첫 문제'}</span></div><p class="mu">${stage.d}</p>
-        <p class="qq">${esc(x.q)}</p>
+        <div class="hd2"><h2>${stage.t}${st.done&&!rev?' <span class="sm">✓ 완료</span>':''}</h2><span class="sm">${rev?`남은 단어 <b>${due}개</b>`:`문제 <b>${no} / ${SET22}</b>`}</span></div>
+        ${rev?'':`<div class="qbar" aria-hidden="true"><i style="width:${Math.round(set22.n/SET22*100)}%"></i></div>`}
+        <p class="mu">${stage.d}</p>
+        <p class="qq" style="white-space:pre-line">${esc(x.q)}</p>
         ${x.snd||d?'<div class="row">'+btn('say19','🔊 듣기',x.ear&&!d?'b p':'b s')+(x.ear&&!d&&!x.hint&&!(x.typed&&x.word)?btn('hint19','소리가 안 나와요','b s q'):'')+'</div>':''}
         ${x.ear&&x.hint&&!d?`<p class="sm">뜻이 <b>‘${esc(x.ko)}’</b>인 ${x.line?'문장을 써':'단어를 골라'} 봐.</p>`:''}
         ${answer}
-        ${d?`<div role="status"><b>${x.ok?'맞았어!':'정답: '+esc(x.typed?x.audio:x.opts[x.a])}</b>${x.ok&&x.typed&&x.line?`<p lang="en">${esc(x.audio)}</p>`:''}${tip?`<p>${esc(tip)}</p>`:''}${x.why?`<p>${esc(x.why)}</p>`:''}${x.passed?`<p><b>🎉 ${stage.t} 단계를 완료했어!</b></p>`:''}</div><div class="row">${btn('more18',rev&&!due?'복습 마치기':'한 문제 더',st.done?'b s':'b p')}${go}</div>`:''}
+        ${d?`<div role="status"><b>${x.ok?'맞았어!':'정답: '+esc(x.typed?x.audio:x.opts[x.a])}</b>${x.ok&&x.typed&&x.line?`<p lang="en">${esc(x.audio)}</p>`:''}${tip?`<p>${esc(tip)}</p>`:''}${x.why?`<p>${esc(x.why)}</p>`:''}${x.passed?`<p><b>🎉 ${stage.t} 단계를 완료했어!</b></p>`:''}${over?`<p><b>${SET22}문제 끝! ${set22.ok}개 맞혔어.</b> ${st.done?'다음 단계로 가 봐.':`최근 10문제에서 8개를 맞히면 완료야. 지금은 ${recent}개야.`}</p>`:''}</div><div class="row">${btn('more18',rev?(due?'다음 단어':'복습 마치기'):over?SET22+'문제 더':'다음 문제',over&&st.done?'b s':'b p')}${go}</div>`:''}
       </div>
       <div class="eng-card gap"><div class="hd2"><h2>단계별 진도</h2><span class="sm"><b>${done19()} / ${path19.length}</b> 완료</span></div>
         <p class="sm mu">최근 10문제 중 8개를 맞히면 완료예요. 아무 단계나 먼저 골라도 돼요.</p>
-        <div class="eng-actions eng-cols-3">${path19.map((p,j)=>{ const s=stat19(p.id); return btn('start18:'+p.id,`${s.done?'✓ ':''}${j+1} ${p.t}<br><span class="sm">${s.n?`${s.n}문제 · 정답 ${s.pct}%`:'아직 안 함'}</span>`,j===i?'b s p':'b s'); }).join('')}</div>
+        ${GR22.map(([g,ids])=>`<h3>${g}</h3><div class="eng-actions eng-cols-3">${ids.map(id=>{ const j=path19.findIndex(p=>p.id===id), p=path19[j], s=stat19(id); return btn('start18:'+id,`${s.done?'✓ ':''}${j+1} ${p.t}<br><span class="sm">${s.n?`${s.n}문제 · 정답 ${s.pct}%`:'아직 안 함'}</span>`,j===i?'b s p':'b s'); }).join('')}</div>`).join('')}
         <div class="hd2"><span class="sm">배운 생활 단어 <b>${words20.filter(w=>ST.voc20?.[w[0]]).length} / ${words20.length}</b> · 오늘 복습 <b>${due}개</b></span>${due&&!rev?btn('start18:rev','단어 복습하기'):''}</div></div>
       <div class="eng-card gap"><h2>기초 다음에는</h2><p class="sm mu">단어와 문법부터 익히고, 지문 한 편을 읽은 뒤 학술 문장과 에세이에 도전해 봐.${revPending()?.act==='awl:card'?' 이 메뉴들은 오늘 AWL 단어 5개를 본 다음에 열려.':''}</p>
-        <div class="row">${btn('vgstart:vocab:quiz:0','단어')}${btn('vgstart:grammar:quiz:0','문법')}${btn('read:dyn','독해')}${btn('drill:tone','EAP 문체')}${btn('write:ielts_t2','IELTS 작문')}</div></div>
+        <div class="row">${btn('vgstart:vocab:quiz:0','단어')}${btn('vgstart:grammar:quiz:0','문법')}${btn('read:dyn','독해')}${btn('drill:tone','EAP 문체')}${ieltsOn()?btn('write:ielts_t2','IELTS 작문'):btn('write:eap_peel','EAP 에세이')}</div></div>
       </section>`;
   }
   function view() {
@@ -29085,7 +29159,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       if (parts[1] !== 'rev' && !path19.some(x => x.id === parts[1])) return;
       if (parts[1] === 'rev' && !due20().length) return;
       stopTimer(); clearListening(); clearSpeaking(); setMode('starter18');
-      newBasic18(parts[1]); renderFn(); scrollTo(0,0); autoSay19(); return;
+      set22 = {n:0,ok:0}; newBasic18(parts[1]); renderFn(); scrollTo(0,0); autoSay19(); return;
     }
     if (cmd === 'pick18' && starter18 && ST.mode === 'starter18' && !starter18.typed) {
       const i = Number(parts[1]);
@@ -29106,9 +29180,11 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (cmd === 'hint19' && starter18 && ST.mode === 'starter18') { starter18.hint = 1; renderFn(); return; }
     if (cmd === 'more18' && starter18 && starter18.pick>=0 && ST.mode==='starter18') {
       if (starter18.id === 'rev' && !due20().length) { setMode('home'); window.toast?.('오늘 단어 복습을 다 했어!'); renderFn(); scrollTo(0,0); return; }
+      if (starter18.id !== 'rev' && set22.n >= SET22) set22 = {n:0,ok:0};
       newBasic18(starter18.id); renderFn(); scrollTo(0,0); autoSay19(); return;
     }
     if (cmd === 'home') { stopTimer(); clearListening(); clearSpeaking(); setMode('home'); writeDiag = null; writeAi = null; writeShowModel = false; saveSt(); renderFn(); scrollTo(0, 0); return; }
+    if (cmd === 'ielts') { setIelts(parts[1]); renderFn(); return; }
     if (cmd === 'track') { ST.track = parts[1] || 'all'; saveSt(); renderFn(); return; }
     if (cmd === 'drill') { stopTimer(); startDrill(parts[1]); renderFn(); scrollTo(0, 0); return; }
     if (cmd === 'dpick') {
@@ -29180,7 +29256,9 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       stopTimer();
       setMode('write'); ST.writeId = parts[1] || 'ielts_t1';
       if (/^dyn_[a-z]+$/.test(ST.writeId) && WK21[ST.writeId.slice(4)]) {
-        ST.writeId += '_v2_' + Date.now() + '_' + writing18(ST.writeId).seed;
+        let w = writing18(ST.writeId);
+        for (let i=0; i<40 && !ieltsOn() && ST.writeId === 'dyn_essay' && w.q.track !== 'EAP'; i++) w = writing18(ST.writeId);
+        ST.writeId += '_v2_' + Date.now() + '_' + w.seed;
       }
       const w = writingPrompt();
       writeTimer = { leftSec: w.mins * 60, running: false, tid: null };
@@ -29751,8 +29829,8 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     ST = activeState();
     const hist = ST.mockHist || [];
     const lk = revPending();
-    return `<div class="gap" style="margin-top:8px">
-      <div class="hd2"><h2>영어 실전 모의시험 (EAP · IELTS · 단어 · 문법)</h2><span class="sm mu">시험 전 1분 준비(건너뛰기) · CEFR 맞춤 난이도 선택</span></div>
+    return eapCards(`<div class="gap" style="margin-top:8px">
+      <div class="hd2"><h2>영어 실전 모의시험 (${engLbl()} · 단어 · 문법)</h2><span class="sm mu">시험 전 1분 준비(건너뛰기) · CEFR 맞춤 난이도 선택</span></div>
       <div class="eng-goal-bar">
         <span class="sm">🎚 실전 난이도 설정: <b>${isAdaptOn('mock') ? `${esc(cefrProfile().cefr)} 맞춤 출제 ON` : '전 레벨 실전 랜덤 (맞춤 OFF)'}</b></span>
         <button type="button" class="chip" data-a="eng" data-v="mockadapt" aria-pressed="${isAdaptOn('mock')}">${isAdaptOn('mock') ? '맞춤 끄기 (전레벨)' : '내 레벨 맞춤 켜기'}</button>
@@ -29822,7 +29900,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         <div class="eng-card">
           <div class="hd2"><span class="eng-tag ielts">독립 단어 시험</span><span class="sm mu">15문항 · 10분</span></div>
           <h3>독립 영단어 실전 시험</h3>
-          <p class="sm mu">IELTS·EAP와 독립된 종합 어휘 평가! CEFR A1~C2 맞춤 ON/OFF 가능 · 시험 후 추정 CEFR 발급</p>
+          <p class="sm mu">다른 시험과 별개인 종합 어휘 평가! CEFR A1~C2 맞춤 ON/OFF 가능 · 시험 후 추정 CEFR 발급</p>
           <button type="button" class="b p" data-a="eng" data-v="vgstart:vocab:exam:1"${lk ? ' disabled' : ''}>단어 실전 시험 시작</button>
         </div>
         <div class="eng-card">
@@ -29845,7 +29923,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
           ${hist.map(h => `<div class="hd2" style="padding:6px 0;border-bottom:1px solid var(--ln,rgba(128,128,128,.16))"><span class="sm"><b>${esc(h.type)}</b> · ${esc(h.d)}</span><span class="sm"><b>${esc(h.score)}</b> <span class="mu">(${esc(h.detail)})</span></span></div>`).join('')}
         </div>
       </div>` : ''}
-    </div>`;
+    </div>`, IM22);
   }
 
   
@@ -29863,7 +29941,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     return `<div class="mock gap" style="gap:12px">
       <div class="hd2" style="align-items:center">
         <div>
-          <span class="sm mu">1순위 · IELTS · NCUK EAP</span>
+          <span class="sm mu">1순위 · ${ieltsOn() ? 'EAP 필수 · IELTS 선택' : 'NCUK EAP 필수'}</span>
           <h2 style="margin:2px 0 0">영어 집중 공부 (${k.done} / ${k.goal}칸)</h2>
         </div>
         <div class="row" style="gap:6px"><span class="eng-tag eap">🔥 ${getStreak()}일 연속</span><span class="eng-tag ielts">CEFR ${esc(k.cefr)}</span></div>
@@ -29880,12 +29958,12 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   function awlBanner() {
     const k = kanSummary();
     if (k.awlLeft <= 0 && k.wrongN === 0) return '';
-    return `<div class="start gap" role="region" aria-label="IELTS·EAP 영단어 알림">
-      <p><b>오늘 IELTS · EAP 영단어를 아직 다 안 봤어요.</b> AWL 학술 영단어 ${k.awlDone}/${k.awlGoal}개${k.wrongN ? ` · 밀린 영어 오답 ${k.wrongN}개` : ''} 남았어요.</p>
-      <div class="row"><button class="b p" data-a="engawlgo">IELTS · EAP 영단어 외우기</button><button class="b s q" data-a="vrx">오늘은 그만 보기</button></div>
+    return `<div class="start gap" role="region" aria-label="학술 영단어 알림">
+      <p><b>오늘 ${engLbl()} 영단어를 아직 다 안 봤어요.</b> AWL 학술 영단어 ${k.awlDone}/${k.awlGoal}개${k.wrongN ? ` · 밀린 영어 오답 ${k.wrongN}개` : ''} 남았어요.</p>
+      <div class="row"><button class="b p" data-a="engawlgo">${engLbl()} 영단어 외우기</button><button class="b s q" data-a="vrx">오늘은 그만 보기</button></div>
     </div>`;
   }
   function pauseKan() { stopKanTimer(false); }
 
-  window.ENG_MOD = { view, pauseKan, examHold, kanSummary, todayCard, awlBanner, act, onInput, stopTimer, leaveMsg, resetActive, isMockActive, mockView, mockSection, setGoal, goalCard, goalInline, setupRows, goalControls, trackRow, calcBand, buildOutlineText, analyzeWriting, checkParaphrase, buildHarvard, genListenItem, EAP_DRILLS, READING_PASSAGES, WRITING_PROMPTS, EAP_LECTURES, SPEAK_BANK, AWL_WORDS, PARA_SOURCES, PHRASE_BANK, EAP_GRADES, IELTS_BANDS, oxfordUrl, revPending, ddayInfo, PRES_QA, genEapDrillQ, allWords, cefrProfile, genDynamicReading, genDynamicLecture, genDynamicCueCard, genDynamicWriting, exportCloud, mergeCloud, importCloud, reloadLocal, genVocabQ, genGrammarQ, CEFR_LEVELS, isAdaptOn, getKanGoal, getKanDone, addKanDone };
+  window.ENG_MOD = { ieltsOn, engLbl, setIelts, view, pauseKan, examHold, kanSummary, todayCard, awlBanner, act, onInput, stopTimer, leaveMsg, resetActive, isMockActive, mockView, mockSection, setGoal, goalCard, goalInline, setupRows, goalControls, trackRow, calcBand, buildOutlineText, analyzeWriting, checkParaphrase, buildHarvard, genListenItem, EAP_DRILLS, READING_PASSAGES, WRITING_PROMPTS, EAP_LECTURES, SPEAK_BANK, AWL_WORDS, PARA_SOURCES, PHRASE_BANK, EAP_GRADES, IELTS_BANDS, oxfordUrl, revPending, ddayInfo, PRES_QA, genEapDrillQ, allWords, cefrProfile, genDynamicReading, genDynamicLecture, genDynamicCueCard, genDynamicWriting, exportCloud, mergeCloud, importCloud, reloadLocal, genVocabQ, genGrammarQ, CEFR_LEVELS, isAdaptOn, getKanGoal, getKanDone, addKanDone };
 })();
