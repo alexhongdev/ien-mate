@@ -24218,10 +24218,9 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     },x=>x.q.svg || x.q.prompt.split(' Write a structured')[0]);
   }
   function genListenItem() {
-    return fresh18('genListenItem',()=>genListenItemRaw18(),q=>q.script);
+    return dict48(draw42('dict48',N48.dict)); // IEN_SAFE48_V1: every one is recorded and comes once before it can come again
   }
-  function genListenItemRaw18() {
-    const kind = _p(['postcode', 'code', 'date', 'price', 'surname']);
+  function genListenItemRaw18(kind) {
     if (kind === 'postcode') {
       const a = _p(UK_AREAS), n1 = _r(1, 19), n2 = _r(1, 9), l1 = UK_LTRS[_r(0, UK_LTRS.length - 1)], l2 = UK_LTRS[_r(0, UK_LTRS.length - 1)];
       const ans = `${a}${n1} ${n2}${l1}${l2}`;
@@ -24565,14 +24564,32 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   const NONE46 = 'data:audio/mpeg;base64,/+MYxAAAAANIAAAAAExBTUU0LjBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV/+MYxDsAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV/+MYxHYAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV/+MYxLEAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV';
   const same46 = t => String(t || '').trim().replace(/\s+/g,' '), key46 = t => same46(t).toLowerCase(); // Polish and polish sound different, so the exact spelling is tried first
   function find46(text) { // [kind, file number]
-    if (!SND46.loose) { SND46.loose = new Map(); let i = 0; for (const L of levels43()) for (const w of L) { const s = plain44(w), W = ['w',Math.floor(i/SND46.w)], S = ['s',Math.floor(i/SND46.s)]; for (const [k,v] of [[same46(w),W],[key46(w),W],[same46(s),S],[key46(s),S]]) if (k && !SND46.loose.has(k)) SND46.loose.set(k,v); i++; } }
-    return SND46.loose.get(same46(text)) || SND46.loose.get(key46(text)) || null;
+    if (!SND46.loose) {
+      const put = (k,v) => { if (k && !SND46.loose.has(k)) SND46.loose.set(k,v); }; SND46.loose = new Map();
+      [[old48().flat(),'w','s'],[nw48().map(r => r.w),'v','t']].forEach(([L,a,b]) => L.forEach((w,i) => { const s = plain44(w), W = [a,Math.floor(i/SND46.w)], S = [b,Math.floor(i/SND46.s)]; put(same46(w),W); put(key46(w),W); put(same46(s),S); put(key46(s),S); }));
+    }
+    const s = same46(text), h = hash31(s);
+    return SND46.loose.get(s) || (has48(h) ? ['x',h] : null) || SND46.loose.get(key46(text)) || null;
   }
+  /* IEN_SAFE48_V1: say/x48-<hash of the text>.mp3 is one recorded text: a lecture, a dictation, a speaking question, a useful phrase or a line of the first steps.
+     The unlimited lectures and dictations are drawn from numbered seeds, so that every one of them has a recording. */
+  const X48 = `1h1x33z kfuzun 1tb22do uvn3no 1dvaeco tcj5nf 1rxs4o5 14kw50m egxg77 1hqi8gf j1nk3c 1cp0yp6 18rf9nk dccxgd 1fswvdx 1d036le 1x0yf3i 1emawlh 1fwp7wi mav7p6 1lkz5xw qtgxx1 14wt37e 1ox2hl8 1szuls2 10ydfo 1rjvpk7 1ez85ug oak3iv cj1f9b 14q3jhq 12hs318 5co445 xrnzh8 1n5y04v iuoass 9tp0ea fvoh8v r4thmw 1k0z5xp 5ad6z2 1lnodw5 po5mln t5rmq5 1499u0 1h54h2p 1w9ox3y 160qpf 15uozig 1lntg06 3gyo0r ubzdv6 kqk3yk tupc2h b2ysr6 1555098 ez3s2x 1vggn4u 1hnmmn1 183g8dx 1ef1k0f 1q6a657 4z900u esqnyg 1xqrgtl ueas04 j6ys4k ap4288 squi3w 1dcsokb 1flbsah 5vk184 10g0cq0 p1ki6v 1mcyiso 1a0viba qw1pc6 g7w7ga 1o2sbz1 10ut51i gu9raj yucpyr 1czbthd 15hs1a8 dh444p jlufar 14d9tre 1v9vecc 82mha7 oninwa 158mgxh gte73x 1gpnme0 1b93mc8 1hu00lh 5bsfge 1ws5b7f mnfd0z 1fpdbi0 5tijy1 1yq1l21 2gqsne xablde 14i8kb0 pb71p2 pqsckm r01uqq 13l9jjc ks3ixq zztm7s 1bm6arj a3u5f3 46baxf 1l65188 1jvcgfi 1u1cb0i tmpjg6 wm5e1c 8pn28l 1baalo jep32q k1k412 nh6vid 1i66ph1 1imkxdg 3z6adu 1f9yroy 3mfnh0 1qslnq2 96yhph 1r4yuyg iv599j 1fthsns 1hvcfk3 8uzd17 yz8rvi 1ay9ymm 1cxqtp4 12ywgom 1f54h9e s04vbb 1jc8lpo 15h2s2q 1m46er9 ab81u1 15515h9 1rvz1j5 1dq4v4a 1h6qbdq 1k7e1vn 176zd8o 16uiwar qkvh8z o0vwca 1165y4y jy7h4n 17icpqj 9uzxo0 1i8q86 xp3st5 czxllv 1kb297h 1o1hmma 1h2hlcc 9i65dl 1c960nm pkdayo 1vz1ake 1mvtuz5 uujc88 gtmney fgminw 1ab9126 13cnhrd 1cqtscr fxxjqd 1e3tlhi mid1l2 1mvwohd 1cixygd n7mqml dppvzu l1y461 14z2cov qdpaxk 18wd5rd 1edav2c m66659 1w327ay eqx788 4j5u7k 1gsdah4 10vron4 49yn7i 1t3vlix ps145v by4o9g sn8mzl 14lmog8 cdzzhl cpii5 1q2mg38 12u5hep 17ljtyg 1c0hj6x 104dntt 4entf8 eqd49t vfupjc 112gep5 13fx7wh 1wsfwes 1bqyj1d qfft1k 2te1k9 1q8x8xt 1q2gvqs fnqlwh u29ruw 1m35oh5 e959b5 13zs6l0 1hnrt1d 1fa045k nzlnxl 9u91s1 tx9o1g 70v0ht 1cfxdjc siymy1 ar5pt9 1wt41jo s7kbj5 yh5qvc z4rfah 5pbthw tqwj29 uorcp4 1spfwtl 8w7aes 1319a69 8w8008 6djqh5 bwabro 1lf98n5 w89r2g 17bgld5 1pkg5nx zok7jo dy9zz5 1pjcmlk wposmh 1o4k1g 1gm2xt 9wa91k 4robl5 iuf0fh 3esidw 1ed7iwx oh6z1k 1rjj8dl 1gkcdk1 1xgu9p0 xwfwo1 15ofey0 5hkrnt n0uhdt dx4kb8 8xfzxd xsiciw 1hrjo89 1b5pe1g 198fzy9 ppcaqw z3yeh xxrn1w f5czr5 1bp03jc 188z5jd 1vqwzdg 1w8uvz5 6t6n1k 1mjqjex 1qt4j90 7qm5r5 s011bc 146keo9 10ugtgt 1j5mqc 948aox 1qpwci0 11loyzt ewirsk 1usio1t bf9eqw 6ybjvt krhjvl g52utw lr3di9 1js43ew gd14h5 xla9xw 1xn8mf5 16ej1k fr8o2x 1gyupdg jab2w1 1ui9etk 18i7vcg 13sw1v8 188cy0x 1mddeiw 1qaolgp 314hec 1w2mo1 pqse5k 1t997op uik838 xiwoo1 1nbe4o 1iii7d 2xfzkk cssazl 19d2afc nw00kh 1ntas6s 11r08w1 ummnoo 1uma1bd 7h7p84 1jf2hdt nu68w8 z1l26h 195qy2c 5fc8f5 139ja7d 1aw6pas 1j29eo1 9v0hc8 1t1cqi1 1f3jo1g e7lc3l 14zu4h4 1mryjaf 18a1mwd 18ii7n8 5289lt 1i15foo qqpj0p szt3qs 1p4r541 558tpk opmty2 1uwdf3o r4jd35 d9abc8 b6ja21 7sdcpg dryh29 217gy0 8wor49 1ypuyfo 1xtrwjl 1xf7ey0 zzagqx 1dqp6qc 1f3sr7l iexhrc 2u1v1l 1n8ubfl 13t6cok n1o5lt 14e4e4o 1t628a1 1kja9mc 1d4c3oh 1ev20yw cnqnl5 1953j90 19zrrtt ip64aw zx9m1 1kdxyz8 tc82pt 18u5u4o 1bt5xop 4b90xg 1dlgxep 1auf820 sik8k4 w92gb8 dgcvmp 1c1q7xl 1cfnktw hwrcg1 1bgbv48 sl35ux 17fptsk 1bgv6zl ys8aiw 1772gx5 1exlbas 1ploj8h 6ao2mg 14c69gp yy4us4 5x0mbl 1fl8caw 1vkmitd 1ei3o2c 1z0o529 s5tcdk 1qdiqll 11vcd90 1tn5r35 1mkxnbc 12pjhjd 1egsct0 fyum9t lhxeq0 dlvn3d 11g34vo 39z6e9 vhhz3c 17p89rd 14p3p0 u6q081 748rig oa042x hig9f8 cs4uwx jsrlt5 j5q02c 1nqcqch 1uh65qg l7110p 1056ifo ecck5d 17c4gqw 1vwz71l 10ppkc4 62avj5 1uqfeo8 8ati21 fr05ro 1at99z5 1qt2adk k60qy1 1yzv4fo 1j4eq5d 1okn5qg 1snvirr 3x61o4 1nk0f4x f7wko 17qjall i507h0 1v1is3l c4ypew dsbbjd 1aq455g 1ylamgx 1tvltwo 1c2qt0p 1lbybxt qcrdto 4jnhdz 1ir23io aef8z nl62a1 519748 r2xu7k 1j6yszf q5u4ce yre7ot qfo9l7 h9v72l 4rmfgx wmzm3q xkxo2w kmlmz6 16963zg 5x51ve q6hyb1 b1lf7z 3tidsc 1i4j525 1gh99m7 y9staz j32bbo l9nwba e4gvu4 1lxtybp 1y95wo7 1a4yfpx codsbf pvrf4a 1rscql1 7zlgaj 13gwsyy e1r0wf 1nu7jpo 1cxp0na 1e5llib yryofx zaiicx 1umx7fp 1wg3o21 wixr9l 1iqa9rw 1redmon 1vzqwgz 1r9p1v3 12xt0if 9ji8bf 1svpdr5 smu26t 1oy2by9 e7btjv z1tzqb 1m37kos 88pa7h yysc11 1x7gyv qvlziy 1vyyd0q gxichl 1bocytz g76w2v btl4lx 12d1ih2 1buimxr 940ysf 13zw9ou 5qqzad gcxoc1 wx3vwd 13nvnco nym09t 1460o0q 190qvqv h2w2um bh23kk gdm81v fesfsd 1l0ubvj 1w9mlg 1ba56ey 1o3xhhc ivfgqi 1d8olff 1uu6lpn 1kxliff erp7oa 2qrqag nh5zky 14ctzlk 17rpiu3 b16abk 1gcfz8k 1vfmm3x e0hjjt ewqxo5 1762nl3 1rpg81v 1f33uh lb5oru 18lruqh kyhfjq 19c3mjw 1epbdkd na4rpj 10rkxtj 1y5aytp m112xq p7uaav f5ava8 1nutl49 1o6rty0 e452e9 1r1ywen 1tbqcfn 1usvit6 116zigr fqsopn 7b65gi 18jzjn boec90 1djdni5 1r3il8p 1amdomr 1utzo3i 18ed032 g8yur8 15gzhsq 1gfj3vz 16sw2l2 1opgtcm n4owse xh3332 waxa3r gzdj3x x8unwh q3zp7f omhh7o xzmpst 13w9dgk 2fv59h vw0d0m 1hjb40v m3jrrb 1es2ivn c4imh5 z0os5 p0ns58 2rlo3y bja8lg 1acxd5w 1ps2ows ge7doy ej43hv 1e85upc iy8kbt qwex1f 1qrso49 1czr5be cm9l3y 128fzf9 11p7pin b3gqpk sr8cpj 10myj96 m4oe57 1950g18 1v8hsg1 1h1kopu rzk0o 1oii5s5 1civ7ac 19g1m5y izhcy8 1vg41x3 12ckb9o sawvio 3t2q 3t2u 3t2t 3t2j 3t2r 3t2b 3t30 3t2s 3t28 3t2p 3t2e 3t2m 3t2a 3t31 3t2h 3t2l 3t33 3t2n 3t2g 3t29 375cab 375skg 375kzh 375ii7 375y8z yj4ayj 375ygf 375xiw 375l4h yiwd6u 375jcp 38pc2v 16s7ki2 deaunn 15a4m1o 74k4v9 12hildc 7wiesg ar9ok2 pc4da5 1tcfyog 1xlws4t vgjop1 ansg55 1ak2ss1 wb5del 1inwbbk zfums7 6qqrip k42qoe vep2wm wk5ds5 1d20gwx c5kgj0 1x587a5 1fshvmr 1f7ldnr 1uysr3d 1vu1kzy 5avdy5 1yfd5i4 tmnzy4 1pcqz1g 1kuzkr1 fhum9y 1t689kd q6bpvj 13moy2j ehp3xw tfdz1n 17msog4 1iac1bk pz1vec yql2l3 1crbjr9 10fg2wl w40j9j zb0xps 1w76236 4xh68n vjjjcz 16u621e ls5e3e 1qjdgap 333bwk 1mo0nno 19x9jo6 128a49y vld72c 10l3zwi 1imu9dr tmkmac 4ynnrk 11y5yw1 iy9yfu 157v7ma 1wdtl91 1hzobe4 vtwc74 149ppum 4oeoam 1gef45v 1bhrtqf dqdmrp 1ww6a23 1xuznl 1yxtiyw hrfrah pxve2b 1l95weo cl3vy8 1ck0u82 1t29vlr 16vcej9 1l5xdmv 1qjoqka bsc8hn 1y0pzse j03hb1 1a7kce4 10aznt1 1c6exls 1c2kzda kqr1uj oigbvo tkscs1 ku9qrk 13elznx 13dfn62 18rpy2h 1l5j9hv qjjqkv nfm3ec uob7s1 e77hm4 1l7r1j4 1fj34hf 1qf1l4t qq7ers p49rhp 1l6pqtw 1dbipb9 xim1g1 1aac3xr pdqqp6 jlhau6 1yui847 cxkkqm 1gzm5bq ngw0it 15dkf0q 6xwuo7 17c14qz 6c1jt4 ft0yyt h5ix9q lsur9z 1f0dtmi 57820c 1slblnq eygp7b 2ta0s9 c7o23g 1oe6zaa evfume 1xyjmgd wtg1wl cv2tgp dh3h54 1dowfn1 1lntdmp rsxnd 5sm3gf 8u3xaj 2kx3vk 1du9yo um7xl2 zwa4ub 5am9z2 wxjvc0 luka7r 7oxdjv cjko22 ooq6pe 1p8tipc 1hu5j8v foke6z 1fzhgbt iu93nr 1wjp9zg ez9w34 1ry9a1g 2ar81k 12myrys 1d657jp 18z3jww u6p24b 1dv67n9 1ep4e7z 19rgnz5 11e8xzm 12l4u3k 1wxt8ut 8fbum5 8m2t1t 111no69 esjen7 k9fhl8 c3dm3q k3tg04 160y9sq 1d3sihe f47vl5 ntpa4a m97m8o imbwfw 1avgs1j 1own2jw go0ltj 8qxbut 14gvf8n 1vlq2nb 168yaba 16slef1 12xnc0e z16n8w ieiu3u bh2yqg 1tcnohd 1budcn0 14ubabj 51y3vt 1x13737 vnah6f 1d0q4t4 u5fria 20fzy5 16v08tq 3cxyy4 bm1qgo d2fb6o 1j1evr 1rc33fx 13yyu6g n0vx1u 1vc797v 9thgzs a2fp8m 14aof8r 1w0ozop 17z869m 8l4koq 1wrz6pf 19vop2j 14b2a8q q39bx0 5688k3 nf6c1f id4lo5 76m2ir 1c57d42 7enlci 1qm3373 11weizh z9kexj 1ll6x6p 1ds1ugg 2y5igi 7eszq3 8vrv02 1ll1bq5 1cozagp 1uglp15 1rlgstm k3crlz 1odffv9 12l9qfg 9cwqnq imtv7u 623c92 1pmj8g8 1vqewxz s6umi5 z1xxgm j5x4he 11mah1d anjys1 1b80moy g84zmd 111zyj1 1y6r1fy 18y9ceh 1qu86z2 4jre2m 1rdaf1 1rnseyx 1db68sn 14pidy2 1895c1n bweqo5 15rcjn4 1wyreoz 1wd8rnc w2q2lg lnvuue 1uwaxsr 1utm88r 1tpv0c8 1fkqokv 1xp15gk 1skdpaw 1l5hs66 1ex6mzx vmukcm 1eveu5s 12ud3m8 sqmlyc 1dotoyf 1jxrbgm 9ado30 oer32q 1n3jryi 1g5ag6h 88mq8h 1rl72f4 14jbj7y lz31ip 15ou623 1pafdsr 18wt0hh 1mletnw 17yy32y mjqziy 1x57m6b 1oxptl8 18h3a8x 2bnnnn 1vfs4sk 9tqvv1 1qvfzx6 cfpxf2 14d5c2e ww6t64 1h74nsq amz80n 1w2qsxn hb8qcl 1oslnyb 8to5qe b2f4iw xodaop nbon7e jnjtd7 1e63sq4 z657hd 19sf50j zd12cs 1pjuarn 1kn112i 8thzb1 1qseu2m hcut4g w7pekf 2in86k hfzefn w9bczv r9wwtu 1pczlm1 7y2yv2 wv53pt 160ho47 19dxqm6 11n1tsh 2v407z 10okm50 1ybe62t lkvn4i 1id6mv 162bwa7 1rws4t7 1c903mo v7wx0z 1dqdsr8 itria6 kcur55 1r9dkzl ye2mn6 1eq58ge 1oukd2u 1jh1ll0 10kg2oy 1lx4jvr 1r5tu3 2m9ta2 xqo0us e6tu6r ru7o17 14aol5k 7sppzm msg3rd 1p58pmu 1x28e9b 4pc5fx 1munk6t ghioqm 1szhkuc 1xohanm mx1qgo u8p4y2 6wl700 m2a83e 118r3o5 bknkzj y0t3yj 1eeuvh3 8qsq2t 17qfxie lu3sna 1v072g4 1893ix c2b7xr 430lsj kaltzc 8wuo0e b4yryf 1u8sziq 1v7dyw5 19a0b9z 1mlie5r wmra8 13p6k7j 1jzp7qb tvsvim doiqke 10fmbau 4aj6eo 1ugbssl qoz38o 1gwl85g i2fr37 v8hael vbf6fz 1htk7ii 1cgcwzi t8sh4j d1tap9 14iwoml qhxllx 1mzheks ty01xh 165l12a s59rto 1n5lxsq 1eg4n9j g6mok0 1100jjy f2s37l 1lmwp2k 1atitih 2ofdxy 1lxaw7k he4ww5 13o6x7l tilmfo 10nxpvn 970np5 13admr8 149mgyk hme6em 1m3d091 18kxtuf 5ntlk5 iah6qg 1teaarp 1jy5ecp 1ynmgjn 139ayf2 1tzy3tm 1tay9xh g3s157 ix5959 bbv55y 138wjfc 1qif4s0 1qif84h 4rk39u 1raofh3 1ik8s7z 3wgeuu 8k25zj 1v0ch7 enqh5v tzo6qs 1r34njf oebwce dtm6u9 14ahe4e 1ouisq8 1s7v7x0 1b3h0mg 1x0efbs 8a5eb7 14dysnb j0auax isp8k5 1kjk4fr 14cxl14 d1ia42 cwkwz1 d2tg77 vk76k9 8nczqe bunit0 1bbntjy 1jwe3vp 1pp26oz p1gjtb pph4aa jjviba uvaxlv yb2lov 16kccxk 1589lvy iarezo 1yipdlk 1umo5ug 1e71psy fs0r82 r02alx 1ehoh6s p8t4ws 1mr4l0w eq9472 rtcvao 1fq4tl7 1364kp2 m7p7k8 n3ovw1 d62o69 rni20v z72k7y lqk1af 16cro3v xxdd1r 1xi9urz pg5cfq 4cq5t5 1p04sv swki1v 728h6j 1imn1ui 4xafc3 ymq6ue x8njmi rhjsxz kyfbgx 1kf1gp1 5v9u0x dfmvou kl7u6t 6oudwc 1pssti6 k3y3js k5huxi lxqzl ihfafp ep8kqj 1v5vag8 ku3dwj 5at4wa idrlx2 1pxxbz8 1358xdx uum69f 1ih0v8r 104kq6h 1cjr0wm bdge3i 1ui7kfi 18jpzar n70oap 1fbluqi gtbry1 xyfwsy 1jxrhli 10ews67 1522ets iqba8t 1c1u5ze 1k5f8ng mr1pcs 1rq0u46 1takc2p 1ak2sdm 9aq2un 15cxalk 19ud8ea 1kvu28u n1xdzt oprp0 cr4piw 1w8hvss 1dh6ygf 15x5tvu qdn5qe 196l53h 1af1f49 7ffska 1f6scmd ac595h wghi61 alx4rr 128u1wl kxkzux o4azwt qikeit 16g0ps1 1n4ddel 1mi4eij 1cl2mxz wfhmsn 1ol3xeo 1ptir1l 1cr0u3b 1iu0cn5 1mdgpe5 1vs5xhd 168pxow 1ptnv4o 1vtfmws 1whhdi7 1vx0ni4 lqocrn 1etp7m3 15vvhbo t5rk24 1ebogpc 1siauqn mjie1p 8bed97 wsl0lh 1k0z8de 1mbc3r1 1hhryqv uq1gc1 1688ko0 a4k1rf 1lew8hm 62duen 1uwt8y5 gw1u5q 1yzls56 1akzgi2 7j9f5g mzh8h8 gzleu4 muk2ok 1d46gnz gratn4 19ceaej fzftqv n212vt xcbzld 9cxxey vq0zkn 1hj03n1 1yp0gxq crb4bi 9atg1n 12mzybq pzty3l 1nqo7nw 1x2pi9b 1yw9ap7 1t8e1x7 1td7fjf tfltz8 1c5ueb8 1ciefmc 13akan1 1jz8tdm 15cmwur jdlb0o 1fhibzy ujo0lu 1xvjdhy 1dum26f 2lju41 13z194y 1che1lj 1ixabn7 1ey9f3l 1qwnmmn 108z83y 1bgk39s 1epvua5 1np6sqq e3ruyw c2gl1k 1sc5e0o kmhrrb 132v9oa 1l62tjp 10grekg 9f21hc 180tl78 2ntkwj 1706kj0 1xhuevq 15q7n82 1qnt0sb tung7m 1tsy565 1tdb0j6 1htel0z c31sc0 p2lgmp 1qh2u5t 1d7ie4e 1wiabjd tqdzbw km183k r9uqh3 4pkpq1 9pqnj4 3grtui rn4hel 1ld17cl 1m2zxqm 12wrbpg v0la53 1ibx3q2 1n63kcy 1hp9wzh djjh5w 1w0hiut 1mmags6 kddm7j ifaxe9 19sm78f 1wpyt10 qotu5i 192uo4 fyzz1t etcmoe b2bzzp 1dowxbg wc7xe6 1bp216x zvtiuz 1u3upn5 cakrk9 1f5xgtq 12hxfob 4kn8n9 1bvtspb 1rvro8s hqgq28 mqljhd hmvqpg b2npkm 1jk41h4 13akhpd 145219i 1jvposo vqtcw0 b14zhp 16t6by1 hxrfh8 q4zf8n aqzuct 6iom23 qkewhf 3ur8xr qmke7k c7v215 1lttvhq fayrmw ls1ay3 t7x7sl q4dn6x bwrvsz uxcef4 xit69u 1hlv2e2 1fy9cdf 1b1z3z9 4liw7l udvm5g 1qv557e ayea9x 1b9579k 1moqruc sk29qu 4lrysc 1il75pm 1yqa15c 18qz2j6 4r2kee oqwreq 1x4gznt ueqqdn pe1wjl xndg5r 1ve0yky td0cz1 1kiaq8h 1wonle6 h0bfer 1b05vfb fghrt9 ubadr1 1ehrx1o 1j6w25j 1ller1n 7afhob p0o0q7 v166ec r1ghme 1ofc1s0 1nmh21s 1tg0vm2 ng74de t7np3g gdithp 1aga7jc n8q4uj zk3769 e7bpas wtah8h ge088w 1ravpki lomcql 1e7b52o 134awfg q0boz8 bbjvn4 a2pu95 t584xo hmim8i tmn85m qrvafa ewn2h1 1o0fdtg ajhs9z hq984j cs9qmh 16ybnkz 1t1b5z0 1wm4cxg 1tunnu8 s9abim afkdrt 9zurjb hoz173 1jq2e19 19y78er 1qzzwm4 1jo214c d6za8m 1sbad00 1cl3jb5 f7wzo4 15h5o7m 1oe9vzx o1oun6 32dqa5 1bwbdru xkg15d 1it4tvz wxz8vz dy6f5z hyerki 1nfbygb ruetm1 1yerhy1 q8elvu 164vbza z7ezer 10p439n 1bw4m8n bkh5l2 1feejmw hwbvo7 34m6yf 1d18e0b 1i8r126 9pjm3n 1yt38a5 3t2o 3t2i 3t2v 3t2f 3t2c`; let xs48 = null;
+  const has48 = h => (xs48 ||= new Set(X48.split(' '))).has(h);
+  const N48 = { lecture:180, dict:320 };
+  function seeded48(seed, make) { // the same seed always makes the same question
+    const real = Math.random; let a = (seed+1)*2654435761 >>> 0;
+    Math.random = () => { a = a+0x6D2B79F5 >>> 0; let t = Math.imul(a^a>>>15,1|a); t = t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; };
+    try { return make(); } finally { Math.random = real; }
+  }
+  const dict48 = n => seeded48(5000+n,() => genListenItemRaw18(['postcode','code','date','price','surname'][n%5]));
+  const lecture48 = n => seeded48(n,() => genDynamicLectureRaw18(n%(6+LECT42.length),DYN_READ_THEMES[(n*7+Math.floor(n/12))%DYN_READ_THEMES.length]));
+  const name48 = (kind, n) => typeof n === 'number' ? kind+(kind === 'w' || kind === 's' ? '46-' : '48-')+String(n).padStart(4,'0') : 'x48-'+n;
   function file46(kind, n) {
-    const id = kind+'46-'+String(n).padStart(4,'0'), F = SND46.files;
+    const id = name48(kind,n), F = SND46.files;
     if (F.has(id)) { const x = F.get(id); F.delete(id); F.set(id,x); return x; }
     if ((SND46.bad.get(id) || 0) > Date.now()) return Promise.reject(new Error('later'));
-    const p = fetch('say/'+id+'.mp3?47',{cache:'force-cache'}).then(r => { if (!r.ok) throw Error(String(r.status)); return r.arrayBuffer(); }).then(b => {
+    const p = fetch('say/'+id+'.mp3?48',{cache:'force-cache'}).then(r => { if (!r.ok) throw Error(String(r.status)); return r.arrayBuffer(); }).then(b => {
+      if (kind === 'x') return new Uint8Array(b);
       const n = new DataView(b).getUint32(0), L = JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))), m = new Map(); let at = 4+n;
       for (const [t,k] of L) { if (at+k > b.byteLength) throw Error('short'); const c = new Uint8Array(b,at,k); m.set(same46(t),c); if (!m.has(key46(t))) m.set(key46(t),c); at += k; }
       return m;
@@ -24585,15 +24602,15 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   const el46 = () => SND46.el ||= typeof Audio === 'undefined' ? null : new Audio();
   // Phones allow a sound that starts a moment after the tap only on a player the user has already started once.
   document.addEventListener('click', () => { if (curMode === 'home' && !w43 || SND46.woke) return; const a = el46(); if (!a || activeAudio === a) return; SND46.woke = 1; a.src = NONE46; a.play()?.catch?.(() => { SND46.woke = 0; }); }, true);
-  function play46(text, rate, auto) { // true: a recorded sound was found for this text and is on its way
-    const f = find46(text), a = f && typeof fetch === 'function' && el46(); if (!a) return false;
-    const id = f[0]+'46-'+String(f[1]).padStart(4,'0'); if ((SND46.bad.get(id) || 0) > Date.now()) return false;
+  function play46(text, rate, auto) { // true: recorded sound was found for this text, or for each of its sentences, and is on its way
+    const T = find46(text) ? [text] : (same46(text).match(/(?:[^.?!]|\.(?=[a-z\d]))+[.?!]+/g) || []).map(same46), F = T.map(find46), a = F.length && F.every(Boolean) && typeof fetch === 'function' && el46(); if (!a) return false;
+    if (F.some(f => (SND46.bad.get(name48(f[0],f[1])) || 0) > Date.now())) return false;
     const my = ++SND46.turn; let over = false;
     const back = () => { if (over || my !== SND46.turn) return; over = true; clearTimeout(slow); if (activeAudio === a) stopAudioClean(); device46(text,rate,false,auto); };
-    const slow = setTimeout(back,2500);
-    file46(f[0],f[1]).then(m => {
-      if (over || my !== SND46.turn) return; const clip = m.get(same46(text)) || m.get(key46(text)); if (!clip) return back();
-      if (SND46.url) URL.revokeObjectURL(SND46.url); SND46.url = URL.createObjectURL(new Blob([clip],{type:'audio/mpeg'}));
+    const slow = setTimeout(back,F.some(f => f[0] === 'x') ? 8000 : 2500);
+    Promise.all(F.map(f => file46(f[0],f[1]))).then(M => {
+      if (over || my !== SND46.turn) return; const C = M.map((m,i) => m instanceof Uint8Array ? m : m.get(same46(T[i])) || m.get(key46(T[i]))); if (!C.every(Boolean)) return back();
+      if (SND46.url) URL.revokeObjectURL(SND46.url); SND46.url = URL.createObjectURL(new Blob(C,{type:'audio/mpeg'}));
       a.pause(); activeAudio = a; SND46.woke = 1;
       a.onplaying = () => clearTimeout(slow); a.onended = () => { if (activeAudio === a) activeAudio = null; }; a.onerror = back;
       a.src = SND46.url; a.playbackRate = rate && rate < .85 ? .85 : 1; a.play()?.catch?.(e => { if (e?.name !== 'AbortError') back(); });
@@ -24647,27 +24664,10 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     spoken21 = null;
     try { window.speechSynthesis?.cancel(); } catch (e) {}
   }
-  function playNativeOrUK(audioId, text, rate) {
+  function playNativeOrUK(audioId, text, rate) { // the lectures are recorded like the other texts
     stopListeningPlayback();
-    if (!audioId || typeof Audio === 'undefined') return speakUK(text, rate);
-    try {
-      const a = new Audio(`./audio/eng/${encodeURIComponent(audioId)}.mp3`);
-      a.playbackRate = rate || 0.95;
-      activeAudio = a;
-      const fallback = () => {
-        if (activeAudio !== a) return;
-        speakUK(text, rate);
-      };
-      a.onended = () => { if (activeAudio === a) activeAudio = null; };
-      a.onerror = fallback;
-      const pr = a.play();
-      if (pr && typeof pr.catch === 'function') pr.catch(fallback);
-      return true;
-    } catch (e) {
-      return speakUK(text, rate);
-    }
+    return speakUK(text, rate);
   }
-
 
   /* ---------- 3C. PHASE 3: AWL ACADEMIC WORD LIST + GOAL TRACKER ---------- */
   const AWL_WORDS = [
@@ -25644,7 +25644,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     { topic: 'AI-Assisted Early Flood Forecasting', subj: 'machine-learning flood models', metric: 'evacuation warning lead times', unit: 'hours', barrier: 'sparse rural river sensors', policy: 'open satellite hydrology networks', sector: 'disaster management' },
     { topic: 'Modular Timber Construction in Urban Housing', subj: 'cross-laminated timber buildings', metric: 'embodied carbon footprints', unit: '%', barrier: 'strict legacy fire-safety codes', policy: 'updated performance-based building standards', sector: 'sustainable architecture' },
     { topic: 'Precision Drip Irrigation in Arid Agriculture', subj: 'sensor-guided drip irrigation', metric: 'agricultural water consumption', unit: '%', barrier: 'upfront installation expenses for smallholders', policy: 'low-interest rural equipment grants', sector: 'agronomy' },
-    { topic: 'Micro-Grid Battery Storage for Island Communities', subj: 'community micro-grid batteries', metric: 'imported diesel generator use', unit: '%', barrier: 'grid-balancing technical expertise', policy: 'regional technician training hubs', sector: 'energy engineering' },
+    { topic: 'Micro-Grid Battery Storage for Island Communities', subj: 'community micro-grid batteries', metric: 'imported diesel generator use', unit: '%', barrier: 'a lack of grid-balancing expertise', policy: 'regional technician training hubs', sector: 'energy engineering' },
     { topic: 'Wearable Gait Sensors in Post-Surgery Rehabilitation', subj: 'wearable gait-tracking sensors', metric: 'clinic readmission rates', unit: '%', barrier: 'patient data privacy concerns', policy: 'encrypted hospital-owned cloud portals', sector: 'clinical rehabilitation' },
     { topic: 'Urban Sponge Parks and Stormwater Retention', subj: 'permeable sponge parks', metric: 'peak street runoff volumes', unit: '%', barrier: 'limited central-city land availability', policy: 'converting underused parking lots into rain gardens', sector: 'urban hydrology' },
     { topic: 'Digital Twin Simulations in Supply Chain Logistics', subj: 'digital twin logistics models', metric: 'warehouse inventory bottlenecks', unit: '%', barrier: 'fragmented supplier software systems', policy: 'standardised cross-border data protocols', sector: 'operations management' },
@@ -25752,8 +25752,8 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   const cap42 = t => t.charAt(0).toUpperCase() + t.slice(1);
   // The measures are problems to reduce, except warning time, which should become longer.
   const gain42 = (th, pct) => th.unit === 'hours'
-    ? { did: `extended ${th.metric} by ${Math.round(pct/3)} hours`, bad: `shortened ${th.metric}`, noun: `a ${Math.round(pct/3)}-hour increase in ${th.metric}` }
-    : { did: `cut ${th.metric} by ${pct} percent`, bad: `increased ${th.metric}`, noun: `a ${pct} percent reduction in ${th.metric}` };
+    ? { did: `extended ${th.metric} by ${Math.round(pct/3)} hours`, bad: `shortened ${th.metric}`, noun: `${[8,11].includes(Math.round(pct/3)) ? "an" : "a"} ${Math.round(pct/3)}-hour increase in ${th.metric}` }
+    : { did: `cut ${th.metric} by ${pct} percent`, bad: `increased ${th.metric}`, noun: `${pct === 18 ? "an" : "a"} ${pct} percent reduction in ${th.metric}` };
   const FRAMES42 = [
     v => { // cause and effect
       const {S,th,reg,otherReg,au,au2,au3,yr,yr2,n,G} = v, y0 = yr-4;
@@ -26058,10 +26058,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       ]}, focus)
     };
   }
-  function genDynamicLecture() {
-    const kind = draw42('lecture', 6 + LECT42.length), th = DYN_READ_THEMES[draw42('lectureTopic', DYN_READ_THEMES.length)];
-    return fresh18('genDynamicLecture',()=>genDynamicLectureRaw18(kind, th),x=>x.script);
-  }
+  function genDynamicLecture() { return lecture48(draw42('lecture48',N48.lecture)); }
   function genDynamicLectureRaw18(kind, th) {
     if (kind > 5) return lecture42(kind, th);
     const reg = _p(DYN_REGIONS), yr = _r(2022, 2026), pct = _r(18, 48), G42 = gain42(th, pct);
@@ -29992,7 +29989,7 @@ marvel,0,7y7m7K7C74625w6B3+7T7i3a eccentricity,0,6t7V7T7q6C5?3d6:7Z7f3i5j hypoth
           <button type="button" class="chip" data-a="eng" data-v="lrate:0.82" aria-pressed="${listenRate < 0.9}">0.8× 천천히</button>
           <button type="button" class="chip" data-a="eng" data-v="lrate:0.98" aria-pressed="${listenRate >= 0.9}">1.0× 시험속도</button>
         </div>
-        ${!hasTts ? '<p class="sm" style="color:#b45309">이 브라우저에서는 음성 합성(TTS)을 지원하지 않아요. 대본 보기로 연습할 수 있어요.</p>' : ''}
+        ${!hasTts ? '<p class="sm" style="color:#b45309">이 브라우저는 기기 목소리를 지원하지 않아요. 소리가 나지 않으면 대본 보기로 연습할 수 있어요.</p>' : ''}
         <div class="eng-actions ${listenSub === 'dict' ? 'eng-cols-3' : 'eng-cols-4'}" role="group" aria-label="듣기 조작">
           <button type="button" class="b p" data-a="eng" data-v="lplay">🔊 영국식 발음 듣기</button>
           ${listenSub === 'dict' ? `<button type="button" class="b" data-a="eng" data-v="lnext">♾ 새 랜덤 받아쓰기</button>` : `<button type="button" class="b" data-a="eng" data-v="lecnext">고정 강의 (${lecIdx + 1}/${EAP_LECTURES.length})</button><button type="button" class="b p" data-a="eng" data-v="lecnew">♾ 새 강의 무한 생성</button>`}
@@ -66104,7 +66101,7 @@ found|0the past form of find|1to start an organisation or city`;
   const POS30 = {conj:'접속사',pron:'대명사',int:'감탄사',det:'한정사',n:'명사',v:'동사',adj:'형용사',adv:'부사',prep:'전치사',noun:'명사',verb:'동사',adjective:'형용사',adverb:'부사',preposition:'전치사',conjunction:'접속사',pronoun:'대명사',interjection:'감탄사',determiner:'한정사'};
   let koAll45 = null;
   let koRaw45 = null, mean45M = null;
-  const mean45 = () => { if (!mean45M) { mean45M = new Map(); const M = MN45.split('\n'); WD43.split(/[ \n]/).forEach((w,i) => mean45M.set(w.replace(/_/g,' '),(M[i] || '').split('^').filter(Boolean).map(x => { const a = x.indexOf(' '), b = x.indexOf('='); return {p:x.slice(0,a),k:x.slice(a+1,b),d:x.slice(b+1)}; }))); } return mean45M; }; // IEN_SAFE45_V1
+  const mean45 = () => { if (!mean45M) { mean45M = new Map(); const M = MN45.split('\n'), E48 = nw48().map(r => [r.w,r.m]); WD43.split(/[ \n]/).map((w,i) => [w.replace(/_/g,' '),M[i]]).concat(E48).forEach(([w,t]) => mean45M.set(w,(t || '').split('^').filter(Boolean).map(x => { const a = x.indexOf(' '), b = x.indexOf('='); return {p:x.slice(0,a),k:x.slice(a+1,b),d:x.slice(b+1)}; }))); } return mean45M; }; // IEN_SAFE45_V1
   function koAll30(raw) {
     let koMap30 = raw ? koRaw45 : koAll45;
     if (koMap30) return koMap30;
@@ -68149,7 +68146,7 @@ n 플라스틱=a light material made from chemicals and used for many things^adj
 n 넥타이=a strip of cloth worn round the neck^n 동점=an equal score^v 묶다=to fasten with a knot
 n 부, 재산=a large amount of money and property
 adj 현명한=having good judgement and a lot of experience
-adj ~살인=having a particular number of years^adj 나이 든=old
+adj ~살의, ~세의=having a particular number of years^adj 나이 든=old
 n 졸업생=a person who has a university degree^v 졸업하다=to complete your studies at a university
 adj 내부의=on the inside
 v 작동하다, 운영하다=to work, or to make a machine work^v 수술하다=to cut open a body to repair it
@@ -70631,7 +70628,7 @@ v 특징짓다=to be a typical quality of something
 n 기린=an African animal with a very long neck
 n 포장 음식(영국)=a meal you buy and eat somewhere else
 n 2층(영국), 1층(미국)=in Britain, the level above the ground; in America, the ground level
-n 편지함=a box where letters are delivered^n 우편함=a place on a computer where emails are kept
+n 우편함=a box where letters are delivered^n (이메일) 편지함=a place on a computer where emails are kept
 adv 따라서, 이렇게 하여=because of this
 adv 직접, 곧바로=without anything or anyone in between
 v 풍부하게 하다=to improve something by adding to it
@@ -71429,7 +71426,7 @@ n 백업, 예비=a copy of computer files kept in case of problems
 n 평가=deciding how good something is
 n 중력=the force that pulls objects towards the Earth
 n 소유자, 보유자=a person who has or owns something
-n 두건=the part of a coat that covers your head
+n (옷에 달린) 모자, 두건=the part of a coat that covers your head
 adj 똑같은=exactly the same
 n 제조업체=a company that makes things
 adj 운영상의, 작동 중인=working and ready to be used
@@ -75713,7 +75710,1014 @@ v 의욕을 꺾다=to make someone feel bored and unable to think freely`; // IE
   // The old meanings of the word course (KO43) are now part of MN45.
 
   let list43 = null, map43 = null;
-  const levels43 = () => list43 || (list43 = WD43.split('\n').map(l => l.split(' ').map(w => w.replace(/_/g,' '))));
+  /* IEN_SAFE48_V1: 1,003 more course words. level|place in WD43|word|meanings as in MN45|sentence as in EX44|British pronunciation */
+  const NW48 = `0|0|the|det 그, 바로 그=used before a person or thing already known|Close *the* door, please.|ðə
+0|0|to|prep ~로, ~에게=in the direction of a place or person|We walked *to* the park.|tuː
+0|0|and|conj 그리고, ~와=used to join words or sentences|I like tea *and* coffee.|ænd
+0|0|of|prep ~의=belonging to or being a part of something|He is a friend *of* mine.|ɒv
+0|0|a|det 하나의, 어떤=used before one person or thing not yet known|I have *a* dog.|ə
+0|0|in|prep ~ 안에=inside a place or thing^prep (년, 월, 계절)에=during a period of time|The keys are *in* my bag.|ɪn
+0|0|I|pron 나는, 내가=the person who is speaking or writing|*I* live in Seoul.|aɪ
+0|0|that|det 저, 그=used for something not near you^conj ~라는 것=used to join two parts of a sentence|Who is *that* man over there?|ðæt
+0|0|you|pron 너, 당신, 여러분=the person or people being spoken to|Do *you* like music?|juː
+0|0|it|pron 그것=a thing or animal already mentioned|I bought a bag, but *it* was too small.|ɪt
+0|0|on|prep ~ 위에=touching the top of something^prep (요일, 날짜)에=used before days and dates|Your book is *on* the desk.|ɒn
+0|0|with|prep ~와 함께=together with somebody^prep ~을 가지고=using something|Come *with* me.|wɪð
+0|0|this|det 이, 이것의=used for something near you^pron 이것=the thing that is near you|*This* chair is broken.|ðɪs
+0|0|be|v ~이다, ~에 있다=used to say who, what or where something is|I want to *be* a doctor.|biː
+0|0|as|conj ~하면서, ~ 때문에=while or because^prep ~로서=in the job or role of|She works *as* a nurse.|æz
+0|0|have|v 가지고 있다=to own or hold something^v 먹다, 마시다=to eat or drink|I *have* two brothers.|hæv
+0|0|at|prep (장소, 시각)에=used to say where or when|Let's meet *at* the station.|æt
+0|0|not|adv ~ 아니다, ~ 않다=used to make a word or sentence negative|I am *not* tired.|nɒt
+0|0|he|pron 그는, 그가=a man or boy already mentioned|*He* is my uncle.|hiː
+0|0|by|prep ~에 의해=used to show who or what does something^prep ~ 옆에=next to|This song was written *by* my friend.|baɪ
+0|0|but|conj 하지만, 그러나=used to add something different or surprising|It is small *but* very useful.|bʌt
+0|0|from|prep ~에서, ~부터=used to say where something starts|I am *from* Korea.|frɒm
+0|0|my|det 나의=belonging to the person speaking|This is *my* room.|maɪ
+0|0|we|pron 우리는, 우리가=the speaker and other people together|*We* are in the same class.|wiː
+0|0|an|det 하나의, 어떤(모음 소리 앞)=used instead of "a" before a vowel sound|She ate *an* apple.|ən
+0|0|so|adv 아주, 매우=to a great degree^conj 그래서=for this reason|I was hungry, *so* I made a sandwich.|səʊ
+0|0|they|pron 그들은, 그것들은=people or things already mentioned|*They* live next door.|ðeɪ
+0|0|me|pron 나를, 나에게=the person speaking, as the object of a verb|Can you help *me*?|miː
+0|0|if|conj 만약 ~라면=used to say that one thing depends on another|Call me *if* you need help.|ɪf
+0|0|can|v ~할 수 있다=to be able to^n 캔, 깡통=a metal container for food or drink|I *can* swim well.|kæn
+0|1|do|v 하다=to carry out an action|What do you *do* after school?|duː
+0|1|no|int 아니요=used to give a negative answer^det ~이 하나도 없는=not any|There is *no* milk in the fridge.|nəʊ
+0|1|their|det 그들의, 그것들의=belonging to people or things already mentioned|The children put on *their* coats.|ðeə
+0|1|her|pron 그녀를, 그녀에게=a woman or girl, as the object of a verb^det 그녀의=belonging to a woman or girl|I gave *her* a present.|hɜː
+0|4|would|v ~할 것이다, ~일 것이다=used to talk about something imagined|I *would* like a cup of tea.|wʊd
+0|4|she|pron 그녀는, 그녀가=a woman or girl already mentioned|*She* speaks three languages.|ʃiː
+0|6|them|pron 그들을, 그것들을=people or things, as the object of a verb|I like these shoes, so I will buy *them*.|ðem
+0|7|its|det 그것의=belonging to a thing or animal|The cat is washing *its* face.|ɪts
+0|8|him|pron 그를, 그에게=a man or boy, as the object of a verb|I met *him* yesterday.|hɪm
+0|14|could|v ~할 수 있었다=used as the past form of "can"^v ~해 주시겠어요=used to ask politely|She *could* read when she was four.|kʊd
+0|14|us|pron 우리를, 우리에게=the speaker and others, as the object of a verb|He told *us* a funny story.|ʌs
+0|14|these|det 이 ~들=used for people or things near you|*These* cookies are delicious.|ðiːz
+0|17|very|adv 매우, 아주=to a high degree|This soup is *very* hot.|ˈveri
+0|17|should|v ~해야 한다, ~하는 것이 좋다=used to say what is right or a good idea|You *should* see a doctor.|ʃʊd
+0|24|those|det 저 ~들=used for people or things not near you|Can you see *those* birds?|ðəʊz
+0|52|must|v 반드시 ~해야 한다=used to say that something is necessary^v ~임이 틀림없다=used to say that something is very likely|You *must* wear a seat belt.|mʌst
+0|71|a lot|adv 많이=to a great amount or very often|Thanks *a lot* for your help.|ə ˈlɒt
+0|102|yes|int 네, 예=used to give a positive answer|*Yes*, I would love to come.|jes
+0|105|American|adj 미국의=connected with the USA^n 미국인=a person from the USA|He has an *American* accent.|əˈmerɪkən
+0|124|oh|int 오, 아=used to show surprise or another feeling|*Oh*, I forgot my umbrella!|əʊ
+0|225|America|n 미국, 아메리카=the USA, or the lands of North and South America|My aunt lives in *America*.|əˈmerɪkə
+0|236|English|n 영어=the language of Britain, the USA and other countries^adj 영국의, 영어의=connected with England or its language|I study *English* every day.|ˈɪŋglɪʃ
+0|242|British|adj 영국의=connected with the United Kingdom|She has a *British* passport.|ˈbrɪtɪʃ
+0|283|England|n 잉글랜드=the largest country in the United Kingdom|London is the capital of *England*.|ˈɪŋglənd
+0|288|cannot|v ~할 수 없다=to be unable to|I *cannot* find my phone.|ˈkænɒt
+0|294|China|n 중국=a very large country in East Asia|She was born in *China*.|ˈtʃaɪnə
+0|299|French|adj 프랑스의=connected with France^n 프랑스어=the language of France|She speaks *French* at home.|frentʃ
+0|322|okay|adj 괜찮은=good enough or not ill^int 알았어, 좋아=used to agree|Are you *okay*?|ˌəʊˈkeɪ
+0|357|Chinese|adj 중국의=connected with China^n 중국어, 중국인=the language or people of China|We ate at a *Chinese* restaurant.|ˌtʃaɪˈniːz
+0|398|France|n 프랑스=a country in western Europe|Paris is in *France*.|frɑːns
+0|415|Christmas|n 크리스마스, 성탄절=the Christian holiday on 25 December|We give presents at *Christmas*.|ˈkrɪsməs
+0|433|Mrs|n ~ 부인, ~ 씨(결혼한 여자)=a title used before a married woman's family name|*Mrs* Kim teaches us history.|ˈmɪsɪz
+0|433|Japan|n 일본=an island country in East Asia|I visited *Japan* last summer.|dʒəˈpæn
+0|481|Japanese|adj 일본의=connected with Japan^n 일본어, 일본인=the language or people of Japan|He is learning *Japanese*.|ˌdʒæpəˈniːz
+0|581|Korea|n 한국=a country in East Asia|*Korea* has four seasons.|kəˈrɪə
+0|672|Korean|adj 한국의=connected with Korea^n 한국어, 한국인=the language or a person from Korea|Do you like *Korean* food?|kəˈrɪən
+0|990|goodnight|int 잘 자, 안녕히 주무세요=said when people go to bed or part at night|*Goodnight*, sleep well!|gʊdˈnaɪt
+1|5|might|v ~일지도 모른다=used to say that something is possible^n 힘, 세력=great strength or power|It *might* rain tomorrow.|maɪt
+1|55|Dr|n ~ 박사, ~ 의사 선생님=a title used before the name of a doctor|*Dr* Lee will see you now.|ˈdɒktə
+1|140|Australia|n 호주=a large country and continent in the south|Kangaroos live in *Australia*.|ɒˈstreɪlɪə
+1|150|India|n 인도=a large country in South Asia|*India* has a very large population.|ˈɪndɪə
+1|150|Europe|n 유럽=the continent between Asia and the Atlantic Ocean|They travelled around *Europe* by train.|ˈjʊərəp
+1|151|shall|v ~할까요?=used to make an offer or a suggestion|*Shall* we go home now?|ʃæl
+1|160|Russian|adj 러시아의=connected with Russia^n 러시아어, 러시아인=the language or a person from Russia|He reads *Russian* novels.|ˈrʌʃən
+1|185|Canada|n 캐나다=a large country in North America|It snows a lot in *Canada*.|ˈkænədə
+1|194|German|adj 독일의=connected with Germany^n 독일어, 독일인=the language or a person from Germany|My neighbour is *German*.|ˈdʒɜːmən
+1|211|Russia|n 러시아=a very large country in Europe and Asia|*Russia* has very cold winters.|ˈrʌʃə
+1|211|Australian|adj 호주의=connected with Australia^n 호주인=a person from Australia|She married an *Australian* man.|ɒˈstreɪlɪən
+1|214|Africa|n 아프리카=the continent south of Europe|Lions live in *Africa*.|ˈæfrɪkə
+1|221|Indian|adj 인도의=connected with India^n 인도인=a person from India|*Indian* food is often spicy.|ˈɪndɪən
+1|224|Germany|n 독일=a country in central Europe|These cars are made in *Germany*.|ˈdʒɜːməni
+1|332|Spanish|adj 스페인의=connected with Spain^n 스페인어=the language of Spain and much of Latin America|*Spanish* is spoken in many countries.|ˈspænɪʃ
+1|339|Britain|n 영국=the island of England, Scotland and Wales|He moved to *Britain* to study.|ˈbrɪtən
+1|359|Canadian|adj 캐나다의=connected with Canada^n 캐나다인=a person from Canada|My teacher is *Canadian*.|kəˈneɪdɪən
+1|364|Asian|adj 아시아의=connected with Asia^n 아시아인=a person from Asia|Rice is important in *Asian* cooking.|ˈeɪʒən
+1|380|Ms|n ~ 씨(여자)=a title used before a woman's family name|*Ms* Park is the new manager.|mɪz
+1|386|Italy|n 이탈리아=a country in southern Europe|Rome is the capital of *Italy*.|ˈɪtəli
+1|386|Italian|adj 이탈리아의=connected with Italy^n 이탈리아어, 이탈리아인=the language or a person from Italy|This is a real *Italian* pizza.|ɪˈtæljən
+1|393|Asia|n 아시아=the largest continent in the world|Korea is in East *Asia*.|ˈeɪʒə
+1|406|ah|int 아=used to show that you understand or are pleased|*Ah*, now I see what you mean.|ɑː
+1|426|Spain|n 스페인=a country in southwest Europe|We spent our holiday in *Spain*.|speɪn
+1|531|Olympics|n 올림픽=a big international sports event held every four years|She won a medal at the *Olympics*.|əˈlɪmpɪks
+1|568|dragon|n 용=an imaginary animal that can breathe fire|The knight fought the *dragon*.|ˈdrægən
+1|574|congratulations|int 축하해요=used to tell somebody you are happy about their success|*Congratulations* on your new job!|kənˌgrætʃʊˈleɪʃənz
+1|597|sixth|adj 여섯 번째의=coming after the fifth|My office is on the *sixth* floor.|sɪksθ
+1|674|seventh|adj 일곱 번째의=coming after the sixth|July is the *seventh* month.|sevnθ
+1|692|eighth|adj 여덟 번째의=coming after the seventh|She finished in *eighth* place.|eɪtθ
+1|701|metro|n 지하철=an underground train system in a city|We took the *metro* to the museum.|ˈmetrəʊ
+1|744|shark|n 상어=a large fish with very sharp teeth|A *shark* was seen near the beach.|ʃɑːk
+1|766|ninth|adj 아홉 번째의=coming after the eighth|He lives on the *ninth* floor.|naɪnθ
+1|846|tenth|adj 열 번째의=coming after the ninth^n 10분의 1=one of ten equal parts|Today is my *tenth* birthday.|tenθ
+1|873|bunny|n 토끼=a child's word for a rabbit|The little girl was holding a toy *bunny*.|ˈbʌni
+1|886|superhero|n 슈퍼히어로=a character in stories who has special powers|My son wants to be a *superhero*.|ˈsuːpəˌhɪərəʊ
+1|909|kindergarten|n 유치원=a school for very young children|My little brother goes to *kindergarten*.|ˈkɪndəˌgɑːtən
+1|938|oops|int 이런, 아이쿠=said when you make a small mistake|*Oops*, I dropped my spoon!|ʊps
+1|962|chalk|n 분필=a soft white stick for writing on a board|The teacher wrote on the board with *chalk*.|tʃɔːk
+1|962|lipstick|n 립스틱=colour that is put on the lips|She was wearing red *lipstick*.|ˈlɪpstɪk
+1|1027|mummy|n 엄마, 미라=a child's word for mother, or an old dead body wrapped in cloth|The *mummy* in the museum is 3,000 years old.|ˈmʌmi
+1|1057|noodle|n 국수, 면=a long thin piece of food made from flour|I had a bowl of *noodle* soup for lunch.|ˈnuːdəl
+2|18|sex|n 성별=the state of being male or female|The form asks for your name, age and *sex*.|seks
+2|45|European|adj 유럽의=connected with Europe^n 유럽인=a person from Europe|Many *European* cities have old buildings.|ˌjʊərəˈpiːən
+2|150|African|adj 아프리카의=connected with Africa^n 아프리카인=a person from Africa|He plays *African* drums.|ˈæfrɪkən
+2|260|Scotland|n 스코틀랜드=the northern part of Great Britain|Edinburgh is the capital of *Scotland*.|ˈskɒtlənd
+2|271|Ireland|n 아일랜드=an island country west of Great Britain|It is very green in *Ireland*.|ˈaɪələnd
+2|326|Scottish|adj 스코틀랜드의=connected with Scotland|I love the *Scottish* countryside.|ˈskɒtɪʃ
+2|400|Irish|adj 아일랜드의=connected with Ireland|She sang an old *Irish* song.|ˈaɪrɪʃ
+2|435|Greek|adj 그리스의=connected with Greece^n 그리스어, 그리스인=the language or a person from Greece|We read about *Greek* gods.|griːk
+2|541|Mexican|adj 멕시코의=connected with Mexico^n 멕시코인=a person from Mexico|Let's have *Mexican* food tonight.|ˈmeksɪkən
+2|617|breast|n 가슴, 유방=one of the two soft parts on the front of a woman's body^n (닭 등의) 가슴살=meat from the front of a bird|I cooked chicken *breast* for dinner.|brest
+2|675|triple|adj 세 배의, 셋으로 된=having three parts or three times as much^v 세 배가 되다=to become three times as big|Sales have *tripled* in two years.|ˈtrɪpəl
+2|700|clay|n 점토, 찰흙=a kind of sticky earth used for making pots|The children made animals out of *clay*.|kleɪ
+2|713|knight|n 기사=a soldier of high rank in the past who rode a horse|The *knight* wore heavy armour.|naɪt
+2|713|galaxy|n 은하=a very large group of stars and planets|Our *galaxy* is called the Milky Way.|ˈgæləksi
+2|835|wireless|adj 무선의=working without wires|I bought *wireless* headphones.|ˈwaɪələs
+2|933|dining|n 식사=the activity of eating a meal|The hotel offers fine *dining* with a sea view.|ˈdaɪnɪŋ
+2|952|closet|n 벽장, 옷장=a small room or space for keeping clothes|Hang your coat in the *closet*.|ˈklɒzɪt
+2|952|disc|n 원반, 디스크=a thin flat round object|The music was sold on a plastic *disc*.|dɪsk
+2|986|witch|n 마녀=a woman in stories who has magic powers|The *witch* turned the prince into a frog.|wɪtʃ
+2|1015|separately|adv 따로, 별도로=not together|They arrived *separately*.|ˈsepərətli
+2|1015|gently|adv 부드럽게, 살살=in a soft and careful way|She closed the door *gently*.|ˈdʒentli
+2|1015|chick|n 병아리=a baby bird, especially a baby chicken|The hen looked after her *chicks*.|tʃɪk
+2|1036|nicely|adv 멋지게, 잘=in a pleasant or good way|The room was *nicely* decorated.|ˈnaɪsli
+2|1064|spam|n 스팸 메일=unwanted messages sent to many people|My inbox is full of *spam*.|spæm
+2|1093|vampire|n 흡혈귀=an imaginary creature that drinks blood|I watched a film about a *vampire*.|ˈvæmpaɪə
+2|1149|skinny|adj 깡마른, 딱 붙는=very thin, or fitting close to the body|He was a *skinny* boy with long legs.|ˈskɪni
+2|1160|cart|n 수레, 카트=a vehicle or basket on wheels|She pushed the shopping *cart* to the car.|kɑːt
+2|1184|rapper|n 래퍼=a person who performs rap music|The *rapper* wrote all of his own songs.|ˈræpə
+2|1211|zombie|n 좀비=a dead body in stories that comes back to life|He dressed up as a *zombie* for the party.|ˈzɒmbi
+2|1234|lounge|n 휴게실, 라운지=a comfortable room for sitting and relaxing|We waited in the airport *lounge*.|laʊndʒ
+2|1244|paste|n 반죽, 풀=a soft wet mixture^v 붙이다=to stick something with glue, or to put copied text somewhere|Copy the text and *paste* it here.|peɪst
+2|1290|yearly|adj 매년의, 1년의=happening once every year|The company holds a *yearly* meeting.|ˈjɪəli
+2|1301|bully|n 괴롭히는 사람=a person who hurts or frightens weaker people^v 괴롭히다=to hurt or frighten a weaker person|Nobody should be *bullied* at school.|ˈbʊli
+2|1301|ninja|n 닌자=a Japanese fighter in the past who was trained to move secretly|He wore a black *ninja* costume.|ˈnɪndʒə
+2|1312|coupon|n 쿠폰, 할인권=a piece of paper that lets you pay less|I have a *coupon* for a free coffee.|ˈkuːpɒn
+2|1312|lime|n 라임=a small green sour fruit|Add some *lime* juice to the soup.|laɪm
+2|1320|cowboy|n 카우보이=a man who looks after cows in the western USA|The *cowboy* rode his horse into town.|ˈkaʊbɔɪ
+2|1320|gasoline|n 휘발유=the American word for the fuel used in cars|The price of *gasoline* went up again.|ˈgæsəliːn
+2|1338|mat|n 깔개, 매트=a small piece of thick material that covers a floor|Wipe your feet on the *mat*.|mæt
+2|1338|vanilla|n 바닐라=a substance used to give a sweet flavour to food|I would like *vanilla* ice cream, please.|vəˈnɪlə
+2|1376|homemade|adj 집에서 만든=made at home, not bought in a shop|She gave us *homemade* cookies.|ˌhəʊmˈmeɪd
+2|1376|pony|n 조랑말=a small horse|The girl learned to ride on a *pony*.|ˈpəʊni
+2|1388|twentieth|adj 스무 번째의=coming after the nineteenth|They are celebrating their *twentieth* anniversary.|ˈtwentiɪθ
+2|1388|glue|n 풀, 접착제=a sticky substance for joining things^v 붙이다=to stick things together|He fixed the cup with *glue*.|gluː
+2|1388|puppet|n 꼭두각시, 인형=a doll moved by strings or a hand inside it|The children made a *puppet* from an old sock.|ˈpʌpɪt
+2|1388|sting|v 쏘다, 따갑다=to hurt with a sharp point, or to feel a sharp pain|A bee *stung* me on the arm.|stɪŋ
+2|1419|tractor|n 트랙터=a strong farm vehicle|The farmer drove his *tractor* across the field.|ˈtræktə
+2|1446|dice|n 주사위=small cubes with dots used in games|Throw the *dice* and move your piece.|daɪs
+2|1446|syrup|n 시럽=a thick sweet liquid|Pour some *syrup* over the pancakes.|ˈsɪrəp
+2|1446|username|n 사용자 이름=the name you use to enter a website|Type your *username* and password.|ˈjuːzəneɪm
+2|1455|pyramid|n 피라미드=a shape or building with a square base and four sides that meet at a point|We saw a *pyramid* in Egypt.|ˈpɪrəmɪd
+2|1455|selfie|n 셀카=a photo that you take of yourself|They took a *selfie* in front of the tower.|ˈselfi
+2|1463|offline|adj 오프라인의=not connected to the internet^adv 오프라인으로=without being connected to the internet|You can read the book *offline*.|ɒˈflaɪn
+2|1478|hallway|n 복도=a passage inside a building|Leave your shoes in the *hallway*.|ˈhɔːlweɪ
+2|1478|jeep|n 지프차=a small strong car for rough ground|We crossed the desert in a *jeep*.|dʒiːp
+2|1488|bingo|n 빙고=a game in which you mark numbers on a card|My grandmother plays *bingo* on Mondays.|ˈbɪŋgəʊ
+2|1507|eldest|adj 나이가 가장 많은=oldest of the children in a family|Her *eldest* son is a teacher.|ˈeldɪst
+2|1507|squirrel|n 다람쥐=a small animal with a big tail that eats nuts|A *squirrel* ran up the tree.|ˈskwɪrəl
+2|1507|wallpaper|n 벽지, 배경 화면=paper that covers walls, or the picture on a computer screen|We chose yellow *wallpaper* for the bedroom.|ˈwɔːlˌpeɪpə
+2|1558|lizard|n 도마뱀=a small animal with four legs and a long tail|A *lizard* was lying on the warm rock.|ˈlɪzəd
+2|1558|soy|n 콩, 간장=a plant whose beans are used for food|Add some *soy* sauce to the rice.|sɔɪ
+2|1565|paperback|n 종이 표지 책=a book with a thin paper cover|I bought the *paperback* because it was cheaper.|ˈpeɪpəbæk
+2|1570|playlist|n 재생 목록=a list of songs to be played|I made a *playlist* for our trip.|ˈpleɪlɪst
+2|1570|slippery|adj 미끄러운=hard to hold or walk on because it is wet or smooth|Be careful, the floor is *slippery*.|ˈslɪpəri
+2|1608|cashier|n 계산원=a person who takes your money in a shop or bank|The *cashier* gave me my change.|kəˈʃɪə
+2|1608|rhino|n 코뿔소=a large heavy animal with one or two horns on its nose|We saw a *rhino* on safari.|ˈraɪnəʊ
+2|1614|ouch|int 아야=said when you feel sudden pain|*Ouch*, that hurts!|aʊtʃ
+2|1628|unicorn|n 유니콘=an imaginary horse with one horn on its head|My daughter loves *unicorn* toys.|ˈjuːnɪkɔːn
+2|1645|twelfth|adj 열두 번째의=coming after the eleventh|December is the *twelfth* month.|twelfθ
+2|1678|mermaid|n 인어=an imaginary sea creature that is half woman and half fish|The story is about a *mermaid* who wants to walk.|ˈmɜːmeɪd
+2|1768|mammal|n 포유류=an animal that feeds its babies with milk|A whale is a *mammal*, not a fish.|ˈmæməl
+3|42|sexual|adj 성적인, 성별의=connected with sex|The company has strict rules against *sexual* harassment.|ˈsekʃʊəl
+3|209|naked|adj 벌거벗은=not wearing any clothes|The baby was running around *naked*.|ˈneɪkɪd
+3|242|pope|n 교황=the head of the Roman Catholic Church|The *Pope* spoke to thousands of people.|pəʊp
+3|271|epic|n 서사시, 대작=a long poem or film about great events^adj 장대한=very long and full of action|It was an *epic* journey across the desert.|ˈepɪk
+3|337|cape|n 망토=a loose coat without sleeves^n 곶=a piece of land that goes out into the sea|The hero wore a red *cape*.|keɪp
+3|371|gulf|n 만=a large area of sea with land around most of it^n 큰 차이=a big difference|There is a wide *gulf* between rich and poor.|gʌlf
+3|397|virtually|adv 사실상, 거의=almost or very nearly|The street was *virtually* empty.|ˈvɜːtʃʊəli
+3|427|actively|adv 적극적으로=in a way that involves doing things|He is *actively* looking for a job.|ˈæktɪvli
+3|484|practically|adv 거의, 사실상=almost|The cinema was *practically* empty.|ˈpræktɪkəli
+3|497|vintage|adj 고전적인, 빈티지의=old but of good quality or style|She collects *vintage* dresses.|ˈvɪntɪdʒ
+3|535|infinite|adj 무한한=without any end or limit|The universe may be *infinite*.|ˈɪnfɪnət
+3|535|premiere|n 첫 상영, 초연=the first public showing of a film or play|The actors came to the film *premiere*.|ˈpremɪeə
+3|565|rod|n 막대=a long thin straight piece of wood or metal|He packed his fishing *rod* and left.|rɒd
+3|582|sexually|adv 성적으로=in a way connected with sex|The leaflet explains *sexually* transmitted diseases.|ˈsekʃʊəli
+3|624|locally|adv 현지에서, 이 지역에서=in the area where you are|All our vegetables are grown *locally*.|ˈləʊkəli
+3|624|overview|n 개요=a short general description|The first chapter gives an *overview* of the subject.|ˈəʊvəvjuː
+3|624|pathetic|adj 한심한, 불쌍한=weak and useless, or making you feel pity|That was a *pathetic* excuse.|pəˈθetɪk
+3|624|throne|n 왕좌, 왕위=the special chair or position of a king or queen|The king sat on his *throne*.|θrəʊn
+3|624|babe|n 아기, 자기=a young baby, or a friendly name for a partner|She held the sleeping *babe* in her arms.|beɪb
+3|624|ace|n 에이스, 1이 적힌 카드=a playing card with one sign on it, or a very skilled person^adj 아주 뛰어난=very good|He put the *ace* of hearts on the table.|eɪs
+3|644|technically|adv 엄밀히 말하면=according to the exact facts or rules|*Technically*, a tomato is a fruit.|ˈteknɪkli
+3|644|poorly|adv 형편없이, 나쁘게=in a way that is not good enough|The team played *poorly* today.|ˈpɔːli
+3|681|historically|adv 역사적으로=in a way connected with the past|*Historically*, the town depended on fishing.|hɪˈstɒrɪkli
+3|725|independently|adv 독립적으로, 스스로=without help or control from others|Students should learn to work *independently*.|ˌɪndɪˈpendəntli
+3|725|politically|adv 정치적으로=in a way connected with politics|The decision was *politically* risky.|pəˈlɪtɪkli
+3|725|compact|adj 작고 편리한, 꽉 찬=small and easy to carry or store|This *compact* camera fits in my pocket.|kəmˈpækt
+3|747|diesel|n 경유, 디젤=a type of heavy oil used as fuel|My father's truck runs on *diesel*.|ˈdiːzəl
+3|788|chapel|n 예배당=a small church or room for prayer|They got married in a small *chapel*.|ˈtʃæpəl
+3|788|ranch|n 목장=a large farm where cows or horses are kept|They keep two hundred horses on the *ranch*.|rɑːntʃ
+3|803|cannon|n 대포=a large old gun on wheels|The *cannon* was fired from the castle wall.|ˈkænən
+3|803|starter|n 전채 요리=a small dish eaten before the main course|I ordered soup as a *starter*.|ˈstɑːtə
+3|829|privately|adv 사적으로, 은밀히=without other people hearing or knowing|Could I speak to you *privately*?|ˈpraɪvɪtli
+3|829|liquor|n 독한 술=strong alcoholic drink|They do not sell *liquor* to anyone under 21.|ˈlɪkə
+3|849|jerk|v 홱 움직이다=to move with a sudden sharp movement^n 얼간이=a stupid or rude person|The bus *jerked* forward and I fell.|dʒɜːk
+3|849|vinyl|n 비닐, 레코드판=a strong plastic, or a record made from it|My father still listens to music on *vinyl*.|ˈvaɪnɪl
+3|867|cylinder|n 원기둥, 실린더=a long round shape like a tube|The gas is stored in a metal *cylinder*.|ˈsɪlɪndə
+3|867|perfection|n 완벽=the state of having no faults|The fish was cooked to *perfection*.|pəˈfekʃən
+3|867|resistant|adj 저항력이 있는, ~에 강한=not harmed or affected by something|This watch is water *resistant*.|rɪˈzɪstənt
+3|894|financially|adv 재정적으로=in a way connected with money|She is *financially* independent.|fɪˈnænʃəli
+3|894|cord|n 끈, 전선=thick string, or a wire for electricity|Pull the *cord* to open the curtain.|kɔːd
+3|894|mistaken|adj 잘못 알고 있는=wrong about something|If I am not *mistaken*, we have met before.|mɪˈsteɪkən
+3|894|ruby|n 루비=a dark red jewel|She has a ring with a *ruby* in it.|ˈruːbi
+3|915|randomly|adv 무작위로=without any plan or pattern|The winners were chosen *randomly*.|ˈrændəmli
+3|915|bachelor|n 미혼 남자, 학사=a man who has never married, or a person with a first university degree|He stayed a *bachelor* all his life.|ˈbætʃələ
+3|915|poker|n 포커=a card game played for money|They play *poker* every Friday night.|ˈpəʊkə
+3|915|scout|n 정찰병, 스카우트=a person sent ahead to get information|A *scout* went ahead to look for water.|skaʊt
+3|942|canyon|n 협곡=a deep valley with steep sides|A river runs through the *canyon*.|ˈkænjən
+3|942|polar|adj 극지방의=connected with the North or South Pole|*Polar* bears live in the Arctic.|ˈpəʊlə
+3|942|tab|n 탭, 계산서=a small piece that you pull or press, or a page in a computer window|Open the link in a new *tab*.|tæb
+3|995|automobile|n 자동차=a car|The *automobile* changed the way people live.|ˈɔːtəməʊbiːl
+3|995|cement|n 시멘트=a grey powder that becomes hard when mixed with water|The workers mixed sand and *cement*.|sɪˈment
+3|995|generator|n 발전기=a machine that makes electricity|The hospital has its own *generator*.|ˈdʒenəreɪtə
+3|995|prep|n 준비=the work of getting ready for something|The *prep* for this dish takes ten minutes.|prep
+3|995|vibe|n 분위기, 느낌=the feeling that a place or person gives you|I like the relaxed *vibe* of this cafe.|vaɪb
+3|1017|bundle|n 묶음, 꾸러미=a number of things tied together^v 묶다=to tie things together|He carried a *bundle* of old newspapers.|ˈbʌndəl
+3|1017|directory|n 안내 책자, 목록=a list of names, addresses or files|Look up the number in the phone *directory*.|dɪˈrektəri
+3|1017|overhead|adv 머리 위에=above your head^adj 머리 위의=above your head|A plane flew *overhead*.|ˌəʊvəˈhed
+3|1017|pistol|n 권총=a small gun held in one hand|The officer carried a *pistol*.|ˈpɪstəl
+3|1034|admin|n 행정 업무=the work of organizing an office or business|I spend an hour a day on *admin*.|ˈædmɪn
+3|1034|crane|n 기중기, 크레인=a tall machine for lifting heavy things^n 두루미=a large bird with long legs|A *crane* lifted the steel beams.|kreɪn
+3|1051|anthem|n 국가, 성가=a song of a country or group|Everyone stood up for the national *anthem*.|ˈænθəm
+3|1051|feminine|adj 여성스러운=having qualities thought to be typical of women|The dress has a *feminine* style.|ˈfemɪnɪn
+3|1051|meme|n 밈, 인터넷 유행 콘텐츠=a funny picture or idea that spreads quickly online|He sent me a *meme* about Monday mornings.|miːm
+3|1051|plaza|n 광장=an open public space in a town|There is a fountain in the middle of the *plaza*.|ˈplɑːzə
+3|1073|individually|adv 개별적으로=one at a time, not as a group|Each sweet is *individually* wrapped.|ˌɪndɪˈvɪdʒʊəli
+3|1073|chorus|n 후렴, 합창단=the part of a song that is repeated, or a large group of singers|Everybody joined in the *chorus*.|ˈkɔːrəs
+3|1073|horizontal|adj 수평의, 가로의=going from side to side, not up and down|Draw a *horizontal* line across the page.|ˌhɒrɪˈzɒntəl
+3|1073|shepherd|n 양치기=a person who looks after sheep|The *shepherd* led his sheep to the river.|ˈʃepəd
+3|1073|shuttle|n 정기 왕복 버스=a bus, train or plane that goes back and forth between two places|A *shuttle* bus runs to the airport every hour.|ˈʃʌtəl
+3|1073|striker|n 공격수, 파업 참가자=a player whose job is to score, or a worker on strike|The *striker* scored three goals.|ˈstraɪkə
+3|1100|sharply|adv 급격히=suddenly and by a large amount|House prices fell *sharply* last year.|ˈʃɑːpli
+3|1100|sincerely|adv 진심으로=in an honest way|I *sincerely* hope you get well soon.|sɪnˈsɪəli
+3|1100|fist|n 주먹=a hand with the fingers closed tightly|He hit the table with his *fist*.|fɪst
+3|1100|module|n 모듈, 과목 단위=one part of a course or machine|I am taking a *module* in statistics.|ˈmɒdjuːl
+3|1124|alley|n 골목=a narrow street between buildings|The cat ran down the *alley*.|ˈæli
+3|1124|billboard|n 옥외 광고판=a very large sign for advertisements|There is a huge *billboard* by the motorway.|ˈbɪlbɔːd
+3|1124|forgiveness|n 용서=the act of stopping being angry with somebody|He asked for her *forgiveness*.|fəˈgɪvnɪs
+3|1124|unstable|adj 불안정한=likely to change, fall or fail|Do not climb that ladder because it is *unstable*.|ʌnˈsteɪbəl
+3|1137|dough|n 반죽=a mixture of flour and water for making bread|Leave the *dough* in a warm place for an hour.|dəʊ
+3|1137|handbook|n 안내서=a book of instructions or advice|Read the student *handbook* before you start.|ˈhændbʊk
+3|1137|maid|n 가정부, 하녀=a woman whose job is cleaning in a house or hotel|The *maid* cleans our hotel room every morning.|meɪd
+3|1137|midfielder|n 미드필더=a football player in the middle part of the field|The *midfielder* passed the ball to the striker.|ˌmɪdˈfiːldə
+3|1137|pickup|n 소형 트럭, 태우러 감=a small open truck, or the act of collecting somebody|He put the boxes in the back of his *pickup*.|ˈpɪkʌp
+3|1137|stunt|n 스턴트, 묘기=a dangerous action done to entertain people|The actor did all of his own *stunts*.|stʌnt
+3|1150|feminism|n 페미니즘, 여성주의=the belief that women should have the same rights as men|She wrote a book about the history of *feminism*.|ˈfemɪnɪzəm
+3|1150|incomplete|adj 불완전한, 미완성의=not finished or missing a part|Your form is *incomplete*, so please fill in the rest.|ˌɪnkəmˈpliːt
+3|1150|spit|v 뱉다=to force liquid or food out of your mouth|It is rude to *spit* in the street.|spɪt
+3|1166|nationally|adv 전국적으로=in a whole country|The exam results were published *nationally*.|ˈnæʃənəli
+3|1166|gel|n 젤=a thick substance between liquid and solid|He puts *gel* in his hair.|dʒel
+3|1166|heroic|adj 영웅적인=very brave|The firefighters made a *heroic* effort to save them.|hɪˈrəʊɪk
+3|1176|humidity|n 습도=the amount of water in the air|The *humidity* makes the heat feel worse.|hjʊˈmɪdɪti
+3|1176|innocence|n 결백, 순수함=the fact of not being guilty, or a lack of experience|The new evidence proved his *innocence*.|ˈɪnəsəns
+3|1176|reset|v 재설정하다=to change something back to its starting state|I forgot my password, so I had to *reset* it.|ˌriːˈset
+3|1176|toddler|n 걸음마를 배우는 아기=a very young child who has just learned to walk|The *toddler* fell over but did not cry.|ˈtɒdələ
+3|1176|vodka|n 보드카=a strong clear alcoholic drink|*Vodka* is popular in Russia.|ˈvɒdkə
+3|1191|calcium|n 칼슘=a substance in milk that makes bones strong|Milk is a good source of *calcium*.|ˈkælsɪəm
+3|1204|cuisine|n 요리, 요리법=a style of cooking|I love Italian *cuisine*.|kwɪˈziːn
+3|1204|eclipse|n (해, 달의) 식=a time when the moon or the sun is hidden|We watched the *eclipse* through special glasses.|ɪˈklɪps
+3|1204|hawk|n 매=a large bird that catches small animals|A *hawk* was flying over the field.|hɔːk
+3|1223|atlas|n 지도책=a book of maps|Find the country in your *atlas*.|ˈætləs
+3|1223|combo|n 세트, 조합=a mixture of different things|I ordered a burger and fries *combo*.|ˈkɒmbəʊ
+3|1223|fatty|adj 기름진, 지방이 많은=containing a lot of fat|Try to avoid *fatty* foods.|ˈfæti
+3|1223|filthy|adj 아주 더러운=very dirty|Your boots are *filthy*, so take them off.|ˈfɪlθi
+3|1223|flush|v (변기) 물을 내리다, 얼굴이 빨개지다=to clean a toilet with water, or to become red in the face|Do not forget to *flush* the toilet.|flʌʃ
+3|1223|font|n 글꼴=a style and size of letters|Use a larger *font* for the title.|fɒnt
+3|1223|tutorial|n 개별 지도, 사용법 안내=a lesson for a small group, or a set of instructions|I watched an online *tutorial* about editing photos.|tjuːˈtɔːrɪəl
+3|1238|axe|n 도끼=a tool for cutting wood|He cut down the tree with an *axe*.|æks
+3|1238|gamble|v 도박하다=to risk money on a game or race^n 도박=an action that is a risk|He *gambled* away all his savings.|ˈgæmbəl
+3|1238|remake|n 리메이크 작품=a new version of an old film or song|The *remake* is not as good as the original.|ˈriːmeɪk
+3|1248|foam|n 거품=a mass of small bubbles|There was white *foam* on top of the coffee.|fəʊm
+3|1248|lightweight|adj 가벼운=weighing less than average|Take a *lightweight* jacket for the evening.|ˈlaɪtweɪt
+3|1248|prom|n 졸업 무도회=a formal dance at a high school|She bought a long dress for the *prom*.|prɒm
+3|1248|python|n 비단뱀=a very large snake|The *python* wrapped itself around a branch.|ˈpaɪθən
+3|1248|trout|n 송어=a river fish that people eat|We caught a *trout* in the river.|traʊt
+3|1248|visibility|n 눈에 보이는 정도, 시야=how far or clearly you can see|Fog reduced *visibility* to ten metres.|ˌvɪzɪˈbɪlɪti
+3|1257|antenna|n 안테나, 더듬이=a wire that receives signals, or a long thin part on an insect's head|The radio has a long *antenna*.|ænˈtenə
+3|1257|digit|n 숫자, 자릿수=any of the numbers from 0 to 9|My phone number has eleven *digits*.|ˈdɪdʒɪt
+3|1257|stereo|n 스테레오=a machine that plays music through two speakers|He turned up the *stereo* in his car.|ˈsterɪəʊ
+3|1257|velvet|n 벨벳=thick soft cloth|The seats are covered in red *velvet*.|ˈvelvɪt
+3|1280|foil|n 포일, 은박지=metal in very thin sheets for covering food|Wrap the fish in *foil* and bake it.|fɔɪl
+3|1280|pinch|v 꼬집다=to press skin between your finger and thumb^n 조금, 한 줌=a very small amount|Add a *pinch* of salt.|pɪntʃ
+3|1288|armour|n 갑옷=metal clothes that soldiers wore in the past|The museum has old swords and *armour*.|ˈɑːmə
+3|1288|screenshot|n 화면 캡처=a picture of what is on a screen|Send me a *screenshot* of the error.|ˈskriːnʃɒt
+3|1288|spacecraft|n 우주선=a vehicle that travels in space|The *spacecraft* landed on Mars.|ˈspeɪskrɑːft
+3|1288|splendid|adj 아주 멋진, 훌륭한=very beautiful or excellent|We had a *splendid* view of the lake.|ˈsplendɪd
+3|1305|compass|n 나침반=an instrument that shows north|We used a *compass* to find our way.|ˈkʌmpəs
+3|1305|jealousy|n 질투=the feeling of being unhappy because somebody has what you want|His *jealousy* ruined their friendship.|ˈdʒeləsi
+3|1305|rust|n 녹=the red-brown substance on old iron^v 녹슬다=to become covered with rust|The old bike is covered in *rust*.|rʌst
+3|1305|storyline|n 줄거리=the main story of a film or book|The film has a simple *storyline*.|ˈstɔːrɪlaɪn
+3|1323|arcade|n 오락실, 상점가=a place with game machines, or a covered row of shops|The boys spent an hour in the game *arcade*.|ɑːˈkeɪd
+3|1323|greed|n 욕심, 탐욕=a strong wish for more than you need|The war was caused by *greed*.|griːd
+3|1323|hose|n 호스=a long tube for carrying water|He washed the car with a *hose*.|həʊz
+3|1323|magnet|n 자석=a piece of metal that attracts iron|There is a *magnet* on the fridge door.|ˈmægnɪt
+3|1323|troll|n 트롤, 악성 댓글 다는 사람=an ugly giant in stories, or a person who posts rude messages online|Do not reply to a *troll* on the internet.|trɒl
+3|1323|unpaid|adj 무급의, 미납의=not paid|She did *unpaid* work for a charity.|ʌnˈpeɪd
+3|1323|vest|n 조끼, 속옷 상의=a piece of clothing without sleeves|He wore a safety *vest* on the building site.|vest
+3|1340|grease|n 기름, 윤활유=thick oil or animal fat|His hands were covered in *grease*.|griːs
+3|1340|unfinished|adj 끝나지 않은=not complete|He left behind an *unfinished* novel.|ʌnˈfɪnɪʃt
+3|1359|masculine|adj 남성적인=having qualities thought to be typical of men|He has a deep, *masculine* voice.|ˈmæskjʊlɪn
+3|1359|cork|n 코르크 마개=the soft material used to close a wine bottle|He pulled the *cork* out of the bottle.|kɔːk
+3|1359|lump|n 덩어리, 혹=a piece of something with no special shape|He put a *lump* of sugar in his coffee.|lʌmp
+3|1359|respectful|adj 존중하는, 공손한=showing respect|Please be *respectful* of other people's opinions.|rɪˈspektfʊl
+3|1359|template|n 서식, 견본=a model that you copy to make new documents|Use this *template* to write your letter.|ˈtempleɪt
+3|1371|beware|v 조심하다=to be careful because something is dangerous|*Beware* of the dog!|bɪˈweə
+3|1371|cinnamon|n 계피=a brown spice used in cakes and drinks|Sprinkle some *cinnamon* on the apple pie.|ˈsɪnəmən
+3|1371|crust|n (빵, 파이) 껍질, 지각=the hard outer part of bread or of the earth|She cut the *crust* off the bread.|krʌst
+3|1371|peek|v 살짝 엿보다=to look at something quickly and secretly|She *peeked* through the curtains.|piːk
+3|1371|rot|v 썩다=to become bad and soft because of bacteria|The fallen apples began to *rot*.|rɒt
+3|1371|songwriter|n 작곡가, 작사가=a person who writes songs|She is a singer and *songwriter*.|ˈsɒŋˌraɪtə
+3|1371|technician|n 기술자=a person whose job is to look after equipment|A *technician* came to repair the internet connection.|tekˈnɪʃən
+3|1389|beverage|n 음료=any drink except water|Hot *beverages* are served all day.|ˈbevərɪdʒ
+3|1389|inconvenience|n 불편=trouble or difficulty|We are sorry for the *inconvenience*.|ˌɪnkənˈviːnɪəns
+3|1389|moist|adj 촉촉한=slightly wet in a pleasant way|The cake was soft and *moist*.|mɔɪst
+3|1389|scoop|n 국자, 한 숟갈=a tool like a big spoon, or the amount it holds|I would like one *scoop* of ice cream.|skuːp
+3|1389|scrub|v 문질러 씻다=to rub something hard to clean it|He *scrubbed* the kitchen floor.|skrʌb
+3|1389|shin|n 정강이=the front part of the leg below the knee|I hit my *shin* on the table.|ʃɪn
+3|1389|sophomore|n 2학년생=a student in the second year of high school or college in the USA|My cousin is a *sophomore* in college.|ˈsɒfəmɔː
+3|1413|hacker|n 해커=a person who gets into computer systems without permission|A *hacker* stole thousands of passwords.|ˈhækə
+3|1430|downhill|adv 내리막으로=towards the bottom of a hill|It is easy to run *downhill*.|ˌdaʊnˈhɪl
+3|1463|handmade|adj 수제의=made by hand, not by machine|These shoes are *handmade* in Italy.|ˌhændˈmeɪd
+3|1463|neon|n 네온=a gas used in bright signs|The street was full of *neon* signs.|ˈniːɒn
+3|1463|nun|n 수녀=a woman who lives in a religious community|The *nun* taught at the village school.|nʌn
+3|1463|pest|n 해충, 골칫거리=an insect or animal that damages crops|Farmers use sprays to control *pests*.|pest
+3|1463|pillar|n 기둥=a tall strong post that holds up a roof|The roof is supported by stone *pillars*.|ˈpɪlə
+3|1463|unused|adj 사용하지 않은=not used|There is a lot of *unused* space in the office.|ʌnˈjuːzd
+3|1463|wig|n 가발=a covering of false hair|The actor wore a red *wig*.|wɪg
+3|1478|attic|n 다락방=a room under the roof of a house|We keep old toys in the *attic*.|ˈætɪk
+3|1478|gigantic|adj 거대한=extremely large|A *gigantic* wave hit the ship.|dʒaɪˈgæntɪk
+3|1478|halftime|n 중간 휴식 시간=the short break in the middle of a match|The score was one to one at *halftime*.|ˌhɑːfˈtaɪm
+3|1478|whisky|n 위스키=a strong alcoholic drink made from grain|He ordered a glass of *whisky*.|ˈwɪski
+3|1493|mascot|n 마스코트=an animal or character that represents a team|A tiger is the *mascot* of our team.|ˈmæskɒt
+3|1504|onwards|adv ~부터 계속, 앞으로=continuing from a particular time or place|The museum is open from ten o'clock *onwards*.|ˈɒnwədz
+3|1504|disgust|n 혐오감, 역겨움=a strong feeling of dislike^v 역겹게 하다=to give somebody a strong feeling of dislike|She looked at the dirty kitchen in *disgust*.|dɪsˈgʌst
+3|1504|freeway|n 고속도로=a wide fast road in the USA|There was a lot of traffic on the *freeway*.|ˈfriːweɪ
+3|1504|geek|n 괴짜, ~광=a person who knows a lot about one subject|My brother is a computer *geek*.|giːk
+3|1504|internship|n 인턴십=a time when a student works to get experience|She did an *internship* at a bank.|ˈɪntɜːnʃɪp
+3|1504|lantern|n 등, 랜턴=a light in a case that you can carry|He lit the *lantern* and went outside.|ˈlæntən
+3|1504|motel|n 모텔=a hotel for people travelling by car|We spent the night in a cheap *motel*.|məʊˈtel
+3|1519|backstage|adv 무대 뒤에서=in the area behind the stage|We met the singer *backstage*.|ˌbækˈsteɪdʒ
+3|1519|allergy|n 알레르기=a condition that makes you ill when you eat or touch something|She has a peanut *allergy*.|ˈælədʒi
+3|1519|adulthood|n 성인기=the time when a person is an adult|The disease usually appears in *adulthood*.|ˈædʌlthʊd
+3|1519|attendant|n 안내원, 종업원=a person who helps customers in a public place|The flight *attendant* brought us some water.|əˈtendənt
+3|1519|emerald|n 에메랄드=a bright green jewel|The queen wore an *emerald* necklace.|ˈemərəld
+3|1519|meadow|n 초원, 목초지=a field with grass and wild flowers|Cows were eating grass in the *meadow*.|ˈmedəʊ
+3|1519|poke|v 쿡 찌르다=to push something with your finger|She *poked* me in the arm.|pəʊk
+3|1532|claw|n 발톱, 집게발=a sharp curved nail on an animal's foot|The cat hurt me with its *claws*.|klɔː
+3|1532|fluffy|adj 솜털 같은, 푹신한=light and soft|The kitten has *fluffy* white fur.|ˈflʌfi
+3|1532|nanny|n 유모=a person whose job is to look after children at home|The *nanny* took the children to the park.|ˈnæni
+3|1532|outgoing|adj 외향적인, 떠나는=friendly and liking to meet people|My sister is very *outgoing*.|ˈaʊtgəʊɪŋ
+3|1532|poppy|n 양귀비꽃=a red flower|The field was full of *poppies*.|ˈpɒpi
+3|1532|typhoon|n 태풍=a violent storm with strong winds in Asia|The *typhoon* destroyed many houses.|taɪˈfuːn
+3|1548|flyer|n 전단지=a sheet of paper that advertises something|Someone put a *flyer* under my door.|ˈflaɪə
+3|1548|blackout|n 정전=a time when the electricity stops|The storm caused a *blackout*.|ˈblækaʊt
+3|1548|cheesy|adj 치즈 맛의, 유치한=tasting of cheese, or cheap and silly|I love this *cheesy* pasta.|ˈtʃiːzi
+3|1548|drip|v (물이) 뚝뚝 떨어지다=to fall in small drops|Water was *dripping* from the tap.|drɪp
+3|1548|patty|n (다진 고기) 패티=a flat round piece of cooked meat|The burger has two beef *patties*.|ˈpæti
+3|1548|staircase|n 계단=a set of stairs inside a building|A wide *staircase* leads to the second floor.|ˈsteəkeɪs
+3|1548|swipe|v (화면을) 밀다, (카드를) 긋다=to move your finger across a screen, or pass a card through a machine|*Swipe* left to see the next photo.|swaɪp
+3|1559|brightness|n 밝기=how bright something is|You can change the *brightness* of the screen.|ˈbraɪtnɪs
+3|1559|cigar|n 시가, 여송연=a thick roll of dried leaves that people smoke|He was smoking a *cigar* in the garden.|sɪˈgɑː
+3|1559|hassle|n 귀찮은 일=something that causes trouble and takes time|Driving in the city is a real *hassle*.|ˈhæsəl
+3|1559|wellness|n 건강(함)=the state of being healthy|The hotel has a *wellness* centre with a pool.|ˈwelnəs
+3|1590|oneself|pron 자기 자신, 스스로=used when "one" is both the subject and the object|It is important to believe in *oneself*.|ˌwʌnˈself
+3|1613|sideways|adv 옆으로=to or from one side|He turned *sideways* to let me pass.|ˈsaɪdweɪz
+3|1613|vineyard|n 포도밭=a field where grapes are grown for wine|We visited a *vineyard* in France.|ˈvɪnjəd
+3|1725|respectfully|adv 공손하게=in a way that shows respect|She listened *respectfully* to the speaker.|rɪˈspektfʊli
+3|1725|voucher|n 상품권, 할인권=a piece of paper that can be used instead of money|She gave me a gift *voucher* for my birthday.|ˈvaʊtʃə
+3|1748|finalist|n 결승 진출자=a person who takes part in the last stage of a competition|She was a *finalist* in the singing contest.|ˈfaɪnəlɪst
+3|1755|dusk|n 해 질 녘=the time when it is almost dark in the evening|The street lights come on at *dusk*.|dʌsk
+3|1755|bead|n 구슬=a small ball with a hole for making jewellery|The necklace is made of glass *beads*.|biːd
+3|1828|uphill|adv 오르막으로=towards the top of a hill|We cycled *uphill* for an hour.|ˌʌpˈhɪl
+3|2070|enrolment|n 등록, 입학=the act of joining a school or course|*Enrolment* for the course starts on Monday.|ɪnˈrəʊlmənt
+3|2451|footstep|n 발소리, 발자국=the sound or mark of a foot when walking|I heard a *footstep* behind me.|ˈfʊtstep
+4|6|duke|n 공작=a man of the highest rank below a prince|The *duke* owns a large castle.|djuːk
+4|6|lieutenant|n 중위, 소위=an officer of lower rank in the army or navy|The young *lieutenant* led the patrol.|lefˈtenənt
+4|7|colonel|n 대령=an officer of high rank in the army|The *colonel* was in charge of the base.|ˈkɜːnəl
+4|8|virgin|adj 원시의, 손대지 않은=still in its original natural state|They want to protect the *virgin* forest.|ˈvɜːdʒɪn
+4|16|federation|n 연맹, 연방=a group of states or organizations that have joined together|The sports *federation* changed its rules.|ˌfedəˈreɪʃən
+4|16|treasury|n 재무부, 국고=the government department that controls money|The *Treasury* published its new budget plan.|ˈtreʒəri
+4|21|arc|n 호, 둥근 선=part of a circle or a curved line|The ball flew through the air in an *arc*.|ɑːk
+4|22|marijuana|n 대마초=a drug made from a plant that some people smoke|*Marijuana* is illegal in many countries.|ˌmærɪhˈwɑːnə
+4|23|census|n 인구 조사=an official count of the people in a country|A *census* takes place every ten years.|ˈsensəs
+4|26|metropolitan|adj 대도시의=connected with a large city|Many people live in the *metropolitan* area.|ˌmetrəˈpɒlɪtən
+4|26|gospel|n 복음서, 복음=one of the books of the Bible about the life of Jesus|The priest read from the *Gospel* of Luke.|ˈgɒspəl
+4|29|aviation|n 항공=the flying and making of aircraft|He has worked in *aviation* for twenty years.|ˌeɪvɪˈeɪʃən
+4|31|liability|n 법적 책임, 부채=legal responsibility for something, or money that is owed|The company accepted *liability* for the accident.|ˌlaɪəˈbɪlɪti
+4|32|par|n 동등한 수준=the same level as something else|Her work is on *par* with that of a professional.|pɑː
+4|33|inventory|n 재고 목록, 물품 목록=a list of all the things in a place|The shop makes an *inventory* every month.|ˈɪnvəntəri
+4|36|valve|n 밸브=a part that opens and closes to control the flow of liquid or gas|Turn the *valve* to stop the water.|vælv
+4|36|iconic|adj 상징적인=very famous and seen as a symbol|The Eiffel Tower is an *iconic* building.|aɪˈkɒnɪk
+4|36|rookie|n 신인, 초보자=a person who has just started a job or sport|The *rookie* scored twice in his first game.|ˈrʊki
+4|36|delta|n 삼각주=flat land where a river divides before the sea|Rice is grown in the river *delta*.|ˈdeltə
+4|38|molecular|adj 분자의=connected with molecules|She is studying *molecular* biology.|məˈlekjʊlə
+4|38|sergeant|n 하사, 경사=an officer of middle rank in the army or police|The *sergeant* shouted an order.|ˈsɑːdʒənt
+4|39|monetary|adj 통화의, 금전의=connected with money|The bank changed its *monetary* policy.|ˈmʌnɪtəri
+4|39|derby|n 더비, 지역 라이벌전=a sports match between two teams from the same area|Thousands of fans watched the local *derby*.|ˈdɑːbi
+4|41|roster|n 명단, 근무표=a list of people's names and their duties|Check the *roster* to see when you work.|ˈrɒstə
+4|41|micro|adj 아주 작은=very small|The problem has to be studied at the *micro* level.|ˈmaɪkrəʊ
+4|46|martial|adj 싸움의, 전쟁의=connected with fighting or war|Taekwondo is a Korean *martial* art.|ˈmɑːʃəl
+4|46|streak|n 연속, 줄무늬=a series of wins or losses, or a long thin mark|The team is on a winning *streak*.|striːk
+4|48|majesty|n 장엄함, 폐하=the quality of being grand, or a title for a king or queen|We admired the *majesty* of the mountains.|ˈmædʒɪsti
+4|48|median|n 중앙값=the middle number in an ordered set of numbers|The *median* of 2, 5 and 9 is 5.|ˈmiːdɪən
+4|48|savage|adj 잔인한, 맹렬한=very violent or cruel|The soldiers faced a *savage* attack.|ˈsævɪdʒ
+4|48|static|adj 정적인, 변하지 않는=not moving or changing|House prices have been *static* this year.|ˈstætɪk
+4|49|finale|n 마지막 부분, 대단원=the last part of a show or piece of music|The fireworks were a perfect *finale*.|fɪˈnɑːleɪ
+4|49|thermal|adj 열의, 보온의=connected with heat, or keeping you warm|She wore *thermal* gloves in the snow.|ˈθɜːməl
+4|50|dimensional|adj 차원의=having a particular number of dimensions|We watched a three *dimensional* film.|daɪˈmenʃənəl
+4|50|hype|n 과대광고=too much advertising and excited talk about something|The film did not live up to the *hype*.|haɪp
+4|53|continental|adj 대륙의=connected with a continent|The hotel serves a *continental* breakfast.|ˌkɒntɪˈnentəl
+4|53|gauge|n 계기, 측정기=an instrument for measuring something^v 판단하다, 측정하다=to judge or measure something|The fuel *gauge* shows that the tank is empty.|geɪdʒ
+4|53|pending|adj 미결의, 곧 있을=waiting to be decided or finished|The case is still *pending* in court.|ˈpendɪŋ
+4|53|platinum|n 백금=a very valuable silver metal|She wore a ring made of *platinum*.|ˈplætɪnəm
+4|53|voltage|n 전압=the force of electricity measured in volts|Check the *voltage* before you plug it in.|ˈvəʊltɪdʒ
+4|59|upside|n 좋은 면=the good side of a bad situation|The *upside* is that we can stay longer.|ˈʌpsaɪd
+4|59|void|n 빈 공간, 공허=an empty space or feeling^adj 무효의=having no legal value|His death left a *void* in our lives.|vɔɪd
+4|62|admiral|n 해군 제독=an officer of very high rank in the navy|The *admiral* commanded forty ships.|ˈædmərəl
+4|62|escort|n 호위, 호위자=a person or group that travels with somebody to protect them^v 호위하다=to go with somebody to protect or guide them|Police cars *escorted* the president.|명사 ˈeskɔːt, 동사 ɪˈskɔːt
+4|62|portal|n 포털 사이트, 입구=a website that leads to other pages, or a large entrance|Students can see their grades on the school *portal*.|ˈpɔːtəl
+4|62|silicon|n 규소, 실리콘=a chemical element used in computer chips|Computer chips are made from *silicon*.|ˈsɪlɪkən
+4|63|quarterly|adj 분기별의=happening once every three months|The *quarterly* report comes out in April.|ˈkwɔːtəli
+4|63|freight|n 화물=goods carried by ship, train, lorry or plane|The train carries both passengers and *freight*.|freɪt
+4|66|cocaine|n 코카인=a strong illegal drug in the form of white powder|He was arrested for selling *cocaine*.|kəʊˈkeɪn
+4|66|cyber|adj 사이버의=connected with computers and the internet|The bank was hit by a *cyber* attack.|ˈsaɪbə
+4|66|defendant|n 피고=the person in court who is accused of a crime|The *defendant* said he was not guilty.|dɪˈfendənt
+4|66|township|n 읍, 타운십=a small town or area with its own government|He grew up in a poor *township*.|ˈtaʊnʃɪp
+4|70|amber|n 호박(보석), 황색=a hard yellow-brown substance used for jewellery|The traffic light changed to *amber*.|ˈæmbə
+4|70|autism|n 자폐증=a condition that affects how a person communicates|The school helps children with *autism*.|ˈɔːtɪzəm
+4|70|wholesale|adj 도매의=connected with selling goods in large amounts to shops|We buy our coffee at *wholesale* prices.|ˈhəʊlseɪl
+4|75|explicitly|adv 명시적으로, 분명하게=in a clear and direct way|The rules *explicitly* forbid smoking.|ɪkˈsplɪsɪtli
+4|75|clearance|n 허가, 정리=official permission, or the removal of unwanted things|The plane was given *clearance* to land.|ˈklɪərəns
+4|75|deceased|adj 사망한=no longer alive|The house belonged to his *deceased* uncle.|dɪˈsiːst
+4|75|spike|n 못, 급증=a thin sharp point, or a sudden large increase|There was a *spike* in food prices.|spaɪk
+4|78|binary|adj 2진법의=using only the numbers 0 and 1|Computers use *binary* code.|ˈbaɪnəri
+4|78|depot|n 창고, 차고=a place where goods or buses are kept|The buses go back to the *depot* at night.|ˈdepəʊ
+4|78|sovereign|n 군주=a king or queen^adj 자주적인, 주권이 있는=independent and able to rule itself|Each *sovereign* state makes its own laws.|ˈsɒvrɪn
+4|80|anatomy|n 해부학, 신체 구조=the study of the structure of bodies|Medical students learn human *anatomy*.|əˈnætəmi
+4|80|optimal|adj 최적의=the best possible|What is the *optimal* temperature for growing tomatoes?|ˈɒptɪməl
+4|84|dodge|v 재빨리 피하다=to move quickly to avoid something|He *dodged* the ball just in time.|dɒdʒ
+4|84|elimination|n 제거, 탈락=the act of removing something completely|Their *elimination* from the cup was a shock.|ɪˌlɪmɪˈneɪʃən
+4|84|sanctuary|n 보호 구역, 피난처=a safe place for animals or people|The island is a bird *sanctuary*.|ˈsæŋktʃʊəri
+4|84|siege|n 포위=a situation in which an army surrounds a place|The *siege* of the city lasted two years.|siːdʒ
+4|86|heroin|n 헤로인=a very strong illegal drug|*Heroin* is highly addictive.|ˈherəʊɪn
+4|86|manuscript|n 원고, 필사본=a copy of a book before it is printed, or an old handwritten book|She sent her *manuscript* to a publisher.|ˈmænjʊskrɪpt
+4|86|velocity|n 속도=the speed of something in a particular direction|The *velocity* of the wind was measured every hour.|vɪˈlɒsɪti
+4|87|aerial|adj 공중의=from or in the air|The book has *aerial* photographs of the coast.|ˈeərɪəl
+4|87|ammunition|n 탄약=bullets and other things fired from guns|The soldiers were running out of *ammunition*.|ˌæmjʊˈnɪʃən
+4|87|charitable|adj 자선의=giving help or money to people who need it|She supports many *charitable* organizations.|ˈtʃærɪtəbəl
+4|87|fury|n 격분=extreme anger|She was shaking with *fury*.|ˈfjʊəri
+4|87|lone|adj 혼자인, 단 하나의=without any others|A *lone* tree stood on the hill.|ləʊn
+4|87|recreational|adj 여가의, 오락의=connected with activities people do for fun|The park has many *recreational* facilities.|ˌrekrɪˈeɪʃənəl
+4|87|territorial|adj 영토의=connected with land that a country owns|The two countries have a *territorial* dispute.|ˌterɪˈtɔːrɪəl
+4|87|transgender|adj 트랜스젠더의=having a gender that is different from the sex recorded at birth|The law protects *transgender* people at work.|trænzˈdʒendə
+4|91|inevitably|adv 필연적으로, 어쩔 수 없이=in a way that cannot be avoided|Prices will *inevitably* rise.|ɪˈnevɪtəbli
+4|91|advocacy|n 옹호, 지지 활동=public support for an idea or group|She is known for her *advocacy* of human rights.|ˈædvəkəsi
+4|91|blunt|adj 무딘, 직설적인=not sharp, or very direct in what you say|The knife is too *blunt* to cut bread.|blʌnt
+4|91|confidential|adj 기밀의, 비밀의=meant to be kept secret|Your medical records are *confidential*.|ˌkɒnfɪˈdenʃəl
+4|91|ditch|n 배수로, 도랑=a long narrow hole at the side of a road or field^v 버리다=to get rid of something|The car ended up in a *ditch*.|dɪtʃ
+4|91|dome|n 돔, 둥근 지붕=a round roof like half a ball|The cathedral has a large *dome*.|dəʊm
+4|91|esteem|n 존경, 존중=great respect for somebody|She is held in high *esteem* by her colleagues.|ɪˈstiːm
+4|91|mortality|n 사망률, 죽을 운명=the number of deaths, or the fact that everyone dies|Child *mortality* has fallen in recent years.|mɔːˈtælɪti
+4|91|petroleum|n 석유=oil found under the ground|Many products are made from *petroleum*.|pɪˈtrəʊlɪəm
+4|91|progression|n 진행, 진전=the process of developing over time|The drug slows the *progression* of the disease.|prəˈgreʃən
+4|91|reservoir|n 저수지=a lake where water is stored for a town|The *reservoir* is almost empty after the dry summer.|ˈrezəvwɑː
+4|91|shaft|n 수직 통로, 자루=a long narrow hole, or the long part of a tool|The lift *shaft* is being repaired.|ʃɑːft
+4|91|vault|n 금고실, 둥근 천장=a strong room for keeping valuable things|The gold is kept in a bank *vault*.|vɔːlt
+4|93|broker|n 중개인=a person who buys and sells things for others|She called her *broker* to sell the shares.|ˈbrəʊkə
+4|93|cellular|adj 세포의, 휴대 전화의=connected with cells, or with mobile phones|The virus causes *cellular* damage.|ˈseljʊlə
+4|93|heir|n 상속인, 후계자=a person who will receive money or a title when someone dies|The prince is the *heir* to the throne.|eə
+4|97|abbey|n 대수도원=a large church where monks or nuns live or lived|We visited the ruins of an old *abbey*.|ˈæbi
+4|97|geometry|n 기하학=the part of maths about lines, angles and shapes|We learned about triangles in *geometry*.|dʒɪˈɒmɪtri
+4|97|haul|v 끌다, 나르다=to pull or carry something heavy with effort|They *hauled* the boat onto the beach.|hɔːl
+4|97|socialism|n 사회주의=a system in which the state controls industry to make society more equal|The book explains the history of *socialism*.|ˈsəʊʃəlɪzəm
+4|106|underway|adj 진행 중인=already started and happening now|Preparations for the festival are *underway*.|ˌʌndəˈweɪ
+4|106|abusive|adj 모욕적인, 학대하는=using violence or rude words|He received *abusive* messages online.|əˈbjuːsɪv
+4|106|marsh|n 습지=low land that is always soft and wet|Many birds live in the *marsh*.|mɑːʃ
+4|106|maturity|n 성숙=the state of being fully grown or sensible|She shows great *maturity* for her age.|məˈtʃʊərɪti
+4|106|promotional|adj 홍보의=used to advertise something|They made a *promotional* video for the festival.|prəˈməʊʃənəl
+4|106|renaissance|n 르네상스, 부흥=the period of great interest in art in Europe from the 14th to the 16th century|Leonardo da Vinci lived during the *Renaissance*.|rɪˈneɪsəns
+4|106|saga|n 대하소설, 긴 이야기=a long story about many events|The film is a family *saga*.|ˈsɑːgə
+4|106|sodium|n 나트륨=a chemical element found in salt|Too much *sodium* is bad for your health.|ˈsəʊdɪəm
+4|115|fellowship|n 장학금, 동료애=money for studying after a degree, or a feeling of friendship|She was given a research *fellowship*.|ˈfeləʊʃɪp
+4|115|fringe|n 가장자리, 앞머리=the outer edge of something, or hair cut across the forehead|They live on the *fringe* of the city.|frɪndʒ
+4|115|granite|n 화강암=a very hard grey rock used in building|The steps are made of *granite*.|ˈgrænɪt
+4|115|logistics|n 물류, 실행 계획=the work of planning and moving things|The *logistics* of the event were very difficult.|ləˈdʒɪstɪks
+4|115|mistress|n 여주인, 내연녀=a woman who is in control, or a married man's secret lover|The *mistress* of the house gave the orders.|ˈmɪstrɪs
+4|115|radius|n 반지름, 반경=the distance from the centre of a circle to its edge|There are three schools within a *radius* of two kilometres.|ˈreɪdɪəs
+4|115|rig|n 굴착 장치=a large structure for getting oil from the ground^v 조작하다=to control something dishonestly|He works on an oil *rig* in the North Sea.|rɪg
+4|115|thrust|v 세게 밀다=to push something suddenly and hard^n 추진력, 요점=a strong push, or the main point|She *thrust* the letter into my hand.|θrʌst
+4|115|trilogy|n 3부작=a set of three books or films|I have read the whole *trilogy*.|ˈtrɪlədʒi
+4|124|arbitrary|adj 임의의, 제멋대로인=not based on any reason or plan|The choice of players seemed completely *arbitrary*.|ˈɑːbɪtrəri
+4|124|bait|n 미끼=food used to catch fish or animals|He put some *bait* on the hook.|beɪt
+4|124|censorship|n 검열=the control of what people can read, watch or say|Writers protested against *censorship*.|ˈsensəʃɪp
+4|124|compilation|n 모음집=a set of songs, stories or writings put together|The album is a *compilation* of old love songs.|ˌkɒmpɪˈleɪʃən
+4|124|spinal|adj 척추의=connected with the bones in your back|He had a *spinal* injury after the accident.|ˈspaɪnəl
+4|124|therapeutic|adj 치료의, 마음을 편하게 하는=helping to treat an illness or make you feel better|Gardening can be very *therapeutic*.|ˌθerəˈpjuːtɪk
+4|129|promptly|adv 즉시, 신속히=without delay|She replied *promptly* to my email.|ˈprɒmptli
+4|129|swamp|n 늪=very wet land with plants growing in it|Crocodiles live in the *swamp*.|swɒmp
+4|129|marina|n 정박지=a small harbour for pleasure boats|Their boat is kept at the *marina*.|məˈriːnə
+4|129|renewal|n 갱신, 재개=the act of making something continue for longer|My passport is due for *renewal*.|rɪˈnjuːəl
+4|129|sperm|n 정자=a male cell that can join with an egg to make a baby|A *sperm* is much smaller than an egg.|spɜːm
+4|129|urine|n 소변=the yellow liquid waste that comes out of the body|The doctor asked for a *urine* sample.|ˈjʊərɪn
+4|136|nationalism|n 민족주의=a strong love of your own country or the wish for independence|*Nationalism* grew quickly after the war.|ˈnæʃənəlɪzəm
+4|136|diagnostic|adj 진단의=used to find out what is wrong|The doctor ordered some *diagnostic* tests.|ˌdaɪəgˈnɒstɪk
+4|136|inland|adj 내륙의=not near the sea^adv 내륙으로=away from the sea|The storm moved *inland* overnight.|ˈɪnlænd
+4|136|inning|n (야구의) 회=one of the nine parts of a baseball game|He hit a home run in the last *inning*.|ˈɪnɪŋ
+4|136|ivy|n 담쟁이덩굴=a plant that climbs up walls|The old house was covered in *ivy*.|ˈaɪvi
+4|136|livestock|n 가축=animals kept on a farm|The farmer sold half of his *livestock*.|ˈlaɪvstɒk
+4|136|prototype|n 시제품, 원형=the first design of something|They tested a *prototype* of the new car.|ˈprəʊtətaɪp
+4|136|reactor|n 원자로=a machine that produces nuclear energy|The *reactor* was shut down for safety reasons.|rɪˈæktə
+4|136|refined|adj 세련된, 정제된=polite and elegant, or made pure|Try to eat less *refined* sugar.|rɪˈfaɪnd
+4|147|infinity|n 무한대=an amount or space that never ends|You can keep counting to *infinity*.|ɪnˈfɪnɪti
+4|147|bibliography|n 참고 문헌 목록=a list of books and articles used in a piece of writing|Put all your sources in the *bibliography*.|ˌbɪblɪˈɒgrəfi
+4|147|enzyme|n 효소=a substance in living things that helps chemical changes happen|This *enzyme* helps the body break down food.|ˈenzaɪm
+4|147|guru|n 전문가, 스승=a person who knows a lot about a subject|She is a fitness *guru* with many followers.|ˈgʊruː
+4|147|hormone|n 호르몬=a chemical in the body that affects how you grow or feel|Exercise lowers the level of the stress *hormone*.|ˈhɔːməʊn
+4|147|lace|n 레이스, 신발 끈=thin decorated cloth, or a string for tying a shoe|The dress has white *lace* on the sleeves.|leɪs
+4|147|metallic|adj 금속의=made of metal or looking like it|The car is painted in a *metallic* blue.|mɪˈtælɪk
+4|147|nickel|n 니켈=a hard silver-white metal|Some coins are made of *nickel*.|ˈnɪkəl
+4|147|reckless|adj 무모한=not thinking about danger|He was fined for *reckless* driving.|ˈrekləs
+4|147|slate|n 석판=a dark grey rock used for roofs|The old house has a *slate* roof.|sleɪt
+4|147|token|n 표시, 토큰=something that shows a feeling, or a round piece used instead of money|Please accept this gift as a *token* of my thanks.|ˈtəʊkən
+4|147|twilight|n 황혼, 땅거미=the time just after the sun goes down|Bats come out at *twilight*.|ˈtwaɪlaɪt
+4|160|boycott|v 불매 운동을 하다, 거부하다=to refuse to buy or join something as a protest^n 불매 운동=the act of refusing to buy or join something|They decided to *boycott* the company's products.|ˈbɔɪkɒt
+4|160|inferior|adj 열등한, 더 나쁜=not as good as something else|These copies are of *inferior* quality.|ɪnˈfɪərɪə
+4|160|insulin|n 인슐린=a substance that controls the amount of sugar in the blood|Some people with diabetes need *insulin* every day.|ˈɪnsjʊlɪn
+4|160|taxation|n 과세, 조세=the system of collecting taxes|Higher *taxation* paid for the new schools.|tækˈseɪʃən
+4|167|communism|n 공산주의=a system in which property is owned by everyone together|*Communism* spread across many countries.|ˈkɒmjʊnɪzəm
+4|167|automation|n 자동화=the use of machines to do work|*Automation* has changed factory work.|ˌɔːtəˈmeɪʃən
+4|167|rivalry|n 경쟁 관계=competition between people or teams|There is a friendly *rivalry* between the two schools.|ˈraɪvəlri
+4|167|vent|n 통풍구=a hole that lets air or smoke out^v 터뜨리다=to express a strong feeling|Warm air comes out of the *vent*.|vent
+4|169|raven|n 까마귀=a large black bird|A *raven* sat on the castle wall.|ˈreɪvən
+4|169|curb|v 억제하다=to control or limit something bad|The city wants to *curb* air pollution.|kɜːb
+4|169|destined|adj ~할 운명인=certain to happen or to do something|She was *destined* to become a star.|ˈdestɪnd
+4|169|inconsistent|adj 일관성 없는=changing too often, or not matching something else|His story was *inconsistent* with the facts.|ˌɪnkənˈsɪstənt
+4|169|reproduction|n 번식, 복제품=the process of having young, or a copy of a work of art|The painting is a *reproduction* of a famous work.|ˌriːprəˈdʌkʃən
+4|169|subjective|adj 주관적인=based on your own feelings, not facts|Beauty is *subjective*.|səbˈdʒektɪv
+4|169|vendor|n 노점상, 판매자=a person who sells things, often in the street|I bought a hot dog from a street *vendor*.|ˈvendɔː
+4|175|apparatus|n 기구, 장치=the tools or equipment for a particular job|The firefighters wore breathing *apparatus*.|ˌæpəˈreɪtəs
+4|175|constructive|adj 건설적인=useful and helping something get better|She gave me some *constructive* criticism.|kənˈstrʌktɪv
+4|175|fertility|n 비옥함, 생식 능력=the state of being able to produce crops or babies|Farmers use compost to improve soil *fertility*.|fɜːˈtɪlɪti
+4|175|invalid|adj 무효한=not legally or officially acceptable|Without a signature, the ticket is *invalid*.|ɪnˈvælɪd
+4|175|metabolism|n 신진대사=the process in the body that turns food into energy|Exercise can speed up your *metabolism*.|mɪˈtæbəlɪzəm
+4|175|questionable|adj 의심스러운=possibly not true, good or honest|The results are of *questionable* value.|ˈkwestʃənəbəl
+4|175|sociology|n 사회학=the study of society and how people behave in groups|She is studying *sociology* at university.|ˌsəʊʃɪˈɒlədʒi
+4|186|algebra|n 대수학=the part of maths that uses letters for numbers|I find *algebra* easier than geometry.|ˈældʒɪbrə
+4|186|drainage|n 배수=the process of removing water from a place|Plants need soil with good *drainage*.|ˈdreɪnɪdʒ
+4|186|floral|adj 꽃무늬의, 꽃의=made of or decorated with flowers|She wore a *floral* summer dress.|ˈflɔːrəl
+4|186|fortress|n 요새=a strong building used for defence|The *fortress* stands on top of a hill.|ˈfɔːtrɪs
+4|186|lunar|adj 달의=connected with the moon|Seollal is the *lunar* New Year.|ˈluːnə
+4|186|undercover|adj 비밀로 하는, 위장 근무의=working secretly to get information|An *undercover* police officer joined the gang.|ˌʌndəˈkʌvə
+4|202|cedar|n 삼나무, 시더=a tall tree with red wood that smells sweet|The box is made of *cedar*.|ˈsiːdə
+4|202|dementia|n 치매=a disease that slowly damages memory|Her grandmother has *dementia*.|dɪˈmenʃə
+4|202|duchess|n 공작 부인=the wife of a duke, or a woman with the same rank|The *duchess* opened the new hospital.|ˈdʌtʃɪs
+4|202|horrific|adj 끔찍한=very shocking and terrible|There was a *horrific* accident on the motorway.|həˈrɪfɪk
+4|202|iris|n 홍채, 붓꽃=the coloured part of the eye, or a tall purple flower|The *iris* controls how much light enters the eye.|ˈaɪrɪs
+4|202|mentality|n 사고방식=the way a person or group thinks|He has the *mentality* of a winner.|menˈtælɪti
+4|202|nitrogen|n 질소=a gas that makes up most of the air|Air is about 78 per cent *nitrogen*.|ˈnaɪtrədʒən
+4|202|photographic|adj 사진의=connected with photographs|She has a *photographic* memory.|ˌfəʊtəˈgræfɪk
+4|202|shipment|n 선적, 수송품=goods that are sent somewhere|The *shipment* arrived two days late.|ˈʃɪpmənt
+4|202|stainless|adj 녹슬지 않는=not easily marked by rust|The kitchen knives are made of *stainless* steel.|ˈsteɪnlɪs
+4|202|transplant|n 이식=an operation to put a new organ in somebody's body^v 이식하다=to move an organ from one body to another|He is waiting for a heart *transplant*.|명사 ˈtrænsplɑːnt, 동사 trænˈsplɑːnt
+4|202|turf|n 잔디, 텃밭=short grass and the earth under it, or your own area|They laid fresh *turf* in the stadium.|tɜːf
+4|211|finite|adj 유한한, 한정된=having a limit or an end|Oil is a *finite* resource.|ˈfaɪnaɪt
+4|211|glucose|n 포도당=a type of sugar the body uses for energy|The test measures the level of *glucose* in the blood.|ˈgluːkəʊz
+4|211|halo|n 후광=a circle of light around the head of a holy person|The angel in the painting has a golden *halo*.|ˈheɪləʊ
+4|211|limestone|n 석회암=a white rock used for building|The cave was formed in *limestone*.|ˈlaɪmstəʊn
+4|211|rigid|adj 엄격한, 뻣뻣한=not willing to change, or not bending|The school has very *rigid* rules.|ˈrɪdʒɪd
+4|211|textile|n 직물, 섬유=any kind of cloth|The town is famous for its *textile* industry.|ˈtekstaɪl
+4|211|veterinary|adj 수의학의=connected with the medical care of animals|She is training at a *veterinary* college.|ˈvetərɪnəri
+4|220|falcon|n 매, 송골매=a fast bird that can be trained to hunt|The *falcon* dived at great speed.|ˈfɔːlkən
+4|220|ceramic|adj 도자기의=made of clay that has been baked hard|She put the flowers in a *ceramic* vase.|sɪˈræmɪk
+4|220|renovation|n 보수, 개조=the work of repairing an old building|The museum is closed for *renovation*.|ˌrenəˈveɪʃən
+4|220|tempo|n 박자, 속도=the speed of music or an activity|The song has a slow *tempo*.|ˈtempəʊ
+4|226|acceleration|n 가속, 가속도=an increase in speed|The car has good *acceleration*.|əkˌseləˈreɪʃən
+4|226|analytical|adj 분석적인=using careful study to understand something|You need *analytical* skills for this job.|ˌænəˈlɪtɪkəl
+4|226|bacterial|adj 세균의=caused by bacteria|She had a *bacterial* infection.|bækˈtɪərɪəl
+4|226|coil|n 고리, 코일=a series of circles made by winding rope or wire^v 휘감다=to wind into circles|There was a *coil* of rope on the deck.|kɔɪl
+4|226|eventual|adj 최종적인=happening at the end of a process|The *eventual* winner was a student from Busan.|ɪˈventʃʊəl
+4|226|flex|v (근육 등을) 구부리다=to bend or tighten a part of your body|He *flexed* his muscles in the mirror.|fleks
+4|226|paranoid|adj 피해망상의=believing that other people want to harm you|Do not be *paranoid*, because nobody is following you.|ˈpærənɔɪd
+4|226|retro|adj 복고풍의=copying a style from the past|The cafe has a *retro* design.|ˈretrəʊ
+4|226|revolt|n 반란=a fight against the people in power^v 반란을 일으키다=to fight against the people in power|The peasants rose in *revolt*.|rɪˈvəʊlt
+4|226|saddle|n 안장=a seat for riding a horse or bicycle|She put the *saddle* on the horse.|ˈsædəl
+4|226|shrine|n 성지, 사당=a holy place where people pray|People left flowers at the *shrine*.|ʃraɪn
+4|226|vine|n 덩굴, 포도나무=a climbing plant, often one that grapes grow on|Grapes grow on a *vine*.|vaɪn
+4|232|homosexual|adj 동성애의=attracted to people of the same sex|The law gave *homosexual* couples the right to marry.|ˌhəʊməʊˈsekʃʊəl
+4|232|brace|n 버팀대, 교정기=something that holds things together or straight^v 대비하다=to prepare for something difficult|She wears a *brace* on her teeth.|breɪs
+4|232|cholesterol|n 콜레스테롤=a substance in the blood that can cause heart disease|Too much butter can raise your *cholesterol*.|kəˈlestərɒl
+4|232|deluxe|adj 고급의=of very high quality|We stayed in a *deluxe* room.|dɪˈlʌks
+4|232|empathy|n 공감=the ability to understand how another person feels|A good nurse needs *empathy*.|ˈempəθi
+4|232|feasible|adj 실현 가능한=possible to do|Is it *feasible* to finish the work by Friday?|ˈfiːzɪbəl
+4|232|incapable|adj ~할 수 없는=not able to do something|He seems *incapable* of telling the truth.|ɪnˈkeɪpəbəl
+4|232|insanity|n 정신 이상, 미친 짓=the state of being mad, or a very stupid action|It would be *insanity* to drive in this storm.|ɪnˈsænɪti
+4|232|intentional|adj 의도적인=done on purpose|I am sorry, it was not *intentional*.|ɪnˈtenʃənəl
+4|232|pixel|n 픽셀, 화소=one of the small dots that make a picture on a screen|Each *pixel* on the screen is a tiny dot.|ˈpɪksəl
+4|232|plantation|n 대규모 농장=a large farm in a hot country|They work on a coffee *plantation*.|plɑːnˈteɪʃən
+4|232|tow|v (차를) 견인하다=to pull a car or boat with a rope|The police *towed* my car away.|təʊ
+4|232|unarmed|adj 비무장의=not carrying a weapon|The man was *unarmed* when he was arrested.|ʌnˈɑːmd
+4|243|instability|n 불안정=the state of being likely to change suddenly|The region suffers from political *instability*.|ˌɪnstəˈbɪlɪti
+4|243|apocalypse|n 세상의 종말=the end of the world|The film is about life after the *apocalypse*.|əˈpɒkəlɪps
+4|243|boulder|n 큰 바위=a very large round rock|A *boulder* blocked the road.|ˈbəʊldə
+4|243|continuation|n 계속, 연속=the act of going on without stopping|This book is a *continuation* of the first story.|kənˌtɪnjʊˈeɪʃən
+4|243|cosmetic|adj 미용의, 겉치레의=connected with making a person look better|She works for a *cosmetic* company.|kɒzˈmetɪk
+4|243|cubic|adj 세제곱의, 정육면체의=used for measuring volume|The tank holds five *cubic* metres of water.|ˈkjuːbɪk
+4|243|detector|n 탐지기=a machine that finds something|Every home should have a smoke *detector*.|dɪˈtektə
+4|243|diplomacy|n 외교=the work of keeping good relations between countries|The problem was solved through *diplomacy*.|dɪˈpləʊməsi
+4|243|friction|n 마찰, 갈등=the force when one surface rubs against another, or disagreement|*Friction* between the tyres and the road stops the car.|ˈfrɪkʃən
+4|243|linguistic|adj 언어의, 언어학의=connected with language|Children have amazing *linguistic* ability.|lɪŋˈgwɪstɪk
+4|243|observatory|n 천문대, 관측소=a building for watching the stars or the weather|We looked at Saturn at the *observatory*.|əbˈzɜːvətəri
+4|243|pod|n 꼬투리=the long part of a plant that holds seeds such as peas|She took the peas out of the *pod*.|pɒd
+4|243|recurring|adj 반복되는=happening again and again|I have a *recurring* dream about flying.|rɪˈkɜːrɪŋ
+4|243|salute|v 경례하다=to touch the side of your head as a sign of respect^n 경례=the act of touching your head to show respect|The soldier *saluted* the officer.|səˈluːt
+4|243|shady|adj 그늘진, 수상한=protected from the sun, or not honest|We sat in a *shady* corner of the garden.|ˈʃeɪdi
+4|243|volcanic|adj 화산의=connected with a volcano|Jeju is a *volcanic* island.|vɒlˈkænɪk
+4|252|boulevard|n 대로=a wide city street, often with trees|They walked along the *boulevard* in the evening.|ˈbʊləvɑːd
+4|252|comprehend|v 이해하다=to understand something fully|It was hard to *comprehend* what had happened.|ˌkɒmprɪˈhend
+4|252|contamination|n 오염=the act of making something dirty or dangerous|The water was tested for *contamination*.|kənˌtæmɪˈneɪʃən
+4|252|dietary|adj 식사의, 음식의=connected with what you eat|Do you have any *dietary* requirements?|ˈdaɪətəri
+4|252|dissertation|n 학위 논문=a long piece of writing for a university degree|She is writing her *dissertation* on climate change.|ˌdɪsəˈteɪʃən
+4|252|fin|n 지느러미=a thin part of a fish that helps it swim|We saw the *fin* of a shark above the water.|fɪn
+4|252|fracture|n 골절=a break in a bone^v 골절되다=to break a bone|The X-ray showed a small *fracture* in his wrist.|ˈfræktʃə
+4|252|gravel|n 자갈=small stones used on paths|The car stopped on the *gravel*.|ˈgrævəl
+4|252|highland|n 고지, 산악 지대=an area with hills or mountains|The *highland* villages are covered in snow.|ˈhaɪlənd
+4|252|hustle|n 혼잡, 부산함=busy and noisy activity|I love the *hustle* and noise of the market.|ˈhʌsəl
+4|252|millennium|n 천 년=a period of 1,000 years|People celebrated the new *millennium* in 2000.|mɪˈlenɪəm
+4|252|prank|n 장난=a trick played on somebody as a joke|They played a *prank* on their teacher.|præŋk
+4|252|premature|adj 시기상조의, 조산의=happening too early|It would be *premature* to celebrate now.|ˈpremətʃə
+4|252|responsive|adj 즉각 반응하는=reacting quickly and in a positive way|The new phone has a very *responsive* screen.|rɪˈspɒnsɪv
+4|252|spear|n 창=a long stick with a sharp point used as a weapon|The hunter threw his *spear* at the deer.|spɪə
+4|252|trench|n 참호, 도랑=a long deep hole in the ground|The soldiers slept in a *trench*.|trentʃ
+4|263|avatar|n 아바타=a picture that represents you online|She chose a cat as her *avatar*.|ˈævətɑː
+4|263|hemisphere|n 반구=one half of the earth|Australia is in the southern *hemisphere*.|ˈhemɪsfɪə
+4|263|hyper|adj 지나치게 흥분한=too excited and full of energy|The kids get *hyper* when they eat sweets.|ˈhaɪpə
+4|263|irrigation|n 관개=the supply of water to fields|*Irrigation* allows farmers to grow rice in dry areas.|ˌɪrɪˈgeɪʃən
+4|263|midway|adv 중간에=in the middle of a distance or time|He stopped *midway* through his speech.|ˌmɪˈdweɪ
+4|263|monarch|n 군주=a king, queen or emperor|The *monarch* lives in the palace.|ˈmɒnək
+4|263|poetic|adj 시적인=like poetry, or beautiful|She writes in a *poetic* style.|pəʊˈetɪk
+4|263|takeover|n 인수=the act of getting control of a company|The *takeover* cost two billion dollars.|ˈteɪkˌəʊvə
+4|263|willow|n 버드나무=a tree with long thin branches that hang down|A *willow* grows beside the river.|ˈwɪləʊ
+4|276|efficacy|n 효능, 효과=how well something produces the result you want|Doctors tested the *efficacy* of the new drug.|ˈefɪkəsi
+4|276|rigorous|adj 철저한, 엄격한=very careful and thorough|The cars go through *rigorous* safety tests.|ˈrɪgərəs
+4|283|monarchy|n 군주제=a system with a king or queen|Britain is a *monarchy*.|ˈmɒnəki
+4|306|lever|n 지레, 레버=a handle used to move or control something|Pull the *lever* to start the machine.|ˈliːvə
+4|306|brew|v 끓이다, 양조하다=to make tea, coffee or beer|He *brewed* a fresh pot of coffee.|bruː
+4|306|dictatorship|n 독재 정권=government by one person with total power|The country lived under a *dictatorship* for years.|dɪkˈteɪtəʃɪp
+4|306|dummy|n 인체 모형, 모조품=a model of a person, or a copy that is not real|The shop window had a *dummy* in a suit.|ˈdʌmi
+4|306|erosion|n 침식=the slow wearing away of land|Trees help to prevent soil *erosion*.|ɪˈrəʊʒən
+4|306|flare|v 확 타오르다=to burn suddenly and brightly|The match *flared* in the dark.|fleə
+4|306|intimacy|n 친밀함=a close personal relationship|There is a real *intimacy* between the two friends.|ˈɪntɪməsi
+4|306|mileage|n 주행 거리=the distance that a vehicle has travelled|The car has low *mileage*.|ˈmaɪlɪdʒ
+4|306|nutritional|adj 영양의=connected with the food your body needs|Fast food has little *nutritional* value.|njuːˈtrɪʃənəl
+4|306|smack|v 찰싹 때리다=to hit with an open hand|He *smacked* the table with his hand.|smæk
+4|313|autobiography|n 자서전=the story of your own life written by you|He is writing his *autobiography*.|ˌɔːtəʊbaɪˈɒgrəfi
+4|313|crooked|adj 비뚤어진=not straight|The picture on the wall is *crooked*.|ˈkrʊkɪd
+4|313|cultivation|n 경작, 재배=the growing of plants or crops|The land is used for the *cultivation* of rice.|ˌkʌltɪˈveɪʃən
+4|313|disrespect|n 무례=a lack of respect|I meant no *disrespect* by my question.|ˌdɪsrɪˈspekt
+4|313|edible|adj 먹을 수 있는=safe to eat|These flowers are *edible*.|ˈedɪbəl
+4|313|enhancement|n 향상, 강화=an improvement|The software offers several *enhancements*.|ɪnˈhɑːnsmənt
+4|313|funky|adj 개성 있는, 펑키한=modern and unusual in a fun way|She wears *funky* earrings.|ˈfʌŋki
+4|313|inactive|adj 활동하지 않는=not doing anything or not working|The volcano has been *inactive* for centuries.|ɪnˈæktɪv
+4|313|podium|n 시상대, 연단=a small raised place for a speaker or winner|She stood on the *podium* with her gold medal.|ˈpəʊdɪəm
+4|313|stationary|adj 정지한=not moving|The bus hit a *stationary* car.|ˈsteɪʃənəri
+4|313|tar|n 타르=a thick black substance used for making roads|The road was covered in hot *tar*.|tɑː
+4|319|unanimously|adv 만장일치로=with everyone agreeing|The plan was *unanimously* approved.|juːˈnænɪməsli
+4|319|fertile|adj 비옥한=good for growing plants|The soil near the river is very *fertile*.|ˈfɜːtaɪl
+4|319|furnace|n 용광로, 난로=a container with a very hot fire|The metal is melted in a *furnace*.|ˈfɜːnɪs
+4|319|heavyweight|n 헤비급 선수, 거물=a boxer of the heaviest class, or an important person|He is the world *heavyweight* champion.|ˈhevɪweɪt
+4|319|lotus|n 연꽃=a pink or white flower that grows on water|The pond is full of *lotus* flowers.|ˈləʊtəs
+4|319|pavilion|n 전시관, 정자=a building for shows, or a small open building in a park|We rested in a *pavilion* by the lake.|pəˈvɪlɪən
+4|319|sexist|adj 성차별적인=treating people unfairly because of their sex|He apologized for his *sexist* joke.|ˈseksɪst
+4|319|shutdown|n 폐쇄, 정지=the act of closing a factory or stopping a machine|The *shutdown* of the factory cost 200 jobs.|ˈʃʌtdaʊn
+4|319|undefeated|adj 무패의=having never lost|The boxer is still *undefeated*.|ˌʌndɪˈfiːtɪd
+4|319|aquatic|adj 물속에 사는, 물의=living or growing in water|The lake is home to many *aquatic* plants.|əˈkwætɪk
+4|319|atheist|n 무신론자=a person who does not believe in God|She was brought up as a Catholic but is now an *atheist*.|ˈeɪθiɪst
+4|319|bladder|n 방광=the part of the body where urine is kept|Drinking a lot fills your *bladder* quickly.|ˈblædə
+4|328|arthritis|n 관절염=a disease that makes joints painful|My grandmother has *arthritis* in her hands.|ɑːˈθraɪtɪs
+4|328|courthouse|n 법원 건물=a building where law courts are held|Reporters waited outside the *courthouse*.|ˈkɔːthaʊs
+4|328|factual|adj 사실에 근거한=based on facts|The report contains several *factual* errors.|ˈfæktʃʊəl
+4|328|famine|n 기근=a long time when there is not enough food|Millions of people died in the *famine*.|ˈfæmɪn
+4|328|hymn|n 찬송가=a religious song|The choir sang a *hymn*.|hɪm
+4|328|jasmine|n 재스민=a plant with sweet-smelling white flowers|I drink *jasmine* tea every evening.|ˈdʒæzmɪn
+4|328|resentment|n 분개, 원망=a feeling of anger about something unfair|He felt deep *resentment* towards his boss.|rɪˈzentmənt
+4|328|scarce|adj 부족한, 드문=not enough or hard to find|Water is *scarce* in the desert.|skeəs
+4|328|unidentified|adj 정체불명의=not known or not named|An *unidentified* man was seen near the house.|ˌʌnaɪˈdentɪfaɪd
+4|336|chant|v 구호를 외치다=to repeat words loudly together^n 구호, 성가=words that are repeated loudly or sung|The crowd *chanted* the player's name.|tʃɑːnt
+4|336|binge|n 폭음, 폭식=a short time of eating or drinking too much|He felt ill after a drinking *binge*.|bɪndʒ
+4|336|cockpit|n 조종석=the part of a plane where the pilot sits|The pilot showed us the *cockpit*.|ˈkɒkpɪt
+4|336|crimson|adj 진홍색의=dark red|The sky turned *crimson* at sunset.|ˈkrɪmzən
+4|336|restless|adj 가만히 못 있는=unable to stay still or relax|The children became *restless* during the long speech.|ˈrestləs
+4|336|yarn|n 실, 뜨개실=thick thread used for knitting|She bought blue *yarn* to make a scarf.|jɑːn
+4|348|periodically|adv 주기적으로=at regular times|The machine must be checked *periodically*.|ˌpɪərɪˈɒdɪkli
+4|348|banquet|n 연회, 만찬=a formal dinner for many people|A *banquet* was held in the president's honour.|ˈbæŋkwɪt
+4|348|dynamite|n 다이너마이트=a powerful explosive|They used *dynamite* to open the tunnel.|ˈdaɪnəmaɪt
+4|348|geometric|adj 기하학적인=made of regular lines and shapes|The carpet has a *geometric* pattern.|ˌdʒɪəˈmetrɪk
+4|348|humility|n 겸손=the quality of not being too proud|He accepted the award with *humility*.|hjʊˈmɪlɪti
+4|348|readiness|n 준비된 상태=the state of being ready|Everything was in *readiness* for the guests.|ˈredɪnɪs
+4|348|resemblance|n 닮음, 유사함=the fact of looking like somebody|There is a strong *resemblance* between the sisters.|rɪˈzembləns
+4|348|slender|adj 날씬한, 가느다란=thin in an attractive way|She has long *slender* fingers.|ˈslendə
+4|356|potassium|n 칼륨=a chemical element found in some foods|Bananas are rich in *potassium*.|pəˈtæsɪəm
+4|356|bluff|v 허세를 부리다=to pretend that you will do something^n 허세=an attempt to trick somebody|He is only *bluffing*, so do not worry.|blʌf
+4|356|charcoal|n 숯=burnt wood used as fuel or for drawing|We cooked the meat over *charcoal*.|ˈtʃɑːkəʊl
+4|356|contagious|adj 전염성의=able to spread from one person to another|The disease is highly *contagious*.|kənˈteɪdʒəs
+4|356|courtroom|n 법정=a room where a court meets|The *courtroom* was silent.|ˈkɔːtruːm
+4|356|emblem|n 상징, 표상=a picture that represents a group or idea|The rose is the *emblem* of England.|ˈembləm
+4|356|fearful|adj 두려워하는=afraid of something|She was *fearful* of making a mistake.|ˈfɪəfʊl
+4|356|glacier|n 빙하=a very large mass of ice that moves slowly|The *glacier* is melting quickly.|ˈglæsɪə
+4|356|mosaic|n 모자이크=a picture made of many small pieces of stone or glass|The floor is decorated with a *mosaic*.|məʊˈzeɪɪk
+4|364|metropolis|n 대도시=a very large and important city|Tokyo is a busy *metropolis*.|mɪˈtrɒpəlɪs
+4|364|majestic|adj 장엄한=grand and beautiful|The *majestic* mountains were covered in snow.|məˈdʒestɪk
+4|364|archaeology|n 고고학=the study of the past by looking at old objects|She found a gold ring while studying *archaeology*.|ˌɑːkɪˈɒlədʒi
+4|364|crescent|n 초승달=the shape of the thin new moon|A *crescent* moon hung in the sky.|ˈkrezənt
+4|364|defective|adj 결함이 있는=not working properly|The shop will replace any *defective* product.|dɪˈfektɪv
+4|364|disposable|adj 일회용의=made to be thrown away after use|We should use fewer *disposable* cups.|dɪˈspəʊzəbəl
+4|364|dungeon|n 지하 감옥=a dark prison under a castle|The prisoner was kept in a *dungeon*.|ˈdʌndʒən
+4|364|latitude|n 위도=the distance north or south of the equator|The two cities are at the same *latitude*.|ˈlætɪtjuːd
+4|364|overdose|n 과다 복용=too much of a drug taken at one time|He died of a drug *overdose*.|ˈəʊvəˌdəʊs
+4|364|piercing|adj 날카로운, 꿰뚫는 듯한=very loud and sharp, or seeming to look through you|She gave a *piercing* scream.|ˈpɪəsɪŋ
+4|364|procession|n 행렬, 행진=a line of people moving slowly in a ceremony|A wedding *procession* passed our house.|prəˈseʃən
+4|364|relocation|n 이전, 재배치=the act of moving to a new place|The company paid for his *relocation* to London.|ˌriːləʊˈkeɪʃən
+4|364|secrecy|n 비밀 유지=the act of keeping something secret|The project was carried out in total *secrecy*.|ˈsiːkrɪsi
+4|364|unnamed|adj 이름을 밝히지 않은=whose name is not given|An *unnamed* source gave the story to the paper.|ʌnˈneɪmd
+4|370|upstream|adv 상류로=towards the place where a river starts|Salmon swim *upstream* to lay their eggs.|ˌʌpˈstriːm
+4|370|abdomen|n 복부=the front part of the body below the chest|The doctor pressed gently on her *abdomen*.|ˈæbdəmən
+4|379|cumulative|adj 누적되는=growing as more is added over time|The *cumulative* effect of small changes can be large.|ˈkjuːmjʊlətɪv
+4|386|downside|n 단점, 나쁜 면=the bad side of a situation|The only *downside* is the price.|ˈdaʊnsaɪd
+4|408|flirt|v 추파를 던지다=to behave as if you are attracted to somebody|He was *flirting* with the waitress.|flɜːt
+4|416|infinitely|adv 무한히, 대단히=to a very great degree|Your health is *infinitely* more important than money.|ˈɪnfɪnətli
+4|423|antibiotic|n 항생제=a medicine that kills bacteria|The doctor gave me an *antibiotic* for the infection.|ˌæntɪbaɪˈɒtɪk
+4|433|pragmatic|adj 실용적인, 현실적인=dealing with problems in a practical way|We need a *pragmatic* solution to this problem.|prægˈmætɪk
+4|449|stalk|n 줄기=the long part of a plant that holds a leaf or flower^v 몰래 따라가다=to follow somebody secretly|She cut the *stalk* of the flower.|stɔːk
+4|458|mistakenly|adv 실수로, 잘못하여=in a way that is wrong|He *mistakenly* took my umbrella.|mɪˈsteɪkənli
+4|458|implicit|adj 암묵적인, 내포된=suggested but not said directly|There was an *implicit* threat in his words.|ɪmˈplɪsɪt
+4|468|simulate|v 모의실험하다, 흉내 내다=to make conditions that are like the real thing|The computer can *simulate* a flight.|ˈsɪmjʊleɪt
+4|478|disparity|n 격차, 차이=an unfair difference between groups or amounts|There is a wide *disparity* in wages between the two regions.|dɪˈspærɪti
+4|478|ubiquitous|adj 어디에나 있는=seeming to be everywhere|Smartphones are now *ubiquitous*.|juːˈbɪkwɪtəs
+4|546|behavioural|adj 행동의=connected with the way people or animals behave|The study looks at *behavioural* problems in children.|bɪˈheɪvjərəl
+4|550|goblin|n 도깨비, 고블린=a small ugly creature in stories|The *goblin* hid under the bridge.|ˈgɒblɪn
+4|590|heroism|n 영웅적 행동=very great courage|He won a medal for his *heroism*.|ˈherəʊɪzəm
+4|590|longitude|n 경도=the distance east or west of a line through London|Sailors used the stars to find their *longitude*.|ˈlɒŋgɪtjuːd
+4|590|equator|n 적도=the line around the middle of the earth|Singapore is close to the *equator*.|ɪˈkweɪtə
+4|628|perk|n 혜택, 특전=something extra you get from your job|Free lunch is one of the *perks* of the job.|pɜːk
+4|665|salient|adj 가장 두드러진, 핵심적인=most important or easy to notice|She explained the *salient* points of the report.|ˈseɪlɪənt
+4|694|renovate|v 보수하다, 개조하다=to repair and improve an old building|They *renovated* the old farmhouse.|ˈrenəveɪt
+4|701|erode|v 침식하다, 약화시키다=to slowly wear away or become weaker|The sea is slowly *eroding* the cliffs.|ɪˈrəʊd
+4|751|exacerbate|v 악화시키다=to make a bad situation worse|Shouting will only *exacerbate* the problem.|ɪgˈzæsəbeɪt
+4|751|corroborate|v 뒷받침하다, 확증하다=to give more evidence that something is true|A second witness *corroborated* his story.|kəˈrɒbəreɪt
+4|781|constrain|v 제한하다, 제약하다=to limit what somebody can do|Our plans were *constrained* by a lack of money.|kənˈstreɪn
+4|914|stagnate|v 정체되다, 침체되다=to stop growing or developing|Wages have *stagnated* for ten years.|stægˈneɪt
+5|7|matrix|n 행렬, 모체=a set of numbers in rows and columns, or the place where something develops|Each number in the *matrix* shows a distance.|ˈmeɪtrɪks
+5|7|quantum|n 양자=the smallest amount of energy in physics|*Quantum* physics is hard to understand.|ˈkwɒntəm
+5|10|cannabis|n 대마초=a drug made from the hemp plant|The police found *cannabis* in the car.|ˈkænəbɪs
+5|10|affiliate|n 계열사, 제휴 회사=a company connected with a larger one^v 제휴하다=to join with a larger organization|The hospital is *affiliated* with the university.|명사 əˈfɪliət, 동사 əˈfɪlieɪt
+5|10|vector|n 벡터=a quantity that has both size and direction|Force is a *vector* because it has a direction.|ˈvektə
+5|11|infantry|n 보병=soldiers who fight on foot|The *infantry* moved across the river at night.|ˈɪnfəntri
+5|11|artillery|n 대포, 포병=large guns that are moved on wheels|They could hear *artillery* in the distance.|ɑːˈtɪləri
+5|11|maritime|adj 바다의, 해양의=connected with the sea or ships|The city has a long *maritime* history.|ˈmærɪtaɪm
+5|11|plasma|n 혈장, 플라스마=the liquid part of blood, or a very hot gas|Blood *plasma* is pale yellow.|ˈplæzmə
+5|14|aggregate|n 합계=a total made from smaller amounts^adj 종합한=formed by adding several amounts together|The team won by an *aggregate* score of five to three.|ˈægrɪgət
+5|14|composite|adj 합성의=made of different parts or materials^n 합성물=something made of different parts|The wing is made of a *composite* material.|ˈkɒmpəzɪt
+5|14|grove|n 작은 숲=a small group of trees|We had lunch in an olive *grove*.|grəʊv
+5|14|lance|n 긴 창=a long spear used by soldiers on horses|The knight carried a *lance* and a shield.|lɑːns
+5|14|regiment|n 연대=a large group of soldiers led by a colonel|His grandfather served in the same *regiment*.|ˈredʒɪmənt
+5|14|automotive|adj 자동차의=connected with cars|He works in the *automotive* industry.|ˌɔːtəˈməʊtɪv
+5|14|guild|n 길드, 조합=a group of people with the same job or interests|The craftsmen formed a *guild* to protect their trade.|gɪld
+5|14|litigation|n 소송=the process of taking a case to court|The company wants to avoid costly *litigation*.|ˌlɪtɪˈgeɪʃən
+5|14|orthodox|adj 정통의, 정설의=following usual or accepted beliefs|Her methods are not very *orthodox*, but they work.|ˈɔːθədɒks
+5|14|sonic|adj 소리의, 음속의=connected with sound|We heard the *sonic* boom of a jet.|ˈsɒnɪk
+5|15|biblical|adj 성경의=connected with the Bible|The painting shows a *biblical* scene.|ˈbɪblɪkəl
+5|15|subsidiary|n 자회사=a company owned by another company^adj 부수적인=less important than something else|The firm has a *subsidiary* in Vietnam.|səbˈsɪdɪəri
+5|15|theology|n 신학=the study of religion and God|He studied *theology* before becoming a priest.|θɪˈɒlədʒi
+5|16|brigade|n 여단, 단체=a large group of soldiers, or a team with one job|The fire *brigade* arrived in five minutes.|brɪˈgeɪd
+5|16|cardinal|n 추기경=a priest of high rank in the Catholic Church^adj 가장 중요한=most important|The *cardinals* met to choose a new pope.|ˈkɑːdɪnəl
+5|16|rogue|adj 제멋대로인, 규칙을 어기는=behaving in a way that is not controlled or expected^n 악당=a dishonest person|A *rogue* elephant destroyed the crops.|rəʊg
+5|16|baron|n 남작, 거물=a nobleman of low rank, or a powerful businessman|The *baron* owned all the land in the valley.|ˈbærən
+5|16|karma|n 업보, 카르마=the belief that your actions affect your future|He believes in good *karma*.|ˈkɑːmə
+5|16|leverage|n 영향력, 지렛대 효과=the power to influence people^v 활용하다=to use something to get the best result|The union has a lot of *leverage* in the talks.|ˈliːvərɪdʒ
+5|16|node|n 교점, 마디=a point where lines or parts meet|Each *node* in the network is a computer.|nəʊd
+5|16|repeal|v 폐지하다=to officially end a law|The government decided to *repeal* the law.|rɪˈpiːl
+5|17|judiciary|n 사법부=the judges of a country as a group|The *judiciary* must be independent of the government.|dʒʊˈdɪʃəri
+5|21|genesis|n 기원, 발생=the beginning of something|The book describes the *genesis* of the idea.|ˈdʒenɪsɪs
+5|21|uranium|n 우라늄=a heavy metal used to make nuclear energy|*Uranium* is used in nuclear power stations.|jʊˈreɪnɪəm
+5|23|cardiac|adj 심장의=connected with the heart|He was taken to the *cardiac* unit.|ˈkɑːdɪæk
+5|23|treason|n 반역죄=the crime of acting against your own country|He was put in prison for *treason*.|ˈtriːzən
+5|24|borough|n 자치구=a part of a large city with its own local government|London has thirty-two *boroughs*.|ˈbʌrə
+5|24|differential|n 격차, 차이=a difference between amounts^adj 차등의=showing a difference between things|The pay *differential* between men and women is still large.|ˌdɪfəˈrenʃəl
+5|24|missionary|n 선교사=a person sent to a place to teach a religion|Her grandfather was a *missionary* in China.|ˈmɪʃənəri
+5|24|outright|adj 완전한, 명백한=complete and total^adv 완전히, 노골적으로=completely, or in a direct way|He *outright* refused to help us.|aʊˈtraɪt
+5|24|oversight|n 감독, 실수=the job of checking that something is done correctly, or a mistake|Through an *oversight*, your name was left off the list.|ˈəʊvəsaɪt
+5|24|statute|n 법규=a law passed by a parliament|The *statute* was passed in 1980.|ˈstætʃuːt
+5|25|maiden|n 처녀, 아가씨=a young unmarried woman in old stories^adj 첫 번째의=done for the first time|The ship sank on its *maiden* voyage.|ˈmeɪdən
+5|25|archbishop|n 대주교=a bishop of the highest rank|The *archbishop* led the service.|ˌɑːtʃˈbɪʃəp
+5|25|decree|n 법령, 포고=an official order from a ruler or government|The king signed the *decree*.|dɪˈkriː
+5|25|membrane|n 막, 세포막=a very thin layer of skin or material|A thin *membrane* surrounds the cell.|ˈmembreɪn
+5|25|redemption|n 구원, 만회=the act of being saved or making up for past mistakes|The film is a story of *redemption*.|rɪˈdempʃən
+5|26|battalion|n 대대=a large group of soldiers|A *battalion* was sent to the border.|bəˈtælɪən
+5|26|accord|n 합의, 협정=a formal agreement between countries|The two sides signed a peace *accord*.|əˈkɔːd
+5|26|manor|n 영주의 저택=a large country house with land|The *manor* has been turned into a hotel.|ˈmænə
+5|26|cavalry|n 기병대=soldiers who fought on horses in the past|The *cavalry* charged down the hill.|ˈkævəlri
+5|26|definitive|adj 최종적인, 가장 권위 있는=final, or the best of its kind|There is no *definitive* answer to this question.|dɪˈfɪnɪtɪv
+5|26|extraction|n 추출=the act of taking something out|The *extraction* of oil can harm the environment.|ɪkˈstrækʃən
+5|26|homicide|n 살인=the crime of killing somebody|The police are treating the death as a *homicide*.|ˈhɒmɪsaɪd
+5|26|reproductive|adj 생식의=connected with producing babies or young animals|The *reproductive* system of plants is complex.|ˌriːprəˈdʌktɪv
+5|26|righteous|adj 의로운, 정당한=morally right and fair|She felt *righteous* anger at the decision.|ˈraɪtʃəs
+5|28|constable|n 순경=a police officer of the lowest rank in Britain|A *constable* stood outside the door.|ˈkʌnstəbəl
+5|28|probation|n 보호 관찰, 수습 기간=a time when somebody is watched or tested|New staff are on *probation* for three months.|prəˈbeɪʃən
+5|28|receptor|n 수용체=a part of a cell that reacts to something|The drug attaches to a *receptor* in the brain.|rɪˈseptə
+5|28|developmental|adj 발달의=connected with how something grows or develops|The doctor checked for *developmental* problems.|dɪˌveləpˈmentəl
+5|28|exempt|adj 면제된=not having to do or pay something|Children are *exempt* from the charge.|ɪgˈzempt
+5|28|foremost|adj 가장 중요한, 으뜸가는=most important or best known|He is one of the *foremost* experts on whales.|ˈfɔːməʊst
+5|28|notch|n V자 홈, 단계=a small cut in something, or a level on a scale|He cut a *notch* in the stick for each day.|nɒtʃ
+5|28|parody|n 패러디=a copy of a style that makes fun of it|The video is a *parody* of a famous film.|ˈpærədi
+5|28|parole|n 가석방=permission to leave prison early if you behave well|He was released on *parole* after five years.|pəˈrəʊl
+5|28|prevalent|adj 널리 퍼진=common in a place or at a time|The disease is *prevalent* in hot countries.|ˈprevələnt
+5|28|traction|n 견인력, 인기=the power to hold the ground, or growing support|The tyres lost *traction* on the ice.|ˈtrækʃən
+5|28|variant|n 변종, 변형=something slightly different from the usual form|Scientists found a new *variant* of the virus.|ˈveərɪənt
+5|29|felony|n 중죄=a serious crime|Robbery is a *felony*.|ˈfeləni
+5|29|ideological|adj 이념적인=connected with a set of political beliefs|There are *ideological* differences between the parties.|ˌaɪdɪəˈlɒdʒɪkəl
+5|29|registry|n 등록소, 등록부=a place where official records are kept|Your name was not in the *registry*.|ˈredʒɪstri
+5|29|scripture|n 경전, 성서=the holy writings of a religion|He read a passage from *Scripture*.|ˈskrɪptʃə
+5|30|behold|v 보다=an old word meaning to look at something|The sunset was beautiful to *behold*.|bɪˈhəʊld
+5|30|designation|n 지정, 명칭=the act of giving something a special name or status|The area received its *designation* as a national park.|ˌdezɪgˈneɪʃən
+5|30|dispatch|v 발송하다, 파견하다=to send somebody or something|Your order will be *dispatched* tomorrow.|dɪˈspætʃ
+5|30|neural|adj 신경의=connected with the nerves or the brain|The scan shows *neural* activity.|ˈnjʊərəl
+5|30|payroll|n 급여 명단, 급여 총액=a list of workers and what they are paid|The company has sixty people on its *payroll*.|ˈpeɪrəʊl
+5|30|resurrection|n 부활=the act of coming back to life|Easter celebrates the *resurrection* of Jesus.|ˌrezəˈrekʃən
+5|30|statutory|adj 법으로 정한=decided or controlled by law|Workers have a *statutory* right to holidays.|ˈstætʃʊtəri
+5|30|stellar|adj 별의, 뛰어난=connected with stars, or excellent|She gave a *stellar* performance.|ˈstelə
+5|32|heir apparent|n 확정 상속인=the person who is certain to be the next heir|The prince is the *heir apparent*.|ˈeə əˈpærənt
+5|32|ark|n 방주=the large ship in the Bible story of Noah|Noah took two of every animal onto his *ark*.|ɑːk
+5|32|disciplinary|adj 징계의=connected with punishing people who break rules|The school took *disciplinary* action against him.|ˌdɪsɪˈplɪnəri
+5|32|eligibility|n 자격=the state of having the right to do something|You must prove your *eligibility* for the grant.|ˌelɪdʒɪˈbɪlɪti
+5|32|flagship|n 주력 상품, 대표 매장=the best or most important product or shop|The company opened its *flagship* store in Seoul.|ˈflægʃɪp
+5|32|lateral|adj 옆의, 측면의=connected with the side of something|The tree has several *lateral* branches.|ˈlætərəl
+5|32|valuation|n 평가, 감정가=a decision about how much something is worth|We asked for a *valuation* of the house.|ˌvæljʊˈeɪʃən
+5|33|whereby|adv 그것에 의하여=by which|They have a system *whereby* everyone gets a turn.|weəˈbaɪ
+5|33|thereof|adv 그것의=of the thing just mentioned|Please report any damage or loss *thereof*.|ðeərˈɒv
+5|33|beacon|n 신호등, 등불=a light that guides ships or people|The *beacon* could be seen from far away.|ˈbiːkən
+5|33|bounty|n 포상금, 풍부함=money given as a reward, or a large amount|There was a *bounty* on the pirate's head.|ˈbaʊnti
+5|33|brook|n 시내, 개울=a small stream|A little *brook* runs past the cottage.|brʊk
+5|33|clergy|n 성직자들=priests and other religious leaders as a group|Members of the *clergy* attended the funeral.|ˈklɜːdʒi
+5|33|dwelling|n 주거지, 집=a house or place where people live|The cave was once a human *dwelling*.|ˈdwelɪŋ
+5|33|groove|n 홈=a long narrow cut in a surface|The door slides along a *groove* in the floor.|gruːv
+5|33|laden|adj 잔뜩 실은=carrying a heavy load|The table was *laden* with food.|ˈleɪdən
+5|33|palette|n 팔레트, 색조=a board for mixing paint, or a range of colours|The artist mixed the colours on her *palette*.|ˈpælɪt
+5|33|reverend|n 목사님, 신부님=a title for a Christian priest|The *Reverend* John Hill led the service.|ˈrevərənd
+5|33|seizure|n 압수, 발작=the act of taking something by force, or a sudden attack of illness|She had a *seizure* and was taken to hospital.|ˈsiːʒə
+5|33|serum|n 혈청, 세럼=the clear part of blood, or a liquid for the skin|The nurse collected a sample of blood *serum*.|ˈsɪərəm
+5|33|systemic|adj 체계 전체의=affecting the whole of something|The report found *systemic* problems in the hospital.|sɪˈstiːmɪk
+5|33|uprising|n 봉기, 반란=a fight by ordinary people against their rulers|The army put down the *uprising*.|ˈʌpraɪzɪŋ
+5|33|aerospace|n 항공 우주 산업=the industry that makes aircraft and spacecraft|He is an engineer in the *aerospace* industry.|ˈeərəʊspeɪs
+5|33|aurora|n 오로라=coloured lights in the sky near the North or South Pole|We saw the *aurora* in Iceland.|əˈrɔːrə
+5|33|covenant|n 계약, 언약=a formal promise or agreement|They made a *covenant* to help each other.|ˈkʌvənənt
+5|33|ethnicity|n 민족성=the fact of belonging to a particular race or culture|The form asks about your *ethnicity*.|eθˈnɪsɪti
+5|33|genus|n (생물) 속=a group of similar animals or plants|Lions and tigers belong to the same *genus*.|ˈdʒiːnəs
+5|33|oriental|adj 동양의=connected with the eastern part of the world, used of things such as art|He collects *oriental* rugs.|ˌɔːrɪˈentəl
+5|33|pact|n 협정, 약속=a formal agreement between people or countries|The two countries signed a trade *pact*.|pækt
+5|33|proxy|n 대리, 대리인=a person who is allowed to act for another|You can vote by *proxy* if you are abroad.|ˈprɒksi
+5|33|quantitative|adj 양적인=connected with numbers and amounts|The study uses *quantitative* data.|ˈkwɒntɪtətɪv
+5|33|termination|n 종료=the act of ending something|The *termination* of the contract surprised everyone.|ˌtɜːmɪˈneɪʃən
+5|35|almighty|adj 전능한=having complete power|They prayed to *almighty* God.|ɔːlˈmaɪti
+5|35|apparel|n 의류=clothes sold in shops|The store sells sports *apparel*.|əˈpærəl
+5|35|arbitration|n 중재=the process of letting an outside person settle an argument|The dispute went to *arbitration*.|ˌɑːbɪˈtreɪʃən
+5|35|bilateral|adj 쌍방의=involving two groups or countries|The leaders held *bilateral* talks.|baɪˈlætərəl
+5|35|ensemble|n 합주단, 앙상블=a small group of musicians who play together|She plays the violin in a string *ensemble*.|ɒnˈsɒmbəl
+5|35|hydraulic|adj 유압의=worked by the pressure of water or oil|The lift uses a *hydraulic* system.|haɪˈdrɔːlɪk
+5|35|onset|n 시작, 발병=the beginning of something bad|The *onset* of winter came early.|ˈɒnset
+5|35|radioactive|adj 방사능의=sending out harmful energy from broken atoms|The *radioactive* waste is stored underground.|ˌreɪdɪəʊˈæktɪv
+5|35|unlawful|adj 불법적인=not allowed by law|The court said the arrest was *unlawful*.|ʌnˈlɔːfʊl
+5|35|volatile|adj 변덕스러운, 휘발성의=likely to change suddenly|The oil market is very *volatile*.|ˈvɒlətaɪl
+5|36|apex|n 정점, 꼭대기=the highest point of something|She reached the *apex* of her career.|ˈeɪpeks
+5|36|consolidation|n 강화, 통합=the act of making something stronger or joining things into one|The *consolidation* of the two firms saved money.|kənˌsɒlɪˈdeɪʃən
+5|36|convoy|n 호송대=a group of vehicles or ships travelling together|A *convoy* of trucks brought food to the city.|ˈkɒnvɔɪ
+5|36|directive|n 지시, 명령=an official order|The company sent a *directive* to all its staff.|dɪˈrektɪv
+5|36|funk|n 펑크 음악=a type of dance music with a strong beat|The band plays *funk* and soul.|fʌŋk
+5|36|infrared|adj 적외선의=using a kind of light that people cannot see|The camera uses *infrared* light at night.|ˌɪnfrəˈred
+5|36|municipality|n 지방 자치 단체=a town or city with its own local government|The *municipality* runs the local buses.|mjʊˌnɪsɪˈpælɪti
+5|36|penetration|n 침투, 관통=the act of going into or through something|Thick walls stop the *penetration* of noise.|ˌpenɪˈtreɪʃən
+5|36|prophecy|n 예언=a statement about what will happen in the future|The *prophecy* said that a new king would come.|ˈprɒfɪsi
+5|36|severity|n 심각성=how bad or serious something is|The *severity* of the storm surprised everyone.|sɪˈverɪti
+5|36|slick|adj 매끄러운, 번지르르한=smooth and done with skill, but perhaps not sincere|The salesman gave a very *slick* presentation.|slɪk
+5|36|theorem|n 정리(수학)=a rule in maths that can be proved|We learned Pythagoras's *theorem* today.|ˈθɪərəm
+5|36|vista|n 경치, 전망=a beautiful wide view|The hotel has a *vista* of the whole bay.|ˈvɪstə
+5|36|vogue|n 유행=something that is popular at a particular time|Short hair is back in *vogue*.|vəʊg
+5|37|akin|adj ~와 비슷한=similar to something|The feeling was *akin* to fear.|əˈkɪn
+5|37|baseline|n 기준치, 기준선=a starting point used for comparing things|We measured his weight to get a *baseline*.|ˈbeɪslaɪn
+5|37|chronicle|n 연대기=a written record of events in the order they happened^v 기록하다=to record events in order|The book is a *chronicle* of the war.|ˈkrɒnɪkəl
+5|37|flora|n 식물군=all the plants of a particular area|The book describes the *flora* of the island.|ˈflɔːrə
+5|37|oracle|n 신탁, 예언자=a person or place in ancient Greece that told the future|The king asked the *oracle* for advice.|ˈɒrəkəl
+5|37|prairie|n 대초원=a wide area of flat land with grass in North America|Buffalo once lived on the *prairie*.|ˈpreəri
+5|37|quartz|n 석영=a hard rock used to make watches|My watch has a *quartz* movement.|kwɔːts
+5|37|residency|n 거주 자격=official permission to live in a country|He applied for permanent *residency*.|ˈrezɪdənsi
+5|37|tidal|adj 조수의=connected with the rise and fall of the sea|They plan to use *tidal* power to make electricity.|ˈtaɪdəl
+5|37|validity|n 타당성, 유효성=the state of being true or legally acceptable|Experts questioned the *validity* of the results.|vəˈlɪdɪti
+5|37|verification|n 확인, 검증=the act of checking that something is true|You need an email *verification* to open an account.|ˌverɪfɪˈkeɪʃən
+5|37|wrath|n 분노=great anger|He was afraid of his father's *wrath*.|rɒθ
+5|37|squadron|n 비행 중대=a military group of planes or ships|A *squadron* of jets flew over the city.|ˈskwɒdrən
+5|37|allegiance|n 충성=loyalty to a leader, group or country|The soldiers swore *allegiance* to the king.|əˈliːdʒəns
+5|37|contingent|adj ~에 달려 있는=depending on something else^n 파견단=a group of people that represent a place|Our success is *contingent* on your support.|kənˈtɪndʒənt
+5|37|entirety|n 전체, 전부=the whole of something|I read the report in its *entirety*.|ɪnˈtaɪərɪti
+5|37|fallout|n 좋지 않은 결과, 낙진=the bad results of an action, or dust from a nuclear explosion|The minister had to deal with the political *fallout*.|ˈfɔːlaʊt
+5|37|invasive|adj 침입하는, 급속히 퍼지는=spreading quickly and causing damage|The lake is full of an *invasive* plant.|ɪnˈveɪsɪv
+5|37|persona|n (남에게 보이는) 모습=the character that a person shows to others|His public *persona* is very different from the real man.|pəˈsəʊnə
+5|37|rabbi|n 랍비=a Jewish religious leader|The *rabbi* spoke to the community.|ˈræbaɪ
+5|37|stigma|n 오명, 낙인=a bad opinion that society has of something|There is still a *stigma* around mental illness.|ˈstɪgmə
+5|37|titan|n 거인, 거장=a very large, strong or important person|He is a *titan* of the car industry.|ˈtaɪtən
+5|39|corporal|n 상병, 하사=a soldier of low rank above a private|The *corporal* checked everyone's equipment.|ˈkɔːpərəl
+5|39|exemption|n 면제=official permission not to do or pay something|Charities can ask for a tax *exemption*.|ɪgˈzempʃən
+5|41|electorate|n 유권자들=all the people who can vote|The *electorate* wanted a change.|ɪˈlektərət
+5|41|flank|n 옆구리, 측면=the side of an animal or an army|The horse had a white mark on its *flank*.|flæŋk
+5|41|mutation|n 돌연변이=a change in the genes of a living thing|The disease is caused by a genetic *mutation*.|mjuːˈteɪʃən
+5|41|polymer|n 중합체, 폴리머=a substance made of large chains of molecules|Plastic is a type of *polymer*.|ˈpɒlɪmə
+5|41|precipitation|n 강수량=rain, snow or hail|The desert gets very little *precipitation*.|prɪˌsɪpɪˈteɪʃən
+5|41|supremacy|n 패권, 우위=the state of being the most powerful|The two companies are fighting for *supremacy*.|sʊˈpreməsi
+5|43|amnesty|n 사면=an official decision to forgive prisoners|The new president declared an *amnesty*.|ˈæmnɪsti
+5|43|cache|n 은닉처, 캐시=a hidden store of things, or computer memory for quick use|The police found a *cache* of weapons.|kæʃ
+5|43|discontinued|adj 생산이 중단된=no longer made or sold|This model has been *discontinued*.|ˌdɪskənˈtɪnjuːd
+5|43|legitimacy|n 정당성, 합법성=the quality of being fair or legal|They questioned the *legitimacy* of the election.|lɪˈdʒɪtɪməsi
+5|43|periodic|adj 주기적인=happening at regular times|The doctor recommended *periodic* checks.|ˌpɪərɪˈɒdɪk
+5|43|temporal|adj 시간의, 세속의=connected with time or with worldly matters|The study looks at *temporal* changes in the climate.|ˈtempərəl
+5|43|turbine|n 터빈=an engine turned by wind, water or steam|Each wind *turbine* makes power for 500 homes.|ˈtɜːbaɪn
+5|43|warden|n 관리인, 감독관=a person who looks after a place and its rules|The park *warden* asked us to leave.|ˈwɔːdən
+5|43|warp|v 휘다, 비뚤어지다=to bend out of shape because of heat or water|The wooden door *warped* in the damp.|wɔːp
+5|43|womb|n 자궁=the part of a woman's body where a baby grows|The baby moved in her *womb*.|wuːm
+5|44|feud|n 불화, 원한=a long angry argument|The *feud* between the two families lasted for years.|fjuːd
+5|44|sabotage|v 고의로 방해하다=to damage something on purpose to stop it working^n 고의적 방해=deliberate damage|Somebody tried to *sabotage* the machine.|ˈsæbətɑːdʒ
+5|44|bipolar|adj 양극성의=having two opposite parts, or a mental illness with very high and low moods|He was treated for *bipolar* disorder.|ˌbaɪˈpəʊlə
+5|44|conceptual|adj 개념의=connected with ideas|The students have *conceptual* problems with the theory.|kənˈseptʃʊəl
+5|44|empirical|adj 실증적인=based on experiments, not only on ideas|There is no *empirical* evidence for this theory.|ɪmˈpɪrɪkəl
+5|44|wedge|n 쐐기=a piece of wood or metal with one thin end|He used a *wedge* to keep the door open.|wedʒ
+5|46|apartheid|n 인종 차별 정책=the old system in South Africa that kept races apart|Nelson Mandela fought against *apartheid*.|əˈpɑːtaɪt
+5|46|enclosure|n 울타리를 친 장소=an area with a fence around it|The lions live in a large *enclosure*.|enˈkləʊʒə
+5|46|fraudulent|adj 사기의=dishonest and against the law|He made a *fraudulent* insurance claim.|ˈfrɔːdjʊlənt
+5|46|homage|n 경의=something done to show respect|The song pays *homage* to his father.|ˈhɒmɪdʒ
+5|46|paradigm|n 패러다임, 전형=a typical example or way of thinking|The discovery created a new *paradigm* in science.|ˈpærədaɪm
+5|46|perpetual|adj 끊임없는, 영원한=continuing all the time|I am tired of their *perpetual* arguments.|pəˈpetʃʊəl
+5|46|physiology|n 생리학=the study of how living bodies work|He teaches human *physiology*.|ˌfɪzɪˈɒlədʒi
+5|46|plateau|n 고원, 정체기=a high flat area, or a time without change|Prices have reached a *plateau*.|ˈplætəʊ
+5|46|regeneration|n 재생, 재건=the act of making something grow or develop again|The city needs urban *regeneration*.|rɪˌdʒenəˈreɪʃən
+5|46|suicidal|adj 자살 충동을 느끼는, 매우 위험한=wanting to die, or extremely dangerous|Anyone who feels *suicidal* should talk to someone at once.|ˌsuːɪˈsaɪdəl
+5|46|symposium|n 학술 토론회=a meeting where experts discuss a subject|She spoke at a *symposium* on climate change.|sɪmˈpəʊzɪəm
+5|46|trajectory|n 궤적, 궤도=the path of something moving through the air|They calculated the *trajectory* of the rocket.|trəˈdʒektəri
+5|46|utmost|adj 최대한의=as great as possible|This is a matter of the *utmost* importance.|ˈʌtməʊst
+5|48|calculus|n 미적분학=the part of maths about how things change|*Calculus* is taught in the last year of school.|ˈkælkjʊləs
+5|48|cerebral|adj 뇌의, 지적인=connected with the brain|The scan showed a *cerebral* injury.|sɪˈriːbrəl
+5|48|segregation|n 분리, 차별=the act of keeping different groups of people apart|Racial *segregation* in schools was ended by law.|ˌsegrɪˈgeɪʃən
+5|48|sinister|adj 사악한, 불길한=seeming evil or dangerous|There was something *sinister* about his smile.|ˈsɪnɪstə
+5|51|superiority|n 우월, 우수함=the state of being better than others|They were proud of the *superiority* of their army.|suːˌpɪərɪˈɒrɪti
+5|51|compatibility|n 호환성, 화합=the ability to exist or work together|Check the *compatibility* of the software before you buy it.|kəmˌpætɪˈbɪlɪti
+5|51|crusade|n 십자군 전쟁, 운동=a long fight for something you believe is right|She led a *crusade* against child poverty.|kruːˈseɪd
+5|51|marital|adj 결혼 생활의=connected with marriage|You must write your *marital* status on the form.|ˈmærɪtəl
+5|51|multitude|n 다수, 군중=a very large number|The city has a *multitude* of restaurants.|ˈmʌltɪtjuːd
+5|51|societal|adj 사회의=connected with society|The film deals with *societal* problems.|səˈsaɪətəl
+5|51|surreal|adj 초현실적인=very strange, like a dream|Winning the prize felt completely *surreal*.|səˈrɪəl
+5|52|constituent|n 구성 성분, 유권자=one of the parts of something, or a voter in an area|Oxygen is a *constituent* of water.|kənˈstɪtjʊənt
+5|52|abdominal|adj 복부의=connected with the stomach area|He complained of *abdominal* pain.|æbˈdɒmɪnəl
+5|52|condolences|n 애도, 조의=words of sympathy when somebody has died|Please accept my *condolences*.|kənˈdəʊlənsɪz
+5|52|duct|n 관, 배관=a tube that carries air, liquid or wires|Hot air travels through the *duct*.|dʌkt
+5|52|fascism|n 파시즘=a political system with one very powerful leader and no freedom|They fought against *fascism* in the war.|ˈfæʃɪzəm
+5|52|influx|n 유입, 쇄도=the arrival of many people or things at once|The town had an *influx* of tourists.|ˈɪnflʌks
+5|52|toxicity|n 독성=how poisonous something is|They tested the *toxicity* of the chemical.|tɒkˈsɪsɪti
+5|52|dwell|v 살다, 거주하다=to live somewhere|The spirits are said to *dwell* in the forest.|dwel
+5|52|autopsy|n 부검=an examination of a dead body to find the cause of death|The *autopsy* showed that he had been poisoned.|ˈɔːtɒpsi
+5|52|blockade|n 봉쇄=the act of stopping people or goods from entering a place|The *blockade* lasted for six months.|blɒˈkeɪd
+5|52|deportation|n 추방=the act of forcing somebody to leave a country|He is facing *deportation*.|ˌdiːpɔːˈteɪʃən
+5|52|entrepreneurship|n 기업가 정신=the activity of starting new businesses|The course teaches *entrepreneurship*.|ˌɒntrəprəˈnɜːʃɪp
+5|52|inauguration|n 취임식=a ceremony when a new leader starts the job|Thousands came to the president's *inauguration*.|ɪˌnɔːgjʊˈreɪʃən
+5|52|indicative|adj ~을 나타내는=showing that something is true|High prices are *indicative* of strong demand.|ɪnˈdɪkətɪv
+5|52|intercept|v 가로채다=to stop something before it arrives|The goalkeeper *intercepted* the ball.|ˌɪntəˈsept
+5|52|venom|n 독=the poison of a snake or spider|The *venom* of this snake can kill a man.|ˈvenəm
+5|59|plaintiff|n 원고=the person who takes a case to court|The *plaintiff* asked for a large sum of money.|ˈpleɪntɪf
+5|59|summon|v 소환하다, 부르다=to order somebody to come|He was *summoned* to the head teacher's office.|ˈsʌmən
+5|65|platoon|n 소대=a small group of soldiers|The *platoon* camped near the village.|pləˈtuːn
+5|65|fauna|n 동물군=all the animals of a particular area|The *fauna* of Australia is unique.|ˈfɔːnə
+5|75|tariff|n 관세=a tax on goods coming into a country|The government put a *tariff* on imported steel.|ˈtærɪf
+5|93|linguistics|n 언어학=the scientific study of language|She has a degree in *linguistics*.|lɪŋˈgwɪstɪks
+5|328|steroid|n 스테로이드=a chemical that athletes sometimes use illegally to become stronger|The athlete was banned for using *steroids*.|ˈsterɔɪd
+5|650|inconsistency|n 불일치, 모순=a part that does not match another part|The lawyer noticed an *inconsistency* in his statement.|ˌɪnkənˈsɪstənsi
+5|682|fishery|n 어장, 어업=a place where fish are caught|The *fishery* was closed to protect the tuna.|ˈfɪʃəri
+5|789|airway|n 기도, 항공로=the passage from the nose and mouth to the lungs|The doctor opened the patient's *airway*.|ˈeəweɪ
+5|1069|larva|n 유충=an insect that has just come out of an egg|The *larva* turns into a butterfly.|ˈlɑːvə
+5|1249|ameliorate|v 개선하다=to make something bad better|The new law will *ameliorate* working conditions.|əˈmiːlɪəreɪt
+5|1253|recalcitrant|adj 고집 센, 다루기 힘든=refusing to obey or cooperate|The teacher spoke to the *recalcitrant* student alone.|rɪˈkælsɪtrənt
+5|1331|incentivise|v 동기를 부여하다, 장려하다=to encourage somebody by offering a reward|The company *incentivises* its staff with extra holidays.|ɪnˈsentɪvaɪz`;
+  let nwL48 = null;
+  const nw48 = () => nwL48 || (nwL48 = NW48.split('\n').map(l => { const [L,at,w,m,s,p] = l.split('|'); return {L:+L,at:+at,w,m,s,p}; }));
+  const old48 = () => WD43.split('\n').map(l => l.split(' ').map(w => w.replace(/_/g,' '))); // the order of the first sound files
+  const levels43 = () => list43 || (list43 = old48().map((L,i) => { const add = nw48().filter(r => r.L === i), out = []; let k = 0; for (let j = 0; j <= L.length; j++) { while (k < add.length && add[k].at <= j) out.push(add[k++].w); if (j < L.length) out.push(L[j]); } return out; }));
   const level43 = w => { if (!map43) { map43 = new Map(); levels43().forEach((L,i) => L.forEach(x => map43.set(x,i))); } return map43.get(w); };
   /* IEN_SAFE45_V1: meanings, examples and pronunciation for the word course. Every line was read one by one for SAFE45.
      MN45: Korean meanings with English definitions, one line for each word in the order of WD43. Senses are split by "^".
@@ -87586,12 +88590,13 @@ tombstone|ˈtuːmstəʊn
 tributary|ˈtrɪbjuːtəri
 wholeheartedly|ˌhəʊlˈhɑːtɪdli
 zenith|ˈzenɪθ`;
-  const LO44 = new Set(`game|music|party|program|father|design|blue|card|album|radio|computer|hotel|band|camera|coffee|bus|animal|television|file|email|shopping|truck|cream|dollar|cheese|pink|guitar|pizza|butter|tennis|many|piano|jet|opera|lonely|poster|taxi|salad|soup|sandwich|eleven|cafe|banana|tomato|ribbon|sofa|yogurt|waitress|ice cream|ours|each other|state|couple|online|situation|website|double|agency|fashion|software|attitude|golf|battery|campus|plastic|inch|tape|belt|diamond|rugby|medal|terrorist|exam|menu|garage|lemon|meter|oven|fork|camping|steak|curry|chess|printer|pasta|wheelchair|bra|skating|superstar|quiz|balcony|disco|sweater|jelly|gram|cereal|cola|folder|violin|petrol|sunglasses|spaghetti|video game|shampoo|board game|forward|cafeteria|lemonade|flea|handbag|fast food|melon|headphone|badminton|kilometer|napkin|tablespoon|basically|escalator|bus station|kilogram|chimpanzee|digital camera|classical music|olive oil|league|network|channel|blog|stress|session|giant|wing|info|mile|tank|tournament|origin|motor|virus|insane|cure|pound|railroad|documentary|terminal|filter|logo|pump|clip|worn|jealous|terrorism|graphic|graphics|stressed|bacon|accent|plug|visa|ink|penny|graph|tent|diving|disk|spelling|puzzle|alcoholic|curtain|blogger|tornado|goalkeeper|daisy|gallon|gown|tile|sticker|capsule|fax|safari|gorilla|columnist|cushion|pineapple|trumpet|flute|broccoli|raspberry|webcam|gravy|hostel|jogging|golfer|aspirin|bandage|canteen|handball|surely|sandal|forth|aerobics|hairdryer|socially|social networking|ice skating|frying pan|version|campaign|stock|profile|marketing|programme|panel|cable|concrete|label|elite|creek|programming|lyrics|genius|feedback|database|mask|timing|copper|tunnel|recipe|backup|laser|radar|cherry|lap|lens|trophy|casino|lesbian|podcast|immune|inflation|missile|chancellor|helicopter|skilled|booth|hurricane|olive|toll|trainer|viral|hint|reed|smartphone|bolt|recreation|lobby|algorithm|aluminum|pad|vitamin|drone|vaccine|spark|berry|canvas|ballet|spouse|scam|mentor|revival|browser|cocktail|zip|roommate|penguin|whiskey|seminar|dilemma|rug|thrill|bikini|bumper|pint|malaria|nightclub|pedal|donkey|linen|pudding|scooter|mango|programmer|salsa|bartender|kangaroo|barley|stew|karaoke|repertoire|ballad|ozone|stylist|pickle|thinker|hard drive|guerrilla|ammonia|pancake|bestseller|pajamas|spreadsheet|teaspoon|cello|orchestral|tabloid|cardigan|skateboard|transistor|tulip|tremor|penicillin|X-ray|sonnet|workman|leek|rush hour|apostrophe|cellist|hyphen|neurosis|pillowcase|semicolon|junk food|jealously|debut|scenario|metre|aluminium|calorie|adrenaline|tsunami|canoe|litre|blockbuster|bouquet|buzzer|panorama|otter|radiator|sauna|kilometre|flask|trampoline|elitist|manicure|sketchbook|ironic|vicinity|curator|bogus|hysteria|ornate|modernism|etiquette|utopia|encore|psychopath|neuron|charisma|pamphlet|propeller|chandelier|fanfare|tapestry|bazaar|commune|entropy|dystopian`.split('|'));
+  const LO44 = new Set(`the|to|and|of|a|in|I|that|you|it|on|with|this|be|as|have|at|not|he|by|but|from|my|we|an|so|they|me|if|can|do|no|their|her|would|she|them|its|him|could|us|these|very|should|those|must|a lot|yes|American|oh|America|English|British|England|cannot|China|French|okay|Chinese|France|Christmas|Mrs|Japan|Japanese|Korea|Korean|goodnight|might|shall|ah|Ms|Dr|Britain|Germany|German|Spain|Spanish|Italy|Italian|Russia|Russian|India|Indian|Canada|Canadian|Australia|Australian|Europe|Asia|Asian|Africa|Olympics|metro|bunny|superhero|oops|noodle|European|African|Scotland|Scottish|Ireland|Irish|Greek|Mexican|ouch|closet|zombie|mermaid|unicorn|galaxy|triple|disc|chick|spam|bully|rapper|lounge|ninja|coupon|lime|cowboy|vanilla|homemade|pony|glue|syrup|pyramid|selfie|offline|jeep|bingo|paperback|soy|playlist|vintage|epic|cape|ace|diesel|jerk|vinyl|cylinder|ruby|scout|poker|tab|cement|vibe|crane|meme|plaza|module|voucher|pickup|stunt|gel|reset|vodka|calcium|combo|font|atlas|foam|stereo|velvet|screenshot|compass|storyline|arcade|hose|starter|troll|vest|hacker|template|technician|neon|freeway|motel|typhoon|swipe|finalist|wellness|rookie|derby|delta|roster|hype|silicon|token|lace|nickel|hormone|guru|curb|trilogy|retro|pixel|coil|deluxe|marina|lotus|mileage|crimson|banquet|mosaic|karma|aurora|vista|matrix|vector|plasma|quantum|baron|orthodox|uranium|almighty|steroid|fascism|polymer|titan|node|game|music|party|program|father|design|blue|card|album|radio|computer|hotel|band|camera|coffee|bus|animal|television|file|email|shopping|truck|cream|dollar|cheese|pink|guitar|pizza|butter|tennis|many|piano|jet|opera|lonely|poster|taxi|salad|soup|sandwich|eleven|cafe|banana|tomato|ribbon|sofa|yogurt|waitress|ice cream|ours|each other|state|couple|online|situation|website|double|agency|fashion|software|attitude|golf|battery|campus|plastic|inch|tape|belt|diamond|rugby|medal|terrorist|exam|menu|garage|lemon|meter|oven|fork|camping|steak|curry|chess|printer|pasta|wheelchair|bra|skating|superstar|quiz|balcony|disco|sweater|jelly|gram|cereal|cola|folder|violin|petrol|sunglasses|spaghetti|video game|shampoo|board game|forward|cafeteria|lemonade|flea|handbag|fast food|melon|headphone|badminton|kilometer|napkin|tablespoon|basically|escalator|bus station|kilogram|chimpanzee|digital camera|classical music|olive oil|league|network|channel|blog|stress|session|giant|wing|info|mile|tank|tournament|origin|motor|virus|insane|cure|pound|railroad|documentary|terminal|filter|logo|pump|clip|worn|jealous|terrorism|graphic|graphics|stressed|bacon|accent|plug|visa|ink|penny|graph|tent|diving|disk|spelling|puzzle|alcoholic|curtain|blogger|tornado|goalkeeper|daisy|gallon|gown|tile|sticker|capsule|fax|safari|gorilla|columnist|cushion|pineapple|trumpet|flute|broccoli|raspberry|webcam|gravy|hostel|jogging|golfer|aspirin|bandage|canteen|handball|surely|sandal|forth|aerobics|hairdryer|socially|social networking|ice skating|frying pan|version|campaign|stock|profile|marketing|programme|panel|cable|concrete|label|elite|creek|programming|lyrics|genius|feedback|database|mask|timing|copper|tunnel|recipe|backup|laser|radar|cherry|lap|lens|trophy|casino|lesbian|podcast|immune|inflation|missile|chancellor|helicopter|skilled|booth|hurricane|olive|toll|trainer|viral|hint|reed|smartphone|bolt|recreation|lobby|algorithm|aluminum|pad|vitamin|drone|vaccine|spark|berry|canvas|ballet|spouse|scam|mentor|revival|browser|cocktail|zip|roommate|penguin|whiskey|seminar|dilemma|rug|thrill|bikini|bumper|pint|malaria|nightclub|pedal|donkey|linen|pudding|scooter|mango|programmer|salsa|bartender|kangaroo|barley|stew|karaoke|repertoire|ballad|ozone|stylist|pickle|thinker|hard drive|guerrilla|ammonia|pancake|bestseller|pajamas|spreadsheet|teaspoon|cello|orchestral|tabloid|cardigan|skateboard|transistor|tulip|tremor|penicillin|X-ray|sonnet|workman|leek|rush hour|apostrophe|cellist|hyphen|neurosis|pillowcase|semicolon|junk food|jealously|debut|scenario|metre|aluminium|calorie|adrenaline|tsunami|canoe|litre|blockbuster|bouquet|buzzer|panorama|otter|radiator|sauna|kilometre|flask|trampoline|elitist|manicure|sketchbook|ironic|vicinity|curator|bogus|hysteria|ornate|modernism|etiquette|utopia|encore|psychopath|neuron|charisma|pamphlet|propeller|chandelier|fanfare|tapestry|bazaar|commune|entropy|dystopian`.split('|'));
   let ex44 = null, ip44 = null;
   const lines44 = t => new Map(t.split('\n').map(l => { const i = l.indexOf('|'); return [l.slice(0,i),l.slice(i+1)]; }));
-  const sent44 = w => { if (!ex44) { ex44 = new Map(); const E = EX44.split('\n'); let k = 0; levels43().forEach(L => L.forEach(x => ex44.set(x,E[k++] || ''))); } return ex44.get(w) || ''; };
+  const sent44 = w => { if (!ex44) { ex44 = new Map(); const E = EX44.split('\n'); let k = 0; old48().forEach(L => L.forEach(x => ex44.set(x,E[k++] || ''))); nw48().forEach(r => ex44.set(r.w,r.s)); } return ex44.get(w) || ''; };
   const plain44 = w => sent44(w).replace(/\*/g,'');
-  const ipaOf44 = w => { const p = ipa26(w); if (p) return p[0]; ip44 ||= lines44(IP44); return ip44.get(w) || ''; };
+  let ip48 = null;
+  const ipaOf44 = w => { ip48 ||= new Map(nw48().map(r => [r.w,r.p])); if (ip48.has(w)) return ip48.get(w); const p = ipa26(w); if (p) return p[0]; ip44 ||= lines44(IP44); return ip44.get(w) || ''; };
   const means43 = w => mean45().get(w) || []; // the main meaning first
   const short43 = w => means43(w).slice(0,2).map(x => x.k).join(' / ');
   const now46 = w => { const o = read43(ST.wd43[w]), t = Math.floor((Date.now()-DAY0)/6e4); return o && (o.b === 8 || o.t > t) ? Math.max(t,o.t+1) : t; };
@@ -87736,7 +88741,7 @@ zenith|ˈzenɪθ`;
   // The back of a card: English meaning, Korean meaning, example.
   const full43 = w => { const m = means43(w).slice(0,4), s = sent44(w); return `<div class="w43m">${m.map(x => `<div>${x.d ? `<p lang="en" class="w44d">${m.length > 1 && x.p ? `<span class="sm mu" lang="ko">${esc(POS30[x.p] || '')}</span> ` : ''}${esc(x.d)}</p>` : ''}<p class="w44k">${!x.d && m.length > 1 && x.p ? `<span class="sm mu">${esc(POS30[x.p] || '')}</span> ` : ''}<b>${esc(x.k)}</b></p></div>`).join('')}${s ? `<div class="w44e"><p lang="en">${mark44(w)}</p><button type="button" class="b s q" data-a="eng" data-v="w43ex:${esc(w)}" aria-label="예문 듣기">🔊</button></div>` : ''}</div>`; };
   const bars43 = () => `<div class="gap" style="gap:9px">${levels43().map((L,i) => { const n = done43(i), skip = start43() > i; return `<div class="w43b"><b>${CEFR_LEVELS[i]}</b><span class="qbar" aria-hidden="true"><i style="width:${n ? Math.max(1,n/L.length*100) : 0}%"></i></span><span class="sm mu tn">${n.toLocaleString()} / ${L.length.toLocaleString()}${skip && !n ? ' · 건너뜀' : ''}</span></div>`; }).join('')}</div>`;
-  const src43 = '<details class="sm mu"><summary>자료 출처</summary><p class="sm mu">단어 수준: CEFR-J Wordlist 1.5 (Yukio Tono, TUFS), Octanove Vocabulary Profile C1/C2 (CC BY-SA 4.0), 직접 고른 C2 단어 766개. 순서: wordfreq (CC BY-SA 4.0). 일부 뜻: 국립국어원 한국어기초사전 (CC BY-SA 2.0 KR). 예문: Tatoeba (CC BY 2.0 FR)와 직접 쓴 문장. 일부 발음 기호: Britfone (MIT), eSpeak NG. 단어와 예문 소리: Kokoro-82M (Apache-2.0)으로 만든 영국식 합성 음성</p></details>';
+  const src43 = '<details class="sm mu"><summary>자료 출처</summary><p class="sm mu">단어 수준: CEFR-J Wordlist 1.5 (Yukio Tono, TUFS), Octanove Vocabulary Profile C1/C2 (CC BY-SA 4.0), 직접 고른 단어 1,769개. 순서: wordfreq (CC BY-SA 4.0). 일부 뜻: 국립국어원 한국어기초사전 (CC BY-SA 2.0 KR). 예문: Tatoeba (CC BY 2.0 FR)와 직접 쓴 문장. 일부 발음 기호: Britfone (MIT), eSpeak NG. 단어와 예문 소리: Kokoro-82M (Apache-2.0)으로 만든 영국식 합성 음성</p></details>';
   const chip44 = (v,t,on) => `<button type="button" class="chip" data-a="eng" data-v="${v}" aria-pressed="${!!on}">${t}</button>`;
   const same44 = (a,b) => a.join() === b.join();
   function deck44() { // level, order, daily amount and sound
@@ -87818,7 +88823,7 @@ zenith|ˈzenɪθ`;
   }
   function render43() {
     return `<style>.w43c{padding:20px}.w46s{font-size:21px;line-height:1.7;margin:0;font-weight:600}.w46g{display:inline-block;min-width:4.5em;border-bottom:2.5px solid currentColor;height:1.1em;margin:0 .15em;vertical-align:-.1em}.w43l.w46c{grid-template-columns:auto minmax(0,1fr);gap:12px;cursor:pointer;min-height:52px}.w46c input{width:22px;height:22px;margin:0}.w46b{position:sticky;top:calc(var(--ien-top,0px) + var(--ien-row,0px) + 6px);z-index:3;background:var(--land);padding:6px 0}.w43w{display:grid;gap:8px;justify-items:center;text-align:center;padding:14px 0}.w43t{font-size:clamp(30px,8vw,40px);font-weight:750;line-height:1.25;margin:0;overflow-wrap:anywhere}.w43t.ko{font-size:26px}.w43m{display:grid;gap:12px;padding:16px;border-radius:14px;background:var(--tint)}.w43r{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.w43r.one{grid-template-columns:minmax(0,1fr)}.w43r .b{min-height:58px;padding-inline:6px}.w43b{display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:10px;align-items:center}.w43l{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.w44t{display:flex;justify-content:space-between;align-items:center;gap:10px}.w44i{font-size:18px;margin:0;color:var(--mu)}.w44p{margin:0;font-size:15px}.w44d{margin:0;font-size:17px;line-height:1.5}.w44k{margin:4px 0 0;font-size:18px}.w44e{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding-top:12px;border-top:1px solid var(--line)}.w44e p{margin:0;font-size:17px;line-height:1.5}.w44s{display:grid;margin-top:14px}.ank-rates .ank-b0{background:light-dark(#fee2e2,#3f181c);border-color:light-dark(#dc2626,#f87171);color:light-dark(#991b1b,#fecaca)}.ank-rates .ank-b1{background:light-dark(#fef3c7,#3d2e0f);border-color:light-dark(#d97706,#fbbf24);color:light-dark(#92400e,#fde68a)}.ank-rates .ank-b2{background:light-dark(#dcfce7,#153724);border-color:light-dark(#16a34a,#4ade80);color:light-dark(#166534,#bbf7d0)}.ank-rates .ank-b3{background:light-dark(#dbeafe,#172d4d);border-color:light-dark(#2563eb,#60a5fa);color:light-dark(#1e40af,#bfdbfe)}@media(max-width:520px){.w44c4{grid-template-columns:repeat(4,minmax(0,1fr))}}.w44w{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;text-align:center}.w44w div{display:grid;gap:4px;justify-items:center}.w44w i{display:block;width:100%;max-width:44px;border-radius:5px 5px 0 0;background:light-dark(#16a34a,#4ade80)}</style>
-    <section class="w gap eng-wrap" style="max-width:820px">${wt43 && !wt43.end || !wt43 && w43Tab === 'today' && w43?.q[w43.i] ? '' : head43(w43Tab)}${wt43 ? testView43() : w43Tab === 'quiz' ? quizView43() : w43Tab === 'list' ? listView43() : today43()}</section>`;
+    <section class="w gap eng-wrap">${wt43 && !wt43.end || !wt43 && w43Tab === 'today' && w43?.q[w43.i] ? '' : head43(w43Tab)}${wt43 ? testView43() : w43Tab === 'quiz' ? quizView43() : w43Tab === 'list' ? listView43() : today43()}</section>`;
   }
   document.addEventListener('change', e => { // choosing words to reset
     const b = e.target?.closest?.('[data-w46]'); if (!b || !wl43.sel) return; b.checked ? wl43.sel.add(b.dataset.w46) : wl43.sel.delete(b.dataset.w46);
@@ -87985,7 +88990,7 @@ zenith|ˈzenɪθ`;
     ph2: [
       ['','ight',{l:'빛',r:'오른쪽',n:'밤'}], ['','ock',{r:'바위',l:'자물쇠',s:'양말'}],
       ['','an',{f:'선풍기',v:'승합차',p:'프라이팬'}], ['','est',{v:'조끼',b:'최고의',w:'서쪽'}],
-      ['','erry',{b:'산딸기 같은 열매',v:'매우',f:'여객선'}], ['','ile',{p:'더미',f:'서류철',m:'마일'}],
+      ['','erry',{b:'산딸기 같은 열매',m:'즐거운',f:'여객선'}], ['','ile',{p:'더미',f:'서류철',m:'마일'}],
       ['','ink',{th:'생각하다',s:'싱크대',p:'분홍색'}], ['','ick',{th:'두꺼운',s:'아픈',p:'고르다'}],
       ['','ass',{gl:'유리',gr:'잔디',cl:'수업'}], ['','ate',{l:'늦은',r:'비율',g:'문'}],
       ['','oad',{r:'길',l:'짐',t:'두꺼비'}], ['','ip',{z:'지퍼를 잠그다',s:'홀짝이다',l:'입술'}],
@@ -88133,7 +89138,7 @@ zenith|ˈzenɪθ`;
         [[`How long is the walk?`,`${k} minutes`,others(`${k} minutes`,['15 minutes','20 minutes','25 minutes','30 minutes']),'두 번째 문장에 시간이 나와.'],[`Why did ${n} stop taking the bus?`,'It was often late.',['It was too fast.','It was always empty.'],'but 뒤에 버스의 문제가 나와.'],['What is another good result of walking?',`It helps ${him} sleep well.`,[`It makes ${him} late.`,`It costs more money.`],'마지막 문장의 also 뒤를 봐.']]]; },
       () => { const h = _p(['eight','nine','ten']); return [`The city library now closes at ${h} p.m. instead of six. Many students are happy because they can study there after class. However, the library needs more staff in the evening. For this reason, it is looking for new workers.`,
         [['When does the library close now?',`At ${h} p.m.`,others(`At ${h} p.m.`,['At six p.m.','At eight p.m.','At nine p.m.','At ten p.m.']),'instead of six는 ‘여섯 시 대신’이라는 뜻이야.'],['Why are many students happy?','They can study there after class.',['They can work there for free.','They get free books.'],'because 뒤에 이유가 나와.'],['What problem does the library have?','It needs more evening staff.',['It has no students.','It has too many books.'],'However 뒤에 문제가 나와.']]]; },
-      () => { const p = _r(55,85); return [`Researchers asked ${_r(80,300)} students about breakfast. About ${p} percent said they ate it every day. These students also reported feeling less tired in class. However, the study did not show that breakfast was the cause.`,
+      () => { const p = _r(55,85); return [`Researchers asked ${_p([80,120,150,200,240,300])} students about breakfast. About ${p} percent said they ate it every day. These students also reported feeling less tired in class. However, the study did not show that breakfast was the cause.`,
         [['How many students ate breakfast every day?',`About ${p} percent`,[`About ${p-20} percent`,`About ${100-p === p-20 ? 10 : 100-p} percent`],'두 번째 문장의 숫자를 봐.'],['What did the breakfast group report?','Feeling less tired in class',['Getting up later','Spending more money'],'세 번째 문장에 나와.'],['What can we say from this study?','Breakfast may be linked to feeling less tired.',['Breakfast always makes students clever.','Students should not eat breakfast.'],'원인이 증명된 것은 아니라서 may로 말해야 해.']]]; }
     ];
     const [text,qs] = _p(S)(), [q,a,w,why] = _p(qs);
@@ -88205,7 +89210,7 @@ zenith|ˈzenɪθ`;
       return item(line+` What time does ${name} start class on ${d}?`,t,[b,c],d+'가 있는 문장에서 at '+t+'를 찾아봐.',line,{snd:1});
     }
     const [activity,result,ko] = _p([['read daily','higher vocabulary scores','매일 읽기와 어휘 점수'],['walk to school','lower stress levels','도보 등교와 스트레스'],['attend study groups','higher marks','스터디 참석과 성적'],['keep a diary','better writing scores','일기 쓰기와 작문 점수'],['exercise regularly','better sleep','운동과 수면']]);
-    const line=`In a survey of ${_r(35,240)} students, those who ${activity} reported ${result}.`;
+    const line=`In a survey of ${_p([48,96,120,180,210])} students, those who ${activity} reported ${result}.`;
     return item(line+' Which conclusion is justified?',`The habit may be associated with ${result}.`,[`The habit always causes ${result}.`,'The survey proves the same effect for everyone.'],ko+' 사이에 관련이 있을 수 있어. 설문만으로 원인과 결과를 증명할 수는 없어.',line);
   }
   function newBasic18(id) {

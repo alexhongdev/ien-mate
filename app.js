@@ -811,7 +811,7 @@ const SEM41 = ['기초', '1학기', '2학기'];
 let flow41 = 'all';
 function flowBox18() {
   const on = v => `value="${v}"${flow41 === v ? ' selected' : ''}`;
-  return `<div class="study gap" style="padding:18px;gap:12px"><h2>무제한 연습</h2>
+  return `<div class="mock gap" style="gap:12px"><h2>무제한 연습</h2>
     <p class="sm mu">한 문제씩 새로 뽑아요. 고른 범위의 유형이 한 번씩 다 나온 다음에야 같은 유형이 새 숫자로 다시 나와요. 채점한 답은 정답률과 오답 복습에 반영되고, 단원 진도는 그대로예요.</p>
     <div class="row"><select aria-label="연습 범위" id="flow-unit" style="font:inherit;max-width:100%;min-width:0;padding:10px;border-radius:10px;color:inherit;background:inherit">
     <option ${on('all')}>선택 과목 전체</option>${SK.map(s => { const nm = SUBJECTS[s].ko, L = [0, 1, 2].map(m => [m, UNITS.filter(u => u.s === s && (u.sem || 0) === m && inR(u))]).filter(x => x[1].length);
