@@ -5928,8 +5928,8 @@ function clock() { const e = document.getElementById('clock'); if (ses) poSet();
 const navFit = () => { const nt = app.querySelector('.nav-tabs'), ac = nt?.querySelector('button[aria-current="page"]'); if (!nt || !ac) return; let t = nt.scrollLeft; if (!ac.nextElementSibling) t = nt.scrollWidth; else if (!ac.previousElementSibling) t = 0; else { const tr = nt.getBoundingClientRect(), ar = ac.getBoundingClientRect(); if (ar.right > tr.right - 2) t = nt.scrollLeft + Math.ceil(ar.right - tr.right) + 24; else if (ar.left < tr.left + 2) t = Math.max(0, nt.scrollLeft - Math.ceil(tr.left - ar.left) - 24); } nt.scrollLeft = t; try { nt.scrollTo({ left: t, behavior: 'instant' }); } catch (e) {} };
 // IEN_SAFE21_V1: 다음으로 넘어가는 단추는 모든 풀이 화면에서 맨 아래 같은 자리에 둔다
 let nxT = 0;
-const NXQ = '#nx[data-a=next],#nx[data-a=vnext],[data-a=rnext],' + ['more18', 'dnext', 'vgnext', 'aqnext', 'wrnext', 'mwnext'].map(x => `[data-v="${x}"]`).join();
-const NXW = '.opt button[data-a=pick]:not(:disabled),#num,#eng-in20:not(:disabled),' + ['pick18', 'dpick', 'vgpick', 'aqpick', 'wrpick', 'mwpick'].map(x => `[data-v^="${x}:"]:not(:disabled)`).join();
+const NXQ = '#nx[data-a=next],#nx[data-a=vnext],[data-a=rnext],' + ['more18', 'dnext', 'vgnext', 'aqnext', 'wrnext', 'mwnext', 'w43next'].map(x => `[data-v="${x}"]`).join();
+const NXW = '.opt button[data-a=pick]:not(:disabled),#num,#eng-in20:not(:disabled),' + ['pick18', 'dpick', 'vgpick', 'aqpick', 'wrpick', 'mwpick', 'w43pick'].map(x => `[data-v^="${x}:"]:not(:disabled)`).join();
 function nxBar() {
   const e = app.querySelector(NXQ), wait = !e && !(ses && /^(test|place|fc)$/.test(ses.k)) && !document.getElementById('eng-vgtmr') && app.querySelector(NXW);
   document.body.classList.toggle('nxon', !!(e || wait)); if (!e && !wait) return;
@@ -6140,7 +6140,7 @@ const ACT = {
     S.cfg.studyFirst = /^(eng|ify)$/.test(v) ? v : 'free'; save(); render();
     const b = at(); if (!b) return; const d = b.getBoundingClientRect().top - y; if (Math.abs(d) >= 1) scrollBy({ top: d, behavior: 'instant' }); b.focus({ preventScroll: true });
   },
-  engawlgo() { go('eng'); if (window.ENG_MOD?.act) window.ENG_MOD.act('awl:card', render); }, none() {},
+  engawlgo() { go('eng'); if (window.ENG_MOD?.act) window.ENG_MOD.act('w43', render); }, none() {}, // IEN_SAFE43_V1
   gsub(v) { gsel = glist(v)[0]; render(); app.querySelector(`[data-a=gsub][data-v=${v}]`)?.focus({ preventScroll: true }); },
   unit(v) { const n = S.plan.items.findIndex(i => i.u === v && !i.done); begin({ k: 'learn', u: v }, n); },
   swap(v) { const it = S.plan.items, i = it[+v]; if (!i || !BY[i.u]) return; const us = UNITS.filter(u => u.s === i.s && !u.sem === !BY[i.u].sem), at = us.findIndex(u => u.id === i.u); for (let k = 1; k <= us.length; k++) { const u = us[(at + k) % us.length]; if (!it.some(x => x.u === u.id || (x !== i && x.o === u.id)) && (!ld(u) || us.every(ld))) { i.o = i.o || i.u; i.u = u.id; if (i.u === i.o) delete i.o; break; } } save(); render(); },

@@ -24939,6 +24939,23 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       ? q.opts[q.a] : q.opts.find(o => o?.r)?.t;
     return group + ':v13:' + JSON.stringify([q.q,answer]);
   }
+  /* Progress: ST.wd43 {word: box + due day + last answer}. Box is one digit, the due day is three base-36 digits (days from 2020), and the rest is the minute of the last answer.
+     Boxes 1-6 return after 1, 3, 7, 14, 30 and 60 days. Box 7 is a word the student already knew, which does not come back. */
+  const GAP43 = [0,1,3,7,14,30,60,180], DAY0 = Date.UTC(2020,0,1), dayNo43 = () => { const d = new Date(); return Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()) - DAY0) / 864e5); };
+  const read43 = v => typeof v === 'string' && /^[0-7][0-9a-z]{4,}$/.test(v) ? { b:+v[0], due:parseInt(v.slice(1,4),36), t:parseInt(v.slice(4),36) } : null;
+  const pack43 = (b,due,t) => b + due.toString(36).padStart(3,'0') + t.toString(36);
+  function cleanWd43(x) {
+    const out = {};
+    if (typeof x === 'string') x = Object.fromEntries(x.split('\n').map(l => { const i = l.lastIndexOf(' '); return [l.slice(0,i),l.slice(i+1)]; }));
+    for (const [w,v] of Object.entries(x && typeof x === 'object' ? x : {})) if (w && read43(v)) out[w] = v;
+    return out;
+  }
+  const textWd43 = x => Object.entries(cleanWd43(x)).map(([w,v]) => w+' '+v).join('\n');
+  function mergeWd43(a, b) { // the later answer wins
+    const out = cleanWd43(a);
+    for (const [w,v] of Object.entries(cleanWd43(b))) { const o = out[w] && read43(out[w]), n = read43(v); if (!o || n.t > o.t || n.t === o.t && v > out[w]) out[w] = v; }
+    return out;
+  }
   function loadSt() {
     const td = todayStr();
     try {
@@ -24976,13 +24993,14 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         kanStreak: o.kanStreak && typeof o.kanStreak === 'object' ? { days: Math.max(0, +o.kanStreak.days || 0), lastDay: String(o.kanStreak.lastDay || '') } : { days: 0, lastDay: '' },
         mockAdapt: o.mockAdapt !== false,
         vgAdapt: o.vgAdapt !== false,
+        wd43: cleanWd43(o.wd43), wdLv: /^[0-5]$/.test(o.wdLv) ? String(o.wdLv) : '', wdNew: o.wdNew && o.wdNew.d === td ? { d: td, n: Math.max(0,+o.wdNew.n || 0) } : { d: td, n: 0 },
         deck42: o.deck42 && typeof o.deck42 === 'object' ? o.deck42 : {},
         ielts: ['on','off'].includes(o.ielts) ? o.ielts : '',
         cefrMode: o.cefrMode === 'manual' ? 'manual' : 'auto',
         cefrManual: CEFR_LEVELS.includes(o.cefrManual) ? o.cefrManual : 'B2'
       };
     } catch (e) {
-      return { track: 'all', mode: curMode, drillId: 'tone', readId: 'vf', writeId: 'ielts_t1', solved: 0, right: 0, path19: cleanPath19(), voc20: {}, drafts: {}, doneDrills: {}, awlOk: {}, goal: { eapCur: 'C', eapTar: 'B', ieltsCur: '5.5', ieltsTar: '6.5' }, wrong: [], mockBest: null, daily: { d: td, q1: 0, q2: 0, q3: 0 }, awlGoal: 15, awlToday: { d: td, n: 0 }, revLock: false, mockHist: [], examDate: '', myWords: [], kanGoal: 2, kanToday: { d: td, n: 0 }, kanSec: 1500, kanPhase: 'study', kanStreak: { days: 0, lastDay: '' }, mockAdapt: true, vgAdapt: true, ielts: '', cefrMode: 'auto', cefrManual: 'B2' };
+      return { track: 'all', mode: curMode, drillId: 'tone', readId: 'vf', writeId: 'ielts_t1', solved: 0, right: 0, path19: cleanPath19(), voc20: {}, wd43: {}, wdLv: '', wdNew: { d: td, n: 0 }, drafts: {}, doneDrills: {}, awlOk: {}, goal: { eapCur: 'C', eapTar: 'B', ieltsCur: '5.5', ieltsTar: '6.5' }, wrong: [], mockBest: null, daily: { d: td, q1: 0, q2: 0, q3: 0 }, awlGoal: 15, awlToday: { d: td, n: 0 }, revLock: false, mockHist: [], examDate: '', myWords: [], kanGoal: 2, kanToday: { d: td, n: 0 }, kanSec: 1500, kanPhase: 'study', kanStreak: { days: 0, lastDay: '' }, mockAdapt: true, vgAdapt: true, ielts: '', cefrMode: 'auto', cefrManual: 'B2' };
     }
   }
   // IEN_SAFE19_V1. Beginner progress: {last,at,s:{stage:{p:{device:[solved,right]},h:last ten,t,done}}}
@@ -25065,7 +25083,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   }
   let ST = activeState();
   const prefs = {track:'all', awlGoal:15, kanGoal:2, revLock:false, examDate:'',
-    mockAdapt:true, vgAdapt:true, cefrMode:'auto', cefrManual:'B2', ielts:''};
+    mockAdapt:true, vgAdapt:true, cefrMode:'auto', cefrManual:'B2', ielts:'', wdLv:''};
   // IEN_SAFE22_V1: EAP is required, IELTS is optional. Empty means an account made before this choice, so it stays on.
   const ieltsOn = () => ST.ielts !== 'off', engLbl = () => ieltsOn() ? 'EAP · IELTS' : 'EAP';
   function setIelts(v) { ST = activeState(); ST.ielts = v === 'on' ? 'on' : 'off'; saveSt(); }
@@ -25116,7 +25134,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       }
       dirty = true;
     }
-    for (const k of ['path19','place31','voc20','drafts','draftTimes','mockHist','mockBest','daily','doneDrills','kanStreak'])
+    for (const k of ['path19','place31','voc20','wd43','drafts','draftTimes','mockHist','mockBest','daily','doneDrills','kanStreak'])
       if (JSON.stringify(baseline[k]) !== JSON.stringify(ST[k])) dirty = true;
     if (dirty) ST.syncAt = now;
     return dirty;
@@ -25134,7 +25152,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       const disk = loadSt();
       if (JSON.stringify(disk) !== JSON.stringify(baseline) && !isDev()) {
         const merged = mergeCloud(snapshot(disk), snapshot(ST));
-        Object.assign(ST, merged, {syncAt:merged.ts});
+        Object.assign(ST, merged, {syncAt:merged.ts}); ST.wd43 = cleanWd43(ST.wd43);
       }
       const { mode, ...persist } = ST;
       localStorage.setItem(stKey(), JSON.stringify(persist));
@@ -25452,7 +25470,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (diff === 0) return { label: 'D-Day', tip: '오늘이 시험 날이에요! 새로운 내용보다 표현 치트시트와 컨디션 관리에 집중하세요.' };
     if (diff <= 14) return { label: `D-${diff}`, tip: '실전 마무리 구간! 모의고사 탭의 4영역 실전 모의시험과 오답 노트에 집중하세요.' };
     if (diff <= 30) return { label: `D-${diff}`, tip: '핵심 집중 구간! EAP 드릴·Reading 근거 찾기·Writing 자동 진단을 매일 돌려 보세요.' };
-    return { label: `D-${diff}`, tip: '기초 다지기 구간! AWL 60단어와 영국식 Listening 받아쓰기로 체력을 쌓아 두세요.' };
+    return { label: `D-${diff}`, tip: '기초 다지기 구간! 매일 영어 단어 외우기와 영국식 Listening 받아쓰기로 체력을 쌓아 두세요.' };
   }
   let fullMock = null;
     stopVgTimer(); vgSes = null; // { kind: 'full4'|'eapmock'|'sec_lr', stage: 0..N, leftSec, tid, data, ans, end, report }
@@ -25463,7 +25481,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     if (wn > 0) return { reason: `밀린 영어 오답 ${wn}개를 먼저 풀어야 학습·모의시험이 열려요. (Harvard·표현·사전·계산기·에세이 빌더는 언제든 사용 가능)`, btn: `오답 ${wn}개 먼저 풀기`, act: 'wrong' };
     const needAwl = Math.min(5, ST.awlGoal || 15);
     const doneAwl = (ST.awlToday && ST.awlToday.d === todayStr()) ? (ST.awlToday.n || 0) : 0;
-    if (doneAwl < needAwl) return { reason: `오늘 AWL 단어 ${doneAwl}/${needAwl}개를 먼저 봐야 학습·모의시험이 열려요. (Harvard·표현·사전·계산기·에세이 빌더는 언제든 사용 가능)`, btn: `AWL 단어 먼저 보기 (${doneAwl}/${needAwl})`, act: 'awl:card' };
+    if (doneAwl < needAwl) return { reason: `오늘 영어 단어 ${doneAwl}/${needAwl}개를 먼저 봐야 학습·모의시험이 열려요. (Harvard·표현·사전·계산기·에세이 빌더는 언제든 사용 가능)`, btn: `영어 단어 먼저 보기 (${doneAwl}/${needAwl})`, act: 'w43go' };
     return null;
   }
   // IEN_SAFE20_V1: beginners may start without the daily AWL words. Overdue mistakes still come first.
@@ -25924,7 +25942,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     const lvlLabel = isAdv ? 'CEFR C1–C2 · Band 7.5–8.5' : isBasic ? 'CEFR B1–B2 · Band 5.5–6.5' : 'CEFR B2–C1 · Band 6.5–7.5';
     if (kind > 0) {
       const v = { S: th.subj, th, reg, otherReg, au, au2, au3, yr, yr2, uid, easy: isBasic, n: nCases, m: _p([6,8,9,12,15,18]), p: _r(35,64), d1: _r(1986,1994), d2: _r(2003,2010), a: _r(8,19), b: _r(48,95), G: gain42(th, pct) };
-      return { id: uid, cefr: isAdv ? 'C1–C2' : isBasic ? 'B1–B2' : 'B2–C1', level: `♾ Cambridge/EAP 고난도 · ${lvlLabel}`, ...frame42(kind-1, v, focus) };
+      return { id: uid, cefr: isAdv ? 'C1–C2' : isBasic ? 'B1–B2' : 'B2–C1', level: `랜덤 지문 · ${lvlLabel}`, ...frame42(kind-1, v, focus) };
     }
     const pA = [
       { id: uid + '1', t: `Over the past decade, policymakers across ${reg} have increasingly turned to ${th.subj} to address structural pressures in ${th.sector}.` },
@@ -25959,7 +25977,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       id: uid,
       cefr: isAdv ? 'C1–C2' : isBasic ? 'B1–B2' : 'B2–C1',
       title: `${th.topic} (${yr} ${reg} Study)`,
-      level: `♾ Cambridge/EAP 고난도 · ${lvlLabel}`,
+      level: `랜덤 지문 · ${lvlLabel}`,
       paras: [
         { lbl: 'A', sents: pA },
         { lbl: 'B', sents: pB },
@@ -26589,7 +26607,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       v: 3, rz: s.rz || 0, ts: s.syncAt || 0, changes: s.changes || {}, counts: s.counts || {},
       ...Object.fromEntries(Object.keys(prefs).map(k=>[k,s[k] ?? prefs[k]])),
       awlToday:s.awlToday, kanStreak:s.kanStreak, solved: s.solved || 0, right: s.right || 0,
-      doneDrills: s.doneDrills || {}, awlOk: s.awlOk || {}, mockBest: s.mockBest, path19: cleanPath19(s.path19), place31: cleanPlace31(s.place31), voc20: cleanVoc20(s.voc20),
+      doneDrills: s.doneDrills || {}, awlOk: s.awlOk || {}, mockBest: s.mockBest, path19: cleanPath19(s.path19), place31: cleanPlace31(s.place31), voc20: cleanVoc20(s.voc20), wd43: textWd43(s.wd43),
       wrong: (s.wrong || []).slice(0, 60), goal: s.goal || { eapCur: '?', eapTar: 'A', ieltsCur: '?', ieltsTar: '7.0' },
       daily: s.daily || { d: todayStr(), q1: 0, q2: 0, q3: 0 },
       dailyWords: s.awlGoal || 15, mockHist: (s.mockHist || []).slice(0, 20),
@@ -26612,6 +26630,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       const x = older.changes?.[k] || 0, y = newer.changes?.[k] || 0;
       const before = left.get(k), after = right.get(k);
       let val = x > y ? before : after;
+      if (k === 'wdLv' && x === y && !val) val = before; // an older app drops this value but keeps its time
       if (!x && !y && (after == null || (after === prefs[k] && before != null) || (after === '?' && before != null))) val = before;
       if (x || y) changes[k] = Math.max(x,y);
       if (val == null) continue;
@@ -26661,7 +26680,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       v:3, rz:a.rz||0, ts:Math.max(a.ts||0,b.ts||0), changes, ...prefs, ...settings,
       counts, ...totals, daily, kanStreak, goal, doneDrills, awlOk, mockBest:mb,
       mockHist, myWords:myWords.slice(0,100), wrong:wrong.slice(0,50),
-      drafts, draftTimes, path19: mergePath19(a.path19, b.path19), place31: [cleanPlace31(a.place31),cleanPlace31(b.place31)].filter(Boolean).sort((x,y) => y.at-x.at)[0] || null, voc20: mergeVoc20(a.voc20, b.voc20)
+      drafts, draftTimes, path19: mergePath19(a.path19, b.path19), place31: [cleanPlace31(a.place31),cleanPlace31(b.place31)].filter(Boolean).sort((x,y) => y.at-x.at)[0] || null, voc20: mergeVoc20(a.voc20, b.voc20), wd43: textWd43(mergeWd43(a.wd43, b.wd43))
     };
   }
   function importCloud(snap) {
@@ -26707,7 +26726,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     const { mode, ...persist } = s; persist.rz = cloud?.rz || 0;
     try { localStorage.setItem(stKey(), JSON.stringify(persist)); ST = activeState(); } catch (e) {}
   }
-  const resetInfo = () => { const s = loadSt(); return `푼 영어 문제 ${s.solved}개, 영어로 쓴 글 ${Object.values(s.drafts).filter(t => typeof t === 'string' && t.trim()).length}개, 영어 오답 ${s.wrong.length}개, 외운 AWL 단어 ${Object.keys(s.awlOk).length}개`; };
+  const resetInfo = () => { const s = loadSt(); return `푼 영어 문제 ${s.solved}개, 영어로 쓴 글 ${Object.values(s.drafts).filter(t => typeof t === 'string' && t.trim()).length}개, 영어 오답 ${s.wrong.length}개, 외운 영어 단어 ${Object.keys(s.wd43).length + Object.keys(s.awlOk).length}개`; };
   /* IEN_SAFE9_V1 */
   function reloadLocal(stopKan) {
     if (stopKan) resetActive();
@@ -28915,8 +28934,8 @@ marvel,0,7y7m7K7C74625w6B3+7T7i3a eccentricity,0,6t7V7T7q6C5?3d6:7Z7f3i5j hypoth
       return { tag: 'EAP 약점 처방', title: lowScore < 0 ? `${d.title} 아직 미도전` : `${d.title} (최고 ${lowScore}%) 보강 추천`, desc: 'NCUK EAP 에세이에서 가장 감점이 큰 핵심 영역이에요. 6문제만 바로 잡아봐요.', btn: `${d.title} 풀기`, act: 'drill:' + lowId };
     }
     const awlN = Object.keys(ST.awlOk || {}).length;
-    if (awlN < 8) return { tag: '어휘 확장', title: `AWL 핵심 학술 단어 (${awlN}/${AWL_WORDS.length})`, desc: 'Band 7.0+와 EAP Grade A의 핵심은 패러프레이징 어휘력이에요.', btn: 'AWL 동의어 퀴즈', act: 'awl:quiz' };
-    return { tag: '실전 점검', title: '10분 미니 모의시험으로 전체 실력 체크', desc: 'EAP · Reading · AWL · Listening 8문제를 한 번에 풀어 현재 감각을 점검해 봐요.', btn: '10분 모의시험 시작', act: 'mock:start' };
+    if (awlN < 8) return { tag: '어휘 확장', title: `학술 단어 (${awlN}/${AWL_WORDS.length})`, desc: 'Band 7.0+와 EAP Grade A의 핵심은 패러프레이징 어휘력이에요.', btn: '학술 단어 동의어 퀴즈', act: 'awl:quiz' };
+    return { tag: '실전 점검', title: '10분 미니 모의시험으로 전체 실력 체크', desc: 'EAP · Reading · 학술 단어 · Listening 8문제를 한 번에 풀어 현재 감각을 점검해 봐요.', btn: '10분 모의시험 시작', act: 'mock:start' };
   }
   function buildOutlineText(f) {
     const t = (f.topic || '').trim() || '[Essay Topic]';
@@ -28996,7 +29015,7 @@ marvel,0,7y7m7K7C74625w6B3+7T7i3a eccentricity,0,6t7V7T7q6C5?3d6:7Z7f3i5j hypoth
     mockSes = null;
     vgSes = null;
     fullMock = null;
-    wrongSes = null;
+    wrongSes = null; w43 = wq43 = wt43 = null;
     readAns = {};
     readEv = null;
     clearListening();
@@ -29143,7 +29162,7 @@ marvel,0,7y7m7K7C74625w6B3+7T7i3a eccentricity,0,6t7V7T7q6C5?3d6:7Z7f3i5j hypoth
     for (const aw of awls) {
       const others = differentChoices(aw.syn, AWL_WORDS.filter(x => x.w !== aw.w).map(x => x.syn));
       const opts = shuffle([{ t:aw.syn, r:true }, ...others.map(t => ({t, r:false}))]);
-      qs.push({ kind: 'mcq', cat: 'AWL 어휘', key: 'awl:' + aw.w, q: `Which academic synonym best matches <mark>${esc(aw.w)}</mark>?`, ko: `“${aw.ex}”`, opts, why: `${aw.w} = ${aw.ko} (${aw.syn})` });
+      qs.push({ kind: 'mcq', cat: '학술 단어', key: 'awl:' + aw.w, q: `Which academic synonym best matches <mark>${esc(aw.w)}</mark>?`, ko: `“${aw.ex}”`, opts, why: `${aw.w} = ${aw.ko} (${aw.syn})` });
     }
     // 2x IELTS Listening Dictation (unlimited random)
     for (let k = 0; k < 2; k++) {
@@ -29453,7 +29472,7 @@ marvel,0,7y7m7K7C74625w6B3+7T7i3a eccentricity,0,6t7V7T7q6C5?3d6:7Z7f3i5j hypoth
         <div class="eng-stats">
           <div><b>${ST.solved}문제</b><span>푼 영어 문제</span></div>
           <div><b>${ST.solved ? acc + '%' : '—'}</b><span>정답률</span></div>
-          <div><b>${Object.keys(ST.awlOk || {}).length}/${AWL_WORDS.length}</b><span>AWL 학술 단어</span></div>
+          <div><b>${(Object.keys(ST.wd43).length + Object.keys(ST.awlOk || {}).length).toLocaleString()}</b><span>외운 영어 단어</span></div>
         </div>
         <div class="eng-goal-bar">
           <span class="sm">🎯 목표: <b>EAP ${esc(fmtSc(ST.goal.eapCur))} → ${esc(fmtSc(ST.goal.eapTar))}</b>${io ? ` · <b>IELTS ${esc(fmtSc(ST.goal.ieltsCur))} → ${esc(fmtSc(ST.goal.ieltsTar))}</b>` : ''}</span>
@@ -29491,12 +29510,36 @@ marvel,0,7y7m7K7C74625w6B3+7T7i3a eccentricity,0,6t7V7T7q6C5?3d6:7Z7f3i5j hypoth
         <div class="eng-daily">
           <div class="hd2"><span class="sm"><b>📅 오늘의 영어 5분 루틴 (${(ST.daily?.q1 ? 1 : 0) + (ST.daily?.q2 ? 1 : 0) + (ST.daily?.q3 ? 1 : 0)}/3)</b></span><span class="sm mu">${isDev() ? 'DEV 모드 · 복습 잠금 해제' : (revPending() ? '🔒 강제 복습 대기 중' : '✓ 오늘 복습 완료')}</span></div>
           <div class="row" style="gap:8px;margin-top:6px">
-            <span class="eng-qchip ${ST.daily?.q1 ? 'done' : ''}">${ST.daily?.q1 ? '✓' : '○'} EAP·AWL 1회</span>
+            <span class="eng-qchip ${ST.daily?.q1 ? 'done' : ''}">${ST.daily?.q1 ? '✓' : '○'} EAP·단어 1회</span>
             <span class="eng-qchip ${ST.daily?.q2 ? 'done' : ''}">${ST.daily?.q2 ? '✓' : '○'} 독해·듣기 1회</span>
             <span class="eng-qchip ${ST.daily?.q3 ? 'done' : ''}">${ST.daily?.q3 ? '✓' : '○'} 쓰기·패러프레이징 1회</span>
           </div>
         </div>
         ${(() => { const lk = revPending(); if (lk) return `<div class="eng-lockbar"><div><span class="eng-tag ielts">🔒 강제 복습 잠금 중</span> <b>${esc(lk.reason)}</b></div><button type="button" class="b s p" data-a="eng" data-v="${lk.act}">${esc(lk.btn)}</button></div>`; const w = pickWeakness(); return `<div class="eng-weak"><div><span class="eng-tag eap">${w.tag}</span> <b>${esc(w.title)}</b><p class="sm mu" style="margin-top:4px">${esc(w.desc)}</p></div><button type="button" class="b s p" data-a="eng" data-v="${w.act}">${esc(w.btn)}</button></div>`; })()}
+      </div>
+
+      <div class="gap">
+        <div class="hd2"><h2>영어 단어</h2><span class="sm mu">A1부터 C2까지 쉬운 단어부터</span></div>
+        <div class="eng-grid">
+          <div class="eng-card">
+            <div class="hd2"><span class="eng-tag eap">오늘의 단어</span><span class="sm mu">복습 ${due43().length}개</span></div>
+            <h3>쉬운 단어부터 외우기</h3>
+            <p class="sm mu">${start43() < 0 ? '수준을 고르거나 2분 테스트로 찾으면 바로 시작해요. 잊을 때쯤 다시 나와요.' : `${CEFR_LEVELS[start43()]}부터 · 지금까지 본 단어 ${Object.keys(ST.wd43).length.toLocaleString()}개. 잊을 때쯤 다시 나와요.`}</p>
+            <button type="button" class="b p" data-a="eng" data-v="w43">${start43() < 0 ? '시작하기' : '오늘의 단어 열기'}</button>
+          </div>
+          <div class="eng-card">
+            <div class="hd2"><span class="eng-tag eap">학술 단어</span><span class="sm mu">${Object.keys(ST.awlOk || {}).length}/${AWL_WORDS.length} 외움</span></div>
+            <h3>에세이에 쓰는 학술 단어</h3>
+            <p class="sm mu">${io ? 'EAP와 IELTS에 모두 쓰는 단어예요.' : 'EAP에 쓰는 단어예요.'} 뜻, 동의어, 예문을 함께 외워요</p>
+            <button type="button" class="b p" data-a="eng" data-v="awl:card">학술 단어 카드</button>
+          </div>
+          <div class="eng-card">
+            <div class="hd2"><span class="eng-tag eap">내 단어장</span><span class="sm mu">${(ST.myWords || []).length}단어 저장됨</span></div>
+            <h3>내가 모은 단어</h3>
+            <p class="sm mu">사전에서 저장하거나 직접 추가한 단어예요. 퀴즈로 외울 수 있어요</p>
+            <button type="button" class="b p" data-a="eng" data-v="mywords">내 단어장 열기</button>
+          </div>
+        </div>
       </div>
 
       <div class="gap">
@@ -29507,12 +29550,6 @@ marvel,0,7y7m7K7C74625w6B3+7T7i3a eccentricity,0,6t7V7T7q6C5?3d6:7Z7f3i5j hypoth
             <h3>Oxford 영영사전 &amp; 단어장</h3>
             <p class="sm mu">앱 안에서 IPA 발음·영영 뜻·예문을 찾고 내 단어장에 저장하거나 원클릭으로 Oxford Learner's Dictionary를 열어요</p>
             <button type="button" class="b p" data-a="eng" data-v="dict">사전 검색 열기</button>
-          </div>
-          <div class="eng-card">
-            <div class="hd2"><span class="eng-tag ielts">영어 전용</span><span class="sm mu">${(ST.myWords || []).length}단어 저장됨</span></div>
-            <h3>내 영어 단어장 (My Vocab)</h3>
-            <p class="sm mu">사전에서 저장하거나 직접 추가한 나만의 영어 단어장! 발음 듣기·Oxford 링크·맞춤 퀴즈 지원</p>
-            <button type="button" class="b p" data-a="eng" data-v="mywords">내 단어장 열기</button>
           </div>
           <div class="eng-card">
             <div class="hd2"><span class="eng-tag eap">EAP 과제 필수</span><span class="sm mu">원클릭 복사</span></div>
@@ -29565,32 +29602,8 @@ marvel,0,7y7m7K7C74625w6B3+7T7i3a eccentricity,0,6t7V7T7q6C5?3d6:7Z7f3i5j hypoth
           <div class="eng-card">
             <div class="hd2"><span class="eng-tag ielts">오답 노트</span><span class="sm mu">${reviewQueue().length}문제 대기</span></div>
             <h3>영어 오답 집중 복습</h3>
-            <p class="sm mu">${reviewQueue().length ? `지금까지 틀린 영어 문제 ${reviewQueue().length}개를 다시 풀고 맞히면 자동으로 졸업해요` : '드릴·독해·AWL·모의시험에서 틀린 문제가 여기 자동으로 모여요'}</p>
+            <p class="sm mu">${reviewQueue().length ? `지금까지 틀린 영어 문제 ${reviewQueue().length}개를 다시 풀고 맞히면 자동으로 졸업해요` : '드릴·독해·학술 단어·모의시험에서 틀린 문제가 여기 자동으로 모여요'}</p>
             <button type="button" class="b ${reviewQueue().length ? 'p' : ''}" data-a="eng" data-v="wrong"${reviewQueue().length ? '' : ' disabled'}>${reviewQueue().length ? `오답 ${reviewQueue().length}문제 풀기` : '오답 없음'}</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="gap">
-        <div class="hd2"><h2>AWL 핵심 학술 단어 &amp; 패러프레이징</h2><span class="sm mu">${io ? 'EAP 에세이 · IELTS Band 7+' : 'EAP 에세이'} 필수 어휘 ${AWL_WORDS.length}개</span></div>
-        <div class="eng-grid">
-          <div class="eng-card">
-            <div class="hd2"><span class="eng-tag eap">AWL 카드</span><span class="sm mu">${Object.keys(ST.awlOk || {}).length}/${AWL_WORDS.length} 암기</span></div>
-            <h3>학술 단어 플래시카드</h3>
-            <p class="sm mu">영국식 발음 + 한국어 뜻 + 학술 동의어(Paraphrase) + 예문까지 한 번에 외우기</p>
-            <button type="button" class="b p" data-a="eng" data-v="awl:card">플래시카드 시작</button>
-          </div>
-          <div class="eng-card">
-            <div class="hd2"><span class="eng-tag ielts">Paraphrase</span><span class="sm mu">무제한 랜덤 퀴즈</span></div>
-            <h3>학술 동의어 매칭 퀴즈</h3>
-            <p class="sm mu">Reading과 Writing의 핵심인 학술 동의어 짝을 무한 랜덤으로 훈련해요</p>
-            <button type="button" class="b p" data-a="eng" data-v="awl:quiz">동의어 퀴즈 풀기</button>
-          </div>
-          <div class="eng-card">
-            <div class="hd2"><span class="eng-tag eap">Oxford 연동</span><span class="sm mu">무료 영영사전</span></div>
-            <h3>영어 단어 검색</h3>
-            <p class="sm mu">영국식과 미국식 발음, 한국어 뜻, 쉬운 영어 풀이를 보여 줘요. 한국어로도 찾을 수 있어요</p>
-            <button type="button" class="b p" data-a="eng" data-v="dict">사전 검색 열기</button>
           </div>
         </div>
       </div>
@@ -29999,21 +30012,16 @@ marvel,0,7y7m7K7C74625w6B3+7T7i3a eccentricity,0,6t7V7T7q6C5?3d6:7Z7f3i5j hypoth
     if (awlSub === 'quiz' && !awlQuiz) awlQuiz = mkAwlQuiz();
 
     return `<section class="w gap eng-wrap">
-      <div class="eng-stable-head">
-        <button type="button" class="b s" data-a="enghome">← 영어 홈</button>
-        <div class="eng-actions eng-cols-3" role="group" aria-label="AWL 모드">
-          <button type="button" class="chip" data-a="eng" data-v="asub:card" aria-pressed="${awlSub === 'card'}">플래시카드 (${mastered}/${pool.length})</button>
-          <button type="button" class="chip" data-a="eng" data-v="asub:quiz" aria-pressed="${awlSub === 'quiz'}">무제한 동의어 퀴즈</button>
-          <button type="button" class="chip" data-a="eng" data-v="dict">📖 사전 검색</button>
-        </div>
+      ${head43('acad')}
+      <p style="margin:0"><b>${ieltsOn() ? 'EAP와 IELTS에 모두 쓰는 단어예요.' : 'EAP에 쓰는 단어예요.'}</b></p>
+      <div class="row" role="group" aria-label="학술 단어 모드" style="gap:6px">
+        <button type="button" class="chip" data-a="eng" data-v="asub:card" aria-pressed="${awlSub === 'card'}">카드 (${mastered}/${pool.length})</button>
+        <button type="button" class="chip" data-a="eng" data-v="asub:quiz" aria-pressed="${awlSub === 'quiz'}">동의어 퀴즈</button>
       </div>
 
       <div class="eng-card gap" style="padding:14px 16px">
         <div class="gap" style="gap:8px">
           <span class="sm"><b>오늘의 단어 목표: ${doneToday} / ${goalN}개</b> (${pctToday}%)</span>
-          <div class="eng-actions eng-cols-6" role="group" aria-label="하루 단어 개수">
-            ${[10, 15, 20, 30, 40, 60].map(n => `<button type="button" class="chip" data-a="eng" data-v="awlgoal:${n}" aria-pressed="${goalN === n}">${n}개</button>`).join('')}
-          </div>
         </div>
         <div class="eng-pbar"><i style="width:${pctToday}%"></i></div>
       </div>
@@ -30043,7 +30051,7 @@ marvel,0,7y7m7K7C74625w6B3+7T7i3a eccentricity,0,6t7V7T7q6C5?3d6:7Z7f3i5j hypoth
         </div>
       ` : `
         <div class="eng-card gap">
-          <div class="hd2"><span class="eng-tag ielts">AWL 동의어 퀴즈</span><span class="sm mu">${esc(awlQuiz.target.cat)}</span></div>
+          <div class="hd2"><span class="eng-tag eap">학술 단어 동의어 퀴즈</span><span class="sm mu">${esc(awlQuiz.target.cat)}</span></div>
           <p class="qq" lang="en">Which academic synonym best matches <mark>${esc(awlQuiz.target.w)}</mark>?</p>
           <p class="sm mu">“${esc(awlQuiz.target.ex)}”</p>
           <div class="opt">
@@ -30135,7 +30143,7 @@ marvel,0,7y7m7K7C74625w6B3+7T7i3a eccentricity,0,6t7V7T7q6C5?3d6:7Z7f3i5j hypoth
     return `<div class="eng-card gap" style="margin-top:8px">
       <div class="hd2"><h2>영어 목표 (${engLbl()})</h2><div class="row" style="gap:6px"><button type="button" class="b s" data-a="enggoal">점수 설정</button><button type="button" class="b s" data-a="go" data-v="eng">영어 탭 열기</button></div></div>
       <p><b>EAP</b> ${esc(fmtSc(g.eapCur))} → <b>${esc(fmtSc(g.eapTar))}</b>${ieltsOn() ? ` · <b>IELTS</b> ${esc(fmtSc(g.ieltsCur, 'Band '))} → <b>${esc(fmtSc(g.ieltsTar, 'Band '))}</b>` : ''}</p>
-      <p class="sm mu">푼 영어 문제 ${ST.solved}개 · AWL 학술 단어 ${awlN}/${AWL_WORDS.length}개 암기 · 기존 3과목 점수와 별도로 관리돼요.</p>
+      <p class="sm mu">푼 영어 문제 ${ST.solved}개 · 외운 영어 단어 ${(Object.keys(ST.wd43).length + awlN).toLocaleString()}개 · 기존 3과목 점수와 별도로 관리돼요.</p>
     </div>`;
   }
 
@@ -65617,6 +65625,7 @@ found|0the past form of find|1to start an organisation or city`;
     for (const x of AWL_WORDS) if (!koMap30.has(x.w.toLowerCase())) koMap30.set(x.w.toLowerCase(),[{p:'',k:x.ko,d:''}]);
     for (const l of (KO33+'\n'+KO34).split('\n')) { const [w,...s] = l.split('|'); if (!koMap30.has(w)) koMap30.set(w,s.map(x => { const i = x.indexOf(' '); return {p:x.slice(0,i),k:x.slice(i+1),d:''}; })); }
     more35(koMap30);
+    for (const l of KO43.split('\n')) { const [w,...s] = l.split('|'); if (!koMap30.has(w)) koMap30.set(w,s.map(x => { const i = x.indexOf(' '); return {p:x.slice(0,i),k:x.slice(i+1),d:''}; })); }
     return koMap30;
   }
   // Meanings used in the student's own subjects, from the unit word lists.
@@ -65731,7 +65740,7 @@ found|0the past form of find|1to start an organisation or city`;
           <div class="eng-card">
             <div class="hd2"><span class="eng-tag eap">빠른 믹스</span><span class="sm mu">${ST.mockBest != null ? `최고 ${ST.mockBest}%` : '8문제 · 10분'}</span></div>
             <h3>10분 통합 미니 모의시험</h3>
-            <p class="sm mu">EAP + Reading + AWL + Listening 핵심 8문제를 빠르게 한 세트로 점검</p>
+            <p class="sm mu">EAP + Reading + 학술 단어 + Listening 핵심 8문제를 빠르게 한 세트로 점검</p>
             <button type="button" class="b" data-a="eng" data-v="mock:start">10분 미니 모의 시작</button>
           </div>
         </div>
@@ -66156,6 +66165,1515 @@ found|0the past form of find|1to start an organisation or city`;
 
 
   let myWordQuiz = null; // { qs, i, pick, right }
+  /* IEN_SAFE43_V1: one word course from A1 to C2.
+     WD43: one line for each level, common words first. "_" stands for a space.
+     Levels A1-B2: CEFR-J Wordlist Version 1.5, compiled by Yukio Tono, Tokyo University of Foreign Studies. C1-C2: Octanove Vocabulary Profile C1/C2 1.0, Octanove Labs, CC BY-SA 4.0 (this level list stays under that licence).
+     Order inside a level and the level of about 600 added words: word frequency from wordfreq (Robyn Speer), CC BY-SA 4.0. KO43: Korean meanings written for this app. */
+  const WD43 = `one like time get new people other good first know see two make think want go way May need right work year day take life say world great best love man home long look use same come three better find help high little old own game thing give house place school Mr. end show big feel sure team family keep put money free second left number city lot name night play doing let real different set group top business care start week case person change full live point read bad four hard mean tell music stop water believe call head small white job side try line order party run open thank black following war car face five kind story course health hope important news book early information post thanks video young social talk half hand mind become body food guy office pay problem true history large room win wrong girl matter pretty remember friend nice class close idea past due happy move question wait woman ask late leave saw special watch future light morning short stay age buy reason red turn check form heart child fire fun phone art building easy plan six front list ready son street bring college example meet program type March baby father song study word action month self board cut field moment mother town fight fine hear price summer wife Miss beautiful date site strong June period TV club personal share April happen hold player star test break event hour middle present result sorry wish July answer boy design gold guess king learn alone bank church hot movie park role September cool ground meeting OK reading save stand blue drive eat fast feeling green match picture size step key mom page review science October brother character cup football vote August November dog language stage January add article enjoy kill poor technology code cover door foreign hair pick seven sign super walk December bed daughter difficult hospital paper Internet forget goal listen practice sea sir sleep table ten ball box build card dark note piece straight visit wall February culture officer river speak write have_to album cold eight eye funny peace store student brown difference island radio station focus husband ice interesting join message section travel drop fair kid sale welcome minute sell agree clean computer favorite photo spend sun Friday coach collection heavy subject train dad hotel interested judge lady leader letter sister bar brain floor hurt rule successful dance ship weekend Sunday all band beach fan imagine spring wear address choose color dream finish luck rich sweet touch closed doctor drink fish glad grow machine sit trip Mrs. carry smith spot winter block broken shop sick teacher Saturday camera catch hall nine pop weather activity coffee evening interview library fat glass mobile ride slow speech tree wonderful airport begin bottom famous partner sad wind worry bus just mouth owner smart throw hill push rose seat animal draw memory ring about Monday grade healthy stone window bag camp correct television up cat dinner gift out what birth bridge copy dear garden lucky when apple birthday dress horse map more wake busy conversation corner driver farm file fly surprise dry excited lovely magazine who arm excellent medicine mountain sport tea afternoon clothes festival flat kick mail pair plane prince quarter sky bear boat rain terrible tired warm there afraid moon which chair expensive jump survey writer yellow email exercise girlfriend restaurant shopping sugar drama feed pool smoke teach angry discuss hole holiday laugh leg lunch milk snow actor cook cute kitchen quiet twenty how fill smile strange truck Tuesday bird bowl chicken false meat neck shirt Thursday cream orange breakfast bright ticket newspaper painting row some Wednesday also bell blow boyfriend careful cry dollar flag guest kiss now sentence bottle cheese fruit item parent pleasure tight yard basketball button describe excuse tool turkey circle concert dirty factory noise rice baseball bathroom exciting hide sight sing bike cake contest hat princess than only paint pink singer smoking tall after cap into nose bread dancing engineer shoulder shower tower wheel celebrate chocolate repeat smell topic guitar meal over pants pocket soccer any then bone everyday fishing lesson thin bedroom cloud egg thick wash gray hungry math palace pet temple uncle bath ideal back because boring clock desk ear pizza swimming well worker flower ghost skill solve ugly cousin knife mum telephone butter most much nurse pray vacation where arrive grass pen thirty collect cop introduce spell here really coat daddy juice tube reporter tennis theater too twelve delicious glasses reader sum before elementary knee off shake why jacket purple still many never mouse piano toilet bat tiger toy beef candy celebration fifty jet down opera through autumn breathe all_right lion lonely poem rude grandfather habit lazy shoe spy brush snake strict suggestion climb dig fever handsome leaf clever dish scientist swim something forty pollution corn poster sheep taxi both every garbage around between cinema couch grammar rat always aunt shy sunshine classroom farmer salad soup another awake blank cow fifteen grandmother hurry pig zoo under homework sandwich eleven jewelry drum grandma neighbor potato again bee cafe each jeans cartoon coke fairy tooth bucket burger cookie monkey sunny please doll rabbit subway cloth paragraph someone away dictionary shelf musician until banana borrow bean bicycle headache skirt lily pencil sixteen already anything nothing today everything hobby towel vegetable yet butterfly once sixty airplane hometown frog later thirteen umbrella fourteen seventeen everyone surf together maybe tomato volleyball ruler merry ago last_name pardon eighteen often ribbon sofa grandpa picnic almost along anyone else sailor seventy supermarket eighty notebook rainy either greet nationality soon ninety yourself grape haircut trousers behind near outside yogurt waiter above inside nineteen waitress usually cloudy kite vase interviewer foreigner whose snowy biscuit hamburger below living_room mine tonight bookstore tomorrow hi quickly apron classmate yesterday everybody foggy yours credit_card hello mobile_phone everywhere underline T-shirt anybody ice_cream carefully grandparent bye swimming_pool beside ours dining_room o'clock hers each_other good_night good_morning good_afternoon
+last used part state next company thought government public system support power national country area law whole least local court fact given level single control death south lost research university air bit hit understand international possible cause human north low million police deal report third act major market political west education final experience chance clear cost road force issue running space land shot account include position record similar common film lead likely military perfect center couple dead online private return sense view member training interest society average certain east medical original performance bill director provide sound source value evidence follow official production rate round stuff fall model trust range trade attention hate natural quality send style blood complete oil title attack release situation website choice continue increase lose seem simple staff crazy daily die figure modern popular safe voice writing earth success base deep mark missing offer pass professional truth recent married response rock specific century create effect track weight addition allow association capital committee double expect gas normal population pressure text beginning credit cross female speed consider contact tour additional extra nature quick significant episode manager scene statement ability gun knowledge search wide author claim developed fear fit material opportunity product regular secretary unit degree image opinion physical pro reach direction wonder worst cash effort impact lack latest secret senior competition direct necessary doubt notice basic captain crime explain male plant worse advice award challenge nation purpose agency avoid coast drug meaning condition flight freedom heat murder queen walking accept appear attempt exchange powerful receive royal screen serve traffic lie solution square structure traditional brand cent count fresh lake realize remain scale separate wedding budget click fashion feature generation metal pull target village agent apply enter silver spread adult chairman method strength wild winner dangerous handle improve negative prevent trouble advantage decide function impossible influence produce shut wood background host labor patient software alive boss magic net request beauty develop fix frank raise roll suggest youth appreciate mad strategy web wine audience bay description exist guard mention shoot assistant classic electric emergency ill proper shape useful valley zone accident advanced cheap discussion fantastic hundred mix museum path promise beer crowd forest intelligence suit appearance behavior honor native ray ancient communication download ending express hero illegal joke planet soft surprised appropriate golden lawyer mistake schedule scientific comfortable concern pack perform storm strike weak apartment chain chapter journey split task argument debate escape fault talent temperature thousand blame context display novel stadium worried editor kingdom opposite usual wave customer fail familiar seek upset creative educational entertainment salt armed danger empty gender singing admit attitude branch drawing frame independence load rent replace represent achieve chat chemical detail diet lane prefer weekly crown expert golf grace importance latter brilliant error expression joy manner personality plate prepare roof tip advertising championship manage print quit wet worldwide anniversary attractive burn raw sample unknown battery chest destroy license pilot principal survive campus childhood fee lock musical organized plastic tie wealth wise aged graduate inner operate permission reply tradition appointment bush gallery highway inch junior pride speaker tone earn rush trick audio chart confused gate harm killer mirror adventure argue awful contrast establish loose shock silence soldier violent angel bonus castle compare cooking encourage mystery photography rating refer unusual explanation fiction happiness mood pleased retired shadow tape commitment confident custom helpful horror reveal romantic alright architecture belt comic diamond disappointed dressed hockey kit nervous stomach dust inspiration remote repair root steal annoying delay desert downtown marry rugby sake smooth string sudden even bench bother citizen cricket discover entrance friendship medal pan reflect shell silly belong passenger suitable exhibition honey hunter regret remind seed summary asleep automatic landscape script banking fancy grateful indicate knock leather rob tear terrorist flood instant liberty progressive brave column difficulty pretend shore trap uniform wooden complaint fighter romance make-up bite explore midnight ruin slave symbol affair calendar fortune invite sauce slide wisdom fool furniture intelligent lifestyle mall overseas relax succeed alarm globe peaceful photographer stranger surprising tap acceptable passage tune exam instrument lover menu panic pursue while enormous garage screw artificial gather such chef complain essay maker photograph cruise imagination pleasant portrait duck fence sink bored bug communicate depend occupation tourist coin sandy uncomfortable clue heating oak runner soap unnecessary dam gentle jam mysterious shine treasure unfair apologize creature shade convenient earthquake elderly embarrassing since wallet logical pepper pile scream sweat teenage bend fascinating lip precise ski climbing divide ham rap during athlete freeze harmony noon stamp belly cycling lemon pour publish advise anxious diary disagree disappear drill euro hug indoor meter statue teenager without against bride elephant predict adjust basket blanket concentrate consequence continent curse toe ever cheer cigarette fried rope shout unhappy beg lamp oven retire rhythm slim blonde invention soda container fork harvest junk pill semester convenience disappointing fridge creativity relaxed visitor camping chin clerk flour slice few dancer pal sailing uncertain weigh crowded however organize pity satisfy admire ankle harmful robbery steak cheek cooler curry prediction toast bargain brake businessman cab elevator hike chess consist enough fare float oppose bloom clown impress painter printer reunion countryside garlic leisure lend pasta polite receipt underwater ambition bake batch wool balloon champagne cleaner far fog snack though actually bury dislike first_name fry less mosque onion spoon thief hiking roast swallow breeze dentist endangered envelope good-looking lively sunlight wheelchair bra composer grandson splash within advertisement daylight envy skating skiing spill boil dessert superstar high_school quiz vocabulary barber colorful psychologist sausage unpleasant playground several balcony disco drawer sweater comparative dinosaur jelly probably symphony textbook yeah gram insect greedy perfume amusement cereal cola folder frightened overweight policeman singular skate supper sweetheart thirsty violin chili glove rumor aisle atom petrol rather sunglasses surfing unhealthy verb disadvantage energetic grilled mug stove among further myself crisp although right-hand well-known feather footballer quite boiled clone scarf scenery sleepy confuse frightening noisy wander bulb forbid pence pronounce across himself seafood spaghetti video_game instead criticize lyric mushroom barbecue carrot especially granny invade noun refrigerator sock astronaut granddaughter left-hand orphan scissors seaside shampoo finally inexpensive invent traveler windy disturb themselves exactly impatient plural suitcase pea whatever amused marvelous playful tidy beginner board_game comb dishonest forward hey upon post_office pronunciation surname itself ancestor cheque fisherman unforgettable perhaps simply pear annoy motorway tram sew uneasy cafeteria cupboard lemonade timetable dizzy main_course flea handbag except recently ahead half-price certainly nearly beyond car_park pilgrim toothbrush midday weep spaceship sunflower learner nobody plus recycle anymore fast_food seriously adjective cooker lunchtime racket roundabout clearly melon anyway easily weekday headphone punctuation tights fully badminton swimsuit injure therefore truly receptionist stair thunderstorm police_officer whom police_station twice mostly unimportant armchair department_store apparently somebody extremely indeed kilometer till apart herself sleepless laziness possibly napkin bus_stop sitting_room sports_center tablespoon forever out_of sightseeing somewhere traffic_light grandchild plenty toward anywhere bookshop text_message earring frighten capital_letter drugstore basically besides slowly blackboard escalator ourselves unfortunately bus_station perfectly kilogram mainly web_page unlike chimpanzee guidebook digital_camera tour_guide heavily widely hardly bookshelf automatically regularly fairly no_one shop_assistant soft_drink ID_card strongly elsewhere pollute brainstorm successfully badly deeply terrify abroad bookcase roughly toothache greatly partly physically headteacher raincoat table_tennis classical_music differently omelet correctly gradually sadly quietly policewoman washing-up happily nowadays importantly next_to washing_machine alarm_clock olive_oil someday mineral_water grocery_store kindly swimming_costume fortunately theirs luckily upstairs loudly softly downstairs driver's_license petrol_station stomachache smoothly silently angrily
+based service season general president working able series development available former current process main thinking department rest term total security county industry policy press worth relationship tax amount league management central paid various chief property amazing economic involved lord serious terms born decision entire written council election financial legal race union career loss army huge access risk district percent growth included pain respect standard charge limited network beat potential treatment content individual leading previous region sort link positive construction income justice movement safety centre global annual battle insurance majority opening stupid active administration approach cancer civil defense independent awesome commercial operation organization protect analysis marriage skin damage disease driving gay professor associated effective reality Christian agreement comment equipment holy killing responsible theory cell economy foot mass mission politics status app application complex located location channel distance finding northern protection religious demand engine southern covered critical digital fourth mental score surface arms benefit fund hearing authority basis foundation gain rise soul supply waste weird artist edition engineering institute option prison bet firm spirit aware eastern fifth progress proud require van concept housing journal leadership length prove rare setting ad balance connection fellow stick vehicle volume aid concerned criminal cultural guide investigation responsibility treat unique variety violence edge injury iron prepared religion blog democratic honest nuclear port presence reduce solid stress taste victory failure fuel initial massive regional session teaching transfer upper alternative capacity climate duty flying governor industrial joint remove spending steel turning vice border command dating enemy ensure environmental intended labour limit ocean proof attorney debt historical launch minimum update connected flow stuck transport appeal device entry era grant platform testing emotional internal studio advance confidence equal fake finance identity maintain measure numerous conflict distribution lay mixed pure secure determine experienced funding incredible ministry mode obvious surgery trading vision zero champion crisis giant jail literature mayor minor selection signal stream struggle suicide tiny voting alcohol capable combination conservative desire drunk essential guilty medium recommend unable wing bomb cycle extreme facility goods hang info maximum offering republic reserve scared switch threat affect assistance bond delivery deserve instance mile prize reasonable register typical universe warning definition heaven possibility recovery academic academy accurate afford assume bunch category competitive mess opposition permanent representative shift storage tank tend transportation constitution consumer counter depression employment exclusive object pattern pregnant promote severe suppose tournament victim arrest attend crash deliver depth electronic existence maintenance nearby origin retail shame absolute calm empire incident weapon broad height hidden loud marine motor respond blind breath brief conduct engaged fantasy grab immediate introduction recognize steam witness aim comedy comparison defeat democracy exact recording suspect swear trend valuable approval burning contain document lift marked monthly neighborhood outstanding rid visual all-time coal historic hunt improvement monster philosophy rough settlement surrounding vast finger ignore practical relative rescue sharp stable temporary complicated defend extent format gap household immigration impressive membership mount occur parking proposal reputation technique atmosphere belief bound element hip moral offensive package poverty qualified railway ridiculous server superior actress anxiety charity curious discovery flash formal formula innocent protest select silent suffer trail arrival awareness chase guarantee horrible muscle passion producer rank sand avenue electricity gym plain strategic wire anger assist behalf capture ceremony designer economics efficient electrical establishment lab ordinary participate prayer soil trash virus aspect bureau comfort dramatic illness minority promotion rail buddy conclusion confirm decline hire hop insane layer obtain organic poetry pot recall sheet spiritual associate broadcast compete damaged disaster fallen fitness intense liquid narrative narrow physics reduction refuse resource visible angle bishop connect efficiency experiment journalist occasion pace possession rapid regulation resident agriculture currency funeral log monitor resort routine scary settle survival sword tongue ward achievement destruction engage extraordinary frequency gene glory logic objective privacy regard strip chemistry consumption cotton discount dozen exit expand gorgeous impression luxury sequence stretch absence agricultural bull contribute contribution deny extend genetic principle punishment twin boom commit composition conservation crossing guidance infection intention mechanical precious priest prominent residential reward satellite substantial teen wildlife aggressive apparent bang courage cure desperate frozen humanity invest painful pound preparation railroad registration sufficient tissue virtual announcement dare define discrimination documentary grave jazz laboratory literary praise presentation relation steady terminal unlikely agenda bow craft darkness enable phrase racial stem summit talented awkward beast celebrity disabled drag estimate interaction recover reliable rely remarkable tale worthy consideration dependent filter involve judgment logo pin pump satisfied slip specialist tourism volunteer challenging chaos concentration frequent moderate overcome pit psychological radiation shocked stunning vessel announce bold classical clip convince encounter equality examination homeless mutual oral requirement scope terror worn arrangement brick considerable emperor forgive inquiry outer oxygen pipe powder shelter signature spider trigger vary accuracy bullet copyright deposit destination dirt diverse divine jealous neutral relate robot sacred terrorism wound baker burden casual controversial disgusting expense graphic healing invasion outdoor palm pole pub reception rubber syndrome unexpected usage bin biology canal delete departure explosion folk generate lightning magical motivation nasty permit productive slight tension twist unemployment useless bitter clinic continuous creator detective disability excess farming highlight nail nonsense phoenix poet slavery transformation attract bronze cave demonstrate generous loyal patience prisoner resist wrap yoga adopt boot coastal confusion customs dealer distant emotion emphasis excitement exploration filling graphics humor insight pie preserve qualify threatening tobacco trace weakness widespread used_to accessible acknowledge animation assignment bare basement cancel carpet collapse compound conscious endless examine liver proceed restore significance stressed tropical artistic barrel beloved bless boxing contrary crush decrease loyalty notion partial reflection resolve substitute acceptance bubble deadly determination gentleman hammer paradise politician react realistic retain satisfaction scratch sheriff warrior admission bacon burst cattle compromise crop eliminate harbor inform mathematics scholarship southeast strain urgent workshop abstract accent curve depressed encouraging horn inspection install instruction invitation lean lecture meaningful northwest organ patrol plug thunder tragedy acquire alike arrow cabin cage combine companion goodness guilt haven mere miracle mud observation owe phenomenon profession protective publisher separation surgeon theft visa appreciation athletic charm cruel curriculum deadline dive heal jungle occasional unfortunate attraction defender eternal keyboard lasting mild preference proportion rage selfish silk urge citizenship cliff declaration distinction faithful hunger laughter lung nutrition shocking southwest delighted forecast intend lighter slot well-being approve architect basin breed breeding confirmation diameter dump exhausted fold frustrated glorious inevitable lodge merchant myth overwhelming pale poison tragic unbelievable animated beard excellence graduation horizon ink miserable motorcycle penny quantity scan scare supporter tremendous part-time adorable ambulance ashamed blessing demonstration intensive northeast observe packing password rational spectacular technological accomplish apology brass declare dot embarrassed freezing graph hatred interact measurement passport supportive tablet tent tide airline bust collar divorced flavor intermediate magnificent shallow sponsor strengthen sunset transform workplace buyer differ eager essence fur headline insist ladder mineral orbit passive pork reject remainder tin uncertainty abandon bounce confusing diving enthusiasm ferry helmet instructor isolation lamb liar possess probability tire warn workout civilization delicate disappointment disk goddess nephew orchestra preservation salmon sheer sympathy thumb wrist arrange behave indirect inspire kindness lottery pause prescription puppy spelling survivor Mediterranean bent deaf evident honesty negotiate propose sore steep straw upload absent adapt atomic bump circus construct expose freshman geography habitat hazard needle pond whale caution characteristic curiosity delight fortunate frustration handy memorable suspicion thorough circular comedian countless flu forbidden marble melt pillow puzzle scholar stir tendency triumph ambitious annoyed blend correction cough critic feast frost meditation punish purse reservation sigh tense adviser dull idol incorrect leap locate motive refund spice terrified arise bore dial ginger jar monk occupy set-up sleeve thankful translate unclear wizard affection debris educate gratitude outline researcher runway sculpture wax including alcoholic amazed compliment enjoyable fountain glance liberation nationalist nickname prosperity shortage sphere stare thriller toss turtle conclude gesture historian moisture monument peanut rebuild relaxing sensation slope start-up terrific unemployed unite vet wagon biography cod counseling destructive emerge farewell fond foolish gifted landlord misery moss trim voyage attachment candle choir consume gossip mankind sadness shiny sour stressful whistle appetite calculate distinguish dynasty forehead messy pharmacy rubbish systematic vague full-time abundance ant antique booking curtain fade maple referee allowance bark blogger brotherhood builder carriage constitute devastating diagram favorable geographical ivory necklace per spiral timely yell line-up analyze elbow enthusiastic genetics grill heel hut tasty teammate applause bald breakthrough convey depressing entertain isle notorious reef refusal shave sickness telecommunications accidental certainty despair electron endure hatch murderer nap niece persuade rainfall remedy revision sunrise tornado willingness absorb accompany competitor dioxide enjoyment glimpse pupil rotten spoil submarine temper undergo coffin crow eternity luggage minimize performer primitive restrict seize skeleton spicy sticky tick unrelated wardrobe warmth bulletin cautious distribute encouragement goalkeeper hesitate hopeful imaginary mechanic modify oppression prejudice shrimp stall surround allergic backpack daisy definite ecological ecosystem faint greenhouse jade negotiation newborn parental participant phantom queue unwanted vegetarian abundant complement conquer delightful embarrassment herd interval objection prohibition vein accountant amusing calculation extinction geology heavenly recycling stubborn volcano attach butcher deed gallon gown lifelong noticeable vivid auxiliary baggage ecology ingredient nod vain whisper worthwhile devotion popcorn regain renew resemble sorrow warranty bleed choke motto obstacle philosopher razor slogan strawberry tile whether abnormal accuse calf downward hopeless limitation respectable sticker upward alphabet appoint bracelet capsule irregular juicy jumper misunderstanding pottery stylish emphasize flock helpless mustard disastrous drown greeting honeymoon jewel sidewalk sometimes unpredictable bakery depart disappoint dolphin dusty gardening govern harness molecule parcel peculiar ripe scenic advertise assign disagreement earnest extinct freezer knit remark repay discomfort fashionable fetch vacancy camel checkout comet deficiency kitten salesman swell symptom thirst transitional tuna viewpoint full_stop accessory fax groom guitarist reproduce safari unlucky canned damp fuss gorilla lawful CV beaver caller disturbance informative interrupt mosquito novelist remembrance attain careless cheerful curly gymnastics humorous motivate prosperous second-hand hard-working out-of-date up-to-date admiration congratulate courageous garment librarian nucleus organism sponge tease columnist cushion festive improper pineapple similarity trumpet wrapping discourage handwriting poisonous shameful swollen undo blush calculator hardship lettuce recycled face-to-face acquaintance cabbage fragment heater mash safeguard telegram turbulence haunt inscription kettle runaway waterfall magician bilingual cherish chuckle disable encyclopedia examiner fluent flute follow-up outward unfit boast chemist dedicate derive diligence nutrient outlaw parachute preschool spectator stripe tighten trustworthy broccoli humid raspberry diaper dissolve loaf paddle parrot swimmer teller webcam ape crossroads currently ecstasy gravy revise spinach teamwork uncover inconvenient rewrite underage advert applaud boredom compose enthusiast simplify stormy towards entertainer roadside unfold self-service inject mule orderly postcard questionnaire reclaim riddle swarm ache hostel limp mourn cultivate stumble provided via cucumber diver embarrass fortnight persuasive tumble arithmetic chronological completely despite newcomer air_force classify graceful misty rainforest scatter subconscious throughout absolutely immediately unless jogging sparkle firefighter lessen smoker stun tiring toothpaste biochemistry decision-making definitely handshake mischief particularly souvenir wow bedside continual farmland generally giggle golfer oily takeoff aspirin burglar annoyance glide mend vowel none characterize giraffe takeaway first_floor mailbox thus directly enrich fright illuminate jog jug dishwasher hasty imitate retrospect common_sense heart_attack highly bank_account eventually eyesight otherwise recite specialize comma outweigh proclaim question_mark wasteful complicate meditate inhale nectar bandage liberate mathematician diligent endanger fire_station prefix summarize totally bathe memorize mislead primary_school seaweed tempt babysitter lorry superstition brand-new long-standing skyscraper obviously breathless carton deprive shopper sneeze sweatshirt handkerchief nor nutritious soothe canteen climber hairdresser pronoun ration high-profile onto astronomer nightlife overwhelm settler slightly fondness furnish per_cent proverb unwell wetland ground_floor seawater entirely large-scale acknowledgment handball ironing postman unfriendly honestly suddenly campsite consonant reunification housework irritate storyteller exchange_rate lifeguard regarding unify duty-free farthest purify relatively saucer motherland shiver suffix nervousness tremble unpack approximately properly vice_president babysit public_transport tasteless whenever dazzle typically uninterested wither largely innovator intermission rearrange refreshments saucepan backpacking non-profit duvet faraway aside travel_agent fasten idiom motionless normally overjoyed personally talkative thump firework procrastination frequently hopefully loudspeaker surely chat_show closely constantly friendliness impair officially somehow categorize environmentalist underpants sandal windscreen eagerness identity_card secondary_school barely calmness initially snowstorm meanwhile naturally primarily oppress undress uninteresting shortly navy_blue penniless pocket_money carelessness afterwards middle-aged newly rarely whoever because_of lately scold forth nowhere narrate equally occasionally commonly increasingly incredibly enclose merely remote_control science_fiction inhabitant aerobics ought_to rapidly ice_hockey interviewee photocopy tracksuit wristwatch similarly pollutant any_more publicly wherever easygoing nevertheless paralyze backpacker beneath doze furthermore video_clip devastate overwork preposition accidentally briefly safely immigrate legally repeatedly untidy mentally overnight film-maker infinitive simultaneously annually dustbin moreover sometime adverb aboard central_heating fascinate severely surprisingly traffic_jam permanently underneath altogether freely signpost traditionally emotionally nonetheless hairdryer weather_forecast formally secretly specially firmly minus accurately continuously lightly socially supposedly internationally addressee consequently old-fashioned social_networking beautifully schoolmate soap_opera continually terribly positively air_conditioning extensively illegally farther retell sunbathe steadily afterward backache intentionally ice_skating courgette inscribe flunk tightly unusually earache horrify indirectly outdoors unexpectedly wildly whichever according_to visually strangely accustom genetically evenly instead_of violently indoors antonym distinctly aloud anyhow dangerously onstage politely chewing_gum brightly chest_of_drawers next_door noticeboard frying_pan unfairly pleasantly bravely vividly warmly cashpoint curiously anxiously excitedly modal_verb fluently carelessly rudely hurriedly noisily phrasal_verb
+found god united means known community data media energy project federal lower hell related version minister moving conference western campaign particular expected contract growing master stock fighting learning multiple commission grand overall planning primary environment executive trial division actual prior species investment estate faith profile understanding prime remains cast marketing shooting tough billion existing technical evil parliament reference core reaction willing proposed purchase crew fixed profit domestic user loan factor route squad abuse candidate developing facilities fox liberal payment sector urban aircraft corporate determined friendly phase revenue remaining estimated theme assembly draft improved relevant solo statistics territory corporation motion resolution rural saving dedicated plot random senator favourite index navy programme scheme combat creation identify manufacturing mining personnel perspective revolution ban carbon deputy interior legislation mate panel relief resistance Soviet cable client constant dumb expansion reporting peak portion protein reform retirement secondary solar suffering ultimate attached decade external presidential shipping theatre therapy commander defence detailed injured opposed quote convention employee equivalent gang racing cabinet colour contemporary criticism extensive formation jury universal auto consistent grey partnership percentage chamber circuit clothing divided healthcare province recognition accused assessment extension founder gear infrastructure pointed processing sensitive transition acid administrative enforcement gross penalty publication scheduled spoken assault concrete exposure legend procedure replacement tag thread wage commissioner label output pitch rear welfare hunting odd racist suck walker boost crack deck evolution institution memorial priority abandoned alliance bid convinced crystal decent elite landing ownership handling idiot lifetime mortgage subsequent translation amendment defensive enterprise forum mill spin valid vital commerce creek fraud genuine honour hook programming publishing ratio reverse sin behaviour comprehensive consent divorce fate headquarters heritage initiative residence salary ambassador corruption exception input lyrics outcome poll removal wolf commonwealth ease fame impressed rally representation swing tail upcoming alert arena compensation constitutional density ethnic fleet foster fundamental genius participation pregnancy premium proven radical transmission blast communist component faculty feedback innovation legislative listing manual nursing ongoing operator punch trailer underground biological chip database disorder domain dynamic engagement favour footage implementation investigate mask packed psychology rocket stability treaty collective cooperation devil edit equity hardware intellectual involvement petition regime seal shield throat alien certificate coaching dated default dialogue distinct educated eligible execution framework franchise integrated lighting loop polish ruling sole timing ton worship bass bloody breathing crucial dual experimental intent mature odds prevention printing repeated revenge spare submit auction copper dawn dispute earnings hilarious margin parallel stroke utility weed acquisition conspiracy controversy fiscal intervention mainstream offense rip segment spectrum venture conventional gathering inspector mercy racism tribute venue abortion conversion export functional municipal naval noble popularity toxic tunnel upgrade warrant AI asset backing civilian coalition discipline laptop legendary recipe serial shed substance affordable bearing completion custody employer fluid integrity interpretation legitimate outfit pension socialist streaming sue unity advocate backup evaluation gravity holder hood identical manufacturer operational skip snap transaction veteran vulnerable wealthy caring chronic diagnosis distinguished dose flesh flip implement laser opponent patch privilege radar striking villa bacteria blade cargo commentary congressional destiny electronics nerve nightmare raid ranking respective situated balanced bias ceiling cherry classification consecutive costume devoted grain grid identification lap mixture parliamentary patent perception physician proceedings rifle rival spray suite verse adoption anonymous attendance colonial diabetes genre lease lens propaganda revolutionary scandal surveillance testimony trophy underlying ash casino embrace exhibit icon indigenous installation legislature marathon parade preliminary presidency rocky teens vocal yield barrier lesbian medication podcast portfolio productivity protocol screening stake swift tackle timeline torture violation addiction beam corrupt harsh immune inflation intensity judicial justify migration missile motivated pearl peer provision statistical tattoo accordance activist applicable availability boundary breach chancellor consciousness consultant corresponding courtesy demanding eagle embassy engaging flexible helicopter infected keen lesser mandatory prospect retreat skilled washing adjacent banner colony deer electoral entity excessive feminist interface journalism pursuit reminder resume ridge tribe variable worrying alternate artwork bankruptcy canon closure convert dental diplomatic editorial entertaining generic grip handful humble hybrid minimal parish promising respected voter ally array booth breakdown brutal consensus fatal hurricane import innovative matching mighty pine pose rental unlimited bombing cult dairy darling governance influential invisible lawsuit leak olive passionate receiver recommendation riot servant skull smash surrender suspicious tender vacuum beneficial bud comparable console duo fabric fabulous freak gambling grief hub layout pastor rebel rotation subtle toll trainer variation viral warehouse widow administrator assess assumption capability charming drain flame hint momentum nationwide nest nomination obligation optical outlook petty rainbow reed reign span specialized submission accommodation assure ballot cemetery cheat deficit demon detection expertise fiber grocery indication interactive intimate laundry pronounced prosecution pulse realm smartphone subscription tolerance adequate alter buzz comeback detect dip disturbing effectiveness exceptional foul ignorant medieval mobility orientation proceeds sophisticated stack stance surgical thesis warfare warming withdraw withdrawal audit authentic bolt cope creepy donate enhance ignorance immigrant mathematical meantime nut pipeline placement recreation sketch spite analyst arctic cease elect kidney lobby mob modest navigation profitable supplement threshold tribal trunk varied accommodate algorithm anchor arch axis badge bizarre complexity dignity dimension equation extract flexibility goat gut ideology keeper machinery mansion nerves resignation rider ritual slam subscribe width adaptation aluminum bail buck evaluate insert massage pad reasoning sail seller stark tan theoretical timber transparent vitamin wheat whip wipe acute civic cottage coup dash disclosure disposal distinctive donation drone institutional interim magnitude outlet pledge publicity recruitment vaccine asylum barn cathedral clause cluster consistency denial dock entrepreneur expectation expedition facilitate feat inappropriate infant injection instrumental insult interference neat offset outbreak probe rehabilitation sneak spark successor archive colleague compelling dense doctrine furious harbour hydrogen intact intake irrelevant jaw lawn manufacture oval prey referendum refugee seasonal sensible twisted berry capitalism certification clash compatible configuration convincing explosive frontier frustrating geographic grasp incentive licence madness mandate merger resign rub scattered sexuality slap superintendent sweep therapist tuition tumor architectural bothered canvas coincidence conscience dedication detention employ enforce explicit investor nominee oath offence pirate preview reconstruction renowned revelation spa sprint superb trek tricky underwear viable waist wit wreck times absurd appealing ballet collision compassion distress documentation elegant execute hollow homeland lame mainland messenger philosophical plea relieved sensitivity spouse supervisor terrifying vegan wilderness grind gum illusion junction neighbourhood overtime postal prosecutor rebellion recipient risky scam simulation so-called squeeze supervision threaten thrilled trio unconscious virtue workforce battlefield conjunction costly desktop discharge halt inability mentor merchandise norm revival soundtrack spine sustain tenure texture triangle altitude coloured competent delegation donor exceed fierce hail illustration impose indicator inequality mint notification reliability sensor showcase catalog catalogue collector coordinator damaging deployment exotic genocide glow hay humanitarian immunity massacre necessity observer offshore optional refuge renewable sack troubled verbal accountable aftermath aggression burial clarity coordination discretion drought hospitality hostage lad literacy misleading obsession opt particle persistent pharmaceutical rack rejection scrap spotlight stern stiff trafficking transparency unlock adverse browser cocktail imprisonment midst nursery plague recruit specialty supernatural tomb adjustment bomber coconut confession corridor interfere intersection metric pointless proximity qualification ranger terrace backyard consult dominate economist informal optimistic owl regulate salon unacceptable unaware uncommon zip carnival cooperative coral correspondent fictional fulfill instinct morality mortal prestigious prompt relay symbolic clarify correspondence desirable dismiss explorer governmental lengthy mock porch possessed recession rim successive tub undergraduate utter bracket exile outrage paperwork sincere slaughter supplier swan testify tolerate cone decay exploit gateway imagery imply investigator naughty obey pumpkin ramp sage straightforward thoughtful zoom addicted athletics compression confess cube decoration deliberate dye inadequate scent surge worthless yacht advancement assurance bidding doom exhaust flee honorable infectious interpret lid masterpiece melody narrator partisan reluctant respiratory roommate suburb sympathetic altar awe conductor confront decisive decorative evolve explode hairy madame microwave ounce peel royalty vacant cooperate harmless hygiene neglect patriotic probable projection spokesman starving surroundings aboriginal banker compensate distraction exclude penguin specify stab whiskey attribute audition chop conquest crawl guts herb immortal insufficient lick literal modification mold outrageous packet peach presenter relieve scar seminar trader viewer worm cane catalyst crab cruelty diploma predictable reckon restriction bind boiling conception dwarf forthcoming inspirational merge mortar prestige retailer telescope thickness tray unreasonable unsure utilize violate anticipation arrogant boxer coma contempt disappearance emergence endurance evacuation hedge pneumonia potent salty torch unchanged understandable upright vanity anticipate bankrupt blink childish dilemma disgrace excel inflammation lava metaphor millionaire patriot patron shrink thigh undertake unsuccessful caption condemn disguise impulse inflammatory integrate knot lecturer microphone miniature perceive prose realization rug steer strive temptation thrill unpopular ample analogy backward digest distract greatness hazardous illustrate litter pedestrian relaxation winding adore bikini captive compulsory delegate functionality gaze idle limb moody offender overlap pentagon roar stain stimulation transcript unwilling blaze broadband bumper diplomat firearm forestry ghetto grim manipulate retrieve second_person trait traitor troop underestimate addict exclusion navigate pandemic rehearsal reinforce revive strand suspend advent astonishing chaotic coward dove enduring goodwill gradual irresponsible mist rash replica stimulate translator transmit tutor unsafe brewery cardboard chew circumstance daytime dictator dime disregard distributor dreadful imperative ineffective needless novelty optimism pint soaked spur suppress trivial unofficial wed artery duel formidable inaccurate loneliness malaria monastery nightclub numerical refresh slash applicant approximate assemble breakup catering chunk cocoa cozy dread pedal quarantine query scarlet stitch vinegar astronomy await broadcaster coherent endorse inspect paradox plead reconsider refrain rite squash statewide subdivision unavailable assert blossom caravan debit dim donkey faulty generosity humane rectangular unfamiliar exquisite handicap infringement irritating linen moonlight overthrow pavement pudding rusty soak spectacle thrilling unrest weary accusation agony breathtaking cellar colon exhausting fascinated flaw flawless health_care muddy shaken strait bravery browse disrupt duplicate economical grin heap inventor leopard muse patriotism redundant rib sloppy vibration wartime catastrophic competence cyclist dorm foreman needy priceless reflective tolerant tuberculosis youthful ambiguous comprehension concession heartbreaking mastery offend organizer sandstone sanitation satisfactory scooter unauthorized belongings bun catastrophe chemotherapy commute endeavor follower implication irrational lucrative mango outskirts programmer rhyme sparkling tame vow walnut witty blur bureaucracy chimney compassionate crater desperation diarrhea distortion educator gangster giveaway hesitation humiliation lush luxurious outsider penetrate plum prevail rag slang uneven waterproof articulate clap consolation descriptive downfall ethic fireplace icy indulge interpreter pastoral prominence prosecute unrealistic yummy booklet devote evacuate fragrance long-term overlook persist salsa simultaneous timeless unreliable vomit weave conceal curl denim doubtful erect eruption haunting inherit listener mediocre piracy sexism starvation starve stool third_person tread tyranny accessibility cheeky coastline cuff descend discriminate diversion doorway getaway influenza persistence prohibit quotation repression usher allegation bartender correspond despise equip glamorous inexperienced irritated kangaroo microscope multiply nuisance obedience outing picturesque preventive tug wink barley brag catchy coincide commemorate crocodile exhaustion flap gardener glee gunshot mimic peg refinery weaken abolish accumulate admirable adventurous concede contradictory disposition fascination innate paralysis paw postpone repetition righteousness sparrow stew unnatural unstoppable aspire cascade hush imitation irresistible landslide leash nobility ox turbulent unbearable well-paid deduction detachment disconnect humiliating immoral roam statesman stink vigorous first_language son-in-law alcoholism contradiction enroll gasp prosper shaky father-in-law blindness burglary clumsy everlasting indifferent preferable rubble sniff solvent trolley expressive karaoke mother-in-law obsessive point_of_view reinforcement repertoire stereotype stride sulfur trainee upbringing well-built anchorage ballad betray biotechnology defy divert elegance intrusion irritation ozone prehistoric standby truthful carve coarse compute helper immortality mustache obituary windshield authoritative barren conceive gorge housewife posh retina stylist traverse vocalist zebra checkpoint cornerstone correctness gloomy hospice peep pickle playwright prescribe reprint rhythmic scramble soar thinker troublesome vanish hard_drive short-term adversity authorize botany compile deceive disciple guerrilla impartial inquire misfortune ambiguity anguish birthplace brochure ecstatic eyebrow haste interpersonal intruder microscopic originate predictive relic sanitary setback transient ammonia decorate discredit glare human_rights infect interruption itch modernization plumber rebellious tyrant unattractive affectionate brother-in-law contradict lighten pancake ponder rattle wasp benevolent bestseller deceptive deem folly indispensable originality pebble perseverance pharmacist picky relativity sincerity worldly excursion grieve inhabit invoke persuasion temperate untreated last-minute daughter-in-law dissatisfaction ornament outpatient supervise syllable crease dissatisfied instruct linger literally lousy pajamas quarrel spreadsheet aspiration attentive beak broaden exaggeration incur orchid overtake selfless shrug teaspoon cello complexion housekeeper improbable disapproval impractical predicament puzzled recollection rosy shabby astonished impulsive incense polio serene sob straighten unsuitable culmination decomposition electrician hover maestro orchestral worldview attractiveness dependable guideline inference judo pessimistic sag tabloid widen appreciative eastward kneel quantify revolve stepfather tenderness tickle unload lifeless previously sister-in-law subtitle alphabetical clam craftsman misconception narcissistic overturn reverence shatter signify thermometer achievable aristocracy cardigan eloquent generalization indebted mover pave skateboard transistor deforestation distressing germ legislator long-distance amaze carefree exaggerate motorbike obedient paramedic redo rejoin barometer bruise delicacy demolish foresee snowball tulip unbeatable absentee conceivable dishonesty footnote hone skim twinkle unforeseen neither stock_market amplify bloodstream bustling duplication infer socialize stepmother theorist attainment misunderstand proponent real_estate unhappiness unimaginable warship animate displeasure lark refute dowry inseparable juror pluck resonant skillful synonym tanned transfusion adaptable amuse archaeologist artistry disapprove dormitory figurative leaflet predictor spokeswoman stockpile frugal hijack shipwreck attainable dissident jeopardize subtract tactile originally coherence cursor indulgent inert soybean unwise certify dropout humiliate momentary silverware tiresome unmistakable compress lawmaker motorist nomad purposeful yawn flutter grown-up islander stimulant sympathize vibrate worsen climate_change high-tech specifically glorify heartwarming respiration standstill tremor unsatisfactory bookmark impossibility penicillin strangle considering incurable modernize nourishment petrified showbiz stingy toil trusty vigor fluency kerosene nobleman optimist prime_minister adorn eyelid inanimate inflate legislate mutton stanza amazement disorganized handout instill barbershop clog detach infringe lowland sliver softness unhelpful unkind bestow bustle ointment simplification subculture X-ray bossy deduce displace erupt gleam sociable ultimately yearn hospitable practicality radiate scrooge sonnet taunt workman self-confidence somewhat communicative disqualify immerse mausoleum significantly typhoid gulp hyperbole politeness subcontinent confine murmur tiredness generalize mumble arouse dandelion fed_up indescribable landlady nourish obsess orator thoughtless villager well-organized antibacterial effectively laborer necessarily regardless shopkeeper shortness subside imprison leek prawn astonishment precede publicize undersea alongside non-smoking predicate respectively revolutionize rhinoceros semi-final eyelash salesperson contaminate eloquence gaudy overestimate punctual trample categorization conceit essentially exclaim falter personification playmate repress stagger intrude jeweler lengthen whereas rush_hour firmness reorganize bellow familiarize newsworthy potentially scythe unease magnify mutter nostril overcoat self-confident apostrophe permanence snore bombard penalize unconcerned fingernail mournful punctuality scribble e-commerce outdo outlive tightrope unselfish versus cellist entitle overshadow amongst concerning homeward sneer stopover goodbye recollect startle tablecloth bothersome native_speaker perspiration ecologist gravitation outgrow pessimist bathhouse engulf essayist gravestone pedantic waistcoat downsize handicraft overhear sunbeam consistently exclusively formerly hyphen impressionism tiptoe workaholic instantly subsequently fume microbe offhand permeate solidity gymnastic impolite paintbrush rainstorm virtual_reality additionally precisely solely partially drinkable stopwatch toenail ravage uncharacteristic neurosis well-balanced strictly malady pillowcase reportedly newscaster openly beautify droop outshine untie genuinely purely seemingly mistreat stammer thoroughly blurt idolize semicolon astonish centigrade seesaw popularize allegedly halfway presumably temporarily birdcage soliloquy frankly backwards likewise disillusion inborn martial_art paperless reasonably accordingly deliberately namely utterly aubergine junk_food notably considerably global_warming prance whatsoever desperately thereafter dramatically handrail masseur readily shoplifter microorganism albeit arguably polar_bear critically fire_brigade undoubtedly secondly overly steering_wheel quarrelsome broadly personify exultant invariable agonize carbon_dioxide ironically firstly shoplift seldom collocation ferryboat debit_card armful industrialize abruptly admittedly lest woodcarving bad-tempered conversely mystify knowingly carbon_footprint urgently scientifically overboard preoccupy environmentally_friendly tremendously verbally vigorously visibly hospitalize bewilder examinee overemphasize adversely forcefully carbon_monoxide furiously frantically powerfully worktable exclamation_mark suspiciously outwardly uncomfortably cheerfully foolishly unjustly regrettably inverted_commas tenderly impatiently jealously upside_down owing_to de_facto impolitely
+trying jersey coverage premier debut clinical grounds legacy diversity carrier sacrifice collaboration con corps mechanism quest isolated suspension charter dominant amateur criteria transit bulk scenario sustainable advisory chill structural compliance magnetic marvel vertical conviction duration trauma linear provisions restoration facial jurisdiction contractor ethical hostile notable testament demo elaborate hack comply peninsula sentiment verdict aesthetic consultation ego fusion inclusion premises harassment precision voluntary crude fossil speculation wicked acoustic gig prophet sequel clan inclusive portable revealing succession circulation fraction integral salvation synthetic profound robust swap terrain acre descent demographic exterior likelihood pioneer suburban elevation withdrawn landmark liable solidarity trademark clutch credibility immense juvenile militia selective tribunal verify villain gem inclined marker problematic processor prospective psychiatric surplus woo autonomy fatigue fragile irony judgement lethal mindset sovereignty taxpayer incorporate levy manipulation niche obscure atmospheric creep disclose exploitation goose monopoly violet activation critique curved discourse dominance humour inherent justification organizational refreshing vicious assassination citation congregation coordinate dividend drift evolutionary geological marketplace predecessor premise stimulus unprecedented carpenter fundraising injustice memo obesity privileged retention epidemic inheritance capitalist faction rendering strap traumatic trillion alignment bliss buffer collaborative compromised forge hierarchy precedent render tenant turnover analytics contested continuity credible fairness insider maternal memoir neighbouring occurrence offspring pathway prop simplicity sustainability vegetation activate billionaire bypass cancellation metre newsletter norms phenomenal twitch cue endorsement forensic infamous maths migrant naive relevance specification allocation expenditure initiate jewellery scrutiny stray aluminium contention flavour notify stoke thrive classy confrontation contributor dismissal flawed insecure lust occupational persecution specimen sponsorship disruption induction magistrate marginal milestone predator slack spontaneous tract apprentice counterpart deploy domination emission folding genome indictment meaningless psychiatrist vulnerability accomplishment aide apt constituency councillor exodus intriguing neighbour plaque preach purity realism solicitor defect durable manifest preacher staple trustee turnout cite commentator fibre fixture imminent muscular protagonist reside snail vibrant accelerate demise dependence prevalence versatile anthropology hypocrisy intervene posture ruthless salvage terminate undermine accustomed dub incidence mythology plausible restraint spokesperson align assertion flick maximize portray shareholder comprise demolition differentiate fuse militant peasant presume regulator sarcasm casualty cavity hostility pigeon reminiscent resin sibling tailor adjustable benchmark climax contender degradation isolate prick prolific quarry sap sarcastic ventilation accumulation calorie commence conditional cynical elastic plumbing vaccination adolescent backdrop dictate eccentric liaison miner resilience rotate cloak intuitive nominate orchard victorious wary aquarium batter complementary connectivity contend convict craving superficial waterfront amend cater colourful detrimental fulfil gypsy portrayal administer expire inmate intuition mitigate screenplay characterization conform customary dispose favourable flourish heroine knowledgeable maneuver numb plaster quirky quota reap recess sentimental adrenaline alleviate footprint practise subscriber tsunami turmoil uphold benign collaborate empower oversee parasite speculative tyre adjoining avid bribe canoe chilly litre provoke resilient staggering tedious cling intellect lapse plunge remorse traveller blockbuster kidnap speculate analyse apprenticeship consolidate crave elusive flashback graft appalling confinement consultancy criterion estimation extremist globalization suffice tangled candid counselling depiction endeavour gadget insensitive pinnacle recognizable statistic subordinate deprivation outset peacock provocative antiquity creamy enact fiddle rumble sanction compliant psyche unconventional battered bouquet contemplate depict diagnose enquiry indefinite insightful seeker spacious substitution vitality bribery bureaucratic buzzer daunting embark hypocrite professionalism recharge startling negligible panorama stamina stimuli antics divergent elevate resent rumour synopsis wooded conserve designate discard eclectic otter spartan surpass wrench exert gourmet pertinent rarity temperament torment wildfire appliance complimentary degrading escalate hostess impoverished ingenious acidic inflict inhibit loom ludicrous ornamental radiator advantageous disdain farce negligent counsellor forfeit relapse versatility allocate bolster complication explanatory hypocritical prioritize silhouette smug self-worth abstraction bulky conservatory cryptocurrency reassure adversary crumble extortion malfunction physique readable roundup unsettling compel constraint degrade harass tinker unmanned abound evoke flatter gruesome invoice latent limitless midwife pendulum reassurance unison youngster concerto detriment dismal dismay paternal realist cessation commend hedgehog sauna timid conscientious deceit firewall nocturnal recount fanatic formulate fragmentation ingenuity itinerary ploy clutter detain drawback ferocious kilometre mingle panoramic tonne bubbly conformity flask frosty individuality repel transatlantic unveil agreeable perpetuate prophetic resonate allege concur respite wares circulate divergence grapefruit rapport rudimentary screenwriter anthropologist collaborator fatality incision tycoon formality unsustainable closeness contextual effortless impede sedentary stylistic trampoline tranquil cost-effective cynicism inexplicable innovate quirk scorn tantrum upheaval amplification exhilarating neutralize relinquish sentient dispense occupant refurbishment renown shambles sprout acoustics compulsion conjure fiend flicker oblige tangle pleasurable revere symptomatic munch remedial tact churn elitist shortlist antiquated mythological convoluted expedite impediment somber instinctive poise sanctity alienate apprehensive magnetism stuffy uniformity methodical socialization tranquility dissection hibernation placid unwavering blister commendation gusto overalls succulent manicure perceptive riveting sprawl wayside daydream repertory snooze suitor carpentry crumb exuberant fanciful pounce scathing chisel flattery restorative altruistic enterprising honk inexcusable monotonous prohibitive unplug altruism profess brainwashing devotee docile macabre tantamount unoccupied congregate facilitation impersonal recessive taut uneventful confide dissect homely lavatory telltale connoisseur impervious detest enviable supple wry claustrophobic desertion plummet verve billiards demography heighten implicate overdraft reminisce diverge gush pathos disillusionment elaboration fissure cynic extravagance salve buffoon dramatist grumble rediscover dislodge exuberance persecute showy elongate elude hence irate lethargic scoff sketchbook whilst oddity voracious mountaineer scrutinize sedate credential impersonate monotony prowl seedling temperamental domestication engrossing squander glean rustle envisage hibernate headstrong lethargy personalize proliferate retrace unconvincing undaunted unmanageable zany brainwash darkroom aimless clench haggle minutiae nondescript repute dutiful wrangle tactful naivety ceaseless inexhaustible refurbish claustrophobia gnaw beguiling exhilaration plausibility tedium uninspiring gape untangle self-conscious glum utensil gruelling stiffen somersault bequeath clammy detestable neglectful settee thereby reenact neutralization interject remorseless substantially amid scornful ventilate misplace venerate Wi-Fi unsettle unenviable induct anticlimactic popularization naturalness insubordinate predominantly thankfully efficiently folktale interjection upwards domesticate daunt beforehand adjoin profoundly notwithstanding reluctantly engross enormously fiercely spontaneously subtly instinctively downwards structurally acutely astray appall exhilarate superficially pertain_to amply conscientiously persuasively
+regulatory integration counsel cognitive ore merit provincial hull bout echo tactical herald rhetoric secular prone accountability hypothesis commodity correlation legion scroll autonomous proposition synthesis methodology ironic vicinity cosmic incumbent corpse spatial mesh paramount solitary reconciliation tactic malicious proprietary helm vocational corpus rift practitioner gale nostalgia hypothetical proliferation authenticity equilibrium proportional transmitter adhere combustion parameter eminent induce interrogation subsidy curator menace physiological seismic rebound residue residual angular brink mediation procedural annex locomotive profitability reconcile utilization choreography gravitational homestead myriad slab anthology fabrication hysterical retrospective centralized intrinsic vortex apostle diminish stabilize nostalgic qualitative kinetic bogus contractual lyrical stringent hitch solitude turret agile artifact austerity constrained emulate anonymity conglomerate hinder melancholy meteorological pervasive punitive electrode hysteria misdemeanor rhetorical beneficiary opaque crippling conjecture moor palate pedestal hindsight malice additive adept agility deficient deterrent informant maverick uncanny baroque ethos philanthropy redundancy treacherous embodiment disperse clinch collide denote perch recourse conduit diffuse splinter topography encompass parasitic angst dissemination hamper knack mercenary antidote brood extant impeccable lament blight cinematography denounce euphoria jargon meticulous overlay whirlwind armory calamity chronology fruition meteorology eminence fallacy hermit mercantile philanthropic prolong aptitude correlate oblique assimilation devise imposition indulgence notoriety ornate perverse plume provocation unravel zoology arduous intermediary menacing mobilize sulphur condone embody promenade rapture attrition intensify deteriorate exalted grievance rife adhesion avian cordon dispersal instantaneous allotment mediate modernism proverbial treachery burgeoning condensation hoist mediocrity philanthropist snippet protester spire subsistence tenacity derelict elasticity gambit monastic parable rebuke anthropological articulation interlude remit sceptical wayward automate cocoon huddle nascent venomous allegory banish callous testimonial averse brim dribble egalitarian palatable solicit succumb assimilate counterproductive materialism meager parochial utilitarian belligerent depraved ebb emulation forfeiture magnate tenacious confrontational contagion curate deviant disseminate insular jarring mariner methodological resounding scavenger apprehend axiom infallible detract distillation hindrance reissue skew veritable abject austere consignment individualism infernal mystique superfluous arcane behest ephemeral extracurricular fluctuate materialistic materialize preside swivel aberration athleticism habitation shimmer abhorrent elated facsimile posterity antithesis archetype coax cull spurious vermin amorphous topple allusion connotation embed idiosyncratic plumage reproach tacit colloquial edifice midwifery milieu painstaking patchy resuscitation subsidize trifle vindication euphemism minefield recluse stipulation accrue enquire ensue opulent unequivocal ferocity innuendo interrogate magpie recitation stratosphere torrential virtuoso divination exorcism fabled fabricate fluctuation archetypal attuned disparaging hapless locomotion paradoxical sandwiched gravitate preoccupation allegorical depravity indignant precocious brevity euphoric romp spontaneity unnerving eccentricity lyricist menial opacity quiver commensurate forlorn seedy substantiate wane contraption malleable consternation dampen bereft derision squint topographical wallow allot blurb preeminent vandal etch maggot patronizing squirm surrealism babble haphazard prescriptive stipulate banishment conciliatory irrevocable mottled posit reclusive repose surrealist conciliation nonchalant crony lurid recuperate vaccinate patronize cogent primeval revulsion unsurpassed wistful allude elation incongruous maelstrom opulence requisition thicket frolic haughty prostrate rickety enrol unadulterated breadwinner farcical unobtrusive abhor aghast contemptuous recuperation engender stoicism remittance resuscitate smattering antithetical denunciation indiscretion magnanimous laud remorseful virtuosity sidestep artifice disparage drudgery feign melodious inexorable moribund concurrence hermetic inscrutable puritanical anarchic dissension outmoded subsist axiomatic colloquium impresario incipient vindicate blubber inducement slither snobbery sterility exude improvisational predilection astringent liaise zoologist hypothesize ostensible imperceptible protrude unfeasible ordain protrusion adornment distill ponderous relegate vestigial consign idiomatic impressionistic happenstance calamitous ecotourism singe reverberation rapturous truism wheeze lamentation mangle loiter declination laryngitis taciturn besiege derisive disdainful interrogative ardor ignominious timidity leaven neophyte affectation histrionic reverberate rumination surreptitious resound circumnavigate indolent mutinous ingratiate wholly magnanimity brandish capacious incongruity decentralize vandalize contrive ruminate presupposition unsuspected demystify totter mesmeric belligerence laudatory preconception presuppose antediluvian indolence teem inchoate euphemistic unexceptional economize revile connote edify idiosyncrasy enthuse ingenuous unnerve deaden denotation interweave materialization qualm deprecate proscribe tetchy remonstrance remonstrate retrospection notoriously tantalize all-encompassing confabulation munificence ostensibly lassitude encumber adulterate intersperse voracity ruminative hitherto verbatim intrinsically suffuse bona_fide mull_over paradoxically instantaneously maliciously eke_out dubiously stultify`;
+  const KO43 = `abandoned|adj 버려진
+aberration|n 일탈, 비정상
+abhor|v 몹시 싫어하다
+abhorrent|adj 혐오스러운
+abject|adj 비참한, 극도의
+abound|v 많이 있다
+according to|prep ~에 따르면
+accused|n 피고인
+ache|v 아프다, 쑤시다|n 아픔
+achievable|adj 이룰 수 있는
+acoustics|n 음향
+acutely|adv 몹시, 예리하게
+adaptable|adj 적응을 잘하는
+addicted|adj 중독된
+adept|adj 능숙한
+adjoining|adj 인접한
+adornment|n 장식
+adversary|n 적, 상대
+adversely|adv 불리하게, 나쁘게
+affectation|n 가식, 꾸밈
+affordable|adj 가격이 알맞은
+aghast|adj 경악한
+agility|n 민첩함
+agreeable|adj 기분 좋은, 동의하는
+ai|n 인공지능
+aimless|adj 목적 없는
+air conditioning|n 냉방, 에어컨
+albeit|conj 비록 ~이지만
+alcoholism|n 알코올 중독
+all-encompassing|adj 모든 것을 아우르는
+all-time|adj 역대의, 사상 (최고)의
+allegorical|adj 우화적인
+allude|v 넌지시 언급하다
+allusion|n 넌지시 하는 언급, 암시
+amazed|adj 매우 놀란
+amazement|n 놀라움
+amid|prep ~ 가운데, ~하는 중에
+amongst|prep ~ 사이에(영국)
+amplify|v 증폭하다, 확대하다
+amply|adv 충분히
+amused|adj 재미있어하는
+analytics|n 데이터 분석
+anarchic|adj 무질서한, 무정부의
+angrily|adv 화가 나서
+angst|n 불안, 고뇌
+annoyed|adj 짜증이 난
+annoying|adj 짜증 나게 하는
+antediluvian|adj 아주 구식인
+anthropological|adj 인류학의
+anthropologist|n 인류학자
+antibacterial|adj 항균의
+anticlimactic|adj 기대에 못 미치는
+antics|n 우스꽝스러운 행동
+antiquated|adj 구식의
+antithesis|n 정반대, 대조
+antithetical|adj 정반대의
+anxiously|adv 걱정스럽게
+any more|adv 더 이상
+anybody|pron 누구든지, 아무도
+ape|n 유인원
+apostrophe|n 아포스트로피(')
+app|n 앱
+appall|v 경악하게 하다
+appalling|adj 끔찍한, 경악할
+appealing|adj 매력적인
+appreciative|adj 고마워하는
+apprehensive|adj 불안해하는
+april|n 4월
+arcane|adj 신비로운, 난해한
+archaeologist|n 고고학자
+archetypal|adj 전형적인
+archetype|n 전형, 원형
+ardor|n 열정
+arduous|adj 몹시 힘든
+aristocracy|n 귀족 계층
+armed|adj 무장한
+artifice|n 술책, 꾸밈
+artistry|n 예술성
+associated|adj 관련된
+astonished|adj 깜짝 놀란
+astray|adv 길을 잃고, 잘못된 길로
+athleticism|n 운동 능력
+attached|adj 첨부된, 애착을 가진
+attainable|adj 달성할 수 있는
+attractiveness|n 매력
+attrition|n 소모, 자연 감소
+attuned|adj ~에 익숙한, 잘 맞춘
+aubergine|n 가지(영국)
+austere|adj 엄격한, 꾸밈없는
+austerity|n 긴축, 엄격함
+avian|adj 새의, 조류의
+avid|adj 열심인, 열렬한
+axiomatic|adj 자명한
+babysit|v 아이를 봐 주다
+babysitter|n 아이 봐 주는 사람
+backing|n 지지, 후원
+backpacker|n 배낭여행자
+backpacking|n 배낭여행
+bad-tempered|adj 성질이 나쁜
+balanced|adj 균형 잡힌
+banishment|n 추방
+bank account|n 은행 계좌
+banking|n 은행 업무
+barbecue|n 바비큐
+baroque|adj 바로크 양식의
+based|adj ~에 기반을 둔
+battered|adj 낡고 찌그러진
+because of|prep ~ 때문에
+bedside|n 침대 옆
+beguiling|adj 매혹적인
+behest|n 명령, 요청
+belligerence|n 호전성
+bereft|adj 잃은, 빼앗긴
+beside|prep ~ 옆에
+besiege|v 포위하다
+bestseller|n 베스트셀러
+bewilder|v 당황하게 하다
+bidding|n 입찰
+biotechnology|n 생명 공학
+blight|n 황폐, 어두운 그림자
+blurb|n 책 소개 글
+blurt|v 불쑥 말하다
+board game|n 보드게임
+bogus|adj 가짜의
+boiled|adj 끓인, 삶은
+boiling|adj 끓는
+bolster|v 강화하다, 북돋우다
+bona fide|adj 진짜의, 진실한
+bossy|adj 이래라저래라 하는
+bothered|adj 신경 쓰는
+brainstorm|v 여러 생각을 자유롭게 떠올리다
+brainwashing|n 세뇌
+brand-new|adj 완전히 새것인
+brandish|v 휘두르다
+breadwinner|n 생계를 책임지는 사람
+brevity|n 간결함
+bribery|n 뇌물 수수
+broken|adj 부서진, 고장 난
+brother-in-law|n 매형, 처남, 시동생
+bubbly|adj 쾌활한, 거품이 많은
+bun|n 둥근 빵
+burgeoning|adj 급성장하는
+burglar|n 도둑(집에 드는)
+burglary|n 주거 침입 절도
+burning|adj 불타는
+bus station|n 버스 터미널
+bus stop|n 버스 정류장
+calamitous|adj 재앙을 가져오는
+calamity|n 재앙
+callous|adj 냉담한, 무정한
+candid|adj 솔직한
+canned|adj 통조림으로 된
+cannot|v ~할 수 없다
+capacious|adj 널찍한
+car park|n 주차장(영국)
+carbon dioxide|n 이산화탄소
+carbon footprint|n 탄소 발자국
+carbon monoxide|n 일산화탄소
+carefree|adj 근심 없는
+caring|adj 배려하는
+carpentry|n 목공
+carton|n 종이 상자, 팩
+cashpoint|n 현금 인출기(영국)
+catalyst|n 촉매, 계기
+catchy|adj 귀에 쏙 들어오는
+categorize|v 분류하다
+catering|n 음식 공급업
+centigrade|n 섭씨
+central heating|n 중앙난방
+centralized|adj 중앙 집중된
+cessation|n 중단
+challenging|adj 힘들지만 해 볼 만한
+characterization|n 인물 묘사
+charming|adj 매력적인
+chat show|n 토크 쇼(영국)
+cheerfully|adv 쾌활하게
+cheque|n 수표(영국)
+chest of drawers|n 서랍장
+christian|n 기독교인|adj 기독교의
+chronological|adj 시간 순서대로 된
+chronology|n 연대순, 연대표
+churn|v 마구 휘젓다
+cinematography|n 영화 촬영 기술
+circumnavigate|v 배로 일주하다
+claustrophobia|n 밀실 공포증
+claustrophobic|adj 밀실 공포증의, 답답한
+climate change|n 기후 변화
+climbing|n 등산, 오르기
+clinch|v 확정 짓다
+cling|v 꼭 붙잡다, 매달리다
+clog|v 막히게 하다
+closed|adj 닫힌, 문을 닫은
+clumsy|adj 서투른, 어설픈
+clutter|n 어질러진 것|v 어지르다
+coarse|adj 거친, 굵은
+cogent|adj 설득력 있는
+coherence|n 일관성
+collaborator|n 공동 작업자
+colloquial|adj 구어체의
+colloquium|n 학술 토론회
+coloured|adj 색깔이 있는(영국)
+commend|v 칭찬하다
+commendation|n 칭찬, 표창
+commensurate|adj ~에 상응하는
+communicative|adj 의사소통을 잘하는
+compare|v 비교하다
+compelling|adj 설득력 있는, 눈을 뗄 수 없는
+complicated|adj 복잡한
+complimentary|adj 무료의, 칭찬하는
+compromised|adj 손상된, 위태로워진
+con|n 사기, 반대 이유
+conception|n 개념, 구상
+concerned|adj 걱정하는, 관련된
+concerning|prep ~에 관하여
+conciliatory|adj 달래는, 화해하는
+concur|v 동의하다
+condone|v 묵인하다, 용납하다
+conduit|n 도관, 전달자
+conformity|n 순응
+confrontational|adj 대립하는, 시비조의
+congregate|v 모이다
+conjure|v 떠올리게 하다, 마술을 부리다
+connected|adj 연결된
+connoisseur|n 감정가, 전문가
+conscientiously|adv 성실하게
+consequently|adv 그 결과, 따라서
+conservatory|n 온실, 음악 학교
+considering|prep ~을 고려하면
+consign|v 처하게 하다, 맡기다
+consignment|n 배송물, 위탁품
+consternation|n 경악, 실망
+constrained|adj 제약을 받는
+consultancy|n 자문 회사
+contagion|n 전염
+contemptuous|adj 경멸하는
+contender|n 우승 후보, 경쟁자
+contested|adj 논란이 되는
+contextual|adj 문맥의
+contractual|adj 계약상의
+contraption|n 기묘한 장치
+contrive|v 꾸며 내다, 용케 해내다
+convenient|adj 편리한
+conversely|adv 반대로
+convinced|adj 확신하는
+convincing|adj 설득력 있는
+convoluted|adj 매우 복잡한
+cordon|n 저지선
+corpus|n 말뭉치, 자료 모음
+correctness|n 정확함
+corresponding|adj 상응하는, 해당하는
+cost-effective|adj 비용 대비 효과적인
+counselling|n 상담(영국)
+counterproductive|adj 역효과를 내는
+courgette|n 애호박(영국)
+covered|adj 덮인
+craving|n 갈망
+creamy|adj 크림 같은
+crease|n 주름
+credential|n 자격 증명
+credit card|n 신용 카드
+crippling|adj 심각한 피해를 주는
+crony|n 패거리, 친한 친구
+crowded|adj 붐비는, 사람이 많은
+cryptocurrency|n 암호 화폐
+cull|v 솎아 내다, 추려 내다
+curate|v 전시를 기획하다, 골라 모으다
+curiously|adv 신기하게, 궁금해하며
+curved|adj 굽은, 곡선의
+cv|n 이력서(영국)
+cycling|n 자전거 타기
+cynic|n 냉소적인 사람
+daisy|n 데이지꽃
+damaged|adj 손상된
+damaging|adj 해를 끼치는
+dampen|v 약하게 하다, 축축하게 하다
+dancing|n 춤, 춤추기
+dangerously|adv 위험하게
+dated|adj 구식의
+daughter-in-law|n 며느리
+daunt|v 겁먹게 하다
+daunting|adj 벅찬, 주눅 들게 하는
+dazzle|v 눈부시게 하다
+deaden|v 약하게 하다, 둔하게 하다
+debit card|n 직불 카드
+december|n 12월
+decentralize|v 분산시키다
+deceptive|adj 속이는, 현혹하는
+decision-making|n 의사 결정
+dedicated|adj 헌신적인, 전용의
+deficient|adj 부족한, 결핍된
+degrading|adj 비하하는, 모멸적인
+delighted|adj 아주 기쁜
+demanding|adj 힘든, 요구가 많은
+demystify|v 쉽게 풀어 설명하다
+denote|v 나타내다, 의미하다
+denounce|v 맹렬히 비난하다
+denunciation|n 맹렬한 비난
+dependable|adj 믿을 만한
+depraved|adj 타락한
+deprecate|v 비난하다, 반대하다
+depressing|adj 우울하게 하는
+derelict|adj 버려진, 황폐한
+derision|n 조롱
+derisive|adj 조롱하는
+desertion|n 탈영, 버림
+detachment|n 거리를 둠, 무심함
+deterrent|n 억제책, 제지하는 것
+detestable|adj 혐오스러운
+detract|v 가치를 떨어뜨리다
+detriment|n 손해, 해
+detrimental|adj 해로운
+developed|adj 발달한, 선진의
+developing|adj 개발 도상의, 발전하는
+deviant|adj 정상에서 벗어난
+diaper|n 기저귀(미국)
+dining room|n 식당, 식사하는 방
+disapproval|n 못마땅함, 반대
+disapprove|v 못마땅해하다
+discredit|v 신뢰를 떨어뜨리다
+disdainful|adj 업신여기는
+dishonesty|n 부정직
+disillusionment|n 환멸
+dislodge|v 제자리에서 떼어 내다
+dismay|n 실망, 경악
+disorganized|adj 정리가 안 된
+disparage|v 깎아내리다, 폄하하다
+disparaging|adj 폄하하는
+dispense|v 나누어 주다, 조제하다
+dispersal|n 흩어짐, 확산
+disposition|n 성격, 기질
+disseminate|v 널리 퍼뜨리다
+dissemination|n 보급, 전파
+dissension|n 의견 충돌, 불화
+dissident|n 반체제 인사
+distressing|adj 괴롭게 하는
+disturbing|adj 충격적인, 불안하게 하는
+diverge|v 갈라지다
+divergence|n 차이, 갈라짐
+divergent|adj 서로 다른
+diversion|n 전환, 우회로
+divided|adj 나뉜, 의견이 갈린
+divorced|adj 이혼한
+dizzy|adj 어지러운
+doorway|n 출입구
+dressed|adj 옷을 입은
+drinkable|adj 마실 수 있는
+duplication|n 중복
+dustbin|n 쓰레기통(영국)
+duty-free|adj 면세의
+duvet|n 이불(영국)
+dwarf|v 작아 보이게 하다
+e-commerce|n 전자 상거래
+each other|pron 서로
+eagerness|n 열심, 간절함
+eclectic|adj 다방면에 걸친
+economize|v 절약하다
+ecotourism|n 생태 관광
+edify|v 교화하다
+educated|adj 교육받은
+egalitarian|adj 평등주의의
+eke out|v 근근이 이어 가다
+elated|adj 매우 신이 난
+electrician|n 전기 기사
+elegance|n 우아함
+elitist|adj 엘리트주의의
+eloquent|adj 말을 잘하는, 유창한
+else|adv 그 밖에, 다른
+elude|v 피하다, 빠져나가다
+elusive|adj 찾기 힘든
+eminence|n 명성, 저명함
+emulate|v 본받다, 모방하다
+emulation|n 본받음, 모방
+encouraging|adj 힘을 주는, 희망적인
+encumber|v 거추장스럽게 하다
+enduring|adj 오래가는
+engaged|adj 약혼한, 통화 중인
+engaging|adj 마음을 끄는
+engender|v 불러일으키다
+engrossing|adj 마음을 사로잡는
+engulf|v 집어삼키다, 휩싸다
+enormously|adv 엄청나게
+enquire|v 문의하다(영국)
+enquiry|n 문의(영국)
+enrich|v 풍부하게 하다
+enterprising|adj 진취적인
+entertainer|n 연예인
+entertaining|adj 재미있는
+enthuse|v 열변을 토하다
+enviable|adj 부러워할 만한
+environmentalist|n 환경 운동가
+environmentally friendly|adj 환경친화적인
+envisage|v 예상하다, 상상하다
+ephemeral|adj 덧없는, 수명이 짧은
+escalate|v 악화되다, 확대되다
+essential|adj 꼭 필요한, 본질적인
+estimated|adj 추정된
+etch|v 새기다
+ethic|n 윤리, 도덕
+euphemism|n 완곡어, 돌려 말하기
+euphoria|n 극도의 행복감
+euphoric|adj 행복감에 찬
+exaggeration|n 과장
+exchange rate|n 환율
+exclaim|v 외치다
+excursion|n 짧은 여행, 견학
+exert|v 힘을 쓰다, 영향을 미치다
+exhilarate|v 신나게 하다
+exhilarating|adj 신나는, 짜릿한
+exhilaration|n 짜릿함
+existing|adj 기존의
+exorcism|n 귀신 쫓기
+expected|adj 예상되는
+expedite|v 신속히 처리하다
+expressive|adj 표정이 풍부한, 표현하는
+extant|adj 현존하는
+extracurricular|adj 과외 활동의
+exuberance|n 넘치는 활기
+exuberant|adj 활기 넘치는
+exude|v 물씬 풍기다, 스며 나오다
+eyelash|n 속눈썹
+eyesight|n 시력
+fabled|adj 전설적인
+face-to-face|adj 직접 만나는, 대면의
+facilitation|n 촉진
+facilities|n 시설
+facsimile|n 복제본
+fallen|adj 떨어진, 쓰러진
+familiarize|v 익숙하게 하다
+fanatic|n 광신자, 열광하는 사람
+fanciful|adj 공상적인
+farce|n 웃음거리, 소극
+farcical|adj 웃음거리밖에 안 되는
+farthest|adj 가장 먼
+fascinated|adj 매료된
+fascinating|adj 매우 흥미로운
+fatality|n 사망자, 치명성
+father-in-law|n 장인, 시아버지
+february|n 2월
+fed up|adj 질린, 지긋지긋한
+ferocity|n 사나움
+fiddle|v 만지작거리다
+fiend|n 악마, ~광
+fiercely|adv 치열하게, 사납게
+fighting|n 싸움, 전투
+figurative|adj 비유적인
+filling|n 속 재료, 충전재|adj 배부르게 하는
+film-maker|n 영화 제작자
+finding|n 조사 결과
+fingernail|n 손톱
+fire brigade|n 소방대(영국)
+first floor|n 2층(영국), 1층(미국)
+first language|n 모국어
+first name|n 이름(성을 뺀)
+fissure|n 갈라진 틈
+flashback|n 회상 장면
+flawed|adj 결함이 있는
+fluctuation|n 변동
+flying|n 비행|adj 날아다니는
+folding|adj 접이식의
+follow-up|n 후속 조치|adj 뒤따르는
+follower|n 추종자, 팔로워
+foolishly|adv 어리석게
+forbidden|adj 금지된
+forcefully|adv 힘차게, 강하게
+forfeiture|n 몰수
+forlorn|adj 쓸쓸한, 버려진
+fortnight|n 2주(영국)
+foster|v 기르다, 촉진하다
+fragmentation|n 분열, 파편화
+frantically|adv 미친 듯이, 정신없이
+freezing|adj 몹시 추운
+friday|n 금요일
+fried|adj 기름에 튀긴
+friendliness|n 친절함
+frightening|adj 무서운
+frolic|v 신나게 뛰놀다
+frosty|adj 서리가 내린, 냉담한
+frozen|adj 얼어붙은, 냉동의
+full stop|n 마침표(영국)
+full-time|adj 전일제의, 정규직의
+funding|n 자금, 재정 지원
+fundraising|n 모금
+furiously|adv 맹렬히, 몹시 화가 나서
+gambit|n 첫수, 계략
+gambling|n 도박
+gape|v 입을 벌리고 바라보다
+getaway|n 짧은 휴가, 도주
+gifted|adj 재능 있는
+given|adj 정해진|prep ~을 고려하면
+glamorous|adj 화려하고 매력적인
+glean|v 조금씩 알아내다
+glee|n 신남, 큰 기쁨
+glide|v 미끄러지듯 움직이다
+global warming|n 지구 온난화
+glum|adj 침울한
+gnaw|v 갉아먹다
+good afternoon|int 안녕하세요(오후 인사)
+good morning|int 안녕하세요(아침 인사)
+good night|int 안녕히 주무세요, 잘 자
+good-looking|adj 잘생긴
+graceful|adj 우아한
+gradually|adv 점점, 서서히
+grapefruit|n 자몽
+gravestone|n 묘비
+gravitate|v 자연히 끌리다
+gravitation|n 중력, 끌림
+gravitational|adj 중력의
+gravy|n 그레이비 소스
+grievance|n 불만, 고충
+grilled|adj 그릴에 구운
+ground floor|n 1층(영국)
+grounds|n 근거, 부지
+growing|adj 커지는, 늘어나는
+grown-up|n 어른|adj 다 자란
+gruelling|adj 매우 힘든(영국)
+gruesome|adj 끔찍한
+gusto|n 열정, 신남
+guts|n 배짱, 내장
+gymnastic|adj 체조의
+hairdryer|n 헤어드라이어
+half-price|adj 반값의
+hamper|v 방해하다
+handling|n 처리, 다룸
+haphazard|adj 무계획적인
+hapless|adj 불운한
+happenstance|n 우연
+hard drive|n 하드 드라이브
+hard-working|adj 부지런한
+haste|n 서두름
+haunting|adj 잊히지 않는
+have to|v ~해야 하다
+headphone|n 헤드폰
+headteacher|n 교장(영국)
+healing|n 치유
+heart attack|n 심장 마비
+heartbreaking|adj 가슴 아픈
+heartwarming|adj 마음이 따뜻해지는
+heighten|v 고조시키다
+hermetic|adj 완전히 밀폐된
+hers|pron 그녀의 것
+hey|int 이봐, 야
+hi|int 안녕
+high school|n 고등학교
+high-profile|adj 세간의 주목을 받는
+high-tech|adj 첨단 기술의
+hijack|v 비행기를 납치하다
+hindsight|n 지나고 나서 깨달음
+histrionic|adj 연극조의, 과장된
+hitch|n 작은 문제|v 얻어 타다
+hitherto|adv 지금까지
+homely|adj 가정적인, 소박한
+homestead|n 농장이 딸린 집
+homeward|adj 집으로 향하는
+hone|v 기술을 갈고닦다
+horrify|v 소름 끼치게 하다
+hospitable|adj 손님을 환대하는
+hostel|n 호스텔, 값싼 숙소
+huddle|v 옹기종기 모이다
+hush|v 조용히 시키다
+hyperbole|n 과장법
+hypothesize|v 가설을 세우다
+hysterical|adj 히스테리를 부리는, 아주 웃긴
+ice skating|n 아이스 스케이팅
+id card|n 신분증
+identity card|n 신분증
+idiomatic|adj 관용적인, 자연스러운
+idiosyncrasy|n 특이한 성격, 별난 점
+idiosyncratic|adj 특유의, 별난
+ignominious|adj 수치스러운
+imitate|v 흉내 내다, 모방하다
+immerse|v 담그다, 몰두하게 하다
+impartial|adj 공정한
+impatiently|adv 조급하게
+impeccable|adj 흠잡을 데 없는
+impede|v 방해하다
+impediment|n 장애, 방해물
+imperceptible|adj 알아차릴 수 없는
+impersonal|adj 인간미 없는, 개인과 무관한
+impersonate|v 다른 사람인 척하다
+impervious|adj 영향을 받지 않는
+implicate|v 연루시키다
+impolitely|adv 무례하게
+impossibility|n 불가능
+impractical|adj 비현실적인
+impresario|n 공연 기획자
+impressionism|n 인상주의
+impressionistic|adj 인상에 근거한
+improbable|adj 있을 것 같지 않은
+improve|v 나아지다, 개선하다
+improved|adj 향상된
+improvisational|adj 즉흥적인
+inanimate|adj 생명이 없는
+inchoate|adj 이제 막 시작한, 불완전한
+incipient|adj 막 시작된
+incision|n 절개
+inclined|adj ~하는 경향이 있는
+included|adj 포함된
+including|prep ~을 포함하여
+incongruity|n 부조화
+incongruous|adj 어울리지 않는
+incurable|adj 고칠 수 없는
+indebted|adj 빚진, 신세를 진
+indescribable|adj 말로 표현할 수 없는
+indignant|adj 분개한
+individuality|n 개성
+induct|v 정식으로 취임시키다
+indulgence|n 제멋대로 함, 사치
+indulgent|adj 너그러운, 제멋대로 하게 두는
+industrialize|v 산업화하다
+inert|adj 움직이지 않는, 비활성의
+inexcusable|adj 용서할 수 없는
+inexhaustible|adj 무궁무진한
+inexorable|adj 멈출 수 없는, 거침없는
+inexperienced|adj 경험이 없는
+inexplicable|adj 설명할 수 없는
+infallible|adj 결코 틀리지 않는
+infected|adj 감염된
+infernal|adj 지긋지긋한, 지옥의
+ingenious|adj 기발한
+ingenuity|n 창의력, 독창성
+ingenuous|adj 순진한, 솔직한
+ingratiate|v 비위를 맞추다
+injured|adj 다친
+innuendo|n 빗대어 하는 말
+inscrutable|adj 속을 알 수 없는
+inseparable|adj 떼어 놓을 수 없는
+instantaneously|adv 순식간에
+instead of|prep ~ 대신에
+instinctively|adv 본능적으로
+insubordinate|adj 말을 듣지 않는
+insular|adj 편협한, 섬의
+integrated|adj 통합된
+intended|adj 의도된
+interject|v 말참견하다
+interpersonal|adj 대인 관계의
+interrogative|adj 의문의
+intersperse|v 사이사이에 섞다
+interviewee|n 면접 받는 사람
+interviewer|n 면접관, 인터뷰하는 사람
+interweave|v 엮어 짜다
+intriguing|adj 호기심을 끄는
+intrinsically|adv 본질적으로
+intruder|n 침입자
+invariable|adj 변하지 않는
+inverted commas|n 따옴표(영국)
+invoke|v 불러일으키다, 근거로 들다
+involved|adj 관련된, 참여하는
+irate|adj 몹시 화난
+ironing|n 다림질
+irresistible|adj 거부할 수 없는
+irrevocable|adj 돌이킬 수 없는
+irritated|adj 짜증 난
+islander|n 섬사람
+january|n 1월
+jargon|n 전문 용어, 은어
+jarring|adj 거슬리는
+jealously|adv 질투하여
+jersey|n 저지 셔츠, 운동 셔츠
+jug|n 물병, 주전자
+july|n 7월
+june|n 6월
+junk food|n 정크 푸드
+killing|n 살해
+kilogram|n 킬로그램
+knack|n 요령, 재주
+knowingly|adv 알면서, 고의로
+known|adj 알려진
+lamentation|n 한탄, 비탄
+landlady|n 여자 집주인
+lapse|n 깜빡함, 시간의 경과
+large-scale|adj 대규모의
+lassitude|n 무기력, 권태
+last name|n 성(이름 앞의 성씨)
+last-minute|adj 막판의
+laudatory|adj 칭찬하는
+left-hand|adj 왼쪽의
+lessen|v 줄이다, 줄다
+lest|conj ~하지 않도록
+lethargic|adj 무기력한
+liaise|v 연락하며 협력하다(영국)
+lifeguard|n 안전 요원
+lifeless|adj 생기 없는, 죽은
+line-up|n 출연진, 출전 명단
+located|adj ~에 위치한
+locomotion|n 이동, 운동 능력
+long-distance|adj 장거리의
+long-standing|adj 오래된, 오래 이어진
+long-term|adj 장기적인
+lost|adj 길을 잃은, 잃어버린
+loudspeaker|n 확성기, 스피커
+lucrative|adj 돈벌이가 되는
+lurid|adj 선정적인, 색이 야한
+lyrical|adj 서정적인
+lyricist|n 작사가
+macabre|adj 섬뜩한
+maelstrom|n 큰 소용돌이, 대혼란
+magnanimity|n 관대함, 아량
+magnetism|n 자성, 매력
+magnify|v 확대하다
+main course|n 주요리
+make-up|n 화장, 화장품
+malfunction|n 고장, 오작동
+maliciously|adv 악의적으로
+mangle|v 심하게 훼손하다
+marginal|adj 미미한, 주변의
+mariner|n 선원
+martial art|n 무술
+masseur|n 안마사
+matching|adj 어울리는, 짝이 맞는
+materialistic|adj 물질주의적인
+materialize|v 실현되다, 나타나다
+maths|n 수학(영국)
+mausoleum|n 웅장한 무덤, 능
+maverick|n 독자적인 사람
+meager|adj 빈약한, 얼마 안 되는
+mediocrity|n 평범함, 보통 수준
+mediterranean|adj 지중해의
+melodious|adj 선율이 아름다운
+memorize|v 외우다, 암기하다
+menacing|adj 위협적인
+menial|adj 하찮은, 허드렛일의
+mercantile|adj 상업의
+mesmeric|adj 최면을 거는 듯한
+meteorological|adj 기상의
+methodical|adj 체계적인, 꼼꼼한
+meticulous|adj 꼼꼼한, 세심한
+microbe|n 미생물
+middle-aged|adj 중년의
+midwifery|n 조산술
+milieu|n 사회적 환경
+mimic|v 흉내 내다
+minutiae|n 사소한 세부 사항
+mischief|n 장난, 못된 짓
+misconception|n 오해, 잘못된 생각
+mixed|adj 섞인, 엇갈린
+mobile phone|n 휴대 전화
+mobilize|v 동원하다
+modal verb|n 조동사
+modernism|n 모더니즘, 현대주의
+monastic|adj 수도원의
+monday|n 월요일
+monotonous|adj 단조로운
+monotony|n 단조로움
+moor|n 황야|v 배를 매어 두다
+moribund|adj 소멸 직전의
+mother-in-law|n 장모, 시어머니
+motionless|adj 움직이지 않는
+motivated|adj 의욕이 있는
+motorbike|n 오토바이
+motorist|n 자동차 운전자
+moving|adj 감동적인, 움직이는
+mr.|n ~ 씨, ~ 님(남자)
+mrs.|n ~ 씨, ~ 부인(결혼한 여자)
+mull over|v 곰곰이 생각하다
+munch|v 우적우적 먹다
+munificence|n 후한 인심
+muse|v 곰곰이 생각하다
+mutinous|adj 반항적인
+myriad|n 무수히 많음|adj 무수한
+mystify|v 어리둥절하게 하다
+mystique|n 신비로움
+mythological|adj 신화의
+narcissistic|adj 자기도취적인
+nascent|adj 갓 생겨난, 초기의
+naval|adj 해군의
+neglectful|adj 태만한
+neighbouring|adj 이웃한, 인접한(영국)
+neophyte|n 초심자
+nerves|n 긴장, 신경
+nervousness|n 긴장, 초조함
+newscaster|n 뉴스 진행자
+newsworthy|adj 보도할 가치가 있는
+next door|adv 옆집에
+next to|prep ~ 바로 옆에
+nightlife|n 밤 문화
+no one|pron 아무도 ~ 않다
+nobleman|n 귀족
+nocturnal|adj 야행성의
+nominee|n 후보자
+non-profit|adj 비영리의
+non-smoking|adj 금연의
+nonchalant|adj 태연한, 무심한
+nondescript|adj 특징 없는
+norms|n 규범
+nostalgic|adj 향수를 불러일으키는
+noticeboard|n 게시판(영국)
+notoriously|adv 악명 높게
+notwithstanding|prep ~에도 불구하고
+nourish|v 영양을 공급하다
+november|n 11월
+nuisance|n 성가신 것
+nutritious|adj 영양가 있는
+o'clock|adv ~시(정각)
+oblique|adj 비스듬한, 완곡한
+october|n 10월
+oddity|n 이상한 것, 괴짜
+offering|n 제공되는 것, 상품
+offhand|adj 무뚝뚝한|adv 당장
+ok|adj 괜찮은|int 좋아, 알았어
+old-fashioned|adj 구식의, 유행이 지난
+omelet|n 오믈렛
+oneself|pron 자기 자신
+onstage|adv 무대 위에서
+opacity|n 불투명
+opaque|adj 불투명한, 이해하기 힘든
+opposed|adj 반대하는
+optimist|n 낙관주의자
+opulence|n 호화로움, 부유
+opulent|adj 호화로운
+orchestral|adj 오케스트라의
+ordain|v 성직자로 임명하다
+orderly|adj 질서 있는, 정돈된
+organized|adj 정리된, 체계적인
+ornamental|adj 장식용의
+ostensible|adj 표면상의
+ostensibly|adv 표면상으로는
+ought to|v ~하는 것이 좋다, ~해야 하다
+ours|pron 우리의 것
+out of|prep ~ 밖으로, ~에서
+out-of-date|adj 시대에 뒤떨어진, 기한이 지난
+outgrow|v 자라서 맞지 않게 되다
+outmoded|adj 구식의
+outshine|v ~보다 뛰어나다
+outwardly|adv 겉으로는
+overalls|n 작업복
+overboard|adv 배 밖으로
+overemphasize|v 지나치게 강조하다
+overhear|v 우연히 엿듣다
+overjoyed|adj 매우 기뻐하는
+overlay|v 덮어씌우다
+overshadow|v 빛을 잃게 하다, 그늘지게 하다
+owing to|prep ~ 때문에
+ox|n 황소
+packed|adj 꽉 찬
+packing|n 짐 싸기, 포장
+paid|adj 유급의, 돈을 받는
+painstaking|adj 공들인
+paintbrush|n 붓
+palatable|adj 맛있는, 받아들일 만한
+panoramic|adj 전경이 보이는
+paperless|adj 종이를 쓰지 않는
+parable|n 우화
+paradoxically|adv 역설적으로
+paramedic|n 응급 구조사
+parasitic|adj 기생하는
+parochial|adj 편협한, 지역에 갇힌
+part-time|adj 시간제의, 아르바이트의
+patchy|adj 고르지 못한
+paternal|adj 아버지의
+pathos|n 비애감
+patronizing|adj 깔보는, 생색내는
+paw|n 동물의 발
+peacock|n 공작새
+pedestal|n 받침대
+peg|n 못, 빨래집게
+pence|n 펜스(영국 돈의 단위)
+penicillin|n 페니실린
+penniless|adj 무일푼의
+per cent|n 퍼센트(영국)
+perceptive|adj 통찰력 있는
+perch|v 앉다, 걸터앉다
+perseverance|n 인내, 끈기
+perspiration|n 땀
+persuasively|adv 설득력 있게
+pertain to|v ~와 관련되다
+pertinent|adj 관련 있는, 적절한
+pervasive|adj 만연한, 널리 퍼진
+perverse|adj 비뚤어진, 고집스러운
+pessimist|n 비관주의자
+petrified|adj 겁에 질린
+petrol station|n 주유소(영국)
+philanthropic|adj 자선의
+philanthropist|n 자선가
+philanthropy|n 자선
+phrasal verb|n 구동사
+picturesque|adj 그림같이 아름다운
+pinnacle|n 정점, 절정
+placid|adj 차분한, 잔잔한
+plausibility|n 그럴듯함
+playmate|n 놀이 친구
+pleased|adj 기쁜, 만족한
+pleasurable|adj 즐거운
+ploy|n 술책
+plumage|n 깃털
+plume|n 연기 기둥, 큰 깃털
+point of view|n 관점
+pointed|adj 끝이 뾰족한
+poise|n 침착함, 균형
+police officer|n 경찰관
+pollution|n 오염
+ponderous|adj 육중한, 지루한
+posh|adj 고급스러운, 상류층의
+possessed|adj 귀신 들린, 사로잡힌
+pounce|v 덮치다
+powerfully|adv 강력하게
+predilection|n 편애, 좋아함
+preeminent|adj 뛰어난, 출중한
+preferable|adj 더 나은
+prehistoric|adj 선사 시대의
+preoccupy|v 마음을 빼앗다
+prepare|v 준비하다
+prepared|adj 준비된
+preposition|n 전치사
+preschool|n 유치원
+prescriptive|adj 규범적인, 지시하는
+preside|v 회의를 주재하다
+presuppose|v 전제로 하다
+presupposition|n 전제
+prick|v 찌르다
+primary school|n 초등학교(영국)
+prioritize|v 우선순위를 정하다
+privileged|adj 특권을 가진
+procedural|adj 절차상의
+procrastination|n 할 일을 미루는 버릇
+profess|v 공언하다, ~인 척하다
+professionalism|n 전문성
+profoundly|adv 깊이, 심하게
+prohibitive|adj 엄두도 못 낼 만큼 비싼
+proliferate|v 급증하다
+promenade|n 산책로
+prophetic|adj 예언적인
+proponent|n 지지자
+proposed|adj 제안된
+proscribe|v 금지하다
+prostrate|adj 엎드린
+proven|adj 입증된
+proverbial|adj 속담에 나오는, 널리 알려진
+provided|conj ~라는 조건이면
+provisions|n 식량, 조항
+prowl|v 어슬렁거리다
+psyche|n 마음, 정신
+public transport|n 대중교통
+publicize|v 널리 알리다
+punctual|adj 시간을 잘 지키는
+punctuality|n 시간 엄수
+punitive|adj 처벌하는, 징벌의
+puritanical|adj 금욕적인
+purposeful|adj 목적이 뚜렷한
+puzzled|adj 어리둥절한
+qualified|adj 자격이 있는
+qualm|n 양심의 가책, 거리낌
+quarrelsome|adj 다투기 좋아하는
+quirk|n 별난 버릇
+racing|n 경주
+radiate|v 빛이나 열을 내뿜다
+rapport|n 친밀한 관계
+rapturous|adj 열광적인
+rarity|n 희귀함, 진귀한 것
+raspberry|n 라즈베리, 산딸기
+ravage|v 파괴하다, 황폐하게 하다
+realist|n 현실주의자
+rearrange|v 다시 배열하다, 일정을 바꾸다
+reassurance|n 안심시키는 말
+reassure|v 안심시키다
+reclusive|adj 은둔하는
+recognizable|adj 알아볼 수 있는
+recount|v 자세히 이야기하다
+recourse|n 의지할 방법
+recycled|adj 재활용된
+redo|v 다시 하다
+reduce|v 줄이다
+refinery|n 정제 공장
+refreshments|n 다과, 간단한 음식
+refurbish|v 새로 꾸미다
+refurbishment|n 재단장
+regarding|prep ~에 관하여
+regrettably|adv 유감스럽게도
+reissue|v 재발행하다
+rejoin|v 다시 합류하다
+relapse|n 재발
+related|adj 관련된
+relaxing|adj 편안하게 해 주는
+reluctantly|adv 마지못해
+remaining|adj 남아 있는
+remedial|adj 보충하는, 치료하는
+remonstrate|v 항의하다
+remorseful|adj 깊이 뉘우치는
+remorseless|adj 가차 없는
+rendering|n 표현, 번역, 연주
+renown|n 명성
+repeated|adj 반복되는
+repertory|n 상연 목록
+repute|n 평판
+resounding|adj 완전한, 울려 퍼지는
+respected|adj 존경받는
+respite|n 잠깐의 휴식
+restorative|adj 회복시키는
+resuscitate|v 소생시키다
+retell|v 다시 이야기하다
+retired|adj 은퇴한
+retrospection|n 회상
+retrospective|adj 회고하는
+reunification|n 재통일
+revealing|adj 많은 것을 알려 주는
+reverence|n 존경, 경외
+revile|v 욕하다, 매도하다
+revulsion|n 혐오감
+rewrite|v 다시 쓰다
+rhetorical|adj 수사적인
+rickety|adj 곧 부서질 듯한
+rife|adj 만연한
+right-hand|adj 오른쪽의
+rite|n 의식, 의례
+riveting|adj 눈을 뗄 수 없는
+rosy|adj 장밋빛의, 희망적인
+roundup|n 요약, 종합
+rubble|n 돌무더기, 잔해
+rudimentary|adj 기초적인
+ruling|n 판결|adj 지배하는
+ruminative|adj 깊이 생각하는
+running|n 달리기
+sag|v 축 처지다
+sailing|n 요트 타기, 항해
+salve|n 연고
+sanctity|n 신성함
+sandal|n 샌들
+sandwiched|adj 사이에 낀
+sanitary|adj 위생의
+saturday|n 토요일
+saucepan|n 냄비(손잡이가 긴)
+saucer|n 찻잔 받침
+saving|n 절약, 저축
+scathing|adj 신랄한
+scattered|adj 흩어진
+scavenger|n 죽은 동물을 먹는 동물
+scheduled|adj 예정된
+schoolmate|n 학교 친구
+science fiction|n 공상 과학 소설
+scientifically|adv 과학적으로
+scoff|v 비웃다
+scornful|adj 경멸하는
+screenwriter|n 영화 각본가
+seaweed|n 해초, 김
+second-hand|adj 중고의
+secondary school|n 중등학교(영국)
+sedate|adj 차분한
+sedentary|adj 주로 앉아서 지내는
+seedling|n 묘목, 모종
+seedy|adj 지저분하고 수상한
+seesaw|n 시소
+self-confidence|n 자신감
+self-confident|adj 자신감 있는
+self-conscious|adj 남을 의식하는
+self-service|adj 셀프서비스의
+self-worth|n 자존감
+semi-final|n 준결승
+semicolon|n 세미콜론(;)
+sentient|adj 지각이 있는
+september|n 9월
+set-up|n 구성, 설정
+setback|n 차질, 좌절
+settee|n 소파(영국)
+shabby|adj 허름한
+shaken|adj 충격을 받은
+shaky|adj 흔들리는, 불안정한
+shambles|n 엉망진창
+shimmer|v 희미하게 빛나다
+shocked|adj 충격받은
+shooting|n 총격, 촬영
+shop assistant|n 가게 점원
+shoplift|v 가게에서 훔치다
+shoplifter|n 가게 도둑
+short-term|adj 단기적인
+shortage|n 부족
+shortlist|n 최종 후보 명단
+shortness|n 짧음, 부족함
+showbiz|n 연예계
+sidestep|v 회피하다
+simplification|n 단순화
+sister-in-law|n 형수, 처제, 시누이
+sitting room|n 거실(영국)
+skyscraper|n 고층 건물
+slab|n 두꺼운 판
+sleepless|adj 잠을 못 자는
+slither|v 미끄러지듯 기어가다
+sliver|n 가느다란 조각
+smartphone|n 스마트폰
+smattering|n 조금 아는 것
+smug|adj 우쭐해하는
+sneer|v 비웃다
+sniff|v 냄새를 맡다, 코를 훌쩍이다
+snippet|n 짧은 조각, 토막 정보
+snobbery|n 속물근성
+snooze|v 잠깐 졸다
+snowy|adj 눈이 많이 오는
+so-called|adj 이른바, 소위
+soaked|adj 흠뻑 젖은
+social networking|n 소셜 네트워킹
+softness|n 부드러움
+solicit|v 간청하다, 요청하다
+solidity|n 단단함
+sometime|adv 언젠가
+son-in-law|n 사위
+sonnet|n 소네트(14행 시)
+sparkling|adj 반짝이는, 탄산이 든
+spartan|adj 간소한, 엄격한
+specialized|adj 전문화된
+speculative|adj 추측에 근거한
+spoken|adj 말로 하는, 구어의
+spokeswoman|n 여성 대변인
+spontaneity|n 자발성, 즉흥성
+spontaneously|adv 자연스럽게, 즉흥적으로
+sports center|n 체육관, 스포츠 센터
+spreadsheet|n 스프레드시트
+spurious|adj 거짓된, 그럴싸한
+squint|v 눈을 가늘게 뜨고 보다
+staggering|adj 믿기 어려울 만큼 엄청난
+stamina|n 체력, 지구력
+standby|n 대기, 예비
+standstill|n 정지 상태
+start-up|n 신생 기업
+startle|v 깜짝 놀라게 하다
+startling|adj 깜짝 놀랄 만한
+starving|adj 몹시 배고픈, 굶주린
+statesman|n 정치가
+sterility|n 무균, 불임
+stew|n 스튜
+stimuli|n 자극들(stimulus의 복수)
+stingy|adj 인색한
+stipulation|n 조건, 명문화
+stoke|v 부추기다, 불을 때다
+stormy|adj 폭풍우 치는
+strangle|v 목을 조르다
+streaming|n 실시간 재생
+stressed|adj 스트레스받는
+stringent|adj 엄격한
+structurally|adv 구조적으로
+stuck|adj 꼼짝 못 하는, 막힌
+stultify|v 의욕을 꺾다
+stunning|adj 굉장히 멋진, 놀라운
+stylist|n 스타일리스트
+stylistic|adj 문체의, 양식의
+subconscious|adj 잠재의식의
+subcontinent|n 아대륙
+subculture|n 하위문화
+subsidize|v 보조금을 주다
+subsist|v 근근이 살아가다
+subsistence|n 최저 생활, 생계
+substantial|adj 상당한, 꽤 큰
+subtly|adv 미묘하게
+succulent|adj 즙이 많은
+succumb|v 굴복하다
+suffering|n 고통
+suffice|v 충분하다
+suffuse|v 가득 퍼지다
+sulphur|n 황(영국)
+sunbathe|v 일광욕하다
+sunday|n 일요일
+superficially|adv 겉으로만, 피상적으로
+superfluous|adj 불필요한, 남아도는
+supple|adj 유연한
+surrealist|n 초현실주의자
+surreptitious|adj 몰래 하는
+surrounding|adj 주변의
+suspiciously|adv 의심스럽게
+sweatshirt|n 맨투맨 티셔츠
+swimmer|n 수영하는 사람
+swimming costume|n 수영복(영국)
+swivel|v 회전하다
+syllable|n 음절
+symptomatic|adj 증상을 보이는
+synopsis|n 줄거리 요약
+t-shirt|n 티셔츠
+taciturn|adj 말수가 적은
+tact|n 눈치, 재치
+tactful|adj 요령 있는, 배려 있는
+tactile|adj 촉각의
+takeaway|n 포장 음식(영국)
+tangled|adj 엉킨
+tanned|adj 햇볕에 탄
+tantalize|v 감질나게 하다
+tantamount|adj ~와 다름없는
+tantrum|n 떼쓰기, 짜증
+tasteless|adj 맛없는, 품위 없는
+taunt|v 조롱하다
+taut|adj 팽팽한
+tedium|n 지루함
+teem|v 바글거리다
+teens|n 십 대 시절
+telecommunications|n 전기 통신
+telltale|adj 숨길 수 없는, 드러내는
+tenderly|adv 다정하게
+tenderness|n 다정함, 부드러움
+terms|n 조건, 용어
+terrifying|adj 무시무시한
+testimonial|n 추천서, 증명서
+testing|n 시험, 검사
+tetchy|adj 걸핏하면 짜증 내는
+text message|n 문자 메시지
+theirs|pron 그들의 것
+thrilled|adj 아주 신이 난
+thrilling|adj 짜릿한
+thunderstorm|n 뇌우, 천둥과 비
+thursday|n 목요일
+tightrope|n 줄타기 줄
+times|prep ~ 곱하기, ~배
+timidity|n 소심함
+tiresome|adj 성가신, 짜증 나는
+topographical|adj 지형의
+torment|n 고통|v 괴롭히다
+torrential|adj 비가 억수같이 쏟아지는
+tracksuit|n 운동복
+trading|n 거래
+transatlantic|adj 대서양을 건너는
+transfusion|n 수혈
+transistor|n 트랜지스터
+travel agent|n 여행사 직원
+treacherous|adj 위험한, 배신하는
+tremendously|adv 엄청나게
+tremor|n 떨림, 약한 지진
+trolley|n 카트(영국)
+troubled|adj 문제가 많은, 걱정하는
+troublesome|adj 골치 아픈
+truism|n 뻔한 말
+trusty|adj 믿을 만한
+truthful|adj 진실한
+trying|adj 견디기 힘든
+tuesday|n 화요일
+tug|v 잡아당기다
+tumble|v 굴러떨어지다
+turning|n 갈림길, 모퉁이
+turret|n 작은 탑
+twisted|adj 비틀린
+unadulterated|adj 순수한, 섞이지 않은
+unattractive|adj 매력 없는
+unbearable|adj 견딜 수 없는
+unbeatable|adj 이길 수 없는, 최고의
+uncanny|adj 묘한, 기이한
+uncharacteristic|adj 평소답지 않은
+uncomfortably|adv 불편하게
+unconventional|adj 관습에 얽매이지 않는
+unconvincing|adj 설득력 없는
+undaunted|adj 굴하지 않는
+underage|adj 미성년의
+underlying|adj 근본적인
+undersea|adj 바닷속의
+understanding|n 이해|adj 이해심 있는
+undress|v 옷을 벗다
+unease|n 불안
+unenviable|adj 부럽지 않은, 곤란한
+unequivocal|adj 명백한, 분명한
+uneventful|adj 별일 없는
+unexceptional|adj 특별할 것 없는
+unfeasible|adj 실행할 수 없는
+unforeseen|adj 예상치 못한
+unfriendly|adj 불친절한
+unhelpful|adj 도움이 안 되는
+unimaginable|adj 상상할 수 없는
+uninspiring|adj 감흥 없는
+unison|n 일제히 함, 일치
+unkind|adj 불친절한, 매정한
+unmanned|adj 무인의
+unmistakable|adj 틀림없는
+unnerve|v 불안하게 만들다
+unnerving|adj 불안하게 하는
+unobtrusive|adj 눈에 띄지 않는
+unoccupied|adj 비어 있는
+unpack|v 짐을 풀다
+unplug|v 플러그를 뽑다
+unravel|v 풀다, 밝혀내다
+unselfish|adj 이기적이지 않은
+unsettle|v 불안하게 하다
+unsettling|adj 불안하게 하는
+unstoppable|adj 막을 수 없는
+unsurpassed|adj 타의 추종을 불허하는
+unsuspected|adj 짐작도 못 한
+unsustainable|adj 지속할 수 없는
+untangle|v 엉킨 것을 풀다
+untidy|adj 어수선한
+untreated|adj 치료받지 않은, 처리하지 않은
+unwell|adj 몸이 안 좋은
+up-to-date|adj 최신의
+upbringing|n 양육, 가정 교육
+upheaval|n 격변
+upside down|adv 거꾸로
+urgently|adv 급히
+used to|v 예전에는 ~했다|adj ~에 익숙한
+utensil|n 주방 도구
+utilization|n 활용
+vandal|n 공공 기물 파손자
+vandalize|v 공공 기물을 파손하다
+varied|adj 다양한
+venerate|v 공경하다
+verbally|adv 말로, 구두로
+verbatim|adv 말 그대로, 한마디도 안 틀리고
+veritable|adj 진정한, 그야말로
+vermin|n 해충, 해로운 동물
+versatility|n 다재다능
+versus|prep ~ 대(對)
+verve|n 활기
+vestigial|adj 흔적만 남은
+video clip|n 짧은 동영상
+video game|n 비디오 게임
+vigor|n 활력
+vigorously|adv 힘차게
+vindication|n 정당성의 입증
+virtual reality|n 가상 현실
+virtuosity|n 뛰어난 기교
+visibly|adv 눈에 띄게
+vortex|n 소용돌이
+voting|n 투표
+waistcoat|n 조끼(영국)
+wallow|v 뒹굴다, 빠져 있다
+wane|v 줄어들다, 약해지다
+wares|n 상품
+warming|n 온난화
+washing|n 빨래
+washing-up|n 설거지(영국)
+wayward|adj 제멋대로인
+weather forecast|n 일기 예보
+web page|n 웹 페이지
+webcam|n 웹캠
+wed|v 결혼하다
+wednesday|n 수요일
+well-balanced|adj 균형이 잘 잡힌
+well-being|n 행복과 건강, 안녕
+well-built|adj 체격이 좋은, 튼튼한
+well-known|adj 유명한, 잘 알려진
+well-organized|adj 잘 정리된
+well-paid|adj 보수가 좋은
+wheeze|v 쌕쌕거리다
+whichever|pron 어느 쪽이든
+whilst|conj ~하는 동안, ~인 반면(영국)
+whoever|pron 누구든지
+wi-fi|n 와이파이
+willing|adj 기꺼이 하는
+winding|adj 구불구불한
+windshield|n 자동차 앞 유리(미국)
+wink|v 윙크하다
+wistful|adj 아쉬워하는, 애석해하는
+withdrawn|adj 내성적인, 말수가 없는
+wooded|adj 숲이 우거진
+workaholic|n 일 중독자
+workman|n 일꾼
+worldly|adj 세속적인
+worldview|n 세계관
+worn|adj 낡은, 해진
+worrying|adj 걱정스러운
+written|adj 글로 쓴
+wry|adj 쓴웃음 짓는, 비꼬는
+x-ray|n 엑스레이
+yeah|int 응, 그래
+yummy|adj 맛있는
+zany|adj 엉뚱하고 재미있는
+zoologist|n 동물학자`;
+  const FIX43 = { march: 'n 3월|v 행진하다', may: 'n 5월|v ~일지도 모른다, ~해도 된다' };
+  let list43 = null, map43 = null;
+  const levels43 = () => list43 || (list43 = WD43.split('\n').map(l => l.split(' ').map(w => w.replace(/_/g,' '))));
+  const level43 = w => { if (!map43) { map43 = new Map(); levels43().forEach((L,i) => L.forEach(x => map43.set(x,i))); } return map43.get(w); };
+  const means43 = w => { const k = w.toLowerCase(); if (FIX43[k]) return FIX43[k].split('|').map(x => ({p:x.slice(0,x.indexOf(' ')),k:x.slice(x.indexOf(' ')+1),d:''})); return (koAll30().get(k) || []).filter(x => x.k); };
+  const short43 = w => means43(w).slice(0,2).map(x => x.k).join(' / ');
+  const put43 = (w,b,gap) => { ST.wd43[w] = pack43(b,dayNo43()+(gap ?? GAP43[b]),Math.floor((Date.now()-DAY0)/6e4)); };
+  const get43 = w => read43(ST.wd43[w]);
+  const due43 = () => { const t = dayNo43(); return Object.keys(ST.wd43).filter(w => level43(w) !== undefined && get43(w).b < 7 && get43(w).due <= t).sort((x,y) => get43(x).due - get43(y).due); };
+  const done43 = i => levels43()[i].filter(w => ST.wd43[w]).length;
+  const start43 = () => ST.wdLv === '' ? -1 : +ST.wdLv;
+  const newDone43 = () => ST.wdNew && ST.wdNew.d === todayStr() ? ST.wdNew.n : 0;
+  function next43(n) { // new words, from the chosen level upwards
+    const out = [];
+    for (let i = Math.max(0,start43()); i < 6 && out.length < n; i++) for (const w of levels43()[i]) { if (out.length >= n) break; if (!ST.wd43[w] && !ST.awlOk[w]) out.push(w); }
+    return out;
+  }
+  let w43 = null, wq43 = null, wt43 = null, wl43 = { lv:0, f:'all', p:0 }, w43Tab = 'today';
+  const counted43 = () => { const td = todayStr(); if (!ST.awlToday || ST.awlToday.d !== td) ST.awlToday = { d:td, n:0 }; ST.awlToday.n++; markDaily('q1'); };
+  function begin43(extra) {
+    const rev = extra ? [] : due43().slice(0,60), n = extra || Math.max(0,(ST.awlGoal || 15) - newDone43());
+    w43 = { q:[...rev.map(w => ({w})),...next43(n).map(w => ({w,nw:1}))], i:0, open:false, seen:{}, r:[0,0,0], rev:rev.length };
+    w43.total = w43.q.length;
+  }
+  function rate43(v) { // 0 don't know, 1 not sure, 2 know, 3 knew it before
+    const x = w43.q[w43.i], o = get43(x.w), first = !(x.w in w43.seen);
+    if (v === 3) put43(x.w,7);
+    else if (v === 2) put43(x.w, first && o ? Math.min(6,(o.b || 0)+1) : 1);
+    else if (v === 1) put43(x.w, Math.max(1,o?.b || 1), Math.max(1,Math.floor(GAP43[Math.max(1,o?.b || 1)]/2)));
+    else put43(x.w,0);
+    if (first) {
+      w43.seen[x.w] = v; w43.r[Math.min(v,2)]++; counted43();
+      if (x.nw) ST.wdNew = { d:todayStr(), n:newDone43()+(v === 3 ? 0 : 1) };
+      if (x.nw && v === 3 && !w43.more) { const have = new Set(w43.q.map(y => y.w)), w = next43(w43.q.length+1).find(y => !have.has(y)); if (w) w43.q.push({w,nw:1}); } // a known word does not use up today's new words
+    }
+    if (v === 0) w43.q.splice(Math.min(w43.i+5,w43.q.length),0,{w:x.w,again:1});
+    w43.i++; w43.open = false; saveSt();
+  }
+  // Wrong choices: the same kind of word, near in level, with no shared Korean or English meaning.
+  function wrong43(w, n = 3) {
+    const own = means43(w), p = own[0]?.p, bits = t => t.replace(/\([^)]*\)/g,'').split(/[,\s/~]+/).map(x => x.replace(/(하다|되다|시키다|스러운|적인|하는|한|된|인|의|이|를|을|에|로)$/,'')).filter(x => x.length > 1 || /[가-힣]/.test(x)), mine = new Set(own.flatMap(x => bits(x.k)));
+    const L = levels43()[level43(w) ?? 1], out = [], used = new Set(mine), lw = w.toLowerCase();
+    for (const y of shuffle(L).concat(shuffle(levels43()[2]))) {
+      if (out.length >= n) break; const m = means43(y); if (y === w || !m.length || m[0].p !== p) continue;
+      const b = m.flatMap(x => bits(x.k)); if (b.some(x => used.has(x))) continue;
+      const word = t => new RegExp('\\b'+t.replace(/[^a-z]/g,'.')+'\\b'); if (m.some(x => word(lw).test(x.d)) || own.some(x => word(y.toLowerCase()).test(x.d))) continue;
+      b.forEach(x => used.add(x)); out.push(y);
+    }
+    return out;
+  }
+  function ask43(w, kind) { // kind 0: word to meaning, 1: meaning to word, 2: sound to meaning
+    const o = shuffle([w,...wrong43(w)]);
+    return { w, kind, opts:o.map(x => kind === 1 ? x : means43(x)[0].k), a:o.indexOf(w), pick:-1 };
+  }
+  function quiz43() {
+    const all = Object.keys(ST.wd43).filter(w => level43(w) !== undefined && get43(w).b < 7), L = shuffle(all).sort((x,y) => get43(x).b - get43(y).b).slice(0,30);
+    wq43 = { qs:shuffle(L).slice(0,10).map((w,i) => ask43(w, i % 3 === 2 && !window.speechSynthesis ? 0 : i % 3)), i:0, ok:0, bad:[] };
+  }
+  // Level check: five words a level, from A1 up. It stops at the first level with fewer than four right.
+  function test43() { wt43 = { lv:0, k:0, ok:0, res:[], q:null }; step43(); }
+  function step43() { const L = levels43()[wt43.lv], used = wt43.used = wt43.used || new Set(); let w; do w = _p(L); while (used.has(w) || !means43(w).length || /[ A-Z]/.test(w)); used.add(w); wt43.q = ask43(w,0); }
+  function answer43(right) {
+    const t = wt43; if (right) t.ok++; t.k++;
+    if (t.k < 5) return step43();
+    t.res.push(t.ok); if (t.ok >= 4 && t.lv < 5) { t.lv++; t.k = 0; t.ok = 0; return step43(); }
+    t.end = 1; ST.wdLv = String(t.lv); saveSt();
+  }
+  const LN43 = ['기초','초급','중급','중상급','고급','최상급'];
+  const v43 = (v,t,c = 'b') => `<button type="button" class="${c}" data-a="eng" data-v="${v}">${t}</button>`;
+  const head43 = tab => `<div class="gap" style="gap:12px"><div><button type="button" class="b s" data-a="enghome">← 영어 홈</button></div>
+    <div class="row" role="group" aria-label="단어 메뉴" style="gap:6px">${[['today','오늘의 단어'],['quiz','뜻 퀴즈'],['list','단어 목록'],['acad','학술 단어'],['mine','내 단어장']].map(([k,t]) => `<button type="button" class="chip" data-a="eng" data-v="w43:${k}" aria-pressed="${tab === k}">${t}</button>`).join('')}</div></div>`;
+  const speak43 = w => `<button type="button" class="b s" data-a="eng" data-v="aplay:${esc(w)}">🔊 발음</button>`;
+  const sound43 = w => { const p = ipa26(w); return p ? `<p class="sm mu" style="${IPAF30};margin:0">${esc(slash26(p[0]))}</p>` : ''; };
+  const full43 = w => `<div class="w43m">${means43(w).slice(0,3).map(x => `<div><p style="margin:0;font-size:19px"><span class="sm mu">${esc(POS30[x.p] || '')}</span> <b>${esc(x.k)}</b></p>${x.d && level43(w) > 1 ? `<p class="sm mu" lang="en" style="margin:2px 0 0">${esc(x.d)}</p>` : ''}</div>`).join('')}</div>`;
+  const bars43 = () => `<div class="gap" style="gap:9px">${levels43().map((L,i) => { const n = done43(i), skip = start43() > i; return `<div class="w43b"><b>${CEFR_LEVELS[i]}</b><span class="qbar" aria-hidden="true"><i style="width:${n ? Math.max(1,n/L.length*100) : 0}%"></i></span><span class="sm mu tn">${n.toLocaleString()} / ${L.length.toLocaleString()}${skip && !n ? ' · 건너뜀' : ''}</span></div>`; }).join('')}</div>`;
+  const pickLv43 = () => `<div class="row" role="group" aria-label="시작할 수준" style="gap:6px">${CEFR_LEVELS.map((l,i) => `<button type="button" class="chip" data-a="eng" data-v="w43lv:${i}" aria-pressed="${start43() === i}">${l} ${LN43[i]}</button>`).join('')}</div>`;
+  const src43 = '<p class="sm mu">단어 수준: CEFR-J Wordlist 1.5 (Yukio Tono, TUFS), Octanove Vocabulary Profile C1/C2 (CC BY-SA 4.0). 순서: wordfreq (CC BY-SA 4.0). 일부 뜻: 국립국어원 한국어기초사전 (CC BY-SA 2.0 KR)</p>';
+  function today43() {
+    if (start43() < 0) return `<div class="eng-card gap"><h2>쉬운 단어부터 하나씩 외워요</h2><p>A1부터 C2까지 단어 ${levels43().reduce((t,L) => t+L.length,0).toLocaleString()}개가 있어요. 수준마다 자주 쓰는 단어가 먼저 나와요. 외운 단어는 1일, 3일, 7일, 14일, 30일, 60일 뒤에 다시 나와요.</p>
+      <div class="row">${v43('w43lv:0','A1부터 시작','b p')}${v43('w43test','내 수준 찾기 (2분)')}</div><p class="sm mu">나중에 언제든 바꿀 수 있어요. 수준을 직접 골라도 돼요.</p>${pickLv43()}</div>`;
+    if (!w43) {
+      const due = due43().length, n = Math.max(0,(ST.awlGoal || 15)-newDone43()), left = next43(1).length;
+      return `<div class="eng-card gap"><h2>오늘의 영어 단어</h2>
+        <div class="eng-stats"><div><b>${due}</b><span>복습할 단어</span></div><div><b>${left ? n : 0}</b><span>새 단어</span></div><div><b>${Object.keys(ST.wd43).length.toLocaleString()}</b><span>지금까지 본 단어</span></div></div>
+        ${due || n && left ? `<div>${v43('w43go', due ? '복습부터 시작' : '새 단어 외우기','b p')}</div>` : `<p><b>오늘 단어를 다 외웠어요.</b> 내일 복습할 단어가 다시 나와요.</p><div class="row">${left ? v43('w43more','새 단어 10개 더','b p') : ''}${v43('w43:quiz','뜻 퀴즈로 확인')}</div>`}
+        <div class="gap" style="gap:8px"><span class="sm"><b>하루에 외울 새 단어</b></span><div class="row" role="group" aria-label="하루 새 단어 개수" style="gap:6px">${[5,10,15,20,30,40,60].map(k => `<button type="button" class="chip" data-a="eng" data-v="awlgoal:${k}" aria-pressed="${(ST.awlGoal || 15) === k}">${k}개</button>`).join('')}</div></div></div>
+      <div class="eng-card gap"><div class="hd2"><h2>수준별 진도</h2>${v43('w43test','내 수준 다시 찾기','b s')}</div>${bars43()}<p class="sm mu">새 단어는 고른 수준부터 위로 올라가며 나와요.</p>${pickLv43()}</div>${src43}`;
+    }
+    const x = w43.q[w43.i];
+    if (!x) return `<div class="eng-card gap"><h2>오늘 단어 끝!</h2><p>${w43.total ? `단어 ${Object.keys(w43.seen).length}개를 봤어요. 바로 안 것 <b>${w43.r[2]}개</b>, 헷갈린 것 <b>${w43.r[1]}개</b>, 몰랐던 것 <b>${w43.r[0]}개</b>예요.` : '지금 볼 단어가 없어요.'}</p><p class="sm mu">몰랐던 단어는 내일 다시 나와요.</p><div class="row">${v43('w43:quiz','뜻 퀴즈로 확인','b p')}${next43(1).length ? v43('w43more','새 단어 10개 더') : ''}${v43('w43stop','단어 화면으로')}</div></div>`;
+    const o = get43(x.w), tag = x.again ? '다시 나온 단어' : x.nw ? '새 단어' : '복습';
+    return `<div class="eng-card gap w43c"><div class="hd2"><span class="eng-tag ${x.nw ? 'ielts' : 'eap'}">${tag} · ${CEFR_LEVELS[level43(x.w)]}</span><span class="sm mu tn">${Math.min(w43.i+1,w43.q.length)} / ${w43.q.length}</span></div>
+      <div class="qbar" aria-hidden="true"><i style="width:${w43.i/Math.max(1,w43.q.length)*100}%"></i></div>
+      <div class="w43w"><p lang="en" class="w43t">${esc(x.w)}</p>${sound43(x.w)}<div>${speak43(x.w)}</div></div>
+      ${w43.open ? `${full43(x.w)}<div class="w43r">${v43('w43r:0','몰랐어요','b')}${v43('w43r:1','헷갈려요','b')}${v43('w43r:2','알았어요','b p')}</div>${x.nw && !o ? `<div>${v43('w43r:3','원래 알던 단어예요. 안 나와도 돼요','b s q')}</div>` : ''}`
+        : `<p class="sm mu" style="text-align:center">뜻을 먼저 떠올려 보세요.</p><div class="w43r one">${v43('w43open','뜻 보기','b p')}</div>`}</div>
+      <div>${v43('w43stop','그만하기','b s')} <span class="sm mu">여기까지 한 것은 저장돼 있어요.</span></div>`;
+  }
+  function quizView43() {
+    const ready = Object.keys(ST.wd43).filter(w => level43(w) !== undefined && get43(w).b < 7).length;
+    if (!wq43) return `<div class="eng-card gap"><h2>뜻 퀴즈</h2><p>외우고 있는 단어로 10문제를 내요. 뜻 고르기, 영어 고르기, 듣고 고르기가 섞여 나와요. 틀린 단어는 오늘 복습에 다시 나와요.</p>${ready < 4 ? `<p class="sm">단어를 4개 넘게 외우면 열려요. 지금 ${ready}개예요.</p><div>${v43('w43:today','단어 외우러 가기','b p')}</div>` : `<div>${v43('w43quiz','10문제 풀기','b p')}</div>`}</div>`;
+    const q = wq43.qs[wq43.i];
+    if (!q) return `<div class="eng-card gap"><h2>${wq43.qs.length}문제 중 ${wq43.ok}개</h2>${wq43.bad.length ? `<p>틀린 단어예요. 오늘의 단어에서 다시 외워요.</p>${wq43.bad.map(w => `<p style="margin:0"><b lang="en">${esc(w)}</b> <span class="mu">${esc(short43(w))}</span></p>`).join('')}` : '<p>전부 맞혔어요.</p>'}<div class="row">${v43('w43quiz','10문제 더','b p')}${v43('w43:today','오늘의 단어로')}</div></div>`;
+    const d = q.pick !== -1;
+    return `<div class="eng-card gap"><div class="hd2"><span class="eng-tag eap">${['뜻 고르기','영어 고르기','듣고 뜻 고르기'][q.kind]}</span><span class="sm mu tn">${wq43.i+1} / ${wq43.qs.length}</span></div>
+      <div class="w43w">${q.kind === 1 ? `<p class="w43t ko">${esc(means43(q.w)[0].k)}</p>` : q.kind === 2 && !d ? `<p class="mu">소리를 듣고 뜻을 고르세요.</p><div>${speak43(q.w)}</div>` : `<p lang="en" class="w43t">${esc(q.w)}</p><div>${speak43(q.w)}</div>`}</div>
+      <div class="opt">${q.opts.map((t,i) => `<button type="button" data-a="eng" data-v="w43pick:${i}"${q.kind === 1 ? ' lang="en"' : ''}${d ? ' disabled' : ''} class="${d ? i === q.a ? 'r' : i === q.pick ? 'x' : '' : ''}">${esc(t)}</button>`).join('')}</div>
+      ${d ? `<div class="ans ${q.pick === q.a ? 'r' : 'x'}" role="status"><p><b>${q.pick === q.a ? '맞았어요.' : '아쉬워요. 오늘 복습에 다시 넣었어요.'}</b></p>${full43(q.w)}</div><div>${v43('w43next',wq43.i+1 < wq43.qs.length ? '다음 문제' : '결과 보기','b p')}</div>` : `<div>${v43('w43pick:-2','모르겠어요','b s')}</div>`}</div>`;
+  }
+  function testView43() {
+    const t = wt43;
+    if (t.end) return `<div class="eng-card gap"><h2>${CEFR_LEVELS[t.lv]}부터 시작하면 좋아요</h2>${t.res.map((n,i) => `<p style="margin:0">${CEFR_LEVELS[i]}: 5개 중 <b>${n}개</b></p>`).join('')}<p class="sm mu">단어 5개씩만 본 간단한 확인이에요. 너무 쉽거나 어려우면 수준을 직접 바꾸세요.</p><div class="row">${v43('w43go','단어 외우기 시작','b p')}${v43('w43:today','수준 바꾸기')}</div></div>`;
+    return `<div class="eng-card gap"><div class="hd2"><span class="eng-tag eap">내 수준 찾기 · ${CEFR_LEVELS[t.lv]}</span><span class="sm mu tn">${t.k+1} / 5</span></div><div class="w43w"><p lang="en" class="w43t">${esc(t.q.w)}</p></div>
+      <div class="opt">${t.q.opts.map((o,i) => `<button type="button" data-a="eng" data-v="w43t:${i}">${esc(o)}</button>`).join('')}</div><div>${v43('w43t:-2','모르겠어요','b')}</div><p class="sm mu">찍지 말고 모르면 ‘모르겠어요’를 누르세요. 그래야 수준이 맞아요.</p></div>`;
+  }
+  function listView43() {
+    const L = levels43()[wl43.lv], F = { all:() => 1, ing:w => { const x = get43(w); return x && x.b < 5; }, ok:w => { const x = get43(w); return x && x.b >= 5; }, no:w => !ST.wd43[w] }, R = L.filter(F[wl43.f]), P = Math.max(1,Math.ceil(R.length/50)); wl43.p = Math.min(wl43.p,P-1);
+    const st = w => { const x = get43(w); return !x ? '아직' : x.b === 7 ? '알던 단어' : x.b >= 5 ? '외움' : '외우는 중'; };
+    return `<div class="eng-card gap"><div class="row" role="group" aria-label="수준" style="gap:6px">${CEFR_LEVELS.map((l,i) => `<button type="button" class="chip" data-a="eng" data-v="w43ls:lv:${i}" aria-pressed="${wl43.lv === i}">${l}</button>`).join('')}</div>
+      <div class="row" role="group" aria-label="상태" style="gap:6px">${[['all','전체'],['ing','외우는 중'],['ok','외움'],['no','아직']].map(([k,t]) => `<button type="button" class="chip" data-a="eng" data-v="w43ls:f:${k}" aria-pressed="${wl43.f === k}">${t}</button>`).join('')}</div>
+      <p class="sm mu">${R.length.toLocaleString()}개${R.length ? ` · ${wl43.p+1} / ${P}쪽` : ''}</p>
+      <div>${R.slice(wl43.p*50,wl43.p*50+50).map(w => `<div class="w43l"><div><b lang="en">${esc(w)}</b> <span class="sm mu">${st(w)}</span><br><span>${esc(short43(w))}</span></div><button type="button" class="b s" data-a="eng" data-v="aplay:${esc(w)}" aria-label="${esc(w)} 발음 듣기">🔊</button><button type="button" class="b s" data-a="eng" data-v="w43k:${esc(w)}">${ST.wd43[w] ? '처음으로' : '알아요'}</button></div>`).join('') || '<p>여기에 해당하는 단어가 없어요.</p>'}</div>
+      ${P > 1 ? `<div class="row">${wl43.p ? v43('w43ls:p:'+(wl43.p-1),'이전 쪽') : ''}${wl43.p < P-1 ? v43('w43ls:p:'+(wl43.p+1),'다음 쪽') : ''}</div>` : ''}</div>`;
+  }
+  function render43() {
+    return `<style>.w43c{padding:20px}.w43w{display:grid;gap:8px;justify-items:center;text-align:center;padding:14px 0}.w43t{font-size:clamp(30px,8vw,40px);font-weight:750;line-height:1.25;margin:0;overflow-wrap:anywhere}.w43t.ko{font-size:26px}.w43m{display:grid;gap:12px;padding:16px;border-radius:14px;background:var(--tint)}.w43r{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.w43r.one{grid-template-columns:minmax(0,1fr)}.w43r .b{min-height:58px;padding-inline:6px}.w43b{display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:10px;align-items:center}.w43l{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}</style>
+    <section class="w gap eng-wrap" style="max-width:820px">${head43(w43Tab)}${wt43 ? testView43() : w43Tab === 'quiz' ? quizView43() : w43Tab === 'list' ? listView43() : today43()}</section>`;
+  }
+  function act43(cmd, parts, renderFn) { // true when the command belongs to the word course
+    const go = top => { saveSt(); renderFn(); if (top) scrollTo(0,0); return true; }, open = () => { if (curMode !== 'w43') { stopTimer(); setMode('w43'); } };
+    if (cmd === 'w43') {
+      const k = parts[1] || 'today'; wt43 = null;
+      if (k === 'acad') { act('awl:card',renderFn); return true; } if (k === 'mine') { act('mywords',renderFn); return true; }
+      open(); w43Tab = k; w43 = null; wq43 = null; return go(1);
+    }
+    if (cmd === 'w43lv') { const n = +parts[1]; if (n >= 0 && n < 6) { ST.wdLv = String(n); w43 = null; const y = scrollY; go(); scrollTo(0,y); } return true; }
+    if (cmd === 'w43test') { open(); w43 = null; w43Tab = 'today'; test43(); return go(1); }
+    if (cmd === 'w43t') { if (!wt43 || wt43.end) return true; answer43(+parts[1] === wt43.q.a); return go(wt43.end); }
+    if (cmd === 'w43go') { open(); if (start43() < 0) ST.wdLv = '0'; wt43 = null; w43Tab = 'today'; begin43(); return go(1); }
+    if (cmd === 'w43more') { open(); w43Tab = 'today'; begin43(10); return go(1); }
+    if (cmd === 'w43stop') { w43 = null; return go(1); }
+    if (cmd === 'w43open') { if (w43 && !w43.open) { w43.open = true; renderFn(); } return true; }
+    if (cmd === 'w43r') { const v = +parts[1]; if (w43?.open && w43.q[w43.i] && v >= 0 && v < 4) { rate43(v); renderFn(); } return true; }
+    if (cmd === 'w43quiz') { w43Tab = 'quiz'; quiz43(); renderFn(); scrollTo(0,0); if (wq43.qs[0]?.kind === 2) speakUK(wq43.qs[0].w,.9); return true; }
+    if (cmd === 'w43pick') {
+      const q = wq43?.qs[wq43.i]; if (!q || q.pick !== -1) return true;
+      q.pick = +parts[1]; const ok = q.pick === q.a; ST.solved++; if (ok) { ST.right++; wq43.ok++; } else { wq43.bad.push(q.w); put43(q.w,0); }
+      markDaily('q1'); return go();
+    }
+    if (cmd === 'w43next') { if (!wq43 || wq43.qs[wq43.i]?.pick === -1) return true; wq43.i++; renderFn(); scrollTo(0,0); const q = wq43.qs[wq43.i]; if (q?.kind === 2) speakUK(q.w,.9); return true; }
+    if (cmd === 'w43ls') { const v = parts[2]; if (parts[1] === 'lv') wl43 = { lv:Math.max(0,Math.min(5,+v || 0)), f:wl43.f, p:0 }; else if (parts[1] === 'f' && ['all','ing','ok','no'].includes(v)) wl43 = { ...wl43, f:v, p:0 }; else if (parts[1] === 'p') wl43 = { ...wl43, p:Math.max(0,+v || 0) }; renderFn(); if (parts[1] === 'p') scrollTo(0,0); return true; }
+    if (cmd === 'w43k') { const w = parts.slice(1).join(':'); if (level43(w) === undefined) return true; if (ST.wd43[w]) put43(w,0); else put43(w,7); const y = scrollY; go(); scrollTo(0,y); return true; }
+    return false;
+  }
   function renderMyWords() {
     const list = ST.myWords || [];
     if (myWordQuiz) {
@@ -66183,8 +67701,9 @@ found|0the past form of find|1to start an organisation or city`;
       </section>`;
     }
     return `<section class="w gap eng-wrap">
+      ${head43('mine')}
       <div class="hd2">
-        <button type="button" class="b s" data-a="enghome">← 영어 홈</button>
+        <span></span>
         <div class="row" style="gap:6px">
           <button type="button" class="b s" data-a="eng" data-v="dict">🔍 사전에서 추가</button>
           <button type="button" class="b s p" data-a="eng" data-v="mwquiz"${list.length < 2 ? ' disabled' : ''}>🎯 내 단어장 퀴즈 (${list.length})</button>
@@ -66562,7 +68081,7 @@ found|0the past form of find|1to start an organisation or city`;
         <p class="sm mu">최근 10문제 중 8개를 맞히면 완료예요. 아무 단계나 먼저 골라도 돼요.</p>
         ${GR22.map(([g,ids])=>`<h3>${g}</h3><div class="eng-actions eng-cols-3">${ids.map(id=>{ const j=path19.findIndex(p=>p.id===id), p=path19[j], s=stat19(id); return btn('start18:'+id,`${s.done?'✓ ':''}${j+1} ${p.t}<br><span class="sm">${s.n?`${s.n}문제 · 정답 ${s.pct}%`:'아직 안 함'}</span>`,j===i?'b s p':'b s'); }).join('')}</div>`).join('')}
         <div class="hd2"><span class="sm">배운 생활 단어 <b>${words20.filter(w=>ST.voc20?.[w[0]]).length} / ${words20.length}</b> · 오늘 복습 <b>${due}개</b></span>${due&&!rev?btn('start18:rev','단어 복습하기'):''}</div></div>
-      <div class="eng-card gap"><h2>기초 다음에는</h2><p class="sm mu">단어와 문법부터 익히고, 지문 한 편을 읽은 뒤 학술 문장과 에세이에 도전해 봐.${revPending()?.act==='awl:card'?' 이 메뉴들은 오늘 AWL 단어 5개를 본 다음에 열려.':''}</p>
+      <div class="eng-card gap"><h2>기초 다음에는</h2><p class="sm mu">단어와 문법부터 익히고, 지문 한 편을 읽은 뒤 학술 문장과 에세이에 도전해 봐.${revPending()?.act==='w43go'?' 이 메뉴들은 오늘 영어 단어 5개를 본 다음에 열려.':''}</p>
         <div class="row">${btn('vgstart:vocab:quiz:0','단어')}${btn('vgstart:grammar:quiz:0','문법')}${btn('read:dyn','독해')}${btn('drill:tone','EAP 문체')}${ieltsOn()?btn('write:ielts_t2','IELTS 작문'):btn('write:eap_peel','EAP 에세이')}</div></div>
       </section>`;
   }
@@ -66576,6 +68095,7 @@ found|0the past form of find|1to start an organisation or city`;
     if (ST.mode === 'write') return _b + renderWriting();
     if (ST.mode === 'listen') return _b + renderListening();
     if (ST.mode === 'speak') return _b + renderSpeaking();
+    if (ST.mode === 'w43') return _b + render43();
     if (ST.mode === 'awl') return _b + renderAwl();
     if (ST.mode === 'goal') return renderGoal();
     if (ST.mode === 'para_sim') return _b + renderParaSim();
@@ -66597,12 +68117,13 @@ found|0the past form of find|1to start an organisation or city`;
   function act(v, renderFn) {
     const parts = String(v || '').split(':'), cmd = parts[0];
     // IEN_SAFE29_V1: with "IFY first", new English study opens after today's IFY plan. The dictionary, goals and saved words stay open.
-    if (['start18', 'drill', 'read', 'listen', 'speak', 'write', 'para_sim', 'mock', 'fmstart', 'vgstart', 'awl', 'wrong', 'kan5m', 'kanresume'].includes(cmd) && !isMockActive() && !(cmd === 'mock' && mockSes) && window.ORDER29?.stop('eng')) return;
+    if (['start18', 'drill', 'read', 'listen', 'speak', 'write', 'para_sim', 'mock', 'fmstart', 'vgstart', 'awl', 'w43go', 'w43more', 'w43quiz', 'wrong', 'kan5m', 'kanresume'].includes(cmd) && !isMockActive() && !(cmd === 'mock' && mockSes) && window.ORDER29?.stop('eng')) return;
     if (cmd === 'kantoggle' && !kanTmr.running && window.ORDER29?.stop('eng')) return;
     if (cmd === 'start18' ? starterLock20() : ['drill', 'read', 'listen', 'speak', 'write', 'para_sim', 'mock', 'fmstart', 'vgstart'].includes(cmd) && revPending()) {
       setMode('home'); renderFn(); scrollTo(0, 0); return;
     }
-    if (['start18', 'drill', 'read', 'listen', 'speak', 'write', 'para_sim', 'mock', 'fmstart', 'vgstart', 'awl', 'wrong', 'mywords'].includes(cmd)) ensureKanAutoStart(renderFn);
+    if (['start18', 'drill', 'read', 'listen', 'speak', 'write', 'para_sim', 'mock', 'fmstart', 'vgstart', 'awl', 'w43go', 'w43more', 'w43quiz', 'wrong', 'mywords'].includes(cmd)) ensureKanAutoStart(renderFn);
+    if (cmd.startsWith('w43') && act43(cmd, parts, renderFn)) return;
     if (cmd === 'kan5m') { startMicro5m(renderFn); return; }
     if (cmd === 'kanresume') { kanTmr.returnedMsg = ''; startKanTimer(renderFn); renderFn(); return; }
     if (cmd === 'kandismiss') { kanTmr.returnedMsg = ''; renderFn(); return; }
@@ -66963,7 +68484,7 @@ found|0the past form of find|1to start an organisation or city`;
       awlQuiz.pick = +parts[1];
       const ok = !!awlQuiz.opts[awlQuiz.pick]?.r;
       ST.solved++; if (ok) { ST.right++; ST.awlOk[awlQuiz.target.w] = 1; }
-      else addWrong({ key: 'awl:' + awlQuiz.target.w, cat: 'AWL 어휘', q: `Which academic synonym best matches <mark>${esc(awlQuiz.target.w)}</mark>?`, ko: `“${awlQuiz.target.ex}”`, opts: awlQuiz.opts, why: `${awlQuiz.target.w} = ${awlQuiz.target.ko} (${awlQuiz.target.syn})` });
+      else addWrong({ key: 'awl:' + awlQuiz.target.w, cat: '학술 단어', q: `Which academic synonym best matches <mark>${esc(awlQuiz.target.w)}</mark>?`, ko: `“${awlQuiz.target.ex}”`, opts: awlQuiz.opts, why: `${awlQuiz.target.w} = ${awlQuiz.target.ko} (${awlQuiz.target.syn})` });
       const td = todayStr(); if (!ST.awlToday || ST.awlToday.d !== td) ST.awlToday = { d: td, n: 0 }; ST.awlToday.n++;
       markDaily('q1'); saveSt(); renderFn(); return;
     }
@@ -67249,7 +68770,7 @@ found|0the past form of find|1to start an organisation or city`;
       };
       ST.myWords = [entry, ...(ST.myWords || []).filter(x => x.w.toLowerCase() !== r.word.toLowerCase())].slice(0, 100);
       saveSt();
-      dictState.savedMsg = `✓ “${r.word}”를 내 AWL 단어장에 저장했어요! 이제 플래시카드·퀴즈에서 바로 암기할 수 있어요.`;
+      dictState.savedMsg = `✓ “${r.word}”를 내 단어장에 저장했어요! 내 단어장 퀴즈로 외울 수 있어요.`;
       renderFn(); return;
     }
     /* --- Phase 8 (Final): Presentation Coach & D-Day --- */
@@ -67387,7 +68908,7 @@ found|0the past form of find|1to start an organisation or city`;
         <div class="eng-card">
           <div class="hd2"><span class="eng-tag eap">빠른 믹스</span><span class="sm mu">${ST.mockBest != null ? `최고 ${ST.mockBest}%` : '8문제 · 10분'}</span></div>
           <h3>10분 통합 미니 모의시험</h3>
-          <p class="sm mu">EAP + Reading + AWL + Listening 핵심 8문제를 빠르게 한 세트로 점검</p>
+          <p class="sm mu">EAP + Reading + 학술 단어 + Listening 핵심 8문제를 빠르게 한 세트로 점검</p>
           <button type="button" class="b" data-a="eng" data-v="mock:start"${lk ? ' disabled' : ''}>10분 미니 모의 시작</button>
         </div>
       </div>
@@ -67424,7 +68945,7 @@ found|0the past form of find|1to start an organisation or city`;
       <p class="sm mu" style="margin:0">${k.left > 0 ? `오늘 영어 ${k.left}칸 남았어요 (약 ${k.left * 25}분). 들어가면 25분 타이머가 자동으로 켜지고, 나가면 자동 일시정지돼요.` : '오늘 영어 목표 칸을 다 채웠어요! 원하면 실전 모의시험이나 추가 연습을 더 할 수 있어요.'}</p>
       <div class="row" style="gap:8px;flex-wrap:wrap">
         <button type="button" class="b p" data-a="go" data-v="eng">${k.done > 0 ? '영어 이어서 공부' : '영어 공부 시작하기'}</button>
-        <button type="button" class="b s" data-a="engawlgo">AWL 영단어 (${k.awlDone}/${k.awlGoal})</button>
+        <button type="button" class="b s" data-a="engawlgo">영어 단어 (${k.awlDone}/${k.awlGoal})</button>
         <button type="button" class="b s" data-a="mock">영어 모의시험</button>
       </div>
     </div>`;
@@ -67432,9 +68953,9 @@ found|0the past form of find|1to start an organisation or city`;
   function awlBanner() {
     const k = kanSummary();
     if (k.awlLeft <= 0 && k.wrongN === 0) return '';
-    return `<div class="start gap" role="region" aria-label="학술 영단어 알림">
-      <p><b>오늘 ${engLbl()} 영단어를 아직 다 안 봤어요.</b> AWL 학술 영단어 ${k.awlDone}/${k.awlGoal}개${k.wrongN ? ` · 밀린 영어 오답 ${k.wrongN}개` : ''} 남았어요.</p>
-      <div class="row"><button class="b p" data-a="engawlgo">${engLbl()} 영단어 외우기</button><button class="b s q" data-a="vrx">오늘은 그만 보기</button></div>
+    return `<div class="start gap" role="region" aria-label="영어 단어 알림">
+      <p><b>오늘 외울 영어 단어가 남았어요.</b> ${k.awlDone}/${k.awlGoal}개${k.wrongN ? ` · 밀린 영어 오답 ${k.wrongN}개` : ''}</p>
+      <div class="row"><button class="b p" data-a="engawlgo">영어 단어 외우기</button><button class="b s q" data-a="vrx">오늘은 그만 보기</button></div>
     </div>`;
   }
   function pauseKan() { stopKanTimer(false); }
