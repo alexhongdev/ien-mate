@@ -866,7 +866,9 @@ function continue18() {
   }
   alert('문제를 만들 수 없어요. 다른 범위를 골라 주세요.'); go('units');
 }
-function genNew(f) { let g, k; for (let i = 0; i < 20; i++) { g = f(); k = sigQ(g); g.fresh = !(S.rq || []).includes(k) && !made.includes(k) && !(g.opts && new Set(g.opts.map(o => o.t)).size < g.opts.length); if (g.fresh) break; } if (g.fresh) made = made.concat(k).slice(-60); return ifyPrecision17(g); }
+// IEN_SAFE55_V1: 만든 문제의 표기를 다듬는다. 1x는 x로, 숫자 앞의 짧은 빼기(-)는 −로
+const neat55 = (() => { const t = s => typeof s !== 'string' || s.includes('<svg') ? s : s.replace(/(^|[\s(=])-(?=\d)/g, '$1−').replace(/− −(\d+(?:\.\d+)?)/g, '− (−$1)').replace(/(^|[\s(=+−±[>])1(?=(?:x|y|z|t|e<sup>)(?![a-zA-Z]))/g, '$1'); return g => { if (g) for (const o of [g, ...(g.parts || [])]) { for (const k of ['q', 'ko', 'how', 'pr']) if (k in o) o[k] = t(o[k]); if (o.opts) o.opts.forEach(x => { x.t = t(x.t); }); } return g; }; })();
+function genNew(f) { let g, k; for (let i = 0; i < 20; i++) { g = neat55(f()); k = sigQ(g); g.fresh = !(S.rq || []).includes(k) && !made.includes(k) && !(g.opts && new Set(g.opts.map(o => o.t)).size < g.opts.length); if (g.fresh) break; } if (g.fresh) made = made.concat(k).slice(-60); return ifyPrecision17(g); }
 // 숫자를 읽는 소리에 맞춰 바로 뒤의 조사를 고친다 (4은 → 4는, 2이에요 → 2예요). 분수나 지수처럼 태그가 낀 것은 건드리지 않는다
 const nJ = (() => { const B = { 0: 1, 1: 2, 2: 0, 3: 1, 4: 0, 5: 0, 6: 1, 7: 2, 8: 2, 9: 0 }, J = [['은', '는'], ['을', '를'], ['과', '와'], ['이', '가'], ['이에요', '예요'], ['이라서', '라서']], P = {}; J.forEach(x => { P[x[0]] = P[x[1]] = x; });
   return t => typeof t !== 'string' ? t : t.replace(/(^|[^\w.,^/⁄⁰-₉])(\d[\d,]*(?:\.\d+)?)(이에요|예요|이라서|라서|으로|로|은|는|을|를|과|와|이|가)(?=[\s,.)?!]|$)/g, (m, a, n, j) => { const e = B[n.slice(-1)]; return a + n + (j === '로' || j === '으로' ? (e === 1 ? '으로' : '로') : P[j][e ? 0 : 1]); }); })();
@@ -1123,7 +1125,7 @@ const PL_GEN_V2 = {
     const a = _plR(2, 6), b = _plR(1, 5), c = _plNz(-6, 6), d = _plNz(-5, 5), e = _plR(1, 5), f = _plNz(-6, 6);
     const ans = a * b + d * e;
     const t2 = d > 0 ? `+ ${d}` : `− ${Math.abs(d)}`;
-    return { q: `Expand and simplify ${a}(${b === 1 ? '' : b}x${_plCst(c)}) ${t2}(${e === 1 ? '' : e}x${_plCst(f)}). What is the coefficient of x?`, ko: `${a}(${b === 1 ? '' : b}x${_plCst(c)}) ${t2}(${e === 1 ? '' : e}x${_plCst(f)})를 전개해 정리할 때 x의 계수를 구하세요.`, a: ans, how: `x항만 모으면 ${a * b}x + (${d * e}x) = ${ans}x이므로 계수는 ${ans}이에요.`, num: 1 };
+    return { q: `Expand and simplify ${a}(${b === 1 ? '' : b}x${_plCst(c)}) ${t2}(${e === 1 ? '' : e}x${_plCst(f)}). What is the coefficient of x?`, ko: `${a}(${b === 1 ? '' : b}x${_plCst(c)}) ${t2}(${e === 1 ? '' : e}x${_plCst(f)})를 전개해 정리할 때 x의 계수를 구하세요.`, a: ans, how: `x항만 모으면 ${a * b}x + (${d * e}x) = ${ans ? ans + 'x' : 0}이므로 계수는 ${ans}이에요.`, num: 1 };
   },
   plv_lin() {
     const x = _plNz(-7, 8), a = _plR(2, 6); let c = _plR(1, 5); while (c === a) c = _plR(1, 5);

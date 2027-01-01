@@ -395,7 +395,7 @@ var UNITS = [
 { id:'e12', s:'econ', t:'경제 성장과 삶의 질', en:'Growth and well-being', graph:'ppf', gen:['realGrowth'],
   body:['경제 성장은 <b>실질 GDP</b>가 느는 것이에요. 명목 GDP는 물가가 올라도 커지니까 실질로 봐요.',
     '나라끼리 비교할 때는 1인당 GDP를 쓰고, 물가 차이를 PPP로 조정해요.',
-    'GDP가 커도 불평등, 오염, 긴 노동시간은 안 보여요. 그래서 수명과 교육을 함께 보는 HDI를 써요. <b>지리학 개발 단원과 바로 이어지는 내용</b>이에요.'],
+    'GDP가 커도 불평등, 오염, 긴 노동시간은 안 보여요. 그래서 수명과 교육을 함께 보는 HDI를 써요.'],
   terms:[['real GDP','실질 GDP'],['per capita','1인당'],['standard of living','생활 수준'],['HDI','인간개발지수'],['sustainable','지속 가능한']],
   sent:'GDP per capita does not show how income is distributed within a country.',
   q:[['Nominal GDP rises 6% and prices rise 6%. Real GDP…','명목 GDP와 물가가 둘 다 6% 오르면 실질 GDP는?',['is about unchanged','rises by about 6%','rises by about 12%','falls by about 6%'],'늘어난 건 물가뿐이에요.'],
@@ -499,7 +499,7 @@ m4: { secs: [
     '빼는 단계에서는 모든 항의 부호가 바뀌어요. 괄호를 치고 빼면 실수가 확 줄어요.']],
   ['나머지를 바로 구하는 이유', ['f(x)를 (x − r)로 나누면 f(x) = (x − r) × 몫 + 나머지로 쓸 수 있어요. 여기에 x = r을 넣으면 앞부분이 0이 되고 <b>나머지만 남아요</b>. 그래서 f(r)이 나머지예요.',
     '만약 f(r) = 0이면 나머지가 없으니까 (x − r)이 인수라는 뜻이에요. 삼차식을 인수분해할 때 이 방법으로 첫 인수를 찾아요.']],
-  ['점근선', ['점근선은 그래프가 <b>끝없이 가까워지지만 닿지 않는 선</b>이에요. 분모가 0이 되는 x에서는 값을 계산할 수 없어서 수직 점근선이 생겨요.',
+  ['점근선', ['점근선은 그래프가 <b>끝없이 가까워지는 선</b>이에요. 수직 점근선에는 절대 닿지 않아요. 가로나 사선 점근선은 가운데에서 한 번 지나갈 수도 있지만, 양 끝으로 가면 끝없이 가까워져요. 분모가 0이 되는 x에서는 값을 계산할 수 없어서 수직 점근선이 생겨요.',
     `분자가 분모보다 한 차수 높으면 나눗셈을 해요. ${F('x² + 3x + 5', 'x + 1')} = x + 2 + ${F('3', 'x + 1')}처럼 되는데, x가 아주 커지면 뒤의 분수가 0에 가까워져서 그래프가 직선 y = x + 2를 따라가요. 이게 사선 점근선이에요.`]]],
   ex: [
     [`Simplify ${F('x² − 9', 'x² + 5x + 6')}.`, '분수식 간단히 하기', [[`${F('(x − 3)(x + 3)', '(x + 2)(x + 3)')}`, '위는 제곱의 차, 아래는 곱 6 합 5.'], [`${F('x − 3', 'x + 2')}`, '같은 괄호 (x + 3)만 지워요. 여기서 x를 또 지우면 안 돼요.']]],
@@ -511,7 +511,7 @@ m4: { secs: [
 
 m5: { secs: [
   ['함수는 기계예요', ['f(x) = 3x − 4는 "들어온 수에 3을 곱하고 4를 빼는 기계"예요. f(5)는 5를 넣으라는 뜻이니 11이에요. x 자리에 (a + 1)이 들어오면 3(a + 1) − 4처럼 <b>통째로</b> 넣어요.',
-    '기계 두 개를 이으면 합성함수예요. fg(x) = f(g(x))는 <b>오른쪽(안쪽) 기계부터</b> 돌려요. 순서를 바꾸면 보통 결과가 달라요.']],
+    '기계 두 개를 이으면 합성함수예요. fg(x) = f(g(x))는 <b>오른쪽(안쪽) 기계부터</b> 돌려요. 순서를 바꾸면 보통 결과가 달라요. 한국 교과서의 (f∘g)(x)와 같은 뜻이고, 곱하기 f(x) × g(x)가 아니에요.']],
   ['역함수: 거꾸로 돌리기', ['역함수는 나온 값에서 처음 넣은 값을 찾아가는 기계예요. 구하는 법은 항상 같아요. <b>① y = f(x)로 쓰기 ② x = 모양으로 풀기 ③ x와 y 이름 바꾸기</b>',
     'f⁻¹은 역수(1/f)가 아니에요. 기호만 닮았어요. 그래프는 y = x를 거울로 놓고 뒤집은 모양이에요. 아래에서 ‘역함수’를 눌러 보세요.']],
   ['그래프를 스케치할 때 꼭 표시할 것', ['<b>y절편</b>은 x = 0을 넣은 값, <b>x절편</b>은 y = 0으로 놓고 푼 값이에요. 이차함수는 여기에 <b>꼭짓점</b>을 더해요.',
@@ -582,7 +582,7 @@ m9: { secs: [
     '각 C가 90°면 cos 90° = 0이라 피타고라스 정리와 똑같아져요. 그러니까 cosine rule은 피타고라스에 "직각이 아닌 만큼의 보정"을 붙인 식이에요.']],
   ['넓이와 라디안', ['두 변과 끼인각을 알면 넓이는 ½ab sin C예요. b sin C가 바로 높이라서 ½ × 밑변 × 높이와 같은 말이에요.',
     '라디안은 각을 재는 다른 단위예요. <b>180° = π 라디안</b> 하나만 기억하고, 도를 라디안으로 바꿀 땐 × π/180, 반대는 × 180/π예요.']],
-  ['단위원: 90°보다 큰 각', ['삼각형 안의 각은 90°를 넘기 어렵지만, 반지름 1인 원 위를 도는 점을 생각하면 어떤 각이든 다룰 수 있어요. 각 θ만큼 돌았을 때 <b>가로 위치가 cos θ, 세로 위치가 sin θ</b>예요. 그래서 왼쪽 반에서는 cos이 음수, 아래쪽 반에서는 sin이 음수예요.', M('sin² θ + cos² θ = 1'), M(`tan θ = ${F('sin θ', 'cos θ')}`), '첫 번째 식은 단위원 안의 직각삼각형에 피타고라스를 쓴 것뿐이에요.']],
+  ['단위원: 90°보다 큰 각', ['직각삼각형의 나머지 두 각은 90°를 넘을 수 없지만, 반지름 1인 원 위를 도는 점을 생각하면 어떤 각이든 다룰 수 있어요. 각 θ만큼 돌았을 때 <b>가로 위치가 cos θ, 세로 위치가 sin θ</b>예요. 그래서 왼쪽 반에서는 cos이 음수, 아래쪽 반에서는 sin이 음수예요.', M('sin² θ + cos² θ = 1'), M(`tan θ = ${F('sin θ', 'cos θ')}`), '첫 번째 식은 단위원 안의 직각삼각형에 피타고라스를 쓴 것뿐이에요.']],
   ['삼각방정식: 해는 하나가 아니에요', ['sin x = 0.5를 계산기에 넣으면 30°만 나와요. 하지만 그래프를 그리면 150°에서도 높이가 0.5예요. <b>① 계산기로 첫 해 ② 대칭으로 두 번째 해 ③ 360°씩 더하거나 빼며 구간 안의 해를 모두 쓰기</b> 순서로 가요.', M('sin: 180° − x,   cos: 360° − x,   tan: x + 180°')]],
   ['반복되는 현상', ['밀물과 썰물, 하루 기온처럼 되풀이되는 것은 sin 그래프로 나타내요.', M('y = D + A sin (Bt)°'), 'A는 가운데에서 위아래로 움직이는 폭(진폭), D는 가운데 높이, 한 바퀴 도는 시간(주기)은 360 ÷ B예요. 최댓값은 D + A, 최솟값은 D − A예요.']]],
   ex: [
@@ -676,7 +676,7 @@ e4: { secs: [
     '한쪽만 정보를 더 가진 경우도 실패예요. 중고차 판매자는 결함을 알지만 사는 사람은 몰라요.']]],
   ex: [['Explain why air pollution from cars is a market failure. (6 marks)', '답안 순서', [['Drivers consider only their private costs, such as fuel.', '사적 비용부터.'], ['Third parties suffer external costs, such as poor health.', '누가 어떤 피해를 보는지 구체적으로.'], ['So the marginal social cost is higher than the marginal private cost.', '그래프의 용어로 바꿔요.'], ['The free market produces Qm, which is above the optimum Qs.', '과다 생산이라는 결론.'], ['This creates a welfare loss to society.', '삼각형을 말해요.']]]],
   miss: ['공공재(public good)를 "정부가 주는 것"으로 정의하는 실수. 공립 병원은 자리가 차면 경합이 생겨서 공공재가 아니에요.', '외부효과를 "나쁜 것"으로만 쓰는 실수. 긍정적 외부효과도 시장 실패예요.'],
-  essay: ['외부비용은 돈으로 재기 어려워요. 얼마를 세금으로 매길지 정하는 것 자체가 문제예요.', '지리학의 환경, 재해 단원과 연결되는 주제라 사례를 모아 두면 좋아요.'] },
+  essay: ['외부비용은 돈으로 재기 어려워요. 얼마를 세금으로 매길지 정하는 것 자체가 문제예요.', '탄소세, 혼잡 통행료, 설탕세처럼 실제로 쓰인 사례를 두세 개 모아 두면 좋아요.'] },
 e5: { secs: [
   ['세금: 비용을 되돌려 주기', ['간접세를 매기면 만드는 비용이 오르니 공급이 왼쪽으로 가요. 외부비용만큼 정확히 매기면 기업이 사회적 비용을 스스로 계산하게 돼요(internalise). 정부는 수입도 생겨요.',
     '세금은 기업이 내지만 부담은 나눠 져요. <b>비탄력적인 쪽이 더 많이 부담해요.</b> 담배처럼 수요가 비탄력적이면 대부분 소비자가 내요.']],
@@ -753,7 +753,7 @@ e12: { secs: [
   ['두 가지 성장', ['<b>실제 성장</b>은 놀던 자원을 써서 PPF 안쪽 점이 선으로 가까워지는 것(AD 증가), <b>잠재 성장</b>은 PPF 자체가 바깥으로 커지는 것(LRAS 증가)이에요. 오래가는 성장은 두 번째예요.']],
   ['GDP가 못 보는 것', ['집안일과 돌봄, 지하경제, 여가 시간, 불평등, 오염은 GDP에 안 보여요. 오히려 지진 뒤의 복구 공사는 GDP를 <b>늘려요</b>. 삶이 좋아진 건 아닌데 말이죠.',
     '그래서 건강(기대수명), 교육(학교에 다닌 기간), 소득을 합친 <b>HDI</b>를 함께 봐요. 나라끼리 비교할 때는 물가 차이를 고친 <b>PPP</b>를 써요. 같은 $5라도 나라마다 살 수 있는 양이 다르니까요.']],
-  ['성장의 대가', ['일자리, 세금 수입, 생활 수준이 좋아져요. 하지만 환경 파괴, 자원 고갈, 지역 격차가 따라올 수 있어요. 지금의 필요를 채우면서 <b>다음 세대의 능력을 해치지 않는 것</b>이 지속 가능한 발전이에요. 지리학에서도 그대로 만나게 될 개념이에요.']]],
+  ['성장의 대가', ['일자리, 세금 수입, 생활 수준이 좋아져요. 하지만 환경 파괴, 자원 고갈, 지역 격차가 따라올 수 있어요. 지금의 필요를 채우면서 <b>다음 세대의 능력을 해치지 않는 것</b>이 지속 가능한 발전이에요.']]],
   ex: [['Country A has a higher GDP per capita than Country B. Does this mean people in A have a better life? (essay plan)', '에세이 뼈대', [['Higher income can pay for better food, housing and healthcare.', '① 맞는 부분부터 인정해요.'], ['However, an average hides inequality.', '② 분배.'], ['GDP ignores pollution, leisure and unpaid work.', '③ 빠진 것들.'], ['The HDI also includes health and education.', '④ 더 나은 지표.'], ['GDP per capita is useful, but it should not be used alone.', '⑤ 균형 잡힌 결론.']]]],
   miss: ['성장률이 5%에서 2%로 내린 걸 "경제가 작아졌다"고 쓰는 실수. 여전히 커지고 있어요.', 'GDP가 크면 1인당 GDP도 크다고 생각하는 실수.'],
   essay: ['가난한 나라에서는 성장이 삶을 크게 바꾸지만, 이미 부유한 나라에서는 같은 성장의 효과가 작을 수 있어요.'] },
@@ -1713,7 +1713,7 @@ n5: { secs: [
   miss: ['eˣ = 3x에서 f(x) = eˣ으로 두고 시작하는 실수. 0이 되는 식이어야 해요.', 'sin이나 cos이 있는데 계산기를 DEG로 두는 실수.', '부호가 안 바뀌면 근이 없다고 단정하는 실수. x²처럼 축에 닿기만 하거나 근이 두 개일 수도 있어요.'] },
 
 n6: { secs: [
-  ['적분할 수 없는 넓이', ['e<sup>x²</sup>이나 √(1 + x³)은 공식으로 적분이 안 돼요. 식조차 없이 <b>측정값만</b> 있을 때도 많아요. 강바닥의 깊이를 2 m마다 잰 값으로 단면적을 구하는 것처럼요. 지리학에서 강의 유량을 구할 때 실제로 쓰는 방법이에요.']],
+  ['적분할 수 없는 넓이', ['e<sup>x²</sup>이나 √(1 + x³)은 공식으로 적분이 안 돼요. 식조차 없이 <b>측정값만</b> 있을 때도 많아요. 강바닥의 깊이를 2 m마다 잰 값으로 단면적을 구하는 것처럼요. 강의 유량을 구할 때 실제로 쓰는 방법이에요.']],
   ['사다리꼴로 나누기', ['넓이를 세로로 잘라 각 조각의 윗변을 곡선 대신 <b>직선</b>으로 이으면 사다리꼴이 돼요. 사다리꼴 넓이는 (윗변 + 아랫변) ÷ 2 × 높이죠. 전부 더하면 안쪽 y값은 양옆 두 조각에 쓰여서 두 번씩, 양 끝은 한 번씩 나와요.', M(`넓이 ≈ ${F('h', '2')}[y₀ + yₙ + 2(y₁ + y₂ + … + yₙ₋₁)]`), M(`h = ${F('b − a', 'n')}`), '<b>조각이 n개면 y값은 n + 1개</b>예요. 표를 먼저 만들고 넣으면 실수가 없어요.']],
   ['크게 나올까, 작게 나올까', ['곡선이 아래로 볼록하면(웃는 모양) 직선이 곡선 위로 지나가서 실제보다 <b>크게</b> 나와요. 위로 볼록하면 <b>작게</b> 나와요. 시험에서는 이유까지 물으니 "직선이 곡선의 위에 있기 때문"이라고 써요. f″(x) &gt; 0이면 아래로 볼록이라는 것과 연결돼요.']],
   ['얼마나 정확할까', [M(`백분율 오차 = ${F('|근삿값 − 정확한 값|', '정확한 값')} × 100`), '조각을 더 잘게 나누면 직선이 곡선에 더 가까워져서 오차가 줄어요. 조각을 두 배로 늘리면 오차는 약 4분의 1이 돼요.']]],
@@ -2822,7 +2822,7 @@ B.forEach(u => { u.s = 'biz'; u.sem = u.wk ? 1 : 2; });
 Object.assign(LESSONS, {
 b11: { secs: [
   ['기업은 무엇을 바꾸는 곳일까', ['기업은 네 가지 자원(땅, 노동, 자본, 기업가정신)을 받아서 사람들이 돈을 내고 싶어 하는 것으로 바꿔요. 커피콩 £0.40어치가 카페에서는 £3.00짜리 커피가 돼요. 늘어난 £2.60이 <b>부가가치</b>예요.', '무엇이 가치를 더했을까요? 바리스타의 솜씨만이 아니에요. 편한 자리, 예쁜 컵, 브랜드, 빠른 주문도 모두 가치예요. 부가가치를 키우는 방법은 두 가지, <b>더 비싸게 받을 이유를 만들거나 재료비를 줄이거나</b>예요.', '부가가치는 이윤이 아니에요. 여기서 임금, 월세, 전기 요금을 더 빼야 이윤이 남아요.']],
-  ['세 가지 산업', ['1차(primary)는 자연에서 얻기(농업, 광업, 어업), 2차(secondary)는 만들기(공장, 건설), 3차(tertiary)는 서비스(가게, 은행, 학교)예요. 나라가 발전할수록 1차 → 2차 → 3차로 일자리가 옮겨 가는 경향이 있어요. 지리학에서도 그대로 나오는 이야기예요.', '하나의 제품도 세 산업을 모두 거쳐요. 이 이어진 줄을 chain of production이라고 해요.']],
+  ['세 가지 산업', ['1차(primary)는 자연에서 얻기(농업, 광업, 어업), 2차(secondary)는 만들기(공장, 건설), 3차(tertiary)는 서비스(가게, 은행, 학교)예요. 나라가 발전할수록 1차 → 2차 → 3차로 일자리가 옮겨 가는 경향이 있어요.', '하나의 제품도 세 산업을 모두 거쳐요. 이 이어진 줄을 chain of production이라고 해요.']],
   ['크기는 어떻게 잴까', ['<b>매출</b>: 비교하기 쉽지만 싸게 많이 파는 회사가 커 보여요. <b>직원 수</b>: 세기 쉽지만 자동화된 회사가 작아 보여요. <b>투입 자본</b>: 공장이 필요한 산업은 원래 커요. <b>시장 점유율</b>: 작은 시장의 1등도 작은 회사일 수 있어요. <b>시가총액</b>(주가 × 주식 수): plc만 잴 수 있고 매일 변해요.', '그래서 시험에서는 "하나만으로는 부족하니 <b>두 가지 이상을 함께, 같은 산업끼리</b> 비교해야 한다"가 핵심 문장이에요. 이윤은 크기의 척도가 아니에요. 큰 회사도 손해를 봐요.']],
   ['작은 기업이 살아남는 이유', ['고객과 가깝고, 빨리 바꿀 수 있고, 큰 회사가 관심 없는 틈새시장을 맡을 수 있어요. 정부가 일자리와 경쟁을 위해 도와주기도 해요. 대신 돈을 빌리기 어렵고 대량 구매 할인을 못 받아요.']]],
   ex: [
@@ -2859,7 +2859,7 @@ b14: { secs: [
 b15: { secs: [
   ['합법과 윤리는 같지 않아요', ['법을 다 지켜도 비윤리적일 수 있어요. 법정 최저임금만 주면서 회사는 큰 이윤을 낸다면 합법이지만 옳은가요? 윤리는 <b>"해도 되는가"가 아니라 "해야 하는가"</b>를 묻는 거예요.', '예: 아동 노동, 동물 실험, 속이는 광고, 세금 회피, 환경 오염.']],
   ['CSR: 스스로 지는 책임', ['CSR은 주주만이 아니라 사회 전체에 책임을 진다는 생각이에요. 지역 기부, 재생에너지, 다양성 채용 같은 것이죠.', '찬성: 브랜드가 좋아지고, 좋은 직원이 오고, 충성 고객이 생기고, 문제가 커지는 걸 막아요. 반대: 비용이 들고, 주주의 돈을 쓰는 거라는 비판이 있고, 말뿐인 <b>greenwashing</b>이면 들켰을 때 더 큰 손해예요.']],
-  ['공정무역(Fair Trade)', ['커피 가격은 세계 시장에서 크게 오르내려요. 작은 농부는 원가도 못 건질 때가 있어요. 공정무역은 시장 가격이 떨어져도 <b>최저 가격</b>을 보장하고, 지역의 학교나 우물에 쓸 <b>추가금(premium)</b>을 줘요. 대신 아동 노동 금지 같은 기준을 지켜야 해요.', '기업에게는 원가가 오르지만, 윤리를 중요하게 여기는 고객에게 더 비싸게 팔 수 있어요. 인증을 받지 못한 더 가난한 농부는 빠질 수 있다는 비판도 있어요. 지리학의 개발 단원에서도 바로 쓸 수 있는 사례예요.']],
+  ['공정무역(Fair Trade)', ['커피 가격은 세계 시장에서 크게 오르내려요. 작은 농부는 원가도 못 건질 때가 있어요. 공정무역은 시장 가격이 떨어져도 <b>최저 가격</b>을 보장하고, 지역의 학교나 우물에 쓸 <b>추가금(premium)</b>을 줘요. 대신 아동 노동 금지 같은 기준을 지켜야 해요.', '기업에게는 원가가 오르지만, 윤리를 중요하게 여기는 고객에게 더 비싸게 팔 수 있어요. 인증을 받지 못한 더 가난한 농부는 빠질 수 있다는 비판도 있어요.']],
   ['이해관계자의 줄다리기', ['주주는 배당, 직원은 임금과 안정, 고객은 싸고 좋은 물건, 납품업체는 빠른 결제, 지역 주민은 조용한 환경, 정부는 세금을 원해요.', '모두를 만족시킬 수 없을 때는 <b>힘과 관심이 큰 쪽</b>부터 챙기는 게 현실이에요(stakeholder mapping). 하지만 단기에 충돌해도 장기에는 함께 이득인 경우가 많아요. 임금을 올리면 이직이 줄어 결국 이윤도 좋아지는 것처럼요.']]],
   ex: [['A clothing company can halve its costs by moving production to a country with weaker labour laws. Discuss. (essay plan)', '에세이 뼈대', [['Lower costs could increase profit and dividends for shareholders.', '① 한 이해관계자의 이득.'], ['However, workers in the home country would lose their jobs.', '② 다른 쪽의 손해.'], ['Poor working conditions abroad may damage the brand if they are reported.', '③ 윤리가 이윤으로 돌아오는 고리.'], ['The company could move but set its own safety and pay standards.', '④ 중간 길.'], ['The decision depends on how much its customers care about ethics.', '⑤ 조건을 붙인 결론.']]]],
   miss: ['stakeholder와 shareholder를 같은 말로 쓰는 실수. 철자를 천천히 확인해요.', '윤리적이면 무조건 이윤이 는다고 쓰는 실수.', 'Fair Trade를 자유무역(free trade)과 헷갈리는 실수.'],
@@ -2973,7 +2973,7 @@ b4: { secs: [
   ['투입을 산출로', ['운영(operations)은 재료, 사람, 기계, 정보를 제품이나 서비스로 바꾸는 심장 같은 부분이에요. 병원은 아픈 사람을 건강한 사람으로, 학교는 모르는 사람을 아는 사람으로 바꾸죠. 공장에만 있는 이야기가 아니에요.']],
   ['생산 방식 고르기', ['<b>Job</b>: 하나씩 주문 제작. 특별하고 직원이 보람을 느끼지만 비싸고 느려요. <b>Batch</b>: 묶음으로. 종류를 바꿀 수 있지만 기계를 바꾸는 동안 멈추고 재고가 쌓여요. <b>Flow</b>: 끊임없이. 단위 비용이 아주 낮지만 초기 투자가 크고 일이 단조로워요. <b>Cell</b>: 흐름 생산을 작은 팀으로 나눠 책임감을 줘요.', '고르는 기준은 <b>얼마나 많이(volume), 얼마나 다양하게(variety)</b>예요. 많고 똑같으면 flow, 적고 다르면 job이에요.']],
   ['생산성: 한 사람이 얼마나', [M(`노동 생산성 = ${F('생산량', '직원 수')}`), '올리는 방법: 교육, 좋은 기계, 동기부여, 일하는 순서 고치기. 생산성이 오르면 한 개당 인건비가 내려가요. 하지만 너무 몰아붙이면 품질과 건강이 나빠져요.']],
-  ['가동률: 시설을 얼마나 쓰나', [M(`가동률 = ${F('실제 생산량', '최대 생산량')} × 100`), '텅 빈 비행기도 기름값과 조종사 월급은 똑같이 나가요. 자리를 채울수록 한 명당 비용이 내려가죠. 낮으면 판촉을 하거나 시설을 줄이고, 100%에 가까우면 고장과 급한 주문에 대응할 수 없으니 넓히거나 일부를 밖에 맡겨요. 보통 90% 안팎을 편안하게 봐요.']]],
+  ['가동률: 시설을 얼마나 쓰나', [M(`가동률 = ${F('실제 생산량', '최대 생산량')} × 100`), '텅 빈 비행기도 기름값과 조종사 월급은 똑같이 나가요. 자리를 채울수록 한 명당 비용이 내려가죠. 낮으면 판촉을 하거나 시설을 줄이고, 100%에 가까우면 고장과 급한 주문에 대응할 수 없으니 넓히거나 일부를 밖에 맡겨요. 보통 80–90%를 편안하게 봐요.']]],
   ex: [['A factory can make 5,000 units a month and makes 3,500. Fixed costs are £14,000 and variable cost is £6 per unit. Find capacity utilisation, unit cost now and unit cost at full capacity.', '가동률과 단위 비용', [['가동률 = 3,500 ÷ 5,000 = 70%', ''], ['지금 단위 비용 = 14,000 ÷ 3,500 + 6 = £10', '고정비를 나눈 £4에 변동비 £6.'], ['100%일 때 = 14,000 ÷ 5,000 + 6 = £8.80', '고정비가 더 얇게 퍼져요.'], ['Higher utilisation cuts unit cost, but only if the extra units can be sold.', '팔리지 않으면 재고만 쌓여요. 이게 평가예요.']]]],
   miss: ['생산량(production)과 생산성(productivity)을 같은 말로 쓰는 실수.', '100% 가동률이 목표라고 쓰는 실수.', '서비스업에는 운영 관리가 없다고 생각하는 실수.'],
   essay: ['자동화는 비용과 품질에 좋지만 큰돈이 들고 직원의 저항이 생겨요. 변화 관리 단원과 연결하면 좋은 답이 돼요.'],
@@ -2993,7 +2993,7 @@ b28: { secs: [
   ['긴 사슬의 약한 고리', ['휴대폰 하나에는 여러 나라에서 온 수백 개의 부품이 들어가요. 원재료 → 부품 → 조립 → 유통 → 고객으로 이어지는 줄이 <b>공급망</b>이에요. 사슬처럼 가장 약한 고리만큼만 튼튼해요. 부품 하나가 없으면 완성된 물건도 없어요.']],
   ['납품업체 고르기', ['가격만 보면 안 돼요. <b>가격, 품질, 신뢰성(제때), 용량, 거리, 윤리, 결제 조건</b>을 함께 봐요. 한 곳에서 사면(single sourcing) 할인과 깊은 관계를 얻고, 여러 곳에서 사면 한 곳이 멈춰도 살아남아요.', '일을 밖에 맡기는 <b>outsourcing</b>은 비용을 줄이고 잘하는 일에 집중하게 해 주지만, 품질을 직접 못 지키고 비밀이 새어 나갈 수 있어요.']],
   ['재고: 너무 많아도, 없어도 문제', ['많으면 창고비, 상하는 것, 묶인 현금. 적으면 품절, 멈춘 공장, 떠난 손님. 재고 그래프가 톱니 모양인 이유는 조금씩 쓰다가 배송이 오면 한 번에 차오르기 때문이에요.', M('재주문점 = 하루 사용량 × 배송 기간 + 안전 재고'), '재고가 이 선까지 내려오면 주문을 넣어요. 그러면 바닥나기 직전에 물건이 도착해요.']],
-  ['JIT와 JIC', ['<b>Just-in-time</b>: 필요한 순간에 필요한 만큼만. 창고비와 낭비가 줄지만 믿을 만한 납품업체와 정확한 예측이 필요해요. <b>Just-in-case</b>: 만약을 위해 쌓아 두기. 비싸지만 튼튼해요.', '지진, 태풍, 감염병으로 공급망이 끊긴 일을 겪으면서, 싸기만 한 공급망보다 <b>버티는 힘(resilience)</b>을 중요하게 보는 기업이 늘었어요. 재해와 산업의 관계는 지리학에서도 좋은 에세이 주제예요.']]],
+  ['JIT와 JIC', ['<b>Just-in-time</b>: 필요한 순간에 필요한 만큼만. 창고비와 낭비가 줄지만 믿을 만한 납품업체와 정확한 예측이 필요해요. <b>Just-in-case</b>: 만약을 위해 쌓아 두기. 비싸지만 튼튼해요.', '지진, 태풍, 감염병으로 공급망이 끊긴 일을 겪으면서, 싸기만 한 공급망보다 <b>버티는 힘(resilience)</b>을 중요하게 보는 기업이 늘었어요.']]],
   ex: [
     ['A shop uses 40 units a day. Delivery takes 5 days and buffer stock is 60. Find the re-order level.', '재주문점', [['40 × 5 = 200', '기다리는 동안 쓰는 양.'], ['200 + 60 = 260 units', '안전 재고를 더해요.']]],
     ['A car maker buys all its chips from one factory in an earthquake zone. Evaluate this decision. (8 marks)', '공급망 위험 평가', [['Buying from one supplier may give discounts and a strong relationship.', '① 장점 인정.'], ['However, an earthquake could stop deliveries for months.', '② 위험.'], ['With JIT there is little buffer stock, so production would stop quickly.', '③ 왜 특히 위험한지 연결.'], ['A second supplier in another region would reduce this risk.', '④ 대안.'], ['Costs may rise, but this is like paying for insurance.', '⑤ 비용과 안전의 맞바꿈을 판단.']]]],
@@ -3046,7 +3046,7 @@ b32: { secs: [
   ['세상이 하나의 시장으로', ['운송비가 내려가고 인터넷이 이어지고 무역 장벽이 낮아지면서 기업은 전 세계에서 사고, 만들고, 팔게 됐어요. 기회(새 고객, 낮은 비용, 규모의 경제)와 위협(새 경쟁자, 환율, 문화 차이, 끊기는 공급망)이 함께 커졌어요.']],
   ['해외로 나가는 네 가지 길', ['<b>수출</b>: 위험이 가장 작지만 현지를 잘 모르고 관세를 물 수 있어요. <b>라이선스·프랜차이즈</b>: 현지 회사에 이름과 기술을 빌려줘요. 돈은 적게 들지만 품질을 지키기 어려워요. <b>합작(joint venture)</b>: 현지 회사와 함께. 지식을 얻지만 이윤과 결정을 나눠요. <b>직접 투자(FDI)</b>: 공장이나 회사를 가져요. 완전히 통제하지만 가장 비싸고 위험해요.', '뒤로 갈수록 <b>통제력과 위험이 함께 커진다</b>고 기억하면 돼요.']],
   ['표준화할까, 현지화할까', ['어디서나 똑같으면 싸고 브랜드가 분명해요. 지역마다 바꾸면 더 잘 팔리지만 비용이 들어요. 그래서 핵심은 같게, 겉은 다르게 하는 섞은 방식(glocalisation)을 많이 써요.', '<b>신흥 시장</b>은 중산층이 빠르게 늘어 매력적이지만, 소득이 낮아 작은 포장과 낮은 가격이 필요하고, 도로와 법 제도, 정치가 불안할 수 있어요.']],
-  ['다국적 기업: 도움일까 해일까', ['들어온 나라에는 일자리, 세금, 기술, 도로가 생길 수 있어요. 하지만 이윤이 본국으로 빠져나가고, 작은 지역 기업이 밀려나고, 약한 법을 이용해 낮은 임금과 오염을 남길 수 있어요. 지리학의 개발 단원과 똑같은 논쟁이에요. <b>어떤 기업이, 어떤 규칙 아래서</b> 하느냐가 답을 갈라요.']],
+  ['다국적 기업: 도움일까 해일까', ['들어온 나라에는 일자리, 세금, 기술, 도로가 생길 수 있어요. 하지만 이윤이 본국으로 빠져나가고, 작은 지역 기업이 밀려나고, 약한 법을 이용해 낮은 임금과 오염을 남길 수 있어요. <b>어떤 기업이, 어떤 규칙 아래서</b> 하느냐가 답을 갈라요.']],
   ['지속 가능성', ['지금의 필요를 채우면서 다음 세대의 몫을 해치지 않는 거예요. <b>Triple bottom line</b>은 이윤(profit)만이 아니라 사람(people)과 지구(planet)의 성과도 봐요. 만들고 쓰고 버리는 대신, 고치고 다시 쓰는 <b>순환 경제(circular economy)</b>가 한 방법이에요.', '돈이 더 드는 것 같지만 에너지와 쓰레기를 줄이면 비용도 줄고, 규제와 여론의 위험도 작아져요. 다만 말만 하는 greenwashing은 조심해야 해요.']]],
   ex: [['A UK coffee chain wants to enter Vietnam. Compare a joint venture with opening its own shops. (essay plan)', '에세이 뼈대', [['A joint venture gives local knowledge about tastes and suppliers.', '① 베트남에는 이미 강한 커피 문화가 있어서 특히 중요해요.'], ['It also shares the cost and risk.', '②'], ['However, profit is shared and partners may disagree.', '③ 단점.'], ['Its own shops would protect quality and brand image.', '④ 다른 선택지의 장점.'], ['Because the market is unfamiliar, a joint venture is the safer first step.', '⑤ 고르고 이유를 대요. "먼저 합작, 나중에 직접"도 좋은 결론이에요.']]]],
   miss: ['세계화를 "수출이 느는 것"으로만 쓰는 실수.', '신흥 시장을 모두 똑같이 취급하는 실수.', '지속 가능성을 환경 문제로만 쓰는 실수. 사람과 이윤도 함께예요.'],
@@ -3612,13 +3612,13 @@ e3: { gen: ['yedCalc', 'xedCalc', 'pesCalc', 'trCalc', 'grE3'],
 e4: { gen: ['extCalc', 'grE4'],
   t: [['market failure', '시장 실패'], ['marginal private cost (MPC)', '한계 사적 비용'], ['marginal social cost (MSC)', '한계 사회적 비용'], ['welfare loss', '후생 손실'], ['non-excludable', '돈 안 낸 사람을 막을 수 없는'], ['non-rival', '한 사람이 써도 줄지 않는'], ['merit good / demerit good', '가치재 / 비가치재'], ['asymmetric information', '비대칭 정보'], ['over-produced / under-consumed', '너무 많이 생산된 / 너무 적게 소비된']],
   secs: [
-    ['네 가지 재화를 표로 나누기', ['두 가지를 물으면 돼요. 돈 안 낸 사람을 막을 수 있나(배제성)? 한 사람이 쓰면 다른 사람 몫이 줄어드나(경합성)?', '둘 다 예 → <b>사적재</b>(빵, 옷). 둘 다 아니오 → <b>공공재</b>(가로등, 국방). 막을 수 없는데 줄어듦 → <b>공유자원</b>(바다의 물고기, 깨끗한 공기). 막을 수 있는데 안 줄어듦 → 클럽재(유료 방송).', '공유자원은 아무도 주인이 아니라서 모두가 조금씩 더 가져가고, 결국 바닥나요. 이것을 <b>공유지의 비극(tragedy of the commons)</b>이라고 해요. 지리학의 어업, 숲, 물 문제와 그대로 이어져요.']],
+    ['네 가지 재화를 표로 나누기', ['두 가지를 물으면 돼요. 돈 안 낸 사람을 막을 수 있나(배제성)? 한 사람이 쓰면 다른 사람 몫이 줄어드나(경합성)?', '둘 다 예 → <b>사적재</b>(빵, 옷). 둘 다 아니오 → <b>공공재</b>(가로등, 국방). 막을 수 없는데 줄어듦 → <b>공유자원</b>(바다의 물고기, 깨끗한 공기). 막을 수 있는데 안 줄어듦 → 클럽재(유료 방송).', '공유자원은 아무도 주인이 아니라서 모두가 조금씩 더 가져가고, 결국 바닥나요. 이것을 <b>공유지의 비극(tragedy of the commons)</b>이라고 해요. 물고기, 숲, 물이 바닥나는 까닭이 모두 이것으로 이어져요.']],
     ['가치재와 비가치재', ['교육, 예방접종처럼 사람들이 <b>좋은 점을 다 몰라서 적게 쓰는 것</b>이 가치재(merit good), 담배, 도박처럼 해로운 점을 가볍게 봐서 많이 쓰는 것이 비가치재(demerit good)예요.', '공공재와 헷갈리지 마세요. 학교는 돈 안 낸 학생을 막을 수 있어서 공공재가 아니라 가치재예요. 그래서 사립학교도 있을 수 있어요.']],
     ['왜 삼각형이 손실일까', ['Qs를 넘어 하나를 더 만들 때마다 사회가 치르는 비용(MSC)이 얻는 편익(MSB)보다 커요. 그 차이가 매번 손실로 쌓이고, Qs부터 Qm까지 모두 더하면 삼각형이 돼요. 이유를 알면 어느 쪽에 색칠할지 외울 필요가 없어요.']]],
   ex: [
     ['The private cost of producing one tonne of steel is £400 and the external cost is £90. The firm produces 2,000 tonnes. Calculate the total social cost. (2 marks)', '사회적 비용 계산', [['Social cost per tonne = 400 + 90 = £490', '사적 + 외부.'], ['490 × 2,000 = £980,000', '']]],
     ['Explain why street lighting would not be provided by a free market. (6 marks)', '공공재 답안', [['Street lighting is non-excludable: nobody can be prevented from using it.', '첫 번째 성질과 설명.'], ['It is also non-rival: one person’s use does not reduce the light for others.', '두 번째 성질과 설명.'], ['People therefore have an incentive to let others pay. This is the free rider problem.', '성질에서 문제로 연결.'], ['Private firms could not collect enough revenue to cover their costs.', '기업의 입장.'], ['As a result, the good would not be provided, so the government pays for it through taxes.', '결론과 해결.']]],
-    ['To what extent is overfishing an example of market failure? (essay plan)', '지리학과 이어지는 에세이', [['Fish in the open sea are a common resource: rival but difficult to exclude people from.', '개념으로 시작.'], ['Each boat gains the full benefit of an extra catch, but the cost of lower fish stocks is shared by everyone.', '왜 과하게 잡는지.'], ['The private cost is below the social cost, so too many fish are caught.', '외부효과로 연결.'], ['However, some local communities manage fishing areas successfully with their own rules.', '반대 근거.'], ['It is a market failure mainly where nobody owns or controls the resource.', '"어느 정도"에 답하기.']]]],
+    ['To what extent is overfishing an example of market failure? (essay plan)', '어업을 예로 든 에세이', [['Fish in the open sea are a common resource: rival but difficult to exclude people from.', '개념으로 시작.'], ['Each boat gains the full benefit of an extra catch, but the cost of lower fish stocks is shared by everyone.', '왜 과하게 잡는지.'], ['The private cost is below the social cost, so too many fish are caught.', '외부효과로 연결.'], ['However, some local communities manage fishing areas successfully with their own rules.', '반대 근거.'], ['It is a market failure mainly where nobody owns or controls the resource.', '"어느 정도"에 답하기.']]]],
   miss: ['가치재를 "공짜로 주는 것", 공공재를 "공공기관이 만든 것"으로 정의하는 실수. 성질로 정의해요.'],
   essay: ['시장이 실패했다고 정부가 꼭 더 잘하는 건 아니에요. 다음 단원의 government failure와 연결하면 균형 잡힌 답이 돼요.'] },
 
@@ -3712,7 +3712,7 @@ e12: { gen: ['gdpPc', 'growthRate', 'grE12'],
   secs: [
     ['성장은 어디서 올까', ['<b>노동</b>: 일하는 사람이 늘거나(이민, 여성의 참여) 더 잘 배우거나. <b>자본</b>: 기계, 도로, 통신망. <b>기술</b>: 같은 자원으로 더 많이. <b>제도</b>: 법이 믿을 만해야 사람들이 투자해요.', '사람만 늘리면 1인당 소득은 그대로일 수 있어요. 생활 수준을 오래 끌어올리는 건 <b>생산성(productivity)</b>이에요.']],
     ['지니계수와 로렌츠 곡선', ['가난한 사람부터 줄을 세워 "하위 20%가 전체 소득의 몇 %를 갖나"를 이어 그린 게 로렌츠 곡선이에요. 모두 똑같으면 대각선이고, 아래로 처질수록 불평등해요.', M('지니계수: 0 = 완전 평등,  1 = 한 사람이 전부'), '불평등이 약간 있으면 노력할 이유가 되지만, 너무 크면 가난한 집 아이가 교육을 못 받아서 나라의 능력도 낭비돼요. 양쪽을 다 쓰는 게 평가예요.']],
-    ['성장과 환경은 함께 갈 수 있을까', ['성장하면 에너지와 자원을 더 써서 오염이 늘 수 있어요. 하지만 부유해지면 깨끗한 기술에 쓸 돈이 생기고 사람들이 환경 규제를 요구하기도 해요.', '그래서 중요한 건 성장률이 아니라 <b>어떻게 성장하느냐</b>예요. 재생에너지, 대중교통, 순환경제가 예시예요. 지리학 에세이에도 그대로 쓸 수 있어요.']]],
+    ['성장과 환경은 함께 갈 수 있을까', ['성장하면 에너지와 자원을 더 써서 오염이 늘 수 있어요. 하지만 부유해지면 깨끗한 기술에 쓸 돈이 생기고 사람들이 환경 규제를 요구하기도 해요.', '그래서 중요한 건 성장률이 아니라 <b>어떻게 성장하느냐</b>예요. 재생에너지, 대중교통, 순환경제가 예시예요.']]],
   ex: [
     ['Country A: GDP $600bn, population 20 million. Country B: GDP $900bn, population 45 million. Calculate GDP per capita and comment. (4 marks)', '1인당으로 비교', [['A: 600,000m ÷ 20m = $30,000', '단위를 맞춰요. 1bn = 1,000m.'], ['B: 900,000m ÷ 45m = $20,000', ''], ['B has a larger economy, but the average person in A has a higher income.', '두 사실을 비교.'], ['The figures do not show how income is shared or how prices differ.', '한계.']]],
     ['To what extent does economic growth improve living standards in a developing country? (12 marks)', '에세이 문단으로', [['Growth creates jobs and raises incomes, so more families can afford food, housing and education.', '찬성 1.'], ['It also increases tax revenue, which can be spent on healthcare and clean water.', '찬성 2.'], ['However, the gains may go mainly to people in large cities, so inequality can increase.', '반대 1.'], ['Rapid industrial growth may also cause pollution and damage health.', '반대 2.'], ['The effect depends on how the government uses the extra revenue.', '조건.'], ['Growth is necessary for lasting improvements, but it is not sufficient on its own.', '"어느 정도"에 답하는 결론. 이 문장은 외워 둘 만해요.']]]],
@@ -3825,7 +3825,7 @@ e16: [{ id: 'e16', s: 'econ', sem: 2, t: '세계 경제의 과제와 기업', en
     ['충격은 어떻게 기업에 닿을까', ['세계의 사건은 네 갈래로 기업에 와요. <b>비용</b>(원자재, 운송비, 이자), <b>수요</b>(소득과 자신감), <b>규제</b>(탄소세, 무역 제한), <b>평판</b>(소비자와 투자자의 눈).', '사례 문제가 나오면 이 네 갈래로 메모부터 하세요. 분석할 거리가 금방 모여요. 그리고 모든 기업이 똑같이 맞지 않는다는 점, 즉 누가 이득이고 누가 손해인지를 써요.']],
     ['세계화의 두 얼굴', ['장점: 비교우위에 따라 만들어 싸지고, 시장이 커져 규모의 경제가 생기고, 기술이 퍼지고, 많은 나라에서 일자리가 늘었어요.', '단점: 산업이 옮겨 간 지역에는 구조적 실업이 남고, 공급망 하나가 끊기면 멀리까지 멈춰요. 약한 규제를 찾아 옮기는 기업도 있어요.', '그래서 요즘 기업들은 싸게(just-in-time)만 보지 않고 <b>끊겨도 버티게(resilience)</b> 만드는 데 돈을 써요. 납품업체 나누기, 가까운 나라로 옮기기, 재고 늘리기가 방법이에요.']],
     ['기후변화를 경제학으로 보면', ['온실가스는 세계 규모의 부정적 외부효과예요. 내뿜는 사람이 비용을 다 안 내니 너무 많이 나와요. 게다가 대기는 막을 수 없는 공유자원이라 "다른 나라가 줄이겠지" 하는 무임승차가 생겨요.', '정책은 이미 배운 것들이에요. 탄소세(MPC를 MSC로), 배출권 거래(총량 제한), 규제, 재생에너지 보조금. 각각 얼마나 확실한지, 누가 돈을 내는지, 다른 나라로 옮겨 가지 않는지로 비교해요.']],
-    ['지속가능성과 기업', ['당장은 비용이 늘지만 에너지를 덜 쓰고, 좋은 직원과 고객을 얻고, 앞으로 생길 규제에 먼저 대비할 수 있어요. 반대로 말만 친환경인 <b>greenwashing</b>은 들키면 평판을 잃어요.', '경영의 CSR, 지리학의 지속 가능한 발전과 겹치는 주제예요. 세 과목에서 같은 사례를 쓸 수 있으니 하나를 깊게 모아 두면 이득이에요.']],
+    ['지속가능성과 기업', ['당장은 비용이 늘지만 에너지를 덜 쓰고, 좋은 직원과 고객을 얻고, 앞으로 생길 규제에 먼저 대비할 수 있어요. 반대로 말만 친환경인 <b>greenwashing</b>은 들키면 평판을 잃어요.', '경영의 CSR과 겹치는 주제예요. 세 과목에서 같은 사례를 쓸 수 있으니 하나를 깊게 모아 두면 이득이에요.']],
     ['가난한 나라의 과제', ['한두 가지 원자재 수출에 기대면 가격이 떨어질 때 나라 전체가 흔들려요. 빚을 외국 돈으로 빌렸다면 자기 통화가 약해질 때 갚을 부담이 커지고요. 교육과 인프라가 부족하면 투자도 잘 안 와요.', '원조, 무역, 투자, 부채 탕감이 자주 비교되는 해결책이에요. 돈만이 아니라 제도와 교육이 함께 있어야 효과가 오래가요.']]],
     ex: [
     ['Explain how a global rise in oil prices affects an airline and an online bookshop differently. (8 marks)', '같은 충격, 다른 기업', [['Fuel is a large part of an airline’s costs, so its average cost rises sharply.', '비용의 비중으로 비교.'], ['The airline may raise prices, but leisure travellers have elastic demand.', '탄력성.'], ['The bookshop is affected mainly through higher delivery costs, which are a smaller share of its costs.', '두 번째 기업.'], ['Both firms may face lower demand because households spend more on energy.', '공통점.'], ['The airline therefore faces a greater risk to its profit.', '비교하는 결론.']]],
@@ -4584,7 +4584,7 @@ b8: { gen: ['evAnsoff', 'evInteg', 'evPorter', 'zEos', 'grB8'],
   ex: [
     ['Option A costs £20,000 and has a 0.5 chance of £80,000 and a 0.5 chance of £10,000. Option B costs £5,000 and will certainly earn £25,000. Which option should a small firm choose? (6 marks)', '두 갈래 비교', [['A: 0.5 × 80,000 + 0.5 × 10,000 = £45,000', '기댓값.'], ['45,000 − 20,000 = £25,000', '비용을 빼요.'], ['B: 25,000 − 5,000 = £20,000', ''], ['A has a higher net expected value, but there is a 50% chance of losing £10,000.', '나쁜 결과의 크기.'], ['A small firm with little cash may prefer B because it is certain.', '숫자와 회사 상황을 합친 결론.']]],
     ['A supermarket chain is considering buying a farm business. Analyse this decision. (8 marks)', '수직 통합 분석', [['This is backward vertical integration because the farm supplies the supermarket.', '이름부터 정확히.'], ['The chain would control the quality and supply of its fresh food.', '이득.'], ['It could also keep the profit that was paid to suppliers.', '이득.'], ['However, it has no experience of farming, and bad weather would become its own risk.', '한계.'], ['Long-term contracts with farmers may give similar benefits at a lower cost.', '대안을 내면 평가 점수가 올라가요.']]]],
-  miss: ['Ansoff의 market development와 product development를 바꿔 쓰는 실수. 새로운 것이 시장인지 제품인지만 확인해요.'],
+  miss: ['기댓값 £44,000을 “£44,000을 벌게 된다”로 읽는 실수. 여러 번 되풀이할 때의 평균이지 한 번의 결과가 아니에요.'],
   essay: ['전략 추천은 "맞는가(목표와 강점), 할 수 있나(돈과 사람), 받아들일까(이해관계자)"의 세 질문으로 평가하면 빈틈이 없어요.'] }
 };
 
@@ -6314,7 +6314,7 @@ NU('tech', [
   q: [['Find the magnitude of 3i − 4j.', '크기는?', ['5', '−1', '7', '25'], '√(9 + 16) = 5.'], ['A is (2, 5) and B is (6, 8). AB = …', '벡터 AB는?', ['(4, 3)', '(−4, −3)', '(8, 13)', '(3, 4)'], '도착 − 출발.'], ['Two vectors are perpendicular when…', '수직인 조건은?', ['a · b = 0', 'a = b', '|a| = |b|', 'a + b = 0'], 'cos 90° = 0이에요.'], ['Which vector is parallel to (2, −1, 3)?', '평행한 벡터는?', ['(−4, 2, −6)', '(3, 0, 4)', '(2, 1, 3)', '(4, −2, 5)'], '−2배예요.'], ['A unit vector has…', '단위벡터는?', ['magnitude 1', 'magnitude 0', 'direction north', 'no direction'], '크기가 1이고 방향만 나타내요.'], ['In r = a + tb, the vector b gives…', 'b의 역할은?', ['the direction of the line', 'a point on the line', 'the length of the line', 'the origin'], '방향이에요. a가 지나는 점이에요.']],
   core: ['벡터는 “어느 쪽으로 얼마나”를 숫자로 적은 길 안내예요.', [1, 'A에서 B로 가는 벡터가 왜 b − a일까요?', 'A에서 원점으로 되돌아가고(−a), 거기서 B로 가기(+b) 때문이에요.'], [2, '내적이 0이면 왜 수직일까요?', '내적은 |a||b| cos θ인데, 크기가 0이 아니라면 cos θ = 0이라 θ = 90°예요.']] },
 { id: 't12', sem: 2, t: '등가속도 운동과 운동 그래프', en: 'Kinematics: SUVAT and motion graphs', gen: ['tSuv'], pre: ['f8'],
-  b: ['가속도가 일정할 때만 SUVAT 식을 써요.', 'v = u + at, s = ut + ½at², v² = u² + 2as, s = ½(u + v)t', '속도–시간 그래프에서 기울기는 가속도, 아래 넓이는 이동 거리(변위)예요.'],
+  b: ['가속도가 일정할 때만 SUVAT 식을 써요.', 'v = u + at, s = ut + ½at², v² = u² + 2as, s = ½(u + v)t', '속도–시간 그래프에서 기울기는 가속도, 아래 넓이는 변위예요(방향이 안 바뀌면 이동 거리와 같아요).'],
   w: [['displacement', '변위'], ['velocity', '속도'], ['acceleration', '가속도'], ['deceleration', '감속'], ['at rest', '멈춰 있는'], ['free fall', '자유 낙하'], ['speed–time graph', '속력–시간 그래프']],
   st: 'The area under the velocity–time graph represents the displacement.',
   L: [['다섯 글자 중 셋', ['s 변위, u 처음 속도, v 나중 속도, a 가속도, t 시간. 문제에서 <b>세 개를 알려 주고 하나를 물어요.</b> 쓰지 않는 글자가 없는 식을 고르면 돼요.', M('v = u + at'), M('s = ut + ½at²'), M('v² = u² + 2as'), M('s = ½(u + v)t')]],
@@ -6505,7 +6505,7 @@ NU('fm', [
     ['둘이 얽힌 식', ['토끼 수와 여우 수처럼 서로 영향을 주면 식이 두 개예요. 한 식에서 y를 꺼내 다른 식에 넣으면 2계 식 하나가 돼요.']]],
   ex: [[`Solve ${F('dy', 'dx')} + 2y = e<sup>x</sup>.`, '적분인자', [['Integrating factor: e<sup>2x</sup>', 'e<sup>∫2dx</sup>.'], [`${F('d', 'dx')}(e<sup>2x</sup>y) = e<sup>3x</sup>`, '왼쪽이 접혀요.'], [`e<sup>2x</sup>y = ${F(1, 3)}e<sup>3x</sup> + c`, '적분.'], [`y = ${F(1, 3)}e<sup>x</sup> + ce<sup>−2x</sup>`, 'c도 나눠요.']]],
     [`Solve ${F('d²y', 'dx²')} − 3${F('dy', 'dx')} + 2y = 4.`, '여함수 + 특수적분', [['m² − 3m + 2 = 0, m = 1, 2', '보조방정식.'], ['CF: Ae<sup>x</sup> + Be<sup>2x</sup>', '두 실근.'], ['PI: y = 2', '상수를 넣으면 2y = 4.'], ['y = Ae<sup>x</sup> + Be<sup>2x</sup> + 2', '더해요.']]]],
-  miss: ['적분인자로 나눌 때 c를 그냥 두는 실수.', '조건을 여함수에만 넣는 실수.', '중근인데 (A + B)e<sup>mx</sup>로 쓰는 실수.'],
+  miss: ['적분인자로 나눌 때 c를 그냥 두는 실수.', '적분인자를 왼쪽에만 곱하는 실수. 오른쪽에도 똑같이 곱해요.', '왼쪽이 (적분인자 × y)의 미분으로 접히는지 확인하지 않는 실수. 펼쳐서 처음 식과 같은지 보세요.'],
   q: [['The integrating factor of dy/dx + 3y = x is…', '적분인자는?', ['e³ˣ', '3x', 'e⁻³ˣ', 'eˣ'], 'e<sup>∫3 dx</sup>.'], ['The auxiliary equation has roots 2 ± 3i. The solution is…', '해의 모양은?', ['e²ˣ(A cos 3x + B sin 3x)', 'e³ˣ(A cos 2x + B sin 2x)', 'Ae²ˣ + Be³ˣ', '(A + Bx)e²ˣ'], '실수부는 지수, 허수부는 물결이에요.'], ['A repeated root m = 4 gives…', '중근이면?', ['(A + Bx)e⁴ˣ', 'Ae⁴ˣ + Be⁴ˣ', 'A cos 4x', 'Ae⁴ˣ'], 'x를 곱한 항이 필요해요.'], ['For a right-hand side of 6x, try…', '시도할 특수적분은?', ['ax + b', 'ae⁶ˣ', 'a sin x', 'a'], '일차식이에요.'], ['When should boundary conditions be used?', '조건은 언제 넣을까요?', ['After adding the particular integral', 'Before finding m', 'In the complementary function only', 'Never'], '전체 해에 넣어요.'], ['A lightly damped spring…', '조금 감쇠되는 용수철은?', ['oscillates with decreasing amplitude', 'never moves', 'moves at constant speed', 'has increasing amplitude'], '흔들리면서 점점 줄어요.']],
   core: ['1계는 접히는 수를 곱하고, 2계는 이차방정식의 근을 봐요.', [0, '적분인자를 곱하면 무엇이 좋아질까요?', '왼쪽 두 항이 곱의 미분 하나로 접혀서 바로 적분할 수 있어요.'], [1, '보조방정식의 근이 허수면 왜 흔들릴까요?', 'e<sup>iqx</sup>가 cos qx와 sin qx로 바뀌기 때문이에요.']] },
 { id: 'x13', sem: 2, t: '심화 복소수', en: 'Further complex numbers', gen: ['xDm'], pre: ['x2'],
@@ -6590,7 +6590,7 @@ NU('chem', [
     ['이온화 에너지가 알려 주는 것', ['기체 원자 1몰에서 전자 1몰을 떼는 데 드는 에너지예요. 핵전하가 크면 어렵고, 멀거나 안쪽 전자가 가리면 쉬워요.', '차례로 전자를 떼다가 값이 <b>갑자기 크게 뛰면</b> 안쪽 껍질로 넘어간 거예요. 셋째 다음에 뛰면 13족이에요.']]],
   ex: [['How many protons, neutrons and electrons are in ²⁷₁₃Al³⁺?', '세 숫자 찾기', [['Protons = 13', '아래 숫자.'], ['Neutrons = 27 − 13 = 14', '질량수에서 빼요.'], ['Electrons = 13 − 3 = 10', '+3이면 전자 셋을 잃었어요.']]],
     ['Explain why the first ionisation energy of Na is lower than that of Mg.', '비교 설명', [['Mg has more protons, so its nuclear charge is greater.', '핵전하.'], ['The outer electrons are in the same shell with similar shielding.', '거리와 가림은 비슷.'], ['So the outer electron in Mg is attracted more strongly.', '결론까지 써야 해요.']]]],
-  miss: ['이온에서 양성자 수를 바꾸는 실수. 바뀌는 것은 전자뿐이에요.', '이온이 될 때 3d부터 빼는 실수. 4s가 먼저예요.', '이온화 에너지 정의에서 gaseous(기체)를 빠뜨리는 실수.'],
+  miss: ['이온에서 양성자 수를 바꾸는 실수. 바뀌는 것은 전자뿐이에요.', '동위원소끼리 화학 성질이 다르다고 쓰는 실수. 전자 수가 같아서 화학 성질은 같아요.', '상대 원자 질량을 단순히 더해 반으로 나누는 실수. 존재 비율을 곱해서 더해요.'],
   q: [['Isotopes of an element have different numbers of…', '동위원소끼리 다른 것은?', ['neutrons', 'protons', 'electrons', 'outer electrons'], '양성자가 다르면 다른 원소예요.'], ['How many electrons does S²⁻ have? (S: atomic number 16)', '전자는 몇 개?', ['18', '16', '14', '32'], '두 개를 얻었어요.'], ['What is the electron configuration of Ca²⁺? (Z = 20)', '전자 배치는?', ['1s² 2s² 2p⁶ 3s² 3p⁶', '1s² 2s² 2p⁶ 3s² 3p⁶ 4s²', '1s² 2s² 2p⁶ 3s² 3p⁴ 4s²', '1s² 2s² 2p⁶'], '4s²의 두 전자를 잃어요.'], ['Which sub-shell is filled just before 3d?', '3d 바로 앞에 채워지는 것은?', ['4s', '3p', '4p', '3s'], '4s가 에너지가 더 낮아요.'], ['Successive ionisation energies jump sharply after the second. The element is in Group…', '몇 족일까요?', ['2', '3 (13)', '1', '6 (16)'], '바깥 전자가 두 개예요.'], ['Why do isotopes have the same chemical properties?', '화학적 성질이 같은 이유는?', ['They have the same electron configuration', 'They have the same mass', 'They have the same number of neutrons', 'They are always stable'], '반응하는 것은 전자예요.']],
   core: ['양성자가 이름을 정하고, 전자가 성격을 정해요.', [1, '염소의 원자량이 왜 딱 떨어지는 수가 아닐까요?', '³⁵Cl과 ³⁷Cl이 약 3:1로 섞여 있어서 비율을 생각해 평균 내기 때문이에요.'], [3, '이온화 에너지가 갑자기 뛰는 것은 무엇을 뜻할까요?', '바깥 껍질의 전자를 다 떼어 내고 핵에 더 가까운 안쪽 껍질에서 떼기 시작했다는 뜻이에요.']] },
 { id: 'c2', sem: 1, t: '화학 결합과 분자 모양', en: 'Bonding and structure',
@@ -6659,7 +6659,7 @@ NU('chem', [
   core: ['얼마나 흩어졌는지와 얼마나 치우쳤는지는 다른 문제예요.', [0, '계통 오차는 왜 반복해도 안 없어질까요?', '매번 같은 쪽으로 같은 만큼 틀려서 평균도 그만큼 틀리기 때문이에요.'], [1, '뷰렛은 왜 불확도를 두 배로 할까요?', '처음 눈금과 마지막 눈금을 읽어 빼는 거라 두 번의 불확도가 다 들어가기 때문이에요.']] },
 { id: 'c7', sem: 2, t: '열화학', en: 'Energetics', gen: ['cHeat', 'cBond'], pre: ['c3'],
   b: ['ΔH가 음수면 발열(열이 나옴), 양수면 흡열이에요.', 'q = mcΔT로 열을 구하고 몰수로 나누면 ΔH예요.', '헤스의 법칙: 처음과 끝이 같으면 어느 길로 가도 ΔH의 합은 같아요.'],
-  w: [['enthalpy change', '엔탈피 변화'], ['exothermic / endothermic', '발열 / 흡열'], ['specific heat capacity', '비열'], ['bond enthalpy', '결합 엔탈피'], ['Hess’s law', '헤스의 법칙'], ['enthalpy of formation / combustion', '생성 / 연소 엔탈피'], ['standard conditions', '표준 상태'], ['activation energy', '활성화 에너지']],
+  w: [['enthalpy change', '엔탈피 변화'], ['exothermic / endothermic', '발열 / 흡열'], ['specific heat capacity', '비열'], ['bond enthalpy', '결합 엔탈피'], ['Hess’s law', '헤스의 법칙'], ['enthalpy of formation / combustion', '생성 / 연소 엔탈피'], ['standard conditions', '표준 조건'], ['activation energy', '활성화 에너지']],
   st: 'The reaction is exothermic, so the enthalpy change is negative.',
   L: [['끊을 때 들고 붙일 때 나온다', ['자석 두 개를 떼려면 힘이 들어요. 결합도 <b>끊을 때 에너지가 들고, 만들 때 나와요.</b> 나온 것이 더 많으면 주변이 뜨거워져요(발열, ΔH < 0).', M('ΔH = Σ(끊은 결합) − Σ(만든 결합)')]],
     ['컵으로 재기', [M('q = mcΔT'), 'm은 <b>물(용액)의 질량</b>이지 넣은 고체의 질량이 아니에요. c = 4.18 J g⁻¹ K⁻¹.', 'q를 1000으로 나눠 kJ로 바꾸고 반응한 몰수로 나눠요. 온도가 올랐으면 ΔH에 <b>마이너스</b>를 붙여요.', '실험값은 보통 이론값보다 작아요. 열이 주변으로 새고 불완전 연소가 일어나기 때문이에요.']],
@@ -6936,7 +6936,7 @@ NU('bio', [
     ['진화의 다섯 문장', ['① 개체마다 변이가 있다(돌연변이) ② 선택압이 있다 ③ 유리한 대립유전자를 가진 개체가 더 살아남아 번식한다 ④ 그 대립유전자를 물려준다 ⑤ 여러 세대 뒤 빈도가 높아진다. 어떤 문제든 이 다섯 문장에 상황을 넣으면 돼요.', '집단이 나뉘어 오래 지나 서로 번식할 수 없게 되면 새로운 종이에요. 작은 집단에서는 우연만으로도 빈도가 변해요(부동).']]],
   ex: [['1 in 2500 babies has a recessive condition. Estimate the frequency of carriers.', 'q²부터', [['q² = 1/2500 = 0.0004, q = 0.02', '루트.'], ['p = 0.98', '1에서 빼요.'], ['2pq = 0.0392, about 1 in 26', '보인자.']]],
     ['Explain how bacteria become resistant to an antibiotic.', '다섯 문장', [['A random mutation gives some bacteria a resistance allele.', '항생제가 돌연변이를 만든 게 아니에요.'], ['The antibiotic kills non-resistant bacteria.', '선택압.'], ['Resistant bacteria survive, reproduce and pass on the allele.', '번식.'], ['The frequency of the allele increases over generations.', '결과.']]]],
-  miss: ['항생제 때문에 돌연변이가 생긴다고 쓰는 실수. 이미 있던 것이 선택된 거예요.', '열성 표현형의 비율을 q로 쓰는 실수. q²이에요.', '개체가 진화한다고 쓰는 실수. 집단이 진화해요.'],
+  miss: ['생식세포에 대립유전자를 둘 다 적는 실수. 감수분열 뒤에는 하나씩이에요.', '유전자형과 표현형을 섞어 쓰는 실수. Aa는 유전자형, 보라색 꽃은 표현형이에요.', 'X 연관 유전에서 대립유전자를 Y에도 적는 실수. Y에는 그 자리가 없어서 남자는 하나만 가져요.'],
   q: [['Two heterozygous parents (Aa × Aa) have a child. The probability of aa is…', 'aa일 확률은?', ['1/4', '1/2', '3/4', '1'], '3:1이에요.'], ['Why are X-linked recessive conditions more common in males?', 'X 연관 열성이 남자에게 많은 이유는?', ['They have only one X chromosome', 'They have two X chromosomes', 'The Y carries the allele', 'They have more mutations'], '하나만 있어도 나타나요.'], ['In Hardy–Weinberg, 2pq represents…', '2pq의 뜻은?', ['heterozygotes', 'recessive homozygotes', 'dominant homozygotes', 'all individuals'], '보인자예요.'], ['If χ² is greater than the critical value at 5%, the difference is…', '카이제곱이 임계값보다 크면?', ['significant', 'due to chance', 'zero', 'impossible to judge'], '우연으로 보기 어려워요.'], ['Which is the source of new alleles?', '새로운 대립유전자의 근원은?', ['Mutation', 'Natural selection', 'Mitosis', 'Migration of cells'], '선택은 고르기만 해요.'], ['Geographical isolation may lead to…', '지리적으로 나뉘면?', ['speciation', 'codominance', 'a 3:1 ratio', 'cloning'], '서로 다른 쪽으로 변해 가요.']],
   core: ['변이는 우연히 생기고, 환경이 골라요. 변하는 것은 개체가 아니라 집단이에요.', [2, '하디–바인베르크 문제는 왜 q²에서 시작할까요?', '열성 표현형만 유전자형(aa)을 확실히 알 수 있기 때문이에요. 우성은 AA인지 Aa인지 겉으로 몰라요.'], [3, '“항생제가 내성을 만들었다”가 왜 틀린 말일까요?', '내성 돌연변이는 우연히 먼저 있었고, 항생제는 그런 세균만 살아남게 골랐기 때문이에요.']] },
 { id: 'bi14', sem: 2, t: 'DNA 기술', en: 'DNA technology', pre: ['bi6'],
@@ -7249,13 +7249,13 @@ NU('bio', [
   st: 'The null hypothesis is rejected because the calculated value is greater than the critical value.',
   L: [['공정한 시합 만들기', ['비료의 효과를 보려면 비료 말고는 <b>모두 똑같아야</b> 해요. 물, 빛, 흙, 온도를 같게 두고, 비료를 안 준 화분(대조군)도 필요해요. 그래야 비료 덕분인지 알 수 있어요.', '하나만 키우면 우연일 수 있으니 여러 개를 키워 평균을 내요.']],
     ['평균만 보면 속는다', ['두 반의 평균이 똑같이 70점이어도, 한 반은 모두 68~72점이고 다른 반은 40점과 100점이 섞여 있을 수 있어요. 표준편차가 그 차이를 보여 줘요. 평균 ± 1 SD 안에 약 68%가 들어와요(정규분포).', '그래프의 오차 막대가 많이 겹치면 차이가 우연일 수 있어요. 확실히 하려면 통계 검정을 해요.']],
-    ['검정은 재판과 같다', ['귀무가설은 “차이가 없다”, 곧 무죄 추정이에요. 증거(계산한 값)가 <b>임계값보다 크면</b> 무죄를 버리고 “우연일 확률이 5%보다 작다(p < 0.05), 차이가 있다”고 말해요.', '결론에는 네 가지를 써요: 계산값, 임계값과 비교, 귀무가설을 버리는지, 그래서 생물학적으로 무슨 뜻인지.']],
+    ['검정은 재판과 같다', ['귀무가설은 “차이가 없다”, 곧 무죄 추정이에요. 증거(계산한 값)가 <b>임계값보다 크면</b> 무죄를 버리고 “우연히 이만큼 나올 확률이 5%보다 작다(p < 0.05), 차이가 있다”고 말해요.', '결론에는 네 가지를 써요: 계산값, 임계값과 비교, 귀무가설을 버리는지, 그래서 생물학적으로 무슨 뜻인지.']],
     ['IEN 생물 과제: 탐구 실험 보고서', ['실라버스에는 25주차에 내는 1,550~1,900단어 <b>탐구 실험 보고서</b>(20점, 전체의 20%)라고 나와 있어요. 실험을 계획하고, 직접 하고, 글로 쓰는 힘(LO6)을 봐요. 주제와 날짜는 선생님께 확인하세요.', '<b>서론</b>: 탐구 질문, 가설, 배경 생물학과 출처. <b>방법</b>: 변인, 재료, 순서, 안전. 다른 사람이 똑같이 할 수 있게. <b>결과</b>: 단위가 있는 표, 오차 막대가 있는 그래프, 통계 검정. <b>논의</b>: 결과가 가설과 맞는지, 생물학적 까닭, 한계와 개선. <b>결론</b>: 질문에 대한 답 두세 문장.', '단어는 논의에 가장 많이 쓰세요. 표 제목, 그래프 이름, 계산, 참고문헌은 단어 수에 안 들어가요(2025년 9월 NCUK 안내).']],
     ['보고서에서 점수 잃는 곳', ['“정확하지 않았다” 대신 “물의 온도가 3 °C 떨어졌으니 항온 수조를 쓴다”처럼 구체적으로 써요. 윤리(동물, 사람의 동의)와 안전도 한 줄씩 넣으세요.']]],
-  ex: [['χ² = 6.2 with 1 degree of freedom. The critical value at p = 0.05 is 3.84. Write a conclusion.', '결론 네 줄', [['6.2 is greater than 3.84.', '비교.'], ['So the null hypothesis is rejected.', '판단.'], ['The probability that the difference is due to chance is less than 5%.', 'p의 뜻.'], ['There is a significant difference between observed and expected results.', '무슨 뜻인지.']]],
+  ex: [['χ² = 6.2 with 1 degree of freedom. The critical value at p = 0.05 is 3.84. Write a conclusion.', '결론 네 줄', [['6.2 is greater than 3.84.', '비교.'], ['So the null hypothesis is rejected.', '판단.'], ['The probability that the difference is due to chance is less than 5%.', 'p의 뜻. 학교 답안에서 쓰는 말이에요. 정확히는 “차이가 없다고 해도 우연히 이만큼 나올 확률이 5%보다 작다”예요.'], ['There is a significant difference between observed and expected results.', '무슨 뜻인지.']]],
     ['Which test compares the mean heights of plants in sun and shade?', '검정 고르기', [['Two means are being compared.', '무엇을 비교하는지.'], ['Use a t-test.', '답.']]]],
   miss: ['계산값이 임계값보다 클 때 귀무가설을 받아들이는 실수.', '“가설이 증명됐다”고 쓰는 실수. 뒷받침한다(supports)고 써요.', '대조군과 통제 변인을 섞어 쓰는 실수.'],
-  q: [['The null hypothesis states that…', '귀무가설은?', ['there is no significant difference', 'there is a difference', 'the experiment failed', 'the mean is zero'], '무죄 추정이에요.'], ['Which test is used to compare observed and expected numbers?', '관찰한 수와 기대한 수를 비교하는 검정은?', ['Chi-squared test', 't-test', 'Correlation coefficient', 'Standard deviation'], '개수를 비교해요.'], ['A larger standard deviation means the data are…', '표준편차가 크면?', ['more spread out', 'more accurate', 'closer to the mean', 'larger in number'], '넓게 흩어져 있어요.'], ['p < 0.05 means…', 'p < 0.05의 뜻은?', ['the probability that the result is due to chance is less than 5%', 'the result is 5% correct', 'the hypothesis is proved', '95% of the data are wrong'], '우연일 가능성이 작아요.']],
+  q: [['The null hypothesis states that…', '귀무가설은?', ['there is no significant difference', 'there is a difference', 'the experiment failed', 'the mean is zero'], '무죄 추정이에요.'], ['Which test is used to compare observed and expected numbers?', '관찰한 수와 기대한 수를 비교하는 검정은?', ['Chi-squared test', 't-test', 'Correlation coefficient', 'Standard deviation'], '개수를 비교해요.'], ['A larger standard deviation means the data are…', '표준편차가 크면?', ['more spread out', 'more accurate', 'closer to the mean', 'larger in number'], '넓게 흩어져 있어요.'], ['p < 0.05 means…', 'p < 0.05의 뜻은?', ['if there were no real difference, a result like this would occur less than 5% of the time', 'the result is 5% correct', 'the hypothesis is proved', '95% of the data are wrong'], '우연일 가능성이 작아요.']],
   core: ['하나만 바꾸고, 여러 번 재고, 우연인지 따져요.', [1, '평균이 같은 두 자료가 다를 수 있는 이유는?', '흩어진 정도가 다를 수 있기 때문이에요. 그래서 표준편차를 함께 봐요.'], [2, '왜 “차이가 없다”에서 시작할까요?', '우연일 가능성을 먼저 놓고, 그것이 아주 작다는 증거가 있을 때만 차이가 있다고 말하기 위해서예요.']] }
 ]);
 // 있던 단원에 새 계산 문제 더하기, 배우는 순서 맞추기
@@ -8191,7 +8191,7 @@ Object.assign(GEN, {
   xTerm() { const k = pick([.1, .2, .25, .4, .5, .8, 1.25]), g = pick([9.8, 10]), M = R(2, 9) * 10, c = R(2, 12) * 5, s = Math.random() < .5, v = s ? g / k : M * g / c; return { q: s ? `${F('dv', 'dt')} = ${g} − ${k}v models a falling object. Find its terminal speed.` : `A ${M} kg skydiver experiences air resistance of ${c}v newtons. Find the terminal speed. (g = ${g} m/s²)`, ko: '종단속도를 구하세요.', a: v, tol: Math.max(.05, v * .003), how: s ? `더 안 빨라질 때 ${F('dv', 'dt')} = 0. v = ${F(g, k)} = ${m(v, 2)}` : `무게와 저항이 같을 때예요. ${M} × ${g} = ${c}v, v = ${m(v, 2)}` }; },
   xAuxD() { const b = R(1, 9), c = R(1, 12), D = b * b - 4 * c, A = 'Real and different roots: overdamped', B = 'A repeated root: critically damped', C = 'Complex roots: underdamped, it oscillates'; return ask(`${F('d²x', 'dt²')} + ${c1(b)}${F('dx', 'dt')} + ${c1(c)}x = 0. Which description is correct?`, '보조방정식의 근을 보고 움직임을 고르세요.', D > 0 ? A : D ? C : B, [A, B, C, 'Imaginary roots with no real part: no damping'], `b² − 4c = ${b * b} − ${4 * c} = ${m(D)}. ${D > 0 ? '양수라 흔들리지 않고 천천히 돌아와요.' : D ? '음수라 흔들리면서 줄어들어요.' : '0이라 흔들리지 않고 가장 빨리 돌아와요.'}`); },
   xSum() { const n = R(5, 25), k = R(0, 2), a = R(1, 5), v = [n * (n + 1) * (2 * n + 1) / 6, (n * (n + 1) / 2) ** 2, n * (n + 1) + a * n][k]; return { q: `Find Σ ${['r²', 'r³', `(2r + ${a})`][k]} from r = 1 to ${n}.`, ko: '합의 공식으로 구하세요.', a: v, how: [`${F(`${n} × ${n + 1} × ${2 * n + 1}`, 6)} = ${v}`, `(${F(`${n} × ${n + 1}`, 2)})² = ${v}`, `2 × ${n * (n + 1) / 2} + ${a} × ${n} = ${v}`][k] }; },
-  cOx() { const x = pick([['KMnO₄', 'Mn', 7], ['K₂Cr₂O₇', 'Cr', 6], ['H₂SO₄', 'S', 6], ['HNO₃', 'N', 5], ['SO₂', 'S', 4], ['SO₃²⁻', 'S', 4], ['NH₃', 'N', -3], ['NO₂', 'N', 4], ['NO', 'N', 2], ['N₂O', 'N', 1], ['MnO₂', 'Mn', 4], ['Fe₂O₃', 'Fe', 3], ['FeO', 'Fe', 2], ['ClO⁻', 'Cl', 1], ['ClO₃⁻', 'Cl', 5], ['ClO₄⁻', 'Cl', 7], ['H₂O₂', 'O', -1], ['H₂S', 'S', -2], ['PO₄³⁻', 'P', 5], ['PCl₃', 'P', 3], ['CO₃²⁻', 'C', 4], ['CO', 'C', 2], ['CrO₄²⁻', 'Cr', 6], ['V₂O₅', 'V', 5], ['NH₄⁺', 'N', -3], ['NO₂⁻', 'N', 3], ['S₂O₃²⁻', 'S', 2], ['CuCl', 'Cu', 1], ['TiO₂', 'Ti', 4], ['Cl₂', 'Cl', 0]]); return { q: `What is the oxidation number of ${x[1]} in ${x[0]}?`, ko: '산화수를 구하세요.', a: x[2], how: `산소는 보통 −2(과산화물에서는 −1), 수소는 +1, 전체의 합은 전하와 같아요. ${x[1]}은(는) ${x[2] > 0 ? '+' : ''}${m(x[2])}` }; },
+  cOx() { const x = pick([['KMnO₄', 'Mn', 7], ['K₂Cr₂O₇', 'Cr', 6], ['H₂SO₄', 'S', 6], ['HNO₃', 'N', 5], ['SO₂', 'S', 4], ['SO₃²⁻', 'S', 4], ['NH₃', 'N', -3], ['NO₂', 'N', 4], ['NO', 'N', 2], ['N₂O', 'N', 1], ['MnO₂', 'Mn', 4], ['Fe₂O₃', 'Fe', 3], ['FeO', 'Fe', 2], ['ClO⁻', 'Cl', 1], ['ClO₃⁻', 'Cl', 5], ['ClO₄⁻', 'Cl', 7], ['H₂O₂', 'O', -1], ['H₂S', 'S', -2], ['PO₄³⁻', 'P', 5], ['PCl₃', 'P', 3], ['CO₃²⁻', 'C', 4], ['CO', 'C', 2], ['CrO₄²⁻', 'Cr', 6], ['V₂O₅', 'V', 5], ['NH₄⁺', 'N', -3], ['NO₂⁻', 'N', 3], ['S₂O₃²⁻', 'S', 2], ['CuCl', 'Cu', 1], ['TiO₂', 'Ti', 4], ['Cl₂', 'Cl', 0]]); return { q: `What is the oxidation number of ${x[1]} in ${x[0]}?`, ko: '산화수를 구하세요.', a: x[2], how: `산소는 보통 −2(과산화물에서는 −1), 수소는 +1, 전체의 합은 전하와 같아요. 그래서 ${x[1]}: ${x[2] > 0 ? '+' : ''}${m(x[2])}` }; },
   cShape() { const S = [['CH₄', 'tetrahedral', '109.5°', 4, 0], ['NH₃', 'trigonal pyramidal', '107°', 3, 1], ['H₂O', 'bent (V-shaped)', '104.5°', 2, 2], ['CO₂', 'linear', '180°', 2, 0], ['BF₃', 'trigonal planar', '120°', 3, 0], ['SF₆', 'octahedral', '90°', 6, 0], ['NH₄⁺', 'tetrahedral', '109.5°', 4, 0], ['BeCl₂', 'linear', '180°', 2, 0], ['H₃O⁺', 'trigonal pyramidal', '107°', 3, 1], ['CCl₄', 'tetrahedral', '109.5°', 4, 0], ['BCl₃', 'trigonal planar', '120°', 3, 0], ['H₂S', 'bent (V-shaped)', '92°', 2, 2], ['PH₃', 'trigonal pyramidal', '94°', 3, 1]], x = pick(S), k = x[2] === '92°' || x[2] === '94°' ? 0 : R(0, 1); return ask(k ? `What is the bond angle in ${x[0]}?` : `What is the shape of ${x[0]}?`, k ? '결합각을 고르세요.' : '분자의 모양을 고르세요.', x[1 + k], S.slice(0, 6).map(y => y[1 + k]), `중심 원자 둘레에 결합 방향이 ${x[3]}개, 비공유 전자쌍이 ${x[4]}개예요. ${x[1]}${k ? ', ' + x[2] : ''}. ${x[4] ? '비공유 전자쌍이 더 세게 밀어서 각이 줄어요.' : '전자쌍끼리 최대한 멀어진 모양이에요.'}`); },
   cBondT() { const P = { 'Ionic lattice': ['sodium chloride', 'magnesium oxide', 'calcium fluoride', 'potassium bromide'], 'Metallic': ['copper', 'sodium', 'aluminium', 'iron'], 'Simple molecular': ['iodine', 'carbon dioxide', 'methane', 'ice', 'sulfur'], 'Giant covalent': ['diamond', 'graphite', 'silicon dioxide', 'silicon'] }, k = pick(Object.keys(P)), x = pick(P[k]), H = { 'Ionic lattice': '녹거나 물에 풀리면 전기가 통하고 녹는점이 높아요.', Metallic: '자유 전자가 있어 고체에서도 전기가 통해요.', 'Simple molecular': '분자 사이의 힘만 끊으면 되니 녹는점이 낮아요.', 'Giant covalent': '공유 결합을 수없이 끊어야 해서 녹는점이 아주 높아요.' }; return ask(`Which type of structure does ${x} have?`, '어떤 구조일까요?', k, Object.keys(P), H[k]); },
   cForce() { const L = 'London (dispersion) forces only', D = 'Permanent dipole–dipole forces', H = 'Hydrogen bonds', C = 'Covalent bonds', x = pick([['CH₄', L], ['Cl₂', L], ['I₂', L], ['C₆H₁₄', L], ['CO₂', L], ['Ar', L], ['HCl', D], ['HBr', D], ['CH₃COCH₃', D], ['CHCl₃', D], ['SO₂', D], ['H₂O', H], ['NH₃', H], ['HF', H], ['C₂H₅OH', H], ['CH₃NH₂', H], ['CH₃COOH', H]]); return ask(`What is the strongest type of force between molecules of ${x[0]}?`, '분자 사이의 가장 센 힘을 고르세요.', x[1], [L, D, H, C], x[1] === L ? '무극성이라 순간적인 쏠림으로 생기는 힘뿐이에요.' : x[1] === D ? '극성이지만 N, O, F에 붙은 H가 없어서 수소 결합은 못 해요.' : 'N, O, F에 직접 붙은 H가 있어서 수소 결합을 해요. 공유 결합은 분자 안의 힘이에요.'); },
@@ -9015,7 +9015,7 @@ S 모형은 왜 계속 바뀌었을까 :: 돌턴은 원자를 더 쪼갤 수 없
 S 빛의 줄무늬가 알려 준 것 :: 수소에 전기를 걸고 나온 빛을 프리즘에 통과시키면 무지개가 아니라 가는 선 몇 개만 나와요. 전자가 높은 층에서 낮은 층으로 떨어질 때 그 차이만큼의 빛을 내기 때문이에요. 계단에서는 계단과 계단 사이에 서 있을 수 없는 것과 같아요. ¶ 선이 띄엄띄엄하다는 것은 <b>에너지가 정해진 값만 있다</b>는 증거예요. 위로 갈수록 선의 간격이 좁아지다가 한곳에 모이는데, 거기까지의 에너지가 이온화 에너지예요.
 S 상대 원자 질량을 재는 기계 :: 질량 분석기는 네 단계예요. 이온으로 만들고(ionisation), 전기장으로 빠르게 하고(acceleration), 날아가는 시간이나 휘는 정도로 나누고(separation), 세요(detection). ¶ 가벼운 이온이 먼저 도착해요. 그래프의 가로는 m/z, 세로는 얼마나 많은가예요. 전하가 +1이면 m/z가 곧 질량이에요. 봉우리의 위치와 높이를 곱해 더하고 전체 높이로 나누면 A<sub>r</sub>이 나와요.
 E A sample of magnesium is 79.0% ²⁴Mg, 10.0% ²⁵Mg and 11.0% ²⁶Mg. Calculate the relative atomic mass. :: 봉우리에서 평균 구하기 :: (24 × 79.0) + (25 × 10.0) + (26 × 11.0) = 2432 ~ 질량에 비율을 곱해 더해요. ;; 2432 ÷ 100 = 24.3 ~ 100으로 나눠요. 유효숫자 3자리예요.
-M 이온화 에너지의 정의에서 “gaseous(기체)”와 “one mole”을 빠뜨리는 실수.
+M 질량 스펙트럼의 가장 큰 봉우리를 언제나 분자량으로 읽는 실수. 가장 오른쪽의 분자 이온 봉우리(M⁺)를 봐요.
 T 이온화 에너지를 비교할 때는 핵전하, 거리, 가림(shielding) 세 가지를 모두 말하고 마지막에 “so more / less energy is needed”로 끝내세요.
 T 예외를 물으면 오비탈로 답해요. Mg보다 Al이 낮은 것은 3p가 3s보다 높아서, P보다 S가 낮은 것은 3p에 짝지은 전자가 서로 밀어서예요.
 W nucleus=원자핵; sub-shell=부껍질 (s, p, d); shielding effect=가림 효과; nuclear charge=핵전하; successive ionisation energies=차례 이온화 에너지; emission spectrum=방출 스펙트럼; abundance=존재 비율; energy level=에너지 준위; mass-to-charge ratio (m/z)=질량 대 전하 비
@@ -9027,9 +9027,9 @@ Q Lines in an emission spectrum are separate, not continuous, because… | 선 �
 `);
 DEEP('c2', `
 S 네 가지 구조를 한눈에 :: 물질의 성질은 <b>어떤 입자가 어떤 힘으로 붙어 있나</b>로 정해져요. 거대 이온(NaCl), 거대 공유(다이아몬드, SiO₂), 금속(Cu), 단순 분자(I₂, 얼음)의 네 가지예요. ¶ <table class="tt"><tr><th>구조</th><th>녹는점</th><th>전기</th></tr><tr><td>거대 이온</td><td>높음</td><td>녹거나 물에 풀리면</td></tr><tr><td>거대 공유</td><td>매우 높음</td><td>안 통함 (흑연은 통함)</td></tr><tr><td>금속</td><td>대체로 높음</td><td>고체에서도</td></tr><tr><td>단순 분자</td><td>낮음</td><td>안 통함</td></tr></table>
-S 다이아몬드와 흑연은 둘 다 탄소 :: 다이아몬드는 탄소 하나가 네 이웃과 정사면체로 이어져 가장 단단해요. 흑연은 세 이웃과만 이어져 평평한 층이 되고, 남은 전자 하나가 층 사이를 돌아다녀 전기가 통해요. 층끼리는 약한 런던 힘뿐이라 미끄러져서 연필심과 윤활제로 써요. ¶ 그래핀은 흑연의 한 층이에요. 얇은데 강하고 전기가 잘 통해서 새 재료로 연구해요. 같은 원소라도 배열이 다르면 성질이 이만큼 달라져요.
+S 다이아몬드와 흑연은 둘 다 탄소 :: 다이아몬드는 탄소 하나가 네 이웃과 정사면체로 이어져 가장 단단해요. 흑연은 세 이웃과만 이어져 평평한 층이 되고, 남은 전자 하나가 층을 따라 돌아다녀 전기가 통해요. 층끼리는 약한 런던 힘뿐이라 미끄러져서 연필심과 윤활제로 써요. ¶ 그래핀은 흑연의 한 층이에요. 얇은데 강하고 전기가 잘 통해서 새 재료로 연구해요. 같은 원소라도 배열이 다르면 성질이 이만큼 달라져요.
 S 배위 결합과 녹는점 비교 :: 공유 결합의 전자쌍을 한쪽이 모두 내놓으면 배위 결합(dative covalent)이에요. NH₃가 비공유 전자쌍을 H⁺에게 주면 NH₄⁺가 돼요. 생긴 뒤에는 다른 결합과 똑같아요. 그림에서는 화살표로 그려요. ¶ 이온 결합의 세기는 <b>전하가 클수록, 이온이 작을수록</b> 커요. MgO(2+, 2−)가 NaCl(1+, 1−)보다 훨씬 높은 온도에서 녹는 까닭이에요.
-E Explain why graphite conducts electricity but diamond does not. :: 흑연과 다이아몬드 :: In graphite, each carbon atom forms only three covalent bonds. ~ 결합 수부터 말해요. ;; The fourth electron is delocalised and can move between the layers. ~ 움직이는 전자가 있어요. ;; In diamond, all four outer electrons are used in bonds, so no electrons are free to move. ~ 비교의 다른 쪽도 꼭 써요.
+E Explain why graphite conducts electricity but diamond does not. :: 흑연과 다이아몬드 :: In graphite, each carbon atom forms only three covalent bonds. ~ 결합 수부터 말해요. ;; The fourth electron is delocalised and can move along the layers. ~ 움직이는 전자가 있어요. ;; In diamond, all four outer electrons are used in bonds, so no electrons are free to move. ~ 비교의 다른 쪽도 꼭 써요.
 M 이온 결합 물질의 녹는점을 “분자 사이의 힘”으로 설명하는 실수. 분자가 없어요.
 T 성질을 설명할 때 구조 이름 → 입자 → 힘 → 필요한 에너지 → 성질 순서로 쓰면 빠지는 점수가 없어요.
 T “covalent bonds are strong, so it boils at a high temperature”는 거대 구조에만 맞아요. 단순 분자는 분자 사이의 힘을 말해야 해요.
@@ -9060,7 +9060,7 @@ S 입자가 벽을 두드리는 소리 :: 압력은 기체 입자가 벽에 부�
 S 섞인 기체는 각자 제 몫 :: 질소와 산소가 한 통에 있으면 저마다 혼자 있을 때처럼 벽을 두드려요. 각자의 몫을 부분 압력이라 하고, 다 더하면 전체 압력이에요(돌턴의 법칙). ¶ 몫은 몰의 비로 나눠요. 전체가 100 kPa이고 산소가 21%면 산소의 부분 압력은 21 kPa예요. 높은 산에서 숨이 찬 까닭은 비율이 아니라 전체 압력이 낮아져 이 21%의 몫이 작아지기 때문이에요.
 S 실험으로 Mᵣ 재기 :: 주사기에 액체를 조금 담아 무게를 재고, 뜨거운 기체 주사기 속에 넣어 기화시킨 다음 빈 주사기를 다시 재요. 차이가 들어간 질량이에요. 부피와 온도와 압력을 읽어 PV = nRT에 넣어요. ¶ 틀리는 까닭은 세 가지예요. 바늘 끝에서 액체가 날아가 버림, 다 기화하지 않음, 주사기의 온도가 고르지 않음. 저마다 M<sub>r</sub>을 크게 만드는지 작게 만드는지 따져 보세요.
 E A gas occupies 240 cm³ at 100 kPa. The volume is changed to 160 cm³ at the same temperature. Find the new pressure. :: 보일의 법칙 :: P₁V₁ = P₂V₂ ~ 온도와 몰이 그대로예요. ;; 100 × 240 = P₂ × 160 ~ 양쪽의 단위가 같으면 바꾸지 않아도 돼요. ;; P₂ = 150 kPa ~ 줄였으니 커져야 맞아요.
-M 비율을 구할 때도 온도를 섭씨로 넣는 실수. 비례 계산에서도 켈빈이에요.
+M 부피를 cm³ 그대로 pV = nRT에 넣는 실수. m³로 바꾸려면 10⁶으로 나눠요.
 T PV = nRT 문제는 첫 줄에 바꾼 단위를 모두 적어 두세요. 여기서 점수가 가장 많이 갈려요.
 T 실제 기체가 벗어나는 까닭은 “입자의 부피”와 “입자 사이의 끌림” 두 가지를 모두 쓰고, 언제 커지는지 붙이세요.
 W kinetic theory of gases=기체 분자 운동론; partial pressure=부분 압력; mole fraction=몰 분율; Boyle’s law=보일의 법칙; Charles’ law=샤를의 법칙; collision=충돌; pascal (Pa)=파스칼 (압력 단위); gas syringe=기체 주사기; vaporise=기화시키다
@@ -9150,7 +9150,7 @@ S 속도를 재는 여러 방법 :: 기체가 나오면 주사기로 부피를 �
 S 처음 속도와 반감기 :: 농도–시간 그래프에서 시간 0에 접선을 그으면 처음 속도예요. 농도를 바꿔 여러 번 해서 처음 속도를 비교하면 차수를 알 수 있어요. ¶ 1차 반응은 <b>반감기가 늘 같아요</b>. 100 → 50 → 25가 똑같은 간격이면 1차예요. 간격이 점점 길어지면 2차, 직선으로 줄면 0차예요. 1차에서는 k = 0.693 ÷ t<sub>½</sub>예요.
 S 메커니즘을 짐작하기 :: 속도식은 반응식의 계수에서 나오지 않아요. 실험으로만 알아요. 속도식에 든 물질이 가장 느린 단계에 참여해요. ¶ 속도 = k[NO₂]²인데 CO가 반응식에는 있고 속도식에는 없다면, 느린 단계는 NO₂ 둘이 부딪히는 것이고 CO는 그다음 빠른 단계에서 쓰인다는 뜻이에요. 고속도로에서 가장 좁은 톨게이트가 전체 속도를 정하는 것과 같아요.
 E The half-life of a first-order reaction is 35 s. Find k and the time for the concentration to fall to one eighth. :: 1차 반응 :: k = 0.693 ÷ 35 = 0.0198 s⁻¹ ~ 1차에서만 쓰는 식이에요. ;; one eighth = three half-lives ~ ½ × ½ × ½이에요. ;; 3 × 35 = 105 s ~ 답.
-M 온도의 영향을 “더 자주 부딪힌다”로만 설명하는 실수. 활성화 에너지를 넘는 비율이 핵심이에요.
+M 촉매가 입자의 에너지를 높인다고 쓰는 실수. 활성화 에너지가 더 낮은 다른 길을 열어 줄 뿐이에요.
 T 맥스웰–볼츠만 곡선을 그릴 때 원점에서 시작하고, 오른쪽 끝이 축에 닿지 않게 하고, 활성화 에너지에 세로선을 그으세요.
 T k의 단위는 외우지 말고 매번 속도 ÷ 농도로 정리해서 구하세요.
 W frequency of collisions=충돌 빈도; successful collision=성공한 충돌; surface area=표면적; initial rate=처음 속도; half-life=반감기; rate equation=속도식; colorimeter=비색계; heterogeneous / homogeneous catalyst=불균일 / 균일 촉매; Arrhenius equation=아레니우스 식
@@ -9409,7 +9409,7 @@ S 색소를 나눠 보기 :: 잎을 갈아 거름종이에 찍고 용매에 담�
 S 순환적 인산화와 비순환적 인산화 :: 비순환은 광계 II와 I를 모두 지나 ATP, 환원된 NADP, 산소를 만들어요. 순환은 광계 I의 전자가 제자리로 돌아와 ATP만 더 만들어요. 캘빈 회로가 ATP를 NADPH보다 더 많이 쓰기 때문에 모자란 ATP를 채우는 거예요. ¶ 표로 비교하면 쉬워요. 쓰는 광계, 산소가 나오는지, 만드는 것 세 줄이면 돼요.
 S 온실에서 계산하기 :: CO₂를 0.04%에서 0.1%로 올리면 토마토가 더 빨리 자라요. 하지만 빛이 약한 겨울에 CO₂만 올리면 돈만 써요. 그때의 제한 요인이 빛이기 때문이에요. ¶ 농부는 늘어난 수확의 값이 난방비와 CO₂ 값보다 클 때까지만 올려요. 경제에서 배우는 한계편익과 똑같아요. 자료를 보고 <b>어느 조건이 가장 알맞은지</b> 고르는 문제가 자주 나와요.
 E In a chromatogram, a pigment moved 7.6 cm and the solvent front moved 8.0 cm. Calculate Rf and suggest the pigment. :: 색소 찾기 :: Rf = 7.6 ÷ 8.0 = 0.95 ~ 용매가 간 거리로 나눠요. ;; It travelled almost as far as the solvent, so it is very soluble in it. ~ 뜻을 말해요. ;; It is likely to be carotene. ~ 표의 값과 비교해 정해요.
-M 암반응이 밤에 일어난다고 쓰는 실수. 빛이 직접 필요 없을 뿐 낮에 일어나요. light-independent라고 쓰세요.
+M 산소가 이산화탄소에서 나온다고 쓰는 실수. 물이 쪼개질 때 나와요(photolysis).
 T 명반응은 “들뜬 전자 → 전달계 → H⁺ 기울기 → ATP 합성효소” 네 마디를 빠뜨리지 마세요.
 T 제한 요인 그래프는 기울어진 곳과 평평한 곳을 나눠 각각 무엇이 제한하는지 쓰고, 근거로 두 곡선을 비교하세요.
 W chlorophyll=엽록소; photosystem=광계; ATP synthase=ATP 합성효소; reduced NADP=환원된 NADP; carbon fixation=탄소 고정; pigment=색소; absorption spectrum=흡수 스펙트럼; compensation point=보상점; stomata=기공
@@ -9484,9 +9484,9 @@ S 신경계의 지도 :: 중추신경계는 뇌와 척수, 말초신경계는 �
 S 더하고 빼는 시냅스 :: 뉴런 하나에는 수천 개의 시냅스가 붙어요. 약한 신호가 여러 곳에서 같이 오거나(공간적 합산), 한곳에서 빠르게 이어 오면(시간적 합산) 역치를 넘어요. ¶ 어떤 전달 물질은 안쪽을 더 음성으로 만들어 신호를 <b>막아요</b>(억제성). 가속과 브레이크를 더해 결정하는 거예요. 카페인은 졸음을 부르는 물질의 수용체를 먼저 차지해서 잠을 쫓아요.
 S 근육이 짧아지는 법 :: 신호가 근육에 닿으면 Ca²⁺가 나와 액틴의 가리개를 치워요. 마이오신 머리가 액틴에 붙어 당기고, ATP가 붙으면 떨어졌다가 다시 앞을 잡아요. 밧줄을 두 손으로 번갈아 당기는 것과 같아요. ¶ 실의 길이는 그대로이고 <b>겹치는 부분이 늘어나</b> 짧아져요. 죽으면 ATP가 없어 머리가 떨어지지 못해 몸이 굳어요.
 E Describe how temporal summation can cause an action potential. :: 합산 설명하기 :: One presynaptic neurone releases neurotransmitter several times in quick succession. ~ 한곳에서 빠르게. ;; The depolarisations add together before the membrane recovers, ~ 더해져요. ;; so the threshold is reached and an action potential is generated. ~ 역치로 맺어요.
-M 신호가 셀수록 활동 전위가 더 크다고 쓰는 실수. 크기는 같고 <b>빈도</b>가 늘어요.
+M 불응기를 “신경이 지쳐서 쉬는 때”로 쓰는 실수. Na⁺ 통로가 닫혀 있는 때라서 신호가 한쪽으로만 가요.
 T 활동 전위는 mV 숫자, 어느 통로가 열리는지, 어떤 이온이 어느 쪽으로 가는지 세 가지를 단계마다 쓰세요.
-T 약이나 독의 효과를 묻는 문제는 시냅스의 다섯 단계 가운데 어디를 건드리는지부터 찾으세요.
+T 약이나 독의 효과를 묻는 문제는 시냅스의 일곱 걸음 가운데 어디를 건드리는지부터 찾으세요.
 W central / peripheral nervous system=중추 / 말초 신경계; sympathetic / parasympathetic=교감 / 부교감; sensory / relay / motor neurone=감각 / 연합 / 운동 뉴런; refractory period=불응기; saltatory conduction=도약 전도; summation=합산; sodium–potassium pump=나트륨–칼륨 펌프; acetylcholine=아세틸콜린; effector=반응기
 Q Which part of the nervous system prepares the body for “fight or flight”? | 싸우거나 달아날 준비를 시키는 것은? | sympathetic ; parasympathetic ; somatic ; central | 심장이 빨라지고 동공이 커져요.
 Q An inhibitory neurotransmitter makes the postsynaptic membrane… | 억제성 전달 물질은 막을? | more negative ; more positive ; thicker ; permeable to proteins | 역치에서 멀어져요.
@@ -9499,7 +9499,7 @@ S 정자와 난자를 비교하기 :: 정자는 작고 움직이고 수가 많�
 S 태반은 만남의 장소 :: 태반의 융모는 넓고 얇아요. 산소, 포도당, 항체는 태아에게, CO₂와 요소는 엄마에게 가요. 두 피는 섞이지 않아요. 피가 바로 섞이면 혈압과 혈액형 때문에 위험해요. ¶ 태반은 호르몬도 만들어요. 프로제스테론으로 자궁벽을 지켜요. 알코올, 니코틴, 어떤 바이러스는 이 벽을 지나가요. 그래서 임신 중에 조심하는 거예요.
 S 호르몬으로 조절하는 의학 :: 피임약의 에스트로젠과 프로제스테론은 FSH와 LH를 눌러 배란을 막아요. 시험관 아기는 거꾸로 FSH를 주어 난자 여러 개를 키우고 몸 밖에서 수정시켜요. ¶ 이로운 점과 걱정을 나란히 묻는 문제가 있어요. 성공률과 비용, 여러 아이를 한꺼번에 갖는 위험, 남은 배아를 어떻게 할지에 대한 윤리를 양쪽으로 쓰세요.
 E Explain how the contraceptive pill prevents pregnancy. :: 호르몬 되먹임 :: It contains progesterone (and often oestrogen). ~ 들어 있는 것. ;; These inhibit the release of FSH and LH from the pituitary gland. ~ 음성 되먹임이에요. ;; No follicle matures and there is no LH surge, so ovulation does not occur. ~ 끝까지 이어 써요.
-M 태반에서 엄마의 피가 태아에게 흐른다고 쓰는 실수. 물질만 오가요.
+M LH가 급히 오르는 때와 프로게스테론이 높은 때를 바꿔 쓰는 실수. LH의 급증이 배란을 일으키고, 그 뒤에 프로게스테론이 높아져요.
 T 감수분열과 유사분열의 비교는 분열 횟수, 세포 수, 염색체 수, 유전적 차이 네 기준으로 쓰세요.
 T 월경 주기는 호르몬 이름마다 “어디서 나와 무엇을 하고 무엇을 막는지”를 한 줄로 정리하세요.
 W ovary / testis=난소 / 정소; follicle=여포; ovulation=배란; corpus luteum=황체; oestrogen / progesterone=에스트로젠 / 프로제스테론; homologous chromosomes=상동 염색체; zygote=접합자; embryo / fetus=배아 / 태아; implantation=착상
@@ -9514,7 +9514,7 @@ S 꽃의 이름표 달기 :: 바깥부터 꽃받침(봉오리를 지킴), 꽃잎
 S 자가 수분을 피하는 방법들 :: 수술과 암술이 익는 때를 다르게 하거나, 암꽃과 수꽃을 따로 피우거나, 제 꽃가루가 붙으면 관이 자라지 못하게 해요(자가 불화합성). ¶ 자가 수분도 좋은 점이 있어요. 상대가 없어도 씨를 맺고, 잘 맞는 조합을 그대로 지켜요. 환경이 변하지 않으면 유리하고, 변하면 다양성이 있는 타가 수분이 유리해요. <b>상황에 따라 다르다</b>고 쓰는 문제예요.
 S 씨 퍼뜨리기와 잠자기 :: 바람, 물, 동물, 스스로 터지기로 멀리 가요. 부모 곁에 떨어지면 빛과 물을 두고 다투기 때문이에요. ¶ 씨는 바로 싹트지 않고 잠을 자기도 해요. 겨울 추위를 지나야 깨는 씨가 있고, 껍질이 닳아야 깨는 씨도 있어요. 아브시스산이 잠을 지키고 지베렐린이 깨워요. 둘의 비율이 때를 정해요.
 E Describe an investigation into the effect of sucrose concentration on pollen tube growth. :: 실험 설계 :: Place pollen on slides with 0%, 5%, 10%, 15% and 20% sucrose solution. ~ 바꾸는 것. ;; After one hour, measure the length of 20 pollen tubes with an eyepiece graticule. ~ 재는 것과 도구. ;; Keep temperature and the species of plant the same, and calculate the mean length. ~ 똑같이 둘 것과 평균.
-M 수분(pollination)과 수정(fertilisation)을 같은 말로 쓰는 실수.
+M 씨와 열매를 같은 말로 쓰는 실수. 밑씨(ovule)가 씨가 되고, 씨방(ovary)이 열매가 돼요.
 T 꽃의 적응은 구조 하나에 수분 방법과 까닭을 붙이세요. “feathery stigma → large surface area → catches pollen from the air”처럼요.
 T 싹틀 때의 무게 변화는 dry mass와 fresh mass를 나눠 쓰세요. 물을 먹어 전체는 늘어도 마른 무게는 줄어요.
 W sepal / petal=꽃받침 / 꽃잎; ovule=밑씨; polar nuclei=극핵; endosperm=배젖; seed coat (testa)=씨껍질; seed dispersal=씨 퍼뜨리기; abscisic acid=아브시스산; cotyledon=떡잎; self-incompatibility=자가 불화합성
@@ -9544,7 +9544,7 @@ S 완전 우성이 아닐 때 :: 공동우성은 둘 다 나타나요. 혈액형
 S 비율이 9 : 3 : 3 : 1이 아닐 때 :: 두 유전자가 같은 염색체에 가까이 있으면 함께 다녀요(연관). 그래서 부모와 같은 조합이 훨씬 많아요. 교차가 일어나야 새 조합이 조금 나와요. ¶ 한 유전자가 다른 유전자를 가리기도 해요(상위). 색소를 만드는 유전자가 꺼져 있으면 무슨 색 유전자가 있든 하얗게 돼요. 9 : 3 : 4나 9 : 7이 보이면 상위를 떠올리세요.
 S 가계도 읽기 :: 네모는 남자, 동그라미는 여자, 칠한 것은 형질이 나타난 사람이에요. 부모가 둘 다 안 나타나는데 아이에게 나타나면 <b>열성</b>이에요. 부모 모두 나타나는데 아이가 안 나타나면 우성이에요. ¶ 반성 유전이면서 열성인지 보려면, 나타난 엄마의 아들이 모두 나타나는지 확인해요. 근거로 삼은 사람의 번호를 답에 쓰세요. “3과 4는 정상인데 7이 나타났으므로 열성이다”처럼요.
 E A man with blood group AB and a woman with group O have children. Give the possible blood groups. :: 혈액형 :: Parents: IᴬIᴮ × ii ~ O형은 ii 하나뿐이에요. ;; Gametes: Iᴬ or Iᴮ, and i ~ 생식세포를 꼭 써요. ;; Children: Iᴬi (group A) or Iᴮi (group B), 50% each ~ 부모와 같은 혈액형은 안 나와요.
-M 하디–바인베르크에서 열성 표현형의 비율을 q로 놓는 실수. q²이에요.
+M 3 : 1을 “네 명을 낳으면 꼭 셋과 하나”로 읽는 실수. 한 명마다의 확률이라 적게 낳으면 어긋날 수 있어요.
 T 교배 문제는 기호, 부모, 생식세포, 표, 비율 다섯 줄을 빼놓지 마세요. 답만 맞으면 반만 받아요.
 T 진화 문제에서 “적응하려고 변했다”고 쓰면 안 돼요. 이미 있던 변이가 골라진 거예요.
 W codominance=공동우성; multiple alleles=복대립 유전자; linkage=연관; epistasis=상위; pedigree=가계도; carrier=보인자; monohybrid / dihybrid cross=단성 / 양성 잡종 교배; Hardy–Weinberg principle=하디–바인베르크 원리; variation=변이
@@ -10146,7 +10146,7 @@ S tan도 피타고라스에서 나온다 :: tan θ = sin θ ÷ cos θ예요. 직
 S 항등식을 증명하는 요령 :: 방정식은 “언제 맞나”이고, 항등식은 “언제나 맞나”예요. 증명할 때는 <b>한쪽에서만 출발해</b> 다른 쪽에 도착해요. 양쪽을 한꺼번에 움직이면 이미 맞다고 놓은 것이 돼요. ¶ 복잡한 쪽에서 시작하세요. ① tan을 sin과 cos으로 ② 분모를 통분 ③ sin² + cos² = 1을 찾기. 이 셋이면 대부분 풀려요.
 E Prove that tan θ + {1//tan θ} = {1//sin θ cos θ}. :: 항등식 증명 :: LHS = {sin θ//cos θ} + {cos θ//sin θ} ~ 모두 sin과 cos으로 바꿔요. ;; = {sin²θ + cos²θ//sin θ cos θ} ~ 통분해요. ;; = {1//sin θ cos θ} = RHS ~ 위가 1이에요. 마지막에 RHS라고 꼭 써요.
 E A chord cuts off a segment in a circle of radius 10 cm. The angle at the centre is 1.2 rad. Find the area of the segment. :: 활꼴의 넓이 :: sector: ½ × 10² × 1.2 = 60 cm² ~ ½r²θ예요. ;; triangle: ½ × 10² × sin 1.2 = 46.6 cm² ~ 계산기는 라디안으로. ;; 60 − 46.6 = 13.4 cm² ~ 부채꼴에서 삼각형을 빼요.
-M cos θ로 양쪽을 나눠서 cos θ = 0인 해를 잃어버리는 실수.
+M 제곱해서 푼 다음에 처음 식에 넣어 보지 않는 실수. 제곱하면 가짜 해가 섞여요.
 T 이차식으로 바꾼 뒤 cos θ = 2 같은 불가능한 값이 나오면 “no solution, since −1 ≤ cos θ ≤ 1”이라고 쓰세요. 그 말에도 점수가 있어요.
 T 답을 π로 쓰라고 하면(exact) 소수로 바꾸지 마세요.
 W circumference=원둘레; chord=현; exact value=정확한 값; prove=증명하다; LHS / RHS=좌변 / 우변; quadrant=사분면; perimeter=둘레
@@ -10226,7 +10226,7 @@ S 접선이 가로거나 세로일 때 :: dy/dx = {위//아래} 꼴이면 위가
 S 변하는 속도 잇기 :: 풍선의 부피가 매초 50 cm³씩 늘 때 반지름은 얼마나 빨리 늘까요? 알고 있는 것은 dV/dt = 50, 구하는 것은 dr/dt예요. ¶ [[{dr//dt} = {dV//dt} × {dr//dV}]] V = {4//3}πr³이니 dV/dr = 4πr²이고, dr/dV는 그 역수예요. r = 5라면 50 ÷ (100π) = 0.159 cm/s예요. ¶ 분수처럼 dV가 지워지는지 보면 식을 바르게 세웠는지 알 수 있어요.
 E Find the points on x² + xy + y² = 12 where the tangent is horizontal. :: 가로 접선 찾기 :: 2x + y + (x + 2y){dy//dx} = 0 ~ xy는 곱의 미분이에요. ;; {dy//dx} = 0 when y = −2x ~ 위를 0으로 놓아요. ;; x² − 2x² + 4x² = 12, so x = ±2: (2, −4) and (−2, 4) ~ 원래 식에 다시 넣어요.
 E The side of a cube increases at 0.2 cm/s. Find the rate of increase of its volume when the side is 5 cm. :: 이어진 속도 :: V = x³, so {dV//dx} = 3x² = 75 ~ x = 5를 넣어요. ;; {dV//dt} = {dV//dx} × {dx//dt} ~ dx가 지워지게 이어요. ;; = 75 × 0.2 = 15 cm³/s ~ 단위까지 써요.
-M y²을 미분하고 dy/dx를 안 곱하는 실수.
+M xy를 미분하면서 곱의 미분을 안 쓰는 실수. y + x dy/dx예요.
 T 속도 문제는 “Given: …, Find: …”를 기호로 먼저 쓰세요. dV/dt = 50처럼요. 그러면 무엇을 이을지 보여요.
 T 매개변수 문제에서 x, y의 식(Cartesian)을 물으면 t를 없애요. 삼각함수라면 sin² + cos² = 1을 쓰면 돼요.
 W tangent / normal=접선 / 법선; horizontal tangent=가로 접선; eliminate the parameter=매개변수를 없애다; chain rule=연쇄법칙; rate of increase=늘어나는 속도; Cartesian equation=x, y의 식; reciprocal=역수
@@ -10354,7 +10354,7 @@ S 점근선이 있는 그래프 :: y = {x//x − 2}는 x = 2에서 분모가 0�
 S 변곡점의 조건 :: f″ = 0이라고 모두 변곡점은 아니에요. y = x⁴은 x = 0에서 f″ = 0이지만 그릇 모양 그대로예요. <b>양옆에서 f″의 부호가 바뀌어야</b> 해요. ¶ 변곡점에서 기울기가 0일 필요도 없어요. y = x³ + x는 원점에서 휘는 방향이 바뀌지만 계속 올라가고 있어요. ¶ 경제에서는 한계비용이 줄다가 늘기 시작하는 곳이 총비용 곡선의 변곡점이에요.
 E Find the range of x for which y = x³ − 3x² − 9x is decreasing. :: 내리막 구간 :: {dy//dx} = 3x² − 6x − 9 ~ 기울기를 구해요. ;; 3(x − 3)(x + 1) &lt; 0 ~ 내리막은 음수예요. ;; −1 &lt; x &lt; 3 ~ 그릇 모양의 아래쪽이라 사이예요.
 E Sketch y = {x + 1//x − 3}, showing asymptotes and intercepts. :: 분수함수 그리기 :: vertical asymptote x = 3; horizontal asymptote y = 1 ~ 분모 0, 그리고 x가 아주 클 때예요. ;; intercepts: (−1, 0) and (0, −{1//3}) ~ y = 0, x = 0을 넣어요. ;; near x = 3: +∞ on the right, −∞ on the left ~ 3.1과 2.9를 넣어 봐요.
-M f″ = 0이면 무조건 변곡점이라고 쓰는 실수.
+M 점근선을 그리지 않고 곡선만 그리는 실수. 점근선을 점선으로 먼저 긋고 식을 적어요.
 T 정류점의 종류를 정할 때 쓴 방법(f″의 값이나 양옆의 부호)을 숫자로 남기세요. 결론만 쓰면 점수가 없어요.
 T 스케치에는 자를 쓰지 않아도 되지만 좌표, 점근선의 식, 끝의 방향은 반드시 써야 해요.
 W point of inflexion=변곡점 (영국식 철자); concave up / concave down=아래로 볼록 / 위로 볼록; vertical asymptote=세로 점근선; horizontal asymptote=가로 점근선; sign change=부호 변화; gradient function=도함수; local maximum=극대
@@ -10370,7 +10370,7 @@ S 부딪힐 때의 빠르기와 방향 :: 바닥에 닿는 속도는 가로와 �
 S 날아간 길의 식 :: x = ut cos θ에서 t = {x//u cos θ}를 꺼내 세로 식에 넣으면 [[y = x tan θ − {gx²//2u² cos²θ}]] x의 이차식이라 포물선이에요. ¶ 이 식 하나로 “10 m 앞의 3 m 벽을 넘을까?”를 바로 알 수 있어요. x = 10을 넣은 y가 3보다 큰지 보면 돼요. ¶ 실제로는 공기 저항 때문에 더 낮고 더 가깝게 떨어져요. 모델의 한계를 물으면 공기 저항, 공의 회전, 바람 가운데 둘을 쓰세요.
 E A ball is kicked at 18 m/s at 35° towards a wall 20 m away and 3 m high. Does it clear the wall? (g = 9.8) :: 벽을 넘을까 :: t = 20 ÷ (18 cos 35°) = 1.356 s ~ 가로 거리를 아니까 가로부터예요. ;; y = 18 sin 35° × 1.356 − 4.9 × 1.356² = 4.99 m ~ 그때의 높이예요. ;; 4.99 &gt; 3, so it clears the wall ~ 비교하는 문장까지 써요.
 E A stone is thrown horizontally at 15 m/s from a height of 20 m. Find its speed on hitting the ground. (g = 9.8) :: 바닥에 닿는 빠르기 :: vertical: v² = 0 + 2 × 9.8 × 20 = 392 ~ 세로는 정지에서 떨어지는 것과 같아요. ;; horizontal: 15 m/s (unchanged) ~ 가로는 그대로예요. ;; speed = √(392 + 225) = 24.8 m/s ~ 두 성분을 합쳐요.
-M 가장 높은 곳에서 속도가 0이라고 쓰는 실수. 세로만 0이고 가로 속도는 남아 있어요.
+M 던진 높이와 떨어진 높이가 다른데 시간을 두 배로 셈하는 실수. 높이가 같을 때만 오르내리는 시간이 같아요.
 T 문제를 읽자마자 가로와 세로 두 칸의 표를 그리세요. 표만 맞아도 방법 점수가 시작돼요.
 T 가정을 물으면 “The ball is modelled as a particle with no air resistance.”처럼 두 가지를 한 문장에 쓰세요.
 W angle of projection=던진 각; air resistance=공기 저항; symmetrical path=대칭인 길; clear the wall=벽을 넘다; impact speed=부딪히는 속력; launch=쏘아 올리다; vertical motion=수직 방향 운동
@@ -10422,7 +10422,7 @@ S 두 조건을 함께 만족하는 점 :: |z − 2| ≤ 2이면서 0 ≤ arg z 
 S 거리의 최대와 최소를 식 없이 :: 원 |z − 3 − 4i| = 2에서 |z|의 최댓값은 5 + 2 = 7, 최솟값은 5 − 2 = 3이에요. ¶ arg z의 최댓값은 원점에서 원에 <b>접선</b>을 그었을 때예요. 접선은 반지름과 수직이라 sin(각) = 2/5이고, 중심의 방향 tan⁻¹(4/3)에 더하거나 빼요. ¶ 계산을 시작하기 전에 그림에 거리를 적으면 절반은 끝나요.
 E Show that |z − 6| = 2|z| represents a circle and find its centre and radius. :: 배수가 붙은 자취 :: (x − 6)² + y² = 4(x² + y²) ~ 2도 제곱해요. ;; 3x² + 3y² + 12x − 36 = 0, x² + y² + 4x − 12 = 0 ~ 정리하고 3으로 나눠요. ;; (x + 2)² + y² = 16: centre −2, radius 4 ~ 완전제곱이에요.
 E Find the greatest value of arg z for points on |z − 5i| = 3. :: 접선으로 최대 편각 :: the centre is 5i, distance 5, on the imaginary axis (argument {π//2}) ~ 그림을 그려요. ;; sin α = {3//5}, α = 0.644 ~ 접선과 반지름이 수직이에요. ;; {π//2} + 0.644 = 2.21 rad ~ 왼쪽으로 더 돌아간 쪽이 최대예요.
-M |z + 2 − i|의 중심을 2 − i로 읽는 실수. −2 + i예요.
+M |z − a| = |z − b|를 원이라고 쓰는 실수. 두 점에서 거리가 같은 곳이라 수직이등분선이에요.
 T 자취 그림에는 중심, 반지름, 축과 만나는 점을 숫자로 적으세요. 모양만 그리면 점수가 모자라요.
 T arg(z − a) = θ는 a에서 시작하는 반직선이고 a는 빈 동그라미예요. 이 동그라미에 점수가 있어요.
 W initial point=시작점; open circle=빈 동그라미; satisfy both conditions=두 조건을 모두 만족하다; tangent from the origin=원점에서 그은 접선; Apollonius circle=아폴로니우스의 원; boundary=경계; minimum distance=가장 짧은 거리
@@ -10450,7 +10450,7 @@ Q The inverse of the matrix <span class="mtx"><i>1</i><i>0</i><i>0</i><i>5</i></
 `);
 DM('x4', `
 S 회전행렬을 직접 만들기 :: (1, 0)을 θ만큼 돌리면 (cos θ, sin θ), (0, 1)을 돌리면 (−sin θ, cos θ)예요. 이것을 열로 쓰면 <span class="mtx"><i>cos θ</i><i>−sin θ</i><i>sin θ</i><i>cos θ</i></span>예요. ¶ 두 번 돌리는 것은 행렬을 두 번 곱하는 것이고, 결과는 2θ의 회전이에요. 곱해 보면 cos 2θ = cos²θ − sin²θ가 나와요. <b>배각공식이 회전에서 공짜로</b> 나오는 거예요.
-S 어떤 변환인지 거꾸로 읽기 :: <span class="mtx"><i>0</i><i>−1</i><i>−1</i><i>0</i></span>이면 (1, 0) → (0, −1), (0, 1) → (−1, 0)이에요. 그려 보면 y = −x에 비춘 거예요. ¶ 행렬식으로 먼저 거를 수 있어요. 1이면 회전, −1이면 반사, 다른 수면 늘이거나 줄인 것이 섞였어요. 0이면 납작해진 거예요. ¶ 회전이면 방향과 각과 중심(원점), 반사면 거울선의 식을 써야 완전한 답이에요.
+S 어떤 변환인지 거꾸로 읽기 :: <span class="mtx"><i>0</i><i>−1</i><i>−1</i><i>0</i></span>이면 (1, 0) → (0, −1), (0, 1) → (−1, 0)이에요. 그려 보면 y = −x에 비춘 거예요. ¶ 행렬식으로 먼저 거를 수 있어요. 1이면 넓이와 방향이 그대로(회전이나 밀기), −1이면 뒤집힌 것(반사 등), 다른 수면 늘이거나 줄인 것이 섞였어요. 0이면 납작해진 거예요. ¶ 회전이면 방향과 각과 중심(원점), 반사면 거울선의 식을 써야 완전한 답이에요.
 S 변하지 않는 직선 찾기 :: y = mx 위의 점 (x, mx)를 옮겨 봐요. M = <span class="mtx"><i>4</i><i>1</i><i>2</i><i>3</i></span>이면 (4x + mx, 2x + 3mx)예요. ¶ 이 점도 같은 직선 위에 있으려면 2 + 3m = m(4 + m), 곧 m² + m − 2 = 0. m = 1 또는 −2예요. ¶ 점들은 직선 위에서 미끄러져요. 하나도 안 움직이는 <b>불변점의 직선</b>과는 달라요. 그건 Mx = x를 풀어야 해요.
 E Find the single transformation represented by the matrix <span class="mtx"><i>0.6</i><i>−0.8</i><i>0.8</i><i>0.6</i></span>. :: 이름 붙이기 :: det = 0.36 + 0.64 = 1 ~ 회전이라는 신호예요. ;; cos θ = 0.6, sin θ = 0.8, θ = 53.1° ~ 회전행렬과 비교해요. ;; rotation of 53.1° anticlockwise about the origin ~ 각, 방향, 중심을 모두 써요.
 E T is a reflection in the x-axis followed by a rotation of 90° anticlockwise. Find its matrix. :: 이어진 변환 :: reflection: <span class="mtx"><i>1</i><i>0</i><i>0</i><i>−1</i></span>; rotation: <span class="mtx"><i>0</i><i>−1</i><i>1</i><i>0</i></span> ~ 하나씩 만들어요. ;; rotation × reflection ~ 나중에 하는 것을 왼쪽에. ;; <span class="mtx"><i>0</i><i>1</i><i>1</i><i>0</i></span>: a reflection in y = x ~ 둘을 이으면 하나의 반사가 돼요.
@@ -10534,7 +10534,7 @@ S 꽃잎과 고리 그리기 :: r = a cos 2θ는 cos 2θ가 0이 되는 θ = π/
 S 가장 높은 점과 옆으로 가장 먼 점 :: 가로 접선은 y = r sin θ가 최대일 때라 {dy//dθ} = 0, 세로 접선은 x = r cos θ를 써서 {dx//dθ} = 0이에요. ¶ r = 1 + cos θ면 y = sin θ + ½ sin 2θ, 미분하면 cos θ + cos 2θ = 0. 2c² + c − 1 = 0이라 cos θ = ½, θ = π/3이에요. ¶ dr/dθ = 0은 “원점에서 가장 먼 점”이지 가로 접선이 아니에요. 이 둘을 헷갈리지 마세요.
 E Find the area of one loop of r = 2 cos 2θ. :: 꽃잎 하나의 넓이 :: loop from −{π//4} to {π//4} ~ r = 0이 되는 이웃한 두 각이에요. ;; ½∫4 cos²2θ dθ = ∫(1 + cos 4θ) dθ ~ cos² = ½(1 + cos 4θ)예요. ;; [θ + ¼ sin 4θ] = {π//2} ~ 두 끝을 넣어 빼요.
 E Find the area inside r = 3 cos θ and outside r = 1 + cos θ. :: 두 곡선 사이 :: 3 cos θ = 1 + cos θ, cos θ = ½, θ = ±{π//3} ~ 만나는 각부터. ;; ½ × 2∫₀^(π/3) [9cos²θ − (1 + cos θ)²] dθ ~ 바깥 제곱에서 안쪽 제곱을 빼요. ;; = ∫₀^(π/3) (3 + 4 cos 2θ − 2 cos θ) dθ = π ~ 8cos²θ = 4 + 4 cos 2θ예요.
-M 넓이에서 ½이나 r의 제곱을 빠뜨리는 실수.
+M 구간을 그림 없이 정하는 실수. r = 0이 되는 각을 먼저 찾아 잎 하나의 구간을 정해요.
 T 적분하기 전에 곡선을 그리고 쓰는 부분을 칠하세요. 구간을 틀리면 뒤의 점수가 모두 날아가요.
 T 대칭을 쓸 때는 “by symmetry, area = 2 × …”라고 한마디 쓰세요.
 W radius vector=동경 (원점까지의 길이); loop / petal=고리 / 꽃잎; symmetry about the initial line=시작선에 대한 대칭; limaçon=리마송; tangent parallel to the initial line=시작선과 나란한 접선; enclosed area=둘러싸인 넓이; sketch the curve=곡선을 그리다
@@ -10630,7 +10630,7 @@ S cos의 거듭제곱을 배각으로 :: z = cos θ + i sin θ면 z + {1//z} = 2
 S 단위근의 성질 :: ω = e^(2πi/3)이면 ω³ = 1이고 1 + ω + ω² = 0이에요. 원 위에 고르게 놓인 화살표를 더하면 제자리로 돌아오니까요. ¶ 그래서 (1 + ω)³ = (−ω²)³ = −ω⁶ = −1처럼 긴 계산이 한 줄로 끝나요. ¶ <b>높은 거듭제곱은 3으로 나눈 나머지</b>만 보면 돼요. ω¹⁰⁰ = ω예요.
 E Use de Moivre’s theorem to express cos 3θ in terms of cos θ. :: 이항전개와 비교 :: (c + is)³ = c³ + 3ic²s − 3cs² − is³ ~ 전개해요. ;; real part: cos 3θ = c³ − 3cs² ~ 실수부만 비교해요. ;; = c³ − 3c(1 − c²) = 4cos³θ − 3cos θ ~ sin²을 바꿔요.
 E Find (√3 + i)⁶. :: 높은 거듭제곱 :: modulus 2, argument {π//6} ~ 그림을 그려요. ;; 2⁶ = 64, 6 × {π//6} = π ~ 크기는 거듭제곱, 각은 곱하기. ;; 64(cos π + i sin π) = −64 ~ 각이 π예요.
-M n제곱근을 구하면서 2πk를 나누기 <b>뒤에</b> 더하는 실수. 먼저 더하고 나눠야 해요.
+M n제곱근을 하나만 쓰는 실수. 모두 n개이고 2π/n씩 떨어져 있어요.
 T 답을 어떤 꼴로 쓰라는지 보세요. re^(iθ)인지, a + bi인지, 각의 범위가 정해져 있는지요.
 T 근을 아르강 그림에 그리라면 원의 반지름과 첫 근의 각을 꼭 적으세요.
 W nth root=n제곱근; complex exponential=복소지수; multiple angle=배수의 각; equally spaced=고르게 떨어진; vertices=꼭짓점들; cube root of unity=1의 세제곱근; geometric interpretation=기하학적 뜻
@@ -12332,7 +12332,7 @@ E A curve is x = t² + 1, y = 2t − 1. Find the equation of the tangent at t = 
 E A 5 m ladder leans on a wall. Its foot slides away at 0.4 m/s. How fast is the top falling when the foot is 3 m from the wall? :: 미끄러지는 사다리 :: x² + y² = 25, so 2x{dx//dt} + 2y{dy//dt} = 0 ~ t로 미분해요. ;; x = 3, y = 4: 3(0.4) + 4{dy//dt} = 0 ~ 그 순간의 값을 넣어요. ;; {dy//dt} = −0.3, so it falls at 0.3 m/s ~ 음수는 내려간다는 뜻이에요.
 `);
 DM('t9', `
-E Find the volume when the region between y = x and y = x² is rotated about the x-axis. :: 가운데가 빈 회전체 :: they meet at x = 0 and 1 ~ 구간이에요. ;; π∫₀¹ (x² − x⁴) dx ~ 각각 제곱한 다음 빼요. ;; = π({1//3} − {1//5}) = {2π//15} ~ (x − x²)²이 아니에요.
+E The region between y = 2x and y = x² is rotated about the y-axis. Find the volume. :: y축 둘레의 빈 회전체 :: they meet at (0, 0) and (2, 4) ~ y는 0부터 4까지예요. ;; π∫₀⁴ (y − {y²//4}) dy ~ x² = y와 x² = {y²//4}를 빼요. 이 구간에서는 y = x²이 바깥쪽이에요. ;; = π[{y²//2} − {y³//12}]₀⁴ = π(8 − {16//3}) = {8π//3} ~ y로 적분하니 끝 값도 y예요.
 E A vase is modelled by rotating y = 2 + sin x, 0 ≤ x ≤ 2π, about the x-axis. Find its volume. :: 삼각함수의 제곱 :: V = π∫(4 + 4 sin x + sin²x) dx ~ 먼저 펼쳐요. ;; sin²x = ½(1 − cos 2x); the sine and cosine terms give 0 over a full period ~ 한 바퀴면 지워져요. ;; V = π(8π + π) = 9π² = 88.8 ~ 4와 ½만 남아요.
 `);
 DM('t10', `
@@ -15220,7 +15220,7 @@ c6 | A thermometer reads to ±0.5 °C. A temperature rise is found from two read
 c6 | Titres are 24.90, 23.45, 23.50 and 23.40 cm³. Which mean should be used? | 23.45 cm³ ; 23.81 cm³ ; 24.18 cm³ ; 23.40 cm³ | 써야 하는 평균은? | 24.90은 어림 적정이라 빼요. 나머지 셋은 0.10 안에 모여요.
 c6 | Results from one student are very close together but far from the accepted value. What is the best description? | Precise but not accurate, so a systematic error is likely ; Accurate but not precise, so a random error is likely ; Neither precise nor accurate, so the method is random ; Both precise and accurate, so no change is needed | 값끼리는 가깝지만 참값에서 멀어요. | 정밀하지만 정확하지 않아요. 되풀이해도 안 고쳐져요.
 c7 | ΔHf: CO₂ −394, H₂O −286, C₃H₈ −104 (kJ mol⁻¹). What is ΔH for the combustion of one mole of propane? C₃H₈ + 5O₂ → 3CO₂ + 4H₂O | −2222 kJ mol⁻¹ ; −2430 kJ mol⁻¹ ; −576 kJ mol⁻¹ ; +2222 kJ mol⁻¹ | 프로페인의 연소 엔탈피는? | 3(−394) + 4(−286) − (−104) = −2222예요.
-c7 | A combustion experiment gives −890 kJ mol⁻¹, but the data book value is −1367. Which reason does NOT explain the difference? | The student calculated the moles using all the fuel in the burner ; Heat was lost to the air and to the beaker ; The fuel burned incompletely and formed soot ; Some of the fuel evaporated after the final weighing | 차이를 설명하지 못하는 것은? | 마지막 무게를 잰 뒤에 날아간 연료는 결과를 바꾸지 않아요.
+c7 | A combustion experiment gives −890 kJ mol⁻¹, but the data book value is −1367. Which reason does NOT explain the difference? | Some of the fuel evaporated after the final weighing ; Heat was lost to the air and to the beaker ; The fuel burned incompletely and formed soot ; The student calculated the moles using all the fuel in the burner | 차이를 설명하지 못하는 것은? | 마지막 무게를 잰 뒤에 날아간 연료는 결과를 바꾸지 않아요.
 c7 | Using mean bond enthalpies, ΔH for H₂ + Cl₂ → 2HCl is worked out with H–H 436, Cl–Cl 242 and H–Cl 431 kJ mol⁻¹. What is it? | −184 kJ mol⁻¹ ; +184 kJ mol⁻¹ ; +247 kJ mol⁻¹ ; −1540 kJ mol⁻¹ | ΔH는? | 끊기 678 − 만들기 862 = −184예요.
 c8 | Doubling [A] doubles the rate. Doubling both [A] and [B] makes the rate eight times larger. What is the rate equation? | rate = k[A][B]² ; rate = k[A]²[B] ; rate = k[A][B]³ ; rate = k[A]²[B]² | 속도식은? | A가 2배, 남은 4배가 B라서 B는 2차예요.
 c8 | A small rise in temperature greatly increases the rate. What is the main reason? | Many more molecules have at least the activation energy ; Molecules collide much more often than before ; The activation energy becomes much lower ; The molecules have more mass at higher temperature | 온도가 조금 올라도 크게 빨라지는 까닭은? | 충돌 횟수는 조금만 늘어요. 활성화 에너지를 넘는 비율이 크게 늘어요.
@@ -15233,7 +15233,7 @@ c10 | Solution X has a pH of 3 and solution Y has a pH of 5. Which statement mus
 c10 | A weak acid (pKa 4.8) is titrated with a strong base. Which indicator is suitable? | Phenolphthalein (8.3–10.0) ; Methyl orange (3.1–4.4) ; Bromophenol blue (3.0–4.6) ; Any indicator, because pH 7 is reached | 알맞은 지시약은? | 당량점이 염기성 쪽이라 8~10에서 바뀌는 것이 맞아요.
 c16 | E°: Ag⁺/Ag +0.80 V, Fe³⁺/Fe²⁺ +0.77 V, Zn²⁺/Zn −0.76 V. Which reaction is feasible? | Zn reduces Fe³⁺ to Fe²⁺ ; Fe²⁺ reduces Zn²⁺ to Zn ; Ag reduces Zn²⁺ to Zn ; Ag reduces Fe³⁺ to Fe²⁺ | 일어날 수 있는 반응은? | +0.77 − (−0.76)은 양수예요. Ag와 Fe³⁺는 −0.03이라 안 돼요.
 c16 | A current of 2.0 A flows for 965 s through molten CaCl₂. What mass of calcium forms? (Ca = 40, F = 96 500 C mol⁻¹) | 0.40 g ; 0.80 g ; 0.20 g ; 1.6 g | 칼슘의 질량은? | 1,930 C = 0.020 mol e⁻. Ca²⁺은 둘이 필요해 0.010 mol, 0.40 g이에요.
-c16 | In an operating Zn/Cu cell, the zinc electrode becomes lighter. Which statement is correct? | Zinc is oxidised at the anode, which is the negative electrode ; Zinc is reduced at the cathode, which is the negative electrode ; Zinc is oxidised at the cathode, which is the positive electrode ; Electrons flow through the salt bridge to the copper | 아연이 가벼워질 때 맞는 말은? | 전지에서는 산화가 일어나는 양극(anode)이 −극이에요.
+c16 | In an operating Zn/Cu cell, the zinc electrode becomes lighter. Which statement is correct? | Zinc is oxidised at the anode, which is the negative electrode ; Zinc is reduced at the cathode, which is the negative electrode ; Zinc is oxidised at the cathode, which is the positive electrode ; Electrons flow through the salt bridge to the copper | 아연이 가벼워질 때 맞는 말은? | 전지에서는 산화가 일어나는 전극(anode)이 −극이에요.
 c11 | How many structural isomers have the formula C₅H₁₂? | 3 ; 2 ; 5 ; 4 | C₅H₁₂의 구조 이성질체 수는? | 펜테인, 2-메틸뷰테인, 2,2-다이메틸프로페인이에요.
 c11 | Propene reacts with HBr. Why is 2-bromopropane the main product? | The secondary carbocation is more stable than the primary one ; The primary carbocation is more stable than the secondary one ; Bromine always attacks the carbon with the most hydrogens ; The product with the lower mass forms first | 2-브로모프로페인이 많이 생기는 까닭은? | 알킬기가 전자를 밀어 2차가 더 안정해요.
 c11 | In the reaction of methane with chlorine, which step is a propagation step? | •CH₃ + Cl₂ → CH₃Cl + Cl• ; Cl₂ → 2Cl• ; •CH₃ + Cl• → CH₃Cl ; •CH₃ + •CH₃ → C₂H₆ | 전파 단계는? | 라디칼 하나가 들어가고 하나가 나와요.
@@ -15737,7 +15737,7 @@ add(`
 수직인 직선 :: m₁m₂ = −1 :: 접선과 반지름, 수직이등분선
 원의 식 :: (x − a)² + (y − b)² = r² :: 중심 (a, b), 반지름 r
 #m5
-합성함수 :: fg(x) = f(g(x)) :: x에 가까운 g부터
+합성함수 :: fg(x) = f(g(x)) :: x에 가까운 g부터. 한국 교과서의 (f∘g)(x)와 같고, f(x) × g(x)가 아니에요
 역함수 :: f⁻¹(f(x)) = x :: x와 y를 바꾸고 y를 혼자 남김
 지수 성장과 감소 :: y = A(1 ± r)^(t) :: 해마다 같은 비율로 변할 때
 #m15
@@ -18855,7 +18855,7 @@ B arsinh x = ln(x + √(x² + 1)), arcosh x = ln(x + √(x² − 1))이에요.
 B artanh x = {1//2} ln {1 + x//1 − x}이고 |x| < 1에서만 있어요.
 B {1//√(x² + a²)}은 arsinh {x//a}, {1//√(x² − a²)}은 arcosh {x//a}로 적분돼요.
 E The inverse hyperbolic functions can be written as natural logarithms.
-S 역함수를 ln으로 유도하기 :: y = arsinh x면 x = sinh y = {e^(y) − e^(−y)//2}예요. 2x를 곱하고 e^(y)를 곱하면 <b>e^(2y) − 2x e^(y) − 1 = 0</b>, e^(y)의 이차방정식이에요. ¶ e^(y) = x ± √(x² + 1)인데 e^(y)는 양수라 <b>+만</b> 골라요. ln을 씌우면 끝이에요. ¶ “왜 −를 버렸는지” 까닭을 쓰는 데 점수가 있어요. √(x² + 1)이 x보다 커서 −를 고르면 음수가 돼요.
+S 역함수를 ln으로 유도하기 :: y = arsinh x면 x = sinh y = {e^(y) − e^(−y)//2}예요. 2를 곱하고 e^(y)를 곱하면 <b>e^(2y) − 2x e^(y) − 1 = 0</b>, e^(y)의 이차방정식이에요. ¶ e^(y) = x ± √(x² + 1)인데 e^(y)는 양수라 <b>+만</b> 골라요. ln을 씌우면 끝이에요. ¶ “왜 −를 버렸는지” 까닭을 쓰는 데 점수가 있어요. √(x² + 1)이 x보다 커서 −를 고르면 음수가 돼요.
 S 삼각함수와 부호가 다른 곳 :: cos을 미분하면 −sin이지만 <b>cosh을 미분하면 +sinh</b>이에요. tanh은 sech²이에요. ¶ arcsin의 미분은 {1//√(1 − x²)}, arsinh의 미분은 {1//√(1 + x²)}이에요. 루트 안의 부호를 보고 어느 쪽인지 정하세요. ¶ arcosh의 주값은 0 이상이에요. cosh x = 3의 답은 <b>±arcosh 3</b> 두 개지만, arcosh 3이라는 수는 하나예요.
 X Find ∫₀³ {1//√(x² + 16)} dx in exact logarithmic form. :: 표준꼴 적분 :: = [arsinh {x//4}]₀³ ~ a = 4예요. ;; = arsinh {3//4} ~ arsinh 0 = 0이에요. ;; = ln({3//4} + √({9//16} + 1)) ~ ;; = ln({3//4} + {5//4}) = ln 2 ~ 루트가 깨끗해져요.
 Q The derivative of tanh x is… | tanh x의 미분은? | sech² x ; −sech² x ; coth x ; sinh x | 부호가 +예요.
@@ -19872,7 +19872,7 @@ function ask() { const L = PT.slice(0, pt.n); let e; do e = L[Math.floor(Math.ra
 function quiz() {
   if (!pt.q) ask(); const { e, k, o, d } = pt.q;
   return `<div class="row" role="group" aria-label="범위">${[[20, '1–20번'], [36, '1–36번']].map(([n, t]) => `<button class="chip" data-pn="${n}" aria-pressed="${pt.n === n}">${t}</button>`).join('')}<span class="sm mu">${pt.all ? `${pt.all}문제 중 ${pt.ok}개 맞힘` : '기호와 이름을 번갈아 물어요'}</span></div>
-  <p class="pqz">${k ? `<b lang="en">${e.s}</b> 은(는) 무슨 원소일까요?` : `<b>${e.ko}</b> <span lang="en">${e.en}</span>의 기호는?`}</p><div class="opt">${o.map((x, i) => `<button data-po="${i}"${d ? ' disabled' : ''} class="${d ? x === e ? 'r' : d === i + 1 ? 'x' : '' : ''}">${k ? `${x.ko} <span class="sm" lang="en">${x.en}</span>` : `<span lang="en">${x.s}</span>`}</button>`).join('')}</div>
+  <p class="pqz">${k ? `<b lang="en">${e.s}</b>, 무슨 원소일까요?` : `<b>${e.ko}</b> <span lang="en">${e.en}</span>의 기호는?`}</p><div class="opt">${o.map((x, i) => `<button data-po="${i}"${d ? ' disabled' : ''} class="${d ? x === e ? 'r' : d === i + 1 ? 'x' : '' : ''}">${k ? `${x.ko} <span class="sm" lang="en">${x.en}</span>` : `<span lang="en">${x.s}</span>`}</button>`).join('')}</div>
   <div aria-live="polite">${d ? `<div class="ans ${o[d - 1] === e ? 'r' : 'x'}"><p><b>${o[d - 1] === e ? '맞았어요.' : '틀렸어요.'}</b> ${e.z}번 ${e.s}, ${e.ko} (${e.en})${NT[e.s] ? '<br>' + NT[e.s] : ''}</p></div>` : ''}</div>${d ? '<div><button class="b p" data-pnx>다음 문제</button></div>' : ''}`;
 }
 function body() {
@@ -22428,6 +22428,31 @@ if (typeof HV !== 'undefined' && typeof HQ !== 'undefined' && typeof hqAt === 'f
    - Chemistry (chem): mxv_c1 (유기합성·분광학 구조추론), mxv_c2 (실험 오차·적정/엔탈피 보정)
    - Biology (bio): mxv_bi1 (실험설계·오차막대 통계해석), mxv_bi2 (유전·항상성 통합 사례추론)
    mxv 접두사를 사용해 mxMake()의 신유형 우선 출제 엔진에 자동 연동된다. */
+// IEN_SAFE55_V1: $…$ 안의 수식 코드를 화면에 쓰는 모양(분수, 위첨자, 기호)으로 바꾼다. mockextra.js와 handextra.js가 함께 쓴다
+var TX55 = (() => {
+  const W = { times: ' × ', cdot: ' · ', pm: ' ± ', le: ' ≤ ', ge: ' ≥ ', ne: ' ≠ ', approx: ' ≈ ', equiv: ' ≡ ', sim: ' ~ ', to: ' → ', rightarrow: ' → ', Rightarrow: ' ⇒ ', rightleftharpoons: ' ⇌ ', infty: '∞', theta: 'θ', pi: 'π', chi: 'χ', Phi: 'Φ', Psi: 'Ψ', Delta: 'Δ', circ: '°', ominus: '⦵', int: '∫', sum: 'Σ', ln: 'ln ', sin: 'sin ', cos: 'cos ', tan: 'tan ', arctan: 'arctan ', arg: 'arg ', det: 'det ', max: 'max', min: 'min', left: '', right: '', quad: ' ', ',': ' ', '%': '%', ' ': ' ', ';': ' ', '{': '{', '}': '}', '$': '$' };
+  const conv = s => { let i = 0;
+    const grp = () => { while (s[i] === ' ') i++; if (s[i] === '{') { i++; const r = run('}'); i++; return r; } if (s[i] === '\\') return cmd(); return lt(s[i++] || ''); };
+    const raw = () => { const a = s.indexOf('{', i), b = s.indexOf('}', a); i = b + 1; return s.slice(a + 1, b); };
+    const lt = c => c === '-' ? '−' : c === '<' ? ' &lt; ' : c === '>' ? ' &gt; ' : c === '=' ? ' = ' : c === '&' ? ', ' : c;
+    const cmd = () => { i++; if (s.startsWith('left.', i)) { i += 5; return ''; } const m = /^[a-zA-Z]+|^[\s\S]/.exec(s.slice(i))[0]; i += m.length;
+      if (m === 'frac') { const a = grp(), b = grp(); return `<span class="fr"><i>${a}</i><i>${b}</i></span>`; }
+      if (m === 'sqrt') { const a = grp(); return [...a].length > 1 ? `√(${a})` : '√' + a; }
+      if (m === 'text') return raw(); if (m === 'mathbf') return `<b>${grp()}</b>`; if (m === 'mathbb') { grp(); return 'ℝ'; }
+      if (m === 'begin') { raw(); const e = s.indexOf('\\end', i), R = s.slice(i, e).split('\\\\').map(r => r.split('&').map(x => conv(x.trim()))); i = e; raw(); return R[0].length === 1 ? `(${R.map(r => r[0]).join(', ')})` : `<span class="mxr">${R.map(r => `<span>${r.map(x => `<i>${x}</i>`).join('')}</span>`).join('')}</span>`; }
+      return m in W ? W[m] : m; };
+    const run = end => { let o = ''; while (i < s.length && s[i] !== end) { const c = s[i];
+      if (c === '^' || c === '_') { i++; const g = grp(); o = c === '^' && (g === '°' || g === '⦵') ? o.trimEnd() + (g === '°' ? g : '<sup>⦵</sup>') : c === '^' && /^[′']+$/.test(g) ? o + g : o.trimEnd() + (c === '^' ? `<sup>${g}</sup>` : `<sub>${g}</sub>`) + (/(ln|sin|cos|tan|arg|det|Σ|<\/sub>|<\/sup>) ?$/.test(o) && c === '^' ? ' ' : ''); }
+      else if (c === '\\') o += cmd(); else if (c === '{') o += grp(); else if (c === "'") { i++; o += '′'; } else { i++; o += lt(c); } } return o; };
+    return run('').replace(/(ln|sin|cos|tan|arg|det) (?=[(|])/g, '$1').replace(/(^|[=(,|]|≤|≥|≈|⇒|→|&lt;|&gt;)\s*−\s+/g, '$1 −').replace(/ {2,}/g, ' ').replace(/\( /g, '(').replace(/ \)/g, ')').trim(); };
+  const mat = s => s.replace(/\[\[([^\[\]]+)\], \[([^\[\]]+)\]\]/g, (m, a, b) => `<span class="mxr">${[a, b].map(x => `<span>${x.split(', ').map(y => `<i>${y}</i>`).join('')}</span>`).join('')}</span>`), pw = s => s.includes('<svg') ? s : mat(s).replace(/\^\(([^()]*)\)|\^(\d+)/g, (m, a, b) => `<sup>${a ?? b}</sup>`).replace(/(\d(?:\.\d+)?)e([+-])(\d+)(?!\w)/g, (m, a, g, n) => `${a} × 10<sup>${g === '-' ? '−' : ''}${n}</sup>`).replace(/(^|[\s(=,/])-(?=\d)/g, '$1−');
+  const t = s => typeof s !== 'string' ? s : !s.includes('$') ? pw(s) : s.replace(/\$((?:\\\$|[^$])+)\$/g, (m, x) => /[\\^_=<>{}|]|^-?[\w(][\w()' ,.*/+-]{0,14}$/.test(x) ? conv(x) : m);
+  const deep = o => typeof o === 'string' ? t(o) : Array.isArray(o) ? o.map(deep) : o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, deep(v)])) : o;
+  // 문제마다 맞는 단원(파트 순서대로). 처음에는 다른 단원에 붙어 있어서 안 배운 내용이 나오거나 1학기 시험에 2학기 내용이 섞였다
+  const U = Object.fromEntries(`mxv_m1 m3 m3 m3;mxv_m2 n9 n8 n8;mxv_m3 m19;mxv_m4 t1;mxv_m5 n7;mxv_t1 t6;mxv_t2 t10;mxv_t3 t5;mxv_t4 t11;mxv_t5 n4;mxv_f1 x3 x4 x4;mxv_f2 x13;mxv_f3 x7;mxv_f4 x26;mxv_f5 x22;mxv_e1 e13 e13 e22;mxv_e2 e4 e5 e20;mxv_e3 e3;mxv_e4 e26;mxv_e5 e8;mxv_b1 b22 b6 b6;mxv_b2 b8;mxv_b3 b5;mxv_b4 b8;mxv_b5 b4;mxv_c1 c18 c12 c18;mxv_c2 c7 c6 c7;mxv_c3 c25;mxv_c4 c24 c9;mxv_c5 c16;mxv_bi1 bi21 bi21 bi2;mxv_bi2 bi25;mxv_bi3 bi2;mxv_bi4 bi26;mxv_bi5 bi22 bi9;pad_m1 t7;pad_m2 m10;pad_m3 m11;pad_m4 t2;pad_m5 m16;pad_t1 t11;pad_t2 t13;pad_t3 t10;pad_t4 x3;pad_t5 t7;pad_f1 x1;pad_f2 x18;pad_f3 x22;pad_f4 x24;pad_f5 x3;pad_e1 e3;pad_e2 e5;pad_e3 e22 e13 e25;pad_e4 e10;pad_e5 e14;pad_b1 b5;pad_b2 b8;pad_b3 b4 b28 b4;pad_b4 b4;pad_b5 b29 b7;pad_c1 c4;pad_c2 c24 c9 c9;pad_c3 c23;pad_c4 c14;pad_c5 c8;pad_bi1 bi13 bi26 bi26;pad_bi2 bi4;pad_bi3 bi22 bi22 bi23;pad_bi4 bi26;pad_bi5 bi10 bi24`.split(';').map(x => { const [k, ...u] = x.split(' '); return [k, u]; }));
+  const fix = (k, h) => { const u = U[k]; if (u) { h.p.forEach((x, i) => { x.u = u[i] || u[u.length - 1]; }); h.s = { m: 'math', n: 'math', t: 'tech', x: 'fm', e: 'econ', c: 'chem', b: /^bi/.test(u[0]) ? 'bio' : 'biz' }[u[0][0]]; } return h; };
+  return { t, all: L => Object.fromEntries(Object.entries(L).map(([k, f]) => [k, r => fix(k, deep(f(r)))])) };
+})();
 (function () {
 'use strict';
 
@@ -22488,8 +22513,8 @@ const added = {
       '사다리꼴 공식 계산, 곡률(이계도함수)을 이용한 과대·과소 추정 판별, 개선 방안을 묻는 공학 수치해석 문제예요.',
       P(pickU('t11', 't1'), `Write down the trapezium rule formula for $n = ${n}$ strips and compute the estimate to 3 decimal places.`, `$n = ${n}$ 등분 사다리꼴 공식으로 적분 근삿값을 소수 셋째 자리까지 구하세요.`,
         [1, '공식 적용', `$I \\approx \\frac{h}{2}[y_0 + 2(y_1 + y_2 + y_3) + y_4]$ with $h = ${h}$.`],
-        [2, '함숫값 계산', 'Evaluate $y_k = \\sqrt{x_k^2 + 4}$ accurately at all 5 nodes.'],
-        [1, '최종 근삿값', 'Combine terms correctly and round to 3 d.p.']),
+        [2, '함숫값 계산', `$y = $ ${[0, 1, 2, 3, 4].map(i => Math.sqrt((a + i * h) ** 2 + 4).toFixed(4)).join(', ')}`],
+        [1, '최종 근삿값', `$I \\approx$ ${(h / 2 * [0, 1, 2, 3, 4].reduce((z, i) => z + (i % 4 ? 2 : 1) * Math.sqrt((a + i * h) ** 2 + 4), 0)).toFixed(3)}`]),
       P(pickU('t11', 't1'), 'Determine whether this trapezium rule estimate is an overestimate or an underestimate, justifying your answer using concavity.', '이 근삿값이 과대추정인지 과소추정인지 오목·볼록성으로 근거를 대세요.',
         [2, '이계도함수/볼록성', 'For $f(x) = (x^2+4)^{1/2}$, $f\'\'(x) = 4(x^2+4)^{-3/2} > 0$, so the curve is concave upwards (convex).'],
         [1, '판정', 'Chords lie above a concave-up curve, so the trapezium rule gives an overestimate.']),
@@ -22537,10 +22562,10 @@ const added = {
   },
 
   mxv_f2: r => {
-    const [rad, ang] = r.p([[16, 120], [8, 90]]);
+    const [, ang] = r.p([[16, 120], [8, 90]]);
     return H(
       'fm', '복소수 드 무아브르 & 아르강 평면 기하',
-      `Consider the complex equation $z^3 = ${rad}(\\cos ${ang}^\\circ + i\\sin ${ang}^\\circ)$ (or $z^4$ for $|w|=16$). Here solve $z^3 = 8(\\cos ${ang}^\\circ + i\\sin ${ang}^\\circ)$.`,
+      `Consider the complex equation $z^3 = 8(\\cos ${ang}^\\circ + i\\sin ${ang}^\\circ)$.`,
       '드 무아브르 정리로 복소근 3개를 모두 구하고 아르강 평면 위의 도형 성질을 증명하는 문제예요.',
       P(pickU('x2', 'x1'), `Find all three roots of $z^3 = 8(\\cos ${ang}^\\circ + i\\sin ${ang}^\\circ)$ in polar form $r(\\cos\\theta + i\\sin\\theta)$ with $-180^\\circ < \\theta \\le 180^\\circ$.`, '극형식으로 세 복소근을 모두 구하세요.',
         [1, '크기 r', '$r = 8^{1/3} = 2$.'],
@@ -22693,7 +22718,7 @@ const added = {
   }
 };
 
-Object.assign(HV, added);
+Object.assign(HV, TX55.all(added));
 for (const id of Object.keys(added)) HQ[id] = hqAt(id, 1);
 
 /* === MOCKEXTRA_V2_UNLIMITED (+21 parametric generators across all 7 subjects) === */
@@ -22724,11 +22749,11 @@ const addedV2 = {
       `A geometric progression has first term a = ${a} and common ratio r = 1/${q}. An arithmetic progression also has first term ${a} and common difference d = ${d}.`,
       `첫째항이 ${a}이고 공비가 1/${q}인 등비수열과, 첫째항이 ${a}이고 공차가 ${d}인 등차수열을 비교하세요.`,
       P(pickU('m10', 'm1'), `State why the geometric series converges and calculate its sum to infinity S∞.`, `등비급수가 수렴하는 조건을 쓰고 무한합 S∞를 구하세요.`,
-        [1, '수렴 조건', `|r| = 1/${q} < 1이므로 무한등비급수가 수렴한다.`],
+        [1, '수렴 조건', `|r| = 1/${q} < 1, so the series converges.`],
         [2, '무한합 공식', `S∞ = a / (1 − r) = ${a} / (1 − 1/${q}) = ${a} × ${q}/${q - 1} = ${sInf}`]),
       P(pickU('m10', 'm1'), `Find the sum of the first 10 terms of the arithmetic progression and compare it with S∞.`, `등차수열의 첫 10항의 합 S₁₀을 구하고 S∞와 비교하세요.`,
         [2, '등차수열 합 공식', `S₁₀ = (10/2)[2(${a}) + 9(${d})] = 5 × (${2 * a + 9 * d}) = ${s10}`],
-        [1, '비교 결론', `S₁₀ (${s10}) > S∞ (${sInf}) — 등차수열은 양의 공차로 계속 커져 발산한다.`])
+        [1, '비교 결론', `S₁₀ (${s10}) > S∞ (${sInf}) because the arithmetic terms keep growing, while the geometric terms shrink towards 0.`])
     );
   },
   mxv_m5: r => {
@@ -22784,10 +22809,10 @@ const addedV2 = {
     const val = ((c / k) * Math.exp(k) - (c / (k * k)) * (Math.exp(k) - 1)).toFixed(3);
     return H(
       'tech', '부분적분 공학 신호 해석',
-      `Evaluate the integral I = ∫₀¹ ${c}x e^(${k}x) dx using integration by parts.`,
-      `부분적분을 이용해 I = ∫₀¹ ${c}x e^(${k}x) dx를 구하세요.`,
+      `Evaluate the integral I = ∫₀¹ ${c === 1 ? '' : c}x e^(${k}x) dx using integration by parts.`,
+      `부분적분을 이용해 I = ∫₀¹ ${c === 1 ? '' : c}x e^(${k}x) dx를 구하세요.`,
       P(pickU('t14', 't1'), `Choose u and dv/dx clearly and find the indefinite integral.`, `u와 dv/dx를 설정하고 부정적분을 구하세요.`,
-        [2, '부분적분 설정', `u = ${c}x ⇒ du/dx = ${c}; dv/dx = e^(${k}x) ⇒ v = (1/${k})e^(${k}x)`],
+        [2, '부분적분 설정', `u = ${c === 1 ? '' : c}x ⇒ du/dx = ${c}; dv/dx = e^(${k}x) ⇒ v = (1/${k})e^(${k}x)`],
         [2, '부정적분 정리', `(${c}/${k})x e^(${k}x) − (${c}/${k * k})e^(${k}x) + C`]),
       P(pickU('t14', 't1'), `Substitute limits 0 and 1 to give the numerical value to 3 decimal places.`, `0과 1을 대입해 소수 셋째 자리까지 값을 구하세요.`,
         [2, '정적분 계산', `[((${c}/${k}) − (${c}/${k * k}))e^${k}] − [−${c}/${k * k}] ≈ ${val}`])
@@ -22815,10 +22840,10 @@ const addedV2 = {
     const A = -B;
     return H(
       'fm', '2계 선형 상미분방정식 초기값 문제',
-      `Consider the differential equation d²y/dx² ${b} dy/dx + ${c}y = 0 with y(0) = 0 and y'(0) = ${r2 - r1}.`,
-      `초기조건 y(0) = 0, y'(0) = ${r2 - r1}을 만족하는 2계 미분방정식 d²y/dx² ${b} dy/dx + ${c}y = 0을 푸세요.`,
+      `Consider the differential equation d²y/dx² − ${-b} dy/dx + ${c}y = 0 with y(0) = 0 and y'(0) = ${r2 - r1}.`,
+      `초기조건 y(0) = 0, y'(0) = ${r2 - r1}을 만족하는 2계 미분방정식 d²y/dx² − ${-b} dy/dx + ${c}y = 0을 푸세요.`,
       P(pickU('x7', 'x1'), `Form the auxiliary equation and write down the general solution.`, `보조방정식을 세우고 일반해를 구하세요.`,
-        [2, '보조방정식', `m² ${b}m + ${c} = 0 ⇒ (m − ${r1})(m − ${r2}) = 0 ⇒ m = ${r1}, ${r2}`],
+        [2, '보조방정식', `m² − ${-b}m + ${c} = 0 ⇒ (m − ${r1})(m − ${r2}) = 0 ⇒ m = ${r1}, ${r2}`],
         [1, '일반해', `y = A e^(${r1}x) + B e^(${r2}x)`]),
       P(pickU('x7', 'x1'), `Use the initial conditions to find the particular solution.`, `초기조건을 대입해 특수해를 구하세요.`,
         [3, '상수 결정', `y(0) = A + B = 0 ⇒ A = −B; y'(0) = ${r1}A + ${r2}B = (${r2 - r1})B = ${r2 - r1} ⇒ B = 1, A = −1 ⇒ y = e^(${r2}x) − e^(${r1}x)`])
@@ -22856,7 +22881,7 @@ const addedV2 = {
     );
   },
   mxv_e4: r => {
-    const pedX = r.p([0.4, 0.7, 0.8]), pedM = r.p([0.3, 0.5, 0.9]);
+    const pedX = r.p([0.4, 0.6, 0.8]), pedM = r.p([0.3, 0.5, 0.9]);
     const sum = +(pedX + pedM).toFixed(1);
     const ok = sum > 1;
     return H(
@@ -23019,7 +23044,7 @@ const addedV2 = {
   }
 };
 
-Object.assign(HV, addedV2);
+Object.assign(HV, TX55.all(addedV2));
 for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
 
 
@@ -23316,7 +23341,7 @@ const added = {
 
   /* ===== 6. Chemistry ===== */
   pad_c1: r => {
-    const mSample = r.p([1.20, 1.50]), cHCl = 1.00, vHCl = 50.0, vNaOH = r.p([26.0, 28.0]);
+    const mSample = r.p([1.25, 1.40, 1.50]), cHCl = 1.00, vHCl = 50.0, vNaOH = r.p([26.0, 28.0]);
     const nInit = (cHCl * vHCl) / 1000, nExc = (1.00 * vNaOH) / 1000, nReact = nInit - nExc, nCaCO3 = nReact / 2;
     const purity = ((nCaCO3 * 100.1) / mSample * 100).toFixed(1);
     return H(
@@ -23421,7 +23446,7 @@ const added = {
   }
 };
 
-Object.assign(HV, added);
+Object.assign(HV, TX55.all(added));
 for (const id of Object.keys(added)) HQ[id] = hqAt(id, 1);
 
 /* === HANDEXTRA_V2_UNLIMITED (+14 parametric generators across all 7 subjects) === */
@@ -23539,10 +23564,10 @@ const addedV2 = {
     const crit = Math.max(p1, p2), flt = Math.abs(p1 - p2);
     return H(
       'biz', '[운영·일정] 임계경로분석(CPA) 최단기간 & 여유시간',
-      `A project has Task A (${dA} wks), followed in parallel by Task B (${dB} wks) and Task C (${dC} wks), then final Task D (${dD} wks) after both B and C finish.`,
+      `A project has Task A (${dA} weeks), followed in parallel by Task B (${dB} weeks) and Task C (${dC} weeks), then final Task D (${dD} weeks) after both B and C finish.`,
       `작업 A(${dA}주) 후 B(${dB}주)와 C(${dC}주)가 병렬 진행되고, 둘 다 끝난 뒤 D(${dD}주)가 진행되는 프로젝트의 CPA를 분석하세요.`,
       P(pickU('b21', 'b1'), `Find the minimum project duration, identify the critical path, and calculate total float on the non-critical task.`, `최단 완료 기간, 임계경로, 비임계 작업의 총여유시간(total float)을 구하세요.`,
-        [4, 'CPA 계산', `Path A→B→D = ${p1} wks; Path A→C→D = ${p2} wks. Minimum duration = ${crit} wks; Critical path = ${p1 >= p2 ? 'A→B→D' : 'A→C→D'}; Total float on ${p1 >= p2 ? 'C' : 'B'} = ${flt} wks.`])
+        [4, 'CPA 계산', `Path A→B→D = ${p1} weeks; Path A→C→D = ${p2} weeks. Minimum duration = ${crit} weeks; Critical path = ${p1 >= p2 ? 'A→B→D' : 'A→C→D'}; Total float on ${p1 >= p2 ? 'C' : 'B'} = ${flt} weeks.`])
     );
   },
   pad_b5: r => {
@@ -23615,7 +23640,7 @@ const addedV2 = {
   }
 };
 
-Object.assign(HV, addedV2);
+Object.assign(HV, TX55.all(addedV2));
 for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
 
 
