@@ -4221,7 +4221,7 @@ function mxEnd() {
   ${bad.length ? `<details class="more"><summary>틀린 객관식 ${bad.length}개 보기</summary><div class="gap">${bad.map(([q, g]) => `<div class="ex"><p class="sm nm">${BY[q.u].t}</p><p lang="en"><b>${q.q}</b></p><p>정답: <b>${q.o[q.r]}</b>${g === undefined ? '' : `<span class="mu"> · 내 답: ${q.o[g]}</span>`}</p><p class="mu">${q.how}</p></div>`).join('')}</div></details>` : ''}${mxNote(M.s, M.r)}<div class="row"><button class="b p" data-a="mxback">모의고사 목록으로</button></div></div></section>`;
 }
 function mxList() {
-  if (!SK.includes(mxo.s)) mxo = { s: SK[0], r: '1', h: 0, m: 'std' }; const { s, r, h, m = 'std' } = mxo, chip = (a, v, t, on) => `<button class="chip" data-a="${a}" data-v="${v}" aria-pressed="${on}">${t}</button>`;
+  if (!SK.includes(mxo.s)) mxo = { s: SK[0], r: '1', h: 0, m: 'std' }; if (!mxR(mxo.s).some(x => x[0] === mxo.r)) mxo.r = '1'; /* IEN_SAFE50_V1 */ const { s, r, h, m = 'std' } = mxo, chip = (a, v, t, on) => `<button class="chip" data-a="${a}" data-v="${v}" aria-pressed="${on}">${t}</button>`;
   const us = UNITS.filter(u => u.s === s && mxIn(u, r)), ok = us.filter(okd).length, P = mxDr(), L = mxSec(P), H = (S.mxh || []).filter(x => SK.includes(x.s)).slice(-8).reverse();
   const modeDesc = { std: '공식 배점과 시간에 맞춘 실전 모의고사예요.', speed: '선택 범위에서 객관식 최대 15문제를 풀고 자동 채점해요.', weak: '정답률이 낮은 취약 단원을 우선으로 절반 길이 시험을 짜요.', new: '오류 찾기·자료 해석·복합 서술 문제만 모아 40분 집중 연습해요.' }[m] || '';
   return `<section class="w gap" style="gap:30px"><div class="gap" style="gap:6px"><h1>모의고사</h1><p class="mu">영어(${window.ENG_MOD?.engLbl?.() || 'EAP'}) 실전 모의시험과 IFY 전 과목 모의고사를 모두 한곳에서 풀 수 있어요. 시작할 때마다 새 시험지가 생성돼요.</p></div>
@@ -6024,7 +6024,7 @@ const ACT = {
   ptab() { ptOpen(); }, refr() { refr(); },
   rep_sub(v) { repSub = v; repPt = -1; render(); scrollTo(0, 0); },
   rep_pt(v) { repPt = +v; render(); },
-  rep_mock(v) { if (SK.includes(v)) { mxo.s = v; mxo.m = 'weak'; } go('mx'); },
+  rep_mock(v) { if (SK.includes(v)) mxo = { s: v, r: mxR(v).some(x => x[0] === mxo.r) ? mxo.r : '1', h: mxo.h, m: 'weak' }; go('mx'); },
   rep_hand(v) { if (SK.includes(v)) hs = v; go('hand'); },
   rep_vocab(v) { wd.s = SK.includes(v) ? v : 'all'; wd.u = ''; go('words'); },
   rep_graph(v) { if (GRAPHS[v]) gsel = v; refT = 'g'; go('graphs'); },
