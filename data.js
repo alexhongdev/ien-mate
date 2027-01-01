@@ -24614,7 +24614,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   const warm46 = text => { const f = find46(text), F = f ? [f] : take50(text)?.[1] || []; if (typeof fetch === 'function') for (const [k,n] of F) file46(k,n).catch(() => {}); };
   const el46 = () => SND46.el ||= typeof Audio === 'undefined' ? null : new Audio();
   // Phones allow a sound that starts a moment after the tap only on a player the user has already started once.
-  document.addEventListener('click', () => { if (curMode === 'home' && !w43 || SND46.woke) return; const a = el46(); if (!a || activeAudio === a) return; SND46.woke = 1; a.src = NONE46; a.play()?.catch?.(() => { SND46.woke = 0; }); }, true);
+  document.addEventListener('click', e => { if (curMode === 'home' && !w43 && !e.target?.closest?.('[data-v="w43test"]') || SND46.woke) return; const a = el46(); if (!a || activeAudio === a) return; SND46.woke = 1; a.src = NONE46; a.play()?.catch?.(() => { SND46.woke = 0; }); }, true);
   function play46(text, rate, auto) { // true: recorded sound was found for this text, or for each of its sentences, and is on its way
     const Y = find46(text) ? null : take50(text), T = Y ? Y[0] : find46(text) ? [text] : (same46(text).match(/(?:[^.?!]|\.(?=[a-z\d]))+[.?!]+/g) || []).map(same46), F = Y ? Y[1] : T.map(find46), a = F.length && F.every(Boolean) && typeof fetch === 'function' && el46(); if (!a) return false;
     if (F.some(f => (SND46.bad.get(name48(f[0],f[1])) || 0) > Date.now())) return false;
@@ -29845,6 +29845,7 @@ marvel,0,7y7m7K7C74625w6B3+7T7i3a eccentricity,0,6t7V7T7q6C5?3d6:7Z7f3i5j hypoth
           ${cf.mode === 'manual' ? `<div class="row" style="gap:4px;margin-top:4px">${CEFR_LEVELS.map(lv => `<button type="button" class="chip" data-a="eng" data-v="cefrset:${lv}" aria-pressed="${cf.code === lv}">${lv}</button>`).join('')}</div>` : ''}
           <p class="sm mu" style="margin-top:4px">${esc(cf.tip)}</p>
         </div>`; })()}
+        ${level52()}
         <div class="eng-daily" style="border-color:rgba(37,99,235,.32)">
           <div class="eng-stable-status" style="gap:8px">
             <span class="sm"><b>🧱 영어 25분=1칸 공부 (${getKanDone()}/${getKanGoal()}칸)</b> <span class="mu">· 25분 집중 + 5분 휴식</span></span>
@@ -92076,6 +92077,8 @@ zenith|ˈzenɪθ`;
   }
   const say44 = w => { if (!speakUK(w,.9)) window.toast?.('이 브라우저에서는 소리를 낼 수 없어요. 크롬이나 사파리에서 열어 주세요.'); };
   const auto44 = () => { const x = w43?.q[w43.i], y = w43?.q[w43.i+1]; if (x && ST.wdSnd !== '0') { if (y) warm46(y.w); if (!w43.open) speakUK(x.w,.9,false,true); } };
+  // IEN_SAFE52_V1: the level test reads each word aloud too, with the same setting as the cards
+  const auto52 = () => { const q = wt43 && !wt43.end && wt43.q; if (q && ST.wdSnd !== '0') speakUK(q.w,.9,false,true); };
   /* What the reminder needs. due[i]: words waiting on day i from today, nw: new words left today, more: whether any new word is left. */
   function wordPlan() {
     const on = sel44().length > 0, t = dayNo43(), due = Array(30).fill(0), n = seen46();
@@ -92138,7 +92141,9 @@ zenith|ˈzenɪθ`;
     t.part = [0,1,2,3,4,5].map(i => part(m,i)); let lv = 0; while (lv < 5 && t.part[lv+1] >= .6) lv++;
     t.res = lv; t.size = size(m); t.range = [size(m-sd),size(m+sd)]; t.end = 1;
     ST.wdMy = String(lv); ST.wdUsed = [...t.used].filter(Boolean).slice(-240).join('|');
-    ST.wdHis = [...(ST.wdHis || '').split(';').filter(Boolean),[todayStr(),lv,t.size].join(':')].slice(-20).join(';'); saveSt();
+    // IEN_SAFE52_V1: date:level:words known:how far to the next level (%). The first test always stays, so that the change since then can be shown.
+    const H = (ST.wdHis || '').split(';').filter(Boolean), one = [todayStr(),lv,t.size,...(lv < 5 ? [Math.min(99,Math.round(t.part[lv+1]/.6*100))] : [])].join(':');
+    ST.wdHis = [...(H.length > 34 ? [H[0],...H.slice(-33)] : H),one].join(';'); saveSt();
   }
   const LN43 = ['기초','초급','중급','중상급','고급','최상급'];
   const v43 = (v,t,c = 'b') => `<button type="button" class="${c}" data-a="eng" data-v="${v}">${t}</button>`;
@@ -92169,18 +92174,42 @@ zenith|ˈzenɪθ`;
     const p = wordPlan(), n = p.due.slice(0,7).map((x,i) => i ? x-p.due[i-1] : x), m = Math.max(1,...n), d0 = new Date().getDay();
     return `<div class="gap" style="gap:8px"><b class="sm">앞으로 7일 복습</b><div class="w44w">${n.map((x,i) => `<div><span class="sm tn">${x}</span><i style="height:${Math.round(x/m*56)+2}px"></i><span class="sm mu">${i ? '일월화수목금토'[(d0+i)%7] : '오늘'}</span></div>`).join('')}</div></div>`;
   }
-  const his44 = () => { const L = (ST.wdHis || '').split(';').filter(Boolean).slice(-5).reverse(); return L.length ? `<div class="gap" style="gap:4px"><b class="sm">레벨 테스트 기록</b>${L.map(x => { const [d,lv,n] = x.split(':'); return `<p class="sm" style="margin:0"><span class="mu">${esc(d.slice(5).replace('-','월 '))}일</span> <b>${CEFR_LEVELS[+lv] || ''}</b> · 아는 단어 약 ${(+n || 0).toLocaleString()}개</p>`; }).join('')}</div>` : ''; };
+  // IEN_SAFE52_V1: the level now, and how it has moved since the first level test
+  const his52 = () => (ST.wdHis || '').split(';').map(x => { const [d,lv,n,p] = x.split(':'); return { d:String(d || ''), lv:/^[0-5]$/.test(lv) ? +lv : -1, n:+n || 0, p:p ? Math.max(0,Math.min(99,+p || 0)) : -1 }; }).filter(x => x.lv >= 0 && /^\d{4}-\d\d-\d\d$/.test(x.d));
+  const day52 = d => `${+d.slice(5,7)}월 ${+d.slice(8)}일`;
+  function line52(H) { // one line: level of each test, from the first to the last
+    const W = 340, h = 178, l = 30, r = 16, t = 14, b = 26, X = i => Math.round((l+12+(W-l-r-24)*i/(H.length-1))*10)/10, Y = v => Math.round((h-b-8-(h-b-t-16)*v/5)*10)/10, G = 'light-dark(#16a34a,#4ade80)', e = H.length-1, T = 'font-size:12px;fill:var(--soft)', P = [0,e];
+    return `<svg viewBox="0 0 ${W} ${h}" role="img" aria-label="레벨 변화: ${H.map(x => `${day52(x.d)} ${CEFR_LEVELS[x.lv]}`).join(', ')}" style="display:block;width:100%;max-width:520px;height:auto">
+      ${CEFR_LEVELS.map((c,i) => `<line x1="${l}" x2="${W-r}" y1="${Y(i)}" y2="${Y(i)}" style="stroke:var(--line);stroke-width:1"/><text x="${l-8}" y="${Y(i)+4}" text-anchor="end" style="${T}">${c}</text>`).join('')}
+      <polyline points="${H.map((x,i) => X(i)+','+Y(x.lv)).join(' ')}" style="fill:none;stroke:${G};stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>
+      ${H.map((x,i) => `<g><title>${day52(x.d)} · ${CEFR_LEVELS[x.lv]} · 아는 단어 약 ${x.n.toLocaleString()}개</title><circle cx="${X(i)}" cy="${Y(x.lv)}" r="14" style="fill:transparent"/><circle cx="${X(i)}" cy="${Y(x.lv)}" r="${i === e ? 6 : 4}" style="fill:${G};stroke:var(--land);stroke-width:2"/></g>`).join('')}
+      ${P.map(i => `<text x="${i ? W-r : l}" y="${h-6}" text-anchor="${i ? 'end' : 'start'}" style="${T}">${i ? '지금' : '처음'} ${day52(H[i].d)}</text>`).join('')}</svg>`;
+  }
+  function level52(btn = 1) { // the card on the English home, the word screen and the test result
+    const H = his52(), z = H[H.length-1], a = H[0], lv = z ? z.lv : ST.wdMy === '' ? -1 : +ST.wdMy, go = btn ? v43('w43test',lv < 0 ? '레벨 테스트' : '다시 테스트','b s'+(lv < 0 ? ' p' : '')) : '';
+    if (lv < 0) return `<div class="eng-card gap"><div class="hd2"><h2>내 단어 레벨 (CEFR)</h2>${go}</div><p class="sm">${T44}문제로 지금 레벨을 알 수 있어요. 테스트를 볼 때마다 레벨 변화가 그래프로 쌓여요.</p></div>`;
+    const up = H.length > 1 ? z.lv-a.lv : 0, more = H.length > 1 ? z.n-a.n : 0, last = H.length > 1 ? z.lv-H[H.length-2].lv : 0;
+    const say = H.length < 2 ? '레벨 테스트를 한 번 더 보면 여기에 변화가 그래프로 나와요.'
+      : (up > 0 ? `<b>처음 ${CEFR_LEVELS[a.lv]}에서 지금 ${CEFR_LEVELS[z.lv]}까지 ${up}단계 올랐어요.</b>` : up < 0 ? `처음에는 ${CEFR_LEVELS[a.lv]}, 지금은 ${CEFR_LEVELS[z.lv]}예요.` : `처음과 같은 ${CEFR_LEVELS[z.lv]}예요.`)
+        +(more >= 50 ? ` 아는 단어는 약 ${more.toLocaleString()}개 늘었어요.` : '')+(up < 0 || last < 0 ? ' 문제가 매번 달라서 결과는 조금씩 오르내려요.' : '');
+    return `<div class="eng-card gap"><div class="hd2"><h2>내 단어 레벨 (CEFR)</h2>${go}</div>
+      <p style="margin:0"><b style="font-size:34px;line-height:1.2">${CEFR_LEVELS[lv]}</b> <b style="font-size:20px">${LN43[lv]}</b>${z ? ` <span class="sm mu">${day52(z.d)} · 아는 단어 약 ${z.n.toLocaleString()}개</span>` : ''}</p>
+      ${z && z.p >= 0 && lv < 5 ? `<div class="gap" style="gap:5px"><span class="sm">다음 레벨 ${CEFR_LEVELS[lv+1]}까지 <b>${z.p}%</b> 왔어요</span><span class="qbar" role="img" aria-label="${CEFR_LEVELS[lv+1]}까지 ${z.p}%"><i style="width:${z.p}%"></i></span></div>` : ''}
+      <p class="sm" style="margin:0">${say}</p>${H.length > 1 ? line52(H) : ''}
+      ${H.length ? `<details class="sm"><summary>레벨 테스트 기록 ${H.length}번</summary>${H.slice().reverse().map(x => `<p class="sm" style="margin:4px 0 0"><span class="mu">${x.d.slice(0,4)}년 ${day52(x.d)}</span> <b>${CEFR_LEVELS[x.lv]}</b> · 아는 단어 약 ${x.n.toLocaleString()}개</p>`).join('')}</details>` : ''}
+      <p class="sm mu" style="margin:0">단어 뜻을 아는지로 잰 레벨이에요. 읽기, 듣기, 쓰기, 말하기를 합친 실력과는 다를 수 있어요.</p></div>`;
+  }
   function today43() {
     if (!sel44().length) return `<div class="eng-card gap"><h2>먼저 내 단어 레벨을 찾아봐요</h2><p>A1부터 C2까지 단어 ${levels43().reduce((t,L) => t+L.length,0).toLocaleString()}개가 있어요. ${T44}문제를 풀면 지금 레벨을 알려 줘요. 3분쯤 걸려요.</p>
       <div class="row">${v43('w43test','레벨 테스트','b p')}${v43('w43deck:easy','A1부터 바로 시작')}</div></div>
-      <div class="eng-card gap"><h2>레벨을 직접 고르기</h2><div class="row" role="group" aria-label="외울 레벨" style="gap:6px">${CEFR_LEVELS.map((l,i) => chip44('w43pickl:'+i,`${l} ${LN43[i]}`,false)).join('')}</div></div>${src43}`;
+      <div class="eng-card gap"><h2>레벨을 직접 고르기</h2><div class="row" role="group" aria-label="외울 레벨" style="gap:6px">${CEFR_LEVELS.map((l,i) => chip44('w43pickl:'+i,`${l} ${LN43[i]}`,false)).join('')}</div></div>${his52().length ? level52() : ''}${src43}`;
     if (!w43) {
-      const due = due43().length, left = next43(1).length, n = left ? left44() : 0, my = ST.wdMy === '' ? -1 : +ST.wdMy;
+      const due = due43().length, left = next43(1).length, n = left ? left44() : 0;
       return `<div class="eng-card gap"><div class="hd2"><h2>오늘의 영어 단어</h2><span class="sm mu">${selName44()}</span></div>
         <div class="eng-stats"><div><b class="ank-n">${n}</b><span>새 단어</span></div><div><b class="ank-r">${due}</b><span>복습할 단어</span></div><div><b>${seen46().length.toLocaleString()}</b><span>지금까지 본 단어</span></div></div>
         ${due || n ? `<div>${v43('w43go', due ? '복습부터 시작' : '새 단어 외우기','b p')}</div>` : `<p><b>오늘 단어를 다 외웠어요.</b> 복습할 날이 되면 다시 나와요.</p><div class="row">${left ? v43('w43more','새 단어 10개 더','b p') : ''}${v43('w43:quiz','뜻 퀴즈로 확인')}</div>`}</div>
       ${hard46().length ? hardCard46() : ''}
-      <div class="eng-card gap"><div class="hd2"><h2>내 단어 레벨</h2>${v43('w43test',my < 0 ? '레벨 테스트' : '다시 테스트','b s'+(my < 0 ? ' p' : ''))}</div>${my < 0 ? `<p class="sm">${T44}문제로 지금 레벨을 알 수 있어요. 문제는 할 때마다 달라요.</p>` : his44()}</div>
+      ${level52()}
       <div class="eng-card gap"><h2>단어장 설정</h2>${deck44()}</div>
       <div class="eng-card gap"><h2>진도</h2>${bars43()}${week44()}</div>${src43}`;
     }
@@ -92214,9 +92243,10 @@ zenith|ˈzenɪθ`;
       <div class="gap" style="gap:9px"><b class="sm">레벨마다 아는 단어 비율 (추정)</b>${t.part.map((p,i) => `<div class="w43b"><b>${CEFR_LEVELS[i]}</b><span class="qbar" aria-hidden="true"><i style="width:${Math.round(p*100)}%"></i></span><span class="sm mu tn">${Math.round(p*100)}%${t.n[i] ? ` · ${t.n[i]}문제 중 ${t.ok[i]}개` : ''}</span></div>`).join('')}</div>
       <div class="row">${v43('w43deck:my',`${CEFR_LEVELS[lv]}부터 외우기`,'b p')}${lv ? v43('w43deck:easy','A1부터 외우기') : ''}${v43('w43test','다시 테스트')}</div>
       <p class="sm mu">뜻을 아는지만 본 테스트예요. 읽기나 말하기를 합친 영어 실력과는 다를 수 있어요. 문제가 매번 달라서 결과도 조금씩 달라져요.</p></div>
+      ${his52().length > 1 ? level52(0) : ''}
       ${t.bad.length ? `<div class="eng-card gap"><div class="hd2"><h2>몰랐던 단어 ${t.bad.length}개</h2>${bad.length ? v43('w43bad','복습에 넣기','b s') : '<span class="sm mu">복습에 있어요</span>'}</div>${t.bad.map(w => `<div class="w43l"><div><b lang="en">${esc(w)}</b> <span class="sm mu">${CEFR_LEVELS[level43(w)]}</span><br>${esc(short43(w))}</div>${speak43(w)}<span></span></div>`).join('')}</div>` : ''}`; }
     return `<div class="eng-card gap w43c"><div class="hd2"><span class="eng-tag eap">단어 레벨 테스트</span><span class="sm mu tn">${t.k+1} / ${T44}</span></div><div class="qbar" aria-hidden="true"><i style="width:${t.k/T44*100}%"></i></div><div class="w43w"><p lang="en" class="w43t">${esc(t.q.w)}</p></div>
-      <div class="opt">${t.q.opts.map((o,i) => `<button type="button" data-a="eng" data-v="w43t:${i}">${esc(o)}</button>`).join('')}</div><div>${v43('w43t:-2','모르겠어요','b')}</div><p class="sm mu">찍지 말고 모르면 ‘모르겠어요’를 누르세요. 답에 맞춰 문제가 쉬워지거나 어려워져요.</p></div><div>${v43('w43:today','그만하기','b s')}</div>`;
+      <div class="opt">${t.q.opts.map((o,i) => `<button type="button" data-a="eng" data-v="w43t:${i}">${esc(o)}</button>`).join('')}</div><div>${v43('w43t:-2','모르겠어요','b')}</div><div class="w44s" style="margin-top:4px">${v43('w43say:'+esc(t.q.w),'🔊 음성 듣기','b')}</div><p class="sm mu">찍지 말고 모르면 ‘모르겠어요’를 누르세요. 답에 맞춰 문제가 쉬워지거나 어려워져요.</p></div><div>${v43('w43:today','그만하기','b s')}</div>`;
   }
   function listView43() {
     const F = { all:() => 1, ing:w => { const x = get43(w); return x && x.b < 5; }, ok:w => { const x = get43(w); return x && x.b >= 5; }, bad:w => miss46(w) > 1 && !!get43(w), no:w => !get43(w) }, sel = wl43.sel, L = levels43()[wl43.lv], R = L.filter(F[wl43.f]).filter(w => !sel || get43(w)), P = Math.max(1,Math.ceil(R.length/50)); wl43.p = Math.min(wl43.p,P-1);
@@ -92258,7 +92288,7 @@ zenith|ˈzenɪθ`;
     }
     if (cmd === 'w43lv') { const n = +parts[1]; if (n >= 0 && n < 6) { setSel44([0,1,2,3,4,5].slice(n)); w43 = null; const y = scrollY; go(); scrollTo(0,y); } return true; }
     if (cmd === 'w43deck') {
-      open(); w43 = null; if (parts[1] === 'my' && ST.wdMy === '') { w43Tab = 'today'; test43(); return go(1); }
+      open(); w43 = null; if (parts[1] === 'my' && ST.wdMy === '') { w43Tab = 'today'; test43(); go(1); auto52(); return true; }
       const top = !!wt43 || !sel44().length, y = scrollY; setSel44([0,1,2,3,4,5].slice(parts[1] === 'my' ? +ST.wdMy : 0)); wt43 = null; w43Tab = 'today'; go(top); if (!top) scrollTo(0,y); return true;
     }
     if (cmd === 'w43pickl') {
@@ -92271,8 +92301,8 @@ zenith|ˈzenɪθ`;
     if (cmd === 'w43ex') { say44(plain44(parts.slice(1).join(':'))); return true; }
     if (cmd === 'w43undo') { if (undo44()) { renderFn(); show44(); } return true; }
     if (cmd === 'w43bad') { if (wt43?.end) { let n = 0; for (const w of wt43.bad) { const o = get43(w); if (!o || o.b === 7) { put43(w,0); n++; } } window.toast?.(`${n}개를 오늘 복습에 넣었어요.`); } const y = scrollY; go(); scrollTo(0,y); return true; }
-    if (cmd === 'w43test') { open(); w43 = null; w43Tab = 'today'; test43(); return go(1); }
-    if (cmd === 'w43t') { if (!wt43 || wt43.end) return true; answer43(+parts[1] === wt43.q.a); return go(wt43.end); }
+    if (cmd === 'w43test') { open(); w43 = null; w43Tab = 'today'; test43(); go(1); auto52(); return true; }
+    if (cmd === 'w43t') { if (!wt43 || wt43.end) return true; answer43(+parts[1] === wt43.q.a); go(wt43.end); if (wt43.end) stopAudioClean(); else auto52(); return true; }
     if (cmd === 'w43go') { open(); if (!sel44().length) setSel44([0,1,2,3,4,5]); wt43 = null; w43Tab = 'today'; begin43(); go(1); auto44(); return true; }
     if (cmd === 'w43more') { open(); w43Tab = 'today'; begin43(10); go(1); auto44(); return true; }
     if (cmd === 'w43stop') { w43 = null; return go(1); }

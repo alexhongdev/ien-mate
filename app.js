@@ -6003,8 +6003,10 @@ const BKD = { hub: 'units', setup: 'goal', sum: 'review', report: 'goal' }, bkv 
    오늘 화면이 아니거나 문제를 푸는 중이면 방문 기록에 칸을 하나 더 두고(ien: 1), 뒤로 가기로 그 칸이 빠지면 앱 안에서 한 단계만 돌아간다. 오늘 화면에서는 그대로 나간다 */
 let trail42 = [], gate42 = 0;
 const need42 = () => !!S.cfg && !gate42 && (!!ses || view !== 'today');
-const tag42 = (n, h) => { try { history.replaceState({ ien: n }, '', '#' + (h || view)); } catch (e) {} };
-function arm42() { try { if (!need42() || history.state?.ien === 1) return; if (history.state?.ien !== 0) tag42(0); history.pushState({ ien: 1 }, '', '#' + view); } catch (e) {} }
+// IEN_SAFE52_V1: 용어 화면의 주소는 #terms. 안에서 쓰는 이름은 words 그대로이고, 예전 주소 #words도 열린다
+const adr52 = v => v === 'words' ? 'terms' : v, scr52 = h => h === 'terms' ? 'words' : h === 'ratio' ? 'goal' : h;
+const tag42 = (n, h) => { try { history.replaceState({ ien: n }, '', '#' + adr52(h || view)); } catch (e) {} };
+function arm42() { try { if (!need42() || history.state?.ien === 1) return; if (history.state?.ien !== 0) tag42(0); history.pushState({ ien: 1 }, '', '#' + adr52(view)); } catch (e) {} }
 function step42() {
   const m = document.querySelector('#lvp,#p5p,#fop,#ptp,#rpp'); if (m) { m.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); return; }
   if (document.getElementById('lkp')) return;
@@ -6016,9 +6018,9 @@ function step42() {
 addEventListener('popstate', () => {
   if (history.state?.ien !== 0 || !S.cfg) return; // 앞으로 가기나 직접 친 주소
   if (!need42()) { history.back(); return; }
-  try { history.pushState({ ien: 1 }, '', '#' + view); } catch (e) {} step42();
+  try { history.pushState({ ien: 1 }, '', '#' + adr52(view)); } catch (e) {} step42();
 });
-const go = v => { if (v === 'ratio') v = 'goal'; if (v === 'today') trail42 = []; else if (v !== view && TABS[v] && TABS[view]) trail42 = trail42.filter(x => x !== v && x !== view).concat(view).slice(-10); if (v !== 'eng' && v !== 'mx' && window.ENG_MOD) window.ENG_MOD.resetActive(); else if (v !== 'eng' && window.ENG_MOD && !window.ENG_MOD.isMockActive?.()) { window.ENG_MOD.stopTimer(); window.ENG_MOD.pauseKan?.(); } /* === KAN_LEAVE_PAUSE_V1 === */ knS = null; if (!TABS[v] && TABS[view] && !ses) bkv[v] = view; if (v !== 'today') fv.tip = ''; if (view === 'hw' && v !== 'hw') hw = { ...hw, add: 0, und: null, said: '' }; if (v !== 'mx') { tf = cz = null; } if (v !== 'fm') { fv.said = fv.rs = fv.tt = ''; } if (v === 'write' && !ES().length) v = 'today'; sdr = null; wxA = 0; wxSaid = ''; wxB = null; smsg = ''; view = v; ses = null; ask = wrO = wrA = 0; wrU = null; if (location.hash !== '#' + v) try { history.replaceState(history.state, '', '#' + v); } catch (e) {} render(); scrollTo(0, 0); };
+const go = v => { if (v === 'ratio') v = 'goal'; if (v === 'today') trail42 = []; else if (v !== view && TABS[v] && TABS[view]) trail42 = trail42.filter(x => x !== v && x !== view).concat(view).slice(-10); if (v !== 'eng' && v !== 'mx' && window.ENG_MOD) window.ENG_MOD.resetActive(); else if (v !== 'eng' && window.ENG_MOD && !window.ENG_MOD.isMockActive?.()) { window.ENG_MOD.stopTimer(); window.ENG_MOD.pauseKan?.(); } /* === KAN_LEAVE_PAUSE_V1 === */ knS = null; if (!TABS[v] && TABS[view] && !ses) bkv[v] = view; if (v !== 'today') fv.tip = ''; if (view === 'hw' && v !== 'hw') hw = { ...hw, add: 0, und: null, said: '' }; if (v !== 'mx') { tf = cz = null; } if (v !== 'fm') { fv.said = fv.rs = fv.tt = ''; } if (v === 'write' && !ES().length) v = 'today'; sdr = null; wxA = 0; wxSaid = ''; wxB = null; smsg = ''; view = v; ses = null; ask = wrO = wrA = 0; wrU = null; if (location.hash !== '#' + adr52(v)) try { history.replaceState(history.state, '', '#' + adr52(v)); } catch (e) {} render(); scrollTo(0, 0); };
 const ACT = {
   flow18: startFlow18,
   ptab() { ptOpen(); }, refr() { refr(); },
@@ -6298,11 +6300,11 @@ document.addEventListener('keydown', e => {
   e.preventDefault(); rate(3 - e.key); // 1 알고 있음, 2 애매함, 3 잘 모르겠음
 });
 const nt44 = v => { // IEN_SAFE44_V1: 알림에 적힌 화면을 연다. 영어 단어는 단어 화면까지 바로 간다. 시험을 보는 중이면 그대로 둔다
-  const h = String(v || '').replace(/^#?nt-/, ''); if (!S.cfg || S.lk || !TABS[h] || exHold19()) return;
+  const h = scr52(String(v || '').replace(/^#?nt-/, '')); if (!S.cfg || S.lk || !TABS[h] || exHold19()) return;
   if (h !== 'eng') { if (h !== view) lvAsk(() => go(h), () => {}); return; }
   const f = () => { if (view !== 'eng') go('eng'); window.ENG_MOD?.act?.('w43', render); }; if (view === 'eng') f(); else lvAsk(f, () => {});
 };
-addEventListener('hashchange', () => { if (history.state && history.state.ien != null) return; const h = location.hash.slice(1) === 'ratio' ? 'goal' : location.hash.slice(1); if ((TABS[h] || h === 'report') && S.cfg && h !== view) { tag42(0, h); lvAsk(() => go(h), () => { tag42(0); arm42(); }); } });
+addEventListener('hashchange', () => { if (history.state && history.state.ien != null) return; const h = scr52(location.hash.slice(1)); if ((TABS[h] || h === 'report') && S.cfg && h !== view) { tag42(0, h); lvAsk(() => go(h), () => { tag42(0); arm42(); }); } });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !ses && S.cfg && S.plan?.date !== day()) render(); });
 
 // 연결이 돌아오거나 화면을 다시 열면 못 올린 기록을 올리고, 화면을 떠날 때는 기다리지 않고 바로 저장한다
