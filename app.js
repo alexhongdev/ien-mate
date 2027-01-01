@@ -3195,11 +3195,11 @@ function postView() {
   return `<section class="w"><div class="study ${u.s}"><div class="row mxh"><button class="b s" data-a="pquit">나가기</button></div><div><p class="nm">${SUBJECTS[u.s].ko} · 수업 뒤 복습</p><h1 style="font-size:30px">${u.t}</h1></div>${x.q ? `<div class="sum gap"><p class="sm mu">수업 전에 적은 질문</p><p style="font-size:19px;overflow-wrap:anywhere"><b>${esc(x.q)}</b></p></div><label class="f">수업에서 들은 답을 내 말로<textarea id="pa" rows="3" maxlength="500" placeholder="못 들었으면 비워 두세요. 아래에서 확인할 수 있어요.">${esc(x.a)}</textarea></label>` : `<label class="f">오늘 수업에서 가장 중요했던 것 한 가지<textarea id="pa" rows="3" maxlength="500">${esc(x.a)}</textarea></label>`}<p>필기를 덮고 핵심 질문에 답한 다음, 문제 세 개로 확인해요. 막힌 것은 내일 다시 나와요.</p><div class="row"><button class="b p" data-a="pcheck">필기 덮고 확인하기</button></div></div></section>`;
 }
 /* ---------- 자료실 ----------
-   그래프, 공식, 시험 지시어를 한 탭에 둔다. 주기율표는 화학을 고른 사람에게만 보인다. refT: g 그래프, f 공식, c 지시어 */
+   그래프, 공식, 시험 지시어를 한 탭에 둔다. 주기율표는 화학을 고른 사람에게만 보인다. refT: g 그래프, f 공식, c 지시어, s 기호와 단위(library55.js) */
 let refT = 'g', refS = '', refQ = '', refH = 0;
 const fmU = s => UNITS.filter(u => u.s === s && FML[u.id]), fmN = s => fmU(s).reduce((t, u) => t + FML[u.id].length, 0);
 const fmRow = ([n, f, w], hide) => `<div class="fmr"><b>${n}</b>${hide ? `<details><summary>공식 보기</summary><div class="mx fmx">${f}</div></details>` : `<div class="mx fmx">${f}</div>`}<p class="sm mu">${w}</p></div>`;
-const refHead = () => `<section class="w gap" style="gap:22px"><h1>자료실</h1><div class="row" role="group" aria-label="자료 종류">${[['g', '그래프'], ['f', '공식'], ['c', '시험 지시어']].map(([k, t]) => `<button class="chip" data-a="reft" data-v="${k}" aria-pressed="${refT === k}">${t}</button>`).join('')}${SK.includes('chem') ? '<button class="chip" data-a="ptab">주기율표</button>' : ''}</div>`;
+const refHead = () => `<section class="w gap" style="gap:22px"><h1>자료실</h1><div class="row" role="group" aria-label="자료 종류">${[['g', '그래프'], ['f', '공식'], ['c', '시험 지시어'], ['s', '기호와 단위']].map(([k, t]) => `<button class="chip" data-a="reft" data-v="${k}" aria-pressed="${refT === k}">${t}</button>`).join('')}${SK.includes('chem') ? '<button class="chip" data-a="ptab">주기율표</button>' : ''}</div>`;
 const refHb = t => `<div><button class="b s" data-a="refh" aria-pressed="${!!refH}">${refH ? `${t} 모두 보기` : '가리고 떠올리기'}</button></div>`;
 const fmTx = t => t.replace(/<[^>]+>/g, ' ').toLowerCase();
 function refFl() { // 과목이나 검색어로 고른 공식
@@ -3213,6 +3213,12 @@ function refFm() {
 }
 const CMG = [['짧게 쓰기', '1~2점. 한두 문장이면 충분해요. 길게 써도 점수가 안 늘어요.'], ['설명하기', '2~6점. 1점마다 새로운 내용 하나씩이라고 생각하세요.'], ['계산하고 그리기', '식과 과정을 남기면 답이 틀려도 방법 점수를 받을 수 있어요.'], ['판단하기', '점수가 큰 문제예요. 고리를 두세 번 잇고, 양쪽을 견주고, 판단으로 끝내요.']];
 const CMP = [['h s', 'Describe와 Explain', 'Describe는 <b>무엇이</b> 일어났는지, Explain은 <b>왜</b> 일어났는지예요. 그래프를 describe하라는데 까닭만 쓰면 점수가 없어요.'], ['h s', 'Analyse와 Evaluate', 'Analyse는 원인에서 결과까지 잇기, Evaluate는 거기에 <b>견주기와 판단</b>을 더하기예요.'], ['h', 'Discuss와 To what extent', 'Discuss는 양쪽을 고루 다루기, To what extent는 <b>어느 정도인지</b> 답을 정하기예요.'], ['m', 'Hence와 Hence, or otherwise', 'Hence는 앞의 결과를 <b>꼭</b> 써야 하고, or otherwise가 붙으면 다른 방법도 돼요.'], ['m s', 'Show that과 Calculate', 'Show that은 답이 나와 있으니 <b>과정이 전부</b>예요. Calculate는 답과 단위까지 써요.'], ['m s', 'Sketch와 Plot', 'Sketch는 모양과 중요한 점만, Plot은 눈금에 맞춰 정확히 그려요.']];
+function refSym() { // 고른 과목에 맞는 것만
+  const g = new Set(SK.map(s => /^(math|tech|fm)$/.test(s) ? 'm' : /^(chem|bio)$/.test(s) ? 's' : 'h')), ok = t => [...g].some(x => t.includes(x)), row = (h, a, b) => `<div class="fmr"><h3>${h}</h3>${refH ? `<details><summary>뜻 보기</summary>${a}${b}</details>` : a + b}</div>`;
+  return `<p>문제에 나오는 기호를 영어로 어떻게 읽고 무슨 뜻인지 모았어요. 단위 바꾸기는 계산에서 가장 자주 놓치는 것이에요.</p>${refHb('뜻')}
+  <div style="max-width:720px"><h2>기호</h2>${SYM55.filter(x => ok(x[3])).map(x => row(`<span class="mx" style="display:inline">${esc(x[0])}</span>`, `<p>${esc(x[2])}</p>`, `<p class="sm mu" lang="en">${esc(x[1])}</p>`)).join('')}</div>
+  <div style="max-width:720px"><h2>단위와 수 바꾸기</h2>${UNIT55.filter(x => ok(x[3])).map(x => row(esc(x[0]), `<p><b>${esc(x[1])}</b></p>`, `<p class="sm mu">${esc(x[2])}</p>`)).join('')}</div>`;
+}
 function refCmd() {
   const g = new Set(SK.map(s => /^(math|tech|fm)$/.test(s) ? 'm' : /^(chem|bio)$/.test(s) ? 's' : 'h')), ok = t => [...g].some(x => t.includes(x)), nm = { m: '수학', s: '과학', h: '경제·경영' };
   return `<p>문제의 지시어가 답의 모양을 정해요. 풀기 전에 지시어에 동그라미를 치고 점수를 보세요.</p>
@@ -5883,7 +5889,7 @@ const V = {
   },
   graphs() {
     const g = gsub(gsel), us = gun(gsel), L = glist(g), at = L.indexOf(gsel), by = new Map(); L.forEach(k => { const u = gun(k)[0], n = u ? u.t : ''; by.set(n, (by.get(n) || []).concat(k)); });
-    if (refT !== 'g') return refHead() + (refT === 'f' ? refFm() : refCmd()) + '</section>';
+    if (refT !== 'g') return refHead() + (refT === 'f' ? refFm() : refT === 's' ? refSym() : refCmd()) + '</section>';
     return `${refHead()}<p class="mu">버튼을 누르기 전에 결과를 먼저 말하거나 종이에 그려 보세요. 회색 점선이 원래 위치나 기준선이에요.</p>
     <div class="gtab" role="group" aria-label="과목">${GSUB.filter(([k]) => glist(k).length).map(([k, t, c]) => `<button class="${c}${/base/.test(k) ? '' : ' gm'}" data-a="gsub" data-v="${k}" aria-pressed="${k === g}">${t}<small>${glist(k).length}개</small></button>`).join('')}</div>
     <div class="gpick"><label class="f">그래프 고르기<select id="gs">${[...by].map(([n, ks]) => `<optgroup label="${n}">${ks.map(k => `<option value="${k}"${k === gsel ? ' selected' : ''}>${GRAPHS[k].t}</option>`).join('')}</optgroup>`).join('')}</select></label><div class="row"><button class="b s" data-a="graph" data-v="${L[at - 1] || ''}"${at ? '' : ' disabled'}>이전</button><button class="b s" data-a="graph" data-v="${L[at + 1] || ''}"${at < L.length - 1 ? '' : ' disabled'}>다음</button><span class="sm mu">${at + 1} / ${L.length}</span></div></div>

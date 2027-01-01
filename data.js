@@ -23646,6 +23646,399 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
 
 })();
 ;
+/* IEN_SAFE57_V1: 자료실 보강. 공식 카드가 없던 단원을 채우고, 기호·단위 모음과 시험 지시어를 더한다.
+   FML과 CMD의 꼴은 formulas.js와 같다: {위//아래} 분수, ^(..) 위첨자, _(..) 아래첨자. 그래프의 꼴은 moregraphs.js와 같다 */
+var SYM55 = [], UNIT55 = [];
+{
+const X = t => { for (let p; p !== t;) { p = t; t = t.replace(/\{([^{}]*?)\/\/([^{}]*?)\}/g, '<span class="fr"><i>$1</i><i>$2</i></span>'); } return t.replace(/\^\(([^()]*(?:\([^()]*\)[^()]*)*)\)/g, '<sup>$1</sup>').replace(/_\(([^()]*(?:\([^()]*\)[^()]*)*)\)/g, '<sub>$1</sub>').replace(/ < /g, ' &lt; ').replace(/ > /g, ' &gt; '); };
+let id; for (const l of `
+#f1
+부호의 곱 :: (−) × (−) = (+),  (−) × (+) = (−) :: 곱하기와 나누기에서만. 더하기에는 안 써요
+음수 빼기 :: a − (−b) = a + b :: 빚을 빼 주면 늘어나요
+계산 순서 :: ( ) → 거듭제곱 → × ÷ → + − :: 같은 줄이면 왼쪽부터
+#f2
+더하기 :: {a//b} + {c//d} = {ad + bc//bd} :: 분모를 맞춘 다음 위만 더함
+곱하기 :: {a//b} × {c//d} = {ac//bd} :: 먼저 약분하면 편해요
+나누기 :: {a//b} ÷ {c//d} = {a//b} × {d//c} :: 뒤의 것만 뒤집음
+#f3
+퍼센트로 늘리기, 줄이기 :: new = old × (1 ± {p//100}) :: 20% 늘리면 × 1.2, 줄이면 × 0.8
+퍼센트 변화 :: {new − old//old} × 100 :: 처음 값으로 나눔
+처음 값 찾기 :: old = new ÷ (1 ± {p//100}) :: 늘어난 다음의 값을 알 때
+#f4
+지수법칙 :: a^(m) × a^(n) = a^(m + n),  a^(m) ÷ a^(n) = a^(m − n) :: 밑이 같을 때만
+0과 음수 지수 :: a⁰ = 1,  a^(−n) = {1//a^(n)} :: 음수 지수는 음수가 아니라 분수
+과학적 표기 :: a × 10^(n),  1 ≤ a < 10 :: 아주 크거나 작은 수
+#f5
+분배 :: a(b + c) = ab + ac :: 괄호 안의 모든 것에 곱함
+동류항 :: ax + bx = (a + b)x :: 문자 부분이 똑같을 때만
+#f6
+두 괄호 :: (x + a)(x + b) = x² + (a + b)x + ab :: 가운데는 합, 끝은 곱
+제곱 :: (a + b)² = a² + 2ab + b² :: 가운데 2ab를 빠뜨리지 않기
+제곱의 차 :: (a + b)(a − b) = a² − b² :: 가운데가 지워짐
+#f7
+일차방정식 :: ax + b = c ⇒ x = {c − b//a} :: 마지막에 한 일부터 되돌리기
+분수가 있을 때 :: {x//a} = b ⇒ x = ab :: 양쪽 모두에 분모를 곱함
+#f8
+빠르기 :: speed = {distance//time} :: 단위를 먼저 맞춤
+모자란 것 채우기 :: x명과 (전체 − x)명 :: 둘을 더하면 전체일 때
+#f9
+기울기 :: m = {y₂ − y₁//x₂ − x₁} :: 세로 ÷ 가로
+직선 :: y = mx + c :: m은 기울기, c는 y축과 만나는 높이
+평행과 수직 :: m₁ = m₂,  m₁ × m₂ = −1 :: 수직은 뒤집고 부호 바꾸기
+#f10
+합과 곱 :: x² + (p + q)x + pq = (x + p)(x + q) :: 더해서 가운데, 곱해서 끝
+0의 성질 :: AB = 0 ⇒ A = 0 or B = 0 :: 오른쪽이 0일 때만
+#f11
+넓이 :: 삼각형 ½bh,  원 πr²,  사다리꼴 ½(a + b)h :: 제곱 단위로 답하기
+둘레 :: 원 2πr = πd :: 지름인지 반지름인지 보기
+피타고라스 :: a² + b² = c² :: 직각삼각형에서 c는 빗변
+#f12
+평균 :: {모두 더한 것//개수} :: 0도 하나로 셈
+확률 :: {원하는 것의 수//전체의 수} :: 0부터 1까지
+안 일어날 확률 :: 1 − P :: at least one이 보이면
+#f13
+길이, 넓이, 부피 :: 1 m = 10² cm,  1 m² = 10⁴ cm²,  1 m³ = 10⁶ cm³ :: 넓이는 두 번, 부피는 세 번
+부피와 리터 :: 1 dm³ = 1 litre = 1000 cm³ :: 화학에서 늘 씀
+#f14
+대입 :: f(a): x 자리에 a를 괄호째 :: 음수일 때 괄호가 꼭 필요
+거꾸로 :: f(x) = k를 풀기 :: f(k)와 다름
+#f15
+변화의 빠르기 :: {나중 값 − 처음 값//걸린 시간} :: 그래프의 기울기
+#f16
+음수로 나누기 :: −ax < b ⇔ x > −{b//a}  (a > 0) :: 부등호가 뒤집힘
+기호 :: at least ≥,  at most ≤,  more than >,  less than < :: 같음이 들어가는지 보기
+#tb1
+더하기 :: {a//x} + {b//y} = {ay + bx//xy} :: 위에는 상대의 분모를 곱함
+약분 :: {ab//ac} = {b//c} :: 곱하기로 묶인 것만 지움
+#tb2
+완전제곱식 :: x² + bx + c = (x + {b//2})² − ({b//2})² + c :: 절반, 그 제곱을 빼기
+꼭짓점 :: y = a(x − h)² + k ⇒ (h, k) :: 괄호 안의 부호는 반대로
+#tb3
+외울 값 :: sin 30° = ½,  cos 60° = ½,  tan 45° = 1,  sin 60° = {√3//2} :: 계산기 없이 나올 때
+대칭 :: sin(180° − θ) = sin θ,  cos(360° − θ) = cos θ :: 두 번째 답을 찾을 때
+#tb4
+로그의 뜻 :: a^(x) = b ⇔ x = log_(a) b :: “몇 번 곱하면?”
+분수 지수 :: a^(1/n) = ⁿ√a :: 루트를 지수로 바꿀 때
+#tb5
+미분 :: x^(n) → nx^(n − 1) :: 지수를 앞으로, 하나 줄이기
+적분 :: x^(n) → {x^(n + 1)//n + 1} + C :: 하나 늘리고 그 수로 나누기
+#fb1
+허수 :: i² = −1,  √(−a) = i√a  (a > 0) :: 판별식이 음수일 때
+i의 되풀이 :: i, −1, −i, 1 :: 지수를 4로 나눈 나머지로
+#fb2
+대입법 :: y = mx + c를 다른 식에 넣기 :: 한 문자가 혼자 있을 때
+답의 수 :: 만남 1개, 평행 0개, 같은 직선 무한히 :: 계수의 비를 보기
+#fb3
+벡터 AB :: b − a :: 도착 − 출발
+크기 :: |(x, y)| = √(x² + y²) :: 그냥 더하지 않기
+단위벡터 :: {a//|a|} :: 길이를 1로
+#fb4
+e와 ln :: e^(ln x) = x,  ln(e^(x)) = x :: 서로 되돌림
+로그 법칙 :: ln a + ln b = ln ab,  n ln a = ln a^(n) :: ln(a + b)에는 법칙이 없음
+#fb5
+연쇄법칙 :: {dy//dx} = {dy//du} × {du//dx} :: 바깥 먼저, 안의 미분을 곱함
+곱의 법칙 :: (uv)′ = u′v + uv′ :: 번갈아 미분
+기본 적분 :: ∫ e^(kx) dx = {1//k}e^(kx) + C,  ∫ {1//x} dx = ln|x| + C :: 지수 규칙이 안 되는 둘
+#fb6
+등차수열 :: u_(n) = a + (n − 1)d :: 간격은 n − 1개
+1부터 n까지 :: Σr = ½n(n + 1) :: 짝지어 더하기
+상수의 합 :: Σ_(r = 1)^(n) c = cn :: 1이 아니라 n번 더함
+#k1
+기회비용 :: 포기한 것 가운데 가장 좋았던 하나 :: 모두 더하지 않음
+#k2
+균형 :: Q_(d) = Q_(s) :: 사려는 양 = 팔려는 양
+부족과 남음 :: Q_(d) − Q_(s),  Q_(s) − Q_(d) :: 값이 낮으면 부족, 높으면 남음
+#k3
+방향 읽기 :: 가격과 양이 함께 → 수요,  서로 반대로 → 공급 :: 어느 선이 움직였는지 찾을 때
+#k4
+이윤 :: profit = revenue − total cost :: 매출이 아님
+하나마다 남는 돈 :: price − variable cost :: 이것으로 고정비를 메움
+#k5
+실업률 :: {unemployed//labour force} × 100 :: 전체 인구로 나누지 않음
+살 수 있는 양의 변화 :: 월급 상승률 − 물가상승률 :: 어림으로
+#k6
+to와 by :: fell to 20: 지금 20,  fell by 20: 20만큼 줄어듦 :: 숫자를 읽기 전에 확인
+#cb1
+상태 변화 :: solid → liquid → gas: 에너지 흡수 :: 거꾸로면 내놓음
+#cb2
+중성자 수 :: mass number − atomic number :: 질량수는 양성자 + 중성자
+전자 채우기 :: 2, 8, 8, … :: 안쪽 껍질부터
+#cb3
+이온의 전하 :: 1족 +1, 2족 +2, 13족 +3, 16족 −2, 17족 −1 :: 바깥 전자를 잃거나 얻어서
+식 맞추기 :: 전하의 합 = 0 :: Mg²⁺와 Cl⁻ → MgCl₂
+#cb4
+질량 보존 :: 반응물의 질량 = 생성물의 질량 :: 원자의 수가 그대로
+#cb5
+몰 :: n = {m//M_(r)} :: m은 g
+M_(r) 구하기 :: M_(r) = Σ(A_(r) × 개수) :: 앞의 큰 숫자는 안 곱함
+#cb6
+중화 :: H⁺ + OH⁻ → H₂O :: 산과 염기의 알맹이
+산의 반응 :: 금속 → 염 + H₂,  염기 → 염 + H₂O,  탄산염 → 염 + H₂O + CO₂ :: 생기는 것을 외우기
+#bb1
+배율 :: magnification = {image size//actual size} :: 단위를 먼저 맞춤
+단위 :: 1 mm = 1000 µm,  1 µm = 1000 nm :: 세포는 µm
+#bb2
+효소와 조각 :: starch → glucose,  protein → amino acids,  lipid → fatty acids + glycerol :: 효소 이름의 끝은 -ase
+#bb3
+유산소 호흡 :: glucose + oxygen → carbon dioxide + water :: 에너지는 물질이 아니라 따로 씀
+심박출량 :: stroke volume × heart rate :: 1분에 내보내는 피
+#bb4
+Aa × Aa :: 1 AA : 2 Aa : 1 aa → 겉모습 3 : 1 :: 아이마다 새로 뽑는 확률
+#bb5
+광합성 :: carbon dioxide + water → glucose + oxygen :: 빛이 있어야 함
+에너지 전달 효율 :: {다음 단계의 에너지//이 단계의 에너지} × 100 :: 보통 10%쯤
+#bb6
+평균 :: {결과의 합//횟수} :: 튀는 값은 까닭을 적고 뺌
+#zb1
+부가가치 :: selling price − bought-in costs :: 월급과 임대료를 빼기 전
+#zb2
+책임 :: 무한: 내 재산까지,  유한: 넣은 돈까지 :: sole trader와 Ltd를 견줄 때
+#zb3
+시장 점유율 :: {우리 매출//시장 전체의 매출} × 100 :: 이익이 아니라 매출로
+#zb4
+이익 :: price × quantity − (fixed + variable × quantity) :: 변동비에는 개수를 곱함
+손익분기점 :: {fixed costs//price − variable cost} :: 소수면 올림
+#zb5
+관리 범위 :: 바로 아래의 사람 수 :: 그 아래까지 세지 않음
+#zb6
+시간 :: {전체 시간//전체 점수} × 그 문제의 점수 :: 점수만큼만 쓰기
+#m8
+잔차 :: 잰 값 − 모델의 값 :: 0 둘레에 흩어지면 좋은 모델
+퍼센트 오차 :: {|모델 − 실제|//실제} × 100 :: 얼마나 틀리는지 말할 때
+#e1
+PPF의 기울기 :: {포기한 Y//얻은 X} :: 점점 가팔라지면 기회비용이 커지는 것
+#e15
+가격의 세 가지 일 :: signal → incentive → ration :: 알리고, 부추기고, 나눔
+#e19
+공공재 :: non-rival + non-excludable :: 둘 다여야 함
+#e20
+최고가격의 부족 :: Q_(d) − Q_(s) at P_(max) :: 균형보다 낮을 때만 효과
+최저가격의 남음 :: Q_(s) − Q_(d) at P_(min) :: 균형보다 높을 때만 효과
+#e8
+독점의 가격과 양 :: MC = MR에서 Q, 그 위의 AR에서 P :: P를 MR에서 읽지 않기
+독점 이윤 :: (AR − AC) × Q :: 이윤을 최대로 하는 Q에서
+사중손실 :: ½ × (P − MC) × (Q_(경쟁) − Q_(독점)) :: P와 MC는 독점의 양에서
+#e17
+평가 문장 :: 주장 → 까닭 → 사례 → however → it depends on … :: 9점 넘는 문제
+#e23
+지니계수 :: {A//A + B} :: A는 대각선과 로렌츠 곡선 사이. 0이면 똑같이, 1이면 한 사람이 모두
+#e13
+실질 이자율 :: nominal interest rate − inflation rate :: 빌리는 진짜 값 (어림)
+통화 승수 :: {1//reserve ratio} :: 은행이 남기는 비율이 정해졌을 때의 최댓값
+#e24
+빚의 비율 :: {national debt//GDP} × 100 :: 나라끼리 견줄 때
+평균세율 :: {tax paid//income} × 100 :: 누진세면 소득이 늘 때 올라감
+#e25
+노동생산성 :: {output//hours worked} :: 공급측 정책이 노리는 것
+#e14
+교역 조건의 범위 :: 두 나라의 기회비용 사이 :: 그래야 둘 다 이득
+관세의 세수 :: tariff × (Q_(d) − Q_(s)) :: 관세 뒤의 수입량에 곱함
+#e26
+경상수지 :: 상품 + 서비스 + 소득 + 이전 :: 적자면 나가는 돈이 많음
+#e16
+기업에 미치는 환율 :: £ 강세: 수출 비쌈, 수입 쌈 :: SPICED로 외우기
+#e27
+잉여 생산능력 :: AC가 최저인 Q − 실제 Q :: 독점적 경쟁의 장기
+#b12
+주주의 배당 :: {나눠 주는 이익//주식 수} :: 한 주에 받는 돈
+#b13
+SMART :: Specific, Measurable, Achievable, Realistic, Time-bound :: 숫자와 날짜가 있는지 보기
+#b14
+SWOT :: 안: Strengths, Weaknesses / 밖: Opportunities, Threats :: 회사가 바꿀 수 있으면 안
+#b15
+이해관계자 지도 :: 힘(power) × 관심(interest) :: 둘 다 크면 가까이 챙기기
+#b18
+제품 수명 주기 :: introduction → growth → maturity → decline :: 현금은 성숙기에 가장 많음
+#b20
+중간 상인의 몫 :: {소비자 가격 − 공장 가격//소비자 가격} × 100 :: 경로가 길면 커짐
+#b35
+성찰의 네 걸음 :: 있었던 일 → 이론 → 깨달음 → 다음 행동 :: 일기와 다른 점
+#b25
+문화의 세 층 :: 보이는 것 → 내세우는 가치 → 속의 믿음 :: 속이 가장 바꾸기 어려움
+#b26
+힘의 장 :: 미는 힘 > 막는 힘이면 바뀜 :: 막는 힘을 줄이는 것이 먼저
+#b30
+상황에 맞추기 :: 급함, 일의 어려움, 직원의 경험 :: 세 가지를 보고 방식을 고름
+#b33
+순현재가치 (NPV) :: Σ(net cash flow × discount factor) − initial cost :: 0보다 크면 할 만함
+할인율을 적용하기 :: {미래의 돈//(1 + r)^(n)} :: n년 뒤의 돈을 오늘의 값으로
+#b4
+여유 (float) :: 가장 긴 길 − 그 일이 있는 길 :: 0이면 임계경로
+#x1
+모순법 :: 반대를 가정 → 어긋남 → 처음 말이 맞음 :: √2가 무리수라는 증명
+#x21
+켤레 짝 :: 계수가 실수이면 z와 z*가 함께 근 :: 계수에 i가 있으면 안 됨
+짝으로 만든 이차식 :: x² − 2Re(z)x + |z|² :: 켤레 두 개를 곱한 것
+#x4
+고윳값 :: det(M − λI) = 0 :: 합은 대각선의 합, 곱은 행렬식
+#t3
+호의 길이 :: s = rθ :: θ는 라디안
+부채꼴의 넓이 :: ½r²θ :: θ는 라디안
+도와 라디안 :: 180° = π :: 도 × {π//180}
+#c19
+껍질에 들어가는 전자 :: 2n² :: n = 1, 2, 3이면 2, 8, 18
+이온화 에너지의 식 :: X(g) → X⁺(g) + e⁻ :: 기체 상태를 꼭 씀
+#c2
+결합 세기의 단서 :: 거대 구조 > 수소 결합 > 쌍극자 > 런던 힘 :: 녹는점을 견줄 때
+#c20
+결합각 :: 4쌍 109.5°,  비공유 1쌍 107°,  비공유 2쌍 104.5° :: 비공유 쌍 하나에 2.5°씩 줄어듦
+평면과 직선 :: 3쌍 120°,  2쌍 180° :: 비공유 쌍이 없을 때
+#c5
+3주기 산화물 :: Na₂O, MgO 염기성 → Al₂O₃ 양쪽성 → P, S 산성 :: 왼쪽에서 오른쪽으로
+#c15
+질산은 :: Ag⁺(aq) + X⁻(aq) → AgX(s) :: Cl 흰색, Br 크림색, I 노란색
+탄산염 확인 :: CO₃²⁻ + 2H⁺ → CO₂ + H₂O :: 석회수가 뿌옇게
+#c9
+움직이는 쪽 :: 바꾼 것을 줄이는 쪽 :: 촉매는 자리를 안 바꿈
+온도와 K :: 발열 반응을 데우면 K가 작아짐 :: 농도와 압력은 K를 안 바꿈
+#c26
+첨가 중합 :: n CH₂=CHR → (–CH₂–CHR–)_(n) :: 이중결합이 열려 이어짐
+불포화 확인 :: C=C + Br₂ → 주황색이 사라짐 :: 알케인은 그대로
+#c17
+S_(N)2의 속도 :: rate = k[RX][OH⁻] :: 1차에서
+S_(N)1의 속도 :: rate = k[RX] :: 3차에서
+#c12
+산화 :: 1차 → 알데하이드 → 카복실산,  2차 → 케톤 :: 3차는 안 됨
+에스터화 :: 알코올 + 카복실산 ⇌ 에스터 + 물 :: 진한 황산 촉매
+#c13
+퍼센트 불확도의 합 :: Σ({불확도//잰 값} × 100) :: 퍼센트 오차보다 크면 기구 탓
+#c42
+착이온의 전하 :: 금속의 산화수 + 리간드 전하의 합 :: 산화수를 거꾸로 구할 때
+#c43
+오존 분해 :: 2O₃ → 3O₂  (Cl· 촉매) :: Cl·이 다시 나옴
+#bi1
+축합과 가수분해 :: 단위체 + 단위체 ⇌ 큰 분자 + H₂O :: 이을 때 물이 나오고 끊을 때 들어감
+#bi10
+펌프 :: 3 Na⁺ 밖으로, 2 K⁺ 안으로 :: ATP를 씀
+#bi24
+근절의 변화 :: I band와 H zone은 짧아지고 A band는 그대로 :: 필라멘트 길이는 안 바뀜
+#bi11
+염색체 짝짓기의 가짓수 :: 2^(n) :: 사람이면 n = 23 (교차는 빼고)
+#bi19
+이중 수정 :: 수컷 핵 + 난세포 → 2n,  수컷 핵 + 극핵 둘 → 3n :: 배와 배젖
+#bi12
+여과율 (GFR) :: 1분에 걸러진 부피 (약 125 cm³ min⁻¹) :: 오줌의 양과 다름
+되가져온 비율 :: {걸러진 양 − 오줌의 양//걸러진 양} × 100 :: 물은 99%쯤
+#bi25
+혈당 조절 :: 높으면 insulin → glycogen으로,  낮으면 glucagon → glucose로 :: 음성 피드백
+#bi13
+교배의 비 :: Aa × Aa 3 : 1,  AaBb × AaBb 9 : 3 : 3 : 1,  검정 교배 1 : 1 :: 서로 독립일 때
+여러 유전자의 확률 :: P(A와 B) = P(A) × P(B) :: 따로 구해서 곱함
+`.trim().split('\n')) { if (l[0] === '#') { id = l.slice(1).trim(); continue; } const a = l.split(' :: ').map(x => X(x.trim())); if (a.length !== 3) throw new Error('fml55 ' + id + ' ' + l); const L = FML[id] = FML[id] || []; if (!L.some(r => r[0] === a[0])) L.push(a); }
+FML.m13 = FML.m13.filter(r => r[0] !== '두 점 사이 거리와 중점' && r[0] !== '원의 방정식 (표준형)'); // 같은 단원의 앞 카드와 똑같은 공식
+/* 기호: [기호, 읽는 법(영어), 뜻, 과목 m 수학 s 과학 h 경제·경영] */
+for (const l of `
+∴ / ∵ | therefore / because | 그러므로 / 왜냐하면 | m
+⇒ / ⇔ | implies / if and only if | 앞이면 뒤 / 앞뒤가 같은 말 | m
+≡ | is identical to | 모든 x에서 같음 | m
+≈ | is approximately equal to | 거의 같음 | msh
+∝ | is proportional to | 비례함 | msh
+Σ | sum of | 모두 더함 | msh
+Δ | change in (delta) | 변한 양. 나중 − 처음 | msh
+f′(x), dy/dx | f dash x, d y by d x | 미분한 것, 기울기 | m
+∫ | the integral of | 적분, 넓이 | m
+lim | the limit as | 다가가는 값 | m
+∈ / ∉ | is in / is not in | 집합에 들어감 / 안 들어감 | m
+ℝ, ℤ, ℕ | real numbers, integers, natural numbers | 실수, 정수, 자연수 | m
+∪ / ∩ | union (or) / intersection (and) | 또는 / 그리고 | m
+A′ | not A, the complement of A | A가 아닌 것 | m
+P(A \\| B) | the probability of A given B | B일 때 A의 확률 | m
+n! | n factorial | n부터 1까지 곱함 | m
+ⁿCᵣ | n choose r | n개에서 r개 고르는 수 | m
+x̄, μ | x bar, mu | 표본의 평균, 전체의 평균 | ms
+s, σ | s, sigma | 표본의 표준편차, 전체의 표준편차 | ms
+± | plus or minus | 더하거나 뺌. 답 두 개나 오차 | ms
+\\|x\\| | the modulus of x | 절댓값, 벡터면 크기 | m
+∞ | infinity | 끝없이 큼. 숫자가 아님 | m
+⇌ | is in equilibrium with | 양쪽으로 일어나는 반응 | s
+(s), (l), (g), (aq) | solid, liquid, gas, aqueous | 고체, 액체, 기체, 물에 녹음 | s
+[H⁺] | the concentration of hydrogen ions | 대괄호는 농도 | s
+° (ΔH°, E°) | standard conditions | 표준 상태에서 잰 값 | s
+δ+ / δ− | delta positive / negative | 전자를 조금 빼앗김 / 조금 당김 | s
+2n / n | diploid / haploid | 염색체 두 벌 / 한 벌 | s
+ψ | water potential (psi) | 물퍼텐셜 | s
+Q / P | quantity / price | 양 / 가격 | h
+Y | national income | 국민소득 | h
+AD / AS | aggregate demand / supply | 총수요 / 총공급 | h
+MC / MR | marginal cost / revenue | 하나 더 만들 때의 비용 / 팔 때의 수입 | h
+£1m / £1bn | one million / one billion pounds | 100만 / 10억 파운드 | h
+pp | percentage points | 퍼센트끼리 뺀 것 | h
+p.a. | per annum | 한 해에 | h`.trim().split('\n')) { const a = l.replace(/\\\|/g, '\u0001').split(' | ').map(x => x.replace(/\u0001/g, '|').trim()); if (a.length !== 4) throw new Error('sym55 ' + l); SYM55.push(a); }
+/* 단위 바꾸기: [무엇, 바꾸는 법, 조심할 것, 과목] */
+for (const l of `
+cm³ → dm³ | ÷ 1000 | 25.0 cm³ = 0.0250 dm³. 농도 계산 전에 꼭 | s
+cm³ → m³ | ÷ 1 000 000 | pV = nRT에서 | s
+kPa → Pa | × 1000 | 100 kPa = 100 000 Pa | s
+°C → K | + 273 | 온도 차이는 그대로 | s
+kJ → J | × 1000 | q는 J, ΔH는 kJ mol⁻¹일 때가 많음 | s
+mm → µm → nm | × 1000, 다시 × 1000 | 배율 계산 전에 같은 단위로 | s
+mg → g → kg | ÷ 1000, 다시 ÷ 1000 | 몰 계산은 g으로 | s
+분 → 초 | × 60 | Q = It의 t는 초 | ms
+km/h → m/s | ÷ 3.6 | 72 km/h = 20 m/s | m
+도 → 라디안 | × π ÷ 180 | 미적분, 호의 길이 앞에서 | m
+m² → cm² | × 10 000 | 100을 두 번 곱함 | m
+시간 → 소수 | 분 ÷ 60 | 1시간 30분 = 1.5시간 | msh
+% → 소수 | ÷ 100 | 5% = 0.05 (0.5가 아님) | msh
+million → billion | ÷ 1000 | £2,500m = £2.5bn | h
+£ → 외국 돈 | × 환율 | 거꾸로는 나누기 (£1 = $1.25일 때) | h
+한 달 → 한 해 | × 12 | 비율 계산의 기간을 맞추기 | h`.trim().split('\n')) { const a = l.split(' | ').map(x => x.trim()); if (a.length !== 4) throw new Error('unit55 ' + l); UNIT55.push(a); }
+/* 지시어: 같은 것이 두 번 있던 것을 하나로 하고, 빠진 것을 더한다 */
+for (const w of ['State', 'Find the exact value']) { const i = CMD.findIndex(c => c[0] === w); if (i >= 0) CMD.splice(i, 1); }
+for (const l of `
+Label / Annotate | 이름을 붙이세요 | 0 | sh | 그래프나 그림의 선, 축, 점에 이름을 써요. Annotate는 짧은 설명까지 붙여요. | P₁, Q₁, D₁ → D₂ | 축의 이름이나 단위를 빼먹어요.
+Simplify | 간단히 하세요 | 2 | m | 더 묶거나 약분할 것이 없을 때까지 줄여요. | (x² − 9)/(x + 3) = x − 3 | 중간에서 멈추거나 더하기로 붙은 것을 지워요.
+Expand | 괄호를 푸세요 | 2 | m | 모든 항을 곱한 다음 같은 것끼리 모아요. | (x + 3)² = x² + 6x + 9 | 가운데 항을 빠뜨려요.
+Factorise | 인수분해하세요 | 2 | m | 곱의 꼴로 바꿔요. 답은 식이지 x의 값이 아니에요. | x² − 5x + 6 = (x − 2)(x − 3) | x = 2, 3이라고 써요.
+Express … in terms of | ~에 대한 식으로 쓰세요 | 2 | m | 그 문자만 남을 때까지 바꿔요. | Express h in terms of r: h = 500/(πr²) | 다른 문자가 남아 있어요.
+Differentiate / Integrate | 미분하세요 / 적분하세요 | 2 | m | 법칙을 고르고 첫 줄을 쓴 다음 정리해요. 부정적분에는 + C를 붙여요. | ∫ 6x² dx = 2x³ + C | + C를 빠뜨려요.
+Predict | 예상하세요 | 1 | sh | 배운 규칙으로 무엇이 일어날지 쓰고, explain이 붙으면 까닭도 써요. | “The rate would double because [A] is doubled and the reaction is first order.” | 방향만 쓰고 얼마나인지 안 써요.
+Complete | 채우세요 | 0 | msh | 표나 식의 빈칸을 채워요. 이미 적힌 숫자와 자릿수를 맞춰요. | 24.50, 24.45, 24.55 | 자릿수가 달라요.
+Examine / Consider | 자세히 살피세요 | 3 | h | 여러 면을 하나씩 다루고 서로 어떻게 이어지는지 보여요. | “One effect is … This in turn …” | 한 가지만 길게 써요.
+Use the data / extract | 자료를 써서 답하세요 | 1 | sh | 자료의 숫자나 말을 <b>반드시</b> 답에 넣어요. | “Sales fell from £4.2m to £3.1m (26%), so …” | 배운 말만 쓰고 자료를 안 써요.`.trim().split('\n')) { const a = l.split(' | ').map(x => x.trim()); if (a.length !== 7) throw new Error('cmd55 ' + l); a[2] = +a[2]; if (!CMD.some(c => c[0] === a[0])) CMD.push(a); }
+/* 그래프가 없던 단원 */
+const f = (fn, a, b, n = 60) => Array.from({ length: n + 1 }, (_, i) => { const x = a + (b - a) * i / n; return [x, fn(x)]; }), l = (pts, c, name) => ({ k: 'l', pts, c, name: name || '' }), ar = (pts, c) => ({ k: 'a', pts, c, name: '' }), d = (x, y, X, Y, old) => ({ k: 'd', x, y, X: X || '', Y: Y || '', old }), o = (x, y) => ({ k: 'o', x, y }), t = (x, y, s, c) => ({ k: 't', x, y, s, c, pl: 1 }), bar = (x, w, h, c) => ar([[x, 0], [x, h], [x + w, h], [x + w, 0]], c), S = (b, p, ko, en) => ({ b, p, ko, en }), E = Math.exp;
+Object.assign(GRAPHS, {
+  lib_choice: { t: '하루를 어떻게 나눌까', x: 'Hours of study', y: 'Hours of work', s: [
+    S('할 수 있는 것', [l([[0, 80], [80, 0]], 'dem', ''), o(20, 60), o(60, 20), t(28, 66, 'A'), t(68, 27, 'B')], '하루에 쓸 시간이 8시간뿐이라면 선 위의 점만 고를 수 있어요. 공부를 늘리면 일이 줄어요.', 'With eight hours, more study means less paid work.'),
+    S('포기한 것', [l([[0, 80], [80, 0]], 'dem', ''), d(20, 60, '2', '6'), d(60, 20, '6', '2'), l([[20, 60], [60, 60]], 'old'), l([[60, 60], [60, 20]], 'old')], 'A에서 B로 가면 공부 4시간을 얻고 일 4시간을 포기해요. 포기한 일이 기회비용이에요.', 'Moving from A to B costs four hours of work.')] },
+  lib_infl: { t: '물가상승률이 내려가도 물가는 오른다', x: 'Year', y: '', s: [
+    S('물가상승률', [bar(8, 12, 30, 'mute'), bar(26, 12, 70, 'bad'), bar(44, 12, 50, 'mute'), bar(62, 12, 20, 'good'), t(14, 37, '3%'), t(32, 77, '7%'), t(50, 57, '5%'), t(68, 27, '2%')], '물가상승률은 7%에서 2%로 내려왔어요. 막대가 낮아졌지만 아직 0보다 커요.', 'The inflation rate is falling but is still positive.'),
+    S('물가의 높이', [l([[8, 20], [14, 26.5], [32, 42], [50, 54], [68, 59]], 'sup', ''), o(14, 26.5), o(32, 42), o(50, 54), o(68, 59), t(72, 70, '계속 올라가요')], '같은 해의 물가 높이예요. 오르는 속도만 느려졌을 뿐 값은 계속 올라요.', 'Prices keep rising, only more slowly.')] },
+  lib_read: { t: '한 문장을 선으로', x: 'Time', y: 'Price (£)', s: [
+    S('rose by £20', [l([[10, 40], [45, 40], [60, 60], [92, 60]], 'dem', ''), t(24, 48, '£40'), t(80, 68, '£60')], 'by는 변한 크기예요. £40에서 £20만큼 올라 £60이 돼요.', 'The price rose by £20, from £40 to £60.'),
+    S('fell to £20', [l([[10, 60], [45, 60], [60, 20], [92, 20]], 'dem', ''), t(24, 68, '£60'), t(80, 28, '£20')], 'to는 도착한 값이에요. 떨어진 크기는 £40이에요.', 'The price fell to £20.')] },
+  lib_info: { t: '정보가 모자랄 때', x: 'Quantity', y: 'Price', s: [
+    S('해로운 줄 모르면', [l([[8, 92], [88, 24]], 'dem', 'D (실제)'), l([[8, 72], [64, 24]], 'third', 'D (제대로 알 때)'), l([[8, 14], [88, 84]], 'sup', 'S'), d(53.2, 53.6, 'Q₁', 'P₁'), d(41.5, 43.3, 'Q*', 'P*', 1)], '해로움을 모르면 수요가 너무 커요. 시장의 양 Q₁이 바람직한 양 Q*보다 많아요. 이것이 정보 실패예요.', 'With poor information, consumers buy more than they would if fully informed.'),
+    S('알려 주면', [l([[8, 92], [88, 24]], 'old', ''), l([[8, 72], [64, 24]], 'dem', 'D'), l([[8, 14], [88, 84]], 'sup', 'S'), d(41.5, 43.3, 'Q*', 'P*')], '경고 문구나 광고로 알려 주면 수요가 왼쪽으로 가서 Q*에 가까워져요.', 'Information shifts demand to the left.')] },
+  lib_melt: { t: '구조에 따라 녹는점이 달라요', x: '', y: 'Melting point (°C)', s: [
+    S('네 물질', [bar(8, 14, 4, 'mute'), bar(30, 14, 22.5, 'bad'), bar(52, 14, 41, 'deep'), bar(74, 14, 93, 'good'), t(15, 11, 'I₂ 114'), t(37, 30, 'NaCl 801'), t(59, 48, 'Fe 1538'), t(81, 99, 'C 3600쯤')], '분자(I₂)는 약한 힘만 끊으면 돼서 낮아요. 이온, 금속, 거대 공유 결합은 구조 전체의 센 결합을 끊어야 해요.', 'Giant structures have high melting points because strong bonds must be broken.')] },
+  lib_mole: { t: '몰과 질량은 비례한다', x: 'Amount (mol)', y: 'Mass (g)', s: [
+    S('세 물질', [l([[0, 0], [90, 18]], 'dem', 'H₂O (18)'), l([[0, 0], [90, 44]], 'sup', 'CO₂ (44)'), l([[0, 0], [90, 90]], 'third', 'CaCO₃ (100)'), t(45, 92, '기울기 = Mᵣ')], '질량 = 몰수 × Mᵣ이라 원점을 지나는 직선이에요. 기울기가 Mᵣ이라 무거운 물질일수록 가팔라요.', 'The gradient of each line is the relative formula mass.'),
+    S('같은 질량이면', [l([[0, 0], [90, 18]], 'dem', 'H₂O'), l([[0, 0], [90, 90]], 'third', 'CaCO₃'), l([[0, 15], [88, 15]], 'old'), o(75, 15), o(15, 15)], '질량이 같으면 Mᵣ이 작은 물이 훨씬 많은 몰수예요.', 'For the same mass, the lighter substance has more moles.')] },
+  lib_alkene: { t: '사슬이 길면 끓는점이 높다', x: 'Number of carbon atoms', y: 'Boiling point (°C)', s: [
+    S('알켄의 끓는점', [l([[20, 11.7], [35, 26.3], [50, 41.9], [65, 55], [80, 66]], 'dem', ''), o(20, 11.7), o(35, 26.3), o(50, 41.9), o(65, 55), o(80, 66), t(20, 5, 'C₂ −104'), t(50, 33, 'C₄ −6'), t(82, 76, 'C₆ 63')], '탄소가 늘면 전자가 많아지고 맞닿는 넓이가 커져 런던 힘이 세져요. 알케인과 같은 흐름이에요.', 'Longer chains have stronger London forces.')] },
+  lib_glucose: { t: '식사 뒤의 혈당', x: 'Time after a meal (hours)', y: 'Blood glucose', s: [
+    S('건강한 사람', [l(f(x => 30 + 26 * (x / 18) * E(1 - x / 18), 0, 92), 'dem', ''), l([[0, 30], [92, 30]], 'old'), t(26, 64, 'insulin이 나와 내려가요')], '밥을 먹으면 올랐다가 인슐린 때문에 두세 시간 안에 처음으로 돌아와요.', 'Insulin returns blood glucose to normal.'),
+    S('제1형 당뇨', [l(f(x => 30 + 26 * (x / 18) * E(1 - x / 18), 0, 92), 'old', ''), l(f(x => 50 + 42 * (1 - E(-x / 14)) * E(-x / 260), 0, 92), 'sup', ''), t(50, 96, '높은 채로 오래 있어요')], '인슐린을 못 만들면 처음부터 높고, 오른 다음 잘 안 내려와요. 그래서 주사가 필요해요.', 'Without insulin, glucose stays high for a long time.')] },
+  lib_muscle: { t: '근절의 길이와 힘', x: 'Sarcomere length (µm)', y: 'Tension', s: [
+    S('겹친 만큼 힘이 나요', [l([[16, 8], [34, 70], [44, 86], [54, 86], [88, 4]], 'dem', ''), t(49, 94, '가장 셈'), t(20, 50, '너무 겹침'), t(82, 40, '안 겹침'), t(49, -6, '2.0–2.2')], '굵은 필라멘트의 머리가 얇은 필라멘트에 많이 닿을수록 힘이 세요. 너무 늘어나면 닿는 곳이 줄고, 너무 겹치면 서로 막아요.', 'Tension depends on how many cross-bridges can form.')] },
+  lib_cross: { t: '아이가 많아지면 3 : 1에 가까워져요', x: 'Number of offspring', y: 'Share with dominant phenotype', s: [
+    S('Aa × Aa', [l([[0, 75], [92, 75]], 'old'), l([[6, 100 - 4], [12, 50], [20, 67], [28, 80], [38, 70], [50, 77], [62, 73], [76, 76], [90, 75]], 'dem', ''), t(80, 84, '75%')], '몇 명일 때는 비율이 크게 흔들려요. 많아질수록 75%(3 : 1)에 다가가요. 3 : 1은 꼭 지켜지는 수가 아니라 확률이에요.', 'The ratio approaches 3 : 1 as the number of offspring increases.')] }
+,
+  lib_macl: { t: '항을 더할수록 가까워져요', x: 'x', y: 'y', s: [
+    S('1차까지', [l(f(x => 30 * E((x - 30) / 30), 4, 64), 'dem', 'eˣ'), l(f(x => 30 * (1 + (x - 30) / 30), 4, 92), 'sup', '1 + x'), o(30, 30)], 'x = 0 근처에서는 직선 1 + x만으로도 거의 같아요. 멀어지면 벌어져요.', 'Near x = 0, the line 1 + x is a good approximation to the curve.'),
+    S('2차까지', [l(f(x => 30 * E((x - 30) / 30), 4, 64), 'dem', 'eˣ'), l(f(x => { const z = (x - 30) / 30; return 30 * (1 + z + z * z / 2); }, 4, 67), 'sup', '1 + x + x²/2'), o(30, 30)], 'x²의 항까지 더하면 더 먼 곳까지 붙어 있어요. 항을 더할수록 맞는 범위가 넓어져요.', 'Adding more terms makes the approximation good over a wider range.')] },
+  lib_polym: { t: '벤젠은 예상보다 안정하다', x: '', y: 'Enthalpy released on hydrogenation (kJ mol⁻¹)', s: [
+    S('수소를 붙일 때 나오는 열', [bar(12, 18, 24, 'mute'), bar(41, 18, 72, 'bad'), bar(70, 18, 41.6, 'good'), t(21, 31, '120'), t(50, 79, '360'), t(79, 49, '208'), t(21, -7, 'C=C 하나'), t(50, -7, '셋이라면'), t(79, -7, '벤젠')], '이중결합이 셋이라면 120 × 3 = 360이 나와야 하는데 벤젠은 208뿐이에요. 152만큼 더 안정하다는 뜻이고, 전자가 고리 전체에 퍼져 있다는 증거예요.', 'Benzene releases 152 kJ mol⁻¹ less than expected, so it is more stable.')] },
+  lib_colour: { t: '착이온의 색이 생기는 까닭', x: '', y: 'Energy', s: [
+    S('d 오비탈이 갈라져요', [l([[8, 45], [30, 45]], 'ink'), l([[46, 30], [84, 30]], 'dem'), l([[46, 68], [84, 68]], 'sup'), l([[30, 45], [46, 30]], 'old'), l([[30, 45], [46, 68]], 'old'), t(19, 53, '이온 혼자'), t(65, 21, '낮은 d 오비탈 3개'), t(65, 77, '높은 d 오비탈 2개'), t(90, 49, 'ΔE')], '리간드가 다가오면 d 오비탈이 두 높이로 갈라져요. 전자가 ΔE만큼의 빛을 흡수해 위로 올라가고, 흡수하지 않은 색이 우리 눈에 보여요.', 'Ligands split the d orbitals. Electrons absorb light with energy equal to ΔE.')] },
+  lib_atom: { t: '같은 제품, 다른 길', x: '', y: 'Mass (%)', s: [
+    S('두 가지 만드는 법', [bar(16, 24, 44, 'good'), ar([[16, 44], [16, 90], [40, 90], [40, 44]], 'bad'), bar(60, 24, 90, 'good'), t(28, 20, '쓸 것 49%'), t(28, 66, '버릴 것 51%'), t(72, 45, '쓸 것 100%'), t(28, -7, '치환 반응'), t(72, -7, '첨가 반응')], '원자 경제성은 반응물 가운데 쓸모 있는 물질이 되는 비율이에요. 첨가 반응은 버리는 것이 없어 100%예요. (왼쪽 숫자는 예시)', 'Addition reactions have 100% atom economy because there is only one product.')] }
+});
+for (const [u, g] of [['x22', 'lib_macl'], ['c41', 'lib_polym'], ['c42', 'lib_colour'], ['c43', 'lib_atom'], ['k1', 'lib_choice'], ['k5', 'lib_infl'], ['k6', 'lib_read'], ['e19', 'lib_info'], ['c2', 'lib_melt'], ['c3', 'lib_mole'], ['c26', 'lib_alkene'], ['bi25', 'lib_glucose'], ['bi24', 'lib_muscle'], ['bi13', 'lib_cross']]) { const x = UNITS.find(x => x.id === u); if (x && !x.graph) x.graph = g; }
+}
+
+;
 /* IEN_SAFE56_V1: 모든 단원의 설명 보강. 단원마다 "헷갈리는 짝"을 표로 견주고, 바로 답해 보는 질문을 붙인다.
    @단원 / T 제목 :: 칸 이름|칸 이름 :: 줄|칸|칸 ;; 줄|칸|칸 (표) / S 제목 :: 글 ¶ 글 / K 질문 :: 답 (바로 위 부분에 붙는 "멈춰서 답해 보기")
    X 문제 :: 설명 :: 줄 ~ 까닭 ;; 줄 ~ 까닭 (예제) / M 자주 하는 실수. 모두 뒤에 더하기만 한다 */
