@@ -1,3 +1,17 @@
+/* 심화 수학 모드 (ADV). 정해진 구글 계정으로 로그인한 기기에서만 켤 수 있다.
+   켜면 이 탭에서 쓰는 저장 칸 이름 뒤에 -adv가 붙어서 일반 모드의 기록을 읽지도 쓰지도 않는다. 그래서 다른 스크립트보다 먼저 불러야 한다.
+   계정은 해시로만 적는다. 화면에서 감추는 것이지 잠그는 것은 아니다: 앱 파일은 누구나 받을 수 있다. 기록은 firestore.rules가 본인 것만 열어 준다 */
+window.IEN_ADV = (() => {
+  const H = '13f49bp', KEY = 'oreumak-adv-on', hs = t => { let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 ^ t.charCodeAt(i)) >>> 0; return h.toString(36); };
+  const mine = e => typeof e === 'string' && hs(e.trim().toLowerCase()) === H, me = () => { try { return mine((JSON.parse(localStorage.getItem('oreumak-in')) || {}).e); } catch (e) { return false; } };
+  let on = false; try { on = sessionStorage.getItem(KEY) === '1' && sessionStorage.getItem('oreumak-dev-on') !== '1' && me(); if (!on) sessionStorage.removeItem(KEY); } catch (e) {}
+  // 따로 쌓는 칸. 로그인, 기기 이름, 화면 테마, 알림 설정은 함께 쓴다
+  const SEP = /^(oreumak|oreumak-(wr|sy|pl|left|eng|eng-bak|mx-live|hv-live|re|up)|ienpo|ienlock)$/;
+  if (on) { const P = Storage.prototype; for (const f of ['getItem', 'setItem', 'removeItem']) { const o = P[f]; P[f] = function (k, ...a) { return o.call(this, SEP.test(k) ? k + '-adv' : k, ...a); }; } }
+  return { on, me, KEY };
+})();
+
+;
 /* 수학 조판. 화면에 나온 글에서 수식만 찾아 교과서처럼 바꾼다: 변수는 기울인 세리프, 숫자와 sin, ln은 곧은 세리프,
    적분 기호는 크게 그리고 끝값을 위아래에 붙인다. 문제 자료는 그대로 두고 보이는 모양만 바꾼다. */
 (() => {
