@@ -169,7 +169,7 @@ main section.w,#app>section.w{padding-block:36px}
 .chip{min-height:44px;padding:4px 14px;font-weight:550;border-radius:8px;border:1.5px solid var(--line);background:var(--fill);color:var(--ink)}.chip[aria-pressed=true]{background:var(--pri);color:var(--prt);border-color:var(--pri)}
 .en{font-size:17px;line-height:1.5;padding:12px 14px;background:var(--tint);border-radius:8px}
 .terms{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:4px 20px;margin:0}.terms div{padding:7px 0;border-bottom:1px solid var(--line)}.terms dt{font-weight:600}.terms dd{margin:0;color:var(--soft);font-size:15px}
-.top{position:sticky;top:0;padding-top:var(--nt);background:var(--sea);z-index:2}.top .w{display:flex;gap:12px;align-items:center;justify-content:space-between;min-height:60px}.clock{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.top{position:sticky;top:0;padding-top:var(--nt);background:var(--sea);z-index:2}.top .w{position:relative;display:flex;gap:12px;align-items:center;justify-content:space-between;min-height:60px}.top .w>[data-a=quit]:not(.bk){position:absolute;left:50%;top:50%;translate:-50% -50%}.top .w>[data-a=quit]:not(.bk)+*{margin-left:auto;max-width:calc(50% - 56px);text-align:right}@media(max-width:520px){.top .clock{line-height:1.2}.top .clock small{display:block;font-size:12px;line-height:1.3}}.clock{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
 .study{max-width:740px;margin-inline:auto;display:grid;gap:26px;font-size:18px;line-height:1.8}.study p{max-width:42em}main:has(>section>.study) .w,#app:has(>section>.study) .w{max-width:calc(740px + max(8vw,32px))}.opt{display:grid;gap:10px}.opt button{min-height:58px;padding:13px 18px;text-align:start;border:1.5px solid var(--line);border-radius:8px;background:var(--fill);font-size:18px;line-height:1.5}.opt button small{display:block;font-size:15px;font-weight:400;opacity:.8}.more{border:1.5px solid var(--line);border-radius:8px;padding:0 16px}.more summary{min-height:48px;padding:12px 0;font-weight:600;cursor:pointer}.more[open]{padding-bottom:18px}.more .gap{gap:22px}.opt .r{background:var(--good);border-color:currentColor;font-weight:600}.opt .x{background:var(--bad)}
 .gpick{display:flex;flex-wrap:wrap;gap:12px;align-items:end}.gpick label{flex:1 1 240px;max-width:420px}.gpick select{width:100%}.gpick button:disabled{opacity:.45;cursor:default}
 .gq{display:block;margin-top:14px}
@@ -1059,6 +1059,24 @@ main .mock,main .rep,main .hub,main .rem,main .hwt,main .ank-decks,main #hqf,mai
 @media print {ien-focus,.nxb,#toast21 {display:none}}
 
 </style>
+<script>
+/* IEN_SAFE61_V1: light-dark()를 모르는 옛 브라우저(사파리 17.4 아래)에서만 일한다. light-dark(밝음, 어두움)을 지금 화면에 맞는 색 하나로 바꿔 쓴다 */
+(function(){try{
+  if(CSS.supports('color','light-dark(#fff,#000)'))return;
+  var D=document.documentElement,M=matchMedia('(prefers-color-scheme:dark)'),K='light-dark(',A=['style','fill','stroke'];
+  function dark(){var t=D.dataset.theme;return t?t==='dark':M.matches}
+  function fix(s,d){var i;while((i=s.lastIndexOf(K))>=0){var j=i+K.length,n=0,c=-1,k=j;for(;k<s.length;k++){var x=s[k];if(x==='(')n++;else if(x===')'){if(!n)break;n--}else if(x===','&&!n&&c<0)c=k}if(c<0||k>=s.length)break;s=s.slice(0,i)+(d?s.slice(c+1,k):s.slice(j,c)).trim()+s.slice(k+1)}return s}
+  function one(e,d){if(e.tagName==='STYLE'){if(e._ld===undefined){if(e.textContent.indexOf(K)<0)return;e._ld=e.textContent}e.textContent=fix(e._ld,d);return}
+    A.forEach(function(a){var v=(e._ld||{})[a]||e.getAttribute(a);if(v&&v.indexOf(K)>=0){(e._ld=e._ld||{})[a]=v;e.setAttribute(a,fix(v,d))}})}
+  var Q='style,[style*="light-dark"],[fill*="light-dark"],[stroke*="light-dark"]',seen=[];
+  function all(r,d){if(r.matches&&r.matches(Q)){one(r,d);seen.push(r)}if(r.querySelectorAll)r.querySelectorAll(Q).forEach(function(e){one(e,d);seen.push(e)})}
+  function redo(){var d=dark();seen=seen.filter(function(e){return e.isConnected});seen.forEach(function(e){one(e,d)})}
+  all(document,dark());
+  new MutationObserver(function(L){var d=dark();L.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===1&&n._ld===undefined)all(n,d)})})}).observe(D,{childList:true,subtree:true});
+  new MutationObserver(redo).observe(D,{attributes:true,attributeFilter:['data-theme']});
+  if(M.addEventListener)M.addEventListener('change',redo);
+}catch(e){}})();
+</script>
 <div id="ld" role="status"><div><img src="icon.svg" alt="" width="84" height="84"><b>IEN Mate</b><span class="ldc" aria-hidden="true"><i></i><i></i><i></i></span><p id="ldt"><span class="vh0">불러오는 중</span></p></div></div>
 <script>
 /* 로딩 화면. app.js가 첫 화면을 그리면 body에 rdy를 붙이고 지운다. 늦으면 말을 띄우고, 파일을 못 받으면 다시 열기 단추를 보인다 */
@@ -1072,7 +1090,7 @@ main .mock,main .rep,main .hub,main .rem,main .hwt,main .ank-decks,main #hqf,mai
 <details><summary>범위와 자료 출처</summary><p>Technical Maths, Further Maths, 생물은 IEN 신입생 배포용 실라버스의 주제와 학습 성과를 따랐어요. <b>화학은 실라버스에 주제 목록이 없어서</b>, 학습 성과와 평가 비중만 따르고 주제와 순서는 보통의 대학 예비 과정에 맞춘 추정이에요. 모든 설명과 문제는 이 앱이 만들었고 선생님이 검토한 것은 아니에요.</p><p>Integrated Maths는 NCUK IFY 실라버스(신입생 배포용)의 학기별 범위와 시험 비중을 따랐어요. 경영 1학기는 센터의 주차별 수업 순서, 2학기는 <a href="https://www.ncuk.ac.uk/wp-content/uploads/2025/09/International-Foundation-Year-Programme-and-Module-Overview-September-2025.pdf">2025년 9월 NCUK 모듈 안내</a>의 학습 성과로 짠 추정이에요. 경제 단원은 <a href="https://www.ncuk.ac.uk/wp-content/uploads/2024/04/International-Foundation-Year-Programme-and-Module-Overview.pdf">2024년 안내</a>의 주제 목록에 2025년 9월 안내의 목표와 학습 성과를 더했고, 1학기는 미시경제학, 2학기는 거시경제학으로 나눴어요. 경제와 경영의 평가 비중은 2025년 9월 안내, 등급과 점수는 <a href="https://www.ncuk.ac.uk/wp-content/uploads/2026/06/International-Foundation-Year-Programme-Overview-June-2026.pdf">2026년 6월 과정 안내</a> 기준이에요.</p><p>과제의 분량과 날짜는 화학과 생물은 IEN 신입생 배포용 실라버스, 경제와 경영은 2025년 9월 NCUK 안내를 따랐어요. 영어 과제는 IEN 자료를 못 구해서 <a href="https://ufc.edu.qa/insights-and-articles/english-for-academic-purposes-eap-with-ncuk-ify-an-alternative-to-ielts/">다른 NCUK 센터(UFC Qatar)의 안내</a>를 참고했어요. 센터에서 받은 자료와 다르면 센터 자료가 맞아요.</p></details><div class="bok-wrap"><button type="button" class="bok-btn" data-a="bok" aria-label="복주머니"><svg viewBox="0 0 64 64" width="54" height="54" aria-hidden="true"><path d="M23 14 C23 8 28 7 32 10 C36 7 41 8 41 14 L38 20 L26 20 Z" fill="#c92a3e"/><path d="M16 24 C11 32 10 47 18 54 C24 59 40 59 46 54 C54 47 53 32 48 24 C45 20 19 20 16 24 Z" fill="#d93246" stroke="#9e1b2c" stroke-width="1.6"/><path d="M22 20 Q32 25 42 20" fill="none" stroke="#ffd84d" stroke-width="3.2" stroke-linecap="round"/><path d="M25 21 Q18 27 16 33 M39 21 Q46 27 48 33" fill="none" stroke="#ffd84d" stroke-width="2.2" stroke-linecap="round"/><circle cx="16" cy="34" r="2.6" fill="#ffd84d"/><circle cx="48" cy="34" r="2.6" fill="#ffd84d"/><circle cx="32" cy="40" r="11.5" fill="#ffd84d" opacity=".95"/><text x="32" y="45" text-anchor="middle" font-size="14" font-weight="800" fill="#a81d2f">福</text></svg></button></div></div></footer>
 <script>window.IEN_PUSH = 'https://ien-mate.algak809.workers.dev';
 window.IEN_FB = { apiKey: 'AIzaSyCqtWuejvQ5fBoJHH47FMc65pDFlmTsPgk', authDomain: 'ien-mate-ee413.firebaseapp.com', projectId: 'ien-mate-ee413', storageBucket: 'ien-mate-ee413.firebasestorage.app', messagingSenderId: '300007042276', appId: '1:300007042276:web:86423cd9d877b92550d0f1' };</script>
-<script src="data.js?v=2756e0e8"></script>
-<script src="app.js?v=4263da7f"></script>
+<script src="data.js?v=99fc9ce6"></script>
+<script src="app.js?v=8d9bfbb3"></script>
 </body>
 </html>
