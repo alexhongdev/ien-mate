@@ -4630,7 +4630,7 @@ const UACT = {
   async ckcopy() {
     const t = 'Past Papers에서 찾을 단원\n' + SK.map(s => { const c = ckOf(s), L = c.no.concat(c.wait); return L.length ? `\n[${SUBJECTS[s].en}]\n` + L.map(u => `- ${u.en} (${u.t})`).join('\n') : ''; }).filter(Boolean).join('\n') + '\n\n채점 기준(mark scheme)도 함께 받기'; let ok = 1;
     try { await navigator.clipboard.writeText(t); } catch (e) { ok = 0; const x = document.createElement('textarea'); x.value = t; document.body.append(x); x.select(); try { ok = document.execCommand('copy') ? 1 : 0; } catch (e) {} x.remove(); }
-    document.getElementById('ckm').textContent = ok ? '복사했어요. 메모에 붙여 넣으세요.' : '복사하지 못했어요. 위의 단원 이름을 적어 가세요.';
+    const m = document.getElementById('ckm'); if (m) m.textContent = ok ? '복사했어요. 메모에 붙여 넣으세요.' : '복사하지 못했어요. 위의 단원 이름을 적어 가세요.';
   }
 };
 /* ---------- 강제 모드 ----------
