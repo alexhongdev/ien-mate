@@ -1000,6 +1000,8 @@ for (const [id, F] of Object.entries({"e27":{"g":"조금씩 다른 물건을 파
   if (!L.secs) { L.secs = (L.steps || []).map((t, i) => [F.h[i] || (i + 1) + '단계', (i ? [] : L.why ? [L.why] : []).concat(t.replace(/^[^:：]{2,24}:\s*/, '')).map(t => t.replace(/\([ec]\d+\)/g, ''))]).concat(F.more || []); L.ex = F.x; L.miss = L.miss || []; if (typeof L.essay === 'string') L.essay = [L.essay]; }
   if (Array.isArray(Q?.[0])) CORE[id] = [F.g].concat(Q.slice(1).concat([Q[0]]).map((c, i) => [F.q[i] || 0, c[0], c[1]]));
 }
+/* IEN_SAFE56_V1: 단원마다 견주는 표와 확인 질문을 뒤에 더한다 (lesson55.js) */
+if (typeof addLes55 === 'function') addLes55(LESSONS, CORE);
 const gsub = k => GRAPHS[k].base ? (GRAPHS[k].base === 1 ? 'base' : GRAPHS[k].base) : (gun(k)[0] || { s: ALLU.some(u => ug(u).includes(k)) ? '' : 'econ' }).s;
 const glist = g => [...new Set(UNITS.flatMap(ug).concat(Object.keys(GRAPHS)))].filter(k => gsub(k) === g);
 const gbox = id => { const g = GRAPHS[id]; if (!g || !g.s?.length) return ''; const i = Math.min(gi[id] || 0, g.s.length - 1), s = g.s[i]; return `<div class="gap" data-gbox="${id}">${drawGraph(g, i)}<div class="row">${g.s.map((x, j) => `<button type="button" class="chip" data-a="scene" data-v="${id}:${j}" aria-pressed="${j === i}">${esc(x.b)}</button>`).join('')}</div><p>${esc(s.ko)}</p><p class="en" lang="en">${esc(s.en)}</p></div>`; };
