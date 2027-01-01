@@ -25609,6 +25609,82 @@ var EX55 = (() => {
 })();
 
 ;
+/* IEN_SAFE60_V1: 자꾸 놓치는 것. 틀린 답과 못 받은 채점 줄을 보고 무엇을 놓쳤는지 종류(K)로 나눈다.
+   여기는 나누기만 한다. 기록은 app.js가 S.ms에 {d 날, k 문제 열쇠, u 단원, c 종류}로 쌓는다.
+   종류의 이름(첫 칸)은 기록에 남으니 바꾸거나 지우지 않는다. 뒤에만 더한다. */
+window.MISS60 = (() => {
+  // [종류, 이름, 고치는 방법, 연습 단추에 쓰는 말('' = 긴 문제로 연습)]
+  const K = [
+    ['sign', '부호 (+, −)', '풀이를 한 줄에 하나씩 쓰고, 옮기거나 괄호를 풀 때마다 부호에 동그라미를 치세요. 음수를 빼면 더하기가 돼요. 끝나면 답을 처음 식에 넣어 보세요.', '계산'],
+    ['unit', '단위와 자릿수', '계산하기 전에 단위부터 맞추세요. 식 옆에 단위를 같이 쓰면 바로 보여요. %는 100으로, cm³는 1000으로 나눠 dm³로 바꿔요. 답을 쓸 때도 단위를 붙이세요.', '계산'],
+    ['round', '반올림', '중간 계산에서는 반올림하지 말고 계산기 숫자를 그대로 이어 쓰세요. 문제가 정한 자리까지는 마지막에 한 번만 줄여요.', '계산'],
+    ['half', '2배나 절반', '식에 있는 ½이나 2를 빠뜨렸는지 보세요. 반지름과 지름, 한쪽과 양쪽, 삼각형 넓이에서 자주 생겨요.', '계산'],
+    ['inv', '거꾸로 나누기', '무엇을 무엇으로 나누는지 먼저 말로 써 보세요. 답이 너무 크거나 작으면 나누는 순서를 의심하세요.', '계산'],
+    ['calc', '계산', '식은 세웠는데 숫자가 틀렸어요. 계산기에 괄호를 넣고, 대강 어림한 값과 견줘 보세요.', '계산'],
+    ['setup', '식 세우기', '아는 값을 기호와 함께 먼저 적고, 쓸 공식을 한 줄로 쓴 다음 숫자를 넣으세요. 그 한 줄에도 점수가 있어요.', '계산'],
+    ['cond', '조건과 빠뜨린 경우', '답을 쓰기 전에 세 가지를 물어보세요. 답이 하나 더 있나? 범위에 들어가나? 적분 상수 +c를 썼나? 버리는 답은 버리는 까닭도 써야 점수를 받아요.', '계산'],
+    ['why', '이유와 근거', '문장을 because나 so로 이어서 “무엇이 어떻게 되어서, 그래서 어떻게 된다”까지 쓰세요. 원인만 쓰면 한 점만 받아요.', ''],
+    ['judge', '판단과 결론', '마지막 줄에 답을 분명히 쓰고, 가장 큰 까닭 하나와 그 답이 바뀌는 경우를 붙이세요.', ''],
+    ['graph', '그래프와 그림', '축 이름과 단위부터 읽고, 시작점, 꺾이는 점, 기울기를 차례로 보세요. 그릴 때는 축, 선, 만나는 점에 이름을 다 쓰세요.', '그래프'],
+    ['check', '틀린 곳 찾기', '줄마다 “앞줄에서 여기로 올 수 있나?” 하고 하나씩 확인하세요. 아래쪽 줄이 맞아 보여도 위에서 틀렸을 수 있어요.', '틀린 곳 찾기'],
+    ['apply', '상황에 맞추기', '개념 이름을 먼저 떠올리고, 문제 속 낱말과 숫자로 바꿔 말해 보세요. 문제에 나온 사람과 숫자를 답에 꼭 넣으세요.', '상황'],
+    ['order', '순서', '일어나는 순서를 번호로 적어 보고, 앞 단계가 없으면 다음 단계가 왜 안 되는지 말해 보세요.', '순서'],
+    ['fact', '개념과 용어', '문제를 더 풀기 전에 단원 설명의 표와 “자주 하는 실수”를 먼저 읽으세요. 비슷한 낱말 둘을 나란히 적고 다른 점을 한 줄로 써 보세요.', '개념'],
+    ['read', '질문 잘못 읽기', 'NOT, increase, per, at least 같은 낱말에 밑줄을 긋고, 답을 고른 뒤 질문을 한 번 더 읽으세요.', '질문 읽기'],
+    ['en', '영어', '내용보다 단어에서 막혔어요. 그 과목 용어를 하루 열 개씩 가리고 떠올려 보세요.', '용어'],
+    ['idk', '시작을 못 함', '무엇부터 할지 떠오르지 않았어요. 단원의 예제를 한 번 따라 쓰고, 바로 같은 문제를 가리고 풀어 보세요.', '계산']
+  ], N = Object.fromEntries(K.map(x => [x[0], x]));
+  const near = (x, y) => Math.abs(x - y) <= Math.abs(y) * .006;
+  const TEN = [10, 100, 1000, 1e4, 1e5, 1e6, 60, 3600];
+  // 숫자 답: 쓴 답 g와 정답 a를 견줘 어떻게 틀렸는지
+  const num = (g, a, tol = .011) => {
+    if (typeof g !== 'number' || typeof a !== 'number' || !isFinite(g) || !isFinite(a)) return 'calc';
+    if (a && Math.abs(g + a) <= tol) return 'sign';
+    if (!a || !g) return 'calc';
+    const r = Math.abs(g / a);
+    if (TEN.some(t => near(r, t) || near(1 / r, t))) return 'unit';
+    if (near(r, 2) || near(r, .5)) return 'half';
+    if (g * a > 0 && Math.abs(g - a) <= Math.max(Math.abs(a) * .02, tol * 2) && !(Number.isInteger(a) && Number.isInteger(g))) return 'round';
+    if (near(Math.abs(g * a), 1) && Math.abs(a) !== 1) return 'inv';
+    return 'calc';
+  };
+  const SAY = { sign: '부호만 반대예요.', unit: '숫자는 맞는데 자릿수가 달라요. 단위를 바꿨는지 확인하세요.', round: '거의 맞았어요. 중간에 반올림했는지 확인하세요.', half: '딱 2배나 절반이에요. 식에서 ½이나 2를 빠뜨렸는지 보세요.', inv: '나누는 순서가 거꾸로예요.' };
+  // 숫자만 있는 보기('−3', '£1,200', '25%')는 숫자로 읽는다
+  const val = t => { const s = String(t).replace(/<[^>]*>/g, ' ').replace(/[−–]/g, '-').replace(/,/g, '').trim(), m = /^[^\d-]{0,4}(-?\d+(?:\.\d+)?)(?:\s*[^\d\s+\-×÷=/^()]{0,8}(?:\s*[a-zA-Z⁻¹²³]{1,5}){0,3})?$/.exec(s); return m ? +m[1] : NaN; };
+  // 고르는 문제: 문제 열쇠와 글을 보고
+  const pick = (key, s, q, got, ans) => {
+    const g = key.split(':')[1] === 'g' ? key.split(':')[2] : '', t = String(q || '').replace(/<svg[\s\S]*?<\/svg>/g, ' ');
+    if (/^(gq_|gr[A-Z])/.test(g)) return 'graph';
+    if (/^(lw_|ck_)/.test(g)) return 'check';
+    if (/^(ca_|ev[A-Z])/.test(g)) return 'apply';
+    if (/^chN/.test(g)) return 'order';
+    if (/\bNOT\b|\bEXCEPT\b|\b(incorrect|false|not true)\b/.test(t)) return 'read';
+    if (got != null && ans != null) { const x = val(got), y = val(ans); if (isFinite(x) && isFinite(y)) return num(x, y, Math.abs(y) * 1e-6 + 1e-9); }
+    return /^(math|tech|fm)$/.test(s) && /\d/.test(t) && !/^s[TFPR]/.test(g) ? 'calc' : 'fact';
+  };
+  // 긴 문제의 채점 줄: 한국어 이름표와 영어 답을 보고
+  const row = (s, ko, en) => {
+    const k = String(ko || '').replace(/<[^>]*>/g, ' '), e = String(en || '').replace(/<[^>]*>/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>'), M = /^(math|tech|fm)$/.test(s);
+    if (/단위(?!행렬|벡터|원)/.test(k)) return 'unit';
+    if (/부호|음수|마이너스/.test(k)) return 'sign';
+    if (/반올림|유효 ?숫자|소수점/.test(k)) return 'round';
+    if (!/시약/.test(k) && /버리|버림|버린|범위|조건(?!부)|두 경우|나머지 (해|답)|다른 (해|답)|모든 (해|답)|적분 ?상수|가정/.test(k) || M && /\+ ?[cCA]$/.test(e.trim())) return 'cond';
+    if (/그래프|그림|곡선|축 |축$|축과|이름표|도표/.test(k) && !/∫/.test(e)) return 'graph';
+    if (/판단|결론|평가|반대|한계|가장 중요/.test(k)) return 'judge';
+    if (/이유|까닭|근거|때문|왜|원인/.test(k)) return 'why';
+    if (/순서|차례/.test(k)) return 'order';
+    if (/식|세움|세우|공식|대입|넣음|넣어|놓음/.test(k) && /[\d=]/.test(e)) return 'setup';
+    if (M) return 'calc';
+    if (/=|÷|×/.test(e) || /^[^a-z]*\d[\d,.\s]*[^\s]*(\s\S+){0,3}$/i.test(e.trim()) && e.length < 28) return 'calc';
+    if (/\b(because|so that|therefore|so)\b/i.test(e)) return 'why';
+    return 'fact';
+  };
+  // 자료 해석: 질문의 지시어를 보고
+  const ask = q => { const t = String(q).toLowerCase(); return /\b(calculate|work out|how (much|many))\b/.test(t) ? 'calc' : /\b(draw|sketch|diagram|graph)\b/.test(t) ? 'graph' : /\b(evaluate|discuss|assess|recommend|justify|to what extent|do you agree|should)\b/.test(t) ? 'judge' : /\b(explain|why|analyse|suggest)\b/.test(t) ? 'why' : 'fact'; };
+  return { K, N, num, pick, row, ask, SAY, val };
+})();
+
+;
 /* IEN_SAFE56_V1: 모든 단원의 설명 보강. 단원마다 "헷갈리는 짝"을 표로 견주고, 바로 답해 보는 질문을 붙인다.
    @단원 / T 제목 :: 칸 이름|칸 이름 :: 줄|칸|칸 ;; 줄|칸|칸 (표) / S 제목 :: 글 ¶ 글 / K 질문 :: 답 (바로 위 부분에 붙는 "멈춰서 답해 보기")
    X 문제 :: 설명 :: 줄 ~ 까닭 ;; 줄 ~ 까닭 (예제) / M 자주 하는 실수. 모두 뒤에 더하기만 한다 */
@@ -32246,9 +32322,12 @@ marvel,0,7y7m7K7C74625w6B3+7T7i3a eccentricity,0,6t7V7T7q6C5?3d6:7Z7f3i5j hypoth
     const [right,...bad] = [raw.opts[raw.a],...raw.opts.filter((_,i) => i !== raw.a)], ok = Math.random() < .3, now = ok ? right : bad[0], ch = x => `Change it to “${x}”`, no = 'No change is needed';
     return {...raw, q:`Is the underlined part correct?\n${raw.q.replace('___',() => `<u>${now}</u>`)}`, ko:'밑줄 친 부분이 맞는지 보고, 틀렸으면 바르게 고친 것을 고르세요.', opts:ok ? [no,...bad.map(ch)] : [ch(right),no,...bad.slice(1).map(ch)], a:0};
   };
+  // IEN_SAFE60_V1: which grammar point a question is about, one letter for each maker of G38.banks (same order). Add a letter when a maker is added.
+  const PT60 = { A1:'nnnnqmnarrrtptttqnar', A2:'cccttpttijjgkpwmjamavq', B1:'ttvviiwqktgjmtqggkmngr', B2:'iivvviitggwgcddnkgmnkkkv', C1:'oooommowwoodckkkdkn', C2:'oookokkiokknigwgk' };
+  const GN60 = { n:['주어와 동사 맞추기','진짜 주어를 찾아 밑줄을 긋고 하나인지 여럿인지 보세요. of 뒤의 말은 주어가 아니에요.'], t:['시제','때를 나타내는 말(yesterday, since, by the time)부터 찾으세요.'], q:['질문 만들기','do, does, did를 넣으면 뒤의 동사는 원형이에요. 다른 문장 안에 들어간 물음은 주어가 먼저예요.'], m:['조동사','can, must, should 뒤에는 동사원형이 와요.'], a:['관사와 수량','셀 수 있는 명사인지부터 보세요. a와 an은 철자가 아니라 소리로 골라요.'], r:['대명사','동사 뒤인지, 명사 앞인지 자리를 보세요.'], p:['전치사','요일과 날짜는 on, 시각은 at, 달과 해는 in이에요.'], c:['비교','than이 있으면 비교급, as와 as 사이는 원급이에요.'], i:['if와 가정','지금 사실과 다르면 과거형, 지난 일과 다르면 had + 과거분사예요.'], j:['형용사와 부사','명사를 꾸미면 형용사, 동작을 꾸미면 부사예요.'], g:['to와 -ing','동사마다 뒤에 오는 모양이 정해져 있어요. 전치사 뒤는 언제나 -ing예요.'], k:['접속사','뒤에 주어와 동사가 오는지, 명사만 오는지 보세요.'], w:['관계사 (who, which)','꾸미는 말이 사람인지 사물인지, 뒤 문장에 빠진 것이 무엇인지 보세요.'], v:['수동태','주어가 하는 쪽인지 받는 쪽인지 먼저 정하세요.'], d:['분사','-ing나 과거분사의 주인이 쉼표 뒤의 주어와 같은지 보세요.'], o:['도치와 강조','부정하는 말이 문장 맨 앞에 오면 조동사가 주어보다 먼저 와요.'] };
   function grammar38(lvl, make) {
     const raw = edit58(G38.make(lvl,make)), t = shuffle(raw.opts.map((t,i) => ({t,r:i===raw.a})));
-    return { cefr: lvl, cat: `문법 정밀 진단 (${lvl})`, q: raw.q, ko: raw.ko, opts: t.map(x => x.t), a: t.findIndex(x => x.r), why: raw.why };
+    return { pt: PT60[lvl]?.[G38.banks[lvl].indexOf(make)], cefr: lvl, cat: `문법 정밀 진단 (${lvl})`, q: raw.q, ko: raw.ko, opts: t.map(x => x.t), a: t.findIndex(x => x.r), why: raw.why };
   }
   // Exam papers: levels and kinds take turns, each grammar point comes once, and at most two fixed questions join in.
   function paper38(grammar, adapt) {
@@ -32351,7 +32430,7 @@ marvel,0,7y7m7K7C74625w6B3+7T7i3a eccentricity,0,6t7V7T7q6C5?3d6:7Z7f3i5j hypoth
     let ok = 0;
     vgSes.qs.forEach((q, i) => {
       if (vgSes.ans[i] === q.a) ok++;
-      else addWrong({ key: wrongId('vg:' + vgSes.domain, q), cat: q.cat, q: q.q, ko: q.ko, opts: q.opts, a: q.a, why: q.why });
+      else addWrong({ key: wrongId('vg:' + vgSes.domain, q), cat: q.cat, ...(q.pt ? { pt:q.pt } : {}), q: q.q, ko: q.ko, opts: q.opts, a: q.a, why: q.why });
     });
     const pct = Math.round((ok / vgSes.qs.length) * 100);
     const my49 = cefrProfile().idx, estCefr = vgSes.adapt ? CEFR_LEVELS[Math.max(0,Math.min(5,my49+(pct >= 85 ? 1 : pct >= 50 ? 0 : -1)))] : pct >= 90 ? 'C2' : pct >= 78 ? 'C1' : pct >= 65 ? 'B2' : pct >= 50 ? 'B1' : pct >= 35 ? 'A2' : 'A1'; // IEN_SAFE49_V1: questions made for one level move the level by one step
@@ -96858,7 +96937,7 @@ zenith|ˈzenɪθ`;
       vgSes.pick = +parts[1]; vgSes.totalDone++;
       const q = vgSes.qs[vgSes.i];
       if (vgSes.pick === q.a) { vgSes.rightCnt++; ST.right++; }
-      else addWrong({ key: wrongId('vg:' + vgSes.domain, q), cat: q.cat, q: q.q, ko: q.ko, opts: q.opts, a: q.a, why: q.why });
+      else addWrong({ key: wrongId('vg:' + vgSes.domain, q), cat: q.cat, ...(q.pt ? { pt:q.pt } : {}), q: q.q, ko: q.ko, opts: q.opts, a: q.a, why: q.why });
       ST.solved++; markDaily('q1'); saveSt(); renderFn(); return;
     }
     if (cmd === 'vgnext') {
@@ -97112,5 +97191,7 @@ zenith|ˈzenɪθ`;
 
   // The home button inside the exercises: end the exercise, but keep the last word reset and block reset so that they can still be undone.
   function goHome47() { const w = wl43, k = kanBack47, y = homeY47; resetActive(); wl43 = { ...w, sel:null, ask:0 }; kanBack47 = k; homeY47 = y; return y; }
-  window.ENG_MOD = { goHome47, idle53: () => curMode === 'home' && !w43 && !(wt43 && !wt43.end), draftOf: id => String(ST.drafts?.[id] || ''), lockOf: () => revPending()?.reason || '', wordPlan, resetStudy, resetInfo, firstMeet, ieltsOn, engLbl, setIelts, view, pauseKan, examHold, kanSummary, todayCard, awlBanner, act, onInput, stopTimer, leaveMsg, resetActive, isMockActive, mockView, mockSection, setGoal, goalCard, goalInline, setupRows, goalControls, trackRow, calcBand, buildOutlineText, analyzeWriting, checkParaphrase, buildHarvard, genListenItem, EAP_DRILLS, READING_PASSAGES, WRITING_PROMPTS, EAP_LECTURES, SPEAK_BANK, AWL_WORDS, PARA_SOURCES, PHRASE_BANK, EAP_GRADES, IELTS_BANDS, oxfordUrl, revPending, ddayInfo, PRES_QA, genEapDrillQ, allWords, cefrProfile, genDynamicReading, genDynamicLecture, genDynamicCueCard, genDynamicWriting, exportCloud, mergeCloud, importCloud, reloadLocal, genVocabQ, genGrammarQ, CEFR_LEVELS, isAdaptOn, getKanGoal, getKanDone, addKanDone };
+  // IEN_SAFE60_V1: what the mistakes in the notebook are about, the most common first
+  const miss60 = () => { const o = {}; for (const x of reviewQueue()) { const g = GN60[x.pt], c = g ? '문법: '+g[0] : cat45(String(x.cat || '영어').replace(/\s*\([ABC][12]\)$/,'')); o[c] = o[c] || [c,0,g?.[1] || '']; o[c][1]++; } return Object.values(o).sort((a,b) => b[1]-a[1]).slice(0,5); };
+  window.ENG_MOD = { goHome47, miss60, idle53: () => curMode === 'home' && !w43 && !(wt43 && !wt43.end), draftOf: id => String(ST.drafts?.[id] || ''), lockOf: () => revPending()?.reason || '', wordPlan, resetStudy, resetInfo, firstMeet, ieltsOn, engLbl, setIelts, view, pauseKan, examHold, kanSummary, todayCard, awlBanner, act, onInput, stopTimer, leaveMsg, resetActive, isMockActive, mockView, mockSection, setGoal, goalCard, goalInline, setupRows, goalControls, trackRow, calcBand, buildOutlineText, analyzeWriting, checkParaphrase, buildHarvard, genListenItem, EAP_DRILLS, READING_PASSAGES, WRITING_PROMPTS, EAP_LECTURES, SPEAK_BANK, AWL_WORDS, PARA_SOURCES, PHRASE_BANK, EAP_GRADES, IELTS_BANDS, oxfordUrl, revPending, ddayInfo, PRES_QA, genEapDrillQ, allWords, cefrProfile, genDynamicReading, genDynamicLecture, genDynamicCueCard, genDynamicWriting, exportCloud, mergeCloud, importCloud, reloadLocal, genVocabQ, genGrammarQ, CEFR_LEVELS, isAdaptOn, getKanGoal, getKanDone, addKanDone };
 })();
