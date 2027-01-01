@@ -2,6 +2,30 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<!-- IEN Mate GA4: only the public GitHub Pages app -->
+<script>
+(() => {
+  if (location.origin !== 'https://alexhongdev.github.io' ||
+      !/^\/ien-mate(?:\/|$)/.test(location.pathname) ||
+      document.getElementById('ien-mate-ga4')) return;
+
+  const id = 'G-TDZRHLJ6WS';
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+  window.gtag('js', new Date());
+  window.gtag('config', id, {
+    allow_google_signals: false,
+    allow_ad_personalization_signals: false,
+    page_location: location.origin + location.pathname
+  });
+
+  const tag = document.createElement('script');
+  tag.id = 'ien-mate-ga4';
+  tag.async = true;
+  tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
+  document.head.appendChild(tag);
+})();
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>IEN Mate</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
