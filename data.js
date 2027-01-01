@@ -4962,6 +4962,292 @@ var PHRASES = [
 ['결론 내리기', [['Overall, …', '전체로 보면'], ['The most important factor is … because …', '가장 중요한 요인은 …이다. 왜냐하면'], ['I recommend … because …', '…을 추천한다. 왜냐하면'], ['… is a better choice than … because …', '…보다 …이 나은 선택이다']]]
 ];
 
+/* ---------- IEN_SAFE53_V1: 오늘의 에세이 글감 만들기 ----------
+   DGEN[과목](유형, 씨앗) → 글감 하나. 상황과 숫자, 방법, 질문 방식을 섞는다. 나라와 회사는 지어낸 것이다.
+   같은 씨앗은 언제나 같은 글감이 되어야 쓰던 글이 이어진다. 그래서 아래 목록은 순서를 바꾸거나 지우지 않는다. 더할 때는 이름이 다른 새 유형으로 더한다 */
+var DGK = { gev: '평가하기', gds: '찬반 토론', gcm: '비교하기', gan: '영향 분석', grc: '추천 보고서', gex: '까닭 설명', gap: '생활에 적용', giv: '실험 계획', gms: '틀린 말 고치기' };
+var DGEN = (() => {
+  const R = seed => { let s = seed >>> 0; const n = () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296, i = (a, b) => a + Math.floor(n() * (b - a + 1)), p = L => L[i(0, L.length - 1)]; for (let k = 0; k < 3; k++) n(); return { i, p, two: L => { const a = i(0, L.length - 1), b = (a + i(1, L.length - 1)) % L.length; return [L[a], L[b]]; } }; };
+  const C = ['Norvia', 'Talmar', 'Estoria', 'Veldania', 'Corvia', 'Lumeria', 'Ardenia', 'Solvane', 'Mirenna', 'Kestria'];
+  const F = ['Brightleaf', 'Oakridge', 'Northwind', 'Silverbrook', 'Maple Lane', 'Redfern', 'Bluestone', 'Harbour & Co', 'Greenfield', 'Kingsway', 'Foxglove', 'Lakeside', 'Hillcrest', 'Copperfield', 'Starling', 'Willowbank'];
+  const G = ['reusable water bottles|물병', 'running shoes|운동화', 'wooden toys|나무 장난감', 'electric bikes|전기 자전거', 'school bags|책가방', 'headphones|헤드폰', 'board games|보드게임', 'rain jackets|비옷', 'desk lamps|책상 조명', 'kitchen knives|부엌칼', 'skincare products|피부 관리 제품', 'garden chairs|정원 의자', 'camping tents|캠핑 텐트', 'guitars|기타'].map(x => x.split('|'));
+  const g2 = L => L.map(x => x.split('|'));
+  // 경제: [단원, 제목, 상황(r), 목표, 방법 네 가지, 영향을 받는 두 쪽, 용어]
+  const EC = [
+    [['e5', 'e4', 'e20'], '해로운 재화의 소비', (r, c, g) => `In ${c}, the consumption of ${g[0]} has risen by ${r.i(12, 45)}% in five years. It creates external costs of about $${r.i(12, 90) * 10} million a year.`, g => [`reduce the consumption of ${g[0]}`, `${g[1]} 소비를 줄이기`], g2(['an indirect tax|간접세', 'a minimum price|최저 가격', 'a ban on advertising|광고 금지', 'a public information campaign|공공 캠페인']), ['consumers|소비자', 'producers|생산자'], ['external cost', 'price elasticity of demand', 'market failure', 'welfare loss'], g2(['petrol|휘발유', 'cigarettes|담배', 'sugary drinks|단 음료', 'fast food|패스트푸드', 'alcohol|술', 'single-use plastic bags|일회용 비닐봉지'])],
+    [['e19', 'e5', 'e4'], '이로운 재화의 소비', (r, c, g) => `Only ${r.i(14, 42)}% of households in ${c} pay for ${g[0]}, although this creates external benefits for the rest of society.`, g => [`increase the consumption of ${g[0]}`, `${g[1]} 소비를 늘리기`], g2(['a subsidy to producers|생산자 보조금', 'free provision by the government|정부의 무상 제공', 'a public information campaign|공공 캠페인', 'lower taxes for people who buy it|사는 사람의 세금 깎아 주기']), ['low-income households|소득이 낮은 가정', 'taxpayers|납세자'], ['merit good', 'external benefit', 'subsidy', 'under-consumed'], g2(['flu vaccinations|독감 예방 접종', 'adult education|성인 교육', 'home insulation|집 단열', 'public transport|대중교통', 'dental check-ups|치과 검진'])],
+    [['e20', 'e2'], '너무 비싼 집세', (r, c) => `Average rents in the capital of ${c} have risen by ${r.i(18, 40)}% in three years, while wages have risen by only ${r.i(4, 11)}%.`, () => ['make housing more affordable', '집값 부담을 줄이기'], g2(['a maximum rent|집세 상한', 'a subsidy for house builders|건설 회사 보조금', 'cash payments to low-income tenants|소득이 낮은 세입자에게 현금 지원', 'the building of public housing|공공 주택 건설']), ['tenants|세입자', 'landlords|집주인'], ['maximum price', 'shortage', 'demand and supply', 'unintended consequences']],
+    [['e2', 'e20', 'e14'], '농산물 가격 폭락', (r, c, g) => `The price of ${g[0]} in ${c} fell by ${r.i(15, 40)}% after a record harvest, and many farmers are losing money.`, () => ['support the incomes of farmers', '농부의 소득을 지키기'], g2(['a guaranteed minimum price|최저 가격 보장', 'a direct subsidy to farmers|농부에게 직접 보조금', 'a tariff on imported crops|수입 농산물 관세', 'financial help to grow other crops|다른 작물로 바꾸게 지원']), ['farmers|농부', 'consumers|소비자'], ['minimum price', 'surplus', 'inelastic', 'government failure'], g2(['wheat|밀', 'milk|우유', 'coffee|커피', 'rice|쌀', 'potatoes|감자'])],
+    [['e20', 'e16', 'e4'], '탄소 배출 줄이기', (r, c) => `Factories in ${c} produce ${r.i(20, 180)} million tonnes of carbon dioxide a year. The government wants to cut this by ${r.i(4, 10) * 5}% by 2035.`, () => ['reduce carbon emissions', '탄소 배출을 줄이기'], g2(['a carbon tax|탄소세', 'tradable pollution permits|배출권 거래', 'strict legal limits on emissions|배출량 법적 제한', 'a subsidy for renewable energy|재생 에너지 보조금']), ['firms that pollute|오염을 일으키는 기업', 'households|가계'], ['externality', 'marginal social cost', 'incentive', 'regulation']],
+    [['e8', 'e21'], '두 대기업의 합병', (r, c, g) => `The two largest ${g[0]} companies in ${c} want to merge. Together they would have ${r.i(48, 78)}% of the market.`, () => ['protect consumers in this market', '이 시장의 소비자를 지키기'], g2(['a ban on the merger|합병 금지', 'approval of the merger with limits on prices|가격 제한을 단 합병 허용', 'lower barriers to entry for new firms|새 기업의 진입 장벽 낮추기', 'an order to sell part of the business|사업 일부 매각 명령']), ['consumers|소비자', 'smaller competitors|작은 경쟁 회사'], ['monopoly power', 'barriers to entry', 'economies of scale', 'concentration ratio'], g2(['supermarket|슈퍼마켓', 'mobile phone|휴대전화', 'airline|항공', 'banking|은행', 'food delivery|음식 배달'])],
+    [['e13', 'e22', 'e24'], '높은 인플레이션', (r, c) => `Inflation in ${c} has reached ${r.i(6, 14)}%, well above the target of 2%. Unemployment is ${r.i(3, 8)}%.`, () => ['bring inflation down', '물가 상승률을 낮추기'], g2(['higher interest rates|금리 인상', 'higher income tax|소득세 인상', 'lower government spending|정부 지출 축소', 'supply-side investment in infrastructure|사회 기반 시설 투자']), ['households with a mortgage|집 대출이 있는 가정', 'people with savings|저축이 있는 사람'], ['aggregate demand', 'demand-pull / cost-push', 'time lag', 'real wages']],
+    [['e10', 'e11', 'e24'], '경기 침체', (r, c) => { const a = r.i(4, 6); return `Real GDP in ${c} has fallen by ${r.i(11, 48) / 10}% in a year, and unemployment has risen from ${a}% to ${a + r.i(3, 6)}%.`; }, () => ['help the economy to recover', '경제를 회복시키기'], g2(['lower interest rates|금리 인하', 'a cut in income tax|소득세 인하', 'more government spending on infrastructure|사회 기반 시설 지출 확대', 'a temporary subsidy for firms that keep their workers|직원을 지키는 기업에 임시 보조금']), ['unemployed workers|실업자', 'firms|기업'], ['aggregate demand', 'multiplier effect', 'output gap', 'crowding out']],
+    [['e11', 'e25'], '문 닫은 공장과 실업', (r, c, g) => `${g[0]} that employed ${r.i(2, 12)},000 people in the north of ${c} has closed, and ${r.i(14, 28)}% of local workers now have no job.`, () => ['reduce structural unemployment in the region', '그 지역의 구조적 실업을 줄이기'], g2(['free retraining|무료 재교육', 'grants for firms that move to the region|그 지역으로 오는 기업 지원금', 'financial help to move to another region|다른 지역 이주 지원', 'more government jobs in the region|그 지역의 공공 일자리 확대']), ['local workers|지역 노동자', 'taxpayers|납세자'], ['structural unemployment', 'retraining', 'labour market flexibility', 'opportunity cost'], g2(['A coal mine|탄광', 'A steelworks|제철소', 'A shipyard|조선소', 'A car factory|자동차 공장'])],
+    [['e23', 'e24'], '커지는 소득 불평등', (r, c) => { const a = r.i(28, 34); return `The Gini coefficient in ${c} has risen from 0.${a} to 0.${a + r.i(4, 10)} in ten years.`; }, () => ['reduce income inequality', '소득 불평등을 줄이기'], g2(['a more progressive income tax|더 누진적인 소득세', 'a higher minimum wage|최저임금 인상', 'higher cash benefits|현금 복지 확대', 'more spending on state education|공교육 지출 확대']), ['low-income households|소득이 낮은 가정', 'high earners|소득이 높은 사람'], ['Gini coefficient', 'progressive tax', 'incentive', 'relative poverty']],
+    [['e12', 'e25', 'e16'], '개발도상국의 성장', (r, c) => `GDP per capita in ${c} is only $${r.i(9, 38) * 100}, and ${r.i(30, 58)}% of young people do not finish secondary school.`, () => ['raise long-run economic growth', '장기 경제 성장을 높이기'], g2(['investment in education|교육 투자', 'policies that attract foreign direct investment|외국인 직접 투자 유치', 'the building of roads and ports|도로와 항구 건설', 'lower taxes on firms|기업 세금 인하']), ['rural families|농촌 가정', 'foreign companies|외국 기업'], ['productive capacity', 'foreign direct investment (FDI)', 'infrastructure', 'sustainable']],
+    [['e14', 'e16'], '수입품에 밀린 산업', (r, c, g) => `Imports of ${g[0]} into ${c} have risen by ${r.i(25, 90)}% in two years, and ${r.i(3, 30)},000 jobs in the domestic industry are at risk.`, () => ['protect domestic jobs', '국내 일자리를 지키기'], g2(['a tariff|관세', 'an import quota|수입 할당', 'a subsidy to domestic producers|국내 생산자 보조금', 'free trade combined with retraining|자유 무역과 재교육']), ['domestic consumers|국내 소비자', 'domestic producers|국내 생산자'], ['tariff', 'comparative advantage', 'retaliation', 'infant industry'], g2(['steel|철강', 'clothing|옷', 'electric cars|전기차', 'furniture|가구', 'solar panels|태양광 패널'])],
+    [['e26', 'e22'], '떨어진 통화 가치', (r, c) => `The currency of ${c} has depreciated by ${r.i(12, 30)}% against the US dollar. Imported food and fuel now cost more.`, () => ['limit the harm to households', '가계의 피해를 줄이기'], g2(['higher interest rates|금리 인상', 'a subsidy on basic food|기본 식품 보조금', 'the use of foreign currency reserves to support the currency|외환 보유액으로 통화 떠받치기', 'a floating exchange rate without intervention|개입하지 않는 변동 환율']), ['importers|수입 회사', 'exporters|수출 회사'], ['depreciate', 'net exports', 'cost-push', 'competitiveness']],
+    [['e26', 'e25'], '경상수지 적자', (r, c) => `${c} has a current account deficit of ${r.i(4, 9)}% of GDP, and its exports have not grown for ${r.i(3, 7)} years.`, () => ['reduce the current account deficit', '경상수지 적자를 줄이기'], g2(['a depreciation of the currency|통화 가치 하락', 'tariffs on imports|수입 관세', 'supply-side policies that raise productivity|생산성을 높이는 공급측 정책', 'higher taxes that reduce spending on imports|수입 지출을 줄이는 세금 인상']), ['exporters|수출 회사', 'households|가계'], ['current account', 'Marshall–Lerner condition', 'productivity', 'protectionism']],
+    [['e24', 'e13'], '쌓이는 나랏빚', (r, c) => `The national debt of ${c} is ${r.i(85, 150)}% of GDP, and interest payments take ${r.i(9, 19)}% of government spending.`, () => ['reduce the budget deficit', '재정 적자를 줄이기'], g2(['a higher sales tax|판매세 인상', 'cuts in government spending|정부 지출 삭감', 'higher tax on high incomes|고소득 세금 인상', 'policies that raise economic growth|성장을 높이는 정책']), ['low-income households|소득이 낮은 가정', 'high earners|소득이 높은 사람'], ['budget deficit', 'national debt', 'regressive', 'austerity']],
+    [['e19', 'e20'], '사라지는 물고기', (r, c) => `Fish stocks in the waters of ${c} have fallen by ${r.i(30, 70)}% in twenty years because anyone may fish there.`, () => ['protect this common resource', '공유 자원을 지키기'], g2(['a limit on the size of each catch|잡는 양 제한', 'a tax on every tonne of fish|물고기 1톤마다 세금', 'fishing permits that can be traded|사고팔 수 있는 어업 허가권', 'a ban on fishing for part of the year|한 해 중 일부 기간 어업 금지']), ['fishing families|어민 가정', 'future generations|다음 세대'], ['common resource', 'market failure', 'property rights', 'government failure']],
+    [['e16', 'e24'], '늙어 가는 나라', (r, c) => { const a = r.i(14, 20); return `In ${c}, ${a}% of people are over 65 today. By 2045 this is expected to reach ${a + r.i(9, 16)}%.`; }, () => ['keep government finances stable', '나라 살림을 안정시키기'], g2(['a higher retirement age|은퇴 나이 올리기', 'more immigration of workers|노동자 이민 확대', 'higher income tax|소득세 인상', 'tax relief for private pensions|개인 연금 세금 혜택']), ['younger workers|젊은 노동자', 'retired people|은퇴한 사람'], ['ageing population', 'labour force', 'tax revenue', 'opportunity cost']],
+    [['e8', 'e25'], '하나뿐인 공급 회사', (r, c, g) => `One company supplies ${r.i(72, 98)}% of the ${g[0]} in ${c}, and its price has risen by ${r.i(15, 45)}% in two years.`, () => ['protect customers from high prices', '높은 값에서 고객을 지키기'], g2(['a maximum price|최고 가격', 'government ownership of the company|회사 국유화', 'an order to split the company|회사 분할 명령', 'an independent regulator|독립된 규제 기관']), ['customers|고객', 'shareholders of the company|회사 주주'], ['monopoly power', 'natural monopoly', 'regulation', 'deadweight loss'], g2(['tap water|수돗물', 'electricity|전기', 'gas|가스', 'broadband internet|인터넷'])]
+  ];
+  // 경영: 회사 f, 제품 g
+  const BZ = [
+    [['b21'], '돈을 어디서 구할까', (r, f, g) => `${f} is a family-owned private limited company that makes ${g[0]}. It needs £${r.i(8, 60) * 10},000 to buy new machines.`, () => ['raise the money', '필요한 돈을 마련하기'], g2(['a bank loan|은행 대출', 'the sale of shares to new investors|새 투자자에게 주식 팔기', 'retained profit|쌓아 둔 이윤', 'crowdfunding|크라우드펀딩']), ['the family owners|가족 주주', 'the bank|은행'], ['share capital', 'retained profit', 'interest', 'internal / external finance']],
+    [['b6'], '이익은 나는데 현금이 없다', (r, f, g) => `${f} makes ${g[0]} for large retailers. It is profitable, but its customers pay after ${r.i(6, 12) * 10} days, while its suppliers must be paid within 30 days.`, () => ['improve its cash flow', '현금흐름을 좋게 하기'], g2(['an overdraft|당좌 대월', 'a discount for customers who pay early|일찍 내는 고객 할인', 'longer trade credit from suppliers|공급 회사의 외상 기간 늘리기', 'the leasing of vehicles instead of buying them|차를 사지 않고 빌리기']), ['suppliers|공급 회사', 'customers|고객'], ['cash inflow / outflow', 'trade credit', 'liquidity', 'overdraft']],
+    [['b19', 'b16'], '새 제품의 값 정하기', (r, f, g) => { const a = r.i(12, 60); return `${f} is about to launch a new range of ${g[0]}. Each one costs £${a} to make, and the closest competitor charges £${a + r.i(15, 50)}.`; }, () => ['enter the market successfully', '시장에 잘 들어가기'], g2(['price skimming|초기 고가 전략', 'penetration pricing|시장 침투 가격', 'cost-plus pricing|원가 가산 가격', 'competitive pricing|경쟁 가격']), ['customers|고객', 'competitors|경쟁 회사'], ['price skimming', 'penetration pricing', 'brand', 'profit margin']],
+    [['b18', 'b19'], '줄어드는 판매', (r, f, g) => `Sales of ${g[0]} made by ${f} have fallen by ${r.i(12, 38)}% in two years. The product is in the decline stage of its life cycle.`, () => ['increase sales again', '판매를 다시 늘리기'], g2(['a redesign of the product|제품 다시 디자인하기', 'a launch in a foreign market|해외 시장 출시', 'a social media campaign|소셜 미디어 홍보', 'a lower price|값 내리기']), ['loyal customers|단골 고객', 'retailers|소매점'], ['product life cycle', 'extension strategy', 'promotion', 'market share']],
+    [['b17'], '적은 돈으로 시장 조사', (r, f, g) => `${f} plans to launch ${g[0]} for people over 60, but it has only £${r.i(4, 25)},000 for market research.`, () => ['understand these customers', '이 고객을 이해하기'], g2(['an online survey|온라인 설문', 'focus groups|표적 집단 면담', 'published market reports|공개된 시장 보고서', 'a trial sale in one city|한 도시 시험 판매']), ['the marketing manager|마케팅 관리자', 'older customers|나이 든 고객'], ['primary / secondary research', 'sample', 'quantitative / qualitative data', 'target market']],
+    [['b20'], '더 많은 손님에게 팔기', (r, f, g) => `${f} makes ${g[0]} and sells them only through ${r.i(15, 120)} independent shops.`, () => ['reach more customers', '더 많은 고객을 만나기'], g2(['direct selling on its own website|자기 누리집 직접 판매', 'a contract with a supermarket chain|슈퍼마켓 체인과 계약', 'the opening of its own shops|직영점 열기', 'a large online marketplace|큰 온라인 장터']), ['independent shops|독립 가게', 'customers|고객'], ['distribution channel', 'intermediary', 'e-commerce', 'profit margin']],
+    [['b29', 'b7'], '자꾸 그만두는 직원', (r, f, g) => `At ${f}, which makes ${g[0]}, ${r.i(28, 55)}% of employees left last year. The industry average is ${r.i(10, 18)}%.`, () => ['reduce labour turnover', '이직률을 낮추기'], g2(['higher pay|임금 인상', 'job enrichment|직무 충실화', 'flexible working hours|유연 근무', 'better training|더 나은 교육']), ['employees|직원', 'shareholders|주주'], ['labour turnover', 'motivation', 'hygiene factors / motivators', 'recruitment']],
+    [['b30', 'b7'], '급한 주문과 지도 방식', (r, f, g) => `${f} has to finish an urgent order of ${r.i(3, 20)},000 ${g[0]} within ${r.i(10, 28)} days, and complaints about quality are rising.`, () => ['meet the deadline without losing quality', '품질을 지키며 기한 맞추기'], g2(['an autocratic leadership style|권위적 지도 방식', 'a democratic leadership style|민주적 지도 방식', 'piece-rate pay|성과급', 'the use of temporary workers|임시 직원 쓰기']), ['factory workers|공장 직원', 'the customer|고객'], ['autocratic', 'democratic', 'piece rate', 'delegation']],
+    [['b24'], '느려진 결정', (r, f, g) => { const a = r.i(3, 9) * 10; return `${f}, which makes ${g[0]}, has grown from ${a} to ${a * r.i(6, 12)} employees. Decisions now take weeks because every manager must ask head office.`; }, () => ['make decisions faster', '결정을 빨리 내리기'], g2(['decentralisation|분권화', 'the removal of one layer of management|관리 단계 하나 없애기', 'a matrix structure|매트릭스 조직', 'better communication software|더 나은 소통 프로그램']), ['middle managers|중간 관리자', 'factory workers|공장 직원'], ['span of control', 'chain of command', 'delegation', 'centralised / decentralised']],
+    [['b26'], '로봇이 들어오는 공장', (r, f, g) => `${f} will use robots to make ${g[0]}. This will change the jobs of ${r.i(40, 400)} workers, and many of them are worried.`, () => ['introduce the change with little resistance', '저항을 줄이며 변화 들이기'], g2(['Lewin’s three-step model|레빈의 3단계 모형', 'the participation of employees in the planning|계획에 직원 참여', 'a bonus for workers who learn new skills|새 기술을 배우는 직원 보너스', 'a quick decision by senior managers|경영진의 빠른 결정']), ['older workers|나이 든 직원', 'managers|관리자'], ['resistance to change', 'driving / restraining forces', 'communication', 'participation']],
+    [['b4', 'b28'], '밀려드는 주문', (r, f, g) => { const a = r.i(4, 15) * 100; return `${f} makes ${g[0]} by hand in small batches. Demand has grown to ${a * 2} units a week, but it can make only ${a}.`; }, () => ['increase output', '생산량을 늘리기'], g2(['flow production|흐름 생산', 'a second shift of workers|2교대 근무', 'outsourcing to another company|다른 회사에 외주', 'cell production|셀 생산']), ['skilled workers|숙련 직원', 'customers|고객'], ['job / batch / flow production', 'capacity utilisation', 'outsourcing', 'labour productivity']],
+    [['b27'], '늘어난 불량품', (r, f, g) => `${r.i(14, 60)} in every 1,000 ${g[0]} made by ${f} are faulty, and returns cost £${r.i(20, 180)},000 a year.`, () => ['improve quality', '품질을 높이기'], g2(['total quality management (TQM)|전사적 품질 경영', 'quality control at the end of the line|마지막 단계 품질 검사', 'kaizen groups|카이젠 모임', 'a change of supplier|공급 회사 바꾸기']), ['factory workers|공장 직원', 'customers|고객'], ['quality control / assurance', 'TQM', 'kaizen', 'zero defects']],
+    [['b28'], '창고에 쌓인 재고', (r, f, g) => `${f} keeps £${r.i(9, 80) * 10},000 of ${g[0]} in its warehouse, and storage costs rose by ${r.i(8, 26)}% last year.`, () => ['reduce the cost of holding stock', '재고 비용을 줄이기'], g2(['just-in-time (JIT) delivery|적시 생산', 'a smaller buffer stock|안전 재고 줄이기', 'the outsourcing of the warehouse|창고 외주', 'automatic re-ordering|자동 재주문']), ['suppliers|공급 회사', 'customers|고객'], ['just-in-time (JIT)', 'buffer stock', 'lead time', 'stock-out']],
+    [['b8'], '다음 성장 방법', (r, f, g) => `${f} has ${r.i(18, 45)}% of the domestic market for ${g[0]}, and it made a profit of £${r.i(2, 30)} million last year.`, () => ['continue to grow', '계속 성장하기'], g2(['the takeover of a competitor|경쟁 회사 인수', 'organic growth in the domestic market|국내에서 스스로 성장', 'a joint venture with a foreign company|외국 회사와 합작', 'diversification into a new type of product|새 분야로 다각화']), ['shareholders|주주', 'employees|직원'], ['organic / external growth', 'diversification', 'economies / diseconomies of scale', 'Ansoff Matrix']],
+    [['b32'], '신흥 시장 진출', (r, f, g) => `${f} wants to sell ${g[0]} in ${r.p(C)}, an emerging market where incomes are rising by ${r.i(4, 9)}% a year. It has no experience there.`, () => ['enter this market', '이 시장에 들어가기'], g2(['exporting|수출', 'licensing|라이선스', 'a joint venture|합작 투자', 'the building of its own factory there|현지에 공장 짓기']), ['local competitors|현지 경쟁 회사', 'domestic employees|국내 직원'], ['emerging market', 'joint venture', 'exporting', 'globalisation']],
+    [['b15'], '공급 회사의 낮은 임금', (r, f, g) => `A newspaper reports that a foreign supplier of ${f}, which sells ${g[0]}, pays its workers only $${r.i(2, 6)} a day.`, () => ['protect its reputation and act ethically', '평판을 지키고 윤리적으로 행동하기'], g2(['the end of the contract with the supplier|공급 계약 끝내기', 'cooperation with the supplier to raise pay|공급 회사와 함께 임금 올리기', 'an independent public report|독립된 조사 보고서 공개', 'the return of production to the home country|본국으로 생산 옮기기']), ['workers of the supplier|공급 회사 직원', 'shareholders|주주'], ['business ethics', 'corporate social responsibility (CSR)', 'stakeholder', 'ethical sourcing']],
+    [['b32', 'b15'], '탄소를 줄이는 회사', (r, f, g) => `${f}, which makes ${g[0]}, wants to cut its carbon emissions by ${r.i(5, 12) * 5}% by 2035 without losing customers.`, () => ['become more sustainable', '더 지속 가능해지기'], g2(['recycled materials|재활용 재료', 'renewable energy in its factory|공장의 재생 에너지', 'delivery by electric vehicles|전기차 배송', 'a repair service for old products|낡은 제품 수리 서비스']), ['customers|고객', 'suppliers|공급 회사'], ['sustainability', 'triple bottom line', 'greenwashing', 'competitive advantage']],
+    [['b12'], '두 친구의 동업', (r, f, g) => `Two friends run ${f} as a partnership and make ${g[0]}. Sales have reached £${r.i(15, 90) * 10},000, and they are worried about unlimited liability.`, () => ['reduce their personal risk and prepare for growth', '개인 위험을 줄이고 성장을 준비하기'], g2(['a private limited company (Ltd)|유한 회사', 'a public limited company (plc)|공개 유한 회사', 'a franchise|프랜차이즈', 'a partnership with a third partner|세 번째 동업자 들이기']), ['the two owners|두 주인', 'lenders|돈을 빌려준 곳'], ['unlimited / limited liability', 'partnership', 'separate legal identity', 'shareholder']],
+    [['b5', 'b21'], '손익분기점에 가까운 회사', (r, f, g) => `${f} has fixed costs of £${r.i(8, 40) * 10},000 a year. It sells ${g[0]} at only ${r.i(4, 14)}% above its break-even output.`, () => ['increase its margin of safety', '안전 한계를 넓히기'], g2(['a higher price|값 올리기', 'cheaper materials|더 싼 재료', 'a move to a cheaper building|더 싼 건물로 이사', 'more spending on promotion|홍보비 늘리기']), ['customers|고객', 'the owners|주인'], ['break-even output', 'margin of safety', 'contribution', 'fixed / variable cost']],
+    [['b33', 'b16'], '베낀 경쟁 회사', (r, f, g) => `A start-up has copied the main feature of the ${g[0]} made by ${f}, and ${f} has lost ${r.i(8, 30)}% of its customers.`, () => ['stay competitive', '경쟁력을 지키기'], g2(['more research and development (R&D)|연구 개발 확대', 'a patent|특허', 'the takeover of the start-up|그 회사 인수', 'a stronger brand|더 강한 브랜드']), ['customers|고객', 'shareholders|주주'], ['patent', 'product / process innovation', 'unique selling point (USP)', 'research and development (R&D)']],
+    [['b22'], '매출은 늘고 수익성은 떨어지고', (r, f, g) => { const a = r.i(15, 26); return `Sales of ${g[0]} at ${f} have grown, but its return on capital employed (ROCE) has fallen from ${a}% to ${a - r.i(5, 10)}%.`; }, () => ['raise its profitability', '수익성을 높이기'], g2(['lower overheads|간접비 줄이기', 'higher prices|값 올리기', 'the sale of unused assets|안 쓰는 자산 팔기', 'a smaller range of products|제품 종류 줄이기']), ['shareholders|주주', 'employees|직원'], ['return on capital employed (ROCE)', 'gross / operating profit', 'expenses / overheads', 'non-current assets']]
+  ];
+  // 화학·생물: 비교 [단원, A, B, 한국어], 까닭 [단원, 문장, 한국어], 적용 [단원, 원리, 쓰임, 한국어], 실험 [단원, 원인, 결과, 한국어], 틀린 말 [단원, 문장, 한국어]
+  const L = t => t.trim().split('\n').map(x => x.trim().split('|'));
+  const SC = {
+    chem: {
+      gcm: L(`c2|ionic bonding|covalent bonding|이온 결합과 공유 결합
+c2|diamond|graphite|다이아몬드와 흑연
+c20|hydrogen bonds|London forces|수소 결합과 런던 힘
+c1|isotopes|ions|동위원소와 이온
+c21|percentage yield|atom economy|수득률과 원자 경제성
+c14|real gases|ideal gases|실제 기체와 이상 기체
+c10|strong acids|weak acids|강산과 약산
+c9|the effect of temperature on rate|the effect of temperature on the position of equilibrium|온도가 속도와 평형에 주는 영향
+c16|electrochemical cells|electrolytic cells|화학 전지와 전해 전지
+c11|alkanes|alkenes|알케인과 알켄
+c12|aldehydes|ketones|알데하이드와 케톤
+c12|heating under reflux|distillation|환류와 증류
+c18|infrared spectroscopy|mass spectrometry|적외선 분광법과 질량 분석
+c41|addition polymerisation|condensation polymerisation|첨가 중합과 축합 중합
+c5|atomic radius|ionic radius|원자 반지름과 이온 반지름
+c22|oxidising agents|reducing agents|산화제와 환원제
+c15|the trend in reactivity down Group 2|the trend in reactivity down Group 17|2족과 17족의 반응성 경향
+c7|exothermic reactions|endothermic reactions|발열 반응과 흡열 반응
+c6|random errors|systematic errors|우연 오차와 계통 오차
+c43|hydrogen fuel cells|petrol engines|수소 연료 전지와 휘발유 엔진
+c42|transition metals|Group 2 metals|전이 금속과 2족 금속
+c3|empirical formulae|molecular formulae|실험식과 분자식
+c2|metallic bonding|ionic bonding|금속 결합과 이온 결합
+c17|nucleophilic substitution|elimination|친핵성 치환과 제거 반응`),
+      gex: L(`c2|sodium chloride conducts electricity when it is molten but not when it is solid|염화 나트륨이 녹았을 때만 전기가 통하는 까닭
+c20|water has a much higher boiling point than hydrogen sulfide|물이 황화 수소보다 끓는점이 훨씬 높은 까닭
+c20|the bond angle in ammonia is smaller than the bond angle in methane|암모니아의 결합각이 메테인보다 작은 까닭
+c19|the first ionisation energy generally increases across Period 3 but falls at aluminium and at sulfur|3주기에서 이온화 에너지가 커지다가 알루미늄과 황에서 작아지는 까닭
+c5|atomic radius decreases across a period|같은 주기에서 원자 반지름이 작아지는 까닭
+c15|reactivity increases down Group 2 but decreases down Group 17|2족은 아래로 갈수록, 17족은 위로 갈수록 반응성이 큰 까닭
+c8|a small rise in temperature can greatly increase the rate of a reaction|온도가 조금 올라도 속도가 크게 빨라지는 까닭
+c8|a catalyst increases the rate of a reaction without being used up|촉매가 닳지 않으면서 반응을 빠르게 하는 까닭
+c9|a compromise temperature is used in the Haber process|하버 공정에서 절충 온도를 쓰는 까닭
+c9|a catalyst does not change the position of equilibrium|촉매가 평형 위치를 바꾸지 않는 까닭
+c25|a buffer solution resists changes in pH|완충 용액이 pH 변화를 막는 까닭
+c10|a weak acid has a higher pH than a strong acid of the same concentration|같은 농도에서 약산의 pH가 더 높은 까닭
+c16|a salt bridge is needed in an electrochemical cell|화학 전지에 염다리가 필요한 까닭
+c17|iodoalkanes are hydrolysed faster than chloroalkanes, although the C–I bond is less polar|C–I 결합의 극성이 작아도 아이오도알케인이 더 빨리 가수분해되는 까닭
+c26|2-bromopropane is the major product when propene reacts with hydrogen bromide|프로펜과 브로민화 수소에서 2-브로모프로페인이 주로 생기는 까닭
+c41|benzene usually reacts by substitution and not by addition|벤젠이 첨가보다 치환 반응을 하는 까닭
+c42|solutions of many transition metal compounds are coloured|전이 금속 화합물 용액에 색이 있는 까닭
+c14|real gases deviate from ideal behaviour at high pressure and low temperature|높은 압력과 낮은 온도에서 실제 기체가 이상 기체와 달라지는 까닭
+c20|ethanol mixes with water but hexane does not|에탄올은 물과 섞이고 헥세인은 안 섞이는 까닭
+c23|values calculated from mean bond enthalpies differ from experimental values|평균 결합 엔탈피로 구한 값이 실험값과 다른 까닭
+c7|the temperature rise measured in a simple calorimeter is smaller than the true value|간이 열량계로 잰 온도 상승이 실제보다 작은 까닭
+c2|metals are malleable and conduct electricity|금속이 잘 펴지고 전기가 통하는 까닭
+c22|chlorine displaces bromine from potassium bromide, but bromine cannot displace chlorine from potassium chloride|염소는 브로민을 밀어내지만 그 반대는 안 되는 까닭`),
+      gap: L(`c9|Le Chatelier’s principle|the production of ammonia for fertiliser|르샤틀리에 원리와 비료용 암모니아 생산
+c16|redox chemistry|rechargeable batteries|산화·환원과 충전 전지
+c42|the chemistry of complex ions|the cancer drug cisplatin|착이온과 항암제 시스플라틴
+c43|green chemistry|carbon capture and storage|녹색 화학과 탄소 포집
+c26|the structure of addition polymers|the problem of plastic waste|첨가 고분자와 플라스틱 쓰레기
+c10|neutralisation|the treatment of acidic soil|중화와 산성 토양
+c15|the solubility of Group 2 compounds|the safe use of barium sulfate in X-ray examinations|2족 화합물의 용해도와 황산 바륨 조영제
+c8|heterogeneous catalysis|catalytic converters in cars|촉매와 자동차 배기가스 정화 장치
+c20|hydrogen bonding|the survival of fish in frozen lakes|수소 결합과 언 호수의 물고기
+c7|enthalpy changes|self-heating cans and hand warmers|엔탈피 변화와 손난로
+c25|buffer solutions|the control of pH in blood|완충 용액과 혈액의 pH
+c18|analytical techniques|drug testing in sport|분석 기술과 운동선수 약물 검사
+c12|the chemistry of esters|the production of biodiesel from vegetable oil|에스터와 바이오디젤
+c21|atom economy|cleaner ways to manufacture medicines|원자 경제성과 깨끗한 약 생산
+c2|giant covalent structures|the use of graphite and graphene in electronics|거대 공유 구조와 그래핀
+c14|the gas laws|the behaviour of a weather balloon as it rises|기체 법칙과 기상 풍선
+c4|titration|checking the vitamin C content of fruit juice|적정과 주스의 비타민 C
+c13|chromatography|the identification of food colourings|크로마토그래피와 식용 색소
+c17|the chemistry of halogenoalkanes|the damage to the ozone layer|할로젠화 알케인과 오존층`),
+      giv: L(`c8|the concentration of hydrochloric acid|the rate of its reaction with magnesium|염산 농도와 마그네슘 반응 속도
+c8|temperature|the rate of the reaction between sodium thiosulfate and hydrochloric acid|온도와 싸이오황산 나트륨 반응 속도
+c8|the surface area of marble chips|the rate of their reaction with hydrochloric acid|대리석 조각의 표면적과 반응 속도
+c8|the type of metal oxide catalyst|the rate of decomposition of hydrogen peroxide|금속 산화물 촉매 종류와 과산화 수소 분해 속도
+c7|the number of carbon atoms in an alcohol|its enthalpy change of combustion|알코올의 탄소 수와 연소 엔탈피
+c7|the type of acid|the enthalpy change of neutralisation|산의 종류와 중화 엔탈피
+c4|the brand of vinegar|the concentration of ethanoic acid in it|식초 상표와 아세트산 농도
+c16|the current|the mass of copper deposited during electrolysis|전류와 전기 분해로 붙은 구리의 질량
+c16|the metal used as an electrode|the voltage of a simple cell|전극 금속과 전지의 전압
+c17|the halogen in a halogenoalkane|its rate of hydrolysis|할로젠 종류와 가수분해 속도
+c14|temperature|the volume of a fixed mass of gas|온도와 기체의 부피
+c15|the position of a halogen in Group 17|its ability to displace other halogens|할로젠의 위치와 밀어내는 힘`),
+      gms: L(`c2|Ionic compounds conduct electricity because their electrons are free to move.|이온 화합물이 전자 때문에 전기가 통한다는 말
+c20|When water boils, the covalent bonds between hydrogen and oxygen break.|물이 끓을 때 공유 결합이 끊어진다는 말
+c10|A strong acid is always more concentrated than a weak acid.|강산은 늘 약산보다 진하다는 말
+c9|At equilibrium, both reactions have stopped and the amounts of reactants and products are equal.|평형에서 반응이 멈추고 양이 같아진다는 말
+c8|A catalyst gives the particles more energy, so more of them can react.|촉매가 입자에 에너지를 준다는 말
+c9|Adding a catalyst increases the yield of an equilibrium reaction.|촉매가 평형 반응의 수득률을 높인다는 말
+c7|Energy is released when chemical bonds are broken.|결합이 끊어질 때 에너지가 나온다는 말
+c22|Oxidation always means that oxygen is added.|산화는 늘 산소가 붙는 것이라는 말
+c1|Isotopes of an element have different chemical properties because they have different numbers of neutrons.|동위원소는 화학적 성질이 다르다는 말
+c19|When an iron atom forms an ion, it loses its 3d electrons first.|철이 이온이 될 때 3d 전자를 먼저 잃는다는 말
+c16|In electrolysis, positive ions move towards the positive electrode.|전기 분해에서 양이온이 양극으로 간다는 말
+c14|Heating a gas from 20 °C to 40 °C at constant pressure doubles its volume.|20 °C에서 40 °C로 데우면 부피가 두 배라는 말
+c21|A reaction with a 100% yield produces no waste.|수득률이 100%면 버리는 것이 없다는 말
+c25|A buffer solution keeps the pH exactly constant.|완충 용액은 pH를 전혀 안 바뀌게 한다는 말
+c18|The tallest peak in a mass spectrum always shows the relative molecular mass.|가장 높은 봉우리가 늘 분자량이라는 말
+c5|Atoms become larger across a period because they have more electrons.|같은 주기에서 전자가 많을수록 원자가 커진다는 말
+c6|Repeating an experiment removes systematic errors.|실험을 반복하면 계통 오차가 없어진다는 말
+c42|All d-block elements are transition metals.|d 구역 원소는 모두 전이 금속이라는 말`)
+    },
+    bio: {
+      gcm: L(`bi1|starch|cellulose|녹말과 셀룰로스
+bi1|triglycerides|phospholipids|중성 지방과 인지질
+bi15|DNA|RNA|DNA와 RNA
+bi2|competitive inhibitors|non-competitive inhibitors|경쟁적 억제제와 비경쟁적 억제제
+bi3|prokaryotic cells|eukaryotic cells|원핵세포와 진핵세포
+bi16|light microscopes|electron microscopes|광학 현미경과 전자 현미경
+bi4|facilitated diffusion|active transport|촉진 확산과 능동 수송
+bi11|mitosis|meiosis|체세포 분열과 감수 분열
+bi6|transcription|translation|전사와 번역
+bi7|the light-dependent reactions|the Calvin cycle|명반응과 캘빈 회로
+bi22|C3 plants|C4 plants|C3 식물과 C4 식물
+bi23|anaerobic respiration in animals|anaerobic respiration in yeast|동물과 효모의 무산소 호흡
+bi9|transport in the xylem|transport in the phloem|물관과 체관의 운반
+bi17|arteries|veins|동맥과 정맥
+bi18|the apoplast pathway|the symplast pathway|아포플라스트와 심플라스트 경로
+bi10|myelinated neurones|unmyelinated neurones|말이집 신경과 민말이집 신경
+bi19|wind-pollinated flowers|insect-pollinated flowers|풍매화와 충매화
+bi25|dialysis|a kidney transplant|투석과 콩팥 이식
+bi25|insulin|glucagon|인슐린과 글루카곤
+bi13|codominance|complete dominance|공동 우성과 완전 우성
+bi20|stabilising selection|directional selection|안정화 선택과 방향성 선택
+bi20|allopatric speciation|sympatric speciation|이소적 종 분화와 동소적 종 분화
+bi14|the polymerase chain reaction|DNA replication in cells|PCR과 세포 속 DNA 복제
+bi9|the haemoglobin of a fetus|the haemoglobin of an adult|태아와 어른의 헤모글로빈`),
+      gex: L(`bi2|enzyme activity falls sharply above the optimum temperature|최적 온도를 넘으면 효소 활성이 뚝 떨어지는 까닭
+bi15|hydrogen bonds make water so important to living organisms|물의 수소 결합이 생물에게 중요한 까닭
+bi4|red blood cells burst in pure water but plant cells do not|순수한 물에서 적혈구는 터지고 식물 세포는 안 터지는 까닭
+bi5|DNA replication is described as semi-conservative|DNA 복제를 반보존적이라고 하는 까닭
+bi6|a change in one base may have no effect on the protein|염기 하나가 바뀌어도 단백질이 그대로일 수 있는 까닭
+bi23|cells make much less ATP when oxygen is not available|산소가 없으면 ATP를 훨씬 적게 만드는 까닭
+bi22|raising the carbon dioxide concentration stops increasing the rate of photosynthesis after a certain point|이산화 탄소를 늘려도 어느 지점부터 광합성이 안 빨라지는 까닭
+bi9|the Bohr effect helps active muscles|보어 효과가 일하는 근육을 돕는 까닭
+bi17|the ventricles contract shortly after the atria and not at the same time|심실이 심방보다 조금 늦게 수축하는 까닭
+bi18|water can move to the top of a very tall tree|아주 높은 나무 꼭대기까지 물이 올라가는 까닭
+bi10|the inside of a resting neurone is negative compared with the outside|쉬고 있는 신경 세포의 안쪽이 음전하인 까닭
+bi10|impulses travel faster along myelinated neurones|말이집 신경에서 흥분이 더 빨리 가는 까닭
+bi24|impulses cross a synapse in only one direction|시냅스에서 흥분이 한쪽으로만 가는 까닭
+bi24|a muscle becomes shorter although its filaments do not|근육 필라멘트는 그대로인데 근육이 짧아지는 까닭
+bi11|meiosis produces genetically different gametes|감수 분열로 서로 다른 생식세포가 생기는 까닭
+bi12|animals with a long loop of Henle can produce concentrated urine|헨레 고리가 긴 동물이 진한 오줌을 만드는 까닭
+bi12|the volume of urine falls when a person is dehydrated|몸에 물이 모자라면 오줌의 양이 줄어드는 까닭
+bi25|the blood glucose concentration returns to normal after a meal|식사 뒤 혈당이 정상으로 돌아오는 까닭
+bi13|linked genes do not give a 9 : 3 : 3 : 1 ratio|연관된 유전자가 9:3:3:1로 안 나오는 까닭
+bi13|recessive sex-linked conditions are more common in males|열성 반성 유전 질환이 남성에게 더 많은 까닭
+bi20|antibiotic resistance can spread quickly through a population of bacteria|항생제 내성이 세균 집단에 빨리 퍼지는 까닭
+bi20|the founder effect reduces genetic diversity|창시자 효과로 유전적 다양성이 줄어드는 까닭
+bi14|small fragments of DNA travel further in gel electrophoresis|전기 영동에서 작은 DNA 조각이 더 멀리 가는 까닭`),
+      gap: L(`bi4|the movement of water and ions across membranes|oral rehydration solutions|막을 지나는 이동과 경구 수액
+bi2|enzyme activity|biological washing powders|효소 활성과 효소 세제
+bi14|recombinant DNA technology|the production of human insulin|재조합 DNA와 사람 인슐린 생산
+bi22|limiting factors|the management of commercial greenhouses|제한 요인과 온실 관리
+bi17|the structure of the coronary arteries|the prevention of heart disease|관상 동맥과 심장병 예방
+bi9|the oxygen dissociation curve|training at high altitude|산소 해리 곡선과 고지대 훈련
+bi25|negative feedback|the treatment of type 1 diabetes|음성 피드백과 제1형 당뇨병 치료
+bi20|natural selection|the spread of resistant bacteria in hospitals|자연 선택과 병원의 내성균
+bi20|genetic bottlenecks|the conservation of endangered species|유전적 병목과 멸종 위기종 보전
+bi6|gene mutation|sickle cell anaemia|유전자 돌연변이와 낫 모양 적혈구 빈혈
+bi23|anaerobic respiration|the production of bread and beer|무산소 호흡과 빵, 맥주
+bi23|anaerobic respiration|the fatigue of sprinters|무산소 호흡과 단거리 선수의 피로
+bi24|synaptic transmission|the effects of drugs on the nervous system|시냅스 전달과 약물
+bi18|transpiration|the wilting of plants on hot days|증산과 더운 날 시드는 식물
+bi19|pollination|the effect of falling bee numbers on food production|꽃가루받이와 벌 감소
+bi13|patterns of inheritance|genetic counselling|유전 법칙과 유전 상담
+bi3|the structure of cells and viruses|the correct use of antibiotics|세포와 바이러스의 구조와 항생제
+bi5|the cell cycle|the side effects of chemotherapy|세포 주기와 항암 치료의 부작용`),
+      giv: L(`bi2|temperature|the activity of amylase|온도와 아밀레이스 활성
+bi2|pH|the activity of catalase|pH와 카탈레이스 활성
+bi2|substrate concentration|the initial rate of an enzyme reaction|기질 농도와 효소 반응 초기 속도
+bi4|the concentration of sucrose solution|the mass of potato cylinders|설탕 용액 농도와 감자 조각의 질량
+bi4|temperature|the permeability of beetroot cell membranes|온도와 비트 세포막 투과성
+bi22|light intensity|the rate of photosynthesis in pondweed|빛의 세기와 물풀의 광합성 속도
+bi22|the wavelength of light|the rate of photosynthesis|빛의 파장과 광합성 속도
+bi23|temperature|the rate of respiration in yeast|온도와 효모의 호흡 속도
+bi18|wind speed|the rate of transpiration|바람 세기와 증산 속도
+bi9|the surface of a leaf (upper or lower)|the density of stomata|잎의 앞뒤와 기공 밀도
+bi19|sucrose concentration|the growth of pollen tubes|설탕 농도와 꽃가루관 생장
+bi19|temperature|the germination of seeds|온도와 씨앗 발아
+bi17|the intensity of exercise|heart rate|운동 강도와 심장 박동 수
+bi10|the direction of light|the growth of young shoots|빛의 방향과 어린줄기의 생장`),
+      gms: L(`bi8|Plants photosynthesise during the day and respire only at night.|식물은 밤에만 호흡한다는 말
+bi2|High temperatures kill enzymes.|높은 온도가 효소를 죽인다는 말
+bi20|Bacteria become resistant because they need to survive the antibiotic.|세균이 살아남아야 해서 내성이 생긴다는 말
+bi4|In osmosis, water moves from a lower to a higher water potential.|삼투에서 물이 수분 퍼텐셜이 높은 쪽으로 간다는 말
+bi13|A dominant allele is always the most common allele in a population.|우성 대립유전자가 늘 가장 흔하다는 말
+bi3|Viruses are the smallest living cells.|바이러스가 가장 작은 세포라는 말
+bi6|Each gene codes for one amino acid.|유전자 하나가 아미노산 하나를 정한다는 말
+bi17|All arteries carry oxygenated blood.|모든 동맥에 산소가 많은 피가 흐른다는 말
+bi5|DNA is replicated during prophase.|전기에 DNA가 복제된다는 말
+bi9|Xylem carries sugars from the roots to the leaves.|물관이 당을 나른다는 말
+bi12|Everything that is filtered by the glomerulus leaves the body in urine.|걸러진 것이 모두 오줌으로 나간다는 말
+bi10|A stronger stimulus produces a larger action potential.|자극이 세면 활동 전위가 커진다는 말
+bi23|In anaerobic respiration, ATP is made in the Krebs cycle.|무산소 호흡에서 크렙스 회로가 ATP를 만든다는 말
+bi11|Crossing over happens between sister chromatids.|교차가 자매 염색분체 사이에서 일어난다는 말
+bi21|A p-value of 0.03 proves that the hypothesis is true.|p값 0.03이 가설을 증명한다는 말
+bi25|Insulin breaks down glucose in the blood.|인슐린이 핏속 포도당을 분해한다는 말
+bi7|The oxygen released in photosynthesis comes from carbon dioxide.|광합성의 산소가 이산화 탄소에서 나온다는 말
+bi1|Cellulose is strong because its chains are highly branched.|셀룰로스가 가지가 많아서 튼튼하다는 말
+bi24|The neurotransmitter enters the postsynaptic neurone through its receptors.|신경 전달 물질이 수용체를 지나 다음 세포로 들어간다는 말
+bi22|More light always means faster photosynthesis.|빛이 많을수록 늘 광합성이 빨라진다는 말`)
+    }
+  };
+  const AD = [['Include one everyday example.', '생활 속 예를 하나 넣으세요.'], ['Include one common mistake that students make, and explain why it is wrong.', '학생들이 자주 하는 실수 하나와 그것이 틀린 까닭을 넣으세요.'], ['Refer to one piece of experimental evidence.', '실험으로 얻은 근거를 하나 넣으세요.'], ['Define each key term when you first use it.', '핵심 용어는 처음 쓸 때 뜻을 밝히세요.'], ['Write for a reader who has not studied this topic.', '이 주제를 배운 적 없는 사람이 읽는다고 생각하고 쓰세요.'], ['Describe a labelled diagram that would support your answer.', '답을 돕는 그림 하나를 말로 설명하세요.']];
+  const PL = {
+    gev: ['이 방법이 왜 효과가 있을지: 원인 → 결과', '효과가 작아지는 조건이나 부작용 두 가지', '판단: 어떤 조건에서 가장 좋은지'],
+    gds: ['찬성하는 까닭 두 가지', '반대하는 까닭 두 가지', '내 결론과 그 조건'],
+    gcm: ['같은 점 하나', '같은 기준으로 견준 다른 점 두 가지', '언제 어느 쪽이 알맞은지'],
+    gan: ['첫 번째 쪽이 얻는 것과 잃는 것', '두 번째 쪽이 얻는 것과 잃는 것', '짧은 기간과 긴 기간의 차이'],
+    grc: ['추천 한 문장부터 쓰기', '상황의 숫자를 근거로 쓰기', '고르지 않은 방법과 그 까닭'],
+    gex: ['먼저 핵심 용어의 뜻', '단계마다 This is because … 로 까닭 잇기', '처음 질문에 직접 답하는 마지막 문장'],
+    gap: ['원리를 두세 문장으로 설명', '그 원리가 실제로 쓰이는 단계', '한계나 조건 하나'],
+    giv: ['바꾸는 것, 재는 것, 같게 두는 것 두 가지', '방법을 순서대로, 기구와 양까지', '위험 하나와 결과를 나타낼 그래프'],
+    gms: ['무엇이 틀렸는지 한 문장', '맞는 설명과 까닭', '바르게 고친 문장']
+  };
+  // 받침에 맞는 조사. 영어 이름은 읽는 소리로 정한다
+  const JO = x => x.replace(/([가-힣A-Za-z])("?)(이\(가\)|을\(를\)|와\(과\))/g, (_, c, q, j, at, all) => { const e = /[가-힣]/.test(c) ? (c.charCodeAt(0) - 0xac00) % 28 > 0 : /(n|ne|ng|m|l)$/.test(all.slice(0, at + 1)); return c + q + (j[0] === '이' ? e ? '이' : '가' : j[0] === '을' ? e ? '을' : '를' : e ? '과' : '와'); });
+  const biz = (M, s) => (k, seed) => {
+    const r = R(seed), m = r.p(M), g = s === 'biz' ? r.p(G) : m[7] ? r.p(m[7]) : null, c = r.p(s === 'biz' ? F : C), sit = m[2](r, c, g), [aim, aimKo] = m[3](g), [a, b] = r.two(m[4]), [x, y] = m[5].map(v => v.split('|')), who = s === 'biz' ? c : `the government of ${c}`, whoKo = s === 'biz' ? c : `${c} 정부`;
+    const Q = { gev: [`Evaluate ${a[0]} as a way to ${aim}.`, `${aimKo} 위한 방법으로 "${a[1]}"의 효과를 평가하세요.`], gds: [`Discuss whether ${a[0]} would be the best choice for ${who} if it wants to ${aim}.`, `${aimKo} 위해서는 "${a[1]}"이(가) ${whoKo}에 가장 좋은 선택인지 논하세요.`], gcm: [`Compare ${a[0]} and ${b[0]} as ways to ${aim}.`, `${aimKo} 위한 방법으로 "${a[1]}"와(과) "${b[1]}"을(를) 비교하세요.`], gan: [`Analyse how ${a[0]} would affect ${x[0]} and ${y[0]}.`, `"${a[1]}"이(가) ${x[1]}와(과) ${y[1]}에게 어떤 영향을 줄지 분석하세요.`], grc: [`You are an adviser to ${who}. Recommend one way to ${aim}, and justify your choice. Compare it with at least one other option.`, `${whoKo}에 조언한다고 생각하고, ${aimKo} 위한 방법 하나를 추천하고 까닭을 쓰세요. 다른 방법과도 견주세요.`] }[k];
+    return { u: m[0], t: m[1], sit, q: Q[0], ko: JO(Q[1]), k: m[6] };
+  };
+  const sci = s => (k, seed) => {
+    const r = R(seed), x = r.p(SC[s][k]), a = r.p(k === 'gms' ? AD.filter((_, i) => i !== 1 && i !== 5) : AD), n = r.i(3, 6), m = r.i(4, 9) * 10, ko = x[x.length - 1];
+    const Q = { gcm: () => [`Compare and contrast ${x[1]} and ${x[2]}. ${a[0]}`, `${ko}의 같은 점과 다른 점을 쓰세요. ${a[1]}`], gex: () => [`Explain why ${x[1]}. ${a[0]}`, `${ko}을 설명하세요. ${a[1]}`], gap: () => [`Explain how an understanding of ${x[1]} helps us with the following: ${x[2]}. ${a[0]}`, `${ko}: 원리가 실제로 어떻게 쓰이는지 설명하세요. ${a[1]}`], giv: () => [`Plan an experiment to investigate how ${x[1]} affects ${x[2]}. You have ${m} minutes, and you will test ${n} different conditions, with ${r.i(3, 5)} repeats of each.`, `${ko}의 관계를 알아보는 실험을 계획하세요. 시간은 ${m}분이고, 조건 ${n}가지를 여러 번 되풀이해요.`], gms: () => [`A student writes: “${x[1]}” Explain what is wrong with this statement, and write a correct version. ${a[0]}`, `${ko}이 왜 틀렸는지 설명하고 바르게 고치세요. ${a[1]}`] }[k]();
+    return { u: [x[0]], t: ko, q: Q[0], ko: Q[1], k: null };
+  };
+  const E = biz(EC, 'econ'), B = biz(BZ, 'biz'), H = sci('chem'), I = sci('bio'), K5 = ['gev', 'gds', 'gcm', 'gan', 'grc'], S5 = ['gcm', 'gex', 'gap', 'giv', 'gms'];
+  return { k: { econ: K5, biz: K5, chem: S5, bio: S5 }, plan: PL, make(s, k, seed) { if (!this.k[s]?.includes(k)) return null; return { id: `dg_${s}_${k}_${seed.toString(36)}`, kind: k, s, ...{ econ: E, biz: B, chem: H, bio: I }[s](k, seed) }; } };
+})();
+
 ;
 /* 글쓰기 주제 더하기. 본 과정 단원마다 에세이가 적어도 하나씩 있게 채운다. 형식은 essays.js와 같다 */
 {
@@ -15416,9 +15702,9 @@ add(`
 판별식 :: b² − 4ac :: 양수면 실근 둘, 0이면 중근, 음수면 실근 없음
 완전제곱식 :: x² + bx = (x + {b//2})² − ({b//2})² :: 최솟값이나 꼭짓점을 물을 때
 #m2
-이차부등식 (a &lt; b) :: (x − a)(x − b) &lt; 0 → a &lt; x &lt; b :: 축 아래라 사이
-이차부등식 (a &lt; b) :: (x − a)(x − b) &gt; 0 → x &lt; a or x &gt; b :: 축 위라 바깥 둘
-음수로 나누기 :: −2x &lt; 6 → x &gt; −3 :: 음수를 곱하거나 나누면 부등호가 뒤집힘
+이차부등식: 0보다 작을 때 :: (x − a)(x − b) &lt; 0 ⇔ a &lt; x &lt; b :: 단, a &lt; b. 그래프가 x축보다 아래인 곳이라 두 근의 사이
+이차부등식: 0보다 클 때 :: (x − a)(x − b) &gt; 0 ⇔ x &lt; a or x &gt; b :: 단, a &lt; b. 그래프가 x축보다 위인 곳이라 두 근의 바깥쪽
+음수로 나누기 :: −2x &lt; 6 ⇔ x &gt; −3 :: 음수를 곱하거나 나누면 부등호가 뒤집힘
 #m3
 지수법칙 :: a^(m) × a^(n) = a^(m + n),  a^(m) ÷ a^(n) = a^(m − n),  (a^(m))^(n) = a^(mn) :: 밑이 같을 때
 음수, 분수 지수 :: a^(−n) = {1//a^(n)},  a^(m/n) = (ⁿ√a)^(m) :: 루트와 분수를 지수로 고칠 때
@@ -15441,8 +15727,14 @@ add(`
 역함수 :: f⁻¹(f(x)) = x :: x와 y를 바꾸고 y를 혼자 남김
 지수 성장과 감소 :: y = A(1 ± r)^(t) :: 해마다 같은 비율로 변할 때
 #m15
-인수 꼴 :: y = a(x − p)(x − q)(x − r) :: x절편을 알 때. 한 점을 더 넣어 a를 구함
-중근 :: y = a(x − p)²(x − q) :: x = p에서 닿기만 함
+삼차함수: 인수 꼴 :: y = a(x − p)(x − q)(x − r) :: x절편 세 개를 알 때. 한 점을 더 넣어 a를 구함
+삼차함수: 중근이 있을 때 :: y = a(x − p)²(x − q) :: x = p에서는 x축에 닿기만 하고, x = q에서는 지나감
+사차함수: 인수 꼴 :: y = a(x − p)(x − q)(x − r)(x − s) :: x절편 네 개를 알 때. 한 점을 더 넣어 a를 구함
+사차함수: 중근이 하나일 때 :: y = a(x − p)²(x − q)(x − r) :: x = p에서는 닿기만 하고, x = q와 x = r에서는 지나감
+사차함수: 중근이 둘일 때 :: y = a(x − p)²(x − q)² :: 두 곳 모두 닿기만 함. a가 양수면 축 아래로, 음수면 축 위로 가지 않음
+사차함수: 삼중근이 있을 때 :: y = a(x − p)³(x − q) :: x = p에서는 평평해지면서 지나가고, x = q에서는 그냥 지나감
+양 끝의 방향 :: y = ax³ + …,  y = ax⁴ + … :: 삼차는 양 끝이 반대쪽(a가 양수면 왼쪽 아래에서 오른쪽 위), 사차는 양 끝이 같은 쪽(a가 양수면 둘 다 위). a가 음수면 위아래가 뒤집힘
+꺾이는 점의 수 :: n차함수: 최대 n − 1개 :: 삼차는 많아야 2개, 사차는 많아야 3개
 #m9
 삼각비 :: sin θ = {opp//hyp},  cos θ = {adj//hyp},  tan θ = {opp//adj} :: 직각삼각형
 사인법칙 :: {a//sin A} = {b//sin B} = {c//sin C} :: 마주 보는 변과 각의 짝을 알 때
@@ -21354,7 +21646,7 @@ addFml('m1', '짝수 근의 공식', `ax² + 2b′x + c = 0 &nbsp;→&nbsp; x = 
 addFml('m1', '축의 방정식과 꼭짓점', `축: x = −${F('b', '2a')}, &nbsp; 꼭짓점: (−${F('b', '2a')}, f(−${F('b', '2a')}))`, 'y = ax² + bx + c의 대칭축. 완전제곱식 없이도 최댓값·최솟값 위치를 바로 찾아요');
 addFml('m1', '근과 계수의 관계', `α + β = −${F('b', 'a')}, &nbsp; αβ = ${F('c', 'a')}`, '이차방정식 ax² + bx + c = 0의 두 근의 합과 곱 (검산에도 아주 유용해요)');
 
-addFml('m2', '분모에 x가 있는 부등식', `${F('k', 'x')} ≥ 1 &nbsp;→&nbsp; kx ≥ x² (x ≠ 0)`, 'x의 부호를 모르므로 양변에 언제나 양수인 x²을 곱해요');
+addFml('m2', '분모에 x가 있는 부등식', `${F('k', 'x')} ≥ 1 ⇔ kx ≥ x² (x ≠ 0)`, 'x의 부호를 모르므로 양변에 언제나 양수인 x²을 곱해요');
 
 addFml('m3', '밑 변환 공식', `log<sub>a</sub> b = ${F('ln b', 'ln a')} = ${F('log₁₀ b', 'log₁₀ a')}`, '로그의 밑이 서로 다르거나 계산기로 값을 구할 때 밑을 통일해요');
 addFml('m3', '분모의 유리화', `${F('1', 'a − √b')} = ${F('a + √b', 'a² − b')}`, '분모의 부호만 바꾼 짝(a + √b)을 위아래에 곱해 √를 없애요');
@@ -24215,7 +24507,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   function writing18(kind) {
     return fresh18(kind,()=>{
       const seed = Math.floor(Math.random()*4294967296);
-      return {seed, q:genDynamicWriting(kind,seed,3)};
+      return {seed, q:genDynamicWriting(kind,seed,4)};
     },x=>x.q.svg || x.q.prompt.split(' Write a structured')[0]);
   }
   function genListenItemRaw18(kind) {
@@ -24601,7 +24893,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     const id = name48(kind,n), F = SND46.files;
     if (F.has(id)) { const x = F.get(id); F.delete(id); F.set(id,x); return x; }
     if ((SND46.bad.get(id) || 0) > Date.now()) return Promise.reject(new Error('later'));
-    const p = fetch('say/'+id+'.mp3?'+(/^[st]4/.test(id) || S51.has(id) ? 51 : S50.has(id) ? 50 : S49.has(id) ? 49 : 48),{cache:'force-cache'}).then(r => { if (!r.ok) throw Error(String(r.status)); return r.arrayBuffer(); }).then(b => {
+    const p = fetch('say/'+id+'.mp3?'+(/^[wv]4/.test(id) ? 53 : /^[st]4/.test(id) || S51.has(id) ? 51 : S50.has(id) ? 50 : S49.has(id) ? 49 : 48),{cache:'force-cache'}).then(r => { if (!r.ok) throw Error(String(r.status)); return r.arrayBuffer(); }).then(b => {
       if (kind === 'x') return new Uint8Array(b);
       const n = new DataView(b).getUint32(0), L = JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))), m = new Map(); let at = 4+n;
       for (const [t,k] of L) { if (at+k > b.byteLength) throw Error('short'); const c = new Uint8Array(b,at,k); m.set(same46(t),c); if (!m.has(key46(t))) m.set(key46(t),c); at += k; }
@@ -24614,7 +24906,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   const warm46 = text => { const f = find46(text), F = f ? [f] : take50(text)?.[1] || []; if (typeof fetch === 'function') for (const [k,n] of F) file46(k,n).catch(() => {}); };
   const el46 = () => SND46.el ||= typeof Audio === 'undefined' ? null : new Audio();
   // Phones allow a sound that starts a moment after the tap only on a player the user has already started once.
-  document.addEventListener('click', e => { if (curMode === 'home' && !w43 && !e.target?.closest?.('[data-v="w43test"]') || SND46.woke) return; const a = el46(); if (!a || activeAudio === a) return; SND46.woke = 1; a.src = NONE46; a.play()?.catch?.(() => { SND46.woke = 0; }); }, true);
+  document.addEventListener('click', e => { if (curMode === 'home' && !w43 && !e.target?.closest?.('[data-v^="w43"]') || SND46.woke) return; const a = el46(); if (!a || activeAudio === a) return; SND46.woke = 1; a.src = NONE46; a.play()?.catch?.(() => { SND46.woke = 0; }); }, true);
   function play46(text, rate, auto) { // true: recorded sound was found for this text, or for each of its sentences, and is on its way
     const Y = find46(text) ? null : take50(text), T = Y ? Y[0] : find46(text) ? [text] : (same46(text).match(/(?:[^.?!]|\.(?=[a-z\d]))+[.?!]+/g) || []).map(same46), F = Y ? Y[1] : T.map(find46), a = F.length && F.every(Boolean) && typeof fetch === 'function' && el46(); if (!a) return false;
     if (F.some(f => (SND46.bad.get(name48(f[0],f[1])) || 0) > Date.now())) return false;
@@ -24626,7 +24918,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       if (SND46.url) URL.revokeObjectURL(SND46.url); SND46.url = URL.createObjectURL(new Blob(C,{type:'audio/mpeg'}));
       a.pause(); activeAudio = a; SND46.woke = 1;
       a.onplaying = () => clearTimeout(slow); a.onended = () => { if (activeAudio === a) activeAudio = null; }; a.onerror = back;
-      a.src = SND46.url; a.playbackRate = rate && rate < .85 ? .85 : 1; a.play()?.catch?.(e => { if (e?.name !== 'AbortError') back(); });
+      a.src = SND46.url; a.playbackRate = rate && rate < .85 ? .85 : 1; a.play()?.catch?.(e => { if (e?.name === 'NotAllowedError') SND46.woke = 0; if (e?.name !== 'AbortError') back(); }); // not allowed: the next tap opens the player again
     }).catch(back);
     return true;
   }
@@ -25008,6 +25300,42 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       x.opts.every(o => typeof o?.t === 'string' && o.t.trim()) &&
       x.opts.some(o => o.r === true || o.r === 1));
   }
+  /* IEN_SAFE53_V1: the daily review. A mistake comes back after 1, 3 and 7 days and leaves the notebook when it has been right all three times.
+     x.due: the day it comes back (none = saved before SAFE53, so due now). x.rs: times right so far. x.rf: the day it was missed in the review.
+     ST.revToday counts the mistakes finished today. At most CAP53 a day, and a mistake made today never locks today. */
+  const GAP53 = [1,3,7], CAP53 = 10;
+  const day53 = n => { const d = new Date(); d.setDate(d.getDate()+n); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+  const due53 = () => { const td = todayStr(); return reviewQueue().filter(x => !(x.due > td)).reverse().sort((a,b) => String(a.due || '').localeCompare(String(b.due || ''))); };
+  function rev53() {
+    const td = todayStr(), done = ST.revToday?.d === td ? ST.revToday.n || 0 : 0, due = due53(), w = due.slice(0,Math.max(0,CAP53-done));
+    const need = Math.min(5,ST.awlGoal || 15), seen = ST.awlToday?.d === td ? ST.awlToday.n || 0 : 0;
+    let word = Math.max(0,need-seen);
+    if (word) { const p = wordPlan(); if (p.on && !p.due[0] && !p.nw) word = 0; } // no word is left for today, so there is nothing to wait for
+    return { w, done, over:due.length-w.length, word, need, seen, min:Math.max(1,Math.round(w.reduce((n,x) => n+(psg49(x) ? 1.5 : .5),0)+word*.2)) };
+  }
+  // The list keeps 50. The ones answered right most often go first, then the oldest.
+  const trim53 = L => L.length <= 50 ? L : L.map((x,i) => [x,i]).sort((a,b) => (a[0]?.rs || 0)-(b[0]?.rs || 0) || a[1]-b[1]).slice(0,50).sort((a,b) => a[1]-b[1]).map(x => x[0]);
+  const set53 = (key,o) => { ST.wrong = (ST.wrong || []).map(x => x?.key === key ? { ...x, ...o } : x); };
+  // True/false sets and "all of the above" keep their order.
+  const mix53 = x => { const L = x.opts.map((_,i) => i); return x.opts.some(o => /^(true|false|yes|no|not given)$|\b(above|both|neither)\b|\b(all|none) of (these|them|the)\b/i.test(o.t.trim())) ? L : shuffle(L); };
+  function start53() { const d = rev53().w, L = d.length ? d : reviewQueue(); wrongSes = { q:L.map(x => x.key), all:L.length, free:!d.length, n:0, pick:-1 }; }
+  function cur53() { const s = wrongSes; if (!s) return null; if (s.answered) return s.answered; while (s.q.length) { const x = reviewQueue().find(y => y.key === s.q[0]); if (x) return x; s.q.shift(); } return null; }
+  function answer53(x,ok) {
+    const td = todayStr(), s = wrongSes;
+    if (s.free) { if (ok) return '맞았어요. 복습하는 날은 그대로예요.'; set53(x.key,{ rs:0, due:day53(1) }); return '내일 복습에 다시 나와요.'; }
+    if (!ok) { set53(x.key,{ rs:0, rf:td, due:x.due || td }); s.q.push(x.key); return '조금 뒤에 한 번 더 나와요.'; }
+    ST.revToday = { d:td, n:(ST.revToday?.d === td ? ST.revToday.n || 0 : 0)+1 };
+    const rs = x.rf === td ? 0 : (x.rs || 0)+1;
+    if (rs >= GAP53.length) { ST.wrong = ST.wrong.filter(y => y?.key !== x.key); return '세 번 맞혔어요. 오답 노트에서 졸업이에요! 🎓'; }
+    set53(x.key,{ rs, rf:'', due:day53(GAP53[rs]) }); return rs ? `${GAP53[rs]}일 뒤에 다시 확인해요. (${rs}/${GAP53.length}번 맞힘)` : '이번엔 맞았어요. 내일 한 번 더 확인해요.';
+  }
+  let want53 = ''; // what the student wanted to open when the review stopped it
+  const left53 = r => [r.w.length && `오답 ${r.w.length}개`, r.word && `영어 단어 ${r.word}개`].filter(Boolean).join(' · ');
+  const wantBtn53 = () => want53 && !revPending() ? '<button type="button" class="b p" data-a="eng" data-v="want53">하려던 공부 이어서 하기 →</button>' : '';
+  function lockBar53(lk) {
+    const r = rev53();
+    return `<div class="eng-lockbar"><div><span class="eng-tag ielts">🔒 오늘의 복습</span> <b>${left53(r)} 남았어요 · 약 ${r.min}분</b><p class="sm mu" style="margin:4px 0 0">${r.done ? `오답 ${r.done}개는 끝냈어요. ` : ''}끝내면 오늘은 다시 잠기지 않아요. 오늘 새로 틀린 문제는 내일 나와요.${r.over ? ` 밀린 오답 ${r.over}개는 하루 ${CAP53}개씩 나눠서 나와요.` : ''}</p></div><button type="button" class="b s p" data-a="eng" data-v="${lk.act}">${esc(lk.btn)}</button></div>`;
+  }
   function wrongId(group, q) {
     // Same question and answer, even when options are shuffled.
     const answer = Number.isInteger(q.a) && typeof q.opts[q.a] === 'string'
@@ -25062,9 +25390,10 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         daily: dl,
         awlGoal: Math.max(5, Math.min(AWL_WORDS.length, +o.awlGoal || 15)),
         awlToday: o.awlToday && o.awlToday.d === td ? o.awlToday : { d: td, n: 0 },
+        revToday: o.revToday && o.revToday.d === td ? o.revToday : { d: td, n: 0 },
         revLock: !!o.revLock,
         mockHist: Array.isArray(o.mockHist) ? o.mockHist.filter(x => x && typeof x.type === 'string' && typeof x.score === 'string').slice(0, 15) : [],
-        examDate: typeof o.examDate === 'string' ? o.examDate : '',
+        examDate: typeof o.examDate === 'string' ? o.examDate : '', examEap: typeof o.examEap === 'string' ? o.examEap : '', examIelts: typeof o.examIelts === 'string' ? o.examIelts : '',
         myWords: Array.isArray(o.myWords) ? o.myWords.filter(x => x && typeof x.w === 'string' && x.w).slice(0, 100) : [],
         kanGoal: Math.max(1, Math.min(16, +o.kanGoal || 2)),
         kanToday: o.kanToday && o.kanToday.d === td ? o.kanToday : { d: td, n: 0 },
@@ -25081,7 +25410,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         cefrManual: CEFR_LEVELS.includes(o.cefrManual) ? o.cefrManual : 'B2'
       };
     } catch (e) {
-      return { track: 'all', mode: curMode, drillId: 'tone', readId: 'vf', writeId: 'ielts_t1', solved: 0, right: 0, path19: cleanPath19(), voc20: {}, wd43: {}, wdMs: {}, wdLv: '', wdSel: '', wdOrd: '0', wdSnd: '1', wdMy: '', wdHis: '', wdUsed: '', wdNew: { d: td, n: 0 }, drafts: {}, doneDrills: {}, awlOk: {}, goal: { eapCur: 'C', eapTar: 'B', ieltsCur: '5.5', ieltsTar: '6.5' }, wrong: [], mockBest: null, daily: { d: td, q1: 0, q2: 0, q3: 0 }, awlGoal: 15, awlToday: { d: td, n: 0 }, revLock: false, mockHist: [], examDate: '', myWords: [], kanGoal: 2, kanToday: { d: td, n: 0 }, kanSec: 1500, kanPhase: 'study', kanStreak: { days: 0, lastDay: '' }, mockAdapt: true, vgAdapt: true, ielts: '', cefrMode: 'auto', cefrManual: 'B2' };
+      return { track: 'all', mode: curMode, drillId: 'tone', readId: 'vf', writeId: 'ielts_t1', solved: 0, right: 0, path19: cleanPath19(), voc20: {}, wd43: {}, wdMs: {}, wdLv: '', wdSel: '', wdOrd: '0', wdSnd: '1', wdMy: '', wdHis: '', wdUsed: '', wdNew: { d: td, n: 0 }, drafts: {}, doneDrills: {}, awlOk: {}, goal: { eapCur: 'C', eapTar: 'B', ieltsCur: '5.5', ieltsTar: '6.5' }, wrong: [], mockBest: null, daily: { d: td, q1: 0, q2: 0, q3: 0 }, awlGoal: 15, awlToday: { d: td, n: 0 }, revToday: { d: td, n: 0 }, revLock: false, mockHist: [], examDate: '', examEap: '', examIelts: '', myWords: [], kanGoal: 2, kanToday: { d: td, n: 0 }, kanSec: 1500, kanPhase: 'study', kanStreak: { days: 0, lastDay: '' }, mockAdapt: true, vgAdapt: true, ielts: '', cefrMode: 'auto', cefrManual: 'B2' };
     }
   }
   // IEN_SAFE19_V1. Beginner progress: {last,at,s:{stage:{p:{device:[solved,right]},h:last ten,t,done}}}
@@ -25163,7 +25492,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     return state;
   }
   let ST = activeState();
-  const prefs = {track:'all', awlGoal:15, kanGoal:2, revLock:false, examDate:'',
+  const prefs = {track:'all', awlGoal:15, kanGoal:2, revLock:false, examDate:'', examEap:'', examIelts:'',
     mockAdapt:true, vgAdapt:true, cefrMode:'auto', cefrManual:'B2', ielts:'', wdLv:'', wdSel:'', wdOrd:'0', wdSnd:'1', wdMy:'', wdHis:''};
   // IEN_SAFE22_V1: EAP is required, IELTS is optional. Empty means an account made before this choice, so it stays on.
   const ieltsOn = () => ST.ielts !== 'off', engLbl = () => ieltsOn() ? 'EAP · IELTS' : 'EAP';
@@ -25179,7 +25508,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     for (const x of s.wrong || []) if (x?.key) items.set('r:'+x.key,repairWrong(x));
     return items;
   }
-  const counterKeys = ['solved','right','awlToday','kanToday'];
+  const counterKeys = ['solved','right','awlToday','kanToday','revToday'];
   function counter(s,k) {
     const day = k.endsWith('Today'), d = day ? s[k]?.d || todayStr() : '';
     const n = +(day ? s[k]?.n : s[k]) || 0;
@@ -25460,7 +25789,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   let speakMemo = '';
   let paraIdx = 0, paraDraft = '', paraRes = null, paraShowModel = false;
   let mockSes = null; // { qs, i, ans, leftSec, tid, end }
-  let wrongSes = null; // { i, pick, rightCount, total, end }
+  let wrongSes = null; // { q: keys left, all, free, n: answered, pick, ord, answered, msg }
 
   // IEN_SAFE49_V1: random passages are gone after a reload, so their text is kept with the mistake. The fixed ones are found by id.
   const text49 = p => p.paras.map(a => '['+a.lbl+'] '+a.sents.map(s => s.t).join(' ')).join('\n');
@@ -25469,12 +25798,8 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   function addWrong(item) {
     if (!item || !item.key) return;
     ST.wrong = (ST.wrong || []).filter(x => x?.key !== item.key);
-    ST.wrong.unshift(repairWrong(item));
-    ST.wrong = ST.wrong.slice(0, 50);
-    saveSt();
-  }
-  function dropWrong(key) {
-    ST.wrong = (ST.wrong || []).filter(x => x?.key !== key);
+    ST.wrong.unshift({ ...repairWrong(item), due:day53(1), rs:0 }); // IEN_SAFE53_V1: from tomorrow
+    ST.wrong = trim53(ST.wrong);
     saveSt();
   }
   // Phase 5: Harvard generator & Phrasebank state
@@ -25535,7 +25860,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   window.addEventListener?.('pageshow', e => {
     if (!e.persisted) return;
     const b = document.querySelector('ien-focus [data-v="kantoggle"]'); // the focus clock was paused on leaving
-    if (b && !kanTmr.running && !b.disabled) { b.textContent = '계속하기'; window.toast?.('영어 집중 시간은 ' + fmtT(kanTmr.leftSec) + '에서 멈춰 뒀어요. 계속하기를 누르면 이어져요.'); }
+    if (b && !kanTmr.running && !b.disabled) { b.textContent = '계속하기'; window.toast?.('영어 집중 시간은 ' + fmtT(kanTmr.leftSec) + '에서 멈춰 뒀어요. 공부를 이어서 하면 다시 가요.'); }
   });
   document.addEventListener('visibilitychange',catchUpExams);
   window.addEventListener?.('pageshow',catchUpExams);
@@ -25551,9 +25876,13 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     ['Q&A 질문 재확인', 'If I understand your question correctly, you are asking whether...', '제가 질문을 정확히 이해했다면, ...인지 여쭤보시는 것이 맞을까요?'],
     ['Q&A 모르는 내용 방어', 'That lies slightly beyond the scope of my current research, but it would be a valuable area for further study.', '그 부분은 제 현재 조사 범위를 다소 벗어나지만, 후속 연구로 매우 가치 있는 주제입니다.']
   ];
-  function ddayInfo() {
-    if (!ST.examDate || !/^\d{4}-\d{2}-\d{2}$/.test(ST.examDate)) return null;
-    const [y, m, d] = ST.examDate.split('-').map(Number);
+  // IEN_SAFE53_V1: one date for EAP and one for IELTS. The single date saved before counts as the IELTS date, or as the EAP date when IELTS is off. examDate keeps the nearest one for older versions.
+  const EX53 = [['eap','EAP'],['ielts','IELTS']];
+  const dates53 = () => ST.examEap || ST.examIelts ? { eap:ST.examEap || '', ielts:ST.examIelts || '' } : { eap:ieltsOn() ? '' : ST.examDate || '', ielts:ieltsOn() ? ST.examDate || '' : '' };
+  function setDate53(k, v) { const d = dates53(), td = todayStr(); d[k] = v; ST.examEap = d.eap; ST.examIelts = d.ielts; const L = [d.eap,d.ielts].filter(Boolean).sort(); ST.examDate = L.find(x => x >= td) || L.pop() || ''; saveSt(); }
+  function ddayInfo(date = ST.examDate) {
+    if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+    const [y, m, d] = date.split('-').map(Number);
     const now = new Date();
     const todayMid = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const target = new Date(y, m - 1, d);
@@ -25569,11 +25898,10 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   function stopFullMockTimer() { if (fullMock && fullMock.tid) { clearExam(fullMock.tid); fullMock.tid = null; } }
   function revPending() {
     if (isDev()) return null;
-    const wn = reviewQueue().length;
-    if (wn > 0) return { reason: `밀린 영어 오답 ${wn}개를 먼저 풀어야 학습·모의시험이 열려요. (Harvard·표현·사전·계산기·에세이 빌더는 언제든 사용 가능)`, btn: `오답 ${wn}개 먼저 풀기`, act: 'wrong' };
-    const needAwl = Math.min(5, ST.awlGoal || 15);
-    const doneAwl = (ST.awlToday && ST.awlToday.d === todayStr()) ? (ST.awlToday.n || 0) : 0;
-    if (doneAwl < needAwl) return { reason: `오늘 영어 단어 ${doneAwl}/${needAwl}개를 먼저 봐야 학습·모의시험이 열려요. (Harvard·표현·사전·계산기·에세이 빌더는 언제든 사용 가능)`, btn: `영어 단어 먼저 보기 (${doneAwl}/${needAwl})`, act: 'w43go' };
+    const r = rev53(); if (!r.w.length && !r.word) return null;
+    const reason = `오늘의 복습(${left53(r)}, 약 ${r.min}분)을 끝내면 새 공부와 모의시험이 열려요. Harvard·표현·사전·계산기·에세이 빌더는 언제든 쓸 수 있어요.`;
+    if (r.w.length) return { reason, btn:`오답 ${r.w.length}개 풀기`, act:'wrong' };
+    if (r.word) return { reason, btn:`영어 단어 보기 (${r.seen}/${r.need})`, act:'w43go' };
     return null;
   }
   // IEN_SAFE20_V1: beginners may start without the daily AWL words. Overdue mistakes still come first.
@@ -26528,13 +26856,15 @@ Old office computers are cleaned, repaired and given to schools.|the largest sch
   }
 
   // IEN_SAFE5_V1. Keep v1 generation stable so each draft reopens its own prompt.
-  const generatedId = /^dyn_(bar|essay|line|pie|table|map|proc|opin|disc|adv|prob|two)_v[123]_([0-9]+)_([0-9]+)$/;
+  const generatedId = /^dyn_(bar|essay|line|pie|table|map|proc|opin|disc|adv|prob|two|eeva|ecmp|ecau|eext|esta|epri)_v[1234]_([0-9]+)_([0-9]+)$/;
   function writingPrompt() {
     const m = generatedId.exec(ST.writeId);
     if (!m) return WRITING_PROMPTS.find(x => x.id === ST.writeId) || WRITING_PROMPTS[0];
     if (dynWrite?.id !== ST.writeId) {
-      dynWrite = genDynamicWriting('dyn_' + m[1], Number(m[3]), ST.writeId.includes('_v3_') ? 3 : ST.writeId.includes('_v2_') ? 2 : 1);
+      dynWrite = genDynamicWriting('dyn_' + m[1], Number(m[3]), ST.writeId.includes('_v4_') ? 4 : ST.writeId.includes('_v3_') ? 3 : ST.writeId.includes('_v2_') ? 2 : 1);
       dynWrite.id = ST.writeId;
+      // IEN_SAFE53_V1: the essay of the day has midnight as its number. Without IELTS it is an EAP essay.
+      if (Number(m[2]) % 864e5 === 0) dynWrite = {...dynWrite, title:'오늘의 에세이 · '+WK21[m[1]], ...(dynWrite.track === 'IELTS' && !ieltsOn() ? {track:'EAP', minWords:200, mins:30} : {})};
     }
     return dynWrite;
   }
@@ -26553,7 +26883,7 @@ Old office computers are cleaned, repaired and given to schools.|the largest sch
     if (b?.disabled) { b.disabled = false; b.textContent = '🤖 AI 채점'; }
   }
   // IEN_SAFE21_V1: generated IELTS Writing tasks. Kinds are part of saved draft ids, so never rename them.
-  const WK21 = {bar:'막대그래프',line:'선그래프',pie:'파이차트',table:'표',map:'지도 변화',proc:'과정 설명',opin:'찬반 의견',disc:'양쪽 의견 토론',adv:'장점과 단점',prob:'원인과 해결책',two:'두 가지 질문',essay:'에세이'};
+  const WK21 = {bar:'막대그래프',line:'선그래프',pie:'파이차트',table:'표',map:'지도 변화',proc:'과정 설명',opin:'찬반 의견',disc:'양쪽 의견 토론',adv:'장점과 단점',prob:'원인과 해결책',two:'두 가지 질문',essay:'에세이',eeva:'주장 평가',ecmp:'비교와 대조',ecau:'원인과 영향',eext:'어느 정도인가',esta:'집단별 영향 분석',epri:'우선순위 추천'}, EAP53 = ['eeva','ecmp','ecau','eext','esta','epri'];
   const T1K21 = ['bar','line','pie','table','map','proc'], T2K21 = ['opin','disc','adv','prob','two'];
   const E21 = {
     opin:[['All university students should be required to study a foreign language.','모든 대학생이 외국어를 배워야 한다.'],['Museums and art galleries should be free for everyone.','박물관과 미술관은 모두에게 무료여야 한다.'],['Children should not be allowed to use smartphones at school.','학교에서 아이들의 스마트폰 사용을 막아야 한다.'],['Governments should spend more on railways than on roads.','정부는 도로보다 철도에 더 투자해야 한다.'],['Work experience is more valuable than a university degree.','경력이 대학 학위보다 더 가치 있다.'],['Advertising aimed at children should be banned.','어린이를 겨냥한 광고를 금지해야 한다.'],['Every citizen should do some unpaid community work.','모든 시민이 무급 지역 봉사를 해야 한다.'],['Tourists should pay an extra tax to protect popular destinations.','관광객이 인기 관광지 보호를 위해 세금을 더 내야 한다.']],
@@ -26635,6 +26965,76 @@ Old office computers are cleaned, repaired and given to schools.|the largest sch
     return t1(ko,`${ys[0]}: ${before.join(', ')}. ${ys[1]}: ${after.join(', ')}. Changes: ${ch}`,{svg:svg(232,540,panel(8,before,ys[0])+panel(282,after,ys[1])),prompt:`The maps show the changes made to ${m} between ${ys[0]} and ${ys[1]}.`+tail,ko:`${ys[0]}년과 ${ys[1]}년의 ${ko} 지도를 비교해 150단어 이상으로 요약하세요.`,tips:['Overview: 가장 큰 변화와 그대로 남은 것','변화 표현: was replaced by, was converted into, remained unchanged','위치 표현: to the north of the main road, next to'],
       model:`Overall, the area was partly redeveloped over the twenty-year period, although several features remained unchanged. The site of the ${before[chg[0]].toLowerCase()} is now occupied by ${nw(after[chg[0]])}, and ${nw(after[chg[1]])} can be seen where the ${before[chg[1]].toLowerCase()} used to be. By contrast, there was no change to the ${before[pos[3]].toLowerCase()}.`});
   }
+  /* IEN_SAFE53_V1: essay questions, version 4. A policy, an aim, a group, a place or a trend is put into a question form, so the questions do not run out.
+     The seed alone decides the question: never reorder or remove a line here, or drafts that were already written lose their question. Add new lines only in a new version. */
+  const POL53 = {
+    env:[['making public transport free','대중교통 무료화'],['charging drivers to enter city centres','도심에 들어오는 차에 요금 받기'],['banning single-use plastic','일회용 플라스틱 금지'],['putting solar panels on public buildings','공공건물에 태양광 패널 달기'],['taxing frequent flyers','비행기를 자주 타는 사람에게 세금 매기기'],['planting trees in every neighbourhood','동네마다 나무 심기'],['paying households to recycle','재활용하는 가정에 돈 주기'],['limiting the number of cars per family','가구당 자동차 수 제한하기']],
+    edu:[['making university education free','대학 무상 교육'],['starting the school day later','등교 시간 늦추기'],['replacing exams with coursework','시험을 과제 평가로 바꾸기'],['teaching financial skills at school','학교에서 금융 교육 하기'],['banning smartphones in classrooms','교실에서 스마트폰 금지하기'],['reducing the amount of homework','숙제 줄이기'],['offering free evening classes to adults','어른에게 무료 저녁 수업 열기'],['hiring more teachers so that classes are smaller','교사를 늘려 학급 크기 줄이기']],
+    health:[['taxing sugary food and drinks','단 음식과 음료에 세금 매기기'],['building free outdoor gyms','무료 야외 운동 시설 만들기'],['printing health warnings on junk food','정크푸드에 건강 경고 표시하기'],['providing free annual health checks','해마다 무료 건강 검진 해 주기'],['banning junk-food advertising on television','텔레비전의 정크푸드 광고 금지하기'],['making sport compulsory until the age of eighteen','열여덟 살까지 체육을 필수로 하기'],['subsidising fresh fruit and vegetables','신선한 과일과 채소에 보조금 주기'],['offering free counselling to young people','젊은이에게 무료 상담 해 주기']],
+    work:[['introducing a four-day working week','주 4일 근무제'],['raising the minimum wage','최저임금 올리기'],['giving employees the right to work from home','재택근무를 직원의 권리로 정하기'],['offering longer parental leave','육아휴직 늘리기'],['limiting overtime by law','초과 근무를 법으로 제한하기'],['paying companies to train young workers','젊은 직원을 가르치는 회사에 지원금 주기'],['making firms publish their pay gaps','회사의 임금 격차를 공개하게 하기'],['allowing people to choose when they retire','은퇴 시기를 스스로 정하게 하기']],
+    city:[['building more high-rise housing','고층 주택 더 짓기'],['turning car parks into green spaces','주차장을 녹지로 바꾸기'],['limiting short-term holiday lets','단기 숙박 임대 제한하기'],['controlling rents','집세 규제하기'],['moving government offices to smaller towns','정부 기관을 작은 도시로 옮기기'],['restoring old buildings instead of replacing them','낡은 건물을 허물지 않고 고쳐 쓰기'],['closing main shopping streets to traffic','중심 상가 거리에 차 못 다니게 하기'],['building cycle lanes on every main road','큰길마다 자전거 도로 만들기']],
+    culture:[['making museums free for everyone','박물관 무료 개방'],['charging tourists a daily tax','관광객에게 하루마다 세금 받기'],['requiring radio stations to play local music','라디오에서 자기 나라 음악을 틀게 하기'],['paying artists a basic income','예술가에게 기본 소득 주기'],['teaching traditional crafts at school','학교에서 전통 공예 가르치기'],['holding free festivals in public parks','공원에서 무료 축제 열기'],['limiting visitor numbers at famous sites','유명한 곳의 방문객 수 제한하기'],['putting public art in every town','도시마다 공공 미술 두기']],
+    tech:[['setting a minimum age for social media','소셜 미디어에 나이 제한 두기'],['taxing companies that replace workers with robots','로봇으로 일자리를 바꾼 회사에 세금 매기기'],['providing free internet access in rural areas','농촌에 무료 인터넷 놓기'],['requiring labels on images made by artificial intelligence','인공지능이 만든 그림에 표시하게 하기'],['teaching programming to every child','모든 아이에게 프로그래밍 가르치기'],['banning personalised advertising','맞춤 광고 금지하기'],['moving all public services online','공공 서비스를 모두 온라인으로 옮기기'],['using cameras with face recognition in public places','공공장소에서 얼굴 인식 카메라 쓰기']],
+    welfare:[['giving every adult a basic income','모든 어른에게 기본 소득 주기'],['providing free childcare','무상 보육'],['offering free travel to older people','노인에게 교통비 무료로 해 주기'],['providing free meals at every school','모든 학교에서 무상 급식 하기'],['asking young people to do a year of community service','젊은이에게 1년 동안 봉사하게 하기'],['taxing wealthy people more heavily','부유한 사람에게 세금 더 걷기'],['building homes for people who cannot afford one','집을 못 구하는 사람에게 집 지어 주기'],['giving food that shops cannot sell to charities','가게에서 못 판 음식을 자선 단체에 주기']]
+  };
+  const AIM53 = {
+    env:[['reduce air pollution','대기 오염을 줄이는'],['slow down climate change','기후 변화를 늦추는'],['change the habits of ordinary people','보통 사람의 습관을 바꾸는'],['make cities healthier places to live','도시를 더 건강한 곳으로 만드는'],['protect the environment for future generations','다음 세대를 위해 환경을 지키는']],
+    edu:[['prepare young people for work','젊은이를 직업 세계에 준비시키는'],['reduce the gap between rich and poor students','학생 사이의 빈부 차이를 줄이는'],['improve the well-being of students','학생의 행복을 높이는'],['raise standards in education','교육 수준을 높이는'],['encourage learning throughout life','평생 배우게 하는']],
+    health:[['reduce obesity','비만을 줄이는'],['cut the cost of public healthcare','공공 의료 비용을 줄이는'],['help people live longer','사람들이 더 오래 살게 하는'],['improve the health of children','아이들의 건강을 좋게 하는'],['encourage people to look after themselves','스스로 건강을 돌보게 하는']],
+    work:[['improve the balance between work and family life','일과 가정의 균형을 좋게 하는'],['reduce inequality','불평등을 줄이는'],['raise productivity','생산성을 높이는'],['help young people find good jobs','젊은이가 좋은 일자리를 얻게 돕는'],['reduce stress at work','직장 스트레스를 줄이는']],
+    city:[['make housing more affordable','집값 부담을 줄이는'],['improve the quality of city life','도시 생활의 질을 높이는'],['support local businesses','동네 가게를 돕는'],['reduce overcrowding in large cities','대도시의 혼잡을 줄이는'],['protect the character of a city','도시의 개성을 지키는']],
+    culture:[['protect local culture','지역 문화를 지키는'],['bring communities together','지역 사회를 하나로 모으는'],['make the arts open to everyone','누구나 예술을 즐기게 하는'],['support the local economy','지역 경제를 돕는'],['keep traditions alive','전통을 이어 가는']],
+    tech:[['protect young people','젊은이를 보호하는'],['build trust in new technology','새 기술에 대한 믿음을 쌓는'],['reduce the gap between people with and without digital skills','디지털 격차를 줄이는'],['protect people against unfair treatment','사람들이 부당한 대우를 받지 않게 하는'],['make daily life safer','일상을 더 안전하게 하는']],
+    welfare:[['reduce poverty','가난을 줄이는'],['create a fairer society','더 공정한 사회를 만드는'],['support families with low incomes','소득이 낮은 가정을 돕는'],['help people feel part of their community','지역 사회에 속해 있다고 느끼게 하는'],['give everyone an equal start in life','모두에게 공평한 출발을 주는']]
+  };
+  const WHO53 = [['young people','젊은이'],['older people','노인'],['families with low incomes','소득이 낮은 가정'],['small businesses','작은 회사'],['people in rural areas','농촌 사람'],['large companies','큰 회사'],['taxpayers','세금을 내는 사람'],['people with disabilities','장애가 있는 사람'],['new immigrants','새로 온 이민자'],['working parents','일하는 부모']];
+  const WHERE53 = [['a large capital city','큰 수도'],['a small island nation','작은 섬나라'],['a developing country with limited public funds','공공 예산이 적은 개발도상국'],['a wealthy country with an ageing population','고령화가 진행된 부유한 나라'],['a former industrial town','예전의 공업 도시'],['a region that depends on tourism','관광에 기대는 지역'],['a rural area with a falling population','인구가 줄어드는 농촌'],['a fast-growing city','빠르게 커지는 도시']];
+  const BAD53 = [['traffic congestion is getting worse every year','교통 체증이 해마다 심해지고 있다'],['large amounts of food are thrown away','음식이 많이 버려지고 있다'],['young people do not get enough exercise','젊은이의 운동이 부족하다'],['rents are rising faster than wages','집세가 임금보다 빠르게 오르고 있다'],['many older people live alone and feel lonely','혼자 살며 외로움을 느끼는 노인이 많다'],['fewer people are voting in elections','투표하는 사람이 줄고 있다'],['small shops are closing down','작은 가게가 문을 닫고 있다'],['there is a shortage of nurses and teachers','간호사와 교사가 부족하다'],['tap water is becoming scarce in summer','여름에 수돗물이 모자라고 있다'],['false news spreads quickly online','가짜 뉴스가 온라인에서 빠르게 퍼지고 있다'],['many graduates cannot find a suitable job','알맞은 일자리를 못 찾는 졸업생이 많다'],['children spend several hours a day looking at screens','아이들이 하루에 몇 시간씩 화면을 보고 있다'],['many workers report high levels of stress','스트레스를 크게 받는 직장인이 많다'],['rivers and beaches are polluted with plastic','강과 바닷가가 플라스틱으로 오염되어 있다'],['young families are moving away from the centre','젊은 가정이 중심지를 떠나고 있다'],['many people are in debt','빚을 진 사람이 많다'],['noise keeps residents awake at night','소음 때문에 밤에 잠을 못 자는 주민이 있다'],['fewer teenagers read for pleasure','즐거움을 위해 책을 읽는 십 대가 줄고 있다'],['waiting times at hospitals are getting longer','병원에서 기다리는 시간이 길어지고 있다'],['household waste is increasing','가정 쓰레기가 늘고 있다']];
+  const NOW53 = [['More people are choosing to live alone.','혼자 사는 사람이 늘고 있다'],['More people are working from home.','집에서 일하는 사람이 늘고 있다'],['People are having children later in life.','아이를 갖는 나이가 늦어지고 있다'],['More people are buying second-hand clothes.','중고 옷을 사는 사람이 늘고 있다'],['Fewer people are using cash.','현금을 쓰는 사람이 줄고 있다'],['More students are studying abroad.','외국에서 공부하는 학생이 늘고 있다'],['More people are learning online instead of in a classroom.','교실 대신 온라인으로 배우는 사람이 늘고 있다'],['More people are eating less meat.','고기를 적게 먹는 사람이 늘고 있다'],['People are changing jobs more often than in the past.','예전보다 직장을 자주 옮긴다'],['More families are keeping pets.','반려동물을 키우는 가정이 늘고 있다'],['More people are using artificial intelligence at work.','일할 때 인공지능을 쓰는 사람이 늘고 있다'],['Fewer people are watching traditional television.','텔레비전 방송을 보는 사람이 줄고 있다'],['More young adults are living with their parents.','부모와 함께 사는 젊은 어른이 늘고 있다'],['More people are renting things instead of owning them.','물건을 사지 않고 빌리는 사람이 늘고 있다'],['More people are starting their own small businesses.','작은 사업을 시작하는 사람이 늘고 있다'],['More shoppers are buying food that was grown locally.','지역에서 기른 먹을거리를 사는 사람이 늘고 있다'],['More people are tracking their health with a phone or a watch.','휴대전화나 시계로 건강을 재는 사람이 늘고 있다'],['More people are travelling alone.','혼자 여행하는 사람이 늘고 있다'],['More retired people are returning to work.','은퇴한 뒤 다시 일하는 사람이 늘고 있다'],['More parents are choosing to teach their children at home.','아이를 집에서 가르치는 부모가 늘고 있다']];
+  // Which aims each policy can serve (numbers of AIM53, in the order of POL53), and which groups fit each field.
+  const FIT53 = {env:'0123 023 24 14 124 0134 24 0123',edu:'014 23 023 01 23 12 4 1234',health:'0123 0124 034 124 03 03 0123 4',work:'024 1 024 01 04 23 1 04',city:'03 1 014 0 23 14 124 13',culture:'12 03 04 02 04 123 0 12',tech:'04 3 2 13 2 013 2 4',welfare:'012 0124 13 0124 13 01 012 012'};
+  const GRP53 = {env:'1234567',edu:'02689',health:'012679',work:'0235679',city:'0123689',culture:'013468',tech:'0134579',welfare:'01246789'};
+  const josa53 = s => s.replace(/([가-힣])("?)(와\(과\)|(?<=")[가를와](?=[ ]))/g, (_,c,q,j) => { const e = (c.charCodeAt(0)-0xac00)%28 > 0; return c+q+(j[0] === '와' ? e ? '과' : '와' : j === '가' ? e ? '이' : '가' : e ? '을' : '를'); });
+  function write53(k, {_r,_p,shuffle}) {
+    const cat = _p(Object.keys(POL53)), ix = shuffle([0,1,2,3,4,5,6,7]), fit = FIT53[cat].split(' '), n = +_p([...fit[ix[0]]]), a = POL53[cat][ix[0]], b = POL53[cat][ix.slice(1).find(i => fit[i].includes(n)) ?? ix[1]], [aim,aimKo] = AIM53[cat][n], [g,h] = shuffle([...GRP53[cat]]).map(i => WHO53[i]), t = WHO53[_p([0,1,2,3,5,9])], [wh,whKo] = _p(WHERE53), bad = _p(BAD53), now = _p(NOW53), up = s => s[0].toUpperCase()+s.slice(1), low = s => s[0].toLowerCase()+s.slice(1);
+    const au = _p(['Turner','Patel','Kim','Lindqvist','Okafor','Moreau','Hughes','Tanaka']), yr = _r(2021,2026);
+    const F = {
+      opin:[
+        [`${up(a[0])} is the most effective way to ${aim}.`,`"${a[1]}"가 ${aimKo} 가장 효과적인 방법이라는 주장`],
+        [`Governments should give priority to ${a[0]} rather than ${b[0]}.`,`정부가 "${b[1]}"보다 "${a[1]}"에 먼저 힘써야 한다는 주장`],
+        [`${up(a[0])} would do more harm than good to ${g[0]}.`,`"${a[1]}"가 ${g[1]}에게 득보다 실이 크다는 주장`],
+        ...(/^(providing|offering|subsidising|holding|making (museums|public transport|university))/.test(a[0]) ? [[`${up(a[0])} should be paid for by the people who benefit from it, not by all taxpayers.`,`"${a[1]}"의 비용은 모든 납세자가 아니라 혜택을 받는 사람이 내야 한다는 주장`]] : [])],
+      disc:[
+        [`Some people believe that ${a[0]} is the best way to ${aim}, while others think that ${b[0]} would work better.`,`${aimKo} 데에 "${a[1]}"가 가장 좋다는 의견과 "${b[1]}"가 더 낫다는 의견`],
+        [`Some people say that ${a[0]} mainly helps ${g[0]}, while others argue that the whole of society benefits.`,`"${a[1]}"가 주로 ${g[1]}에게 도움이 된다는 의견과 사회 전체에 이롭다는 의견`],
+        [`Some people think that decisions about ${a[0]} should be made by national governments, while others believe that they should be left to local communities.`,`"${a[1]}"를 나라에서 정해야 한다는 의견과 지역에 맡겨야 한다는 의견`]],
+      adv:[
+        [`The authorities in ${wh} are considering ${a[0]} in order to ${aim}. Do the advantages of this plan outweigh the disadvantages?`,`${whKo}에서 ${aimKo} 방법으로 "${a[1]}"를 검토하고 있어요. 장점이 단점보다 큰지 쓰세요.`],
+        [`${now[0]} Do the advantages of this trend for ${t[0]} outweigh the disadvantages?`,`${now[1]}. 이 흐름이 ${t[1]}에게 주는 장점이 단점보다 큰지 쓰세요.`]],
+      prob:[
+        [`In ${wh}, ${bad[0]}. What are the main causes of this problem, and what could the government and individuals do to solve it?`,`${whKo}에서 ${bad[1]}. 주된 원인과, 정부와 개인이 할 수 있는 일을 쓰세요.`],
+        [`In many countries, ${bad[0]}. What problems does this cause for ${t[0]}, and how could they be reduced?`,`많은 나라에서 ${bad[1]}. 이것이 ${t[1]}에게 일으키는 문제와 줄이는 방법을 쓰세요.`],
+        [`In ${wh}, ${bad[0]}, although several measures have been tried. Why is this problem difficult to solve, and which new measure would you suggest?`,`${whKo}에서 여러 대책을 썼는데도 ${bad[1]}. 왜 풀기 어려운지, 어떤 새 대책이 좋을지 쓰세요.`]],
+      two:[
+        [`${now[0]} Why is this happening? Is it a positive or a negative development for ${t[0]}?`,`${now[1]}. 그 이유와, ${t[1]}에게 좋은 변화인지 나쁜 변화인지 쓰세요.`],
+        [`${now[0]} How does this affect ${t[0]}? How might the situation change in the next twenty years?`,`${now[1]}. ${t[1]}에게 주는 영향과, 앞으로 20년 동안 어떻게 바뀔지 쓰세요.`],
+        [`${now[0]} Who benefits most from this trend? What can be done to help those who do not benefit?`,`${now[1]}. 누가 가장 이득을 보는지, 그렇지 못한 사람을 어떻게 도울지 쓰세요.`]],
+      eeva:[[`Evaluate the claim that ${a[0]} is an effective way to ${aim} in ${wh}.`,`${whKo}에서 "${a[1]}"가 ${aimKo} 효과적인 방법이라는 주장을 평가하세요.`]],
+      ecmp:[[`Compare and contrast ${a[0]} and ${b[0]} as ways to ${aim}. Which is more likely to succeed in ${wh}?`,`${aimKo} 방법으로 "${a[1]}"와 "${b[1]}"를 비교하고, ${whKo}에서는 어느 쪽이 성공할지 쓰세요.`]],
+      ecau:[[`Examine the main causes of the following trend and its effects on ${t[0]}: ${low(now[0])}`,`다음 흐름의 주된 원인과 ${t[1]}에게 주는 영향을 살펴보세요: ${now[1]}.`],[`Examine why ${bad[0]} in ${wh}, and how this affects ${t[0]}.`,`${whKo}에서 왜 ${bad[1].replace(/하다$/,'한지').replace(/([많])다$/,'$1은지').replace(/다$/,'는지')}, 그것이 ${t[1]}에게 어떤 영향을 주는지 살펴보세요.`]],
+      eext:[[`To what extent would ${a[0]} help ${wh} to ${aim}?`,`"${a[1]}"가 ${whKo}에서 ${aimKo} 데 어느 정도 도움이 될지 논하세요.`]],
+      esta:[[`Analyse how ${a[0]} would affect ${g[0]} and ${h[0]} in different ways.`,`"${a[1]}"가 ${g[1]}와(과) ${h[1]}에게 서로 어떻게 다르게 영향을 줄지 분석하세요.`]],
+      epri:[[`${up(wh)} can afford only one of these two measures: ${a[0]} or ${b[0]}. Recommend which should come first, and justify your choice.`,`${whKo}에서 "${a[1]}"와 "${b[1]}" 중 하나만 할 수 있어요. 무엇을 먼저 할지 추천하고 이유를 대세요.`]]
+    };
+    const [q,ko] = _p(F[k]).map(josa53), T2 = T2K21.includes(k);
+    if (T2) { const ask = k === 'opin' ? ' To what extent do you agree or disagree?' : k === 'disc' ? ' Discuss both these views and give your own opinion.' : '', askKo = k === 'opin' ? '에 어느 정도 동의하는지 쓰세요.' : k === 'disc' ? '을 모두 다루고 내 의견을 쓰세요.' : '';
+      return { id:'dyn_'+k, track:'IELTS', title:`♾ 랜덤 Task 2 · ${WK21[k]}`, minWords:250, mins:40, needCite:false, prompt:q+ask, ko:ko+askKo, tips:{opin:['서론: 논제를 바꿔 쓰고 동의 정도를 분명히 밝히기','본론: 내 입장의 이유 두 가지와 구체적인 예','반대 의견을 짧게 인정하고 답한 뒤 결론'],disc:['서론: 두 의견과 내 입장 소개','본론 1과 2: 의견마다 한 문단씩 이유와 예','결론: 어느 쪽에 더 설득되는지 분명히'],adv:['서론에서 어느 쪽이 더 큰지 먼저 밝히기','장점과 단점을 문단으로 나누고 무게 비교하기','결론에서 outweigh에 직접 답하기'],prob:['본론 1: 첫 번째 질문에 두 가지로 답하기','본론 2: 짝이 되는 해결책','누가 실행하는지(정부, 회사, 개인) 적기'],two:['질문이 두 개이니 두 질문에 모두 답하기','본론마다 질문 하나씩, 이유와 예','결론에서 두 답을 한 번씩 요약']}[k],
+        model:{opin:'This essay partly agrees with the statement, because the idea has clear benefits, although its success depends on how it is carried out.',disc:'While there are sound reasons for both positions, this essay argues that the first view is more convincing when the costs are shared fairly.',adv:'Although there are some drawbacks, this essay argues that the advantages are greater overall, mainly because more people gain than lose.',prob:'This problem has more than one cause, and it could be reduced through a combination of public investment and individual action.',two:'There are several reasons for this change, and this essay considers both its effects and the action that should follow.'}[k] };
+    }
+    return { id:'dyn_'+k, track:'EAP', title:`♾ 랜덤 EAP 에세이 · ${WK21[k]}`, minWords:200, mins:30, needCite:true, prompt:`${q} Write a structured PEEL academic essay and include at least one Harvard citation (e.g., ${au}, ${yr}).`, ko:`${ko} (Harvard 인용 예: (${au}, ${yr}) 포함)`,
+      tips:['1·2인칭(I, we, you)과 축약형 금지',{eeva:'주장을 받치는 근거와 한계를 모두 다루고 마지막에 판단하기',ecmp:'같은 기준(비용, 효과, 공정함)으로 둘을 나란히 비교하기',ecau:'원인과 영향을 문단으로 나누고 연결 표현(leads to, results from) 쓰기',eext:'"어느 정도"에 답하기: largely, partly, only to a limited extent',esta:'집단마다 한 문단씩, 얻는 것과 잃는 것 쓰기',epri:'고른 까닭과 고르지 않은 까닭을 모두 쓰기'}[k],'PEEL 구조 + Hedging(may, appears to, tends to) 활용'],
+      model:`This essay examines the question in terms of cost, effectiveness and fairness. Although there are reasonable arguments on more than one side, recent work (${au}, ${yr}) suggests that the outcome tends to depend on how carefully a measure is designed. It is therefore argued that the benefits are likely to be greatest when those who are most affected are involved from the beginning.` };
+  }
   function genDynamicWriting(kind, seed, version = 2) {
     if (seed == null) return writing18(kind).q;
     const rnd = () => seed == null ? Math.random() : ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
@@ -26647,6 +27047,8 @@ Old office computers are cleaned, repaired and given to schools.|the largest sch
       }
       return a;
     };
+    if (version >= 4 && kind === 'dyn_essay') return { ...write53(_p(EAP53),{_r,_p,shuffle}), id:kind };
+    if (version >= 4 && [...T2K21,...EAP53].includes(kind.slice(4))) return write53(kind.slice(4),{_r,_p,shuffle});
     if (!['dyn_bar','dyn_essay'].includes(kind) && WK21[kind.slice(4)]) return write21(kind.slice(4),{_r,_p,shuffle,version});
     if (kind === 'dyn_bar') {
       const cs = shuffle(['UK', 'Germany', 'Korea', 'Sweden', 'Japan', 'Canada', 'France', 'Spain']).slice(0, 4);
@@ -26876,6 +27278,20 @@ Old office computers are cleaned, repaired and given to schools.|the largest sch
       startKanTimer(renderFn);
     }
   }
+  /* IEN_SAFE53_V1: a paused focus clock goes on as soon as the student studies again: opening or answering an exercise, typing an answer,
+     or touching the screen of an open exercise after being away. Breaks, exam preparation and the study order rule stay as they were. */
+  const STUDY53 = /^(start18|pick18|check20|skip20|more18|drill|dpick|dnext|read|rfill|rpick|listen|lplay|lcheck|lnext|lecnext|lecnew|lecpick|spart|snext|speak|srec|sstt|write|wcheck|para_sim|psnext|psmodel|pscheck|mock|mplay|mlsub|mpick|fmstart|fmlplay|fmlecplay|fmlecpick|fmrpick|fmeappick|fmspck|fmnext|vgstart|vgpick|vgnext|awl|asub|aflip|aplay|arate|aqpick|aqnext|w43go|w43more|w43quiz|w43gap|w43hard|w43test|w43t|w43open|w43r|w43pick|w43next|wrong|wrpick|wrnext|mywords|mwquiz|mwpick|mwnext|place31go|pick31|check31|skip31)$/;
+  let render53 = null; // how the last action drew the screen
+  function resume53(force) {
+    if (kanTmr.phase !== 'study' || kanTmr.running || kanTmr.userPaused && !force || window.ORDER29?.lock('eng')) return;
+    kanTmr.returnedMsg = ''; startKanTimer(() => render53?.());
+    const b = document.querySelector('ien-focus [data-v="kantoggle"]'); if (b && !b.disabled) b.textContent = '일시정지'; showKan46();
+  }
+  const open53 = () => { const r = kanTmr.running; kanTmr.running = true; const k = kanWait(); kanTmr.running = r; return k !== 'menu'; };
+  for (const t of ['pointerdown','keydown','input','wheel','touchmove']) window.addEventListener?.(t, e => {
+    if (kanTmr.running || !e.isTrusted || !document.querySelector('ien-focus') || e.target?.closest?.('ien-focus,nav,[data-v^="kan"],[data-a="enghome"],[data-a="go"]') || !open53()) return;
+    resume53(t === 'input' && /^eng-/.test(e.target?.id || ''));
+  }, { capture:true, passive:true });
   function toggleKanTimer(renderFn) {
     if (kanTmr.running) { stopKanTimer(true); renderFn(); return; }
     startKanTimer(renderFn);
@@ -26952,7 +27368,7 @@ Old office computers are cleaned, repaired and given to schools.|the largest sch
     return {
       v: 3, rz: s.rz || 0, ts: s.syncAt || 0, changes: s.changes || {}, counts: s.counts || {},
       ...Object.fromEntries(Object.keys(prefs).map(k=>[k,s[k] ?? prefs[k]])),
-      awlToday:s.awlToday, kanStreak:s.kanStreak, solved: s.solved || 0, right: s.right || 0,
+      awlToday:s.awlToday, revToday:s.revToday, kanStreak:s.kanStreak, solved: s.solved || 0, right: s.right || 0,
       doneDrills: s.doneDrills || {}, awlOk: s.awlOk || {}, mockBest: s.mockBest, path19: cleanPath19(s.path19), place31: cleanPlace31(s.place31), voc20: cleanVoc20(s.voc20), wd43: textWd43(s.wd43), wdMs: textMs46(s.wdMs),
       wrong: (s.wrong || []).slice(0, 60), goal: s.goal || { eapCur: '?', eapTar: 'A', ieltsCur: '?', ieltsTar: '7.0' },
       daily: s.daily || { d: todayStr(), q1: 0, q2: 0, q3: 0 },
@@ -27025,7 +27441,7 @@ Old office computers are cleaned, repaired and given to schools.|the largest sch
     return {
       v:3, rz:a.rz||0, ts:Math.max(a.ts||0,b.ts||0), changes, ...prefs, ...settings,
       counts, ...totals, daily, kanStreak, goal, doneDrills, awlOk, mockBest:mb,
-      mockHist, myWords:myWords.slice(0,100), wrong:wrong.slice(0,50),
+      mockHist, myWords:myWords.slice(0,100), wrong:trim53(wrong),
       drafts, draftTimes, path19: mergePath19(a.path19, b.path19), place31: [cleanPlace31(a.place31),cleanPlace31(b.place31)].filter(Boolean).sort((x,y) => y.at-x.at)[0] || null, voc20: mergeVoc20(a.voc20, b.voc20), wd43: textWd43(mergeWd43(a.wd43, b.wd43)), wdMs: textMs46(mergeMs46(a.wdMs, b.wdMs))
     };
   }
@@ -29267,8 +29683,8 @@ marvel,0,7y7m7K7C74625w6B3+7T7i3a eccentricity,0,6t7V7T7q6C5?3d6:7Z7f3i5j hypoth
     saveSt();
   }
   function pickWeakness() {
-    const wrongN = reviewQueue().length;
-    if (wrongN >= 3) return { tag: '오답 최우선', title: `밀린 영어 오답 ${wrongN}개부터 털어내기`, desc: '틀렸던 문제를 다시 맞혀 졸업시키는 게 점수 상승이 가장 빨라요.', btn: '오답 노트 열기', act: 'wrong' };
+    const wrongN = rev53().w.length;
+    if (wrongN >= 3) return { tag: '오답 최우선', title: `오늘 복습할 영어 오답 ${wrongN}개부터`, desc: '틀렸던 문제를 다시 맞혀 졸업시키는 게 점수 상승이 가장 빨라요.', btn: '오답 노트 열기', act: 'wrong' };
     const drillKeys = Object.keys(EAP_DRILLS);
     let lowId = null, lowScore = 101;
     for (const k of drillKeys) {
@@ -29345,8 +29761,8 @@ marvel,0,7y7m7K7C74625w6B3+7T7i3a eccentricity,0,6t7V7T7q6C5?3d6:7Z7f3i5j hypoth
         return ['IELTS Reading을 풀던 중이에요', `지금 나가면 여기까지 풀던 문제(${cnt}/${total})는 저장되지 않아요.`, '그래도 정말 나갈까요?', '나갈게요'];
       }
     }
-    if (curMode === 'wrong' && wrongSes && reviewQueue().length && (wrongSes.i > 0 || wrongSes.pick >= 0)) {
-      return ['영어 오답 노트를 풀던 중이에요', '지금 나가면 진행 중이던 오답 풀이가 초기화돼요.', '그래도 정말 나갈까요?', '나갈게요'];
+    if (curMode === 'wrong' && wrongSes && !wrongSes.free && wrongSes.n && rev53().w.length) {
+      return ['영어 오답을 복습하던 중이에요', `푼 문제는 저장됐고 ${rev53().w.length}개 남았어요. 다시 들어오면 이어서 풀어요.`, '그래도 정말 나갈까요?', '나갈게요'];
     }
     if (curMode === 'listen' && (listenItem?.draft?.trim() || document.getElementById('eng-lans')?.value?.trim() || listenRes || lecPick >= 0)) {
       return ['Listening 문제를 풀던 중이에요', '지금 나가면 방금 풀던 내용은 저장되지 않아요.', '그래도 정말 나갈까요?', '나갈게요'];
@@ -29833,7 +30249,7 @@ marvel,0,7y7m7K7C74625w6B3+7T7i3a eccentricity,0,6t7V7T7q6C5?3d6:7Z7f3i5j hypoth
           <span class="sm">🎯 목표: <b>EAP ${esc(fmtSc(ST.goal.eapCur))} → ${esc(fmtSc(ST.goal.eapTar))}</b>${io ? ` · <b>IELTS ${esc(fmtSc(ST.goal.ieltsCur))} → ${esc(fmtSc(ST.goal.ieltsTar))}</b>` : ''}</span>
           <button type="button" class="b s" data-a="eng" data-v="goal">목표 설정</button>
         </div>
-        ${(() => { const dd = ddayInfo(); return dd ? `<div class="eng-goal-bar"><span class="sm">🗓 <b>영어 시험 ${dd.label}</b> (${esc(ST.examDate)}) · ${esc(dd.tip)}</span></div>` : ''; })()}
+        ${EX53.filter(([k]) => k === 'eap' || ieltsOn()).map(([k,n]) => { const v = dates53()[k], dd = ddayInfo(v); return dd ? `<div class="eng-goal-bar"><span class="sm">🗓 <b>${n} 시험 ${dd.label}</b> (${esc(v)}) · ${esc(dd.tip)}</span></div>` : ''; }).join('')}
         ${(() => { const cf = cefrProfile(); return `<div class="eng-daily" style="gap:6px">
           <div class="hd2">
             <span class="sm">🧭 <span class="eng-tag eap">${esc(cf.cefr)}</span> <b>${esc(cf.badge)}</b> · <span style="color:${cf.trustColor};font-weight:600">${esc(cf.trust)}</span></span>
@@ -29866,14 +30282,14 @@ marvel,0,7y7m7K7C74625w6B3+7T7i3a eccentricity,0,6t7V7T7q6C5?3d6:7Z7f3i5j hypoth
           <p class="sm mu" id="eng-kanwait" data-t="" style="margin:0">${waitText46(kanWait())}</p>
         </div>
         <div class="eng-daily">
-          <div class="hd2"><span class="sm"><b>📅 오늘의 영어 5분 루틴 (${(ST.daily?.q1 ? 1 : 0) + (ST.daily?.q2 ? 1 : 0) + (ST.daily?.q3 ? 1 : 0)}/3)</b></span><span class="sm mu">${isDev() ? 'DEV 모드 · 복습 잠금 해제' : (revPending() ? '🔒 강제 복습 대기 중' : '✓ 오늘 복습 완료')}</span></div>
+          <div class="hd2"><span class="sm"><b>📅 오늘의 영어 5분 루틴 (${(ST.daily?.q1 ? 1 : 0) + (ST.daily?.q2 ? 1 : 0) + (ST.daily?.q3 ? 1 : 0)}/3)</b></span><span class="sm mu">${isDev() ? 'DEV 모드 · 복습 잠금 해제' : (revPending() ? '🔒 오늘의 복습 남음' : '✓ 오늘 복습 완료')}</span></div>
           <div class="row" style="gap:8px;margin-top:6px">
             <span class="eng-qchip ${ST.daily?.q1 ? 'done' : ''}">${ST.daily?.q1 ? '✓' : '○'} EAP·단어 1회</span>
             <span class="eng-qchip ${ST.daily?.q2 ? 'done' : ''}">${ST.daily?.q2 ? '✓' : '○'} 독해·듣기 1회</span>
             <span class="eng-qchip ${ST.daily?.q3 ? 'done' : ''}">${ST.daily?.q3 ? '✓' : '○'} 쓰기·패러프레이징 1회</span>
           </div>
         </div>
-        ${(() => { const lk = revPending(); if (lk) return `<div class="eng-lockbar"><div><span class="eng-tag ielts">🔒 강제 복습 잠금 중</span> <b>${esc(lk.reason)}</b></div><button type="button" class="b s p" data-a="eng" data-v="${lk.act}">${esc(lk.btn)}</button></div>`; const w = pickWeakness(); return `<div class="eng-weak"><div><span class="eng-tag eap">${w.tag}</span> <b>${esc(w.title)}</b><p class="sm mu" style="margin-top:4px">${esc(w.desc)}</p></div><button type="button" class="b s p" data-a="eng" data-v="${w.act}">${esc(w.btn)}</button></div>`; })()}
+        ${(() => { const lk = revPending(); if (lk) return lockBar53(lk); if (wantBtn53()) return `<div class="eng-weak"><div><span class="eng-tag eap">✓ 오늘 복습 완료</span> <b>이제 오늘은 잠기지 않아요</b></div>${wantBtn53()}</div>`; const w = pickWeakness(); return `<div class="eng-weak"><div><span class="eng-tag eap">${w.tag}</span> <b>${esc(w.title)}</b><p class="sm mu" style="margin-top:4px">${esc(w.desc)}</p></div><button type="button" class="b s p" data-a="eng" data-v="${w.act}">${esc(w.btn)}</button></div>`; })()}
       </div>
 
       <div class="gap">
@@ -29958,10 +30374,10 @@ marvel,0,7y7m7K7C74625w6B3+7T7i3a eccentricity,0,6t7V7T7q6C5?3d6:7Z7f3i5j hypoth
             <button type="button" class="b p" data-a="eng" data-v="para_sim">유사도 체커 열기</button>
           </div>
           <div class="eng-card">
-            <div class="hd2"><span class="eng-tag ielts">오답 노트</span><span class="sm mu">${reviewQueue().length}문제 대기</span></div>
-            <h3>영어 오답 집중 복습</h3>
-            <p class="sm mu">${reviewQueue().length ? `지금까지 틀린 영어 문제 ${reviewQueue().length}개를 다시 풀고 맞히면 자동으로 졸업해요` : '드릴·독해·단어·모의시험에서 틀린 문제가 여기 자동으로 모여요'}</p>
-            <button type="button" class="b ${reviewQueue().length ? 'p' : ''}" data-a="eng" data-v="wrong"${reviewQueue().length ? '' : ' disabled'}>${reviewQueue().length ? `오답 ${reviewQueue().length}문제 풀기` : '오답 없음'}</button>
+            <div class="hd2"><span class="eng-tag ielts">오답 노트</span><span class="sm mu">오늘 ${rev53().w.length} · 전체 ${reviewQueue().length}문제</span></div>
+            <h3>영어 오답 복습</h3>
+            <p class="sm mu">${reviewQueue().length ? `틀린 문제는 1일, 3일, 7일 뒤에 다시 나와요. 세 번 맞히면 졸업해요. 하루에 ${CAP53}개까지만 나와요.` : '드릴·독해·단어·모의시험에서 틀린 문제가 여기 자동으로 모여요'}</p>
+            <button type="button" class="b ${rev53().w.length ? 'p' : ''}" data-a="eng" data-v="wrong"${reviewQueue().length ? '' : ' disabled'}>${rev53().w.length ? `오늘 오답 ${rev53().w.length}문제 풀기` : reviewQueue().length ? `미리 풀어 보기 (${reviewQueue().length}문제)` : '오답 없음'}</button>
           </div>
         </div>
       </div>
@@ -30453,8 +30869,8 @@ marvel,0,7y7m7K7C74625w6B3+7T7i3a eccentricity,0,6t7V7T7q6C5?3d6:7Z7f3i5j hypoth
           <div><p class="sm"><b>IELTS 목표 Band</b> <span class="mu">(최저 1.0 ~ 최고 9.0)</span></p><div class="row eng-band-grid" style="gap:6px;margin-top:6px">${mkBtns('ieltsTar', IELTS_BANDS, g.ieltsTar)}</div></div>` : ''}
         </div>
         <div class="gap" style="gap:6px;margin-top:4px">
-          <label class="f"><b>영어 시험 목표 날짜 (IELTS / EAP 마감일 · 선택)</b><input id="eng-dday" type="date" value="${esc(ST.examDate || '')}"></label>
-          <p class="sm mu">날짜를 넣으면 영어 홈 상단에 <b>D-Day 카운트다운</b>과 남은 기간별 추천 전략이 자동으로 표시돼요.</p>
+          <div class="gap" role="group" aria-label="영어 시험 날짜" style="gap:10px"><b>영어 시험 날짜 (선택)</b><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px">${EX53.filter(([k]) => k === 'eap' || ieltsOn()).map(([k,n]) => `<label class="f">${n} 시험일<input id="eng-dday-${k}" type="date" value="${esc(dates53()[k])}"></label>`).join('')}</div></div>
+          <p class="sm mu">날짜를 넣으면 영어 홈 위에 시험마다 <b>남은 날짜</b>와 지금 할 일이 나와요.</p>
         </div>
         <div class="sum sec">
           <h3>NCUK 협력 대학 영어 조건 참고</h3>
@@ -66906,27 +67322,30 @@ found|0the past form of find|1to start an organisation or city`;
   }
 
   function renderWrong() {
-    const list = reviewQueue();
-    if (!wrongSes || (!list.length && !wrongSes.answered)) {
+    const item = cur53(), s = wrongSes, home = '<div class="row"><button type="button" class="b s" data-a="enghome">← 영어 홈</button></div>';
+    if (!item) {
+      const r = rev53(), all = reviewQueue(), nx = all.map(x => x.due || '').sort()[0] || '', n = all.filter(x => x.due === nx).length;
       return `<section class="w gap eng-wrap">
-        <div class="row"><button type="button" class="b s" data-a="enghome">← 영어 홈</button></div>
-        <div class="eng-card gap"><h1>영어 오답 노트 완료! 🎉</h1><p class="mu">틀렸던 영어 문제를 모두 졸업했어요.</p><div><button type="button" class="b p" data-a="eng" data-v="home">영어 홈으로</button></div></div>
+        ${home}
+        <div class="eng-card gap"><h1>${s && !s.free ? '오늘 영어 오답 복습 끝! 🎉' : all.length ? '미리 풀기 끝!' : '영어 오답이 없어요 🎉'}</h1>
+          <p class="mu">${all.length ? `오답 노트에 ${all.length}문제가 남아 있어요. ${nx > todayStr() ? `다음 복습은 ${+nx.slice(5,7)}월 ${+nx.slice(8)}일, ${Math.min(n,CAP53)}문제예요.` : '나머지는 내일부터 나눠서 나와요.'}` : '틀린 영어 문제를 모두 졸업했어요.'}</p>
+          ${!isDev() && r.word ? `<p>영어 단어 ${r.word}개만 더 보면 오늘은 잠기지 않아요.</p>` : ''}
+          <div class="row">${!isDev() && r.word ? '<button type="button" class="b p" data-a="eng" data-v="w43go">영어 단어 보기</button>' : wantBtn53()}<button type="button" class="b" data-a="eng" data-v="home">영어 홈으로</button></div></div>
       </section>`;
     }
-    const item = wrongSes.answered || list[wrongSes.i % list.length];
-    const done = !!wrongSes.answered;
-    const isRight = done && !!item.opts[wrongSes.pick]?.r;
-    wrongSes.shown = item;
+    const done = !!s.answered, isRight = done && !!item.opts[s.pick]?.r, left = new Set(s.q).size;
+    if (!done && (s.shown?.key !== item.key || s.shown.q !== item.q || JSON.stringify(s.shown.opts) !== JSON.stringify(item.opts))) s.ord = mix53(item);
+    s.shown = item;
     return `<section class="w gap eng-wrap">
-      <div class="hd2"><button type="button" class="b s" data-a="enghome">← 영어 홈</button><span class="sm mu">남은 오답 <b>${list.length}문제</b></span></div>
+      <div class="hd2"><button type="button" class="b s" data-a="enghome">← 영어 홈</button><span class="sm mu">${s.free ? '미리 풀기' : '오늘의 복습'} · 남은 문제 <b>${done && (isRight || s.free) ? left-1 : left}</b> / ${s.all}</span></div>
       <div class="eng-card gap">
-        <span class="eng-tag ielts">오답 복습 · ${esc(item.cat || '영어')}</span>
+        <div class="hd2"><span class="eng-tag ielts">오답 복습 · ${esc(item.cat || '영어')}</span><span class="sm mu">${item.rs || 0} / ${GAP53.length}번 맞힘</span></div>
         ${psg49(item) ? `<div class="sum sec" lang="en" style="white-space:pre-line;max-height:46vh;overflow:auto" tabindex="0" aria-label="지문">${esc(psg49(item))}</div>` : /^rd:dyn/.test(item.key) ? '<p class="sm mu">예전에 저장한 문제라 지문이 남아 있지 않아요. 답을 확인하고 넘어가도 괜찮아요.</p>' : ""}
         <div class="qq" lang="en" style="white-space:pre-line">${item.q}</div>
         <p class="sm mu">${item.ko}</p>
-        <div class="opt">${item.opts.map((o, oi) => `<button type="button" data-a="eng" data-v="wrpick:${oi}" lang="en"${done ? ' disabled' : ''} class="${done ? (o.r ? 'r' : wrongSes.pick === oi ? 'x' : '') : ''}">${esc(o.t)}</button>`).join('')}</div>
-        ${done ? `<div class="ans ${isRight ? 'r' : 'x'}" role="status"><p><b>${isRight ? '정답! 이 문제는 오답 노트에서 졸업했어요.' : '다시 한 번 확인하고 다음에 또 풀어 볼게요.'}</b></p><p>${item.why}</p></div>
-          <div><button type="button" class="b p" data-a="eng" data-v="wrnext">${list.length ? '다음 오답' : '완료'}</button></div>` : ''}
+        <div class="opt">${s.ord.map(oi => { const o = item.opts[oi]; return `<button type="button" data-a="eng" data-v="wrpick:${oi}" lang="en"${done ? ' disabled' : ''} class="${done ? (o.r ? 'r' : s.pick === oi ? 'x' : '') : ''}">${esc(o.t)}</button>`; }).join('')}</div>
+        ${done ? `<div class="ans ${isRight ? 'r' : 'x'}" role="status"><p><b>${isRight ? '정답!' : '아쉬워요.'} ${s.msg}</b></p><p>${item.why}</p></div>
+          <div><button type="button" class="b p" data-a="eng" data-v="wrnext">${left > 1 || !isRight && !s.free ? '다음 문제' : '완료'}</button></div>` : ''}
       </div>
     </section>`;
   }
@@ -92246,7 +92665,7 @@ zenith|ˈzenɪθ`;
       ${his52().length > 1 ? level52(0) : ''}
       ${t.bad.length ? `<div class="eng-card gap"><div class="hd2"><h2>몰랐던 단어 ${t.bad.length}개</h2>${bad.length ? v43('w43bad','복습에 넣기','b s') : '<span class="sm mu">복습에 있어요</span>'}</div>${t.bad.map(w => `<div class="w43l"><div><b lang="en">${esc(w)}</b> <span class="sm mu">${CEFR_LEVELS[level43(w)]}</span><br>${esc(short43(w))}</div>${speak43(w)}<span></span></div>`).join('')}</div>` : ''}`; }
     return `<div class="eng-card gap w43c"><div class="hd2"><span class="eng-tag eap">단어 레벨 테스트</span><span class="sm mu tn">${t.k+1} / ${T44}</span></div><div class="qbar" aria-hidden="true"><i style="width:${t.k/T44*100}%"></i></div><div class="w43w"><p lang="en" class="w43t">${esc(t.q.w)}</p></div>
-      <div class="opt">${t.q.opts.map((o,i) => `<button type="button" data-a="eng" data-v="w43t:${i}">${esc(o)}</button>`).join('')}</div><div>${v43('w43t:-2','모르겠어요','b')}</div><div class="w44s" style="margin-top:4px">${v43('w43say:'+esc(t.q.w),'🔊 음성 듣기','b')}</div><p class="sm mu">찍지 말고 모르면 ‘모르겠어요’를 누르세요. 답에 맞춰 문제가 쉬워지거나 어려워져요.</p></div><div>${v43('w43:today','그만하기','b s')}</div>`;
+      <div class="opt">${t.q.opts.map((o,i) => `<button type="button" data-a="eng" data-v="w43t:${i}">${esc(o)}</button>`).join('')}</div><div>${v43('w43t:-2','모르겠어요','b')}</div><div class="w44s" style="margin-top:4px">${v43('w43say:'+esc(t.q.w),'🔊 음성 듣기','b')}</div><div class="row" style="justify-content:center">${chip44('w43tsnd',ST.wdSnd !== '0' ? '자동 재생 켜짐' : '자동 재생 꺼짐',ST.wdSnd !== '0')}</div><p class="sm mu">찍지 말고 모르면 ‘모르겠어요’를 누르세요. 답에 맞춰 문제가 쉬워지거나 어려워져요.</p></div><div>${v43('w43:today','그만하기','b s')}</div>`;
   }
   function listView43() {
     const F = { all:() => 1, ing:w => { const x = get43(w); return x && x.b < 5; }, ok:w => { const x = get43(w); return x && x.b >= 5; }, bad:w => miss46(w) > 1 && !!get43(w), no:w => !get43(w) }, sel = wl43.sel, L = levels43()[wl43.lv], R = L.filter(F[wl43.f]).filter(w => !sel || get43(w)), P = Math.max(1,Math.ceil(R.length/50)); wl43.p = Math.min(wl43.p,P-1);
@@ -92302,6 +92721,7 @@ zenith|ˈzenɪθ`;
     if (cmd === 'w43undo') { if (undo44()) { renderFn(); show44(); } return true; }
     if (cmd === 'w43bad') { if (wt43?.end) { let n = 0; for (const w of wt43.bad) { const o = get43(w); if (!o || o.b === 7) { put43(w,0); n++; } } window.toast?.(`${n}개를 오늘 복습에 넣었어요.`); } const y = scrollY; go(); scrollTo(0,y); return true; }
     if (cmd === 'w43test') { open(); w43 = null; w43Tab = 'today'; test43(); go(1); auto52(); return true; }
+    if (cmd === 'w43tsnd') { const y = scrollY; ST.wdSnd = ST.wdSnd === '0' ? '1' : '0'; saveSt(); go(); scrollTo(0,y); if (ST.wdSnd === '0') stopAudioClean(); else auto52(); return true; } // IEN_SAFE53_V1
     if (cmd === 'w43t') { if (!wt43 || wt43.end) return true; answer43(+parts[1] === wt43.q.a); go(wt43.end); if (wt43.end) stopAudioClean(); else auto52(); return true; }
     if (cmd === 'w43go') { open(); if (!sel44().length) setSel44([0,1,2,3,4,5]); wt43 = null; w43Tab = 'today'; begin43(); go(1); auto44(); return true; }
     if (cmd === 'w43more') { open(); w43Tab = 'today'; begin43(10); go(1); auto44(); return true; }
@@ -92789,9 +93209,12 @@ zenith|ˈzenɪθ`;
     if (['start18', 'drill', 'read', 'listen', 'speak', 'write', 'para_sim', 'mock', 'fmstart', 'vgstart', 'awl', 'w43go', 'w43more', 'w43quiz', 'w43gap', 'w43hard', 'wrong', 'kan5m', 'kanresume'].includes(cmd) && !isMockActive() && !(cmd === 'mock' && mockSes) && window.ORDER29?.stop('eng')) return;
     if (cmd === 'kantoggle' && !kanTmr.running && window.ORDER29?.stop('eng')) return;
     if (cmd === 'start18' ? starterLock20() : ['drill', 'read', 'listen', 'speak', 'write', 'para_sim', 'mock', 'fmstart', 'vgstart'].includes(cmd) && revPending()) {
-      setMode('home'); renderFn(); scrollTo(0, 0); return;
+      want53 = String(v); setMode('home'); renderFn(); scrollTo(0, 0); window.toast?.('🔒 '+revPending().reason.split('. ')[0]+'.'); return;
     }
+    if (cmd === 'want53') { const w = want53; want53 = ''; if (w) act(w, renderFn); return; }
     if (['start18', 'drill', 'read', 'listen', 'speak', 'write', 'para_sim', 'mock', 'fmstart', 'vgstart', 'awl', 'w43go', 'w43more', 'w43quiz', 'w43gap', 'w43hard', 'wrong', 'mywords'].includes(cmd)) ensureKanAutoStart(renderFn);
+    if (typeof renderFn === 'function') render53 = renderFn;
+    if (STUDY53.test(cmd)) resume53(true); // IEN_SAFE53_V1
     if (cmd.startsWith('w43') && act43(cmd, parts, renderFn)) return;
     if (cmd === 'kan5m') { startMicro5m(renderFn); return; }
     if (cmd === 'kanresume') { kanTmr.returnedMsg = ''; startKanTimer(renderFn); renderFn(); return; }
@@ -92909,7 +93332,7 @@ zenith|ˈzenɪθ`;
       if (/^dyn_[a-z]+$/.test(ST.writeId) && WK21[ST.writeId.slice(4)]) {
         let w = writing18(ST.writeId);
         for (let i=0; i<40 && !ieltsOn() && ST.writeId === 'dyn_essay' && w.q.track !== 'EAP'; i++) w = writing18(ST.writeId);
-        ST.writeId += '_v3_' + Date.now() + '_' + w.seed;
+        ST.writeId += '_v4_' + Date.now() + '_' + w.seed;
       }
       const w = writingPrompt();
       writeTimer = { leftSec: w.mins * 60, running: false, tid: null };
@@ -93212,30 +93635,23 @@ zenith|ˈzenɪθ`;
       else finishMiniMock();
       renderFn(); scrollTo(0, 0); return;
     }
-    if (cmd === 'wrong') { stopTimer(); setMode('wrong'); wrongSes = { i: 0, pick: -1 }; saveSt(); renderFn(); scrollTo(0, 0); return; }
+    if (cmd === 'wrong') { stopTimer(); setMode('wrong'); start53(); saveSt(); renderFn(); scrollTo(0, 0); return; }
     if (cmd === 'wrpick') {
-      const list = reviewQueue();
-      if (!wrongSes || wrongSes.answered || !list.length) return;
-      const item = list[wrongSes.i % list.length], pick = Number(parts[1]);
-      if (!Number.isInteger(pick) || !item.opts[pick]) return;
-      const shown = wrongSes.shown;
+      const s = wrongSes, item = s && !s.answered && cur53(), pick = Number(parts[1]);
+      if (!item || !Number.isInteger(pick) || !item.opts[pick]) return;
+      const shown = s.shown;
       if (shown && (shown.key !== item.key || shown.q !== item.q ||
           JSON.stringify(shown.opts) !== JSON.stringify(item.opts))) {
         renderFn(); return;
       }
-      wrongSes.pick = pick;
-      wrongSes.answered = item;
-      ST.solved++;
-      if (item.opts[pick].r) {
-        ST.right++;
-        dropWrong(item.key);
-      } else saveSt();
+      s.pick = pick; s.n++; s.answered = item;
+      ST.solved++; if (item.opts[pick].r) ST.right++;
+      s.msg = answer53(item,!!item.opts[pick].r); saveSt();
       renderFn(); return;
     }
     if (cmd === 'wrnext') {
       if (!wrongSes?.answered) return;
-      if (!wrongSes.answered.opts[wrongSes.pick].r) wrongSes.i++;
-      wrongSes.pick = -1;
+      wrongSes.q.shift(); wrongSes.pick = -1;
       wrongSes.shown = wrongSes.answered = null;
       renderFn(); scrollTo(0, 0); return;
     }
@@ -93460,7 +93876,7 @@ zenith|ˈzenɪθ`;
       renderFn(); return;
     }
     if (cmd === 'prst') { stopPresTimer(); presTimer.leftSec = 300; renderFn(); return; }
-    if (cmd === 'dday') { ST.examDate = parts[1] || ''; saveSt(); renderFn(); return; }
+    if (cmd === 'dday') { const k = parts[1] === 'eap' ? 'eap' : 'ielts'; setDate53(k,/^\d{4}-\d{2}-\d{2}$/.test(parts[2]) ? parts[2] : ''); renderFn(); document.getElementById('eng-dday-'+k)?.focus({ preventScroll:true }); return; }
     }
 
   function onInput(ta) {
@@ -93503,7 +93919,7 @@ zenith|ˈzenɪθ`;
         <span class="sm">🎚 실전 난이도 설정: <b>${isAdaptOn('mock') ? `${esc(cefrProfile().cefr)} 맞춤 출제 ON` : '전 레벨 실전 랜덤 (맞춤 OFF)'}</b></span>
         <button type="button" class="chip" data-a="eng" data-v="mockadapt" aria-pressed="${isAdaptOn('mock')}">${isAdaptOn('mock') ? '맞춤 끄기 (전레벨)' : '내 레벨 맞춤 켜기'}</button>
       </div>
-      ${lk ? `<div class="eng-lockbar"><div><span class="eng-tag ielts">🔒 영어 강제 복습 대기 중</span> <b>${esc(lk.reason)}</b></div><button type="button" class="b s p" data-a="go" data-v="eng">영어 탭에서 복습 먼저 하기 →</button></div>` : ''}
+      ${lk ? `<div class="eng-lockbar"><div><span class="eng-tag ielts">🔒 오늘의 영어 복습</span> <b>${esc(lk.reason)}</b></div><button type="button" class="b s p" data-a="go" data-v="eng">영어 탭에서 복습 먼저 하기 →</button></div>` : ''}
       <div class="eng-grid">
         <div class="eng-card">
           <div class="hd2"><span class="eng-tag ielts">본시험 풀타임</span><span class="sm mu">약 2시간 44분 · 쉬는시간 5분</span></div>
@@ -93600,7 +94016,7 @@ zenith|ˈzenɪθ`;
     const left = Math.max(0, goal - done);
     const awlGoal = ST.awlGoal || 15;
     const awlDone = (ST.awlToday && ST.awlToday.d === todayStr()) ? (ST.awlToday.n || 0) : 0;
-    const wn = reviewQueue().length;
+    const wn = rev53().w.length;
     return { goal, done, left, awlGoal, awlDone, awlLeft: Math.max(0, awlGoal - awlDone), wrongN: wn, cefr: cefrProfile().code, running: kanTmr.running, leftSec: kanTmr.leftSec };
   }
   function todayCard() {
@@ -93627,7 +94043,7 @@ zenith|ˈzenɪθ`;
     const p = wordPlan(), due = p.due[0]; // IEN_SAFE44_V1
     if (p.on ? !due && !p.nw && k.wrongN === 0 : k.awlLeft <= 0 && k.wrongN === 0) return '';
     return `<div class="start gap" role="region" aria-label="영어 단어 알림">
-      <p>${p.on ? `<b>${due ? `오늘 복습할 영어 단어가 ${due}개 있어요.` : p.nw ? `오늘 외울 새 영어 단어가 ${p.nw}개 남았어요.` : '오늘 영어 단어는 다 했어요.'}</b>${due && p.nw ? ` 새 단어는 ${p.nw}개예요.` : ''}` : `<b>오늘 외울 영어 단어가 남았어요.</b> ${k.awlDone}/${k.awlGoal}개`}${k.wrongN ? ` · 밀린 영어 오답 ${k.wrongN}개` : ''}</p>
+      <p>${p.on ? `<b>${due ? `오늘 복습할 영어 단어가 ${due}개 있어요.` : p.nw ? `오늘 외울 새 영어 단어가 ${p.nw}개 남았어요.` : '오늘 영어 단어는 다 했어요.'}</b>${due && p.nw ? ` 새 단어는 ${p.nw}개예요.` : ''}` : `<b>오늘 외울 영어 단어가 남았어요.</b> ${k.awlDone}/${k.awlGoal}개`}${k.wrongN ? ` · 오늘 복습할 영어 오답 ${k.wrongN}개` : ''}</p>
       <div class="row"><button class="b p" data-a="engawlgo">영어 단어 외우기</button><button class="b s q" data-a="vrx">오늘은 그만 보기</button></div>
     </div>`;
   }
@@ -93635,5 +94051,5 @@ zenith|ˈzenɪθ`;
 
   // The home button inside the exercises: end the exercise, but keep the last word reset and block reset so that they can still be undone.
   function goHome47() { const w = wl43, k = kanBack47, y = homeY47; resetActive(); wl43 = { ...w, sel:null, ask:0 }; kanBack47 = k; homeY47 = y; return y; }
-  window.ENG_MOD = { goHome47, wordPlan, resetStudy, resetInfo, firstMeet, ieltsOn, engLbl, setIelts, view, pauseKan, examHold, kanSummary, todayCard, awlBanner, act, onInput, stopTimer, leaveMsg, resetActive, isMockActive, mockView, mockSection, setGoal, goalCard, goalInline, setupRows, goalControls, trackRow, calcBand, buildOutlineText, analyzeWriting, checkParaphrase, buildHarvard, genListenItem, EAP_DRILLS, READING_PASSAGES, WRITING_PROMPTS, EAP_LECTURES, SPEAK_BANK, AWL_WORDS, PARA_SOURCES, PHRASE_BANK, EAP_GRADES, IELTS_BANDS, oxfordUrl, revPending, ddayInfo, PRES_QA, genEapDrillQ, allWords, cefrProfile, genDynamicReading, genDynamicLecture, genDynamicCueCard, genDynamicWriting, exportCloud, mergeCloud, importCloud, reloadLocal, genVocabQ, genGrammarQ, CEFR_LEVELS, isAdaptOn, getKanGoal, getKanDone, addKanDone };
+  window.ENG_MOD = { goHome47, idle53: () => curMode === 'home' && !w43 && !(wt43 && !wt43.end), draftOf: id => String(ST.drafts?.[id] || ''), lockOf: () => revPending()?.reason || '', wordPlan, resetStudy, resetInfo, firstMeet, ieltsOn, engLbl, setIelts, view, pauseKan, examHold, kanSummary, todayCard, awlBanner, act, onInput, stopTimer, leaveMsg, resetActive, isMockActive, mockView, mockSection, setGoal, goalCard, goalInline, setupRows, goalControls, trackRow, calcBand, buildOutlineText, analyzeWriting, checkParaphrase, buildHarvard, genListenItem, EAP_DRILLS, READING_PASSAGES, WRITING_PROMPTS, EAP_LECTURES, SPEAK_BANK, AWL_WORDS, PARA_SOURCES, PHRASE_BANK, EAP_GRADES, IELTS_BANDS, oxfordUrl, revPending, ddayInfo, PRES_QA, genEapDrillQ, allWords, cefrProfile, genDynamicReading, genDynamicLecture, genDynamicCueCard, genDynamicWriting, exportCloud, mergeCloud, importCloud, reloadLocal, genVocabQ, genGrammarQ, CEFR_LEVELS, isAdaptOn, getKanGoal, getKanDone, addKanDone };
 })();

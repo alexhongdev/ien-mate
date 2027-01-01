@@ -2734,7 +2734,8 @@ function vocView() {
 /* ---------- 글쓰기 연습 ----------
    글은 S와 따로 저장한다. 이 기기의 oreumak-wr, 온라인은 글마다 문서 하나.
    S.wr[id]: a·b 순서 맞추기를 끝낸 문단, p·e 다 쓴 문단과 글, ck 스스로 점검, d 마지막 날 */
-const WR = Object.fromEntries(ESSAYS.map(x => [x.id, x])), KIND = { e: '에세이', t: '10점 설명', d: '자료 해석', j: '성찰 일지', x: '6점 설명', p: '실험 설계', v: '결과 평가' }, wSci = x => !!x.pt, wN = x => wSci(x) ? x.pt.length : 4, wM = x => x.kind === 'e' ? 20 : x.kind === 'd' ? x.qs.reduce((t, q) => t + +(q[0].match(/\((\d+)\)/) || [0, 0])[1], 0) : wSci(x) ? x.pt.length * (x.mk || 1) : 0, wQ = x => x.kind === 'e' ? x.q + ' (20)' : x.q, wMin = x => x.kind === 't' ? 15 : 8;
+// dg_로 시작하는 글감(IEN_SAFE53_V1)은 이름에 씨앗이 들어 있어서, 찾을 때 그 자리에서 다시 만든다
+const WR = new Proxy(Object.fromEntries(ESSAYS.map(x => [x.id, x])), { get(o, k) { if (!(k in o) && typeof k === 'string') { const m = /^dg_(econ|biz|chem|bio)_([a-z]+)_([0-9a-z]{1,7})$/.exec(k), x = m && DGEN.make(m[1], m[2], parseInt(m[3], 36)); if (x && x.u.every(u => BY[u])) { x.ko = nJ(x.ko); x.k = [...new Set((x.k || BY[x.u[0]].terms.slice(0, 7).map(t => t[0])).flatMap(t => t.replace(/\s*\([^)]*\)/g, '').split(' / ')))]; o[k] = x; } } return o[k]; } }), KIND = { ...DGK, e: '에세이', t: '10점 설명', d: '자료 해석', j: '성찰 일지', x: '6점 설명', p: '실험 설계', v: '결과 평가' }, wSci = x => !!x.pt, wN = x => wSci(x) ? x.pt.length : 4, wM = x => x.kind === 'e' ? 20 : x.kind === 'd' ? x.qs.reduce((t, q) => t + +(q[0].match(/\((\d+)\)/) || [0, 0])[1], 0) : wSci(x) ? x.pt.length * (x.mk || 1) : 0, wQ = x => x.kind === 'e' ? x.q + ' (20)' : x.q, wMin = x => x.kind === 't' ? 15 : 8;
 let txt = {}, wrCol = null, wrDirty = 0, wr = { id: '', step: 'order', k: 'e', s: 'all', side: 'A', pool: [], pick: [], show: {}, t1: 0, t0: 0, out: '' };
 try { txt = JSON.parse(localStorage.getItem(DEV_WR)) || {}; } catch (e) {}
 const wrAny = x => x && [x.p, x.e, ...(x.q || [])].some(t => (t || '').trim()), wc = t => (String(t || '').match(/[A-Za-z0-9£%$][A-Za-z0-9£%$.,’'-]*/g) || []).length;
@@ -2775,6 +2776,43 @@ function wrType(el) {
 const wrFor = u => ES().filter(x => x.u.includes(u) && x.kind !== 'j');
 const wrDone = x => { const o = S.wr[x.id] || {}; return x.kind === 'e' ? [o.a && o.b, o.p, o.e] : wSci(x) ? [o.a, o.e] : [o.e]; };
 const wrOpen = (id, step) => { wrDirty = 0; const x = WR[id], o = S.wr[id] || {}; wr = { ...wr, id, step: step || (wSci(x) && !o.a && !o.e && !wc((txt[id] || {}).e) ? 'order' : x.kind !== 'e' || o.e || wc((txt[id] || {}).e) ? 'essay' : !(o.a && o.b) ? 'order' : !o.p ? 'para' : 'essay'), side: o.a && !o.b ? 'B' : 'A', pick: [], show: {}, t1: 0, t0: Date.now(), bad: -1, out: '' }; wr.pool = mix([...Array(wN(x)).keys()]); };
+/* IEN_SAFE53_V1: 하루 하나 에세이. 수학 과목을 뺀 과목(경제·경영·화학·생물)과 영어에서 날마다 글감 하나를 고른다
+   S.de {d 날, id 글감, h 지금까지 나온 글감(오래된 것부터)}. 영어 글감의 id는 영어 쓰기에서 쓰는 이름(dyn_종류_v3_숫자_씨앗) 그대로라 쓰던 글이 이어진다. S.dn {t 알릴 시각, p 0이면 알림 끔}
+   어제와 다른 과목, 오래 안 나온 유형, 배운 단원 순서로 고른다. 원래 있던 글감이 다 나오면 과목은 DGEN(essays.js), 영어는 write53(engextra.js)이 상황과 숫자를 섞어 새로 만든다 */
+const DEK = { eeva: '주장 평가', opin: '찬반 의견', ecmp: '비교와 대조', disc: '양쪽 의견 토론', ecau: '원인과 영향', adv: '장점과 단점', eext: '어느 정도인가', prob: '원인과 해결책', esta: '집단별 영향 분석', two: '두 가지 질문', epri: '우선순위 추천' }, deQ = new Map();
+const deEng = id => { const m = /^dyn_(opin|disc|adv|prob|two|eeva|ecmp|ecau|eext|esta|epri)_v4_\d+_(\d+)$/.exec(id || ''); if (!m || !window.ENG_MOD?.genDynamicWriting) return null; if (!deQ.has(id)) { const q = window.ENG_MOD.genDynamicWriting('dyn_' + m[1], +m[2], 4); deQ.set(id, { s: 'eng', k: m[1], kn: DEK[m[1]], t: '영어 · ' + DEK[m[1]], q: q.prompt, b: q.prompt.split(' Write a structured')[0], ko: q.ko, m: q.mins, tr: q.track }); } return deQ.get(id); };
+const deX = id => { const x = WR[id]; return x ? SK.includes(x.s) ? { s: x.s, k: x.kind, kn: KIND[x.kind], t: x.t, q: (x.sit ? x.sit + ' ' : '') + wQ(x), ko: x.ko, m: x.kind === 'e' || DGK[x.kind] ? 30 : x.kind === 'd' ? Math.round(wM(x) * 1.5) : wMin(x) } : null : deEng(id); };
+const deS = id => WR[id] ? WR[id].s : 'eng', deK = id => WR[id] ? WR[id].kind : id.split('_')[1];
+const deSig = id => { const x = WR[id]; return x ? `${x.sit || ''}|${x.q}` : deEng(id)?.b; }, deSeed = (...a) => parseInt(hsh(a.join(':')), 36) >>> 0;
+function dePick() {
+  const H = S.de?.h || [], io = window.ENG_MOD?.ieltsOn?.() !== false, last = f => { for (let i = H.length - 1; i >= 0; i--) if (f(H[i])) return i; return -1; }, by = (L, f) => L.map((x, i) => [f(x), i, x]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]), seenK = q => last(id => deK(id) === q);
+  const P = ES().filter(x => x.kind !== 'j' && inR(BY[x.u[0]])), y = H[H.length - 1], subs = by([...SK.filter(s => DGEN.k[s]), ...(window.ENG_MOD?.genDynamicWriting ? ['eng'] : [])], q => last(id => deS(id) === q)), T = Date.parse(day()), old = new Set(H.map(deSig));
+  const one = s => { // 그 과목에서 가장 오래 안 나온 유형. 원래 있던 글감은 한 번씩만 나오고, 그다음은 DGEN이 만든다
+    if (s === 'eng') return by(Object.keys(DEK).filter(k => io || /^e/.test(k)), seenK)[0];
+    return by([...new Set(P.filter(x => x.s === s && !H.includes(x.id) && !S.wr[x.id]?.e).map(x => x.kind)), ...DGEN.k[s]], seenK)[0];
+  };
+  const O = subs.map(s => [s, one(s)]), o = O.find(x => !y || x[0] !== deS(y) && x[1] !== deK(y)) || O[0]; if (!o) return ''; const [s, k] = o; // 어제와 과목도 유형도 다른 것부터
+  const C = P.filter(x => x.s === s && x.kind === k && !H.includes(x.id) && !S.wr[x.id]?.e); if (C.length) { const ok = C.filter(x => x.u.some(u => okd(BY[u]))); return (ok.length ? ok : C).sort((a, b) => hsh('de' + a.id) < hsh('de' + b.id) ? -1 : 1)[0].id; }
+  let id = '', best = -1;
+  for (let i = 0; i < 60 && best < 3; i++) { // 나온 적 없는 것, 배운 단원인 것부터
+    const sd = deSeed(T, s, k, H.length, i), c = s === 'eng' ? `dyn_${k}_v4_${T}_${sd}` : `dg_${s}_${k}_${sd.toString(36)}`, x = s === 'eng' ? null : WR[c], n = (old.has(deSig(c)) ? 0 : 2) + (!x || x.u.some(u => okd(BY[u])) ? 1 : x.u.some(u => inR(BY[u])) ? .5 : 0);
+    if (n > best) { best = n; id = c; }
+  }
+  return id;
+}
+const deNew = () => { const id = dePick(); if (id) { S.de = { d: day(), id, h: (S.de?.h || []).filter(x => x !== id).concat(id).slice(-400) }; save(); } return id; };
+const deNow = () => S.de?.d === day() && deX(S.de.id) ? S.de.id : deNew();
+const deTxt = id => WR[id] ? '' : window.ENG_MOD?.draftOf?.(id) || '', deDone = id => WR[id] ? !!S.wr[id]?.e && S.wr[id].d === day() : wc(deTxt(id)) >= 100, deBusy = id => WR[id] ? wrAny(txt[id]) : wc(deTxt(id)) > 0;
+const dnO = () => ({ t: '19:00', p: 1, ...(S.dn || {}) });
+function deCard() {
+  const id = deNow(), x = id && deX(id); if (!x) return ''; const ok = deDone(id), n = dnO();
+  return `<div class="mock gap ${x.s === 'eng' ? '' : x.s}" id="deb" style="scroll-margin-top:150px"><div><h2>오늘의 에세이</h2><p class="sm mu">날마다 과목과 유형, 주제를 바꿔서 하나씩 나와요.</p></div>
+    <div class="gap" style="gap:6px"><p class="sm"><b>${x.s === 'eng' ? '영어' : SUBJECTS[x.s].ko}</b> · ${x.kn} · 약 ${x.s === 'eng' && window.ENG_MOD?.ieltsOn?.() === false ? 30 : x.m}분</p>${x.s === 'eng' ? '' : `<h3>${x.t}</h3>`}<p lang="en">${x.s === 'eng' ? esc(x.q) : x.q}</p><p class="sm mu">${x.ko}</p></div>
+    ${ok ? '<p role="status"><b>오늘 글을 썼어요.</b> 내일은 다른 과목의 새 글감이 나와요.</p>' : ''}<div class="row"><button type="button" class="b${ok ? '' : ' p'}" data-a="dego">${ok ? '다시 보기' : deBusy(id) ? '이어서 쓰기' : '쓰러 가기'}</button><button type="button" class="b s" data-a="denew">${ok ? '하나 더 쓰기' : '다른 글감으로 바꾸기'}</button></div>
+    ${(L => L.length ? `<details class="more"><summary>전에 쓴 새 글감 ${L.length}개</summary><div class="gap" style="gap:8px">${L.map(k => `<button type="button" class="b s" data-a="wgo" data-v="${k}" style="text-align:left;white-space:normal">${SUBJECTS[WR[k].s].ko} · ${KIND[WR[k].kind]} · ${WR[k].t}</button>`).join('')}</div></details>` : '')(Object.keys(txt).filter(k => k !== id && /^dg_/.test(k) && WR[k] && SK.includes(WR[k].s) && wrAny(txt[k])).sort((a, b) => (txt[b].at || 0) - (txt[a].at || 0)))}
+    <details class="more"${ntM ? ' open' : ''}><summary>에세이 알림 ${ntOn() && n.p ? `${n.t}에 와요` : '정하기'}</summary><div class="gap" style="gap:10px">${ntBox('write')}<div class="row" role="group" aria-label="에세이 알림"><button type="button" class="chip" data-a="dnp" data-v="1" aria-pressed="${!!n.p}">알림 받기</button><button type="button" class="chip" data-a="dnp" data-v="0" aria-pressed="${!n.p}">안 받기</button></div><label class="f">알릴 시각<input id="dnt" type="time" value="${n.t}" style="max-width:180px"></label><p class="sm mu">그날 글을 다 쓰면 안 보내요. 공부 알림에서 쉬는 날로 정한 요일에도 안 보내요.</p></div></details></div>`;
+}
+const dnSet = (x, sel) => { S.dn = { ...dnO(), ...x }; save(); ntSoon(); const y = scrollY; render(); const d = document.querySelector('#deb details'); if (d) d.open = true; scrollTo(0, y); sel && document.querySelector(sel)?.focus({ preventScroll: true }); };
 function wrWeek() { // 일주일 동안 글을 안 썼으면 배운 단원에서 하나 권한다
   if (Object.values(S.wr).some(o => o.d > day(-7))) return '';
   const x = ES().find(x => (x.kind === 'e' ? !wrDone(x)[2] : wSci(x) && !wrDone(x)[1]) && x.u.some(u => okd(BY[u]))) || ES().find(x => x.kind === 'd' && !wrDone(x)[0] && x.u.some(u => okd(BY[u])));
@@ -2873,7 +2911,7 @@ function penMount(){
   const field=form?.querySelector('[data-a=wdone]')?.dataset.v;
   if(penRun&&(!form||penRun.id!==wr.id||penRun.field!==field))penStop();
   if(!form||!x||!field)return;
-  const minutes=field==='p'?10:x.kind==='j'?40:x.kind==='e'?30:wSci(x)?wMin(x):x.kind==='d'?Math.round(wM(x)*1.5):0;
+  const minutes=field==='p'?10:DGK[x.kind]?30:x.kind==='j'?40:x.kind==='e'?30:wSci(x)?wMin(x):x.kind==='d'?Math.round(wM(x)*1.5):0;
   const panel=form.closest('.study');
   panel.firstElementChild.insertAdjacentHTML('afterend',`<div class="row mxh" style="gap:6px;border-bottom:1px solid currentColor"><div><b class="clock" id="wclk" role="timer" data-field="${field}" data-limit="${minutes*60000}"></b><div class="sm mu" id="wdetail"></div></div><div class="row" style="gap:6px"><button class="b s" type="button" data-a="wtime" id="penButton">시작</button><button class="b s" type="button" data-a="penReset">시간 초기화</button></div></div>`);
   form.insertAdjacentHTML('afterbegin','<p class="sm mu">입력하면 시간이 자동으로 시작돼요. 목표 시간이 지나도 계속 쓸 수 있어요.</p>');
@@ -2899,6 +2937,7 @@ function wrView() {
   const o = S.wr[x.id] || {}, t = txt[x.id] || {}, head = `<section class="w"><div class="study ${x.s}"><div class="row mxh"><button class="b s q bk" data-a="wback">뒤로</button></div><div><p class="nm">${SUBJECTS[x.s].ko} · ${KIND[x.kind]}${/^[tx]$/.test(x.kind) ? ` · 약 ${wMin(x)}분` : wM(x) ? ` · <b>${wM(x)}점</b>${x.kind === 'e' ? ', 30분' : wSci(x) ? `, 약 ${wMin(x)}분` : ''}` : ''}</p><h1>${x.t}</h1></div>${labHelp(x)}`, foot = `<p class="sm mu">바탕이 되는 단원: ${x.u.map(u => `<button class="b s" data-a="unit" data-v="${u}">${BY[u].t}</button>`).join(' ')}</p>${phrases(x.s)}${rpB('wr|' + x.id)}<p class="sm mu">시험 연습용이에요. 성적에 들어가는 보고서나 일지에 이 문장을 그대로 옮기면 안 돼요.</p></div></section>`;
   if (x.kind === 'd') return head + `<div class="qq" lang="en">${x.q}</div><p>${x.ko}</p>${wM(x) === 20 ? '<p class="sm mu">NCUK 경영 기말시험의 2부처럼 한 문제가 20점이에요. 30분을 목표로 하세요.</p>' : ''}${table(x.tb)}<form id="wf" class="gap" style="gap:30px">${x.qs.map(([q, ko, a, tip], i) => `<div class="ex"><p class="qq" style="font-size:19px" lang="en">${i + 1}. ${q}</p><p class="mu sm">${ko}</p>${wrBox(x, 'q:' + i, (t.q || [])[i], i >= 2 ? 8 : 3, i >= 2 ? 'Use the numbers in the table…' : 'Show your workings…', '내 답')}${wr.show[i] ? `<div class="ans r"><p><b>본보기</b></p><p lang="en">${a}</p>${tip ? `<p>${tip}</p>` : ''}</div>${i === 2 && ESF[x.id] ? wrC(ESF[x.id].C, 1) : ''}` : `<div><button type="button" class="b" data-a="wshow" data-v="${i}">답과 비교하기</button></div>`}</div>`).join('')}${labData(x)}${lookBox(x, 'data')}</form>` + foot;
   if (wSci(x)) return wrSci(x, o, t, head, foot);
+  if (DGK[x.kind]) return head + `${x.sit ? `<div class="sum sec"><h2>상황</h2><p lang="en">${x.sit}</p></div>` : ''}<div class="qq" lang="en">${x.q}</div><p class="mu">${x.ko}</p><div class="sum sec"><h2>이 순서로 써 보세요</h2><ol>${DGEN.plan[x.kind].map(a => `<li>${a}</li>`).join('')}</ol><h3>쓰면 좋은 용어</h3><p lang="en">${x.k.map(esc).join(', ')}</p></div><p class="sm mu">앱이 만든 새 글감이라 정해진 본보기 답안은 없어요. 다 쓰고 나서 <b>글 살펴보기</b>로 빠진 것을 확인하세요.${x.sit ? ' 나라와 회사, 숫자는 지어낸 거예요.' : ''}</p><form id="wf" class="gap">${wrBox(x, 'e', t.e, 16, 'Write your answer here…', '내 글')}${lookBox(x, 'e')}</form>` + foot;
   if (x.kind === 'j') return head + `<div class="qq" lang="en">${x.q}</div><p class="mu">${x.ko}</p><div class="sum sec"><h2>먼저 한국어로 떠올려 보세요</h2><ul>${x.ask.map(a => `<li>${a}</li>`).join('')}</ul></div><p>순서는 <b>What?</b> 무슨 일 (약 80단어) → <b>So what?</b> 왜 중요하고 어떤 이론인지 (약 200단어) → <b>Now what?</b> 다음에는 (약 100단어)예요. 본보기는 없어요. 저마다 겪은 일이 달라서 정답이 하나가 아니거든요. 쓰는 법은 ‘성찰 일지 쓰기’ 단원에 있어요.</p><form id="wf" class="gap">${wrBox(x, 'e', t.e, 16, 'At first, I thought that…', '내 성찰')}${lookBox(x, 'e')}</form>` + foot;
   const step = wr.step, tabs = [['order', '1. 순서 맞추기', o.a && o.b], ['para', '2. 한 문단', o.p], ['essay', '3. 한 편', o.e], ['model', '시험 길이 본보기'], ['cmp', 'C와 A 비교']];
   const cs = wCase(x), top = head + `${csBox(cs)}<div class="qq" lang="en">${wQ(x)}</div><p class="mu">${x.ko}${cs ? ' 위의 사례를 근거로 쓰세요.' : ''}</p>${cs ? '<div class="row"><button type="button" class="b s" data-a="wcase">다른 사례로 바꾸기</button><span class="sm mu">회사와 나라는 지어낸 거예요. 쓴 글은 지워지지 않아요.</span></div>' : ''}${x.a10 && WR[x.a10] ? `<p class="sm mu">예전 NCUK 경제 기출(2017–18)은 한 문제가 (a) 10점 설명과 (b) 20점 평가로 나뉘었어요. 이 글이 (b)예요. <button class="b s" data-a="wgo" data-v="${x.a10}">(a) 10점도 풀기</button></p>` : ''}<div class="row" role="group" aria-label="연습 단계">${tabs.map(([k, n, d]) => `<button class="chip" data-a="wstep" data-v="${k}" aria-pressed="${step === k}">${n}${d ? ' ✓' : ''}</button>`).join('')}</div>`;
@@ -2950,6 +2989,7 @@ function wrList() {
   if (wr.s !== 'all' && !wrSubs().includes(wr.s)) wr.s = 'all'; const E = ES().concat(extraWriting.filter(x=>SK.includes(x.s))).filter(x => wr.s === 'all' || x.s === wr.s); if (!E.some(x => x.kind === wr.k)) wr.k = (E[0] || { kind: 'e' }).kind;
   const L = E.filter(x => (labFilter!=='all'||x.kind === wr.k) && inR(BY[x.u[0]]) && (labFilter==='all'||(labFilter==='plus'?x.id.startsWith('lab'):labState(x)===labFilter))), ready = x => x.u.some(u => okd(BY[u])), at = x => UNITS.indexOf(BY[x.u[0]]), grp = labFilter!=='all' ? Object.entries(KIND).map(([kind,label])=>[label,L.filter(x=>x.kind===kind)]).filter(x=>x[1].length) : wr.k === 'j' ? [['', L]] : [['배운 단원', L.filter(ready)]].concat(wrSubs().flatMap(s => [1, 2].map(m => [`${SUBJECTS[s].ko} ${semN(s, m)}`, L.filter(x => !ready(x) && x.s === s && BY[x.u[0]].sem === m)]))).filter(g => g[1].length).map(([t, g]) => [t, g.slice().sort((a, b) => at(a) - at(b))]), n = Object.values(S.wr).filter(o => o.e || o.p).length;
   return `<section class="w gap" style="gap:26px"><div class="gap" style="gap:8px"><h1>글쓰기 연습</h1><p>${wrSubs().map(s => SUBJECTS[s].ko).join(', ')}에서는 아는 것을 <b>영어로 써야</b> 점수가 돼요. 문장 맞추기부터 시작해서 직접 쓰고, C 답안과 A 답안을 견주어 봐요.</p><p class="sm mu">프로그램은 단어 수나 연결어처럼 셀 수 있는 것만 봐 줘요. 내용이 맞는지는 본보기와 비교하거나 선생님께 보여 주세요.${n ? ` 지금까지 ${n}편을 썼어요.` : ''}</p></div>
+  ${deCard()}
   <div class="gap" style="gap:10px">${wrSubs().length > 1 ? `<div class="row" role="group" aria-label="과목">${[['all', '전체']].concat(wrSubs().map(s => [s, SUBJECTS[s].ko])).map(([k, t]) => `<button class="chip" data-a="wsub" data-v="${k}" aria-pressed="${wr.s === k}">${t}</button>`).join('')}</div>` : ''}<div class="row" role="group" aria-label="종류">${Object.entries(KIND).filter(([k]) => E.some(x => x.kind === k)).map(([k, t]) => `<button class="chip" data-a="wkind" data-v="${k}" aria-pressed="${labFilter==="all" && wr.k === k}">${t} ${E.filter(x => x.kind === k && inR(BY[x.u[0]])).length}</button>`).join('')}</div>${wr.k === 'j' ? '<p class="sm mu">경영 성찰 일지의 학습 성과(LO)마다 하나씩이에요. 실제 과제는 센터의 안내를 따르세요.</p>' : ''}${rngN()}</div>
   ${labKinds(L)}${grp.map(([t, g]) => `<div>${t ? `<h2>${t} <span class="sm mu" style="font-weight:500">${g.length}개</span></h2>` : ''}${g.map(x => { const d = wrDone(x), c = d.filter(Boolean).length; return `<div class="un ${x.s}"><span class="dot ${c === d.length ? 'full' : c || wrAny(txt[x.id]) ? 'half' : ''}" role="img" aria-label="${c === d.length ? '끝냄' : c || wrAny(txt[x.id]) ? '쓰는 중' : '아직 안 함'}"></span><div><h3>${x.id.startsWith('lab')?'새 연습 · ':''}${x.t}</h3><p class="sm mu"><span class="nm">${nmW(x.s)}</span>${x.kind === 'j' ? '' : ` · ${BY[x.u[0]].t}`} · ${wM(x) ? `<b>${wM(x)}점</b> · ` : ''}<span lang="en">${x.q}</span>${d.length > 1 && c ? ` · ${c}/${d.length}단계` : ''}</p></div><button class="b s" data-a="wgo" data-v="${x.id}">${labState(x)==='draft'?'이어 쓰기':labState(x)==='done'?'다시 보기':'열기'}</button></div>`; }).join('')}</div>`).join('')}${phrases()}</section>`;
 }
@@ -2969,7 +3009,7 @@ const labText=(x,f)=>x.kind==='d'?x.qs.map((_,i)=>wrVal('q:'+i)).join('\n\n'):wr
 function labHelp(x){
   const a=x.kind==='j'?['경험','What happened?','I noticed that …','해석','What did you learn?','This changed how I …','행동','What will you do differently?','Next time, I will …']:
     x.kind==='d'||x.tb?['수치','Compare two figures.','The figure rose from … to …','해석','Explain the difference.','One reason may be …','한계','What is missing?','The figures do not tell us …']:
-    x.kind==='e'?['주장','Give one clear point.','One possible benefit is …','반론','What could change the result?','However, this depends on …','판단','Weigh up both sides.','Overall, I would argue that …']:
+    x.kind==='e'||/^g(ev|ds|cm|an|rc)$/.test(x.kind)?['주장','Give one clear point.','One possible benefit is …','반론','What could change the result?','However, this depends on …','판단','Weigh up both sides.','Overall, I would argue that …']:
     ['핵심','Name the key idea.','The main factor is …','이유','Explain why it matters.','This happens because …','결과','Link back to the question.','As a result, …'];
   return `<details class="more"><summary>막힐 때 보는 영어 문장 시작법</summary><div class="gap">${[0,3,6].map(i=>`<div><b>${a[i]}</b><p class="sm mu" lang="en">${a[i+1]}</p><p lang="en">${a[i+2]}</p></div>`).join('')}</div></details>`;
 }
@@ -3032,6 +3072,7 @@ const WACT = {
       render();document.getElementById('penButton')?.focus({preventScroll:true});
     },null,'penReset');
   },
+  dego() { const id = deNow(); if (!id) return; if (WR[id]) return ACT.wgo(id); if (ordStop('eng')) return; go('eng'); window.ENG_MOD.act('write:' + id, render); }, denew() { const y = scrollY; deNew(); render(); scrollTo(0, y); app.querySelector('[data-a=dego]')?.focus({ preventScroll: true }); }, dnp(v) { dnSet({ p: +v }, `[data-a=dnp][data-v="${+v}"]`); },
   wgo(v) { ses = null; wrOpen(v); go('write'); scrollTo(0, 0); }, wback() { wrDirty = 0; wr.id = ''; render(); scrollTo(0, 0); }, wkind(v) { labFilter='all'; wr.k = v; render(); }, wsub(v) { wr.s = v; render(); },
   wstep(v) { wr.step = v; wr.out = ''; if (v === 'order') { wr.side = 'A'; wr.pick = []; wr.bad = -1; wr.pool = mix([...Array(wN(WR[wr.id])).keys()]); } render(); const c = app.querySelector(`.chip[data-a=wstep][data-v=${v}]`); c?.focus({ preventScroll: true }); if (c && c.getBoundingClientRect().top < 0) c.scrollIntoView({ block: 'start' }); },
   wside(v) { wr.side = v; wr.pick = []; wr.pool = mix([0, 1, 2, 3]); render(); },
@@ -4444,6 +4485,9 @@ function ntList() {
       else if (en) add(d, W.t, 'words', '새 영어 단어 외울 시간이에요', '오늘 정한 새 단어를 외워 봐요. 5분이면 돼요.', 'eng');
     }
   }
+  const E = dnO(), eId = S.de?.d === T ? S.de.id : '', eX = eId && deX(eId); // IEN_SAFE53_V1: 하루 하나 에세이
+  if (E.p && ES().length) for (let i = 0; i < 30; i++) { const d = day(i); if (R.r.includes(w(d)) || !i && eId && deDone(eId)) continue; const B = ['새 주제가 나왔어요. 한 문단만 써도 괜찮아요.', '오늘은 어떤 주제일까요? 열어서 확인해 보세요.', '어제와 다른 과목, 다른 유형이에요. 첫 문장부터 써 봐요.', '짧게 써도 좋아요. 오늘 글감만 읽어 봐요.'];
+    add(d, E.t, 'essay', '오늘의 에세이 쓸 시간이에요', !i && eX ? (eX.s === 'eng' ? `영어, ${eX.kn}` : `${SUBJECTS[eX.s].ko}, ${eX.t}`) + '. 한 문단만 써도 괜찮아요.' : B[+d.slice(8) % B.length], 'write'); }
   for (const id in S.wk) { const o = wkOn(id); if (o) for (const r of o.rm || [7, 3, 1, 0]) add(addD(o.due, -r), '07:00', 'work-' + id, wW(id).t, r ? `마감까지 ${r}일 남았어요.` : '오늘이 마감이에요.', 'hw');
     const k = o ? wkStep(o) : -1; if (k >= 0 && (o.rm || [1]).length && isD(o.st[k][1])) for (const r of [1, 4, 8, 15]) { const d = addD(o.st[k][1], r); if (d < o.due && !(o.rm || [7, 3, 1, 0]).some(m => addD(o.due, -m) === d)) add(d, '18:00', 'step-' + id, `${wW(id).t}, 할 일이 밀렸어요`, r === 1 ? `어제까지 하기로 한 일이에요. ‘${o.st[k][0]}’, 오늘 25분만 해 봐요.` : `아직 남은 일: ‘${o.st[k][0]}’. 앱에서 남은 날에 맞춰 다시 나눌 수 있어요.`, 'today'); } }
   return L.sort((x, y) => x.a - y.a).filter(x => x.a < n / 6e4 + 60 * 24 * 39).slice(0, 380);
@@ -5180,7 +5224,7 @@ const DEVACT = {
       bakPut(S, '예시 진도 지우기 전');
       const o = S; S = fresh(); S.rev = Math.max(Date.now(), (o.rev || 0) + 1); S.rz = Date.now();
       if (o.ng) S.ng = o.ng; if (o.cfg) S.cfg = cp(o.cfg); S.level = o.level || 3;
-      if (o.rd) S.rd = cp(o.rd); if (o.vr) S.vr = cp(o.vr); if (o.st) S.st = cp(o.st); if (o.aw !== undefined) S.aw = o.aw;
+      if (o.rd) S.rd = cp(o.rd); if (o.vr) S.vr = cp(o.vr); if (o.dn) S.dn = cp(o.dn); if (o.st) S.st = cp(o.st); if (o.aw !== undefined) S.aw = o.aw;
       for (const id in o.units || {}) if (BY[id] && !BY[id].sem) { S.units[id] = cp(o.units[id]); if (o.stat?.[id]) S.stat[id] = cp(o.stat[id]); }
       for (const k in o.seen || {}) { const uid = k.split(':')[0]; if (BY[uid] && !BY[uid].sem) S.seen[k] = o.seen[k]; }
       for (const k in o.cards || {}) { const uid = k.split(':')[1]; if (BY[uid] && !BY[uid].sem) S.cards[k] = cp(o.cards[k]); }
@@ -5235,7 +5279,7 @@ if (!document.getElementById('anki-css')) {
 .ank-rates .ank-b1:hover:not(:disabled){background:light-dark(#fde68a,#543f14);border-color:light-dark(#d97706,#fbbf24)}
 .ank-rates .ank-b2:hover:not(:disabled){background:light-dark(#bbf7d0,#1c4a30);border-color:light-dark(#16a34a,#4ade80)}
 .ank-rates .ank-b3:hover:not(:disabled){background:light-dark(#bfdbfe,#1e3c66);border-color:light-dark(#2563eb,#60a5fa)}
-.ank-kbd{display:none}@media(min-width:760px){.ank-kbd{display:block}}
+.ank-kbd{display:none}@media(min-width:760px) and (hover:hover) and (pointer:fine){.ank-kbd{display:block}}
 @media(max-width:520px){.ank-row{grid-template-columns:minmax(0,1fr) auto}.ank-row .ank-go{grid-column:1/-1;width:100%}.ank-rates{grid-template-columns:repeat(2,minmax(0,1fr))}}
 `;
   document.head.appendChild(st);
@@ -6003,8 +6047,8 @@ const BKD = { hub: 'units', setup: 'goal', sum: 'review', report: 'goal' }, bkv 
    오늘 화면이 아니거나 문제를 푸는 중이면 방문 기록에 칸을 하나 더 두고(ien: 1), 뒤로 가기로 그 칸이 빠지면 앱 안에서 한 단계만 돌아간다. 오늘 화면에서는 그대로 나간다 */
 let trail42 = [], gate42 = 0;
 const need42 = () => !!S.cfg && !gate42 && (!!ses || view !== 'today');
-// IEN_SAFE52_V1: 용어 화면의 주소는 #terms. 안에서 쓰는 이름은 words 그대로이고, 예전 주소 #words도 열린다
-const adr52 = v => v === 'words' ? 'terms' : v, scr52 = h => h === 'terms' ? 'words' : h === 'ratio' ? 'goal' : h;
+// IEN_SAFE52_V1: 용어 화면의 주소는 #terms. 안에서 쓰는 이름은 words 그대로이고, 예전 주소 #words도 열린다. 자료실은 #library이고 안에서는 graphs, 예전 주소 #graphs도 열린다
+const adr52 = v => v === 'words' ? 'terms' : v === 'graphs' ? 'library' : v, scr52 = h => h === 'terms' ? 'words' : h === 'library' ? 'graphs' : h === 'ratio' ? 'goal' : h;
 const tag42 = (n, h) => { try { history.replaceState({ ien: n }, '', '#' + adr52(h || view)); } catch (e) {} };
 function arm42() { try { if (!need42() || history.state?.ien === 1) return; if (history.state?.ien !== 0) tag42(0); history.pushState({ ien: 1 }, '', '#' + adr52(view)); } catch (e) {} }
 function step42() {
@@ -6172,7 +6216,7 @@ const ACT = {
   wrask(v) { wrA = +v; wrO = 1; render(); document.getElementById(wrA ? 'wra' : 'wrb')?.focus({ preventScroll: true }); },
   wrun() { for (const k in wrU) if (!S.wrong[k]) S.wrong[k] = wrU[k]; wrU = null; wrO = 1; save(); render(); document.getElementById('wrb')?.focus({ preventScroll: true }); },
   ask(v) { ask = v === '0' ? 0 : v; document.getElementById('rb').outerHTML = resetBox(view === 'setup'); const e = document.getElementById(ask ? 'ask' : 'rb'); e.focus({ preventScroll: !ask }); if (ask) e.scrollIntoView({ block: 'center' }); }, // 고치던 성적이 안 날아가게 이 칸만 다시 그린다
-  reset(v) { bakPut(S, '초기화하기 전'); const o = S; S = fresh(); S.rev = o.rev; S.rz = Date.now(); if (o.ng) S.ng = o.ng; SEEN = null; wrClear(); if (v === 'log') { S.cfg = o.cfg; S.level = o.level; if (o.rd) S.rd = o.rd; if (o.vr) S.vr = { ...o.vr, x: '' }; if (o.st && o.st.on) S.st = { ...o.st, on: day(), e: day(), h: {}, k: {}, kb: {}, q: {}, w: {}, by: [], sent: '' }; } else { pick3 = null; if (ntOn()) ntStop(); } window.ENG_MOD?.resetStudy?.(v === 'all'); try { localStorage.removeItem(devOn ? 'oreumak-pl-dev' : 'oreumak-pl'); } catch (e) {} useSubs(); save(); if (v === 'all') { gsel = 'hpow'; gi = {}; tsub = 'all'; wd = { q: '', s: 'all', u: '', o: 'unit', h: '' }; } ask = 0; go(v === 'all' ? 'setup' : 'today'); window.toast?.(v === 'all' ? '모두 지웠어요.' : 'IFY와 영어 공부 기록을 지웠어요.'); },
+  reset(v) { bakPut(S, '초기화하기 전'); const o = S; S = fresh(); S.rev = o.rev; S.rz = Date.now(); if (o.ng) S.ng = o.ng; SEEN = null; wrClear(); if (v === 'log') { S.cfg = o.cfg; S.level = o.level; if (o.rd) S.rd = o.rd; if (o.vr) S.vr = { ...o.vr, x: '' }; if (o.dn) S.dn = o.dn; if (o.st && o.st.on) S.st = { ...o.st, on: day(), e: day(), h: {}, k: {}, kb: {}, q: {}, w: {}, by: [], sent: '' }; } else { pick3 = null; if (ntOn()) ntStop(); } window.ENG_MOD?.resetStudy?.(v === 'all'); try { localStorage.removeItem(devOn ? 'oreumak-pl-dev' : 'oreumak-pl'); } catch (e) {} useSubs(); save(); if (v === 'all') { gsel = 'hpow'; gi = {}; tsub = 'all'; wd = { q: '', s: 'all', u: '', o: 'unit', h: '' }; } ask = 0; go(v === 'all' ? 'setup' : 'today'); window.toast?.(v === 'all' ? '모두 지웠어요.' : 'IFY와 영어 공부 기록을 지웠어요.'); },
   deg(v) { S.cfg.deg = v; replan(); save(); const y = scrollY; render(); scrollTo(0, y); if (!matchMedia?.('(pointer:coarse)').matches) document.getElementById('dg')?.focus({ preventScroll: true }); }
 };
 ordGuard(ACT);
@@ -6230,6 +6274,7 @@ app.addEventListener('click', e => {
 /* === BOK_EASTER_EGG_FOOTER === */
 document.addEventListener('click', e => { const b = e.target.closest?.('footer [data-a=bok]'); if (b) ACT.bok('', b); });
 app.addEventListener('change', e => {
+  if (e.target.id === 'dnt') { if (/^\d\d:\d\d$/.test(e.target.value)) { e.target.blur?.(); dnSet({ t: e.target.value }); } return; }
   if (e.target.id === 'vrt') { if (/^\d\d:\d\d$/.test(e.target.value)) { e.target.blur?.(); vrSet({ t: e.target.value }); if (!matchMedia?.('(pointer:coarse)').matches) document.getElementById('vrt')?.focus({ preventScroll: true }); } return; }
   if (e.target.id === 'rdt') { if (/^\d\d:\d\d$/.test(e.target.value)) { e.target.blur?.(); S.rd = { ...S.rd, t: e.target.value }; save(); const y = scrollY; render(); scrollTo(0, y); if (!matchMedia?.('(pointer:coarse)').matches) document.getElementById('rdt')?.focus({ preventScroll: true }); } return; }
   if (e.target.dataset.kn) { if (!knS) return; e.target.checked ? knS.add(e.target.dataset.kn) : knS.delete(e.target.dataset.kn); document.getElementById('knq').innerHTML = knBar(); return; }
@@ -6250,7 +6295,7 @@ app.addEventListener('change', e => {
     else { document.getElementById('eng-irow').hidden = e.target.value !== 'on'; if (S.cfg && document.getElementById('sok')) document.getElementById('sok').textContent = '저장했어요.'; }
     return;
   }
-  if (e.target.id === 'eng-dday' && window.ENG_MOD?.act) { window.ENG_MOD.act('dday:' + e.target.value, render); return; }
+  if (/^eng-dday-(eap|ielts)$/.test(e.target.id) && window.ENG_MOD?.act) { window.ENG_MOD.act('dday:' + e.target.id.slice(9) + ':' + e.target.value, render); return; }
   const ec = /^eng-calc-([lrws])$/.exec(e.target.id);
   if (ec && window.ENG_MOD?.act) { window.ENG_MOD.act('calcset:' + ec[1] + ':' + e.target.value, render); return; }
   const cr = /^cur-(\w+)$/.exec(e.target.id); if (cr) tarFit(cr[1]);
@@ -6301,7 +6346,7 @@ document.addEventListener('keydown', e => {
 });
 const nt44 = v => { // IEN_SAFE44_V1: 알림에 적힌 화면을 연다. 영어 단어는 단어 화면까지 바로 간다. 시험을 보는 중이면 그대로 둔다
   const h = scr52(String(v || '').replace(/^#?nt-/, '')); if (!S.cfg || S.lk || !TABS[h] || exHold19()) return;
-  if (h !== 'eng') { if (h !== view) lvAsk(() => go(h), () => {}); return; }
+  if (h !== 'eng') { if (h !== view) lvAsk(() => { if (h === 'write') wr.id = ''; go(h); }, () => {}); return; }
   const f = () => { if (view !== 'eng') go('eng'); window.ENG_MOD?.act?.('w43', render); }; if (view === 'eng') f(); else lvAsk(f, () => {});
 };
 addEventListener('hashchange', () => { if (history.state && history.state.ien != null) return; const h = scr52(location.hash.slice(1)); if ((TABS[h] || h === 'report') && S.cfg && h !== view) { tag42(0, h); lvAsk(() => go(h), () => { tag42(0); arm42(); }); } });
@@ -6327,6 +6372,19 @@ let rfB = 0, rfT = 0, rfG = null;
 const rfSay = (t, ms) => { const e = rfE(); clearTimeout(rfT); e.className = ms ? 'on msg' : 'on go'; e.style.transform = ''; e.querySelector('i').style.transform = ''; e.querySelector('span').textContent = t; if (ms) rfT = setTimeout(() => { e.className = ''; }, ms); };
 const rfNo = () => !!ses || app.inert || !!lkm || hvOn() || mxOn() || view === 'write' && wr.t1 > Date.now() || !!lvMsg() || !!document.querySelector('#lvp,#lkp,#ptp,#fop,#rpp,#p5p');
 const rfDirty = () => [...app.querySelectorAll('input,textarea,select')].some(e => !e.dataset.w && !e.dataset.ms && !/^(rq|wq|fcq|gs)$/.test(e.id) && e.type !== 'hidden' && e.offsetParent && (e.tagName === 'SELECT' ? [...e.options].some(o => o.defaultSelected) && !e.selectedOptions[0]?.defaultSelected : /^(checkbox|radio)$/.test(e.type) ? e.checked !== e.defaultChecked : e.value !== e.defaultValue));
+/* IEN_SAFE53_V1: 앱을 켜 둔 채로 새 버전이 나오면 스스로 바꾼다. 홈 화면에 넣은 앱은 며칠씩 옛 버전으로 떠 있을 수 있다.
+   앱으로 돌아올 때(5분에 한 번까지)와 30분마다 공개 주소의 파일 번호를 본다. 하던 것이 없으면 바로 바꾸고, 있으면 단추만 보여 준다. 같은 버전으로 두 번은 스스로 다시 열지 않는다 */
+const upK = h => (h.match(/(?:data|app)\.js\?v=\w+/g) || []).join(), upMe = upK([...document.scripts].map(s => s.src).join(' ')); let upT = 0, upN = '';
+const upFree = () => !rfB && !rfNo() && !rfDirty() && (view !== 'eng' || !!window.ENG_MOD?.idle53?.()) && !(view === 'write' && wr.id) && !/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName || '');
+const upGo = () => { wrLocal(); lkKeep(); mirror(1); try { sessionStorage.setItem('oreumak-up', upN); sessionStorage.setItem('oreumak-re', JSON.stringify({ t: Date.now(), view: /^lk/.test(view) ? '' : view, wv, wr, gsel, gi, wd })); } catch (e) {} location.reload(); };
+const upBar = () => { let b = document.getElementById('upb'); const on = upN && !rfNo(); if (!on) return b?.remove(); if (b) return; b = document.createElement('button'); b.id = 'upb'; b.type = 'button'; b.className = 'b p'; b.textContent = '새 버전이 나왔어요 · 눌러서 받기'; b.onclick = () => rfNo() ? upBar() : rfDirty() ? toast('쓰던 내용을 저장한 뒤에 다시 눌러 주세요.') : upGo(); document.body.append(b); };
+async function upChk(auto) {
+  if (!WEB || !upMe || document.hidden || navigator.onLine === false || Date.now() - upT < (auto ? 3e5 : 18e5)) return; upT = Date.now();
+  let k = ''; try { const r = await fetch(location.href.split('#')[0].split('?')[0], { cache: 'no-store', signal: AbortSignal.timeout(8000) }); k = r.ok ? upK(await r.text()) : ''; } catch (e) { return; }
+  if (!k || k === upMe || k.split(',').length !== upMe.split(',').length) return; upN = k; let tried = ''; try { tried = sessionStorage.getItem('oreumak-up') || ''; } catch (e) {}
+  if (auto && tried !== k && upFree()) return upGo(); upBar();
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(upChk, 300, 1); }); setTimeout(upChk, 4000, 1); setInterval(() => { upChk(0); if (upN) upBar(); }, 60000);
 async function refr() {
   if (rfB || rfNo()) return; rfB = 1; rfSay('새로고침하는 중'); const w = (p, ms) => Promise.race([p, new Promise(r => setTimeout(r, ms))]), t0 = Date.now();
   try {
