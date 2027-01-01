@@ -23507,7 +23507,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
             'Cities are getting super crowded and running out of water fast.'
           ],
           a: 0,
-          why: '2번은 단어 2개만 바꾼 패치라이팅(표절 위험), 3번은 의미 왜곡(always), 4번은 구어체 + 출처 누락이에요.'
+          why: 'put, city로 단어 2개만 바꾼 문장은 패치라이팅(표절 위험), always가 있는 문장은 의미 왜곡, super crowded가 있는 문장은 구어체 + 출처 누락이에요.'
         },
         {
           q: '원문: "Although electric vehicles emit no tailpipe pollutants, battery manufacturing remains energy-intensive." (Okafor, 2024)',
@@ -23519,7 +23519,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
             'Battery factories waste too much power, so electric cars are useless (Okafor, 2024).'
           ],
           a: 0,
-          why: '종속절과 주절의 순서를 뒤집고(Although → despite) 어휘까지 자연스럽게 바꾼 1번이 모범 패러프레이징이에요.'
+          why: '종속절과 주절의 순서를 뒤집고(Although → despite) 어휘까지 자연스럽게 바꾼 Okafor (2024) notes 문장이 모범 패러프레이징이에요.'
         },
         {
           q: '원문: "Sleep deprivation impairs both working memory and emotional regulation in adolescents." (Park, 2022)',
@@ -23531,7 +23531,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
             'Lack of sleep destroys adolescent brains permanently (Park, 2022).'
           ],
           a: 0,
-          why: '2번은 출처 누락 + 원문 그대로 복사, 3·4번은 원문에 없는 과장(10 hours, permanently)을 추가했어요.'
+          why: '출처가 없는 문장은 원문을 거의 그대로 복사했고, ten hours와 permanently가 있는 문장은 원문에 없는 내용을 넣었어요.'
         },
         {
           q: '원문: "Remote work can reduce commuting stress, yet it may weaken informal collaboration among colleagues." (Davies, 2023)',
@@ -24169,7 +24169,8 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     }
     const low = clean.toLowerCase();
     const usedLinkers = LINKERS.filter(w => new RegExp('\\b' + w.replace(/\s+/g, '\\s+') + '\\b', 'i').test(low));
-    const hasCite = /\([A-Z][a-zA-Z-]+(?:\s+et\s+al\.)?(?:\s+and\s+[A-Z][a-zA-Z-]+)?,\s*\d{4}(?:,\s*pp?\.\s*\d+(?:[-–]\d+)?)?\)|[A-Z][a-zA-Z-]+\s*\(\d{4}\)/.test(clean);
+    const nm = "[A-Z][\\p{L}'’-]+(?:\\s+[A-Z][\\p{L}'’-]+)*(?:\\s+(?:and|&)\\s+[A-Z][\\p{L}'’-]+)?(?:\\s+et\\s+al\\.?)?", yp = '\\d{4}[a-z]?(?:,\\s*pp?\\.?\\s*\\d+(?:\\s*[-–]\\s*\\d+)?)?';
+    const hasCite = new RegExp(`\\((?:see\\s+)?${nm},\\s*${yp}(?:,\\s*cited in ${nm},\\s*${yp})?(?:;\\s*${nm},\\s*${yp})*\\)|${nm}\\s*\\(${yp}\\)`,'u').test(clean);
     const hasFirstPerson = promptObj.track === 'EAP' && /\b(I|me|my|we|our|you|your)\b/.test(clean);
     // 4-Criteria IELTS Writing Rubric Estimation (TA, CC, LR, GRA)
     const uniqWords = new Set(words.map(w => w.toLowerCase().replace(/[^a-z]/g, '')).filter(w => w.length >= 4));
@@ -24584,11 +24585,13 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   const dict48 = n => seeded48(5000+n,() => genListenItemRaw18(['postcode','code','date','price','surname'][n%5]));
   const lecture48 = n => seeded48(n,() => genDynamicLectureRaw18(n%(6+LECT42.length),DYN_READ_THEMES[(n*7+Math.floor(n/12))%DYN_READ_THEMES.length]));
   const name48 = (kind, n) => typeof n === 'number' ? kind+(kind === 'w' || kind === 's' ? '46-' : '48-')+String(n).padStart(4,'0') : 'x48-'+n;
+  // IEN_SAFE49_V1: sound files that were recorded again, so that the old ones are not taken from the browser cache
+  const S49 = new Set('s46-0022 s46-0131 s46-0742 s46-0979 s46-1418 s46-1543 s46-1637 s46-1816 s46-1863 s46-2080 w46-0485 w46-0515 w46-0762 w46-0840 w46-0908 x48-164vbza x48-17c14qz x48-19rgnz5 x48-1bwbdru x48-1du9yo x48-1jo214c x48-1oe6zaa x48-1yerhy1 x48-9zurjb x48-bkh5l2'.split(' '));
   function file46(kind, n) {
     const id = name48(kind,n), F = SND46.files;
     if (F.has(id)) { const x = F.get(id); F.delete(id); F.set(id,x); return x; }
     if ((SND46.bad.get(id) || 0) > Date.now()) return Promise.reject(new Error('later'));
-    const p = fetch('say/'+id+'.mp3?48',{cache:'force-cache'}).then(r => { if (!r.ok) throw Error(String(r.status)); return r.arrayBuffer(); }).then(b => {
+    const p = fetch('say/'+id+'.mp3?'+(S49.has(id) ? 49 : 48),{cache:'force-cache'}).then(r => { if (!r.ok) throw Error(String(r.status)); return r.arrayBuffer(); }).then(b => {
       if (kind === 'x') return new Uint8Array(b);
       const n = new DataView(b).getUint32(0), L = JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))), m = new Map(); let at = 4+n;
       for (const [t,k] of L) { if (at+k > b.byteLength) throw Error('short'); const c = new Uint8Array(b,at,k); m.set(same46(t),c); if (!m.has(key46(t))) m.set(key46(t),c); at += k; }
@@ -24696,7 +24699,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     { w: 'stagnate', ko: '정체되다', syn: 'remain flat / plateau', cat: '증가·정도', ex: 'Wage growth stagnated despite record corporate profits.' },
     { w: 'foster', ko: '촉진하다, 기르다', syn: 'promote / cultivate', cat: '원인·대응', ex: 'Seminar discussions foster critical thinking among students.' },
     { w: 'alleviate', ko: '경감하다, 덜어주다', syn: 'ease / relieve', cat: '원인·대응', ex: 'Targeted grants can alleviate financial pressure on low-income students.' },
-    { w: 'ambiguous', ko: '모호한, 애매한', syn: 'unclear / vague', cat: '연구·근거', ex: 'The survey wording was overly ambiguous to yield reliable results.' },
+    { w: 'ambiguous', ko: '모호한, 애매한', syn: 'unclear / vague', cat: '연구·근거', ex: 'The survey wording was too ambiguous to yield reliable results.' },
     { w: 'arbitrary', ko: '임의적인, 자의적인', syn: 'random / capricious', cat: '주장·평가', ex: 'Setting an arbitrary word limit may discourage deeper analysis.' },
     { w: 'catalyst', ko: '촉매제, 기폭제', syn: 'driver / trigger', cat: '원인·대응', ex: 'Digital platforms acted as a catalyst for cross-border trade.' },
     { w: 'coherent', ko: '일관성 있는, 논리적인', syn: 'logical / cohesive', cat: '주장·평가', ex: 'A coherent essay links every paragraph back to the central thesis.' },
@@ -24801,7 +24804,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         if (k > maxRun) { maxRun = k; runPhrase = sAll.slice(i, i + k).join(' '); }
       }
     }
-    const hasCite = new RegExp(srcObj.author + '.*' + srcObj.year + '|' + srcObj.year + '.*' + srcObj.author, 'i').test(userText || '');
+    const hasCite = new RegExp(srcObj.author + '[^]*' + srcObj.year + '|' + srcObj.year + '[^]*' + srcObj.author, 'i').test(userText || '');
     const tooShort = uAll.length < Math.max(6, Math.floor(sAll.length * 0.5));
     const risk = (overlapPct >= 55 || maxRun >= 5) ? 'high' : (overlapPct >= 30 || maxRun >= 3) ? 'mid' : 'safe';
     return { wc: uAll.length, overlapPct, copied, maxRun, runPhrase, hasCite, tooShort, risk };
@@ -24938,25 +24941,35 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     }
   ];
 
+  // Family names in "Kim, H., Lee, S. and Park, J.". A name without a comma, such as an organisation, stays whole.
+  function authors49(raw) {
+    const t = raw.replace(/,?\s*et\s+al\.?$/i,''), more = t !== raw; if (!t.includes(',') && !t.includes(';')) return more ? [t,'',''] : [t];
+    const init = x => /^(?:[A-Z]\.?[-\s]?){1,4}$/.test(x), out = [];
+    for (const part of t.split(/\s*;\s*|,?\s+(?:and|&)\s+/).filter(Boolean)) {
+      const P = part.split(',').map(x => x.trim()).filter(Boolean);
+      if (P.length === 2 && !init(P[1])) { out.push(P[0]); continue; } // family name, full first name
+      for (const x of P) if (!init(x)) out.push(x);
+    }
+    if (!out.length) out.push(t); return more ? [out[0],'',''] : out;
+  }
   function buildHarvard(f) {
-    const type = f.type || 'book';
-    const rawA = (f.author || 'Smith, J.').trim();
-    const yr = (f.year || '2024').trim();
-    const ttl = (f.title || 'Academic Writing for University Students').trim();
-    const sur = rawA.split(/[,\s]/)[0] || 'Smith';
+    const type = f.type || 'book'; // IEN_SAFE49_V1
+    const val = (v, name) => String(v ?? '').trim() || '['+name+']', bare = t => t.replace(/[.\s]+$/,'');
+    const rawA = val(f.author,'Author'), yr = val(f.year,'Year'), ttl = bare(val(f.title,'Title')), A = authors49(rawA);
+    const sur = A.length > 2 ? A[0]+' et al.' : A.join(' and ');
     const inText = `(${sur}, ${yr})`;
     const authProm = `${sur} (${yr})`;
     let refHtml = '', refPlain = '';
     if (type === 'book') {
-      const place = (f.place || 'London').trim(), pub = (f.pub || 'Routledge').trim();
+      const place = val(f.place,'Place'), pub = bare(val(f.pub,'Publisher'));
       refHtml = `${esc(rawA)} (${esc(yr)}) <i>${esc(ttl)}</i>. ${esc(place)}: ${esc(pub)}.`;
       refPlain = `${rawA} (${yr}) ${ttl}. ${place}: ${pub}.`;
     } else if (type === 'journal') {
-      const jn = (f.journal || 'Journal of Higher Education').trim(), vol = (f.vol || '45(2)').trim(), pp = (f.pages || '112–128').trim();
-      refHtml = `${esc(rawA)} (${esc(yr)}) ‘${esc(ttl)}’, <i>${esc(jn)}</i>, ${esc(vol)}, pp. ${esc(pp)}.`;
-      refPlain = `${rawA} (${yr}) '${ttl}', ${jn}, ${vol}, pp. ${pp}.`;
+      const jn = val(f.journal,'Journal'), vol = val(f.vol,'Volume(Issue)'), pp = bare(val(f.pages,'Pages')).replace(/^pp?\.?\s*/i,''), pn = /\d\s*[-–,]\s*\d|^\[/.test(pp) ? 'pp.' : 'p.';
+      refHtml = `${esc(rawA)} (${esc(yr)}) ‘${esc(ttl)}’, <i>${esc(jn)}</i>, ${esc(vol)}, ${pn} ${esc(pp)}.`;
+      refPlain = `${rawA} (${yr}) '${ttl}', ${jn}, ${vol}, ${pn} ${pp}.`;
     } else {
-      const url = (f.url || 'https://www.ncuk.ac.uk/').trim(), acc = (f.acc || todayAccess()).trim();
+      const url = val(f.url,'URL'), acc = val(f.acc,'Date');
       refHtml = `${esc(rawA)} (${esc(yr)}) <i>${esc(ttl)}</i>. Available at: ${esc(url)} [Accessed ${esc(acc)}].`;
       refPlain = `${rawA} (${yr}) ${ttl}. Available at: ${url} [Accessed ${acc}].`;
     }
@@ -25027,22 +25040,22 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         drillId: o.drillId || 'tone',
         readId: o.readId || 'vf',
         writeId: o.writeId || 'ielts_t1',
-        solved: o.solved || 0,
-        right: o.right || 0,
+        solved: Math.max(0, +o.solved || 0),
+        right: Math.max(0, +o.right || 0),
         place31: cleanPlace31(o.place31), path19: cleanPath19(o.path19), voc20: cleanVoc20(o.voc20),
-        drafts: o.drafts || {}, draftTimes: o.draftTimes || {},
+        drafts: Object.fromEntries(Object.entries(o.drafts || {}).filter(x => typeof x[1] === 'string')), draftTimes: o.draftTimes || {},
         doneDrills: o.doneDrills || {},
         awlOk: o.awlOk || {},
         goal: o.goal || { eapCur: 'C', eapTar: 'B', ieltsCur: '5.5', ieltsTar: '6.5' },
         wrong: Array.isArray(o.wrong) ? o.wrong.map(repairWrong) : [],
-        mockBest: o.mockBest ?? null,
+        mockBest: o.mockBest == null || !Number.isFinite(+o.mockBest) ? null : +o.mockBest,
         daily: dl,
         awlGoal: Math.max(5, Math.min(AWL_WORDS.length, +o.awlGoal || 15)),
         awlToday: o.awlToday && o.awlToday.d === td ? o.awlToday : { d: td, n: 0 },
         revLock: !!o.revLock,
-        mockHist: Array.isArray(o.mockHist) ? o.mockHist.slice(0, 15) : [],
+        mockHist: Array.isArray(o.mockHist) ? o.mockHist.filter(x => x && typeof x.type === 'string' && typeof x.score === 'string').slice(0, 15) : [],
         examDate: typeof o.examDate === 'string' ? o.examDate : '',
-        myWords: Array.isArray(o.myWords) ? o.myWords.slice(0, 100) : [],
+        myWords: Array.isArray(o.myWords) ? o.myWords.filter(x => x && typeof x.w === 'string' && x.w).slice(0, 100) : [],
         kanGoal: Math.max(1, Math.min(16, +o.kanGoal || 2)),
         kanToday: o.kanToday && o.kanToday.d === td ? o.kanToday : { d: td, n: 0 },
         kanSec: Number.isFinite(+o.kanSec) && +o.kanSec > 0 && +o.kanSec <= 1500 ? Math.round(+o.kanSec) : 1500,
@@ -25439,6 +25452,10 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
   let mockSes = null; // { qs, i, ans, leftSec, tid, end }
   let wrongSes = null; // { i, pick, rightCount, total, end }
 
+  // IEN_SAFE49_V1: random passages are gone after a reload, so their text is kept with the mistake. The fixed ones are found by id.
+  const text49 = p => p.paras.map(a => '['+a.lbl+'] '+a.sents.map(s => s.t).join(' ')).join('\n');
+  const keep49 = p => READING_PASSAGES.includes(p) ? {} : { psg:text49(p) };
+  const psg49 = item => { if (typeof item.psg === 'string') return item.psg; const m = /^rd:([a-z]+):/.exec(item.key || ''), p = m && READING_PASSAGES.find(x => x.id === m[1]); return p ? text49(p) : ''; };
   function addWrong(item) {
     if (!item || !item.key) return;
     ST.wrong = (ST.wrong || []).filter(x => x?.key !== item.key);
@@ -25607,9 +25624,10 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     const eapMap = { 'U': 3.0, 'E': 4.0, 'D': 5.0, 'C': 5.5, 'B': 6.5, 'A': 7.5, 'A*': 8.5 };
     const inputB = band != null && !isNaN(band) ? band : (ec && ec !== '?' && eapMap[ec] ? eapMap[ec] : null);
     // Extract recent real test scores from mockHist (Band or %)
-    const testBands = hist.slice(0, 5).map(h => {
+    const testBands = hist.filter(h => h.detail !== '답 없음' && (/^독립/.test(h.type || '') || !/^(?:Band 0\.0|0%)/.test(h.score || ''))).slice(0, 5).map(h => {
       const mb = /Band\s*([\d.]+)/i.exec(h.score || '');
       if (mb) return parseFloat(mb[1]);
+      const lv = /^독립 .*맞춤/.test(h.type || '') && /\(([ABC][12])\)/.exec(h.score || ''); if (lv) return { A1:3, A2:4, B1:5, B2:6, C1:7, C2:8 }[lv[1]];
       const mp = /(\d+)%/.exec(h.score || '');
       if (mp) { const p = parseInt(mp[1], 10); return p >= 90 ? 8.0 : p >= 78 ? 7.0 : p >= 65 ? 6.0 : p >= 50 ? 5.0 : p >= 35 ? 4.0 : 3.0; }
       return null;
@@ -25766,7 +25784,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
           `However, ${au2} (${yr2}) argues that the link between funding and success is weaker than it appears.`,
           'Sites with experienced managers improved even when their budgets stayed the same, which suggests that leadership was a hidden cause.',
           `${au3} (${yr2}) therefore advises planners to train managers first and to expand budgets later.`,
-          `If this order is reversed, money may be wasted on equipment that nobody knows how to maintain, and ${th.barrier} would remain unsolved.`],
+          `If this order is reversed, money may be wasted on equipment that nobody knows how to maintain, and the problem of ${th.barrier} will remain unsolved.`],
         tf: [[`Public funding was three times higher in ${yr} than in ${y0}.`,0,2,'tripled between … and …와 같은 뜻이에요.'],['Local residents were opposed to any action by their councils.',1,3,'주민들은 오히려 행동을 요구했어요.'],
           [`${cap42(S)} ${G.bad} across the sites that were studied.`,1,4,`본문은 ${G.did}라고 해요.`],['Lower running costs made it possible to employ permanent staff.',0,5,'allowed organisations to hire permanent staff와 같아요.'],
           ['Every site with an experienced manager received a larger budget.',1,7,'예산이 그대로여도 나아졌다고 해요.'],[`Residents in ${otherReg} pay higher local taxes than those in ${reg}.`,2,1,'세금 이야기는 지문에 없어요.']],
@@ -25870,7 +25888,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     v => { // report of an experiment
       const {S,th,reg,otherReg,au,au2,au3,yr,yr2,n,m,G} = v;
       return { title: `Testing an Idea: ${th.topic}`,
-        s: [`Do ${S} work as well in everyday use as they do in small demonstrations?`,
+        s: [`${/s$/.test(S) ? 'Do' : 'Does'} ${S} work as well in everyday use as ${/s$/.test(S) ? 'they do' : 'it does'} in small demonstrations?`,
           `To find out, ${au} (${yr}) followed ${n} sites in ${reg} for ${m} months.`,
           'Half of the sites introduced the change at once, while the other half continued as before and served as a control group.',
           `By the end of the study, the first group had ${G.did}, whereas the control group showed no significant change.`,
@@ -25982,7 +26000,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         fill('Researchers controlled for baseline funding and pre-existing ______.',['infrastructure'],['opinions','debts','laws'],'7','pre-existing infrastructure예요.'),
         fill('Under-resourced regions need targeted ______.',['subsidies'],['taxes','penalties','elections'],'9','targeted subsidies예요.')],
       short:[short(`How many institutional sites did ${au} evaluate?`,[String(nCases)],[String(nCases+7),String(nCases-5),String(nCases+20)],'2',`${nCases} institutional sites예요.`),
-        short('Which country or place does the study focus on?',[reg.replace(/^the /,'')],DYN_REGIONS.filter(x => x !== reg).slice(0,3).map(x => x.replace(/^the /,'')),'1',`첫 문장에 ${reg}가 나와요.`),
+        short('Which country or place does the study focus on?',[reg.replace(/^the /,'')],DYN_REGIONS.filter(x => x !== reg).slice(0,3).map(x => x.replace(/^the /,'')),'1',`첫 문장에 “${reg}”라고 나와요.`),
         short(`In which year was the evaluation by ${au} published?`,[String(yr)],[String(yr-4),String(yr-7),String(yr-10)],'2',`이름 뒤 괄호에 ${yr}이 있어요.`),
         short('What type of feedback is described as the principal mechanism?',['predictive','predictive feedback'],['negative','written','verbal'],'4','predictive feedback이에요.')]
     };
@@ -26041,7 +26059,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     return {
       id: uid,
       cefr: isAdv ? 'C1–C2' : isBasic ? 'B1–B2' : 'B2–C1',
-      title: `${th.topic} (${yr} ${reg} Study)`,
+      title: `${th.topic} (${yr} Study in ${reg})`,
       level: `랜덤 지문 · ${lvlLabel}`,
       paras: [
         { lbl: 'A', sents: pA },
@@ -26051,7 +26069,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       ],
       qs: dynQs21({th,reg,otherReg,au,au2,au3,yr,nCases,uid,base:[
         { type: 'T/F/NG', q: `According to ${au} (${yr}), ${th.subj} ${falseClaim}.`, opts: ['TRUE', 'FALSE', 'NOT GIVEN'], a: 1, ev: uid + '2', why: `지문 [A]에서 ${statPhrase}라고 했으므로 정반대(FALSE)입니다.` },
-        { type: 'T/F/NG', q: `Pilot programmes in ${otherReg} achieved higher cost savings than those in ${reg}.`, opts: ['TRUE', 'FALSE', 'NOT GIVEN'], a: 2, ev: uid + '1', why: `지문은 ${reg} 사례만 다루며 ${otherReg}과의 비용 비교는 언급되지 않았으므로 NOT GIVEN입니다.` },
+        { type: 'T/F/NG', q: `Pilot programmes in ${otherReg} achieved higher cost savings than those in ${reg}.`, opts: ['TRUE', 'FALSE', 'NOT GIVEN'], a: 2, ev: uid + '1', why: `지문에는 ${reg} 사례만 나오고 ${otherReg} 쪽 비용과 비교한 내용은 없어서 NOT GIVEN입니다.` },
         { type: 'T/F/NG', q: `Evidence in Paragraph [A] indicates that ${th.subj} ${paraStat} compared with baseline controls.`, opts: ['TRUE', 'FALSE', 'NOT GIVEN'], a: 0, ev: uid + '2', why: `[A]의 "${statPhrase} relative to baseline controls"를 학술적으로 패러프레이징한 TRUE 문항입니다.` },
         { type: 'MC', q: `What is ${au2}’s (${yr2}) main criticism of earlier evaluations in Paragraph [C]?`, opts: mcOpts.map(x => x.t), a: mcOpts.findIndex(x => x.r), ev: uid + '6', why: `[C]에서 selection bias(자금이 넉넉한 기관이 시범사업에 더 많이 지원함)를 핵심 한계로 지적했습니다.` },
         { type: 'Heading Match', q: `Choose the most suitable heading for Paragraph [D].`, opts: headOpts.map(x => x.t), a: headOpts.findIndex(x => x.r), ev: uid + '8', why: `[D]는 획일적 도입 대신 단계적·맞춤형 ${th.policy}와 취약 지역 지원 필요성을 강조합니다.` }
@@ -26251,10 +26269,10 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       ['a goal you hope to reach in the next five years', 'what the goal is', 'what you have done so far', 'what might make it difficult']
     ];
     const pick = _p(subjs);
-    const ctx = _p(subjs.indexOf(pick) > 5 ? ['that you often think about', 'that you would like to tell a friend about'] : ['during your preparation for university', 'in the past two years', 'that influenced your future goals', 'that you would recommend to a friend']);
+    const at = subjs.indexOf(pick), ctx = _p(at > 5 ? [' that you often think about',' that you would like to tell a friend about'] : at === 1 || at === 4 ? [''] : at === 2 ? [' and that has helped you a lot',' and that you still use today'] : at === 0 ? [' and that you would recommend to a friend',''] : [' in the past two years',' that influenced your future goals']); // IEN_SAFE49_V1: each ending fits its topic
     return {
-      title: `Describe ${pick[0]} ${ctx}.`,
-      q: `Describe ${pick[0]} ${ctx}.`,
+      title: `Describe ${pick[0]}${ctx}.`,
+      q: `Describe ${pick[0]}${ctx}.`,
       expr: speakingStarts.p2,
       bullets: [pick[1], pick[2], pick[3], 'and explain why it is meaningful to you.'],
       topic: '무제한 랜덤 주제',
@@ -26825,13 +26843,13 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     // A1
     { w: 'schedule', cefr: 'A1', pos: 'noun', ko: '일정, 시간표', def: 'a plan that lists times for events or tasks', syn: 'timetable', ctx: 'Please check the train ___ before leaving the station.' },
     { w: 'improve', cefr: 'A1', pos: 'verb', ko: '향상시키다, 나아지다', def: 'to become or make something better', syn: 'enhance', ctx: 'Daily speaking practice will quickly ___ your confidence.' },
-    { w: 'borrow', cefr: 'A1', pos: 'verb', ko: '빌리다', def: 'to take and use something that belongs to someone else temporarily', syn: 'loan (from)', ctx: 'Students may ___ up to ten books from the university library.' },
+    { w: 'borrow', cefr: 'A1', pos: 'verb', ko: '빌리다', def: 'to take and use something that belongs to someone else temporarily', syn: 'take on loan', ctx: 'Students may ___ up to ten books from the university library.' },
     { w: 'prepare', cefr: 'A1', pos: 'verb', ko: '준비하다', def: 'to make something or yourself ready for a future event', syn: 'get ready', ctx: 'It is wise to ___ clear notes ahead of a seminar.' },
     { w: 'available', cefr: 'A1', pos: 'adj', ko: '이용 가능한', def: 'ready to be used or obtained', syn: 'accessible', ctx: 'Free Wi-Fi is ___ in every study room on campus.' },
     { w: 'crowded', cefr: 'A1', pos: 'adj', ko: '붐비는, 혼잡한', def: 'full of too many people', syn: 'packed', ctx: 'The underground train is usually very ___ during rush hour.' },
     // A2
     { w: 'affordable', cefr: 'A2', pos: 'adj', ko: '가격이 알맞은, 감당할 수 있는', def: 'reasonably priced so that ordinary people can pay for it', syn: 'inexpensive', ctx: 'Many students search for ___ accommodation near the city centre.' },
-    { w: 'compare', cefr: 'A2', pos: 'verb', ko: '비교하다', def: 'to examine two or more things to see similarities and differences', syn: 'contrast', ctx: 'The report asks us to ___ energy usage in two different decades.' },
+    { w: 'compare', cefr: 'A2', pos: 'verb', ko: '비교하다', def: 'to examine two or more things to see similarities and differences', syn: 'weigh up', ctx: 'The report asks us to ___ energy usage in two different decades.' },
     { w: 'pollution', cefr: 'A2', pos: 'noun', ko: '오염', def: 'harmful substances released into the air, water, or soil', syn: 'contamination', ctx: 'Electric buses help lower air ___ in busy urban districts.' },
     { w: 'encourage', cefr: 'A2', pos: 'verb', ko: '장려하다, 격려하다', def: 'to give support or confidence to make someone do something', syn: 'motivate', ctx: 'Tutors ___ students to ask critical questions during workshops.' },
     { w: 'convenient', cefr: 'A2', pos: 'adj', ko: '편리한', def: 'fitting in well with needs and easy to use or reach', syn: 'handy', ctx: 'Online banking is far more ___ than visiting a branch in person.' },
@@ -26862,7 +26880,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     { w: 'ephemeral', cefr: 'C2', pos: 'adj', ko: '덧없는, 일시적인', def: 'lasting for a very short time', syn: 'transient', ctx: 'Critics noted that the productivity boost from nudges can be ___.' },
     { w: 'disparity', cefr: 'C2', pos: 'noun', ko: '격차, 불균형', def: 'a great and often unfair difference between groups or regions', syn: 'inequality', ctx: 'Broadband gaps continue to widen the digital ___ in ageing rural areas.' },
     { w: 'unequivocal', cefr: 'C2', pos: 'adj', ko: '명백한, 의심의 여지가 없는', def: 'leaving no doubt; clear and unambiguous', syn: 'unambiguous', ctx: 'The meta-analysis provided ___ proof of the vaccine\'s long-term efficacy.' },
-    { w: 'ameliorate', cefr: 'C2', pos: 'verb', ko: '개선하다, 호전시키다', def: 'to make something bad or unsatisfactory better', syn: 'rectify', ctx: 'Targeted micro-grants can ___ upfront barriers for smallholder farmers.' },
+    { w: 'ameliorate', cefr: 'C2', pos: 'verb', ko: '개선하다, 호전시키다', def: 'to make something bad or unsatisfactory better', syn: 'make better', ctx: 'Targeted micro-grants can ___ upfront barriers for smallholder farmers.' },
     { w: 'recalcitrant', cefr: 'C2', pos: 'adj', ko: '고집 센, 다루기 힘든', def: 'having an obstinately uncooperative attitude towards authority or change', syn: 'intractable', ctx: 'Regulators struggled to bring ___ polluters into compliance with emission caps.' }
   ];
 
@@ -26957,13 +26975,13 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
     }
     const field = mode === 2 ? 'syn' : 'w';
     const distractors = differentChoices(target[field], vocabBank
-      .filter(x => choiceKey(x.w) !== choiceKey(target.w) && x.syn !== target.syn)
+      .filter(x => choiceKey(x.w) !== choiceKey(target.w) && !near49(x,target))
       .map(x => x[field]));
     if (mode === 0) {
       const opts = shuffle([{ t: target.w, r: true }, ...distractors.map(t => ({ t, r: false }))]);
       return {
         cefr: target.cefr, cat: `문맥 빈칸 추론 (${target.cefr})`,
-        q: `Choose the most appropriate word to complete the sentence:\n"${target.ctx}"`,
+        q: `Choose the most appropriate word to complete the sentence:\n"${target.ctx}"\nMeaning: ${/^academic term/.test(target.def) ? target.syn : target.def}`,
         ko: `문맥상 빈칸에 가장 자연스럽게 들어갈 단어는?`,
         opts: opts.map(o => o.t), a: opts.findIndex(o => o.r),
         why: `정답은 <b>${target.w}</b> (${target.ko})예요. 뜻: ${target.def} / 동의어: ${target.syn}`
@@ -27200,7 +27218,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
       () => { const x = p([['her','she','hers','his','Maya is my friend.'],['him','he','his','hers','Ben is my friend.'],['them','they','their','theirs','My cousins live near here.'],['us','we','our','ours','We are new here.']]); return Q(`${x[4]} ${p(x[0]==='us'?L('The teacher helps/People often ask/Lena sometimes visits/Our neighbours know'):L('I call/I see/We visit/I often help/We often meet'))} ___ ${p(L('every day/after school/every week/at the weekend'))}.`,'동사 뒤에 오는 대명사를 고르세요.',`동사 뒤에는 목적격 ${x[0]}를 써요.`,x[0],x.slice(1,4)); },
       () => { const many = Math.random()<.5; return many ? Q(`___ ${p(L('shoes/glasses/books/flowers/tickets/keys/photos/chairs'))} are ${p(L('very old/new/not mine/for you/very expensive/really nice'))}.`,'명사에 맞는 말을 고르세요.','여러 개를 가리켜서 These를 써요.','These','This','That','It') : Q(`___ ${p(L('bag/phone/coat/map/cake/room/chair/picture'))} is ${p(L('very old/new/not mine/for you/very expensive/really nice'))}.`,'명사에 맞는 말을 고르세요.','하나를 가리켜서 This를 써요.','This','These','Those','They'); },
       () => { const one = Math.random()<.6, s = p(one?ONE:MANY), v = act(), a = one?'is':'are'; return Q(`${s} ___ ${v.o} right now.`,'지금 하고 있는 일을 나타내는 모양을 고르세요.',`right now가 있으니 ${a} + -ing를 써요.`,`${a} ${v.g}`,`${one?'are':'is'} ${v.g}`,v.g,`${a} ${v.b}`); },
-      () => { const x = p([['on',p(DAY)],['on',(1+Math.floor(Math.random()*28))+' May'],['on','my birthday'],['at',p(L("nine o'clock/half past two/7.30/noon"))],['in',p(L('January/March/July/September/November'))],['in',p(L('the morning/the evening/the afternoon'))],['in',YR()],['in',p(L('summer/winter/spring'))]]); return Q(`${p(L('The course starts/The trip begins/The party is/The meeting is/The show starts'))} ___ ${x[1]}.`,'때를 나타내는 전치사를 고르세요.','요일과 날짜는 on, 시각은 at, 달·계절·해와 the morning은 in이에요.',x[0],shf(['on','at','in']),'of'); },
+      () => { const x = p([['on',p(DAY)],['on',(1+Math.floor(Math.random()*28))+' May'],['on','my birthday'],['at',p(L("nine o'clock/half past two/7.30/noon"))],['in',p(L('January/March/July/September/November'))],['in',p(L('the morning/the evening/the afternoon'))],['in',String(2028+Math.floor(Math.random()*8))],['in',p(L('summer/winter/spring'))]]); return Q(`${p(L('The course starts/The trip begins/The party is/The meeting is/The show starts'))} ___ ${x[1]}.`,'때를 나타내는 전치사를 고르세요.','요일과 날짜는 on, 시각은 at, 달·계절·해와 the morning은 in이에요.',x[0],shf(['on','at','in']),'of'); },
       () => { const s = p([...ONE,...MANY]), v = act(); return Q(`${s} ___ ${v.o} ${p(AGO)}.`,'과거에 맞는 동사를 고르세요.',`이미 끝난 때라서 과거형 ${v.d}를 써요.`,v.d,v.g,'was '+v.b,'is '+v.g); },
       () => { const v = act(); return Q(`Did ${low1(p([...ONE,...MANY]))} ___ ${v.o} ${p(AGO)}?`,'Did 뒤의 동사 모양을 고르세요.','Did가 이미 과거를 나타내니 뒤에는 동사원형을 써요.',v.b,v.d,v.g,v.s); },
       () => { const v = act(); return Q(`${p([...ONE,...MANY])} didn't ___ ${v.o} ${p(AGO)}.`,"didn't 뒤의 동사 모양을 고르세요.","didn't가 이미 과거를 나타내니 뒤에는 동사원형을 써요.",v.b,v.d,v.g,v.s); },
@@ -27548,7 +27566,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         He will fail the course|he works harder
         They will cancel the trip|the weather gets better
         You cannot drive a car|you have a licence
-        The baby will not sleep|the room is dark
+        The machine will not start|you press the red button
         I will not lend him money|he pays me back first
         The shop will close|it finds more customers
         We will be late|the traffic improves
@@ -27556,7 +27574,7 @@ for (const id of Object.keys(addedV2)) HQ[id] = hqAt(id, 1);
         They will not open the gate|you show your card
         The cake will burn|you turn down the oven
         He never speaks in class|the teacher asks him
-        You will get wet|you take an umbrella`)); return Q(`${x[0]} ___ ${x[1]}.`,'뜻이 통하는 접속사를 고르세요.','"~하지 않으면"이라는 뜻은 unless예요.','unless','because','so','although'); },
+        You will get wet|you take an umbrella`)); return Q(`${x[0]} ___ ${x[1]}.`,'뜻이 통하는 접속사를 고르세요.','"~하지 않으면"이라는 뜻은 unless예요.','unless','because','so','in case'); },
       () => { const v = act(); return Q(`${p(['You had better','They had better','We had better'])} ___ ${v.o} before it is too late.`,'had better 뒤의 모양을 고르세요.','had better 뒤에는 to 없이 동사원형을 써요.',v.b,'to '+v.b,v.g,v.d); },
       () => { const e = Math.random()<.5, x = p([['rooms','a good view'],['rooms','a number on the door'],['teams','a clear plan'],['teams','ten players'],['houses','a small garden'],['students','a different idea'],['students','a new laptop'],['machines','a red button'],['classes','a new teacher']]); return Q(`${e?'Each':'Both'} of the ${x[0]} ___ ${x[1]}.`,'주어의 수에 맞는 동사를 고르세요.',e?'Each of 뒤에 복수 명사가 와도 하나씩 보기 때문에 has예요.':'Both는 둘을 함께 보기 때문에 have예요.',e?'has':'have',e?'are having':'has','having',e?'having got':'is having'); },
       () => { const x = p(T(`She went to the shop|buy|some milk
@@ -28071,7 +28089,7 @@ marvel,0,7y7m7K7C74625w6B3+7T7i3a eccentricity,0,6t7V7T7q6C5?3d6:7Z7f3i5j hypoth
       C:['The report aims to ___ @.','It would be unwise to ___ @.','The authors attempt to ___ @.','Few governments are willing to ___ @.','The committee was reluctant to ___ @.','This approach is likely to ___ @.','The minister was accused of trying to ___ @.','Her latest book may ___ @.']};
     // Things nobody plans to do need sentences of their own.
     const NOT = ['Try not to ___ @.','Nobody wants to ___ @.','# was afraid to ___ @.','It is easy to ___ @.'];
-    const put = (l,a) => p(/^(a mistake|a cold|the train|a noise|the law|damage |a threat|the risk of|havoc|new problems|rise to|the seeds)/.test(a) ? NOT : FRAME[l[0]]).replace('@',a).replace('#',p(NM));
+    const put = (l,a) => p(a==='breakfast' ? ['I usually ___ @ before school.','# would like to ___ @ now.','Did # ___ @?'] : /all day/.test(a) ? ['On Sundays we often ___ @.','They just want to ___ @.','Did # really ___ @?'] : /^(a mistake|a cold|the train|a noise|the law|damage |a threat|the risk of|havoc|new problems|rise to|the seeds)/.test(a) ? NOT : FRAME[l[0]]).replace('@',a).replace('#',p(NM));
     // 2. Words that need a particular preposition: level|lead|answer|endings|others|Korean
     const PREP = T(`A2|is interested|in|history/music/old maps|at/on/for|~에 관심이 있다
       A2|is good|at|tennis/maths/drawing|in/on/for|~을 잘하다
@@ -28641,11 +28659,11 @@ marvel,0,7y7m7K7C74625w6B3+7T7i3a eccentricity,0,6t7V7T7q6C5?3d6:7Z7f3i5j hypoth
       else addWrong({ key: wrongId('vg:' + vgSes.domain, q), cat: q.cat, q: q.q, ko: q.ko, opts: q.opts, a: q.a, why: q.why });
     });
     const pct = Math.round((ok / vgSes.qs.length) * 100);
-    const estCefr = pct >= 90 ? 'C2' : pct >= 78 ? 'C1' : pct >= 65 ? 'B2' : pct >= 50 ? 'B1' : pct >= 35 ? 'A2' : 'A1';
+    const my49 = cefrProfile().idx, estCefr = vgSes.adapt ? CEFR_LEVELS[Math.max(0,Math.min(5,my49+(pct >= 85 ? 1 : pct >= 50 ? 0 : -1)))] : pct >= 90 ? 'C2' : pct >= 78 ? 'C1' : pct >= 65 ? 'B2' : pct >= 50 ? 'B1' : pct >= 35 ? 'A2' : 'A1'; // IEN_SAFE49_V1: questions made for one level move the level by one step
     const lbl = vgSes.domain === 'vocab' ? '독립 단어 시험' : '독립 문법 시험';
     vgSes.report = { ok, tot: vgSes.qs.length, pct, estCefr, lbl };
     ST.solved += vgSes.qs.length; ST.right += ok;
-    pushMockHist({ d: todayStr(), type: `${lbl} (${vgSes.adapt ? cefrProfile().code + ' 맞춤' : '전레벨'})`, score: `${pct}% (${estCefr})`, detail: `${ok}/${vgSes.qs.length} 정답` });
+    pushMockHist({ d: todayStr(), type: `${lbl} (${vgSes.adapt ? cefrProfile().code + ' 맞춤' : '전레벨'})`, score: `${pct}% (${estCefr})`, detail: Object.values(vgSes.ans).some(i => i >= 0) ? `${ok}/${vgSes.qs.length} 정답` : '답 없음' });
     if (Object.values(vgSes.ans).some(i => Number.isInteger(i) && i >= 0)) markDaily('q1');
     saveSt();
   }
@@ -28909,7 +28927,7 @@ marvel,0,7y7m7K7C74625w6B3+7T7i3a eccentricity,0,6t7V7T7q6C5?3d6:7Z7f3i5j hypoth
       let eOk = 0;
       d.eapQs.forEach((q, i) => { if (a.eapPick[i] != null && q.opts[a.eapPick[i]]?.r) eOk++; });
       const totalPct = Math.round(((lOk / 4) * 40) + ((eOk / d.eapQs.length) * 60));
-      const grade = totalPct >= 80 ? 'A*' : totalPct >= 70 ? 'A' : totalPct >= 60 ? 'B' : totalPct >= 50 ? 'C' : totalPct >= 40 ? 'D' : 'E';
+      const grade = pctToEapGrade(totalPct);
       fullMock.report = { title: 'NCUK EAP Listening + Reading 집중 성적표', totalPct, grade, lOk, eOk, eTot: d.eapQs.length };
       pushMockHist({ d: todayStr(), type: 'EAP L+R 집중', score: `${totalPct}% (${grade})`, detail: `L ${lOk}/4 · EAP ${eOk}/${d.eapQs.length}` });
       if (triedEap) markDaily('q1');
@@ -28922,7 +28940,7 @@ marvel,0,7y7m7K7C74625w6B3+7T7i3a eccentricity,0,6t7V7T7q6C5?3d6:7Z7f3i5j hypoth
       const spCnt = a.spChecks.filter(Boolean).length;
       const sPts = Math.round((spCnt / 4) * 40);
       const totalPct = Math.min(100, wPts + sPts);
-      const grade = totalPct >= 80 ? 'A*' : totalPct >= 70 ? 'A' : totalPct >= 60 ? 'B' : totalPct >= 50 ? 'C' : totalPct >= 40 ? 'D' : 'E';
+      const grade = pctToEapGrade(totalPct);
       fullMock.report = { title: 'NCUK EAP Writing + Speaking 집중 성적표', totalPct, grade, wPts, sPts, diag };
       pushMockHist({ d: todayStr(), type: 'EAP W+S 집중', score: `${totalPct}% (${grade})`, detail: `W ${wPts}/60 · S ${sPts}/40` });
       if (diag.rubric) markDaily('q3');
@@ -29218,10 +29236,13 @@ marvel,0,7y7m7K7C74625w6B3+7T7i3a eccentricity,0,6t7V7T7q6C5?3d6:7Z7f3i5j hypoth
   function mkAwlQuiz() {
     return fresh18('mkAwlQuiz',()=>mkAwlQuizRaw18(),q=>q.target.w);
   }
+  // IEN_SAFE49_V1: academic words close enough in meaning to make a second right answer
+  const NEAR49 = 'mitigate alleviate reduce diminish ameliorate erode constrain|ameliorate improve enhance foster|exacerbate erode undermine impede constrain diminish|viable feasible pragmatic plausible convenient lucrative|detrimental deficient|disparity shortage|empirical reliable rigorous|ubiquitous prevalent predominantly|contentious controversial ambiguous|allocate disseminate implement|fluctuate diverge|negligible marginal ephemeral|encourage incentivise foster catalyst proponent enhance|crucial essential fundamental inherent salient substantial compelling|substantial unprecedented cumulative comprehensive salient|coherent comprehensive compelling rigorous eloquent reliable plausible|emerge proliferate disseminate|stagnate diminish reduce|ambiguous implicit arbitrary|inevitable inherent essential|flexible available convenient affordable feasible|contradict diverge compare|consequently conversely notwithstanding|predominantly gradually'.split('|').map(g => g.split(' '));
+  const near49 = (a, b) => { const P = x => choiceKey(x.syn).split(/\s*\/\s*/).concat(choiceKey(x.w)), A = P(a), B = P(b), w = choiceKey(a.w), v = choiceKey(b.w); return A.some(t => B.includes(t)) || NEAR49.some(g => g.includes(w) && g.includes(v)); };
   function mkAwlQuizRaw18() {
-    const pool = allWords();
+    const pool = allWords().filter(hasSyn49);
     const target = _p(pool);
-    const others = differentChoices(target.syn, [...pool,...AWL_WORDS].filter(x => x.w !== target.w).map(x => x.syn));
+    const others = differentChoices(target.syn, [...pool,...AWL_WORDS].filter(x => x.w !== target.w && !near49(x,target)).map(x => x.syn));
     const opts = shuffle([{ t:target.syn, r:true }, ...others.map(t => ({t, r:false}))]);
     return { target, opts, pick: -1 };
   }
@@ -29245,7 +29266,7 @@ marvel,0,7y7m7K7C74625w6B3+7T7i3a eccentricity,0,6t7V7T7q6C5?3d6:7Z7f3i5j hypoth
     // 2x AWL Synonym
     const awls = shuffle(AWL_WORDS).slice(0, 2);
     for (const aw of awls) {
-      const others = differentChoices(aw.syn, AWL_WORDS.filter(x => x.w !== aw.w).map(x => x.syn));
+      const others = differentChoices(aw.syn, AWL_WORDS.filter(x => x.w !== aw.w && !near49(x,aw)).map(x => x.syn));
       const opts = shuffle([{ t:aw.syn, r:true }, ...others.map(t => ({t, r:false}))]);
       qs.push({ kind: 'mcq', cat: '비슷한 말', key: 'awl:' + aw.w, q: `Which academic synonym best matches <mark>${esc(aw.w)}</mark>?`, ko: `“${aw.ex}”`, opts, why: `${aw.w} = ${aw.ko} (${aw.syn})` });
     }
@@ -29276,9 +29297,12 @@ marvel,0,7y7m7K7C74625w6B3+7T7i3a eccentricity,0,6t7V7T7q6C5?3d6:7Z7f3i5j hypoth
     saveSt();
   }
 
+  // IEN_SAFE49_V1: a word saved from the dictionary has ko, one typed by hand has def. Both must show their meaning everywhere.
+  const mine49 = x => { const m = String(x?.ko || x?.def || '').trim(); return m === '(직접 추가)' ? '' : m; };
+  const hasSyn49 = x => !!x.syn && choiceKey(x.syn) !== choiceKey(x.w);
   function allWords() {
-    const custom = Array.isArray(ST.myWords) ? ST.myWords : [];
-    const seen = new Set(custom.map(x => String(x.w || '').toLowerCase()));
+    const custom = (Array.isArray(ST.myWords) ? ST.myWords : []).filter(x => x && typeof x.w === 'string' && x.w).map(x => ({ ...x, ko:mine49(x), syn:String(x.syn || ''), cat:x.cat || '내 단어', ex:String(x.ex || '') }));
+    const seen = new Set(custom.map(x => x.w.toLowerCase()));
     return [...custom, ...AWL_WORDS.filter(x => !seen.has(x.w.toLowerCase()))];
   }
 
@@ -29441,15 +29465,16 @@ marvel,0,7y7m7K7C74625w6B3+7T7i3a eccentricity,0,6t7V7T7q6C5?3d6:7Z7f3i5j hypoth
   function genParaQ() {
     const [sub, obj, actor] = _p(_EAP_TOPICS);
     const a1 = _p(_EAP_AUTHORS), yr = _ri(2020, 2026);
-    const orig = `${a1} (${yr}) states that ${sub} dramatically reshapes ${obj} for ${actor}.`;
+    const vb = /s$/.test(sub) ? 'reshape' : 'reshapes', is = /s$/.test(obj) ? 'are' : 'is'; // IEN_SAFE49_V1
+    const orig = `${a1} (${yr}) states that ${sub} dramatically ${vb} ${obj} for ${actor}.`;
     return {
       q: `Which option is the strongest academic paraphrase (avoiding patchwriting) of: “${orig}”`,
       ko: '원문 단어 복사를 피하고 문장 구조와 어휘를 바꾼 가장 우수한 패러프레이징을 고르세요.',
       opts: [
-        `According to ${a1} (${yr}), ${obj} experienced by ${actor} is substantially transformed by ${sub}.`,
-        `${a1} (${yr}) says that ${sub} dramatically reshapes ${obj} for ${actor}.`,
-        `${sub} dramatically reshapes ${obj} for ${actor} (${a1}, ${yr}).`,
-        `Actually, ${sub} totally changes ${obj} for ${actor}.`
+        `According to ${a1} (${yr}), the ${obj} of ${actor} ${is} substantially transformed by ${sub}.`,
+        `${a1} (${yr}) says that ${sub} dramatically ${vb} ${obj} for ${actor}.`,
+        `${cap24(sub)} dramatically ${vb} ${obj} for ${actor} (${a1}, ${yr}).`,
+        `Actually, ${sub} totally ${vb === 'reshape' ? 'change' : 'changes'} ${obj} for ${actor}.`
       ],
       a: 0,
       why: '능동태→수동태 구조 전환 + 어휘 치환(dramatically reshapes → substantially transformed) + 출처 유지가 모두 갖춰져야 표절(Patchwriting)을 피할 수 있어요.'
@@ -29934,6 +29959,7 @@ marvel,0,7y7m7K7C74625w6B3+7T7i3a eccentricity,0,6t7V7T7q6C5?3d6:7Z7f3i5j hypoth
           <button type="button" class="b p" data-a="eng" data-v="wai" ${writeAi?.loading ? 'disabled' : ''}>${writeAi?.loading ? '🤖 AI 분석 중...' : '🤖 AI 채점관 정밀 첨삭'}</button>
           <button type="button" class="b" data-a="eng" data-v="wcheck">빠른 로컬 진단</button>
           <button type="button" class="b" data-a="eng" data-v="wmodel">${writeShowModel ? '모범 답안 숨기기' : '모범 답안 보기'}</button>
+          ${wiped49?.id === w.id ? `<button type="button" class="b s p" data-a="eng" data-v="wundo">지운 글 되돌리기</button>` : ""}
           <button type="button" class="b s" data-a="eng" data-v="wclear">초안 비우기</button>
         </div>
       </div>
@@ -30126,9 +30152,9 @@ marvel,0,7y7m7K7C74625w6B3+7T7i3a eccentricity,0,6t7V7T7q6C5?3d6:7Z7f3i5j hypoth
           </div>
           ${awlOpen ? `
             <div class="sum sec" style="text-align:left">
-              <p><b>뜻:</b> ${esc(item.ko)}</p>
-              <p><b>비슷한 말:</b> <span lang="en">${esc(item.syn)}</span></p>
-              <p class="sm mu" lang="en" style="margin-top:6px">“${esc(item.ex)}”</p>
+              <p><b>뜻:</b> ${esc(item.ko || '아직 적지 않았어요. 내 단어장에서 뜻과 함께 다시 추가해 주세요.')}</p>
+              ${hasSyn49(item) ? `<p><b>비슷한 말:</b> <span lang="en">${esc(item.syn)}</span></p>` : ''}
+              ${item.ex && item.ex !== item.w && item.ex !== item.syn ? `<p class="sm mu" lang="en" style="margin-top:6px">“${esc(item.ex)}”</p>` : ''}
             </div>
             <div class="row" style="justify-content:center;gap:8px;margin-top:8px">
               <button type="button" class="b" data-a="eng" data-v="arate:0">다시 볼래요</button>
@@ -30143,7 +30169,7 @@ marvel,0,7y7m7K7C74625w6B3+7T7i3a eccentricity,0,6t7V7T7q6C5?3d6:7Z7f3i5j hypoth
         <div class="eng-card gap">
           <div class="hd2"><span class="eng-tag eap">비슷한 말 퀴즈</span><span class="sm mu">${esc(awlQuiz.target.cat)}</span></div>
           <p class="qq" lang="en">Which academic synonym best matches <mark>${esc(awlQuiz.target.w)}</mark>?</p>
-          <p class="sm mu">“${esc(awlQuiz.target.ex)}”</p>
+          ${awlQuiz.target.ex && awlQuiz.target.ex !== awlQuiz.target.w ? `<p class="sm mu">“${esc(awlQuiz.target.ex)}”</p>` : ""}
           <div class="opt">
             ${awlQuiz.opts.map((o, oi) => `<button type="button" data-a="eng" data-v="aqpick:${oi}" lang="en"${awlQuiz.pick >= 0 ? ' disabled' : ''} class="${awlQuiz.pick >= 0 ? (o.r ? 'r' : awlQuiz.pick === oi ? 'x' : '') : ''}">${esc(o.t)}</button>`).join('')}
           </div>
@@ -40094,6 +40120,72 @@ zones|zəʊnz|zoʊnz
 zoo|zuː
 zoom|zuːm`;
   // IEN_SAFE46_V1: British pronunciations corrected after comparing every word with a second source.
+  // IEN_SAFE49_V1: symbols that did not match the British recordings. word|British|American when it is different
+  const IPF49 = `last name|ˈlɑːst ˈneɪm|ˈlæst ˈneɪm
+good afternoon|ˈgʊd ˌɑːftəˈnuːn|ˈgʊd ˌæftəˈnuːn
+sample|ˈsɑːmpəl|ˈsæmpəl
+fast food|ˈfɑːst ˈfuːd|ˈfæst ˈfuːd
+weather forecast|ˈweðə ˈfɔːkɑːst|ˈweðə ˈfɔːkæst
+everlasting|ˌevəˈlɑːstɪŋ|ˌevəˈlæstɪŋ
+craftsman|ˈkrɑːftsmən|ˈkræftsmən
+bathhouse|ˈbɑːθhaʊs|ˈbæθhaʊs
+handicraft|ˈhændɪˌkrɑːft|ˈhændɪˌkræft
+newscaster|ˈnjuːzkɑːstə|ˈnjuːzkæstə
+flask|flɑːsk|flæsk
+mastermind|ˈmɑːstəˌmaɪnd|ˈmæstəˌmaɪnd
+pasture|ˈpɑːstʃə|ˈpæstʃə
+slander|ˈslɑːndə|ˈslændə
+vantage|ˈvɑːntɪdʒ|ˈvæntɪdʒ
+unsurpassed|ˌʌnsəˈpɑːst|ʌnsəˈpæst
+aghast|əˈgɑːst|əˈgæst
+storage|ˈstɔːrɪdʒ
+glorious|ˈglɔːrɪəs
+saucepan|ˈsɔːspən
+anyone|ˈeniwʌn
+raincoat|ˈreɪnkəʊt
+oral|ˈɔːrəl
+Sunday|ˈsʌndeɪ
+Monday|ˈmʌndeɪ
+Tuesday|ˈtjuːzdeɪ
+Wednesday|ˈwenzdeɪ
+Thursday|ˈθɜːzdeɪ
+Friday|ˈfraɪdeɪ
+Saturday|ˈsætədeɪ
+yesterday|ˈjestədeɪ
+housework|ˈhaʊswɜːk
+software|ˈsɒftweə
+postcard|ˈpəʊstkɑːd
+coastline|ˈkəʊstlaɪn
+purity|ˈpjʊərɪti
+friendship|ˈfrendʃɪp
+landscape|ˈlændskeɪp
+grandma|ˈgrænmɑː
+gymnastics|dʒɪmˈnæstɪks
+anxious|ˈæŋkʃəs
+anxiously|ˈæŋkʃəsli
+sanction|ˈsæŋkʃən
+youngster|ˈjʌŋkstə
+mustache|məˈstɑːʃ|ˈmʌstæʃ
+consumption|kənˈsʌmpʃən
+temptation|tempˈteɪʃən
+malleable|ˈmælɪəbəl
+dissatisfaction|ˌdɪssætɪsˈfækʃən
+dissatisfied|dɪsˈsætɪsfaɪd
+innuendo|ˌɪnjuˈendəʊ
+advert|ˈædvɜːt
+underpants|ˈʌndəpænts
+overboard|ˈəʊvəbɔːd
+diagnose|ˈdaɪəgnəʊz
+bittersweet|ˌbɪtəˈswiːt
+film-maker|ˈfɪlmˌmeɪkə
+middle-aged|ˌmɪdəlˈeɪdʒd
+so-called|ˌsəʊˈkɔːld
+large-scale|ˌlɑːdʒˈskeɪl
+long-term|ˌlɒŋˈtɜːm
+full-time|ˌfʊlˈtaɪm
+teammate|ˈtiːmmeɪt
+threshold|ˈθreʃhəʊld
+wholly|ˈhəʊlli`;
   const IPF46 = `massage|ˈmæsɑːʒ
 accent|ˈæksənt
 artisan|ˌɑːtɪˈzæn
@@ -40487,7 +40579,7 @@ predicate|ˈpredɪkət`;
   let ipaMap26 = null;
   function ipa26(word) {
     if (!ipaMap26) ipaMap26 = new Map((IPA34+'\n'+IPA26).split('\n').map(l => { const x = l.split('|'); return [x[0], [x[1], x[2] || x[1]]]; }));
-    if (!ipaMap26.fixed) { ipaMap26.fixed = 1; for (const l of IPF46.split('\n')) { const i = l.indexOf('|'), w = l.slice(0,i).toLowerCase(), o = ipaMap26.get(w); ipaMap26.set(w,[l.slice(i+1), o ? o[1] : l.slice(i+1)]); } }
+    if (!ipaMap26.fixed) { ipaMap26.fixed = 1; for (const l of IPF46.split('\n')) { const i = l.indexOf('|'), w = l.slice(0,i).toLowerCase(), o = ipaMap26.get(w); ipaMap26.set(w,[l.slice(i+1), o ? o[1] : l.slice(i+1)]); } for (const l of IPF49.split('\n')) { const [w,uk,us] = l.split('|'); ipaMap26.set(w.toLowerCase(),[uk,us || uk]); } }
     return ipaMap26.get(String(word || '').toLowerCase()) || null;
   }
   const naver30 = w => 'https://en.dict.naver.com/#/search?query=' + encodeURIComponent(w), IPAF30 = "font-family:system-ui,'Segoe UI','Noto Sans',sans-serif";
@@ -66583,7 +66675,8 @@ found|0the past form of find|1to start an organisation or city`;
       <div class="hd2"><button type="button" class="b s" data-a="enghome">← 영어 홈</button><span class="sm mu">남은 오답 <b>${list.length}문제</b></span></div>
       <div class="eng-card gap">
         <span class="eng-tag ielts">오답 복습 · ${esc(item.cat || '영어')}</span>
-        <div class="qq" lang="en">${item.q}</div>
+        ${psg49(item) ? `<div class="sum sec" lang="en" style="white-space:pre-line;max-height:46vh;overflow:auto" tabindex="0" aria-label="지문">${esc(psg49(item))}</div>` : /^rd:dyn/.test(item.key) ? '<p class="sm mu">예전에 저장한 문제라 지문이 남아 있지 않아요. 답을 확인하고 넘어가도 괜찮아요.</p>' : ""}
+        <div class="qq" lang="en" style="white-space:pre-line">${item.q}</div>
         <p class="sm mu">${item.ko}</p>
         <div class="opt">${item.opts.map((o, oi) => `<button type="button" data-a="eng" data-v="wrpick:${oi}" lang="en"${done ? ' disabled' : ''} class="${done ? (o.r ? 'r' : wrongSes.pick === oi ? 'x' : '') : ''}">${esc(o.t)}</button>`).join('')}</div>
         ${done ? `<div class="ans ${isRight ? 'r' : 'x'}" role="status"><p><b>${isRight ? '정답! 이 문제는 오답 노트에서 졸업했어요.' : '다시 한 번 확인하고 다음에 또 풀어 볼게요.'}</b></p><p>${item.why}</p></div>
@@ -66609,7 +66702,7 @@ found|0the past form of find|1to start an organisation or city`;
         <span class="eng-tag eap">NCUK EAP Harvard Generator</span>
         <h2>Harvard 참고문헌 자동 생성기</h2>
         <div class="eng-grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
-          ${fld('author', '저자 (성, 이니셜.)', f.author, 'Smith, J.')}
+          ${fld('author', '저자 (성, 이니셜. 여러 명은 and로 이어 쓰기)', f.author, 'Smith, J. and Kim, H.')}
           ${fld('year', '출판 연도', f.year, '2024')}
           ${fld('title', f.type === 'journal' ? '논문 제목' : '제목', f.title, 'Title')}
           ${f.type === 'book' ? fld('place', '출판 도시', f.place, 'London') + fld('pub', '출판사', f.pub, 'Routledge') : ''}
@@ -66622,8 +66715,8 @@ found|0the past form of find|1to start an organisation or city`;
         <div><p class="sm mu">본문 인용 (In-Text Citation)</p><p lang="en" style="font-size:16px"><b>${esc(out.inText)}</b> 또는 <b>${esc(out.authProm)}</b></p></div>
         <div><p class="sm mu">참고문헌 목록 (Reference List)</p><p lang="en" style="font-size:16px;line-height:1.6">${out.refHtml}</p></div>
         <div class="row" style="gap:8px">
-          <button type="button" class="b p" data-a="eng" data-v="copy:${encodeURIComponent(out.refPlain)}">참고문헌 복사하기</button>
-          <button type="button" class="b" data-a="eng" data-v="copy:${encodeURIComponent(out.inText)}">본문 인용 복사</button>
+          <button type="button" class="b p" data-a="eng" data-v="citecopy:ref">참고문헌 복사하기</button>
+          <button type="button" class="b" data-a="eng" data-v="citecopy:in">본문 인용 복사</button>
         </div>
       </div>
     </section>`;
@@ -88683,14 +88776,23 @@ zenith|ˈzenɪθ`;
     const more = on && next43(1).length > 0; return { on:true, due, nw:more ? left44() : 0, more };
   }
   // Wrong choices: the same kind of word, near in level, with no shared Korean or English meaning.
+  // IEN_SAFE49_V1: words that mean nearly the same, or sound the same, never stand together in one question. Pairs from WordNet 3.1 (Princeton University).
+  const SY49 = `abhorrent disgusting horrid morbid obnoxious|abject calamitous desperate disastrous forlorn hapless helpless homeless unfortunate unlucky|able effective efficient|abnormal defective deviant exceptional excessive extraordinary extreme outrageous radical stark steep unnatural unreasonable|aboriginal previous|abrasive mountainous stressful|abrupt bold emergent perpendicular sheer steep|absent barren missing nonexistent oblivious|absolute arbitrary discretionary exhaustive full implicit sheer thorough utter|absolutely perfectly utterly|absorb assimilate|abstract conceptual geometric ideal ideological theoretical|absurd foolish insane unwise|abundant ample exuberant lush rife torrential|abusive detrimental offensive|academic pedantic theoretical|accent emphasis idiom|acceptable classical solid|acceptance adoption|accessibility availability|accessible available forthcoming handy ready understandable visible|accidentally unexpectedly|accommodate adapt|accommodation adjustment|accomplish achieve attain execute fulfil fulfill|accountable trustworthy|accumulate compile|accurate faithful right surgical true|accustomed customary|ace genius sensation unity wizard|ache yearn|acidic sour|acknowledgment citation quotation reference|acquaintance familiarity friend|acquire assume|act deed|action activity|activate trigger|active operational|actor player|actual genuine historical literal truthful|acute intense keen sharp subtle|adamant inexorable|adapt conform|adaptable flexible universal|adaptation version|add contribute|addict freak|addicted alcoholic|addition gain increase|adept delicate|adequate competent equal satisfactory|adherence adhesion|adjacent approximate connected immediate nearby surrounding|adjustment modification|administer dispense distribute|administration brass disposal establishment organization|administrator executive|admirable charming delightful fabulous|adolescent teen|adopt assume borrow|adorable sweet|adorn invest|adulterate dilute|advance improvement progression|advanced progressive|advantageous positive|adversity hardship|advertise publicize push|advise propose suggest|adviser consultant|advisory informative revealing telltale|aesthetic artistic cosmetic|affair occasion|affect regard|affectionate fond|affirm substantiate swear|affluent prosperous|afford give|afraid concerned shocked terrified|afterward later|afterwards later|aged ancient middle-aged senior worn|agency bureau|agenda schedule|aggressive belligerent competitive hostile invasive militant unfriendly|aghast scared shocked terrified|agile athletic born|agitation fermentation|agony torture|agreement correspondence understanding|agricultural pastoral rural|ahead forward|aim intent intention|akin analogous|alert aware conscious vigorous|alive lively|all-encompassing broad cosmopolitan|all-time unique|allergic vulnerable|alliance bond coalition|allot distribute|almost most|alone exclusive lonely|alter modify vary|alteration revision|alternate auxiliary circular secondary|alternative option|always constantly|amaze bewilder mystify|amazement astonishment|amazing awesome brilliant dramatic expansive formidable gallant glorious grand impressive lofty magnificent majestic noble proud spectacular splendid staggering startling striking|ambitious arduous catchy challenging compulsive difficult embarrassing hard nasty problematic tall tough tricky troublesome trying unenviable|ample extensive generous gigantic heroic huge large-scale lush massive tremendous vast|amplification elaboration gain|amplify exaggerate inflate|amplitude bounty|amuse divert|amused delighted pleased|amusement entertainment|amusing comic dry engrossing farcical fascinating hilarious interesting intriguing ironic ludicrous newsworthy ridiculous riveting witty wry|analogous kindred|analyse dissect examine|analyze dissect examine|anarchic runaway torrential|anatomy physique|ancient elderly former historic historical last middle-aged previous recent senior|anecdotal talkative|angry black sore stormy unfit|anguish torture|animated moving vital|announce declare denote|annoy bother|annoyed anxious injured nervous stressed troubled uneasy upset worried|annoying stressful|annual daily monthly periodic weekly|answer result|anticipate foresee|antithetical contrary disparate diverse various|anxious eager impatient stressed upset|apart aside|apology excuse|appall horrify|appalling fearful macabre scary terrific threatening|apparent axiomatic frank ostensible palpable shallow slick superficial unmistakable|apparently obviously|appeal prayer|appealing catchy|appliance gadget|applicable relevant|appoint constitute|appreciation taste|appreciative thankful|apprehensive claustrophobic fearful insightful numb perceptive piercing scared sharp shocked terrified|approval blessing|approximate cozy immediate intimate odd rough surrounding|apt born fond partial|arcane cryptic|archaic inchoate incipient precocious primitive|archetypal eldest initial|architect designer|arctic icy|ardent enthusiastic luminous lurid shiny sleek|ardor zeal|arduous challenging nasty tiring|arena domain orbit sphere|argument debate statement|arid dull|arise originate rise|aristocratic regal|arm weapon|arrangement organization|arrive come|arrogant proud swollen vain|articulate fluent|artifice ruse|artificial fake|artillery weapon|artistic cosmetic|artwork graphics|ascertain ensure|ashamed guilty|aside away|ask require|asleep breathless dead sleepy|aspect panorama scene view vista|assembly forum|assert swear|assertive cocky|assign delegate designate|assistant supporter|associate relate|assortment variety|assurance confidence self-confidence|assure ensure guarantee|astonishing awesome dramatic formidable glorious grand impressive magnificent noble proud spectacular splendid striking|astringent sour tart|asylum refuge|athletic gymnastic muscular quick|atom molecule|atomic lesser little micro miniature nuclear slim small tiny|attached connected corresponding intended involved related|attain reach|attempt seek|attract pull|attractive fascinating|attribute dimension|audience hearing|aurora sunrise|austere corrective disciplinary mere puritanical severe|authentic dependable honest reliable responsible trustworthy trusty|authentication hallmark|authenticity legitimacy|authoritative formal potent|authority potency|automatic mechanical|automotive kinetic|autonomous available independent|auxiliary encouraging secondary supplementary supportive|available disposable forthcoming free independent ready visible|avenue boulevard|avid enthusiastic jealous|award honor|aware careful reminiscent resonant|away forth|awe reverence|awesome brilliant dramatic expansive formidable gallant glorious grand lofty magnificent majestic noble proud splendid staggering striking stunning|awful frightening ill nasty negative painful rotten scary terrific threatening|awkward clumsy cumbersome inconvenient unmanageable wooden|axiom maxim|axiomatic evident obvious palpable plain|babe infant|backing funding|backpacking packing|backup substitute|bad big extreme intense intensive main overwhelming painful pretty sad strong terrific|bad-tempered moody|badly seriously|bald overt visible|band circle lot|banish relegate shun|banquet feast|barbaric loud pretentious primitive tacky tasteless|bare meager stingy|bargain deal|barrage onslaught|barrel drum|based located situated|basement cellar|basic eldest initial original|basis cornerstone|batch deal flock mass pile|battalion multitude|battered bent worn|battle conflict engagement|bead pearl|beast creature fauna|beat crush|beautiful enjoyable fair handsome pretty|beautify decorate|beauty sweetheart|beguiling shady|behave deport|belief impression|belligerent stormy unfriendly|belongings property|beloved dear favorite favourite precious|bend twist|beneficial positive|benefit welfare|benevolent generous sympathetic unselfish|benign charitable|bent damaged desperate determined prone prostrate spartan undaunted unwavering|besiege circumvent|bestow contribute|bet depend rely|bewilder mystify|bid command|bidding command|big burning central chief essential extreme historic important intense intensive large-scale main massive overwhelming serious severe strategic strong super terrible terrific tremendous vast|bike motorcycle|bilateral interchangeable joint mutual reciprocal symmetric symmetrical|bill measure|binary triple|bipartisan unbiased|bird doll|biscuit cookie|bite sting|bitter embarrassing harsh impossible intolerable painful sore tart unacceptable unbearable unpleasant|bittersweet sour spicy tasty tragic wistful|black sore|blank blind|blaze hell|blend fuse merge|blind irrational|blink twinkle wink|blonde sandy|bloody everlasting pure thorough utter|blossom peak|blue brown depressed green lonely northern pink red yellow|blunt candid|boast tout|bogus counterfeit fictitious ostensible|boiled fried grilled|bold conspicuous heroic marked outstanding perpendicular prominent reckless salient sheer spectacular steep striking|bomber submarine|bona_fide devout earnest heartfelt veritable|bone ivory|book volume|booklet brochure leaflet|boom gravy thunder|boost promote|boot thrill|booth stall|border edge margin|bored dead exhausted uninterested worn|born bright brilliant clever innate intelligent smart|bother irritate|bothered embarrassed|bothersome dreadful irritating stressful|bottom seat|bounce rebound recoil|boundary limit|boxing packing|boy son|brain mind|brand-new fresh radical recent refreshing revolutionary unused virgin|brass establishment governance organization|brave colorful noisy|bread cabbage lettuce sugar|breakup separation|breathless breathtaking dead deceased defunct electric exciting exhilarating glamorous inanimate lifeless thrilling|breathtaking glamorous thrilling|breed engender|breeding training upbringing|brief compact cryptic elliptical momentary short-term|bright shiny vivid|brilliance grandeur|brilliant classic dramatic glorious impressive intelligent proud spectacular stunning superior|brittle delicate frail|broad comprehensive cosmopolitan extensive general generic gross nationwide overall panoramic statewide super universal widespread worldwide|broadcast circulate diffuse disseminate transmit|broaden extend|broadly generally|brochure leaflet|broken mild|brood dwell|brother buddy|brown dark green pink purple red yellow|brutal exquisite extreme fierce intense intensive keen main overwhelming severe terrific unkind|buck clam|budge stir|bulk majority volume|bulky huge immense large-scale massive spacious tremendous vast|bullet heater|bump encounter find knock|bunch cluster crew crowd gang|bundle packet|burden essence gist|bureau chest_of_drawers|burning central chief crucial distinguished essential fundamental great historic important main primary principal serious strategic|busy engaged|cabbage dough lettuce sugar|calamitous hapless homeless miserable unfortunate unlucky|calamity disaster tragedy|calculate reckon|calculator computer|callous unaffected|calm cool tranquil|calmness composure|canal duct|cancel offset scrub|cancer crab|candidate prospect|canon canyon|capable vulnerable|capacious colossal cosmic huge large-scale massive mountainous tremendous vast|caption legend|capture fascinate|career vocation|carefree irresponsible unconcerned|careful easy easygoing protective sure thorough|careless deaf haphazard indifferent offhand reckless|caring compassionate|carnival circus|carpet rug|carriage coach posture|case event|cashier teller|casual daily everyday indifferent nonchalant unconcerned|cat guy|catastrophe disaster tragedy|catastrophic damaging subtle|catchy challenging nasty tough tricky troublesome|category class family|caution precaution|cautious conservative fair intermediate moderate modest reasonable|cavity pit|ceaseless continuous|celebrity fame renown|cent penny|central chief crucial distinguished essential fundamental great historic main primary principal serious strategic|certain confident positive|certificate certification|certification documentation|certify demonstrate|challenging embarrassing exciting hard inflammatory intriguing nasty problematic provocative salty tall thrilling tough tricky troublesome trying unenviable|champion fighter hero protagonist supporter|chance fortune hazard|channel groove|chaotic disorganized|charming delightful fabulous magical supernatural weird|chart graph|cheap commercial inexpensive loud tasteless|check ensure|cheerful gay optimistic rosy sunny|cheesy coarse commercial mediocre|chick doll|chief crucial distinguished essential fundamental great historic main primary serious strategic|chilly frosty unfriendly|choice option|chronic endless eternal lengthy lifelong long-standing long-term|circle lot|circular cyclical global round spherical|circumstance consideration|circumvent evade sidestep surround|citation commendation|clammy damp humid misty|clandestine surreptitious|class family grade|classic outstanding regular superior|classy stylish|claustrophobic fearful numb scared shocked terrified|clay mud|clean flat pure sheer|clever handy smart|clinical impersonal neutral|clip time|close fold|closely nearly|closet cupboard|cloudy faint foggy misty threatening vague|club lodge nine|clumsy unfortunate|clutch seize|coarse commercial harsh mediocre|coastal maritime|cod pod|coherent consistent rational reasonable|cohesive sticky tenacious|coincidence conjunction|cold rotten|collective cooperative corporate|colonial complex complicated|colony settlement|colorful noisy vivid|colossal cosmic large-scale mountainous vast|coloured fake partial|colourful showy vibrant vivid|combine unite|comic humorous ridiculous|comment gossip input|commercial deplorable inferior mediocre|commit devote|common democratic frequent general joint mutual ordinary popular public|commonly normally|communicative expressive talkative verbal vocal|company society|comparable corresponding identical|comparative relative|comparison equivalence|compass orbit scope|compel oblige|compelling mighty potent|competent effective efficient equal|competitive militant|complementary contrary cumulative|complete delicate perfect sheer thorough|complex composite tangled|compliance conformity|complicated composite tangled|complimentary outstanding|component factor ingredient portion|composition make-up|comprehensive extensive nationwide statewide universal|comprise contain incorporate|compulsive hysterical pathological|compulsory indispensable|con hustle inmate|concede confess|conceit vanity|concentration density|conception creation|conceptual ideological|concern fear|concerned engaged interested|conclude resolve|conclusion decision determination finale|conclusive definitive|conditional dependent qualified|conducive responsible|conduct deport|conference league|confident positive|confine enclose|confinement labour|confirm corroborate substantiate|conflict engagement|confused lost stuck|confusing obscure stunning unclear vague|conjecture hypothesis|conjunction junction|connect relate|connected corresponding|conquer seize suppress|conscientious elaborate protective thorough|conscious deliberate intended intentional|consecutive constant continual|consequence effect|consequently therefore|conservative fair intermediate moderate modest reactionary reasonable|conserve maintain|considerable respectable tidy|consist lie|conspicuous marked outstanding spectacular|constant continuous invariable|constantly forever|constituent element|constitution establishment formation|constrain stiffen tighten|constraint restraint|construct fabricate manufacture|constructive positive|consume demolish devour squander|consumption intake|contemplate meditate|contemporary current ongoing parallel simultaneous up-to-date|contemptuous derisive devastating disdainful|content message|contention rivalry|contentious controversial moot|contingent dependent|continual continuous persistent recurring repeated straight|continuation sequel|continue preserve|continuous perpetual straight|contradictory contrary|contrary different disparate distinct divergent diverse headstrong perverse polar recalcitrant various wayward|contribute lend|contributor subscriber|contrive devise|control operate|convey express|convinced positive|convoluted tangled|cooperative corporate joint|core nucleus|corporate joint|corrective disciplinary puritanical|corresponding identical|corrupt faulty|cosmetic ornamental|cosmic huge large-scale massive mountainous tremendous vast|cost-effective economic efficient|couch lounge|counsel counseling guidance|counseling guidance|counselling guidance|count weigh|counterfeit fictitious ostensible|counterproductive insidious mischievous|countless infinite|courageous gritty undaunted|course trend|cover extend|covered snowy|cozy friendly intimate|craft trade|crash wreck|craze hysteria|crazy drunk insane romantic|creamy crimson|creator lord maker|creature puppet|creepy disgusting dreadful formidable grim hairy horrible outrageous scary terrific terrifying threatening|crew gang|criminal felon|cripple stultify|crisp sharp|critical scathing|crooked improper irregular occasional unconventional wry|crucial distinguished essential fundamental main primary serious strategic|crude hopeless|crush oppress squeeze suppress|cry yell|cryptic elliptical esoteric incomprehensible inscrutable paradoxical unexplained|cultivate educate|cultural ethnic interpersonal social|cumbersome unfortunate|curb restrict|curiosity oddity rarity|curious eerie exotic fantastic funny grotesque peculiar quaint singular speculative strange unusual weird|current latest ongoing online underway up-to-date|curriculum programme syllabus|custom customs tradition usage|customary stuffy|cycle rhythm|cynical jealous wary|dad pop|daddy pop|daily monthly weekly yearly|damaged infamous notorious|damaging destructive devastating subtle wasteful|damp humid misty moist muddy rainy sloppy sticky tacky|dangerous desperate serious|dare defy presume|darkness shadow|dash smash|dated prehistoric|daughter girl|daunt scare|dawn sunrise|dead exhausted extinct worn|deadly poisonous toxic venomous|deaf indifferent|deal flock mass pile|dear earnest favorite honest precious|debris dust junk|debut entry introduction|decent respectable|deceptive misleading|decide settle|decidedly unquestionably|decimal quantitative|decisive definite fatal|deduce derive|deduction implication|deepen intensify|defamation slander|defeat kill overcome|defendant suspect|defer remit|defiant recalcitrant|define specify|definitely unquestionably|definitive graphic unequivocal|defy resist|degrading shameful|degree level|deliberate easygoing intended|deliberately intentionally|delicacy discretion|delicate fragile frail proficient skilled skillful versatile|delicious delightful sour spicy|delighted fascinated|delightful fabulous|demanding needy stern|democracy republic|democratic egalitarian frequent general ordinary parliamentary popular|demolition destruction|demon devil|demonstrate exhibit manifest prove|demonstration presentation|denomination designation|depart go start vary|departure deviation difference divergence exit|dependable honest reliable responsible steady|dependent helpless parasitic underage|deplorable horrid painful rotten|depot storage terminal|depraved perverse|depressed fine glum lonely low slender thin transparent|depressing dismal gloomy somber|depression slump|derelict seedy worn|derisive devastating disdainful|derive infer|derogatory disparaging|descent origin|describe draw trace|desirable eligible preferable worthy|desperate determined forlorn hazardous helpless hopeless insidious perilous precarious risky spartan suicidal treacherous undaunted unreliable unsafe unwavering|desperately urgently|destination goal|destructive wasteful|detailed protective thorough|detect observe|detective investigator|determination finding purpose|determine regulate set|determined stubborn|deterrent hindrance|detestable disgusting horrific|devastate ravage|devastating disdainful scornful wasteful|developed industrial|development evolution growth|device gimmick|devout earnest heartfelt honest|diagnostic symptomatic typical|diagonal oblique|diaper napkin|differ disagree|different extraordinary peculiar|difficult nasty tall|diffuse disseminate|digest endure tolerate|digit finger|dignified disdainful haughty proud swollen vain|diligence industry|diligent enduring|dim faint vague|diminish lessen|direct immediate|directly immediately instantly|director manager|dirt grease stain|dirty nasty|disabled lame unfit|disappointed frustrated|disapprove reject|disaster tragedy|disastrous fatal hapless homeless miserable pathetic poor unfortunate unlucky|disc saucer|discard dispose|discern distinguish recognize|disciplinary puritanical|disclose expose uncover|discourage warn|discover notice observe|discrepancy variant|disdainful haughty proud swollen vain|disgrace shame|disgusting horrid horrific morbid obnoxious outrageous|disk record saucer|dismal somber|dismiss disregard ignore|disparate diverse mixed various|dispersal dissemination|disperse sprinkle|disposal disposition|disposition tendency|disruption disturbance|dissatisfied rebellious|distant faraway long-distance withdrawn|distill purify|distinct diverse polar sharp various|distinction eminence|distinctive typical|distinguish recognize|distinguished essential fundamental historic main primary serious strategic|distraught frantic hectic hysterical|distressing disturbing dreadful lousy mediocre naughty painful rotten unsuitable worrying|distribute spread|district territory|disturbing worrying|divergent diverse various|diverse polar|diversion recreation|divided scattered widespread|divination prophecy|divine ethereal heavenly|dizzy ill silly unwell|doctrine philosophy|domain orbit|domestic internal municipal|dominant frequent superior|dominate prevail|donor presenter|doorway threshold|doubt uncertainty|doubtful so-called unsure|dough lettuce|downward fallen|drag tangle|dramatic expansive formidable gallant glorious grand impressive lofty magnificent majestic noble proud spectacular splendid staggering striking stunning|draw trace|dreadful formidable grim hairy irritating lousy mediocre naughty painful rotten scary stressful terrific terrifying threatening unsuitable|dribble trickle|drone trailer|drown overwhelm|drunk excited soaked thrilled|dry funny humorous ridiculous|dual multiple triple|dull gentle low monotonous soft|dumb foolish|duo span|durable endless eternal lifelong long-standing|duration length|dust junk|dusty snowy tired|duty tariff|duty-free exempt|dwarf overshadow|dwelling habitation|dynamic impulsive|eager impatient|eagerness readiness zeal|early former historic historical late other previous young|earnest genuine heartfelt purposeful real sedate sincere thoughtful|earnings profit salary wage|easy easygoing elementary|easygoing effortless elementary simple|eccentric funky quirky unconventional|eclectic selective|economic efficient|economical efficient frugal|ecstatic festive gay|edify enlighten|education instruction|educational informative|eerie grotesque magical marvellous metaphysical peculiar quaint weird|effect impression|effective efficient impressive|elaborate fanciful protective thorough|elated festive gay joyous rapturous triumphant|elderly middle-aged senior|eldest first initial original|electric nervous|elegant exquisite fluent|element factor ingredient|elevate lift promote|elevation pinnacle summit|eliminate eradicate|eloquence fluency|eloquent fluent|embarrass hinder|embarrassed guilty|embarrassing nasty painful sore unhappy unpleasant|embody substantiate|emergent nascent|eminent leading lofty patronizing preeminent steep superior upper|emotional funky lyrical moody sentimental temperamental|employ engage utilize|empower invest|enact reenact|enclose wrap|encounter find|encourage promote|encouraging supportive|endanger jeopardize threaten|endeavor enterprise|endless eternal inexhaustible infinite lasting lengthy lifelong limitless long long-standing long-term longitudinal unlimited|endorsement sanction|endurance survival|endure live survive tolerate|enduring eternal everlasting permanent|energy zip|enforce impose|engage engross hire prosecute pursue|engaged interested involved|engaging irresistible|engineering technology|engrossing intriguing riveting|engulf immerse|enjoy love|enjoyable grateful|enlighten illuminate|enormous large-scale tremendous vast|enrol inscribe|enroll inscribe recruit|enter inscribe participate|enterprise initiative|entertaining newsworthy|enthusiasm exuberance|entire full intact integral smooth|entirely exclusively only solely|entry introduction|envious jealous nostalgic|ephemeral temporal working|equal tantamount|equality equation equivalence par|equally evenly|erode gnaw|erratic homeless|erroneous incorrect|error fault|especially specially|essence gist meat substance|essential fundamental great historic important indispensable main primary principal serious strategic substantial virtual|establish launch prove|establishment formation governance|eternal lengthy lifelong long long-standing long-term longitudinal permanent|eternity infinity|ethnic interpersonal|euphoric expansive|evade sidestep|everlasting permanent pure thorough utter|evident frank marked noticeable palpable pronounced unmistakable|evil worthless|evoke provoke|exact literal perfect photographic right rigorous strict|exactly properly|exaggerate magnify|exalted lofty magnanimous|examination interrogation|examine study|examiner inspector|exceed outdo|excellent outstanding super superior|exception exclusion|exceptional extraordinary particular rare remarkable terrific tremendous uncommon|excess surplus|excessive extraordinary extreme outrageous radical stark steep unreasonable|excitement inflammation|exclaim proclaim|exclusive privileged selective sole thick|excursion outing|execute fulfill|exemplary precious sacred typical valuable veritable worth worthwhile worthy|exercise usage|exhausted worn|exhaustive sheer total|exhibit expose|exhilarating refreshing restorative|existence universe world|existing immediate|exit outlet|exotic peculiar weird|expansive gallant glorious impressive lofty magnificent proud spectacular stunning|expect require|expectation outlook prospect|explanatory informative|explicit graphic literal|exploit overwork|explore search|explosive rocky shaky unstable|expose uncover|expression reflection|expressive talkative verbal vocal|exquisite extreme fierce intense intensive keen main overwhelming severe terrific|extend run|extensive gigantic heroic huge large-scale massive nationwide statewide tremendous universal vast|external outer|extra unnecessary|extraction origin|extracurricular unlawful|extraordinary extreme fantastic great odd outrageous peculiar phenomenal radical singular special stark steep terrific tremendous uncanny uncommon unreasonable wonderful|extravagant wasteful|extreme fierce intense intensive keen main outrageous overwhelming profound radical severe stark steep strong terrible terrific unreasonable utmost violent wicked|exuberant resilient vibrant|eyelid lid|fable fabrication|fabled fictitious imaginary|fabric framework|fabulous fictional imaginary improbable incredible legendary unbelievable|face-to-face intimate own personal private|facility installation|facsimile fax|factor ingredient|factual historical|faculty module|fade wither|faint feeble foggy lame noticeable pale palpable recognizable sensible vague vulnerable weak|fair glorious gorgeous handsome intermediate lovely moderate pretty scenic|faith religion|faithful loyal surgical true|fake fictitious mock ostensible synthetic|fallen impoverished|falter stumble|familiar usual wise|family household|famine shortage|fanatic fiend|fanciful mythological|fantastic marvelous peculiar remarkable singular terrific tremendous unusual weird|faraway farthest remote utmost|farcical humorous ironic ridiculous|fare transportation|farthest utmost|fascinate grip intrigue|fashionable favorite favourite latest modern posh quaint smart up-to-date|fat thick|fatal homeless miserable pathetic unfortunate unlucky|fault mistake|faulty inaccurate|fauna zoology|favorable indulgent lucky|favorite precious|favourable positive|favourite precious|fearful gruesome horrible horrific macabre numb scared scary shocked terrific terrified threatening timid|fed_up injured irritated|federal northern|feeble frail pale rickety|feeling flavor impression notion smell spirit|felon outlaw|ferocity violence|fertile productive prolific|festive gay joyous merry rapturous|fictional imaginary legendary|fictitious imaginary ostensible|fierce furious intense intensive keen main mortal overwhelming severe terrific|fighter hero|figurative realistic tropical|figure frame shape|filthy lousy muddy nasty|find observe regain|fine thin|firm house|firmness resolution|fixed frozen inert motionless|flavor smell spirit|flavour spirit|flexible universal|flick flicker|flip toss|flirt mash|flock heap lot mass mint mountain pile|fluent graceful supple|fluorescent vivid|foggy threatening vague|folk tribe|fond given inclined partial prone romantic|fool mug|foolish idiotic ludicrous ridiculous slow unwise zany|footstep pace stride|forbid prevent|foreign strange|foremost unsurpassed|forensic stylistic|forge formulate|forlorn helpless hopeless|form sort|formal literary stiff|former historic historical last late medieval other prehistoric recent|formidable glorious grand grim hairy horrible magnificent noble proud scary spectacular splendid striking stunning terrific terrifying threatening|formula recipe|forth off|forthcoming outgoing sociable visible|fortunate happy hopeful promising|fortune hazard|found launch|fountain spring|fragile slight superficial|frail rickety|frame shape|frank obvious plain|frantic hysterical|freak monster|free independent outstanding|freight shipment|frequent general ordinary popular prevalent rife|fresh recent|freshman neophyte newcomer|fried grilled|friendly intimate|frighten scare|frightened scared shocked|frightening horrible terrific threatening|frivolous giddy|frosty frozen|frozen glacial icy inert motionless static stationary|frustrated pointless unsuccessful|frustrating preventive|full pregnant sheer thorough total|function purpose|fund store|fundamental historic main primary remarkable serious strategic|funky quirky sentimental sour temperamental unconventional|funny ridiculous|furious sore stormy|furnish provide render|fury rage violence|fuss hassle spat trouble|futile useless|gain increase|gallant glorious gritty impressive lofty magnificent proud spectacular stunning|gang mob|gaudy loud picturesque tasteless|gay indulgent joyous luxurious merry rapturous sunny|gaze stare|general gross ordinary popular universal widespread|generalize infer popularize|generally mostly|generic gross overall universal widespread|generous good handsome unselfish|genius sensation wizard|gentle low moderate soft|gently lightly|genuine honest literal sincere truthful|germ microbe|gesture motion|giddy rickety seedy unwell|gig spear|gigantic heroic large-scale tremendous vast|given partial|glad prepared ready|glamorous thrilling|glance peek|glean reap|global international round spherical transnational|glorious good-looking gorgeous grand handsome illustrious impressive lofty lovely magnificent majestic noble picturesque pretty proud scenic spectacular splendid staggering striking stunning|glory halo|go proceed|golden prosperous|good solid|good-looking gorgeous scenic|gorgeous handsome picturesque pretty scenic|govern regulate|governance organization|governor regulator|graceful supple|grand lush luxurious magnificent noble proud spectacular splendid striking stunning|graphic unequivocal written|grateful pleasant|gray middle-aged old snowy southern|grease soil stain|great historic huge important large-scale main massive remarkable serious special strategic super terrific vast|greedy jealous thirsty|green pink purple red yellow|grey middle-aged southern|grievance grudge|grim hairy horrible scary stern terrific terrifying threatening|gritty valiant|grocery_store market|gross overall universal widespread|grotesque peculiar quaint repulsive weird|gruesome macabre scary terrific threatening|grumble rumble scold|guarantee undertake|guard safety|guess imagine suppose think|guild lodge|guts sand|hairdresser stylist|hairy horrible scary terrific terrifying threatening|handle manage treat|handsome lovely pretty scenic|handwriting script|handy ingenious neat utilitarian|hapless homeless miserable|happy lucky prepared prosperous ready|harbor haven|harbour haven|hard nasty tall|hardship severity|harmful ill|harmless innocent|harmonious symmetrical|harness tackle|harsh painful sore|hasty quick|haughty swollen vain|haunt obsess|haunting heartwarming memorable moving persistent|hazard luck|hazardous unreliable unsafe|head mind|heal mend|healthy stable|heap mass mint|hear learn|heart pump|heartache heartbreak|heartbreaking mournful|heartfelt honest|heartwarming moving|heat warmth|heaven paradise|hectic hysterical|hefty ponderous respectable severe|height meridian peak pinnacle summit|helper supporter|helpful right-hand|helpless hopeless parasitic underage|hence thus|heroic huge large-scale massive tremendous vast|hesitate pause|hidden infrared invisible obscure shady surreptitious|high leading steep superior upper|high-tech sophisticated|hilarious humorous ridiculous witty|historic historical last late main medieval other prehistoric previous primary principal recent serious strategic|historical last late medieval other prehistoric previous real recent|hockey ice_hockey|hold keep maintain|hollow resonant|homeland motherland|homeless miserable mobile pathetic poor unfortunate unlucky|homely mere severe|honest reliable responsible trustworthy trusty|hop skip|hopeful promising|hopeless humble impossible menial rusty|horrible macabre menacing ominous scary sinister terrific terrifying threatening unnerving|horrid morbid obnoxious painful repulsive rotten|horrific macabre scary terrific threatening|hostile inconsistent|hover vibrate|however nevertheless nonetheless|huge immense large large-scale mountainous spacious super tremendous vast|humane humanitarian|humble mild rusty|humid misty moist muddy rainy sloppy sticky tacky|humiliating pathetic ridiculous|humor mood temper wit|humorous ironic ludicrous ridiculous witty wry|humour temper|hunger thirst|hungry jealous|husky jarring|hype plug|hypocritical oily plausible|hypothesis possibility theory|hypothesize suppose|hypothetical metaphysical|hysterical pathological|identity individuality|idiosyncratic various|idiotic insane ridiculous|idle unused|idol perfection|idolize worship|ignominious shameful|ill negative painful rotten|illustration instance|illustrious proverbial|imaginary legendary mythological|imagination resource|imagine suppose think|immaculate impeccable pristine|immediate imminent next surrounding|immense large-scale massive spacious vast|imminent surrounding|immoral mistaken shameful shocking|immune resistant|impeccable innocent virtuous|imperative urgent|impersonal neutral|impersonate portray|implication significance|implicit inherent silent|impolitely rudely|import significance|important large remarkable strategic|impoverished penniless|impress strike|impression notion picture|impressive lofty majestic noble proud splendid staggering striking|improbable incredible unbelievable|improper incorrect irregular occasional unconventional unlawful wrong|inactive latent neutral stable|inchoate precocious primitive|incipient precocious primitive|inclined partial prepared salient|incomplete partial unfinished|incomprehensible opaque paradoxical unexplained|incongruous ironic|incorrect mistaken|incredible marvellous marvelous|incremental supplementary|incur obtain|independent main|indicative suggestive|indifferent unconcerned|indignant sore|indirect winding|indispensable mandatory vital|individual soul|individually separately|induct initiate|indulgent luxurious|industrial manual|inert neutral stable|inevitable necessary|inexhaustible limitless|infected infectious|infernal sinister|infinite unlimited|inflammatory unfit|influential potent|informal unauthorized|informant witness|informative telltale|inherent integral silent|initial original prime|injured irritated|innocent virtuous|innovator pioneer|input remark stimulant stimulation|inquire investigate|inquiry research|insane ludicrous mad paranoid ridiculous silly unwise zany|inscribe recruit|inscrutable paradoxical unexplained|insensitive numb|insidious mischievous perilous precarious seductive suicidal treacherous|insight penetration|insightful piercing sharp|inspirational religious sacred spiritual|instant quick rapid urgent windy|instantaneous rapid|instead rather|instinctive intuitive spontaneous|institutional uninteresting|instruction teaching|instructor teacher|insular provincial reclusive|insurance policy|intact total|integral total|integrated mixed united|integrity unity|intellectual mental moral psychological rational reflective sophisticated|intelligent reasonable|intend mean|intended involved|intense intensive keen main overwhelming piercing profound pure severe terrible terrific utmost violent wicked|intensive keen main overwhelming profound severe strong terrible terrific utmost violent wicked|intention purpose|interchangeable symmetric symmetrical|interested involved|interference intervention|interim transient working|intermediate junior moderate modest reasonable|intermission interruption suspension|intermittent irregular periodic sporadic unpredictable|internal intrinsic municipal|international overseas worldwide|interpreter representative translator|interval separation|intimacy liaison|intriguing provocative riveting|intrude poke|intuition suspicion|intuitive spontaneous|invasive offensive|investigator researcher|invite tempt|irate sore|ironic ridiculous|irony sarcasm|irregular isolated occasional periodic sporadic stray unconventional unlawful unpredictable|irrelevant unsuitable|irresistible overwhelming|irreversible permanent|irritating stressful|irritation temper|isolated stray unpredictable|itch rub|ivory pearl|jam mess|jargon vernacular|jealous nostalgic sceptical suspicious thirsty wary|jeopardize threaten|joint mutual|joyous rapturous|judge justice|judgment mind|judicial legal|juicy lucrative lush naughty paid profitable provocative sexual spicy|junior teenage|jury panel|just only properly|keen main overwhelming satisfactory severe solid subtle superb|knife tongue|known legendary renowned|laden pregnant|lame pale unfit vulnerable|land soil|language speech|lapse relapse|large large-scale purple remarkable super tremendous|large-scale massive mountainous spacious super tremendous vast|last previous senior|lasting lengthy lifelong long-standing longitudinal perpetual persistent|late other previous|latest modern online stylish|lawful regular|lazy slow|leading majestic patronizing preeminent stellar superior upper|lean tend|learner scholar|learning scholarship|leash trio|legal logical statutory valid|legendary renowned|legitimate valid|lengthy lifelong long-standing long-term|lessen subside|lesser miniature|let permit|lettuce sugar|liaise mediate|liberate release|lifeless vacant|lifelong long long-standing long-term longitudinal|lightly softly|lightweight petty trivial|like wish|likely potential|limitation restriction|limited narrow small|literal truthful|literary literate|little slight young|located situated|location placement|lodge society|lofty magnanimous magnificent proud spectacular steep stunning upper|lone unique withdrawn|long tall|long-standing long-term longitudinal|loose runaway|lord maker|lot mass mountain|loud pretentious tacky tasteless|lounge sofa|lousy mediocre muddy nasty naughty painful rotten unsuitable|lovely pretty scenic sweet|low soft|loyal patriotic true|lucid rational reasonable vivid|lucrative paid|ludicrous ridiculous wry zany|luminous lurid sleek|lurid shiny sleek|lush luxurious naughty sexual spicy|lyrical melodious|macabre scary terrific threatening|mad sore wild|madness rage|maestro master|magical marvellous marvelous metaphysical supernatural uncanny weird|magician wizard|magnanimity munificence|magnificent noble proud spectacular staggering striking stunning|magpie scavenger|main overwhelming principal profound serious severe strategic strong terrible terrific utmost violent wicked|maintain preserve|majestic proud spectacular staggering stunning superior upper|malice venom|malicious poisonous venomous|manifold triple|manufacturer producer|marginal negligible|mark target|marked noticeable outstanding prominent salient spectacular striking|marriage wedding|marvellous metaphysical tremendous unbelievable uncanny weird|marvelous singular terrific tremendous unbelievable weird|masculine stressed|mash squeeze|mass mint mountain pile|massive mountainous solid spacious super tremendous vast|mate teammate|material stuff|materialistic secular|maternal parental paternal|mathematical numerical|matter topic|meaningful pregnant purposeful|meaningless useless|measure quantity step|medieval prehistoric previous|mediocre naughty ordinary painful rotten unsuitable|meditate mull_over muse ponder reflect ruminate speculate|meek mild submissive|mellow ripe|melody strain|memorable persistent unforgettable|memorial monument|menacing ominous scary sinister terrific unnerving|mental moral psychological rational|mention observe|mere plain severe simple specific stark|merely simply|merge unify unite|meridian summit|mess pickle|messy sloppy|metaphysical uncanny weird|microscopic skillful visual|middle-aged senior venerable|mild moderate|militant stormy|mingle unify|miniature tiny|minute moment|miserable pathetic poor unfortunate unlucky|misty moist muddy rainy sloppy sticky tacky threatening wet|mixture variety|mockery parody takeoff|moderate temperate|modern stylish|modernism modernity|moist muddy sloppy sticky|molecule particle|momentary short-term|monastic spiritual|monitor supervise|monthly periodic weekly yearly|mood temper|moral psychological rational righteous|morbid obnoxious repulsive unfit|moribund stagnant|motif motive|motionless stationary|motivate propel|motto slogan|mountainous rough tremendous vast|mournful tragic|move travel|muddy sloppy sticky|multiple triple|musician player|mutinous subversive|mystery secret|nagging tetchy|narcissistic selfish|narrator storyteller|narrow petty slender thin|nasty problematic tall tough tricky troublesome trying unenviable|nationalist patriot|nationwide statewide universal|naughty painful rotten sexual spicy unsuitable|navy navy_blue|necessity requirement|need want|needless spare|needy penniless stern|negative painful rotten|neglect overlook|neglectful slack|negligent slack|neighborhood vicinity|nemesis scourge|neophyte newcomer|nervous stressed upset|neutral stable|nevertheless still|news word|next surrounding|nice respectable|niche recess|nifty solid|noble proud spectacular splendid striking stunning|nondescript ordinary|nonetheless still|normal typical|north union|notable profound|notably unusually|notice observe|noticeable palpable pronounced recognizable sensible|nourish sustain|now today|numb scared shocked terrified|number routine|objection protest remonstrance|obligation responsibility|obnoxious repulsive|obscure shady unclear|obtain prevail receive|obvious palpable unmistakable|occasional rare unconventional unlawful unpredictable|occupant resident|occupy reside|odd rough uneven|oddity quirk|offend violate|office role|oily plausible|old yellow|old-fashioned prehistoric|ominous scary terrific threatening unnerving|ongoing up-to-date|online up-to-date|onset onslaught|opposition resistance|oppress persecute suppress|optimistic positive rosy|option selection|orbit range scope sphere|orchard plantation|ordinary popular|origin root source|ornate rhetorical|ostensible shallow slick|other previous|outer outward|outgoing outward sociable|outline synopsis|output yield|outrage scandal|outrageous radical stark steep unreasonable|outstanding prime prominent salient spectacular splendid striking super superb superior unpaid|overall universal widespread|overcome overtake overwhelm|overt visible|overtake overwhelm|overthrow overturn reverse|overwhelming profound severe terrible terrific utmost violent wicked|own personal|pace rate|package packet software|pad tablet|paid professional profitable|painful poignant pretty rotten sad sorry tart tender terrible traumatic unhappy unpleasant unsuitable|painstaking protective thorough|pale vulnerable weak|palpable plain|paradoxical unexplained|parallel simultaneous|paramount possessive superior|parasite sponge|parasitic underage|parcel portion share tract|parental paternal|parochial provincial|parody takeoff|parole password|part-time temporary|partial prone rudimentary|participant player|particular peculiar rare uncommon unique|particularly specially|passion rage|passive peaceful|passport recommendation|pastoral rural|patch plot|pathetic ridiculous unfortunate unlucky|pathological unfit|patron supporter|patronizing preeminent superior upper|pattern practice|peak summit|peculiar proper quaint singular special specific|pedestrian walker|peel undress|peg pin|penniless poor|percent percentage|perceptive piercing sharp|perfect pure thorough|perhaps possibly|perilous precarious|periodic sporadic unpredictable yearly|permanent perpetual|perpendicular sheer steep|persist prevail|persistent repeated|perverse wayward|pest plague|petition prayer|petty secondary|phantom shadow|phenomenal remarkable terrific tremendous|photographic rigorous|physiological sensual|picturesque scenic splendid|pinch sneak swipe|pink purple yellow|pinnacle summit|pity shame|place property|placid tranquil|plain severe stark unmistakable|planet satellite|planning preparation provision|pleased swollen vain|pluck soak|poetic tropical|poetry verse|poignant sore|pointed straightforward|pointless unsuccessful worthless|polar various|pond pool|ponderous uninteresting|poor unfortunate unlucky|population universe|posh stylish|position view|positive preferential sure|possessive superior|possibility theory|postgraduate utmost|pot throne toilet|potent prestigious|potential prospective|powerful severe|practical virtual vivid working|pragmatic virtual vivid working|precarious suicidal treacherous|precious rich sacred worth worthwhile worthy|precisely properly|precocious primitive|preconception prejudice|predict promise|predilection preference taste|preeminent superior upper|preference taste|pregnant purposeful|prehistoric previous|premature previous|preparation provision|prepared willing|presenter sponsor|preservation saving|preserve save uphold|prestigious respectable|pretentious tacky tasteless|pretty rotten sad scenic sorry terrible|prevalent rife|preview trailer|previous primeval recent|price terms|priceless worth|primary serious strategic|prime splendid superb superior|primitive savage young|principal serious strategic|pristine pure sheer|privacy secrecy|privileged selective|prize trophy|probable promising|problematic questionable shady trying unenviable|procedure process routine|proceeds yield|procession progress progression|product production|productive prolific prosperous successful victorious|profound remarkable severe terrific wicked|prominent salient spectacular striking|promote push upgrade|prompt punctual rapid ripe swift timely|prone prostrate|proper specific unique|proportional relative|prosperous victorious wealthy|protagonist supporter|protection security|protective sentimental sure tender thorough|proud spectacular splendid staggering striking stunning swollen|prove testify|province responsibility|provocative spicy|psyche soul|psychological rational|punctual timely|puppet tool|pure sheer thorough utter|purely strictly|purple tall yellow|puzzled stuck|quaint stylish up-to-date weird|qualification reservation|questionable shady|quick windy|quietly softly|quirky unconventional|quotation reference|radical revolutionary stark steep unreasonable unused|rag tag|rail runway|rainy sticky|rap tap|rapid swift windy|rare special unusual|ready visible|real serious|realism reality|realistic virtual vivid|reality world|realize recognize|reasonably somewhat|rebound recoil|recalcitrant wayward|recite retell|reckon regard|reclaim rectify|reclusive solitary|recollection remembrance|recourse resort|recover recuperate regain retrieve|red yellow|reduce trim|reduction simplification|redundant spare|refer relate|reflection rumination|reflective sophisticated thoughtful|refreshing restorative virgin|refuge resort safety|refurbish renovate|refurbishment renovation|regional territorial|regular typical|reliable trustworthy|relic souvenir|relieved satisfied|religious sacred spiritual|remainder residue|remarkable significant singular special terrific tremendous uncanny uncommon wonderful|remedial restorative|remonstrate scold|remorseless ruthless|remote unlikely|rent tear|repeal revoke|repeat retell|reply respond|representative spokesperson|repress strangle|residue rest|resilient vibrant|respectable respected significant substantial tidy|respective various|responsible trustworthy trusty|restorative therapeutic|retrace trace|reunification reunion|reveal uncover|revealing telltale|revere venerate|revolution rotation|revolutionary unused|rhyme verse|rich valuable worth|rickety seedy seismic unwell volatile|ridiculous unwise witty wry zany|rife torrential|rift severance|ripe timely|risky unreliable unsafe|robust severe sour spicy tasty|rocky rough shaky unstable|root stem|rosy rusty scarlet|rotten sad sorry terrible unsuitable|rough round rude|rubbish scrap|runaway torrential|rusty scarlet|sacred spiritual valuable worth worthwhile worthy|sad terrible|sadness unhappiness|sail sweep|salary wage|salient spectacular|salty sour spicy tasty thrilling yummy|satisfactory solid superb|satisfied smug|say suppose|scan skim|scandalous shameful|scared shocked terrified|scary sinister terrible terrific terrifying threatening unnerving|scattered widespread|scene view|scenic splendid|scholar student|science skill|scientific technological|scope setting telescope|scourge terror|scramble struggle|scrap trash|scrape scratch|scream yell|seamless sleek|secretive silent|sedate serious|seedy unwell worn|seismic volatile|self-conscious sentient|sensation star superstar virtuoso wizard|sensible sensitive|sentimental temperamental|serious sincere strategic thoughtful|server waiter|settlement village|severe simple stark stiff strong terrible terrific utmost violent wicked|sexual spicy|shabby shameful worn|shaky unsafe|shallow slick superficial|shameful shocking|sharp subtle|sheer thorough total unadulterated|shipping transport|shipwreck wreck|shocked terrified|shop workshop|shrink wither|sick unwell|significant tidy|silent tacit underlying|sincere thoughtful|single singular unique various|singular terrific tremendous unusual various weird|sinister terrific threatening unnerving|skeletal skinny slight|skilled skillful|skinny slender slight slim spare tight|slender slight|slick slippery|slight slim spare superficial thin trivial unimportant|slightly somewhat|slim tiny|slip steal|slippery tricky|sloppy sticky untidy|slow stupid|small young|smart stylish|smell spirit|smoke smoking|sneak swipe|so-called suspicious|soar zoom|soil stain|solid superb|solitary unattended|sophisticated worldly|sore tart tender traumatic unhappy unpleasant|sorry terrible|sour spicy tasty yummy|soy soybean|spacious tremendous vast|sparse widespread|spartan undaunted unwavering|special terrific tremendous unique wonderful|specific unique|spectacular splendid staggering striking stunning|spectator viewer witness|speculate suppose|spicy tasty yummy|spine sticker|splendid striking superb superior|sponsor supporter|sporadic unpredictable|squash squeeze|staggering stunning|stalk straw|star wizard|stark steep unreasonable|startling stunning|statewide universal|static stationary|steady unwavering|steel sword|steep unreasonable upper|sticky tacky tenacious wet|stiffen tighten|still yet|stimulant stimulation|stormy windy|straightforward transparent|strain tune|stress tension|stressed troubled uneasy upset|stressful trying|stretch unfold|striking stunning|strong terrible terrific|stubborn tenacious unmanageable|stylish up-to-date|subconscious unconscious|submarine wedge|substantial tidy virtual vital|suffer sustain|suitable worthy|super superior tremendous vast|superb superior|superior upper|supernatural weird|supersonic unheard|superstar wizard|sure thorough|swollen vain|sympathy understanding|symptomatic typical|tab tabloid|tackle undertake|tacky tasteless|talkative verbal vocal|tantalize tease|taunt tease|tax taxation|tedious uninteresting|temporal temporary working|temporary working|tender youthful|terrible terrific threatening|terrific terrifying threatening tremendous uncanny uncommon unnerving utmost violent wicked wonderful|terrifying threatening|text textbook|therefore thus|thorough total unadulterated utter|threatening unnerving|timeless unchanged|tired worn|tiresome uninteresting|topple tumble|total utter|tough tricky troublesome|tragic wistful|trample tread|transient working|translate understand|transmitter vector|treachery treason|tremendous uncanny uncommon vast wonderful|tricky troublesome|troubled turbulent|trying unenviable|turbulence upheaval|turmoil upheaval|twinkle wink|typical veritable|unacceptable unsatisfactory|unauthorized unofficial|unaware unconscious|unbelievable unlikely|uncanny weird|unclear vague|unconscious unwilling|unconvincing unlikely|undecided unresolved|undefeated victorious|underground undersea|underway up-to-date|uneasy upset|unenviable unwanted|unexpected upset|unfit unhealthy|unhappy unpleasant|unidentified unnamed|unify unite|universal widespread|universe world|unmistakable vivid|unpaid willing|unreliable unsafe|unsafe vulnerable|unusual weird|usage utilization|vacancy vacuum void|valuable worthwhile worthy|vent volcano|verve vitality|vet veteran|vibrant vivid|vicious wicked|viewer witness|vigor zip|virtual vital vivid|virtuoso wizard|visible visual|weary worn|weekly yearly|welfare well-being|wide worldwide|wry zany|zero zip`;
+  let sy49 = null, so49 = null;
+  const twin49 = (a, b) => {
+    if (!sy49) { sy49 = new Set(); for (const g of SY49.split('|')) { const [x,...L] = g.split(' ').map(t => t.replace(/_/g,' ')); for (const y of L) { sy49.add(x+'|'+y); sy49.add(y+'|'+x); } } so49 = new Map(); }
+    const snd = w => { if (!so49.has(w)) so49.set(w,ipaOf44(w).split(',').map(t => t.replace(/[가-힣·ˈˌ ]/g,'')).filter(Boolean)); return so49.get(w); };
+    return sy49.has(a+'|'+b) || snd(a).some(t => snd(b).includes(t));
+  };
   function wrong43(w, n = 3) {
     const own = means43(w), p = own[0]?.p, bits = t => t.replace(/\([^)]*\)/g,'').split(/[,\s/~]+/).map(x => x.replace(/(하다|되다|시키다|스러운|적인|하는|한|된|인|의|이|를|을|에|로)$/,'')).filter(x => x.length > 1 || /[가-힣]/.test(x)), mine = new Set(own.flatMap(x => bits(x.k)));
     const L = levels43()[level43(w) ?? 1], out = [], used = new Set(mine), lw = w.toLowerCase();
-    for (const y of shuffle(L).concat(shuffle(levels43()[2]))) {
-      if (out.length >= n) break; const m = means43(y); if (y === w || !m.length || m[0].p !== p) continue;
-      const b = m.flatMap(x => bits(x.k)); if (b.some(x => used.has(x))) continue;
+    const head = t => t.slice(0,2), heads = new Set([...mine].filter(t => t.length > 1).map(head)), A = shuffle(L).concat(shuffle(levels43()[2]));
+    for (const [y,any] of A.map(y => [y,0]).concat(A.map(y => [y,1]))) { // a word whose kind is rare gets other kinds of words at the end
+      if (out.length >= n) break; const m = means43(y); if (y === w || !m.length || !any && m[0].p !== p || out.includes(y) || twin49(w,y) || out.some(z => twin49(z,y))) continue;
+      const b = m.flatMap(x => bits(x.k)); if (b.some(x => used.has(x) || x.length > 1 && heads.has(head(x)))) continue;
       const word = t => new RegExp('\\b'+t.replace(/[^a-z]/g,'.')+'\\b'); if (m.some(x => word(lw).test(x.d)) || own.some(x => word(y.toLowerCase()).test(x.d))) continue;
-      b.forEach(x => used.add(x)); out.push(y);
+      b.forEach(x => { used.add(x); if (x.length > 1) heads.add(head(x)); }); out.push(y);
     }
     return out;
   }
@@ -88741,7 +88843,7 @@ zenith|ˈzenɪθ`;
   // The back of a card: English meaning, Korean meaning, example.
   const full43 = w => { const m = means43(w).slice(0,4), s = sent44(w); return `<div class="w43m">${m.map(x => `<div>${x.d ? `<p lang="en" class="w44d">${m.length > 1 && x.p ? `<span class="sm mu" lang="ko">${esc(POS30[x.p] || '')}</span> ` : ''}${esc(x.d)}</p>` : ''}<p class="w44k">${!x.d && m.length > 1 && x.p ? `<span class="sm mu">${esc(POS30[x.p] || '')}</span> ` : ''}<b>${esc(x.k)}</b></p></div>`).join('')}${s ? `<div class="w44e"><p lang="en">${mark44(w)}</p><button type="button" class="b s q" data-a="eng" data-v="w43ex:${esc(w)}" aria-label="예문 듣기">🔊</button></div>` : ''}</div>`; };
   const bars43 = () => `<div class="gap" style="gap:9px">${levels43().map((L,i) => { const n = done43(i), skip = start43() > i; return `<div class="w43b"><b>${CEFR_LEVELS[i]}</b><span class="qbar" aria-hidden="true"><i style="width:${n ? Math.max(1,n/L.length*100) : 0}%"></i></span><span class="sm mu tn">${n.toLocaleString()} / ${L.length.toLocaleString()}${skip && !n ? ' · 건너뜀' : ''}</span></div>`; }).join('')}</div>`;
-  const src43 = '<details class="sm mu"><summary>자료 출처</summary><p class="sm mu">단어 수준: CEFR-J Wordlist 1.5 (Yukio Tono, TUFS), Octanove Vocabulary Profile C1/C2 (CC BY-SA 4.0), 직접 고른 단어 1,769개. 순서: wordfreq (CC BY-SA 4.0). 일부 뜻: 국립국어원 한국어기초사전 (CC BY-SA 2.0 KR). 예문: Tatoeba (CC BY 2.0 FR)와 직접 쓴 문장. 일부 발음 기호: Britfone (MIT), eSpeak NG. 단어와 예문 소리: Kokoro-82M (Apache-2.0)으로 만든 영국식 합성 음성</p></details>';
+  const src43 = '<details class="sm mu"><summary>자료 출처</summary><p class="sm mu">단어 수준: CEFR-J Wordlist 1.5 (Yukio Tono, TUFS), Octanove Vocabulary Profile C1/C2 (CC BY-SA 4.0), 직접 고른 단어 1,769개. 비슷한 말 구별: WordNet 3.1 (Princeton University). 순서: wordfreq (CC BY-SA 4.0). 일부 뜻: 국립국어원 한국어기초사전 (CC BY-SA 2.0 KR). 예문: Tatoeba (CC BY 2.0 FR)와 직접 쓴 문장. 일부 발음 기호: Britfone (MIT), eSpeak NG. 단어와 예문 소리: Kokoro-82M (Apache-2.0)으로 만든 영국식 합성 음성</p></details>';
   const chip44 = (v,t,on) => `<button type="button" class="chip" data-a="eng" data-v="${v}" aria-pressed="${!!on}">${t}</button>`;
   const same44 = (a,b) => a.join() === b.join();
   function deck44() { // level, order, daily amount and sound
@@ -88948,8 +89050,8 @@ zenith|ˈzenɪθ`;
               <button type="button" class="b s" data-a="eng" data-v="mwdel:${idx}">삭제</button>
             </div>
           </div>
-          <p class="sm">${esc(it.def || '')}</p>
-          ${it.ex ? `<p class="sm mu" lang="en">ex) ${esc(it.ex)}</p>` : ''}
+          <p class="sm">${esc(mine49(it) || '뜻을 적지 않은 단어예요.')}</p>
+          ${it.ex && it.ex !== it.w ? `<p class="sm mu" lang="en">ex) ${esc(it.ex)}</p>` : ''}
         </div>`).join('')}
       </div>` : `<div class="eng-card"><p class="sm mu">아직 저장된 단어가 없어요. 위 입력칸에 직접 추가하거나 <b>영어 사전</b>에서 검색 후 '+ 내 단어장에 저장'을 눌러 보세요!</p></div>`}
     </section>`;
@@ -89335,6 +89437,11 @@ zenith|ˈzenɪθ`;
 
   let homeY47 = 0, readOpen47 = false; // where the student was on the English home, to come back to the same place
   document.addEventListener('toggle', e => { if (e.target?.matches?.('[data-read47]')) readOpen47 = e.target.open; }, true);
+  function copy49(txt) {
+    const old = () => { const t = document.createElement('textarea'); t.value = txt; t.style.cssText = 'position:fixed;top:0;opacity:0'; document.body.append(t); t.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} t.remove(); return ok; };
+    return txt ? navigator.clipboard?.writeText ? navigator.clipboard.writeText(txt).then(() => true,old) : Promise.resolve(old()) : Promise.resolve(false);
+  }
+  let wiped49 = null; // the essay that was cleared last, so that one wrong tap does not lose it
   function act(v, renderFn) {
     const parts = String(v || '').split(':'), cmd = parts[0];
     if (curMode === 'home' && cmd !== 'home' && document.getElementById('eng-s0')) homeY47 = scrollY;
@@ -89422,7 +89529,7 @@ zenith|ˈzenɪθ`;
       const ok = q.ans.some(x => readNorm21(x) === n);
       readAns[pid][qi] = {v,ok}; delete readDraft21[pid+':'+qi]; readEv = q.ev; markDaily('q2');
       ST.solved++; if (ok) ST.right++;
-      else addWrong({ key: 'rd:' + pid + ':' + qi, cat: 'IELTS Reading', q: esc(q.q), ko: q.ko, opts: shuffle(q.opts.map((t, i) => ({ t, r: i === 0 }))), why: esc(q.why) });
+      else addWrong({ key: 'rd:' + pid + ':' + qi, cat: 'IELTS Reading', q: esc(q.q), ko: q.ko, opts: shuffle(q.opts.map((t, i) => ({ t, r: i === 0 }))), why: esc(q.why), ...keep49(p) });
       saveSt();
       const y = window.scrollY; renderFn(); window.scrollTo(0, y); return;
     }
@@ -89431,11 +89538,11 @@ zenith|ˈzenɪθ`;
       const p = (dynRead && dynRead.id === pid) ? dynRead : READING_PASSAGES.find(x => x.id === pid); if (!p) return;
       readAns[pid] = readAns[pid] || {};
       if (readAns[pid][qi] !== undefined) return;
+      const rq = readQs21(p)[qi]; if (!rq?.opts[oi]) return;
       readAns[pid][qi] = oi;
-      const rq = readQs21(p)[qi];
       readEv = rq.ev; markDaily('q2');
       ST.solved++; if (oi === rq.a) ST.right++;
-      else addWrong({ key: 'rd:' + pid + ':' + qi, cat: 'IELTS Reading', q: rq.q, ko: rq.ko, opts: rq.opts.map((t, i) => ({ t, r: i === rq.a })), why: rq.why });
+      else addWrong({ key: 'rd:' + pid + ':' + qi, cat: 'IELTS Reading', q: rq.q, ko: rq.ko, opts: rq.opts.map((t, i) => ({ t, r: i === rq.a })), why: rq.why, ...keep49(p) });
       saveSt();
       const y = window.scrollY; renderFn(); window.scrollTo(0, y); return;
     }
@@ -89494,9 +89601,11 @@ zenith|ˈzenɪθ`;
     }
     if (cmd === 'wmodel') { writeShowModel = !writeShowModel; const y = window.scrollY; renderFn(); window.scrollTo(0, y); return; }
     if (cmd === 'wclear') {
-      const w = writingPrompt();
+      const w = writingPrompt(), was = document.getElementById('eng-ta')?.value || ST.drafts[w.id] || '';
+      if (was.trim()) wiped49 = { id:w.id, t:was };
       recordDraft(w.id, ''); writeDiag = null; writeAi = null; saveSt(); renderFn(); return;
     }
+    if (cmd === 'wundo') { const w = writingPrompt(); if (wiped49?.id === w.id) { const now = (ST.drafts[w.id] || '').trim(); recordDraft(w.id, now ? wiped49.t+'\n\n'+now : wiped49.t); wiped49 = null; saveSt(); } renderFn(); return; }
     if (cmd === 'wai') {
       if (writeAi && writeAi.loading) return;
       const w = writingPrompt();
@@ -89686,8 +89795,8 @@ zenith|ˈzenɪθ`;
       renderFn(); return;
     }
     /* --- Phase 3: AWL & Goal actions --- */
-    if (cmd === 'awl') { stopTimer(); setMode('awl'); awlSub = parts[1] || 'card'; awlOpen = false; if (awlSub === 'quiz') awlQuiz = mkAwlQuiz(); saveSt(); renderFn(); scrollTo(0, 0); return; }
-    if (cmd === 'asub') { stopTimer(); awlSub = parts[1] || 'card'; awlOpen = false; if (awlSub === 'quiz' && !awlQuiz) awlQuiz = mkAwlQuiz(); renderFn(); return; }
+    if (cmd === 'awl') { stopTimer(); setMode('awl'); awlSub = parts[1] === 'quiz' ? 'quiz' : 'card'; awlOpen = false; if (awlSub === 'quiz') awlQuiz = mkAwlQuiz(); saveSt(); renderFn(); scrollTo(0, 0); return; }
+    if (cmd === 'asub') { stopTimer(); awlSub = parts[1] === 'quiz' ? 'quiz' : 'card'; awlOpen = false; if (awlSub === 'quiz' && !awlQuiz) awlQuiz = mkAwlQuiz(); renderFn(); return; }
     if (cmd === 'aflip') { awlOpen = true; renderFn(); return; }
     if (cmd === 'aplay') { speakUK(parts[1] || '', 0.9); return; }
     if (cmd === 'arate') {
@@ -89707,7 +89816,7 @@ zenith|ˈzenɪθ`;
       awlQuiz.pick = +parts[1];
       const ok = !!awlQuiz.opts[awlQuiz.pick]?.r;
       ST.solved++; if (ok) { ST.right++; ST.awlOk[awlQuiz.target.w] = 1; }
-      else addWrong({ key: 'awl:' + awlQuiz.target.w, cat: '비슷한 말', q: `Which academic synonym best matches <mark>${esc(awlQuiz.target.w)}</mark>?`, ko: `“${awlQuiz.target.ex}”`, opts: awlQuiz.opts, why: `${awlQuiz.target.w} = ${awlQuiz.target.ko} (${awlQuiz.target.syn})` });
+      else addWrong({ key: 'awl:' + awlQuiz.target.w, cat: '비슷한 말', q: `Which academic synonym best matches <mark>${esc(awlQuiz.target.w)}</mark>?`, ko: awlQuiz.target.ex && awlQuiz.target.ex !== awlQuiz.target.w ? `“${awlQuiz.target.ex}”` : "", opts: awlQuiz.opts, why: `${awlQuiz.target.w} = ${awlQuiz.target.ko} (${awlQuiz.target.syn})` });
       const td = todayStr(); if (!ST.awlToday || ST.awlToday.d !== td) ST.awlToday = { d: td, n: 0 }; ST.awlToday.n++;
       markDaily('q1'); saveSt(); renderFn(); return;
     }
@@ -89796,13 +89905,10 @@ zenith|ˈzenɪθ`;
     if (cmd === 'ctype') { citeForm.type = parts[1] || 'book'; copyMsg = ''; renderFn(); return; }
     if (cmd === 'phrases') { stopTimer(); setMode('phrases'); copyMsg = ''; renderFn(); scrollTo(0, 0); return; }
     if (cmd === 'pcat') { phraseCat = parts[1] || 'intro'; copyMsg = ''; renderFn(); return; }
-    if (cmd === 'copy') {
-      try {
-        const txt = decodeURIComponent(parts.slice(1).join(':'));
-        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).catch(() => {});
-        copyMsg = '✓ 클립보드에 복사했어요!';
-      } catch (e) { copyMsg = ''; }
-      const y = window.scrollY; renderFn(); window.scrollTo(0, y); return;
+    if (cmd === 'copy' || cmd === 'citecopy') { // IEN_SAFE49_V1: the message appears only when the text was really copied
+      let txt = ''; try { const c = cmd === 'citecopy' && buildHarvard(citeForm); txt = c ? parts[1] === 'in' ? c.inText : c.refPlain : decodeURIComponent(parts.slice(1).join(':')); } catch (e) {}
+      const show = ok => { if (curMode !== 'cite' && curMode !== 'phrases') return; copyMsg = ok ? '✓ 클립보드에 복사했어요!' : '복사하지 못했어요. 글자를 길게 눌러 직접 복사해 주세요.'; const y = window.scrollY; renderFn(); window.scrollTo(0, y); };
+      copy49(txt).then(show); return;
     }
     /* --- Phase 6: Calculator & Outline Builder --- */
     if (cmd === 'calc') { stopTimer(); setMode('calc'); calcForm.savedMsg = ''; renderFn(); scrollTo(0, 0); return; }
@@ -89811,15 +89917,13 @@ zenith|ˈzenɪθ`;
     if (cmd === 'outline') { stopTimer(); setMode('outline'); olForm.sentMsg = ''; renderFn(); scrollTo(0, 0); return; }
     if (cmd === 'olpre') { const p = OUTLINE_PRESETS.find(x => x.id === parts[1]); if (p) { olForm = { ...p, sentMsg: '' }; renderFn(); } return; }
     if (cmd === 'olcopy') {
-      const txt = buildOutlineText(olForm);
-      try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).catch(() => {}); olForm.sentMsg = '✓ 5단락 PEEL 아웃라인을 클립보드에 복사했어요!'; } catch (e) {}
-      const y = window.scrollY; renderFn(); window.scrollTo(0, y); return;
+      copy49(buildOutlineText(olForm)).then(ok => { if (curMode !== 'outline') return; olForm.sentMsg = ok ? '✓ 5단락 PEEL 아웃라인을 클립보드에 복사했어요!' : '복사하지 못했어요. 글자를 길게 눌러 직접 복사해 주세요.'; const y = window.scrollY; renderFn(); window.scrollTo(0, y); }); return;
     }
-    if (cmd === 'oltowrite') {
-      const txt = buildOutlineText(olForm);
-      const wId = 'eap_peel';
+    if (cmd === 'oltowrite') { // IEN_SAFE49_V1: an essay that is already there stays, and the outline goes under it
+      const txt = buildOutlineText(olForm), wId = 'eap_peel', now = (ST.drafts[wId] || '').trim();
       ST.writeId = wId;
-      recordDraft(wId, txt);
+      if (now && !now.includes(txt)) window.toast?.('이미 쓴 글은 그대로 두고 아웃라인을 그 아래에 붙였어요.');
+      recordDraft(wId, !now ? txt : now.includes(txt) ? now : now+'\n\n'+txt);
       setMode('write'); writeDiag = null; writeAi = null; writeShowModel = false; saveSt(); renderFn(); scrollTo(0, 0); return;
     }
     /* --- Phase 7: Review Lock, Daily AWL Goal, Oxford/Free Dictionary, Multi-Format Mock Center --- */
@@ -89898,6 +90002,7 @@ zenith|ˈzenɪθ`;
       const w = (wEl?.value || '').trim(), d = (dEl?.value || '').trim();
       if (w) {
         ST = activeState();
+        if ((ST.myWords || []).length >= 100 && !ST.myWords.some(x => String(x?.w || '').toLowerCase() === w.toLowerCase())) { window.toast?.('내 단어장은 100개까지예요. 다 외운 단어를 지우고 다시 저장해 주세요.'); return; }
         ST.myWords = [{ w, pos: '', def: d || '(직접 추가)', ex: '' }, ...(ST.myWords || []).filter(x => (x.w || '').toLowerCase() !== w.toLowerCase())].slice(0, 100);
         saveSt(); renderFn();
       }
@@ -89911,11 +90016,12 @@ zenith|ˈzenɪθ`;
     }
     if (cmd === 'mwquiz') {
       ST = activeState();
-      const list = ST.myWords || [];
-      if (list.length < 2) return;
+      const list = (ST.myWords || []).filter(x => x?.w && mine49(x)), cut49 = t => t.split(/[,;/]/).map(s => choiceKey(s)).filter(Boolean);
+      if (list.length < 2) { window.toast?.('뜻이 적힌 단어가 2개 있어야 퀴즈를 풀 수 있어요.'); return; }
       const qs = shuffle(list).slice(0, 10).map(item => {
-        const others = differentChoices(item.def || item.w, [...list.filter(x => x.w !== item.w).map(x => x.def), ...AWL_WORDS.map(a => a.ko)]);
-        const opts = shuffle([{ t: item.def || item.w, r: true }, ...others.map(t => ({ t, r: false }))]);
+        const right = mine49(item), own = new Set(cut49(right)), far = t => !cut49(t).some(s => own.has(s));
+        const others = differentChoices(right, [...list.filter(x => x.w !== item.w).map(mine49), ...AWL_WORDS.map(a => a.ko)].filter(far));
+        const opts = shuffle([{ t: right, r: true }, ...others.map(t => ({ t, r: false }))]);
         return { w: item.w, opts: opts.map(o => o.t), a: opts.findIndex(o => o.r) };
       });
       myWordQuiz = { qs, i: 0, pick: -1, right: 0 };
@@ -89948,7 +90054,7 @@ zenith|ˈzenɪθ`;
     }
     if (cmd === 'vgex') { if (vgSes) { vgSes.ans[+parts[1]] = +parts[2]; const y = window.scrollY; renderFn(); window.scrollTo(0, y); } return; }
     if (cmd === 'vgsubmit') { finishVgExam(); renderFn(); scrollTo(0, 0); return; }
-    if (cmd === 'fmstart') { startFullMock(parts[1] || 'full4', renderFn); renderFn(); scrollTo(0, 0); return; }
+    if (cmd === 'fmstart') { startFullMock(/^(?:ielts_full|ielts_half|eap_full|eap_half|eapmock|eap_lr|eap_ws|sec_lr|sec_ws)$/.test(parts[1]) ? parts[1] : 'full4', renderFn); renderFn(); scrollTo(0, 0); return; }
     if (cmd === 'fmlplay') { const it = fullMock?.data?.lItems?.[+parts[1]]; if (it) speakUK(it.script, 0.96); return; }
     if (cmd === 'fmlecplay') { const lc = fullMock?.data?.lecs?.[+parts[1]]; if (lc) playNativeOrUK(lc.id && /^lec\d+$/.test(lc.id) ? lc.id : null, lc.script, 0.94); return; }
     if (cmd === 'fmlecpick') { if (fullMock) { fullMock.ans.lLec[+parts[1]] = +parts[2]; const y = window.scrollY; renderFn(); window.scrollTo(0, y); } return; }
@@ -89994,7 +90100,8 @@ zenith|ˈzenɪθ`;
         cat: '내 사전 단어',
         ex: ds.find(d => d.example)?.example || awl?.ex || own.find(x => x.d)?.d || r.word
       };
-      ST.myWords = [entry, ...(ST.myWords || []).filter(x => x.w.toLowerCase() !== r.word.toLowerCase())].slice(0, 100);
+      if ((ST.myWords || []).length >= 100 && !ST.myWords.some(x => String(x?.w || '').toLowerCase() === lw)) { dictState.savedMsg = '내 단어장은 100개까지예요. 다 외운 단어를 지우고 다시 저장해 주세요.'; renderFn(); return; }
+      ST.myWords = [entry, ...(ST.myWords || []).filter(x => String(x?.w || '').toLowerCase() !== lw)].slice(0, 100);
       saveSt();
       dictState.savedMsg = `✓ “${r.word}”를 내 단어장에 저장했어요! 내 단어장 퀴즈로 외울 수 있어요.`;
       renderFn(); return;
