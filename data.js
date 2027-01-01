@@ -25223,6 +25223,392 @@ window.EAP55 = (id, { t: [sub, obj, actor], a1, a2, ini, cap, ri, p }) => {
 }
 
 ;
+/* IEN_SAFE59_V1: 시험형 긴 문제 틀. 같은 시험은 같은 씨앗(r)으로 다시 만들어지므로 Math.random을 쓰지 않는다.
+   EX55의 한 줄: [번호, 과목, 단원(파트마다 다르면 빈칸으로 나눔), 제목, r => [지문, [질문, '한국어 채점 요소|영문 예시', …], …]]. 채점 줄 하나가 1점이다.
+   번호는 기록에 남으므로 바꾸거나 지우지 않는다. 뒤에만 더한다. app.js의 mxExtra가 불러 HQ에 넣는다. */
+var EX55 = (() => {
+  const P = (r, ...a) => a[r(0, a.length - 1)], F = (x, d = 2) => String(+(+x).toFixed(d)).replace('-', '−'), N = x => (x < 0 ? '−' : '') + Math.abs(+(+x).toFixed(2)).toLocaleString('en-GB'), sg = (v, s = '') => (v < 0 ? ' − ' : ' + ') + (Math.abs(v) === 1 && s ? s : F(Math.abs(v)) + s), co = (v, s) => v === 1 ? s : v === -1 ? '−' + s : F(v) + s;
+  const fr = (a, b) => `<span class="fr"><i>${a}</i><i>${b}</i></span>`, sup = x => `<sup>${x}</sup>`, g = (a, b) => b ? g(b, a % b) : Math.abs(a), Q = (a, b) => { const k = g(a, b) * (b < 0 ? -1 : 1); a /= k; b /= k; return b === 1 ? F(a) : `${a < 0 ? '−' : ''}${Math.abs(a)}/${b}`; };
+  const L = [];
+  const add = (...x) => L.push(x);
+  /* ── 수학 ── */
+  add('mxw_m18', 'math', 'm18', '부분분수로 나누고 확인하기', r => { const a = r(1, 4), b = a + r(1, 4), A = r(1, 5), B = r(1, 5), p = A + B, q = A * b + B * a; return [`f(x) = ${fr(`${p}x + ${q}`, `(x + ${a})(x + ${b})`)}, x > 0.`,
+    ['Express f(x) in partial fractions.', `꼴 세우기|f(x) = A/(x + ${a}) + B/(x + ${b})`, `x = −${a} 대입|A = ${A}`, `x = −${b} 대입|B = ${B}`],
+    ['Check your answer by substituting x = 0 into both forms.', `원래 식|f(0) = ${q}/${a * b}`, `나눈 식이 같은 값|${A}/${a} + ${B}/${b} = ${q}/${a * b}`],
+    [`A student writes f(x) = ${fr(A, `x + ${b}`)} + ${fr(B, `x + ${a}`)}. ${A === B ? 'Is the student correct? Explain.' : 'What mistake has the student made?'}`, A === B ? '두 분자가 같아서 우연히 맞음|The numerators are equal, so swapping them changes nothing.' : '분자를 서로 바꿔 붙임|The two numerators have been swapped.']]; });
+  add('mxw_m15', 'math', 'm15 m15 m15', '삼차함수의 그래프', r => { const a = r(1, 3), b = r(1, 3), c = r(2, 4); return [`The curve y = (x + ${a})(x − ${b})(x − ${b + c}) is drawn on a graph.`,
+    ['Write down where the curve crosses each axis.', `x축|(−${a}, 0), (${b}, 0) and (${b + c}, 0)`, `y축|(0, ${a * b * (b + c)})`],
+    ['Describe the shape of the curve for very large positive and very large negative values of x.', '오른쪽 끝|As x → ∞, y → ∞.', '왼쪽 끝|As x → −∞, y → −∞.'],
+    [`For which values of x is y > 0?`, `앞 구간|−${a} < x < ${b}`.replace('<', '&lt;').replace('< $', '&lt; $'), `뒤 구간|x > ${b + c}`.replace('>', '&gt;')]]; });
+  add('mxw_m14', 'math', 'm14 m14', '놀이기구의 높이', r => { const A = r(8, 20), c = A + r(2, 5), T = P(r, 6, 8, 10, 12); return [`The height of a seat on a big wheel is h = ${c} − ${A} cos(${360 / T}t)°, where h is in metres and t is in minutes.`,
+    ['Find the greatest and least heights.', `가장 높은 곳|${c} + ${A} = ${c + A} m`, `가장 낮은 곳|${c} − ${A} = ${c - A} m`],
+    ['Find the time for one full turn and the first time when the seat is at its highest point.', `주기|360 ÷ ${360 / T} = ${T} minutes`, `가장 높은 때는 cos = −1|${360 / T}t = 180, so t = ${T / 2} minutes`],
+    ['How many times is the seat at a height of ' + c + ' m in the first full turn?', `cos = 0이 되는 곳|${360 / T}t = 90 or 270`, `두 번|Twice, at t = ${F(T / 4)} and t = ${F(3 * T / 4)}`]]; });
+  add('mxw_m19', 'math', 'm19', '다시 돌아오는 입자', r => { const a = r(2, 6), t = a; return [`A particle moves in a straight line. Its displacement from O is s = t³ − ${3 * a / (a % 2 ? 1 : 2) * (a % 2 ? 1 : 1)}t² metres at time t seconds, t ≥ 0.`.replace(/\d+t²/, `${3 * a}t²`),
+    ['Find expressions for the velocity and the acceleration.', `속도|v = 3t² − ${6 * a}t`, `가속도|a = 6t − ${6 * a}`],
+    ['When is the particle at rest?', `v = 0으로 놓기|3t(t − ${2 * a}) = 0`, `시각|t = 0 and t = ${2 * a} s`],
+    ['Find how far the particle is from O when it turns round.', `t = ${2 * a} 대입|s = ${(2 * a) ** 3} − ${3 * a * 4 * a * a} = −${4 * a ** 3}`, `거리는 양수|${4 * a ** 3} m`],
+    ['When does the particle return to O?', `s = 0|t²(t − ${3 * a}) = 0, so t = ${3 * a} s`]]; });
+  add('mxw_m2', 'math', 'm2', '울타리의 조건', r => { const w = r(4, 9), k = r(2, 5), L0 = w + k, P0 = 2 * (w + L0), A = w * L0; return [`A rectangular garden is x metres wide and (x + ${k}) metres long. The fence around it must be shorter than ${P0} m, and the area must be at least ${A - r(1, 3) * 0} m² less than… `.replace(/, and the area.*/, '') + `. The area must be at least ${3 * (3 + k)} m².`,
+    ['Write two inequalities in x.', `둘레|2(2x + ${k}) &lt; ${P0}`, `넓이|x(x + ${k}) ≥ ${3 * (3 + k)}`],
+    ['Solve both inequalities and give the possible values of x.', `둘레에서|x &lt; ${w}`, `넓이에서 인수분해|(x − 3)(x + ${3 + k}) ≥ 0`, `너비는 양수이므로|x ≥ 3`, `둘을 합침|3 ≤ x &lt; ${w}`]]; });
+  add('mxw_n5', 'math', 'n5', '뉴턴–랩슨이 안 되는 출발점', r => { const a = r(2, 5), c = r(1, 2), f = x => x ** 3 - 3 * a * x + c, d = x => 3 * x * x - 3 * a, x0 = Math.ceil(Math.sqrt(3 * a)), x1 = x0 - f(x0) / d(x0); return [`The equation x³ − ${3 * a}x + ${c} = 0 has a root near x = ${x0}.`,
+    ['Show that there is a root between ' + (x0 - 1) + ' and ' + x0 + '.', `두 값 구하기|f(${x0 - 1}) = ${F(f(x0 - 1))}, f(${x0}) = ${F(f(x0))}`, '부호가 다르고 이어져 있음|The signs differ and f is continuous, so there is a root between them.'],
+    [`Use the Newton–Raphson method once, starting from x = ${x0}. Give your answer to 3 decimal places.`, `미분|f′(x) = 3x² − ${3 * a}`, `식에 넣기|x₁ = ${x0} − ${F(f(x0))}/${d(x0)}`, `값|x₁ = ${x1.toFixed(3)}`],
+    [`Why would the method fail if you started at a stationary point of the curve?`, '기울기가 0|The gradient f′(x) is zero there.', '0으로 나누게 됨|The tangent is horizontal and never meets the x-axis, so the next value does not exist.']]; });
+  add('mxw_n9', 'math', 'n9 n9 n9', '기계를 다시 맞추기', r => { const m = r(20, 50) * 10, s = r(2, 6), z = P(r, [1, .8413], [1.5, .9332], [2, .9772]), x = m - z[0] * s, p = 1 - z[1]; return [`A machine fills bottles. The volume is normally distributed with mean ${m} ml and standard deviation ${s} ml. Bottles with less than ${F(x)} ml are rejected. Φ(${z[0]}) = ${z[1]}.`,
+    ['Find the probability that a bottle is rejected.', `표준화|z = (${F(x)} − ${m}) ÷ ${s} = −${z[0]}`, `대칭 사용|P(Z &lt; −${z[0]}) = 1 − ${z[1]}`, `값|${F(p, 4)}`],
+    ['In a batch of 2000 bottles, how many would you expect to be rejected?', `기댓값|2000 × ${F(p, 4)} ≈ ${Math.round(2000 * p)}`],
+    [`The manager wants only 2.28% to be rejected. Φ(2) = 0.9772. What should the mean be, if the standard deviation does not change?`, `z 값|z = −2`, `평균|μ = ${F(x)} + 2 × ${s} = ${F(x + 2 * s)} ml`]]; });
+  add('mxw_n12', 'math', 'n12 n12 n11', '검정 결과를 바르게 말하기', r => { const m = r(40, 90), s = P(r, 6, 8, 10, 12), n = P(r, 25, 64, 100), z = P(r, 1.2, 1.5, 2.1, 2.4), se = s / Math.sqrt(n), xb = m + z * se, rej = z > 1.96; return [`The mean score on a test has been ${m}. After a new teaching method, a random sample of ${n} students has a mean of ${F(xb, 3)}. The population standard deviation is ${s}.`,
+    ['Write down the hypotheses for a two-tailed test.', `귀무가설|H₀: μ = ${m}`, `대립가설|H₁: μ ≠ ${m}`],
+    ['Carry out the test at the 5% level. The critical values are ±1.96.', `표준오차|${s} ÷ √${n} = ${F(se, 3)}`, `검정통계량|z = ${F(z)}`, rej ? '기각|2.1 or more is beyond 1.96, so reject H₀.'.replace('2.1 or more', F(z)) : `기각하지 못함|${F(z)} is less than 1.96, so do not reject H₀.`, rej ? '문맥으로 말하기|There is evidence that the mean score has changed.' : '문맥으로 말하기|There is not enough evidence that the mean score has changed.'],
+    [rej ? 'A newspaper writes “The new method causes higher scores.” Give one reason to be careful.' : 'The head teacher says “This proves that the method has no effect.” Explain why this is wrong.', rej ? '다른 까닭이 있을 수 있음|Other things may have changed, and there was no control group.' : '증거 없음은 효과 없음이 아님|Not finding enough evidence is not the same as proving that there is no effect.']]; });
+  /* ── Technical Maths ── */
+  add('mxw_t14', 'tech', 't14', '그래프를 옮긴 차례', r => { const a = r(1, 5), b = r(2, 4), c = r(1, 6), p = r(2, 6), q = r(1, 5); return [`The point P(${p}, ${q}) is on the curve y = f(x).`,
+    [`Find the image of P on y = ${b}f(x + ${a}) − ${c}.`, `x좌표|${p} − ${a} = ${F(p - a)}`, `y좌표|${b} × ${q} − ${c} = ${F(b * q - c)}`],
+    ['Describe, in order, transformations that map y = f(x) onto this curve.', `왼쪽으로|Translation ${a} to the left`, `세로로 늘이기|Stretch parallel to the y-axis, scale factor ${b}`, `아래로|Then translation ${c} down`],
+    ['A student does the translation down before the stretch. What is the y-coordinate of the image now?', `차례가 바뀌면 값도 바뀜|${b} × (${q} − ${c}) = ${F(b * (q - c))}`]]; });
+  add('mxw_t15', 'tech', 't15', '로그로 직선 만들기', r => { const k = r(2, 9), n = P(r, .5, 1.5, 2, 2.5), x1 = 10, x2 = 100; return [`Two quantities are connected by y = kxⁿ. A graph of log₁₀ y against log₁₀ x is a straight line through (1, ${F(Math.log10(k) + n, 3)}) and (2, ${F(Math.log10(k) + 2 * n, 3)}).`,
+    ['Show that log₁₀ y = n log₁₀ x + log₁₀ k.', '곱의 로그|log₁₀ y = log₁₀ k + log₁₀ xⁿ', '지수를 앞으로|log₁₀ xⁿ = n log₁₀ x'],
+    ['Find n and k. Give k to the nearest whole number.', `기울기가 n|n = ${F(n)}`, `절편|log₁₀ k = ${F(Math.log10(k) + n, 3)} − ${F(n)} = ${F(Math.log10(k), 3)}`, `k|k = 10${sup(F(Math.log10(k), 3))} ≈ ${k}`],
+    ['Use your model to find y when x = 4, and say why using it at x = 10 000 would be less reliable.', `대입|y = ${k} × 4${sup(F(n))} = ${F(k * 4 ** n)}`, '자료의 범위 밖|This is far outside the range of the data (extrapolation).']]; });
+  add('mxw_t16', 'tech', 't16', '도함수로 곡선 그리기', r => { const a = r(1, 3), k = r(1, 9), f = x => x ** 3 - 3 * a * a * x + k; return [`A curve has equation y = x³ − ${3 * a * a}x + ${k}.`,
+    ['Find the stationary points.', `미분|dy/dx = 3x² − ${3 * a * a}`, `x = ±${a}|x = ${a} or x = −${a}`, `점|(${a}, ${F(f(a))}) and (−${a}, ${F(f(-a))})`],
+    ['Use the second derivative to decide which is a maximum.', '둘째 도함수|d²y/dx² = 6x', `음수이면 최대|At x = −${a} it is negative, so this point is a maximum.`, `양수이면 최소|At x = ${a} it is positive, so this point is a minimum.`],
+    ['For which values of c does x³ − ' + 3 * a * a + 'x + ' + k + ' = c have three different solutions?', `두 높이 사이|${F(f(a))} &lt; c &lt; ${F(f(-a))}`]]; });
+  add('mxw_t17', 'tech', 't17', '담을 넘는 공', r => { const c = P(r, [3, 4, 5], [4, 3, 5]), u = r(4, 8) * 5, vx = u * c[0] / 5, vy = u * c[1] / 5, d = Math.round(vx * vy / 9.8 * .5), t = d / vx, y = vy * t - 4.9 * t * t, H = Math.floor(y) - r(1, 2); return [`A ball is kicked from level ground at ${u} m/s at an angle θ above the horizontal, where cos θ = ${c[0]}/5 and sin θ = ${c[1]}/5. Use g = 9.8 m/s².`,
+    ['Find the horizontal and vertical components of the initial velocity.', `가로|${u} × ${c[0]}/5 = ${F(vx)} m/s`, `세로|${u} × ${c[1]}/5 = ${F(vy)} m/s`],
+    ['Find the greatest height.', `v² = u² + 2as|0 = ${F(vy)}² − 19.6h`, `높이|h = ${F(vy * vy / 19.6)} m`],
+    [`A wall ${Math.max(1, H)} m high is ${d} m away. Does the ball pass over it?`, `걸리는 시간|t = ${d} ÷ ${F(vx)} = ${F(t, 3)} s`, `그때의 높이|y = ${F(vy)} × ${F(t, 3)} − 4.9 × ${F(t, 3)}² = ${F(y)} m`, `비교|${F(y)} > ${Math.max(1, H)}, so the ball passes over the wall.`.replace('>', '&gt;')],
+    ['State one assumption that you made.', '모형의 가정|There is no air resistance, or the ball is a particle.']]; });
+  add('mxw_t4', 'tech', 't4', '절댓값 부등식', r => { const a = r(1, 6), b = r(2, 4), c = b * r(2, 6); return [`f(x) = |${b}x − ${a * b}|.`,
+    ['Write down the coordinates of the vertex and the y-intercept of the graph.', `꼭짓점|(${a}, 0)`, `y절편|(0, ${a * b})`],
+    [`Solve |${b}x − ${a * b}| = ${c}.`, `두 경우|${b}x − ${a * b} = ${c} or ${b}x − ${a * b} = −${c}`, `해|x = ${F(a + c / b)} or x = ${F(a - c / b)}`],
+    [`Hence solve |${b}x − ${a * b}| &lt; ${c}.`, `두 해 사이|${F(a - c / b)} &lt; x &lt; ${F(a + c / b)}`],
+    [`For which values of k does |${b}x − ${a * b}| = k have no solution?`, '절댓값은 음수가 될 수 없음|k &lt; 0']]; });
+  add('mxw_t8', 'tech', 't8', '음함수 곡선의 접선', r => { const a = r(1, 4), b = r(1, 4), k = a * a + a * b + b * b; return [`A curve has equation x² + xy + y² = ${k}.`,
+    [`Show that the point (${a}, ${b}) is on the curve.`, `대입|${a * a} + ${a * b} + ${b * b} = ${k}`],
+    ['Find dy/dx in terms of x and y.', '항마다 미분|2x + y + x(dy/dx) + 2y(dy/dx) = 0', '곱의 미분 포함|xy gives y + x(dy/dx)', `정리|dy/dx = −(2x + y)/(x + 2y)`],
+    [`Find the gradient at (${a}, ${b}) and the equation of the normal there.`, `기울기|−${Q(2 * a + b, a + 2 * b)}`, `법선의 기울기|${Q(a + 2 * b, 2 * a + b)}`, `법선|y − ${b} = ${Q(a + 2 * b, 2 * a + b) === '1' ? '' : Q(a + 2 * b, 2 * a + b)}(x − ${a})`]]; });
+  /* ── Further Maths ── */
+  add('mxw_x2', 'fm', 'x2', '복소수의 나눗셈과 크기', r => { const c = r(1, 3), d = r(1, 3), p = r(1, 4), q = -r(1, 4), a = p * c - q * d, b = p * d + q * c; return [`z = ${a}${sg(b, 'i')} and w = ${c}${sg(d, 'i')}.`.replace(' + 0i', ''),
+    ['Write z/w in the form p + qi.', `켤레복소수 곱하기|Multiply the top and bottom by ${c}${sg(-d, 'i')}.`, `분모|${c}² + ${d}² = ${c * c + d * d}`, `답|${p}${sg(q, 'i')}`],
+    ['Find |z/w| and the argument of z/w, in radians, to 2 decimal places.', `크기|√(${p}² + ${-q}²) = ${F(Math.hypot(p, q))}`, `제4사분면|The point (${p}, ${F(q)}) is in the fourth quadrant.`, `편각|${F(Math.atan2(q, p))}`],
+    ['Verify that |z| = |w| × |z/w|.', `확인|√${a * a + b * b} = √${c * c + d * d} × √${p * p + q * q}`]]; });
+  add('mxw_x8', 'fm', 'x8', '극좌표와 직교좌표', r => { const a = r(1, 7), c = r(0, 1); return [`A curve has polar equation r = ${2 * a} ${c ? 'cos' : 'sin'} θ, ${c ? '−π/2 ≤ θ ≤ π/2' : '0 ≤ θ ≤ π'}.`,
+    ['Find the Cartesian equation of the curve.', `양변에 r 곱하기|r² = ${2 * a}r ${c ? 'cos' : 'sin'} θ`, `x, y로|x² + y² = ${2 * a}${c ? 'x' : 'y'}`],
+    ['Show that the curve is a circle. State its centre and radius.', `완전제곱|${c ? `(x − ${a})² + y²` : `x² + (y − ${a})²`} = ${a * a}`, `중심|${c ? `(${a}, 0)` : `(0, ${a})`}`, `반지름|${a}`],
+    [`A student says that the line θ = ${c ? 'π/3' : 'π/6'} meets the circle at r = ${2 * a}. Correct the student.`, `r = ${2 * a} ${c ? 'cos(π/3)' : 'sin(π/6)'}|r = ${a}`]]; });
+  add('mxw_x23', 'fm', 'x23', '쌍곡선함수의 역함수', r => { const k = r(2, 6); return [`f(x) = arsinh x, and A is the point on y = f(x) where x = ${k}.`,
+    ['Show that arsinh x = ln(x + √(x² + 1)).', '정의|Let y = arsinh x, so x = (eʸ − e⁻ʸ)/2.', '이차방정식|(eʸ)² − 2x eʸ − 1 = 0', '양수인 해|eʸ = x + √(x² + 1), because eʸ &gt; 0.'],
+    [`Find the exact value of arsinh ${k}.`, `대입|ln(${k} + √${k * k + 1})`],
+    [`Find the gradient of the curve at A.`, '미분|dy/dx = 1/√(x² + 1)', `값|1/√${k * k + 1} ≈ ${F(1 / Math.sqrt(k * k + 1), 3)}`]]; });
+  add('mxw_x25', 'fm', 'x25', '곡선의 길이', r => { const q = r(2, 5), a = q * q - 1, c = r(1, 6); return [`The curve C has equation y = ⅔x${sup('3/2')} + ${c} for 0 ≤ x ≤ ${a}.`,
+    ['Show that the length of C is the integral of √(1 + x).', `미분|dy/dx = x${sup('1/2')}`, '공식|s = ∫√(1 + (dy/dx)²) dx = ∫√(1 + x) dx'],
+    ['Find the exact length.', `적분|[⅔(1 + x)${sup('3/2')}]`, `값|⅔(${q ** 3} − 1) = ${Q(2 * (q ** 3 - 1), 3)}`],
+    ['Write an integral for the area of the surface formed when C is rotated through 2π about the x-axis. Do not evaluate it.', `겉넓이 공식|S = 2π∫(⅔x${sup('3/2')} + ${c})√(1 + x) dx`, `구간|from 0 to ${a}`]]; });
+  add('mxw_x7', 'fm', 'x7', '쌍곡선함수의 방정식', r => { const k = r(2, 5), u1 = k + 1; return [`The equation to solve is 2 cosh² x − ${2 * k + 1} cosh x + ${k} = 0.`.replace(`− ${2 * k + 1} cosh x + ${k}`, `− ${2 * k + 2} cosh x + ${2 * k}`),
+    ['Factorise the equation as a quadratic in cosh x.', `인수분해|2(cosh x − 1)(cosh x − ${k}) = 0`],
+    ['Solve the equation. Give exact answers.', '첫째 인수|cosh x = 1 gives x = 0.', `둘째 인수|cosh x = ${k} gives x = ±ln(${k} + √${k * k - 1}).`, '두 부호를 모두 씀|cosh is an even function, so both signs are needed.'],
+    ['Use the definitions to prove that cosh² x − sinh² x = 1.', '정의 대입|(eˣ + e⁻ˣ)²/4 − (eˣ − e⁻ˣ)²/4', '정리|(2 + 2)/4 = 1']]; });
+  add('mxw_x5', 'fm', 'x5', '근을 바꾼 방정식', r => { const a = r(1, 4), b = r(2, 6), c = r(1, 5); return [`The roots of x³ − ${a}x² + ${b}x − ${c} = 0 are α, β and γ.`,
+    ['Write down α + β + γ, αβ + βγ + γα and αβγ.', `합|${a}`, `두 개씩의 곱의 합|${b}`, `곱|${c}`],
+    ['Find α² + β² + γ².', '항등식|(α + β + γ)² − 2(αβ + βγ + γα)', `값|${a * a} − ${2 * b} = ${F(a * a - 2 * b)}`],
+    [`${a * a - 2 * b < 0 ? 'What does your answer tell you about the roots?' : 'Find 1/α + 1/β + 1/γ.'}`, a * a - 2 * b < 0 ? '실수의 제곱의 합은 음수가 될 수 없음|The roots cannot all be real, because the sum of squares of real numbers is not negative.' : `통분|(αβ + βγ + γα)/αβγ = ${Q(b, c)}`],
+    ['Find an equation with roots 2α, 2β and 2γ.', '바꿔 넣기|Let w = 2x, so x = w/2.', `식|w³ − ${2 * a}w² + ${4 * b}w − ${8 * c} = 0`]]; });
+  /* ── 화학 ── */
+  add('mxw_c19', 'chem', 'c19', '이온화 에너지의 모양', r => { const e = P(r, ['magnesium', 'aluminium', 'Mg', 'Al', '3s²', '3s² 3p¹', 'The outer electron of Al is in a 3p orbital, which is higher in energy than 3s.'], ['phosphorus', 'sulfur', 'P', 'S', '3s² 3p³', '3s² 3p⁴', 'In S two electrons share one 3p orbital and repel each other.'], ['nitrogen', 'oxygen', 'N', 'O', '2s² 2p³', '2s² 2p⁴', 'In O two electrons share one 2p orbital and repel each other.']); return [`The first ionisation energy of ${e[1]} is lower than that of ${e[0]}, although ${e[1]} has more protons.`,
+    ['Define first ionisation energy.', '무엇을 떼나|The energy needed to remove one electron from each atom…', '조건|…in one mole of gaseous atoms.'],
+    [`Write an equation for the first ionisation of ${e[1]}.`, `상태 기호까지|${e[3]}(g) → ${e[3]}⁺(g) + e⁻`],
+    [`Explain why the value for ${e[1]} is lower.`, `전자 배치|${e[2]} ends in ${e[4]} and ${e[3]} ends in ${e[5]}.`, `까닭|${e[6]}`, '결과|Less energy is needed to remove this electron.'],
+    ['State the general trend across the period and give the main reason.', '경향|The first ionisation energy generally increases.', '까닭|Nuclear charge increases while shielding stays similar.']]; });
+  add('mxw_c2', 'chem', 'c2', '구조와 성질 잇기', r => { const s = P(r, ['sodium chloride', 'giant ionic', 801, 'Strong electrostatic forces between ions in a giant lattice must be overcome.', 'It conducts when molten or dissolved, because the ions are free to move.'], ['silicon dioxide', 'giant covalent', 1713, 'Many strong covalent bonds must be broken.', 'It does not conduct, because it has no free electrons or ions.'], ['magnesium', 'metallic', 650, 'Strong attraction between Mg²⁺ ions and delocalised electrons must be overcome.', 'It conducts as a solid, because the delocalised electrons can move.']), m = P(r, ['iodine', 114], ['sulfur', 115], ['phosphorus (white)', 44]); return [`The melting point of ${s[0]} is ${s[2]} °C. The melting point of ${m[0]} is ${m[1]} °C.`,
+    ['Name the type of structure in each substance.', `${s[0]}|${s[1]}`, `${m[0]}|simple molecular`],
+    ['Explain the difference in melting point.', `높은 쪽|${s[3]}`, `낮은 쪽|Only weak London forces between ${m[0].split(' ')[0]} molecules are overcome.`, '흔한 실수 피하기|The covalent bonds inside the molecules are not broken.'],
+    [`Describe and explain the electrical conductivity of ${s[0]}.`, `전기 전도|${s[4]}`]]; });
+  add('mxw_c20', 'chem', 'c20', '분자의 모양과 극성', r => { const a = P(r, ['NH₃', 3, 1, 'trigonal pyramidal', 107, 1], ['H₂O', 2, 2, 'bent', 104.5, 1], ['BF₃', 3, 0, 'trigonal planar', 120, 0], ['CCl₄', 4, 0, 'tetrahedral', 109.5, 0]); return [`This question is about ${a[0]}.`,
+    [`State the number of bonding pairs and lone pairs around the central atom.`, `결합 전자쌍|${a[1]} bonding pairs`, `비공유 전자쌍|${a[2]} lone pair${a[2] === 1 ? '' : 's'}`],
+    ['Predict the shape and the bond angle. Explain your answer.', `모양|${a[3]}`, `각|${a[4]}°`, '전자쌍 반발|Electron pairs repel and move as far apart as possible.', a[2] ? '비공유 전자쌍의 반발이 더 큼|Lone pairs repel more strongly than bonding pairs.' : '모두 결합 전자쌍|All the pairs are bonding pairs, so the angles are equal.'],
+    ['Is the molecule polar? Explain.', a[5] ? '극성|The dipoles do not cancel, so the molecule is polar.' : '비극성|The bonds are polar, but the dipoles cancel because the shape is symmetrical.']]; });
+  add('mxw_c5', 'chem', 'c5', '3주기 산화물', r => { const k = r(2, 6) / 20, m = 62, z = P(r, ['sulfur dioxide', '이산화 황', 'SO₂'], ['sulfur trioxide', '삼산화 황', 'SO₃'], ['phosphorus(V) oxide', '산화 인', 'P₄O₁₀']); return [`Sodium oxide, aluminium oxide and ${z[0]} are oxides of elements in Period 3.`,
+    ['Describe how each oxide behaves as an acid or a base.', '산화 나트륨|Na₂O is basic.', '산화 알루미늄|Al₂O₃ is amphoteric: it reacts with both acids and bases.', `${z[1]}|${z[2]} is acidic.`],
+    ['Write an equation for the reaction of sodium oxide with water and predict the pH of the solution.', '식|Na₂O + H₂O → 2NaOH', 'pH|about 13–14'],
+    [`${F(k * m)} g of Na₂O (Mᵣ = 62) is added to water to make 500 cm³ of solution. Find the concentration of NaOH.`, `Na₂O의 몰|${F(k * m)} ÷ 62 = ${F(k)} mol`, `NaOH는 2배|${F(2 * k)} mol`, `농도|${F(2 * k)} ÷ 0.5 = ${F(4 * k)} mol dm⁻³`]]; });
+  add('mxw_c23', 'chem', 'c23', '결합 엔탈피와 정확한 값의 차이', r => { const x = P(r, ['CH₄ + 2O₂ → CO₂ + 2H₂O', [4, 413, 'C–H'], [2, 498, 'O=O'], [2, 805, 'C=O'], [4, 464, 'O–H'], -890], ['H₂ + Cl₂ → 2HCl', [1, 436, 'H–H'], [1, 243, 'Cl–Cl'], [2, 432, 'H–Cl'], null, -184], ['N₂ + 3H₂ → 2NH₃', [1, 945, 'N≡N'], [3, 436, 'H–H'], [6, 391, 'N–H'], null, -92], ['C₂H₄ + H₂ → C₂H₆', [1, 612, 'C=C'], [1, 436, 'H–H'], [1, 347, 'C–C'], [2, 413, 'C–H'], -137], ['CH₄ + Cl₂ → CH₃Cl + HCl', [1, 413, 'C–H'], [1, 243, 'Cl–Cl'], [1, 339, 'C–Cl'], [1, 432, 'H–Cl'], -99]), A = x[1][0] * x[1][1] + x[2][0] * x[2][1], B = x[3][0] * x[3][1] + (x[4] ? x[4][0] * x[4][1] : 0); return [`${x[0]}. Mean bond enthalpies in kJ mol⁻¹: ${[x[1], x[2], x[3], x[4]].filter(Boolean).map(b => `${b[2]} ${b[1]}`).join(', ')}.`,
+    ['Use the mean bond enthalpies to calculate ΔH.', `끊는 결합|${x[1][0]} × ${x[1][1]} + ${x[2][0]} × ${x[2][1]} = ${A}`, `만드는 결합|${x[3][0]} × ${x[3][1]}${x[4] ? ` + ${x[4][0]} × ${x[4][1]}` : ''} = ${B}`, `끊은 것 − 만든 것|ΔH = ${A} − ${B} = ${F(A - B)} kJ mol⁻¹`],
+    [`The data book value is ${F(x[5])} kJ mol⁻¹. Give one reason for the difference.`, x[5] === -890 ? '평균값이고 물의 상태도 다름|Bond enthalpies are averages for gases, and the data book value is for liquid water.' : '평균값을 썼음|Mean bond enthalpies are averages over many different compounds.'],
+    ['Draw or describe the enthalpy profile of this reaction.', '생성물이 더 낮음|The products are lower in enthalpy than the reactants.', '활성화 에너지 표시|The activation energy is shown from the reactants to the top of the curve.']]; });
+  add('mxw_c10', 'chem', 'c10', '강산과 약산 견주기', r => { const c = P(r, .1, .05, .2, .01), K = P(r, [1.74e-5, '1.74 × 10⁻⁵', 'ethanoic acid'], [1.35e-5, '1.35 × 10⁻⁵', 'propanoic acid'], [6.3e-5, '6.3 × 10⁻⁵', 'benzoic acid']), h = Math.sqrt(K[0] * c), e = Math.floor(Math.log10(h)), su = s => String(s).replace('-', '⁻').replace(/\d/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]); return [`Solutions of hydrochloric acid and ${K[2]} both have a concentration of ${c} mol dm⁻³. For ${K[2]}, Kₐ = ${K[1]} mol dm⁻³.`,
+    ['Calculate the pH of the hydrochloric acid.', `완전히 이온화|[H⁺] = ${c} mol dm⁻³`, `pH|−log ${c} = ${F(-Math.log10(c))}`],
+    [`Calculate the pH of the ${K[2]}.`, `식|[H⁺]² = Kₐ × ${c}`, `[H⁺]|${F(h / 10 ** e)} × 10${su(e)} mol dm⁻³`, `pH|${F(-Math.log10(h))}`],
+    ['Both solutions need the same volume of sodium hydroxide for neutralisation. Explain why.', '몰수가 같음|The same number of moles of acid is present in each.', '평형이 이동함|As H⁺ is used up, more of the weak acid ionises.']]; });
+  add('mxw_c11', 'chem', 'c11', '프로페인의 연소와 라디칼 치환', r => { const a = P(r, ['methane', 'CH₄', 1, 2, 2, 16], ['propane', 'C₃H₈', 3, 5, 4, 44], ['pentane', 'C₅H₁₂', 5, 8, 6, 72]), n = r(1, 4) / 10, v = n * a[2] * 24; return [`This question is about ${a[0]}, an alkane.`,
+    ['Write an equation for its complete combustion.', `식|${a[1]} + ${a[3]}O₂ → ${a[2] === 1 ? '' : a[2]}CO₂ + ${a[4]}H₂O`],
+    [`${F(n * a[5])} g of ${a[0]} (Mᵣ = ${a[5]}) burns completely. Find the volume of CO₂ made at room conditions (24 dm³ mol⁻¹).`, `몰|${F(n * a[5])} ÷ ${a[5]} = ${F(n)} mol`, `CO₂의 몰|${F(n)} × ${a[2]} = ${F(n * a[2])} mol`, `부피|${F(n * a[2])} × 24 = ${F(v)} dm³`],
+    ['Why is incomplete combustion dangerous?', '일산화 탄소|It makes carbon monoxide, which is toxic.', '까닭|It binds to haemoglobin, so less oxygen is carried.'],
+    ['Chlorine reacts with methane in UV light. Name the mechanism and write the two propagation steps.', '이름|Free radical substitution', '첫 단계|Cl• + CH₄ → •CH₃ + HCl', '둘째 단계|•CH₃ + Cl₂ → CH₃Cl + Cl•']]; });
+  add('mxw_c26', 'chem', 'c26', '알켄 알아보기와 첨가 반응', r => { const a = P(r, ['propene', 'C₃H₆', 42, '2-bromopropane', 'CH₃CHBrCH₃'], ['but-1-ene', 'C₄H₈', 56, '2-bromobutane', 'CH₃CHBrCH₂CH₃']), n = r(5, 20) * 100; return [`${a[0][0].toUpperCase() + a[0].slice(1)} (${a[1]}) is an alkene.`,
+    ['Describe a chemical test that shows that it is an alkene.', '시약|Shake with bromine water.', '결과|The orange colour disappears.'],
+    [`It reacts with HBr. Name the main product and explain why it forms.`, `이름|${a[3]} (${a[4]})`, '중간체|It forms through a secondary carbocation.', '안정성|This is more stable than a primary carbocation.'],
+    [`A chain of the polymer is made from ${n.toLocaleString('en-GB')} molecules of ${a[0]}. Find the Mᵣ of the chain.`, `곱하기|${n.toLocaleString('en-GB')} × ${a[2]} = ${(n * a[2]).toLocaleString('en-GB')}`],
+    ['Give one environmental problem of this polymer and one way to reduce it.', '문제|It is not biodegradable and stays in the environment for a long time.', '줄이는 방법|It can be recycled, reused or used as a feedstock for new chemicals.']]; });
+  add('mxw_c17', 'chem', 'c17', '할로젠화 알케인의 가수분해 속도', r => { const t = [r(10, 25), r(90, 160), r(600, 900)]; return [`Equal amounts of 1-iodobutane, 1-bromobutane and 1-chlorobutane were warmed with aqueous silver nitrate. A precipitate appeared after ${t[0]} s, ${t[1]} s and ${t[2]} s.`,
+    ['State the colour of each precipitate.', '아이오딘|AgI is yellow.', '브로민|AgBr is cream.', '염소|AgCl is white.'],
+    ['Explain the order of the rates.', '결합 세기|The C–I bond is the weakest and the C–Cl bond is the strongest.', '결론|The weaker the carbon–halogen bond, the faster the reaction.', '흔한 실수 피하기|Bond enthalpy matters more than bond polarity here.'],
+    ['Give two things that must be kept the same for a fair test.', '온도|Temperature', '농도나 부피|Concentration or volume of the solutions'],
+    ['Name the mechanism when 1-bromobutane reacts with warm aqueous OH⁻ and name the organic product.', '메커니즘|Nucleophilic substitution', '생성물|Butan-1-ol']]; });
+  add('mxw_c13', 'chem', 'c13', '실험의 불확도', r => { const v = r(18, 28) + .5 * r(0, 1), T = r(4, 12), u1 = .1 / v * 100, u2 = 1 / T * 100, m = P(r, 50, 100), u3 = .5 / m * 100; return [`A student measures the enthalpy change of neutralisation. The temperature rises by ${T} °C, read with a thermometer with a total uncertainty of ±1 °C for the rise. The volume is ${m} cm³, with an uncertainty of ±0.5 cm³.`,
+    ['Calculate the percentage uncertainty in each measurement.', `온도|1 ÷ ${T} × 100 = ${F(u2, 1)}%`, `부피|0.5 ÷ ${m} × 100 = ${F(u3, 1)}%`],
+    ['Which measurement should be improved first? Suggest how.', '온도|The temperature rise, because it has the larger percentage uncertainty.', '방법|Use a thermometer with smaller divisions or more concentrated solutions for a larger rise.'],
+    ['The result is less exothermic than the accepted value. Explain why and suggest an improvement.', '까닭|Heat is lost to the surroundings.', '개선|Use a lid and better insulation, or extrapolate a temperature–time graph.'],
+    ['Is heat loss a random or a systematic error? Explain.', '계통 오차|It is systematic, because it always makes the result too small in size.']]; });
+  add('mxw_c41', 'chem', 'c41', '아미노산의 모양 바꾸기', r => { const a = P(r, ['glycine', 'H', 'H₂NCH₂COOH', 'H₃N⁺CH₂COO⁻', 'H₃N⁺CH₂COOH', 'H₂NCH₂COO⁻', 75], ['alanine', 'CH₃', 'H₂NCH(CH₃)COOH', 'H₃N⁺CH(CH₃)COO⁻', 'H₃N⁺CH(CH₃)COOH', 'H₂NCH(CH₃)COO⁻', 89]), n = r(3, 8); return [`${a[0][0].toUpperCase() + a[0].slice(1)} is an amino acid with the formula ${a[2]}.`,
+    ['Draw or write its structure at the isoelectric point, in strong acid and in strong alkali.', `등전점|${a[3]}`, `강한 산|${a[4]}`, `강한 염기|${a[5]}`],
+    ['Explain why it has a high melting point for a small molecule.', '이온끼리 끌어당김|The zwitterions are held together by strong ionic attractions.'],
+    [`${n} molecules of ${a[0]} (Mᵣ = ${a[6]}) join to make one chain. Find the Mᵣ of the chain.`, `물의 수|${n - 1} molecules of water are lost.`, `계산|${n} × ${a[6]} − ${n - 1} × 18 = ${n * a[6] - (n - 1) * 18}`],
+    [`Is ${a[0]} optically active? Explain.`, a[1] === 'H' ? '아님|No. The central carbon has two identical groups (H), so there is no chiral centre.' : '맞음|Yes. The central carbon has four different groups.']]; });
+  add('mxw_c42', 'chem', 'c42', '착이온의 색과 모양', r => { const a = P(r, ['copper(II)', 'Cu²⁺', '[Cu(H₂O)₆]²⁺', 'pale blue', '3d⁹'], ['cobalt(II)', 'Co²⁺', '[Co(H₂O)₆]²⁺', 'pink', '3d⁷'], ['iron(II)', 'Fe²⁺', '[Fe(H₂O)₆]²⁺', 'pale green', '3d⁶']); return [`A solution contains ${a[0]} ions.`,
+    [`Give the formula and colour of the complex ion in water.`, `식|${a[2]}`, `색|${a[3]}`],
+    ['State its shape, coordination number and the type of bond between the metal and the water.', '모양|Octahedral', '배위수|6', '결합|Dative covalent (coordinate) bond'],
+    [`Explain why the solution is coloured.`, `d 전자|${a[1]} has the configuration [Ar] ${a[4]}, a partly filled d subshell.`, 'd 오비탈이 갈라짐|The ligands split the d orbitals into two energy levels.', '빛 흡수|Electrons absorb visible light to move up, and the other colours are seen.'],
+    ['Zinc compounds are usually white. Explain why.', 'd가 가득 참|Zn²⁺ has a full 3d subshell, so no d–d transition is possible.']]; });
+  add('mxw_c43', 'chem', 'c43', '두 가지 방법의 원자 경제', r => { const p = r(40, 60), w1 = r(70, 120), w2 = r(5, 18), y1 = r(80, 92), y2 = r(60, 75), a1 = p / (p + w1) * 100, a2 = p / (p + w2) * 100; return [`A company can make the same medicine in two ways. Method A has a waste product of Mᵣ ${w1} and a yield of ${y1}%. Method B has a waste product of Mᵣ ${w2} and a yield of ${y2}%. The Mᵣ of the medicine is ${p}.`,
+    ['Calculate the atom economy of each method.', `방법 A|${p} ÷ ${p + w1} × 100 = ${F(a1, 1)}%`, `방법 B|${p} ÷ ${p + w2} × 100 = ${F(a2, 1)}%`],
+    ['What is the difference between atom economy and percentage yield?', '원자 경제|Atom economy shows how much of the reactants becomes the useful product in the equation.', '수득률|Yield compares the actual amount with the maximum possible amount.'],
+    ['Which method would you recommend? Justify your choice.', '자료 쓰기|Method B wastes far fewer atoms, although its yield is lower.', '조건 달기|The choice also depends on the cost, the toxicity of the waste and whether it can be sold.']]; });
+  /* ── 생물 ── */
+  add('mxw_bi15', 'bio', 'bi15', 'DNA의 염기 비율', r => { const a = r(16, 34), c = 50 - a; return [`In the DNA of one organism, ${a}% of the bases are adenine.`,
+    ['Find the percentage of each of the other bases.', `타이민|T = ${a}%, because A pairs with T.`, `나머지|G + C = ${100 - 2 * a}%`, `구아닌과 사이토신|G = C = ${c}%`],
+    [`A virus has DNA with ${a}% adenine and ${a - r(3, 8)}% thymine. What does this suggest about its DNA?`, '짝이 안 맞음|The DNA is single-stranded, because A and T are not equal.'],
+    ['Give three differences between DNA and RNA.', '당|DNA has deoxyribose; RNA has ribose.', '염기|DNA has thymine; RNA has uracil.', '가닥|DNA is usually double-stranded; RNA is usually single-stranded.'],
+    [`DNA with more G and C needs a higher temperature to separate. Explain why.`, '수소 결합의 수|G–C pairs have three hydrogen bonds, but A–T pairs have only two.']]; });
+  add('mxw_bi3', 'bio', 'bi3', '세포 소기관이 함께 하는 일', r => { const c = P(r, ['Some cells in the pancreas', 'enzymes'], ['Plasma cells, which develop from B cells,', 'antibodies'], ['Cells in the pituitary gland', 'protein hormones'], ['Goblet cells in the airways', 'glycoprotein (mucin)']); return [`${c[0]} make and release large amounts of ${c[1]}.`,
+    ['Describe the path of the protein from where it is made to outside the cell.', '리보솜|It is made on ribosomes on the rough endoplasmic reticulum.', '소포체|It is folded and moved in vesicles to the Golgi apparatus.', '골지체|It is modified and packaged in the Golgi apparatus.', '세포 밖으로|Secretory vesicles fuse with the cell surface membrane (exocytosis).'],
+    ['These cells contain many mitochondria. Explain why.', 'ATP|They supply ATP…', '어디에 쓰나|…for protein synthesis and for moving vesicles.'],
+    ['Give two differences between this cell and a bacterium.', '핵|The bacterium has no nucleus.', '리보솜|The bacterium has smaller (70S) ribosomes and no membrane-bound organelles.'],
+    ['Why are viruses not treated with antibiotics?', '세포가 아님|Viruses have no cell wall, ribosomes or metabolism of their own for the antibiotic to act on.']]; });
+  add('mxw_bi5', 'bio', 'bi5', '유사분열 지수', r => { const t = P(r, 200, 250, 400, 500), m = r(6, 18) * t / 100, h = P(r, 20, 24); return [`In a root tip, ${m} of ${t} cells are in mitosis. The cell cycle lasts ${h} hours.`,
+    ['Calculate the mitotic index as a percentage.', `계산|${m} ÷ ${t} × 100 = ${F(m / t * 100)}%`],
+    ['Estimate how long mitosis lasts, in minutes.', `비율이 시간|${F(m / t, 4)} × ${h} h = ${F(m / t * h)} h`, `분으로|${F(m / t * h * 60, 1)} minutes`],
+    ['Describe what happens to the chromosomes in metaphase and anaphase.', '중기|In metaphase, the chromosomes line up at the equator.', '후기|In anaphase, the centromeres divide and the chromatids move to opposite poles.'],
+    [`DNA is copied before mitosis. Explain what “semi-conservative” means.`, '한 가닥은 원래 것|Each new DNA molecule has one original strand and one new strand.'],
+    ['A cancer drug stops spindle fibres from forming. Explain how this stops tumour growth.', '분리가 안 됨|The chromatids cannot be pulled apart, so the cells cannot complete mitosis.']]; });
+  add('mxw_bi6', 'bio', 'bi6', '유전자에서 단백질까지', r => { const n = r(80, 300), T = P(r, ['TAC GGA CTT', 'AUG CCU GAA', 'Met–Pro–Glu'], ['TAC AAA CGA', 'AUG UUU GCU', 'Met–Phe–Ala'], ['TAC CCA GTG', 'AUG GGU CAC', 'Met–Gly–His']); return [`The template strand of a gene begins ${T[0]}.`,
+    ['Write the mRNA sequence and the first three amino acids. (Use: AUG Met, CCU Pro, GAA Glu, UUU Phe, GCU Ala, GGU Gly, CAC His)', `mRNA|${T[1]}`, `아미노산|${T[2]}`],
+    [`The protein has ${n} amino acids. What is the smallest number of bases in its coding mRNA, including the stop codon?`, `코돈 수|${n} + 1 = ${n + 1} codons`, `염기 수|${n + 1} × 3 = ${3 * (n + 1)}`],
+    ['Explain why the gene in a eukaryote is usually longer than this.', '인트론|It contains introns, which are removed by splicing.'],
+    ['One base is deleted near the start of the gene. Explain why this has a larger effect than a substitution.', '틀 이동|It causes a frame shift.', '뒤가 모두 바뀜|Every codon after the deletion is changed.']]; });
+  add('mxw_bi7', 'bio', 'bi7', '광합성의 두 단계', r => { const c = P(r, ['light is turned off', 'GP increases and RuBP decreases', 'Without light there is no ATP or reduced NADP.', 'GP is not changed to TP, and RuBP is not remade, but CO₂ is still fixed.'], ['carbon dioxide is removed', 'RuBP increases and GP decreases', 'RuBP has no CO₂ to react with.', 'RuBP is still remade from TP for a while, but no new GP is formed.']), n = r(2, 9); return [`Algae are photosynthesising in bright light with plenty of carbon dioxide.`,
+    ['Describe what happens in photolysis and state why it is important.', '물의 분해|Water is split into protons, electrons and oxygen.', '하는 일|The electrons replace those lost from chlorophyll.'],
+    [`Suddenly the ${c[0]}. Predict the change in the amounts of GP and RuBP.`.replace('the carbon', 'carbon'), `변화|${c[1]}.`],
+    ['Explain your prediction.', `첫째 까닭|${c[2]}`, `둘째 까닭|${c[3]}`],
+    [`How many turns of the Calvin cycle are needed to make ${n} molecules of glucose?`, `한 분자에 여섯 번|${n} × 6 = ${6 * n} turns`]]; });
+  add('mxw_bi24', 'bio', 'bi24', '독과 시냅스', r => { const d = P(r, ['blocks the enzyme acetylcholinesterase', 'Acetylcholine is not broken down and stays in the synaptic cleft.', 'The muscle is stimulated again and again, so it cannot relax.'], ['blocks acetylcholine receptors on the muscle', 'Acetylcholine cannot bind, so sodium ion channels do not open.', 'No action potential forms in the muscle, so it is paralysed.'], ['stops calcium ions from entering the presynaptic knob', 'Vesicles do not fuse with the presynaptic membrane.', 'No acetylcholine is released, so the muscle is paralysed.']), a = r(22, 27) / 10, b = a - r(4, 7) / 10; return [`A poison ${d[0]}.`,
+    ['Describe the normal events at a synapse after an action potential arrives.', '칼슘|Calcium ion channels open and Ca²⁺ enters the presynaptic knob.', '소포|Vesicles fuse with the membrane and release acetylcholine.', '확산과 결합|It diffuses across the cleft and binds to receptors.', '나트륨|Sodium ion channels open and the postsynaptic membrane is depolarised.'],
+    ['Explain the effect of the poison on the muscle.', `시냅스에서|${d[1]}`, `근육에서|${d[2]}`],
+    [`During contraction a sarcomere shortens from ${F(a)} µm to ${F(b)} µm. Find the percentage change and state which band does not change in length.`, `퍼센트|(${F(a)} − ${F(b)}) ÷ ${F(a)} × 100 = ${F((a - b) / a * 100, 1)}%`, '길이가 그대로인 것|The A band']]; });
+  add('mxw_bi19', 'bio', 'bi19', '꽃가루관 실험', r => { const a = [r(5, 15), r(60, 80), r(30, 45)]; return [`Pollen grains were placed in sucrose solutions. After two hours, the percentage that had grown tubes was ${a[0]}% in 0% sucrose, ${a[1]}% in 10% sucrose and ${a[2]}% in 30% sucrose.`,
+    ['Describe the pattern in the results.', '늘었다가 줄어듦|Germination rises to a maximum at about 10% sucrose and then falls.', '숫자 인용|For example, it changes from ' + a[0] + '% to ' + a[1] + '%.'],
+    ['Suggest why few tubes grow in 0% and in 30% sucrose.', '0%|There is no sugar for respiration, and some grains burst as water enters.', '30%|Water leaves the grains by osmosis, because the solution has a lower water potential.'],
+    ['Describe what happens after the pollen tube reaches the ovule.', '첫 정핵|One male gamete fuses with the egg cell to form the zygote.', '둘째 정핵|The other fuses with the polar nuclei to form the triploid endosperm.'],
+    ['Give one advantage of cross-pollination.', '다양성|It increases genetic variation, so some plants may survive if conditions change.']]; });
+  add('mxw_bi12', 'bio', 'bi12', '콩팥의 거르기', r => { const g = P(r, 120, 125), u = r(8, 20) / 10, s = P(r, 'after drinking a lot of water', 'after running on a hot day'); const dry = /hot/.test(s); return [`The kidneys of a student filter ${g} cm³ of fluid each minute and make ${F(u)} cm³ of urine each minute.`,
+    ['What percentage of the filtered fluid is reabsorbed?', `다시 흡수된 양|${g} − ${F(u)} = ${F(g - u)} cm³`, `퍼센트|${F((g - u) / g * 100)}%`],
+    ['Explain how high pressure is produced in the glomerulus.', '굵기 차이|The afferent arteriole is wider than the efferent arteriole.'],
+    ['Glucose and protein are normally absent from urine. Explain why for each.', '단백질|Protein molecules are too large to be filtered.', '포도당|Glucose is filtered but all of it is reabsorbed in the proximal convoluted tubule.'],
+    [`Explain how the body changes the volume of urine ${s}.`, dry ? '감지|The water potential of the blood falls. Osmoreceptors in the hypothalamus detect this.' : '감지|The water potential of the blood rises. Osmoreceptors in the hypothalamus detect this.', dry ? 'ADH|The pituitary releases more ADH.' : 'ADH|The pituitary releases less ADH.', dry ? '집합관|The collecting duct becomes more permeable, so more water is reabsorbed.' : '집합관|The collecting duct becomes less permeable, so less water is reabsorbed.', dry ? '오줌|A small volume of concentrated urine is made.' : '오줌|A large volume of dilute urine is made.']]; });
+  add('mxw_bi25', 'bio', 'bi25', '포도당 검사 결과 읽기', r => { const a = [r(45, 52) / 10, r(75, 85) / 10, r(50, 56) / 10], b = [r(80, 95) / 10, r(150, 180) / 10, r(130, 145) / 10]; return [`Two people drank a glucose solution. Blood glucose (mmol dm⁻³) at 0, 1 and 2 hours was ${a.map(x => x.toFixed(1)).join(', ')} for person A and ${b.map(x => x.toFixed(1)).join(', ')} for person B.`,
+    ['Which person probably has diabetes? Use the data.', 'B|Person B', `근거|The fasting level is higher (${b[0].toFixed(1)}) and it is still ${b[2].toFixed(1)} after two hours.`],
+    ['Explain how insulin lowers blood glucose in person A.', '수용체|Insulin binds to receptors on liver and muscle cells.', '운반체|More glucose transport proteins are added to the membrane.', '저장|Glucose is changed to glycogen (glycogenesis).'],
+    ['Explain the difference between type 1 and type 2 diabetes.', '1형|In type 1, the β cells do not make insulin.', '2형|In type 2, cells respond less to insulin.'],
+    ['Calculate the percentage rise for person B in the first hour.', `계산|(${b[1]} − ${b[0]}) ÷ ${b[0]} × 100 = ${F((b[1] - b[0]) / b[0] * 100, 1)}%`]]; });
+  add('mxw_bi13', 'bio', 'bi13', '반성 유전 가계', r => { const d = P(r, ['red–green colour blindness', 'b', 'B'], ['haemophilia', 'h', 'H']); return [`${d[0][0].toUpperCase() + d[0].slice(1)} is caused by a recessive allele (${d[1]}) on the X chromosome. A woman who is a carrier has children with a man who does not have the condition.`,
+    ['Write the genotypes of both parents.', `어머니|X${sup(d[2])}X${sup(d[1])}`, `아버지|X${sup(d[2])}Y`],
+    ['Find the probability that their first child is a boy with the condition.', `자녀의 유전자형|X${sup(d[2])}X${sup(d[2])}, X${sup(d[2])}X${sup(d[1])}, X${sup(d[2])}Y, X${sup(d[1])}Y`, '확률|¼'],
+    ['They already have a boy. What is the probability that this boy has the condition?', '조건이 바뀜|½, because only the two male genotypes are considered.'],
+    ['Explain why the condition is more common in males.', '남자는 X가 하나|Males have only one X chromosome, so one recessive allele is enough.', '여자는 둘 필요|Females need two copies of the recessive allele.']]; });
+  /* ── 경제 ── */
+  const m2 = v => Number.isInteger(+v.toFixed(2)) ? String(+v.toFixed(2)) : v.toFixed(2);
+  const big = v => v.toLocaleString('en-GB');
+  add('mxw_e1', 'econ', 'e1', '생산가능곡선과 기회비용', r => { const a = r(2, 5) * 10, k = r(2, 4), c = a * k; return [`With all its resources, an economy can make ${a * 4} thousand machines or ${c * 4} thousand tonnes of food. Its production possibility curve is a straight line.`,
+    ['Calculate the opportunity cost of one machine.', `나누기|${c * 4} ÷ ${a * 4} = ${k} tonnes of food`],
+    [`The economy now makes ${a * 2} thousand machines and ${c * 1} thousand tonnes of food. Is it productively efficient? Explain.`, `곡선 위의 점과 비교|With ${a * 2} thousand machines it could make ${c * 2} thousand tonnes.`, '곡선 안쪽|The point is inside the curve, so some resources are unemployed or badly used.'],
+    ['Explain why a real production possibility curve is usually curved.', '자원이 똑같지 않음|Resources are not equally good at making both goods.', '기회비용이 늘어남|So the opportunity cost rises as more of one good is made.'],
+    ['Explain how producing more machines today may affect the curve in the future.', '자본재|Machines are capital goods.', '곡선이 바깥으로|They raise productive capacity, so the curve may shift outwards.']]; });
+  add('mxw_e15', 'econ', 'e15 e15', '보이지 않는 손과 그 한계', r => { const x = P(r, ['electric cars', 'petrol cars'], ['plant-based food', 'meat'], ['online courses', 'evening classes']); return [`Consumers in a market economy start to prefer ${x[0]} to ${x[1]}.`,
+    ['Explain how the price mechanism moves resources between the two markets.', `수요 변화|Demand for ${x[0]} rises and demand for ${x[1]} falls.`, '신호|A higher price signals a shortage.', '유인|Higher profit gives firms an incentive to produce more.', '배분|Resources move towards the growing market.'],
+    ['Explain one advantage of a market economy and one advantage of a planned economy.', '시장 경제|Competition encourages efficiency and choice.', '계획 경제|The government can provide public goods and reduce inequality.'],
+    ['Why do most countries have a mixed economy?', '둘의 약점을 줄임|The government corrects market failure while markets allocate most goods.']]; });
+  add('mxw_e2', 'econ', 'e2', '균형이 바뀌는 과정', r => { const a = r(20, 40) * 10, b = r(5, 10), d = r(5, 10), P0 = r(5, 12), c = a - (b + d) * P0, s = (b + d) * r(1, 3); return [`Demand is Qd = ${a} − ${b}P and supply is Qs = ${c < 0 ? '−' + -c : c} + ${d}P, where P is in pounds.`.replace('= 0 + ', '= '),
+    ['Find the equilibrium price and quantity.', `같게 놓기|${a} − ${b}P = ${c < 0 ? '−' + -c : c} + ${d}P`, `가격|P = £${P0}`, `수량|Q = ${a - b * P0}`],
+    [`A bad harvest cuts supply by ${s} units at every price. Find the new equilibrium price.`, `새 공급|Qs = ${c - s < 0 ? '−' + (s - c) : c - s} + ${d}P`, `새 가격|P = £${P0 + s / (b + d)}`],
+    ['Explain, step by step, how the market reaches the new equilibrium.', '초과 수요|At the old price there is excess demand.', '가격 상승|The price rises.', '양쪽의 반응|Quantity demanded contracts and quantity supplied extends until they are equal.']]; });
+  add('mxw_e18', 'econ', 'e18', '탄력성으로 재화 알아보기', r => { const y = P(r, 2, 4, 5), e1 = P(r, 1.5, 2, 3), e2 = -P(r, .4, .5, .8), xp = P(r, 5, 10), xe = P(r, .6, .8, 1.2); return [`When incomes rise by ${y}%, demand for foreign holidays rises by ${F(y * e1)}% and demand for bus travel falls by ${F(-y * e2)}%. When the price of bus travel rises by ${xp}%, demand for bicycles rises by ${F(xp * xe)}%.`,
+    ['Calculate the income elasticity of demand for holidays and for bus travel.', `해외여행|${F(y * e1)} ÷ ${y} = +${F(e1)}`, `버스|−${F(-y * e2)} ÷ ${y} = ${F(e2)}`],
+    ['Classify both as normal or inferior. Explain.', '해외여행|Holidays are a normal (luxury) good, because YED is positive and greater than 1.', '버스|Bus travel is an inferior good, because YED is negative.'],
+    ['Calculate the cross elasticity between bicycles and bus travel and interpret it.', `교차 탄력성|${F(xp * xe)} ÷ ${xp} = +${F(xe)}`, '대체재|It is positive, so they are substitutes.'],
+    ['A holiday company expects a recession. Use YED to suggest one action.', '수요가 크게 줄어듦|Demand will fall by a larger percentage than income.', '대응|It could offer cheaper domestic holidays, which are less sensitive to income.']]; });
+  add('mxw_e19', 'econ', 'e19', '공공재와 무임승차', r => { const n = r(3, 8) * 100, v = r(4, 9) * 10, c = Math.round(n * v * P(r, .6, .8) / 100) * 100; return [`A coastal village of ${n} people wants a flood wall. It would cost £${big(c)}. Each person values it at £${v}.`.replace(/£(\d),(\d{3})\. Each/, '£$1,$2. Each'),
+    ['Is the wall worth building for the village? Show your working.', `모두의 값을 더함|${n} × £${v} = £${big(n * v)}`, `비교|This is greater than £${big(c)}, so it is worth building.`],
+    ['Explain why a private firm would probably not build it.', '막을 수 없음|The wall is non-excludable: people who do not pay are still protected.', '줄어들지 않음|It is non-rival: one person’s protection does not reduce another’s.', '무임승차|People have an incentive to free ride, so the firm cannot earn enough revenue.'],
+    ['Explain the difference between a public good and a merit good. Give an example of each.', '공공재|A public good, such as street lighting, is non-rival and non-excludable.', '가치재|A merit good, such as education, can be sold but is under-consumed.']]; });
+  add('mxw_e6', 'econ', 'e6', '비용표 완성하기', r => { const f = r(4, 9) * 10, m = [0, r(20, 24), r(14, 17), r(15, 18), r(21, 27)], p = m[4] + r(1, 3), v = [...m, p + r(4, 9)].map((_, i, A) => A.slice(0, i + 1).reduce((x, y) => x + y, 0)), T = v.map(x => x + f), pr = T.map((t, q) => p * q - t), best = pr.indexOf(Math.max(...pr)); return [`A firm has fixed costs of £${f}. Its total variable cost for 1 to 5 units is £${v.slice(1).join(', £')}. The price is £${p}.`,
+    ['Calculate the marginal cost of the 4th unit and the average total cost of 4 units.', `한계비용|${v[4]} − ${v[3]} = £${v[4] - v[3]}`, `평균비용|(${f} + ${v[4]}) ÷ 4 = £${F(T[4] / 4)}`],
+    ['How many units should the firm make to get the highest profit? Explain.', `MC와 가격 비교|The 5th unit would add £${v[5] - v[4]}, which is more than £${p}.`, `산출량|${best} units`],
+    ['Calculate the profit or loss at this output.', `이윤|${p} × ${best} − ${T[best]} = ${pr[best] < 0 ? '−' : ''}£${Math.abs(pr[best])}`],
+    ['Why does marginal cost rise in the short run?', '고정 요소|At least one factor is fixed.', '수확 체감|Each extra worker adds less output (diminishing returns).']]; });
+  add('mxw_e7', 'econ', 'e7', '완전경쟁의 장기 균형', r => { const q = r(5, 12) * 10, p = r(20, 40), ac = p - r(3, 8), av = ac - r(4, 8); return [`A firm in perfect competition sells ${q} units at £${p}. At this output, average total cost is £${ac} and average variable cost is £${av}.`,
+    ['Calculate its supernormal profit.', `한 개당|${p} − ${ac} = £${p - ac}`, `모두|£${p - ac} × ${q} = £${big((p - ac) * q)}`],
+    ['Explain what will happen in the long run.', '진입|Supernormal profit attracts new firms, because there are no barriers to entry.', '공급 증가와 값 하락|Market supply shifts right and the price falls.', '정상 이윤|Entry stops when price equals average cost and only normal profit is left.'],
+    [`The price falls to £${av + 1}. Should the firm close down in the short run?`, `가격과 AVC|No. £${av + 1} is above average variable cost (£${av}).`, '고정비 일부를 메움|Each unit helps to pay part of the fixed cost.']]; });
+  add('mxw_e27', 'econ', 'e27', '독점적 경쟁의 장기', r => { const q = r(20, 40), m = q + r(6, 15), c = r(10, 20), c2 = c - r(1, 4); return [`A hairdresser is in monopolistic competition. In the long run it serves ${q} customers a day at an average cost of £${c}. Average cost would be lowest (£${c2}) at ${m} customers.`,
+    ['Why does the firm make only normal profit in the long run?', '진입이 쉬움|Barriers to entry are low, so new firms enter when there is supernormal profit.', '수요 감소|Each firm’s demand curve shifts left until price equals average cost.'],
+    ['Calculate the excess capacity.', `차이|${m} − ${q} = ${m - q} customers a day`],
+    ['Is the market productively and allocatively efficient? Explain.', '생산적 효율|No. Output is not at the lowest average cost.', '배분적 효율|No. Price is above marginal cost.'],
+    ['Give one reason why consumers may still like this market.', '다양성|They have more choice and variety.']]; });
+  add('mxw_e21', 'econ', 'e21', '두 회사의 가격 결정', r => { const a = r(8, 12), b = a + r(2, 4), c = r(1, 3), d = r(4, 6); return [`Two airlines choose a high or a low price. If both choose high, each earns £${a}m. If both choose low, each earns £${d}m. If one chooses low and the other high, the low-price airline earns £${b}m and the other earns £${c}m.`,
+    ['What is the best choice for one airline if the other chooses high? And if the other chooses low?', `상대가 높을 때|Low, because £${b}m is more than £${a}m.`, `상대가 낮을 때|Low, because £${d}m is more than £${c}m.`],
+    ['State the likely outcome and explain why it is a problem for the airlines.', '결과|Both choose a low price.', `둘 다 손해|Each earns £${d}m, less than the £${a}m from both choosing high.`],
+    ['Explain why the airlines may want to collude and why an agreement may break down.', `담합의 이유|Together they could earn £${2 * a}m.`, '깨지는 이유|Each has an incentive to cheat by cutting its price.', '법|Collusion is usually illegal and can be punished.']]; });
+  add('mxw_e9', 'econ', 'e9', '총수요와 총공급의 이동', r => { const x = P(r, ['a large rise in oil prices', 'SRAS', 'left', 'Costs of production rise for most firms.', 'The price level rises and real GDP falls (stagflation).'], ['a fall in consumer confidence', 'AD', 'left', 'Consumption falls, and C is part of AD.', 'The price level and real GDP both fall.'], ['a rise in government spending on hospitals', 'AD', 'right', 'G is part of AD.', 'The price level and real GDP both rise.']), C = r(50, 70) * 10, I = r(12, 20) * 10, G = r(15, 25) * 10, X = r(20, 30) * 10, M = X + r(2, 6) * 10; return [`In an economy, C = £${C}bn, I = £${I}bn, G = £${G}bn, X = £${X}bn and M = £${M}bn.`,
+    ['Calculate aggregate demand.', `식|AD = C + I + G + (X − M)`, `값|£${C + I + G + X - M}bn`],
+    [`Explain the effect of ${x[0]} on the AD/AS diagram.`, `이동하는 곡선|${x[1]} shifts to the ${x[2]}.`, `까닭|${x[3]}`, `결과|${x[4]}`],
+    ['Give two reasons why the AD curve slopes downwards.', '실질 잔액|When prices fall, the real value of money and savings rises, so people spend more.', '무역|Lower prices make exports more competitive.']]; });
+  add('mxw_e10', 'econ', 'e10', '승수 효과 계산과 한계', r => { const s = P(r, .1, .15), t = P(r, .15, .2), m = P(r, .1, .15, .2), w = +(s + t + m).toFixed(2), G = r(2, 8), k = 1 / w; return [`In an economy, MPS = ${s}, MPT = ${t} and MPM = ${m}. The government spends an extra £${G}bn on railways.`,
+    ['Calculate the multiplier.', `MPW|${s} + ${t} + ${m} = ${w}`, `승수|1 ÷ ${w} = ${F(k)}`],
+    ['Calculate the final rise in national income.', `곱하기|${G} × ${F(k)} ≈ £${F(G / w, 1)}bn`],
+    ['Explain how the multiplier process works.', '한 사람의 지출은 다른 사람의 소득|The spending becomes income for workers and firms.', '다시 씀|They spend part of it again.', '점점 줄어듦|Each round is smaller, because some income is saved, taxed or spent on imports.'],
+    ['Give two reasons why the real effect may be smaller.', '여유가 없을 때|If the economy is near full capacity, prices rise instead of output.', '밀어내기|Higher government borrowing may raise interest rates and crowd out investment.']]; });
+  add('mxw_e11', 'econ', 'e11', '실업률 계산과 종류', r => { const e = r(250, 320) / 10, u = r(12, 25) / 10, i = r(6, 10); const x = P(r, ['coal mines close', 'Structural unemployment', 'Retraining and help with moving'], ['a recession begins', 'Cyclical (demand-deficient) unemployment', 'Expansionary fiscal or monetary policy'], ['hotels close for the winter', 'Seasonal unemployment', 'Support for other work during the winter']); return [`A country has ${F(e)} million people in work, ${F(u)} million unemployed and ${i} million adults who are not looking for work.`,
+    ['Calculate the unemployment rate.', `경제활동인구|${F(e)} + ${F(u)} = ${F(e + u)} million`, `실업률|${F(u)} ÷ ${F(e + u)} × 100 = ${F(u / (e + u) * 100, 1)}%`],
+    [`Workers lose their jobs because ${x[0]}. Name this type of unemployment and suggest a suitable policy.`, `종류|${x[1]}`, `정책|${x[2]}`],
+    ['Explain two costs of unemployment.', '개인|People lose income and skills.', '정부|Tax revenue falls and spending on benefits rises.'],
+    ['The rate falls, but employment does not rise. Explain how this is possible.', '구직 포기|Some people stop looking for work and leave the labour force.']]; });
+  add('mxw_e12', 'econ', 'e12', '실질 성장과 1인당 소득', r => { const n = r(50, 90) / 10, p = r(20, 35) / 10, q = r(5, 15) / 10; return [`In one year, nominal GDP grows by ${F(n)}%, prices rise by ${F(p)}% and the population grows by ${F(q)}%.`,
+    ['Estimate the growth of real GDP and of real GDP per person.', `실질 GDP|${F(n)} − ${F(p)} = ${F(n - p)}%`, `1인당|${F(n - p)} − ${F(q)} = ${F(n - p - q)}%`],
+    ['Explain the difference between actual and potential growth.', '실제 성장|Actual growth is a rise in real GDP, often from using spare capacity.', '잠재 성장|Potential growth is a rise in productive capacity (LRAS shifts right).'],
+    ['Explain two ways in which a government could raise potential growth.', '교육|Spending on education raises labour productivity.', '투자|Tax relief on investment increases the capital stock.'],
+    ['Discuss one possible cost of fast growth.', '환경|It may increase pollution and use up resources.', '정도|The size of this cost depends on regulation and technology.']]; });
+  add('mxw_e23', 'econ', 'e23', '지니계수와 정책', r => { const a = r(10, 20) / 100, t = r(3, 5) * 10; return [`On a Lorenz diagram the area between the line of equality and the Lorenz curve is ${F(a)}. The total area under the line of equality is 0.5.`,
+    ['Calculate the Gini coefficient.', `나누기|${F(a)} ÷ 0.5 = ${F(a * 2)}`],
+    ['A new tax and benefit system moves the Lorenz curve closer to the line of equality. What happens to the Gini coefficient and what does this mean?', '값이 작아짐|It falls.', '뜻|Income is shared more equally.'],
+    ['Explain the difference between a progressive and a regressive tax. Give an example of each.', '누진세|A progressive tax, such as income tax, takes a larger share from people with higher incomes.', '역진세|A regressive tax, such as VAT on basic goods, takes a larger share from people with lower incomes.'],
+    ['Why might real GDP per person be a poor measure of the quality of life?', '분배|It does not show how income is shared.', '빠진 것|It leaves out health, leisure and the environment.']]; });
+  add('mxw_e24', 'econ', 'e24', '재정정책과 나랏빚', r => { const T = r(70, 90) * 10, G = T + r(3, 9) * 10, Y = r(20, 28) * 100, D = r(50, 90); return [`A government collects £${T}bn in tax and spends £${G}bn. GDP is £${big(Y)}bn and the national debt is ${D}% of GDP.`,
+    ['Calculate the budget deficit in £bn and as a percentage of GDP.', `적자|${G} − ${T} = £${G - T}bn`, `GDP 대비|${G - T} ÷ ${Y} × 100 = ${F((G - T) / Y * 100, 1)}%`],
+    ['Explain the difference between the deficit and the debt.', '적자|The deficit is the gap in one year.', '빚|The debt is the total that is still owed from all years.'],
+    ['Explain why the deficit grows in a recession even if policy does not change.', '자동 안정화 장치|Tax revenue falls and spending on benefits rises (automatic stabilisers).'],
+    ['Discuss whether the government should cut its spending now.', '찬성 근거|Lower borrowing reduces interest payments in the future.', '반대 근거|A cut reduces AD and may increase unemployment.', '조건|It depends on whether the economy is in a recession or near full capacity.']]; });
+  add('mxw_e25', 'econ', 'e25', '공급측 정책의 선택', r => { const x = P(r, ['spend £5bn on training', 'cut income tax by £5bn'], ['spend £5bn on railways', 'cut corporation tax by £5bn'], ['spend £5bn on nurseries', 'cut regulation for firms']); return [`A government wants to raise long-run economic growth. It can ${x[0]} or ${x[1]}.`,
+    ['Classify each policy as interventionist or market-based.', '첫째|The first is interventionist: the government provides or pays for something.', '둘째|The second is market-based: it gives people or firms stronger incentives.'],
+    ['Use LRAS to explain how one of them could raise growth.', '생산 능력|Productivity or the quantity of factors rises.', 'LRAS 이동|LRAS shifts to the right.', '결과|Real GDP can rise without higher inflation.'],
+    ['Explain one policy conflict that may appear.', '충돌|For example, a tax cut may increase the budget deficit or inequality.'],
+    ['Which policy would you choose? Justify your answer.', '고른 까닭|A clear choice linked to one piece of evidence.', '한계|A limitation, such as a long time lag or uncertain results.']]; });
+  add('mxw_e14', 'econ', 'e14', '관세의 효과 계산', r => { const pw = r(8, 15), t = r(2, 4), d0 = r(70, 90), s0 = r(15, 30), dd = r(3, 8), ds = r(4, 9), m1 = d0 - dd - s0 - ds; return [`The world price of a shirt is £${pw}. At this price a country demands ${d0}m shirts and makes ${s0}m itself. A tariff of £${t} reduces demand by ${dd}m and raises home output by ${ds}m.`,
+    ['Calculate imports before and after the tariff.', `전|${d0} − ${s0} = ${d0 - s0}m`, `후|${d0 - dd} − ${s0 + ds} = ${m1}m`],
+    ['Calculate the tariff revenue.', `곱하기|£${t} × ${m1}m = £${t * m1}m`],
+    ['Who gains and who loses from the tariff?', '이득|Home producers and the government gain.', '손해|Consumers pay more and buy less, and foreign producers sell less.'],
+    ['Evaluate the argument that the tariff protects jobs.', '찬성|Jobs in the protected industry may be saved in the short run.', '반대|Other countries may retaliate, and jobs in exporting industries may be lost.', '판단|The result depends on whether the industry can become competitive.']]; });
+  add('mxw_e16', 'econ', 'e16', '개발도상국과 다국적 기업', r => { const w = r(2, 6) * 1000, k = r(3, 8); return [`A multinational company plans a factory in a low-income country. It would employ ${big(w)} people and send ${k * 10}% of its profit back to its home country.`,
+    ['Explain two possible benefits for the host country.', '일자리와 소득|Jobs and incomes rise, and this has a multiplier effect.', '기술|Workers and local firms learn new skills and technology.'],
+    ['Explain two possible problems.', '이익 유출|Much of the profit leaves the country.', '환경이나 노동|Weak regulation may lead to pollution or poor working conditions.'],
+    ['Suggest one policy that could increase the benefit to the host country.', '정책|For example, it could require the use of local suppliers or training for local workers.'],
+    ['Primary product dependency is a problem for some low-income countries. Explain why.', '값이 불안정|Prices of primary products change a lot, so export income is uncertain.']]; });
+  /* ── 경영 ── */
+  add('mxw_b11', 'biz', 'b11', '기업의 크기 재기', r => { const a = [r(20, 40), r(8, 15) * 10], b = [r(8, 15), r(20, 40) * 10], t = r(3, 7) * 100; return [`Firm A has revenue of £${a[0]}m and ${a[1]} employees. Firm B has revenue of £${b[0]}m and ${b[1]} employees. The market is worth £${t}m.`,
+    ['Calculate the market share of each firm.', `A|${a[0]} ÷ ${t} × 100 = ${F(a[0] / t * 100, 1)}%`, `B|${b[0]} ÷ ${t} × 100 = ${F(b[0] / t * 100, 1)}%`],
+    ['Which firm is larger? Explain why the answer is not simple.', '매출로는 A|Firm A is larger by revenue and market share.', '직원 수로는 B|Firm B is larger by number of employees.', '까닭|The measures differ, because Firm B may use more labour and Firm A more machines.'],
+    ['Explain how a business adds value. Use an example.', '뜻|Value added is the selling price minus the cost of bought-in materials.', '예|For example, good design or a brand lets the firm charge more for the same materials.']]; });
+  add('mxw_b12', 'biz', 'b12', '법적 형태를 바꿀까', r => { const d = r(4, 9) * 10, s = r(10, 30); return [`Nadia is a sole trader who runs a bakery. She has £${s},000 in savings. She wants to borrow £${d},000 to open a second shop and may form a private limited company.`,
+    ['Explain what would happen to her savings if the business failed with large debts, as a sole trader and as a limited company.', '개인 사업자|As a sole trader she has unlimited liability, so she could lose her savings and home.', '유한회사|With limited liability she could lose only the money that she put into the company.'],
+    ['Give one advantage and one disadvantage of forming a company.', '장점|She can sell shares to family and friends to raise finance.', '단점|Accounts must be published, and there is more paperwork.'],
+    ['Should she form a company? Justify your answer.', '상황과 연결|She is taking a larger risk by borrowing £' + d + ',000, so limited liability is valuable.', '조건|However, a bank may still ask for a personal guarantee.', '판단|A clear recommendation that follows from the points.']]; });
+  add('mxw_b13', 'biz', 'b13', 'SMART한 목표', r => { const a = r(30, 60) * 10, p = P(r, 8, 10, 12), x = Math.round(a * (1 + p / 100) * P(r, .96, 1.03)); const w = P(r, 'café chain', 'gym', 'bookshop', 'taxi firm'); return [`A ${w} with yearly revenue of £${a}k writes this objective: “We want to sell more and be better.”`,
+    ['Explain two reasons why this is not a SMART objective.', '재지 못함|It is not measurable: there is no number.', '기한이 없음|It has no time limit.'],
+    ['Rewrite it as a SMART objective.', `숫자와 기한|For example: “Increase sales revenue from £${a}k by ${p}% by the end of next year.”`],
+    [`It then sets this target: raise revenue from £${a}k by ${p}%. Actual revenue is £${x}k. Was the target met?`, `목표|${a} × ${F(1 + p / 100)} = £${F(a * (1 + p / 100))}k`, x >= a * (1 + p / 100) ? `비교|Yes, by £${F(x - a * (1 + p / 100))}k.` : `비교|No. It was £${F(a * (1 + p / 100) - x)}k short.`],
+    ['Explain the difference between an objective and a strategy.', '목표|An objective is what the business wants to achieve.', '전략|A strategy is the long-term plan for achieving it.']]; });
+  add('mxw_b14', 'biz', 'b14', 'SWOT과 PESTEL 나누기', r => { const m = r(4, 9) * 10, s = r(10, 30), g1 = P(r, 5, 10, 20); return [`A bicycle maker has a loyal brand but old machines. Its market is worth £${m}m and grows by ${g1}% a year. The government plans new cycle lanes, and cheap imports are increasing.`,
+    ['Use the information to give one strength, one weakness, one opportunity and one threat.', '강점|Strength: a loyal brand', '약점|Weakness: old machines', '기회|Opportunity: new cycle lanes or a growing market', '위협|Threat: cheap imports'],
+    ['Explain why “strength” and “opportunity” are different.', '안과 밖|Strengths are internal and under the firm’s control; opportunities are external.'],
+    [`The firm has ${s}% of the market. Estimate its sales next year if its share does not change.`, `지금 매출|${m} × ${s / 100} = £${F(m * s / 100)}m`, `내년|£${F(m * s / 100)}m × ${1 + g1 / 100} = £${F(m * s / 100 * (1 + g1 / 100))}m`],
+    ['Which PESTEL factor is the plan for cycle lanes? Explain how it could affect the firm.', '요인|Political', '영향|More people may cycle, so demand for bicycles may rise.']]; });
+  add('mxw_b15', 'biz', 'b15', '윤리적인 결정의 비용', r => { const q = r(20, 60), c = P(r, 1, 2), e = r(5, 15), m = r(6, 12); return [`A clothing firm sells ${q},000 shirts a year. Changing to an ethical supplier would add £${c} to the cost of each shirt. The firm expects to sell ${e},000 more shirts. The present contribution is £${m} per shirt.`,
+    ['Calculate total contribution before and after the change.', `전|${q},000 × £${m} = £${big(q * m * 1000)}`, `후|${q + e},000 × £${m - c} = £${big((q + e) * (m - c) * 1000)}`],
+    [`What is the effect on profit, if fixed costs do not change?`, `차이|${(q + e) * (m - c) - q * m < 0 ? '−' : '+'}£${big(Math.abs((q + e) * (m - c) - q * m) * 1000)}`],
+    ['Explain how two different stakeholder groups may see this change.', '고객이나 사회 단체|Some customers and pressure groups will support it.', '주주|Shareholders may worry about lower profit per shirt.'],
+    ['Is ethical behaviour always good for profit? Evaluate.', '좋은 점|It can improve reputation, sales and staff motivation.', '나쁜 점|It raises costs, and some customers care only about price.', '판단|It depends on the target market and on how well the firm communicates the change.']]; });
+  add('mxw_b17', 'biz', 'b17', '설문 조사 따져 보기', r => { const n = r(4, 9) * 10, y = r(55, 80), N0 = r(5, 20); return [`A gym asks ${n} of its own members whether they would pay for a yoga class. ${y}% say yes. The town has ${N0},000 adults.`,
+    [`The manager says that ${F(N0 * y / 100, 1)},000 adults in the town will buy the class. Show how this number was found.`.replace(/(\d+)\.(\d),000/, (m, a, b) => `${a},${b}00`), `계산|${N0},000 × ${F(y / 100)} = ${big(Math.round(N0 * y * 10))}`],
+    ['Explain two reasons why this estimate is unreliable.', '표본 편향|Members already like exercise, so the sample is biased.', '표본 크기|The sample is small.', ],
+    ['Suggest a better sampling method.', '방법|A stratified or quota sample of adults in the town, by age and gender', '까닭|It would represent the market better.'],
+    ['Explain the difference between primary and secondary research and give one advantage of each.', '1차 조사|Primary research is new data collected for this purpose, so it fits the question.', '2차 조사|Secondary research already exists, so it is quick and cheap.']]; });
+  add('mxw_b18', 'biz', 'b18', '제품 수명 주기와 포트폴리오', r => { const a = [r(2, 4), r(8, 14), r(20, 26)]; a.push(a[2] + r(0, 1), a[2] - r(5, 9)); return [`Sales of a game console over five years were £${a.join('m, £')}m.`,
+    ['Name the stage of the product life cycle in year 2 and in year 4. Use the data.', `2년|Growth, because sales rise from £${a[0]}m to £${a[1]}m.`, '4년|Maturity, because sales have almost stopped growing.'],
+    ['Calculate the percentage fall in year 5.', `계산|(${a[3]} − ${a[4]}) ÷ ${a[3]} × 100 = ${F((a[3] - a[4]) / a[3] * 100, 1)}%`],
+    ['Explain two extension strategies for the console.', '새 시장이나 새 쓰임|Sell it in new countries or to a new age group.', '바꾸기|Launch a smaller or improved version, or cut the price.'],
+    ['In the Boston Matrix the console was a “cash cow” in year 4. Explain what this means and how it can help other products.', '뜻|It has a high share of a slow-growing market.', '도움|Its cash can pay for the development of new products.']]; });
+  add('mxw_b19', 'biz', 'b19', '값을 내릴까', r => { const p = P(r, 20, 40, 50), q = r(4, 9) * 100, c = p * .4, d = P(r, 1.3, 1.6, 2.2), p2 = p * .9, q2 = Math.round(q * (1 + .1 * d)); return [`A shop sells ${q} bags a month at £${p}. The variable cost is £${F(c)} per bag. It cuts the price by 10%, and sales rise to ${q2}.`,
+    ['Calculate the price elasticity of demand.', `수량 변화|+${F((q2 - q) / q * 100, 1)}%`, `PED|${F((q2 - q) / q * 100, 1)} ÷ −10 = ${F(-(q2 - q) / q * 10)}`],
+    ['Calculate the change in revenue and in total contribution.', `매출|${big(p * q)} → ${big(Math.round(p2 * q2))}: ${p2 * q2 >= p * q ? '+' : '−'}£${big(Math.round(Math.abs(p2 * q2 - p * q)))}`, `공헌이익|(${F(p2)} − ${F(c)}) × ${q2} − (${p} − ${F(c)}) × ${q} = ${(p2 - c) * q2 - (p - c) * q < 0 ? '−' : ''}£${big(Math.round(Math.abs((p2 - c) * q2 - (p - c) * q)))}`],
+    ['Was the price cut a good decision? Explain.', '매출과 이익은 다름|Revenue may rise while contribution falls, because each bag earns less.', '판단|The decision should be based on contribution, competitors’ reactions and the brand image.']]; });
+  add('mxw_b20', 'biz', 'b20', '유통 경로 고르기', r => { const p = r(20, 60), c = p * .35, m = P(r, 30, 40), d = r(3, 6); return [`A small company makes watches for £${m2(c)} each. It can sell them in shops for £${p}, where the shop keeps ${m}% of the price, or on its own website for £${p}, where delivery costs the company £${d}.`,
+    ['Calculate the profit per watch for each channel.', `가게|${p} × ${F(1 - m / 100)} − ${m2(c)} = £${m2(p * (1 - m / 100) - c)}`, `웹사이트|${p} − ${d} − ${m2(c)} = £${m2(p - d - c)}`],
+    ['Explain two reasons why the company may still use shops.', '보고 만져 봄|Customers can see and try the product.', '널리 알려짐|Shops reach customers who do not know the website.'],
+    ['Explain how the marketing mix should fit together for a luxury watch.', '값과 장소|A high price needs selective outlets.', '촉진|Promotion should support the exclusive image.']]; });
+  add('mxw_b21', 'biz', 'b21', '자금 조달 방법', r => { const n = r(5, 12) * 10, i = P(r, 6, 8, 10), y = r(3, 5), s = P(r, 20, 25, 30); return [`A firm needs £${n},000 for a new machine that will last ${y + 3} years. It can take a bank loan at ${i}% simple interest a year for ${y} years or sell ${s}% of its shares.`,
+    ['Calculate the total interest on the loan.', `계산|${n},000 × ${i / 100} × ${y} = £${big(n * 1000 * i / 100 * y)}`],
+    ['Give one advantage and one disadvantage of each method for the owner.', '대출의 장점|With a loan the owner keeps full control.', '대출의 단점|Interest must be paid even if the firm makes a loss.', '주식의 장점|Share capital does not have to be repaid.', '주식의 단점|Profit and control are shared.'],
+    ['Why would an overdraft be unsuitable here?', '기간이 안 맞음|An overdraft is for short-term needs, but the machine will be used for many years.']]; });
+  add('mxw_b6', 'biz', 'b6', '현금흐름 예측', r => { const o = r(2, 6), a = [r(8, 12), r(6, 9), r(16, 22)], b = [r(11, 14), r(12, 15), r(10, 13)], n = a.map((x, i) => x - b[i]), c = []; n.reduce((t, x) => (c.push(t + x), t + x), o); const f = v => (v < 0 ? '−' : '') + '£' + Math.abs(v) + 'k'; return [`A toy shop starts October with £${o}k. Cash inflows for October, November and December are £${a.join('k, £')}k. Outflows are £${b.join('k, £')}k.`,
+    ['Calculate the closing balance for each month.', `10월|${f(c[0])}`, `11월|${f(c[1])}`, `12월|${f(c[2])}`],
+    ['In which months does the shop have a problem? Suggest two solutions.', `문제|${c.map((v, i) => v < 0 ? ['October', 'November', 'December'][i] : 0).filter(Boolean).join(' and ') || 'None, but the balance is lowest in ' + ['October', 'November', 'December'][c.indexOf(Math.min(...c))]}`, '들어오는 돈 앞당기기|Ask customers to pay earlier or offer a discount for cash.', '나가는 돈 늦추기|Ask suppliers for a longer credit period or arrange an overdraft.'],
+    ['Explain how a profitable business can run out of cash.', '외상 매출|Sales on credit count as revenue before the cash arrives.', '때가 다름|Stock and wages must be paid for first.']]; });
+  add('mxw_b24', 'biz', 'b24', '조직을 납작하게', r => { const s = P(r, 3, 4, 5); return [`A firm has one director, ${s} managers, ${s * s} supervisors and ${s ** 3} workers. Every span of control is the same.`,
+    ['State the span of control and the number of levels.', `관리 범위|${s}`, '층|4 levels'],
+    ['The firm removes the supervisors. What is the new span of control of each manager?', `나누기|${s ** 3} ÷ ${s} = ${s * s}`],
+    ['Explain two advantages of this delayering.', '소통|Messages pass through fewer levels, so communication is faster.', '비용과 동기|Wage costs fall, and workers get more responsibility.'],
+    ['Explain two problems that may follow.', '관리자의 부담|Managers have too many people to supervise.', '불안과 승진|Staff may fear for their jobs, and there are fewer chances of promotion.']]; });
+  add('mxw_b25', 'biz', 'b25', '합병 뒤의 문화 충돌', r => { const x = P(r, ['a large bank', 'role', 'a small app company', 'task'], ['a family firm with one strong leader', 'power', 'a team of designers', 'person']), a = r(8, 12), b = a + r(8, 15); return [`${x[0][0].toUpperCase() + x[0].slice(1)} buys ${x[2]}. After one year, labour turnover has risen from ${a}% to ${b}%.`,
+    ['Use Handy’s model to identify the likely culture of each firm before the takeover.', `첫째|${x[1][0].toUpperCase() + x[1].slice(1)} culture`, `둘째|${x[3][0].toUpperCase() + x[3].slice(1)} culture`],
+    ['By how many percentage points and by what percentage has turnover risen?', `퍼센트포인트|${b - a} percentage points`, `퍼센트|${b - a} ÷ ${a} × 100 = ${F((b - a) / a * 100, 1)}%`],
+    ['Explain how different cultures may have caused this.', '결정 방식|Staff who were used to freedom may dislike new rules and slow decisions.', '결과|They may feel less valued and leave.'],
+    ['Suggest two actions to reduce the problem.', '소통과 참여|Explain the reasons for change and involve staff in decisions.', '존중|Keep some working methods of the smaller firm.']]; });
+  add('mxw_b26', 'biz', 'b26', '변화에 대한 저항', r => { const c = r(3, 8) * 10, s = r(2, 5); return [`A factory will install robots for £${c},000. They will save £${s},000 a month. Many workers are against the change.`,
+    ['Calculate the payback period in months.', `나누기|${c} ÷ ${s} = ${F(c / s, 1)} months`],
+    ['Explain two reasons why workers may resist.', '일자리 걱정|They fear losing their jobs.', '기술 걱정|They worry that they do not have the skills for the new system.'],
+    ['Use Lewin’s three steps to describe how to manage the change.', '녹이기|Unfreeze: explain why the change is needed.', '바꾸기|Change: train staff and introduce the robots in stages.', '다시 얼리기|Refreeze: make the new method normal and reward good use.'],
+    ['“People who resist change are always wrong.” Comment.', '아닐 수 있음|No. Resistance can show real problems, such as safety risks or poor planning.']]; });
+  add('mxw_b28', 'biz', 'b28', '재고 그래프 읽기', r => { const mx = r(6, 9) * 100, b = P(r, 100, 150, 200), w = P(r, 4, 5), u = Math.round((mx - b) / w / 10) * 10, l = P(r, 1, 2); return [`A shop uses ${u} boxes a week. The maximum stock is ${b + u * w} boxes, the buffer stock is ${b} boxes and delivery takes ${l} week${l > 1 ? 's' : ''}.`,
+    ['Calculate the reorder level and the reorder quantity.', `재주문 수준|${u} × ${l} + ${b} = ${u * l + b} boxes`, `재주문량|${b + u * w} − ${b} = ${u * w} boxes`],
+    ['How often does the shop order?', `간격|${u * w} ÷ ${u} = every ${w} weeks`],
+    [`A delivery is two weeks late. Does the shop run out of stock?`, `두 주 동안 쓰는 양|2 × ${u} = ${2 * u} boxes`, 2 * u > b ? `비교|Yes, because this is more than the buffer stock of ${b}.` : `비교|No, because the buffer stock of ${b} is enough.`],
+    ['Evaluate a change to just-in-time deliveries for this shop.', '장점|Storage costs and waste fall.', '단점|Any late delivery stops sales.', '조건|It works only with very reliable suppliers and steady demand.']]; });
+  add('mxw_b29', 'biz', 'b29', '이직률과 채용 비용', r => { const n = P(r, 50, 80, 100, 120), l = r(8, 20), c = r(2, 5); return [`A hotel has an average of ${n} employees. Last year ${l} of them left. Replacing one person costs £${c},000.`,
+    ['Calculate labour turnover and the yearly cost of replacing staff.', `이직률|${l} ÷ ${n} × 100 = ${F(l / n * 100, 1)}%`, `비용|${l} × £${c},000 = £${big(l * c * 1000)}`],
+    ['Explain two causes of high turnover in hotels.', '임금과 시간|Low pay and long or irregular hours', '승진|Few chances of training or promotion'],
+    ['Give one advantage and one disadvantage of recruiting from inside the hotel.', '장점|It is quicker, and the person is already known.', '단점|It brings no new ideas and leaves another job empty.'],
+    ['Recommend one action to reduce turnover. Justify it.', '행동과 연결|For example, regular shifts would reduce the main cause of leaving.', `숫자와 비교|The cost should be less than the £${big(l * c * 1000)} spent on replacing staff.`]]; });
+  add('mxw_b7', 'biz', 'b7', '동기부여 이론을 현장에', r => { const x = P(r, [10, 12], [8, 10], [15, 18]), u = x[0] * P(r, 30, 40); return [`Workers in a factory make ${u} parts a day in teams of 10. The firm introduces a bonus for each part. Output rises to ${u / x[0] * x[1]}, but the number of faulty parts also rises.`,
+    ['Calculate the percentage rise in output.', `계산|${u / x[0] * x[1] - u} ÷ ${u} × 100 = ${F((x[1] - x[0]) / x[0] * 100, 1)}%`],
+    ['Which theorist would expect output to rise? Explain.', 'Taylor|Taylor believed that money is the main motivator (piece rate).'],
+    ['Use Herzberg’s theory to explain why the bonus may not work for long.', '위생 요인|Pay is a hygiene factor: it prevents dissatisfaction…', '동기 요인|…but real motivation comes from achievement, recognition and responsibility.'],
+    ['Suggest one non-financial method for this factory and explain how it could reduce faults.', '방법|Job enrichment or quality circles', '연결|Workers take responsibility for quality and can suggest improvements.']]; });
+  add('mxw_b30', 'biz', 'b30', '리더십 방식 고르기', r => { const x = P(r, ['a fire service during an emergency', 'Autocratic', 'Decisions must be fast and everyone must follow the same order.'], ['a team of software engineers designing a new product', 'Democratic', 'Skilled staff have useful ideas, and there is time to discuss them.'], ['a research group of experienced scientists', 'Laissez-faire', 'The staff are experts who can plan their own work.']); return [`A new leader takes charge of ${x[0]}.`,
+    ['Recommend a leadership style and justify it.', `방식|${x[1]}`, `까닭|${x[2]}`],
+    ['Describe one situation in which the same style would fail.', '상황이 다르면|It would fail if the task, the time available or the skills of the staff were very different.'],
+    ['Explain the difference between McGregor’s Theory X and Theory Y managers.', 'X 이론|A Theory X manager believes that workers dislike work and must be controlled.', 'Y 이론|A Theory Y manager believes that workers can enjoy work and take responsibility.'],
+    ['Explain the difference between management and leadership.', '관리|Managers plan, organise and control.', '리더십|Leaders set a vision and inspire people to follow it.']]; });
+  add('mxw_b32', 'biz', 'b32', '해외로 나가기', r => { const e1 = P(r, 1.2, 1.25), e2 = +(e1 + .05 * r(1, 3)).toFixed(2), p = r(3, 9) * 20; return [`A UK furniture firm sells a chair in the USA for $${p}. The exchange rate changes from £1 = $${e1.toFixed(2)} to £1 = $${e2.toFixed(2)}.`,
+    ['Calculate the revenue per chair in pounds before and after the change.', `전|${p} ÷ ${e1.toFixed(2)} = £${m2(p / e1)}`, `후|${p} ÷ ${e2.toFixed(2)} = £${m2(p / e2)}`],
+    ['Has the pound appreciated or depreciated? Explain the effect on the firm.', '오름|It has appreciated.', '영향|The firm earns less for each chair or must raise its dollar price.'],
+    ['Compare exporting with a joint venture as ways of entering the US market.', '수출|Exporting is cheap and low-risk, but transport costs and tariffs are higher.', '합작|A joint venture shares risk and brings local knowledge, but control and profit are shared.'],
+    ['Explain one way in which the firm could become more sustainable and one benefit of this.', '방법|For example, it could use certified wood or reduce packaging.', '이익|This may cut waste costs and attract customers.']]; });
+  return { L, add, P, F, N, sup, fr };
+})();
+
+;
 /* IEN_SAFE56_V1: 모든 단원의 설명 보강. 단원마다 "헷갈리는 짝"을 표로 견주고, 바로 답해 보는 질문을 붙인다.
    @단원 / T 제목 :: 칸 이름|칸 이름 :: 줄|칸|칸 ;; 줄|칸|칸 (표) / S 제목 :: 글 ¶ 글 / K 질문 :: 답 (바로 위 부분에 붙는 "멈춰서 답해 보기")
    X 문제 :: 설명 :: 줄 ~ 까닭 ;; 줄 ~ 까닭 (예제) / M 자주 하는 실수. 모두 뒤에 더하기만 한다 */
@@ -32104,16 +32490,18 @@ marvel,0,7y7m7K7C74625w6B3+7T7i3a eccentricity,0,6t7V7T7q6C5?3d6:7Z7f3i5j hypoth
     const basePool = adapt ? READING_PASSAGES.filter(x => (x.cefr || '').includes(cf.code)) : READING_PASSAGES;
     const pPool = shuffle(basePool.length >= 2 ? basePool : READING_PASSAGES);
     const dynR = () => genDynamicReading(adapt ? cf.code : _p(CEFR_LEVELS));
-    const pList = isIeltsFull ? [pPool[0], pPool[1], dynR()] : isIeltsHalf ? [pPool[0], dynR()] : [Math.random() < 0.5 ? dynR() : pPool[0]];
+    // IEN_SAFE59_V1: most passages, prompts, cards and lectures are made on the spot, so that two papers are never the same.
+    const some = n => Math.random() < n;
+    const pList = isIeltsFull ? [some(.3) ? pPool[0] : dynR(), dynR(), dynR()] : isIeltsHalf ? [some(.3) ? pPool[0] : dynR(), dynR()] : [some(.2) ? pPool[0] : dynR()];
     const p = pList[0];
     const wPrompt = (isEapFull || isEapHalf || kind === 'eapmock' || isEapWs)
-      ? (Math.random() < 0.5 ? WRITING_PROMPTS.find(x => x.id === 'eap_peel') : genDynamicWriting('dyn_essay'))
-      : _p([WRITING_PROMPTS[0], WRITING_PROMPTS[1], WRITING_PROMPTS[3], WRITING_PROMPTS[4], WRITING_PROMPTS[5], genDynamicWriting('dyn_'+_p(T1K21)), genDynamicWriting('dyn_'+_p(T2K21)), genDynamicWriting('dyn_'+_p(T2K21))]);
-    const spItem = Math.random() < 0.6 ? genDynamicCueCard() : _p(SPEAK_BANK.p2);
+      ? (some(.1) ? WRITING_PROMPTS.find(x => x.id === 'eap_peel') : genDynamicWriting('dyn_essay'))
+      : some(.15) ? _p([0,1,3,4,5].map(i => WRITING_PROMPTS[i])) : _p([genDynamicWriting('dyn_'+_p(T1K21)), genDynamicWriting('dyn_'+_p(T2K21)), genDynamicWriting('dyn_'+_p(T2K21))]);
+    const spItem = some(.85) ? genDynamicCueCard() : _p(SPEAK_BANK.p2);
     const lItems = [genListenItem(), genListenItem()];
-    const lecs = [genDynamicLecture(), shuffle(EAP_LECTURES)[0]];
-    const mkEap = (id, cat) => [genEapDrillQ(id), genEapDrillQ(id), genEapDrillQ(id)].map(q => ({ cat, ...q, opts: shuffle(q.opts.map((t, i) => ({ t, r: i === q.a }))) }));
-    const eapQs = [...mkEap('tone', 'Academic Tone'), ...mkEap('harvard', 'Harvard Referencing'), ...mkEap('para', 'Paraphrasing')];
+    const lecs = [genDynamicLecture(), some(.25) ? shuffle(EAP_LECTURES)[0] : genDynamicLecture()];
+    const mkEap = id => { const L = []; for (let i = 0; i < 40 && L.length < 3; i++) { const q = genEapDrillQ(id); if (!L.some(x => x.q === q.q)) L.push(q); } return L; }, asEap = (L, cat) => L.map(q => ({ cat, ...q, opts: shuffle(q.opts.map((t, i) => ({ t, r: i === q.a }))) }));
+    const eapQs = shuffle([['tone','Academic Tone'],['harvard','Harvard Referencing'],['para','Paraphrasing'],['link','Linking'],['hedge','Hedging'],['peel','Paragraphs']]).slice(0,3).flatMap(([id,cat]) => asEap(mkEap(id),cat));
     const breakSec = isEapFull ? 600 : (isIeltsFull || isIeltsHalf || isEapHalf || kind === 'full4' || isSecWs || isEapLr || isEapWs) ? 300 : 0;
     const stages = isIeltsFull
       ? [
@@ -32562,13 +32950,13 @@ marvel,0,7y7m7K7C74625w6B3+7T7i3a eccentricity,0,6t7V7T7q6C5?3d6:7Z7f3i5j hypoth
     stopTimer();
     const qs = [];
     // 2x EAP (1 tone + 1 harvard)
-    const tq = _p(EAP_DRILLS.tone.qs), hq = _p(EAP_DRILLS.harvard.qs);
-    for (const [tag, x] of [['EAP Tone', tq], ['EAP Harvard', hq]]) {
+    const [d1,d2] = shuffle(['tone','harvard','para','link','hedge','peel']);
+    for (const [tag, x] of [d1,d2].map(id => ['EAP '+cap24(id), genEapDrillQ(id)])) {
       const opts = shuffle(x.opts.map((t, i) => ({ t, r: i === x.a })));
       qs.push({ kind: 'mcq', cat: tag, key: wrongId('mk:' + tag, x), q: x.q, ko: x.ko, opts, why: x.why });
     }
     // 2x IELTS Reading (pick 1 passage, 2 questions)
-    const p = _p(READING_PASSAGES);
+    const p = Math.random() < .25 ? _p(READING_PASSAGES) : genDynamicReading(_p(CEFR_LEVELS));
     const pText = p.paras.map(pr => `<b>[${pr.lbl}]</b> ${pr.sents.map(s => esc(s.t)).join(' ')}`).join('<br><br>');
     for (const rq of p.qs.slice(0, 2)) {
       qs.push({ kind: 'mcq', cat: 'IELTS Reading', passage: pText, pTitle: p.title, key: wrongId('rd:' + p.id, rq), q: rq.q, ko: rq.ko, opts: rq.opts.map((t, i) => ({ t, r: i === rq.a })), why: rq.why });

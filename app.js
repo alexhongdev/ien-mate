@@ -3430,7 +3430,7 @@ function updateExamClock(){
 let padFilter='all';
 /* === NO_NEWTYPE_V1 === */ const padOptions=[['all','전체'],['new','안 푼 문제'],['retry','점수 놓친 문제'],['quick','10분 이내'],['high','고배점 10점+'],['star','★ 저장한 문제']];
 function padList(ids){
-  return ids.filter(id=>padFilter==='all'||(padFilter==='plus'?(id.startsWith('pad')||id.startsWith('mxv')):padFilter==='new'?!S.hq[id]:padFilter==='retry'?hrate(id)>=0&&hrate(id)<1:padFilter==='quick'?hmin(HQ[id])<=10:padFilter==='high'?hsum(HQ[id])>=10:S.padStars?.[id]));
+  return ids.filter(id=>padFilter==='all'||(padFilter==='plus'?(id.startsWith('pad')||/^mx[vw]/.test(id)):padFilter==='new'?!S.hq[id]:padFilter==='retry'?hrate(id)>=0&&hrate(id)<1:padFilter==='quick'?hmin(HQ[id])<=10:padFilter==='high'?hsum(HQ[id])>=10:S.padStars?.[id]));
 }
 function padStart(ids,v){
   const done=ids.filter(id=>S.hq[id]), weak=done.filter(id=>hrate(id)<1);
@@ -3592,8 +3592,13 @@ function mxBuild(s, r, h, m = 'std') {
     const pick = us => {
       const L = [], seenQ = new Set(), norm = t => String(t).trim().replace(/\s+/g, ' ');
       const cands = mix(us).flatMap(u => (u.q || []).map((_, i) => u.id + ':' + i)).sort((a, b) => (mu[a] || 0) - (mu[b] || 0));
+      // IEN_SAFE59_V1: 절반쯤은 그때그때 만드는 문제. 안 나온 고정 문제가 떨어지면 만드는 문제로 채운다
+      const gens = mix(us.flatMap(u => (u.gen || []).filter(k => !/^gr/.test(k)).map(k => u.id + ':g:' + k))).sort((a, b) => (mu['g:' + a.split(':')[2]] || 0) - (mu['g:' + b.split(':')[2]] || 0)), ty = {};
+      const made = n => { while (L.length < n && gens.length) { const k = gens.shift(), t = typ41(k); if (ty[t] >= 2) continue; const e = mxGen(k); if (!e) continue; const v = mxQ(e); if (v.r < 0 || new Set(v.o.map(norm)).size !== 4 || seenQ.has(norm(v.q))) continue; seenQ.add(norm(v.q)); ty[t] = (ty[t] || 0) + 1; L.push(e); } };
+      made(7);
       for (const k of cands) {
         if (L.length >= 15) break;
+        if (mu[k] && gens.length) { made(15); if (L.length >= 15) break; }
         const [u, i] = k.split(':'), q = BY[u].q[+i];
         if (!q || !q[2] || q[2].length < 4) continue;
         const e = [k, mix(q[2].map((_, j) => j))], v = mxQ(e);
@@ -3615,8 +3620,8 @@ function mxBuild(s, r, h, m = 'std') {
     // IEN_SAFE7_V1. Apply the same scope to both question pools.
     const allHQ = HQK().filter(id => !id.startsWith('pad') && HQ[id].s === s &&
       hun(HQ[id]).some(u => mxIn(BY[u],r)) && hun(HQ[id]).every(u => mxOk(BY[u],r)));
-    const mxvAll = mix(allHQ.filter(id => id.startsWith('mxv'))).sort((a, b) => (mu[a] || 0) - (mu[b] || 0));
-    const inR = mix(allHQ.filter(id => !id.startsWith('mxv') && hun(HQ[id]).some(u => mxIn(BY[u], r)))).sort((a, b) => (mu[a] || 0) - (mu[b] || 0));
+    const mxvAll = mix(allHQ.filter(id => /^mx[vw]/.test(id))).sort((a, b) => (mu[a] || 0) - (mu[b] || 0));
+    const inR = mix(allHQ.filter(id => !/^mx[vw]/.test(id) && hun(HQ[id]).some(u => mxIn(BY[u], r)))).sort((a, b) => (mu[a] || 0) - (mu[b] || 0));
     const chosen = [];
     let pts = 0;
     for (const id of mxvAll) {
@@ -3654,6 +3659,12 @@ function mxExtra() {
       const [q,...parts]=f(r);
       return {id,s,t,q,ko:t,rl:1,p:parts.map(([q,...rows])=>({u,q,ko:t,c:rows.map(row=>[1,...row.split('|')])}))};
     };
+    HV[id]=make; HQ[id]=make(hvR(1)); HK.push(id);
+  }
+  // IEN_SAFE59_V1: 시험형 긴 문제 틀 (exam55.js). 파트마다 단원이 다를 수 있다
+  if (typeof EX55 !== 'undefined') for (const [id,s,us,t,f] of EX55.L) {
+    const U=us.split(' ').filter(u=>BY[u]), make=r=>{ const [q,...parts]=f(r); return {id,s,t,q,ko:t,rl:1,p:parts.map(([q,...rows],i)=>({u:U[i]||U.at(-1),q,ko:t,c:rows.map(x=>{const k=x.indexOf('|'); return [1,x.slice(0,k),x.slice(k+1)];})}))}; };
+    if (!U.length || HQ[id]) continue;
     HV[id]=make; HQ[id]=make(hvR(1)); HK.push(id);
   }
   add('math','m2','부등식 오류 찾기',r=>{
@@ -4042,9 +4053,9 @@ addWriting();
 function mxMake(s, r, h, X, attempt=0, opt=null) { // X: 최종 테스트의 틀
   const [nm, nh, ns, nd, np, ne, t, nq = 0] = X || mxSet(s, r, h), us = UNITS.filter(u => u.s === s && mxIn(u, r) && !/^(e17|b34|b35|c13)$/.test(u.id)), Q = {}, mu = S.mxu || {}, on41 = { n: new Set(), t: new Set() }, tm = t, tried = id => (mu[id] || 0) * 4 + (S.wr[id] ? 1 : 0);
   if (nm) { // 셋 중 둘은 쓰인 문제, 나머지는 그때그때 만들어지는 문제. 안 나온 어려운 문제, 안 나온 다른 문제 순서로 담는다
-    const w = k => (opt?.weak ? (acc(k.split(':')[0]) * 10 - (S.wrong[k] ? 6 : 0)) : (mu[k] || 0) * 2 + (+k.split(':')[1] >= BY[k.split(':')[0]].hx ? 0 : 1)), by = (opt?.weak ? us.slice().sort((x, y) => acc(x.id) - acc(y.id)) : mix(us)).map(u => ({ a: newer(u.q.map((_, i) => u.id + ':' + i).filter(k => +k.split(':')[1] >= u.hx || mxFit(u.q[+k.split(':')[1]]))).sort((x, y) => w(x) - w(y)), g: mix((u.gen || []).filter(k => !/^gr/.test(k))).sort((x, y) => (mu['g:' + x] || 0) - (mu['g:' + y] || 0)).map(k => u.id + ':g:' + k) })), L = []; let a = 0, tf = 0; // tf: 맞는 문장·틀린 문장 고르기는 셋에 하나까지
-    for (let k = 0; L.length < nm && k < 60; k++) for (const b of by) { if (L.length >= nm) break; let e = null; if (k < 30 && !(b.a.length && !mu[b.a[0]]) && !(b.g.length && a >= Math.max(1, L.length * .66))) continue; // 앞의 서른 번은 한 번도 안 나온 문제만
-      while (!e && b.g.length && a >= Math.max(1, L.length * .66)) { const gi = b.g.findIndex(x => !on41.n.has(nam41(x)) && (k >= 45 || !on41.t.has(typ41(x)))); if (gi < 0) break; const g = b.g.splice(gi, 1)[0], y = /:s[TF][^:]*$/.test(g); if (y && tf >= nm * .3) continue; e = mxGen(g); if (e) { on41.n.add(nam41(g)); on41.t.add(typ41(g)); } if (e && y) tf++; } if (!e && b.a.length && (k >= 30 || !mu[b.a[0]])) { const x = b.a.shift(), [u, i] = x.split(':'); e = [x, mix(BY[u].q[+i][2].map((_, j) => j))]; a++; } if (e) {
+    const w = k => (opt?.weak ? (acc(k.split(':')[0]) * 10 - (S.wrong[k] ? 6 : 0)) : (mu[k] || 0) * 2 + (+k.split(':')[1] >= BY[k.split(':')[0]].hx ? 0 : 1)), by = (opt?.weak ? us.slice().sort((x, y) => acc(x.id) - acc(y.id)) : mix(us)).map(u => ({ a: newer(u.q.map((_, i) => u.id + ':' + i).filter(k => +k.split(':')[1] >= u.hx || mxFit(u.q[+k.split(':')[1]]))).sort((x, y) => w(x) - w(y)), g: mix((u.gen || []).filter(k => !/^gr/.test(k))).sort((x, y) => (mu['g:' + x] || 0) - (mu['g:' + y] || 0)).map(k => u.id + ':g:' + k) })), L = []; let a = 0, tf = 0, gr = 0; // gr: 그래프 읽기는 일곱에 하나쯤까지. tf: 맞는 문장·틀린 문장 고르기는 셋에 하나까지
+    for (let k = 0; L.length < nm && k < 60; k++) for (const b of by) { if (L.length >= nm) break; let e = null; const gok = b.g.length && (a >= Math.max(1, L.length * .55) || !b.a.length || mu[b.a[0]]); if (k < 30 && !(b.a.length && !mu[b.a[0]]) && !gok) continue; // 앞의 서른 번은 한 번도 안 나온 문제와 그때그때 만드는 문제만 (IEN_SAFE59_V1)
+      while (!e && gok && b.g.length) { const gi = b.g.findIndex(x => !on41.n.has(nam41(x)) && (k >= 45 || !on41.t.has(typ41(x)))); if (gi < 0) break; const g = b.g.splice(gi, 1)[0], y = /:s[TF][^:]*$/.test(g); if (y && tf >= nm * .3 || /:gq_/.test(g) && gr >= Math.max(1, nm * .15)) continue; e = mxGen(g); if (e && /:gq_/.test(g)) gr++; if (e) { on41.n.add(nam41(g)); on41.t.add(typ41(g)); } if (e && y) tf++; } if (!e && b.a.length && (k >= 30 || !mu[b.a[0]])) { const x = b.a.shift(), [u, i] = x.split(':'); e = [x, mix(BY[u].q[+i][2].map((_, j) => j))]; a++; } if (e) {
         const v=mxQ(e), norm=t=>String(t).trim().replace(/\s+/g,' ');
         if(v.r>=0 && v.r<4 && v.o.length===4 && v.o.every(t=>norm(t)) && new Set(v.o.map(norm)).size===4 && !L.some(z=>norm(mxQ(z).q)===norm(v.q))) L.push(e);
       } }
@@ -4074,11 +4085,11 @@ function mxMake(s, r, h, X, attempt=0, opt=null) { // X: 최종 테스트의 틀
     }
     if(!X && r==='p2' && !h) for(const i of [12,13]) must.push(NS1[i].filter(id=>!/^hm7[67]$/.test(id)));
     if(!X && s==='math' && r==='all') for(const i of [11,12]) must.push(NS1[i]);
-    const fresh=pool.filter(id=>id.startsWith('mxv')&&!mu[id]);
+    const fresh=pool.filter(id=>/^mx[vw]/.test(id)&&!mu[id]);
     const short=NS1.slice(0,8).flat();
     // 그룹마다 최대 한 문제를 고른다. 각 점수에서 가장 적게 반복되는 조합을 남긴다.
     function solve(groups,strict){
-      const taken=new Set(groups.flat()), opts=pool.filter(id=>!taken.has(id)&&(!strict||!first||short.includes(id)||id.startsWith('mxv')));
+      const taken=new Set(groups.flat()), opts=pool.filter(id=>!taken.has(id)&&(!strict||!first||short.includes(id)||/^mx[vw]/.test(id)));
       let dp=[{cost:0,ids:[]}];
       for(const [i,row] of groups.concat(opts.map(id=>[id])).entries()){
         const next=i<groups.length?[]:dp.slice();
@@ -4108,7 +4119,9 @@ function mxMake(s, r, h, X, attempt=0, opt=null) { // X: 최종 테스트의 틀
 }
 // 시험에 쓸 만한 객관식인지. 정답만 눈에 띄게 길거나, always·only 같은 말로 틀린 보기가 티 나면 뺀다
 const mxFit = q => { const T = q[2].map(t => t.replace(/<[^>]+>/g, '')), ab = /\b(always|never|all|only|nothing|none|no|cannot|any|every|zero)\b/i, l = Math.max(...T.slice(1).map(t => t.length)); return T.length === 4 && !(T[0].length > 14 && T[0].length > l * 1.25) && !(T.slice(1).filter(t => ab.test(t)).length > 1 && !ab.test(T[0])); };
-const mxGen = k => { const g = genNew(GEN[k.split(':')[2]]); return g.opts && g.opts.length === 4 && !/<svg|<ol/.test(g.q) && !/[가-힣]/.test(g.q + g.opts.map(o => o.t).join('')) ? [k, null, { q: g.q, ko: g.ko, how: g.how, o: g.opts.map(o => o.t), r: g.opts.findIndex(o => o.r), g: sigQ(g) }] : null; };
+// 답을 쓰는 그래프 문제는 시험 객관식에서 보기 넷으로 바꾼다 (IEN_SAFE59_V1)
+const gOpt59 = g => { if (g.opts || g.parts || !Number.isFinite(g.a)) return g; const a = g.a, d = (String(a).split('.')[1] || '').length, st = Number.isInteger(a) ? Math.max(1, Math.round(Math.abs(a) * .2)) : Math.abs(a) * .25, f = v => String(+v.toFixed(Math.max(d, 0))).replace('-', '−'), O = [f(a)]; for (const v of mix([a * 2, a / 2, a + st, a - st, a * 1.5, a + 2 * st])) if (O.length < 4 && (v >= 0 || a < 0) && !O.includes(f(v)) && Math.abs(v - a) > (g.tol || .011) * 1.5) O.push(f(v)); return { ...g, opts: mix(O.map((t, i) => ({ t, r: !i }))) }; };
+const mxGen = k => { const n59 = k.split(':')[2], g59 = genNew(GEN[n59]), g = /^gq_/.test(n59) ? gOpt59(g59) : g59; return g.opts && g.opts.length === 4 && !/[가-힣]/.test(g.q + g.opts.map(o => o.t).join('')) ? [k, null, { q: g.q, ko: g.ko, how: g.how, o: g.opts.map(o => o.t), r: g.opts.findIndex(o => o.r), g: sigQ(g) }] : null; };
 const mxD1 = x => { const [id, v] = x.split('|'); return v ? { id, ...DG[id][2](hvR(+v)) } : WR[id]; };
 const mxSh = (M, i, j) => { const p = M.Q.sh[i].p[j], x = num((M.sa || {})[i + '.' + j] || ''); return !isNaN(x) && Math.abs(x - p.a) <= p.tol; }, mxShP = (M, i, j) => mxSh(M, i, j) ? 2 : M.ck[`n${i}.${j}`] || 0;
 const mxPN = M => M.Q.p ? 1 : M.Q.e ? M.Q.e.length / 2 : 0; // 골라 쓸 문제 수
