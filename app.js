@@ -790,11 +790,12 @@ b24|A small firm grows quickly > The owner cannot supervise everyone > Managers 
   function sum24(v) { return v.reduce((x, y) => x + y, 0); }
   function nzN(a, b) { let n; do n = R(a, b); while (!n); return n; }
   for (const [id, L] of Object.entries(C)) for (const [k, f] of Object.entries(L)) put(id, k + '24', f);
+  if (typeof more55 === 'function') more55(s => nJ(s)); // 세 학생의 답 검산하기 (newq55.js). 숫자 문제가 다 만들어진 다음에
 }
 /* IEN_SAFE41_V1: a question type comes once before it can come again.
    typ41 also treats the shared formats as one type each: true sentence, false sentence, two statements, numbered statements, wrong line, order, reading a graph. */
 const nam41 = k => { const p = String(k).split(':'); return p[1] === 'g' ? p[2] : k; };
-const typ41 = k => { const n = nam41(k), m = String(k).split(':')[1] === 'g' && /^(s[TFPR](?=[a-z]+\d+$)|ln_|chN|gr(?=[A-Z]))/.exec(n); return m ? '~' + m[1] : n; };
+const typ41 = k => { const n = nam41(k), p = String(k).split(':'), m = p[1] === 'g' && /^(s[TFPR](?=[a-z]+\d+$)|l[nw]_|ck_|ca_|chN|gr(?=[A-Z])|gq_)/.exec(n), t = m && m[1]; return !m ? n : t[0] === 's' && /^(math|tech|fm)$/.test(BY[p[0]]?.s) ? '~s' : '~' + ({ lw_: 'ln_', gq_: 'gr' }[t] || t); }; // 수학은 문장 판단을 한 종류로 세서 계산이 줄지 않게 한다
 // Make n questions from keys in the given order. First all types differ, then all templates, and only then may a template return with new numbers.
 function pick41(keys, n, used = { t: new Set(), n: new Set(), q: new Set() }) {
   const out = [], tx = q => String(q.q).replace(/\s+/g, ' ').trim();
@@ -885,7 +886,7 @@ function quiz(u, lv) {
   const E = EASY[u.id], ek = E ? newer(E.q.map((_, i) => u.id + ':e:' + i)) : [];
   if (lv === 1) return ek.slice(0, 5).map(make);
   if (E && ez() && !okd(u)) { // 처음 만나는 시험 수준: 쉬운 문제 → 객관식 → 상황과 그래프 → 계산 순서
-    const g = newer((u.gen || []).map(k => u.id + ':g:' + k)), soft = g.filter(k => /:(ev|gr)[A-Z]/.test(k)).slice(0, 1), calc = g.filter(k => !/:(ev|gr)[A-Z]/.test(k)).slice(0, 1);
+    const g = newer((u.gen || []).map(k => u.id + ':g:' + k)), soft = g.filter(k => /:((ev|gr)[A-Z]|ca_|gq_)/.test(k)).slice(0, 1), calc = g.filter(k => !/:((ev|gr)[A-Z]|ca_|gq_)/.test(k)).slice(0, 1);
     return ek.slice(0, 1).concat(newer(u.q.map((_, i) => u.id + ':' + i)).slice(0, 4 - soft.length - calc.length), soft, calc).map(make);
   }
   // 수학은 쉬운 것부터 풀고 마지막에 여러 단계 문제나 틀린 줄 찾기. 한 번 통과한 단원은 두 개
@@ -2402,7 +2403,7 @@ const partsView = (q, end, quiet) => q.parts.slice(0, end ? q.parts.length : q.p
 /* ---------- 오답 목록 ---------- */
 // 틀린 문제를 보고, 하나씩 또는 한꺼번에 지운다. 방금 지운 것은 화면을 떠나기 전까지 되돌릴 수 있다
 let wrO = 0, wrA = 0, wrU = null;
-const wrNm = k => { const [u, t, g] = k.split(':'); return t === 'e' ? EASY[u]?.q[+g]?.[0] || '' : t === 'g' ? (/^gr[EB]/.test(g) ? '그래프 읽기 문제' : /^s[PR]/.test(g) ? '문장 판단 문제' : /^chN/.test(g) ? '순서 맞추기 문제' : /^ev[A-Z]/.test(g) ? '사건 보고 판단하기 문제' : GEN[g]().parts ? '여러 단계 문제' : GEN[g]().opts ? '틀린 줄 찾기 문제' : '숫자가 바뀌는 계산 문제') : BY[u].q[+t]?.[0] || ''; };
+const wrNm = k => { const [u, t, g] = k.split(':'); return t === 'e' ? EASY[u]?.q[+g]?.[0] || '' : t === 'g' ? (/^(gr[EB]|gq_)/.test(g) ? '그래프 읽기 문제' : /^s[TFPR](?=[a-z]+\d+$)/.test(g) ? '문장 판단 문제' : /^ck_/.test(g) ? '세 학생의 답 검산하기 문제' : /^ca_/.test(g) ? '상황 보고 고르기 문제' : /^chN/.test(g) ? '순서 맞추기 문제' : /^ev[A-Z]/.test(g) ? '사건 보고 판단하기 문제' : GEN[g]().parts ? '여러 단계 문제' : GEN[g]().opts ? '틀린 줄 찾기 문제' : '숫자가 바뀌는 계산 문제') : BY[u].q[+t]?.[0] || ''; };
 const wrAns = k => { const [u, t, g] = k.split(':'), q = t === 'e' ? EASY[u]?.q[+g] : t === 'g' ? null : BY[u].q[+t]; return q && Array.isArray(q[2]) ? `<details><summary class="sm">정답 보기</summary><p><b lang="en">${q[2][0].replace(/([^\s>])(<(?:span|small|i)[^>]*>)(?=[가-힣])/, '$1 $2')}</b></p><p class="mu">${q[3] || ''}</p></details>` : t === 'g' ? '<p class="sm mu">숫자가 바뀌는 문제라 복습할 때 새로 나와요.</p>' : ''; };
 const odBox = ks => `<details id="wrb" tabindex="-1"${wrO ? ' open' : ''}><summary><b>오답 목록 (${ks.length})</b></summary><div class="gap" style="padding-top:12px">${ks.length ? '<p class="mu sm">틀린 문제는 1일, 3일, 7일, 14일 뒤에 다시 나와요. 끝까지 맞히면 여기서 저절로 사라져요.</p>' : '<p class="mu">지금은 틀린 문제가 없어요.</p>'}
   ${wrU ? `<div class="row" role="status"><span>${Object.keys(wrU).length}개를 지웠어요.</span><button class="b s" data-a="wrun">되돌리기</button></div>` : ''}
