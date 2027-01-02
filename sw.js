@@ -8,6 +8,19 @@ const show = x => self.registration.showNotification(x.t, { body: x.b, tag: x.k,
 const un64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
 const far = async l => { try { const g = await get('ng'); if (!g?.g) return l; const r = await fetch(g.u + '/list', { method: 'POST', body: JSON.stringify({ g: g.g }), signal: AbortSignal.timeout(6000) }), d = await r.json(); if (!d.b) return l;
   const x = un64(d.b), k = await crypto.subtle.importKey('raw', un64(g.k), 'AES-GCM', false, ['decrypt']), L = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: x.slice(0, 12) }, k, x.slice(12)))); if (!Array.isArray(L)) return l; await put('nt', L); return L; } catch (e) { return l; } };
+/* IEN_SAFE67_V1: 번호(?v=내용의 SHA-1 앞 8자리)가 붙은 앱 파일을 기억해 둔다. 서버(GitHub Pages)가 배포할 때마다 모든 파일을 새것으로 표시해서 안 바뀐 파일까지 다시 받던 것을 막는다.
+   내용이 번호와 맞는 것만 넣으므로 끊기거나 섞인 파일은 남지 않는다. 첫 화면(index.html)과 번호가 없는 파일은 건드리지 않는다. 기억하기가 안 되면 그냥 서버에서 받는다 */
+const KEEP = 'ien-files-v1';
+const verOf = u => { const x = new URL(u); return x.href.startsWith(self.registration.scope) && x.pathname.endsWith('.js') && /^\?v=[0-9a-f]{8}$/.test(x.search) ? x.search.slice(3) : ''; };
+const store = async (u, r) => { try { const b = await r.arrayBuffer(), h = [...new Uint8Array(await crypto.subtle.digest('SHA-1', b))].map(n => n.toString(16).padStart(2, '0')).join(''); if (h.slice(0, 8) !== verOf(u)) return;
+  const c = await caches.open(KEEP), p = new URL(u).pathname; await c.put(u, new Response(b, { headers: { 'content-type': r.headers.get('content-type') || 'text/javascript' } }));
+  for (const k of await c.keys()) if (k.url !== u && new URL(k.url).pathname === p) await c.delete(k); } catch (e) {} }; // 같은 파일의 예전 번호는 지운다
+const kept = async u => { try { return await (await caches.open(KEEP)).match(u); } catch (e) { return null; } };
+self.addEventListener('fetch', e => { const q = e.request; if (q.method !== 'GET' || !verOf(q.url)) return;
+  const got = (async () => { const old = q.cache === 'reload' || q.cache === 'no-store' ? null : await kept(q.url); if (old) return { r: old }; const r = await fetch(q); return { r, save: r.ok ? store(q.url, r.clone()) : null }; })();
+  e.respondWith(got.then(x => x.r)); e.waitUntil(got.then(x => x.save, () => {})); });
+// 앱을 처음 연 때에는 파일이 이 일꾼보다 먼저 와서, 화면이 알려 주는 목록을 따로 넣는다 (크롬 계열은 방금 받은 것을 그대로 써서 두 번 받지 않는다. 사파리에는 화면이 목록을 안 보낸다)
+self.addEventListener('message', e => { const L = e.data?.keep; if (!Array.isArray(L)) return; e.waitUntil((async () => { for (const u of L) { try { if (!verOf(u) || await kept(u)) continue; const r = await fetch(u); if (r.ok) await store(u, r); } catch (x) {} } })()); });
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('push', e => e.waitUntil((async () => {

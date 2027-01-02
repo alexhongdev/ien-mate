@@ -1,4 +1,4 @@
-if (window.IEN_OK && !window.IEN_OK('e6931d31')) throw new Error('IEN_MIX');
+if (window.IEN_OK && !window.IEN_OK('3eea6bff')) throw new Error('IEN_MIX');
 {
 if (typeof window.drawGraph === 'function') { const _dg0 = window.drawGraph; window.drawGraph = function(g, i) { if (!g || !Array.isArray(g.s) || !g.s.length) return ''; const idx = Math.max(0, Math.min(g.s.length - 1, +i || 0)), sc = g.s[idx]; if (!sc) return ''; const sg = Array.isArray(sc.p) ? g : { ...g, s: g.s.map((x, k) => k === idx ? { ...(x || {}), p: Array.isArray(x?.p) ? x.p : [] } : x) }; try { return _dg0(sg, idx); } catch (e) { console.error('drawGraph:', e); return ''; } }; }
 const app = document.getElementById('app'), ALLU = UNITS.slice(), BY = Object.fromEntries(ALLU.map(u => [u.id, u]));
@@ -6490,6 +6490,9 @@ let rfB = 0, rfT = 0, rfG = null;
 const rfSay = (t, ms) => { const e = rfE(); clearTimeout(rfT); e.className = ms ? 'on msg' : 'on go'; e.style.transform = ''; e.querySelector('i').style.transform = ''; e.querySelector('span').textContent = t; if (ms) rfT = setTimeout(() => { e.className = ''; }, ms); };
 const rfNo = () => !!ses || app.inert || !!lkm || hvOn() || mxOn() || view === 'write' && wr.t1 > Date.now() || !!lvMsg() || !!document.querySelector('#lvp,#lkp,#ptp,#fop,#rpp,#p5p');
 const rfDirty = () => [...app.querySelectorAll('input,textarea,select')].some(e => !e.dataset.w && !e.dataset.ms && !/^(rq|wq|fcq|gs)$/.test(e.id) && e.type !== 'hidden' && e.offsetParent && (e.tagName === 'SELECT' ? [...e.options].some(o => o.defaultSelected) && !e.selectedOptions[0]?.defaultSelected : /^(checkbox|radio)$/.test(e.type) ? e.checked !== e.defaultChecked : e.value !== e.defaultValue));
+// IEN_SAFE67_V1: 공개판(meta ien-ver가 있는 곳)은 알림을 안 켠 사람도 sw.js를 둔다(안 바뀐 파일을 다시 받지 않게). 지금 쓰는 파일 목록을 알려 주면 처음 연 때에도 보관한다.
+// 사파리·아이폰(Apple)은 sw.js가 받으면 같은 파일을 한 번 더 받아서 목록을 안 보낸다. 다음에 열 때 sw.js가 보관한다
+if (WEB && 'serviceWorker' in navigator && window.caches && document.querySelector('meta[name=ien-ver]')) { const L = [...document.scripts].map(s => s.src).filter(Boolean); navigator.serviceWorker.register('sw.js').then(() => /Apple/.test(navigator.vendor) || navigator.serviceWorker.ready.then(g => g.active?.postMessage({ keep: L }))).catch(() => {}); }
 /* IEN_SAFE53_V1: 앱을 켜 둔 채로 새 버전이 나오면 스스로 바꾼다. 홈 화면에 넣은 앱은 며칠씩 옛 버전으로 떠 있을 수 있다.
    앱으로 돌아올 때(5분에 한 번까지)와 30분마다 공개 주소의 파일 번호를 본다. 하던 것이 없으면 바로 바꾸고, 있으면 단추만 보여 준다. 같은 버전으로 두 번은 스스로 다시 열지 않는다 */
 const upK = h => (h.match(/(?:data|app)\.js\?v=\w+/g) || []).join(), upMe = upK([document.querySelector('meta[name=ien-ver]')?.content || '', ...[...document.scripts].map(s => s.src)].join(' ')); // ien-ver: 나눈 묶음들의 번호 (build-web.py)
