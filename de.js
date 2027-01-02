@@ -1794,14 +1794,14 @@
         kanStreak: o.kanStreak && typeof o.kanStreak === 'object' ? { days: Math.max(0, +o.kanStreak.days || 0), lastDay: String(o.kanStreak.lastDay || ''), ...(o.kanStreak.off ? { off: 1 } : {}), ...(+o.kanStreak.t > 0 ? { t: +o.kanStreak.t } : {}) } : { days: 0, lastDay: '' },
         mockAdapt: o.mockAdapt !== false,
         vgAdapt: o.vgAdapt !== false,
-        wd43: cleanWd43(o.wd43), wdMs: cleanMs46(o.wdMs), wdLv: /^[0-5]$/.test(o.wdLv) ? String(o.wdLv) : '', wdSel: /^[0-5]{1,6}$/.test(o.wdSel) ? String(o.wdSel) : '', wdOrd: /^[012]$/.test(o.wdOrd) ? String(o.wdOrd) : '0', wdSnd: o.wdSnd === '0' ? '0' : '1', wdMy: /^[0-5]$/.test(o.wdMy) ? String(o.wdMy) : '', wdHis: typeof o.wdHis === 'string' && /^[\d:;-]*$/.test(o.wdHis) ? o.wdHis.slice(0,900) : '', wdUsed: typeof o.wdUsed === 'string' ? o.wdUsed.slice(0,6000) : '', wdNew: o.wdNew && o.wdNew.d === td ? { d: td, n: Math.max(0,+o.wdNew.n || 0) } : { d: td, n: 0 },
+        wd43: cleanWd43(o.wd43), wdMs: cleanMs46(o.wdMs), wdLv: /^[0-5]$/.test(o.wdLv) ? String(o.wdLv) : '', wdSel: /^[0-5]{1,6}$/.test(o.wdSel) ? String(o.wdSel) : '', wdOrd: /^[012]$/.test(o.wdOrd) ? String(o.wdOrd) : '0', wdSnd: o.wdSnd === '0' ? '0' : '1', wdMy: /^[0-5]$/.test(o.wdMy) ? String(o.wdMy) : '', wdMe: o.wdMe === '1' ? '1' : '', wdHis: typeof o.wdHis === 'string' && /^[\d:;-]*$/.test(o.wdHis) ? o.wdHis.slice(0,900) : '', wdUsed: typeof o.wdUsed === 'string' ? o.wdUsed.slice(0,6000) : '', wdNew: o.wdNew && o.wdNew.d === td ? { d: td, n: Math.max(0,+o.wdNew.n || 0) } : { d: td, n: 0 },
         deck42: o.deck42 && typeof o.deck42 === 'object' ? o.deck42 : {},
         ielts: ['on','off'].includes(o.ielts) ? o.ielts : '',
         cefrMode: o.cefrMode === 'manual' ? 'manual' : 'auto',
         cefrManual: CEFR_LEVELS.includes(o.cefrManual) ? o.cefrManual : 'B2'
       };
     } catch (e) {
-      return { track: 'all', mode: curMode, drillId: 'tone', readId: 'vf', writeId: 'ielts_t1', solved: 0, right: 0, path19: cleanPath19(), voc20: {}, wd43: {}, wdMs: {}, wdLv: '', wdSel: '', wdOrd: '0', wdSnd: '1', wdMy: '', wdHis: '', wdUsed: '', wdNew: { d: td, n: 0 }, drafts: {}, doneDrills: {}, awlOk: {}, goal: { eapCur: 'C', eapTar: 'B', ieltsCur: '5.5', ieltsTar: '6.5' }, wrong: [], mockBest: null, daily: { d: td, q1: 0, q2: 0, q3: 0 }, awlGoal: 15, awlToday: { d: td, n: 0 }, revToday: { d: td, n: 0 }, revLock: false, mockHist: [], examDate: '', examEap: '', examIelts: '', myWords: [], kanGoal: 2, kanToday: { d: td, n: 0 }, kanSec: 1500, kanPhase: 'study', kanStreak: { days: 0, lastDay: '' }, mockAdapt: true, vgAdapt: true, ielts: '', cefrMode: 'auto', cefrManual: 'B2' };
+      return { track: 'all', mode: curMode, drillId: 'tone', readId: 'vf', writeId: 'ielts_t1', solved: 0, right: 0, path19: cleanPath19(), voc20: {}, wd43: {}, wdMs: {}, wdLv: '', wdSel: '', wdOrd: '0', wdSnd: '1', wdMy: '', wdMe: '', wdHis: '', wdUsed: '', wdNew: { d: td, n: 0 }, drafts: {}, doneDrills: {}, awlOk: {}, goal: { eapCur: 'C', eapTar: 'B', ieltsCur: '5.5', ieltsTar: '6.5' }, wrong: [], mockBest: null, daily: { d: td, q1: 0, q2: 0, q3: 0 }, awlGoal: 15, awlToday: { d: td, n: 0 }, revToday: { d: td, n: 0 }, revLock: false, mockHist: [], examDate: '', examEap: '', examIelts: '', myWords: [], kanGoal: 2, kanToday: { d: td, n: 0 }, kanSec: 1500, kanPhase: 'study', kanStreak: { days: 0, lastDay: '' }, mockAdapt: true, vgAdapt: true, ielts: '', cefrMode: 'auto', cefrManual: 'B2' };
     }
   }
   // IEN_SAFE19_V1. Beginner progress: {last,at,s:{stage:{p:{device:[solved,right]},h:last ten,t,done}}}
@@ -1884,7 +1884,7 @@
   }
   let ST = activeState();
   const prefs = {track:'all', awlGoal:15, kanGoal:2, revLock:false, examDate:'', examEap:'', examIelts:'',
-    mockAdapt:true, vgAdapt:true, cefrMode:'auto', cefrManual:'B2', ielts:'', wdLv:'', wdSel:'', wdOrd:'0', wdSnd:'1', wdMy:'', wdHis:''};
+    mockAdapt:true, vgAdapt:true, cefrMode:'auto', cefrManual:'B2', ielts:'', wdLv:'', wdSel:'', wdOrd:'0', wdSnd:'1', wdMy:'', wdMe:'', wdHis:''};
   // IEN_SAFE22_V1: EAP is required, IELTS is optional. Empty means an account made before this choice, so it stays on.
   const ieltsOn = () => ST.ielts !== 'off', engLbl = () => ieltsOn() ? 'EAP · IELTS' : 'EAP';
   function setIelts(v) { ST = activeState(); ST.ielts = v === 'on' ? 'on' : 'off'; saveSt(); }
@@ -12129,7 +12129,7 @@ canteen|n 물통=a small container for carrying water`;
   /* Which words come next. ST.wdSel: chosen levels, such as '234'. Empty means an account from SAFE43, which kept only the first level (wdLv).
      ST.wdOrd: 0 in order (level, then common words first), 1 shuffled, 2 alphabetical. ST.wdMy: the level found by the test. */
   const sel44 = () => /^[0-5]+$/.test(ST.wdSel || '') ? [...new Set(ST.wdSel)].sort().map(Number) : ST.wdLv === '' ? [] : [0,1,2,3,4,5].slice(+ST.wdLv);
-  const setSel44 = L => { const s = [...new Set(L)].filter(x => x >= 0 && x < 6).sort(); if (!s.length) return; ST.wdSel = s.join(''); ST.wdLv = String(s[0]); };
+  const setSel44 = L => { const s = [...new Set(L)].filter(x => x >= 0 && x < 6).sort(); if (!s.length) return; ST.wdSel = s.join(''); ST.wdLv = String(s[0]); ST.wdMe = ''; };
   const selName44 = () => { const s = sel44(); return s.length === 6 ? 'A1부터 C2까지 전체' : s.length > 1 && s[s.length-1]-s[0] === s.length-1 ? `${CEFR_LEVELS[s[0]]}부터 ${CEFR_LEVELS[s[s.length-1]]}까지` : s.map(i => CEFR_LEVELS[i]).join(', '); };
   const hash44 = t => { let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i),16777619); h ^= h >>> 15; h = Math.imul(h,2246822519); h ^= h >>> 13; return h >>> 0; };
   const start43 = () => sel44()[0] ?? -1;
@@ -12270,7 +12270,7 @@ canteen|n 물통=a small container for carrying water`;
   const chip44 = (v,t,on) => `<button type="button" class="chip" data-a="eng" data-v="${v}" aria-pressed="${!!on}">${t}</button>`;
   const same44 = (a,b) => a.join() === b.join();
   function deck44() { // level, order, daily amount and sound
-    const s = sel44(), my = ST.wdMy === '' ? -1 : +ST.wdMy, all = [0,1,2,3,4,5], up = my < 0 ? [] : all.slice(my), k = my > 0 && same44(s,up) ? 'my' : same44(s,all) ? 'all' : '';
+    const s = sel44(), my = ST.wdMy === '' ? -1 : +ST.wdMy, all = [0,1,2,3,4,5], up = my < 0 ? [] : all.slice(my), k = (my > 0 || my === 0 && ST.wdMe === '1') && same44(s,up) ? 'my' : same44(s,all) ? 'all' : ''; // IEN_SAFE68_V1: 내 레벨이 A1이면 '전체'와 범위가 같아서, 어느 쪽을 눌렀는지 wdMe로 가린다
     return `<div class="gap" style="gap:18px">
       <div class="gap" style="gap:8px"><b class="sm">어떤 단어를 외울까요?</b><div class="row" role="group" aria-label="외울 범위" style="gap:6px">${chip44('w43deck:easy','쉬운 단어부터 (전체)',k === 'all')}${chip44('w43deck:my',my < 0 ? '내 레벨부터 (테스트하기)' : `내 레벨부터 (${CEFR_LEVELS[my]})`,k === 'my')}</div>
         <div class="row" role="group" aria-label="레벨 골라서 외우기" style="gap:6px">${CEFR_LEVELS.map((l,i) => chip44('w43pickl:'+i,`${l} ${LN43[i]}`,s.includes(i))).join('')}</div><p class="sm mu">레벨을 누르면 넣거나 뺄 수 있어요. 복습은 고른 레벨과 상관없이 외운 단어가 모두 나와요.</p></div>
@@ -12398,7 +12398,7 @@ canteen|n 물통=a small container for carrying water`;
     if (cmd === 'w43lv') { const n = +parts[1]; if (n >= 0 && n < 6) { setSel44([0,1,2,3,4,5].slice(n)); w43 = null; const y = scrollY; go(); scrollTo(0,y); } return true; }
     if (cmd === 'w43deck') {
       open(); w43 = null; if (parts[1] === 'my' && ST.wdMy === '') { w43Tab = 'today'; test43(); go(1); auto52(); return true; }
-      const top = !!wt43 || !sel44().length, y = scrollY; setSel44([0,1,2,3,4,5].slice(parts[1] === 'my' ? +ST.wdMy : 0)); wt43 = null; w43Tab = 'today'; go(top); if (!top) scrollTo(0,y); return true;
+      const top = !!wt43 || !sel44().length, y = scrollY; setSel44([0,1,2,3,4,5].slice(parts[1] === 'my' ? +ST.wdMy : 0)); if (parts[1] === 'my') ST.wdMe = '1'; wt43 = null; w43Tab = 'today'; go(top); if (!top) scrollTo(0,y); return true;
     }
     if (cmd === 'w43pickl') {
       const n = +parts[1], s = sel44(), y = scrollY; if (!(n >= 0 && n < 6)) return true;
@@ -13768,4 +13768,4 @@ canteen|n 물통=a small container for carrying water`;
   const miss60 = () => { const o = {}; for (const x of reviewQueue()) { const g = GN60[x.pt], c = g ? '문법: '+g[0] : cat45(String(x.cat || '영어').replace(/\s*\([ABC][12]\)$/,'')); o[c] = o[c] || [c,0,g?.[1] || '']; o[c][1]++; } return Object.values(o).sort((a,b) => b[1]-a[1]).slice(0,5); };
   window.ENG_MOD = { goHome47, miss60, idle53: () => curMode === 'home' && !w43 && !(wt43 && !wt43.end), draftOf: id => String(ST.drafts?.[id] || ''), lockOf: () => revPending()?.reason || '', wordPlan, resetStudy, resetInfo, firstMeet, ieltsOn, engLbl, setIelts, view, pauseKan, examHold, kanSummary, todayCard, awlBanner, act, onInput, stopTimer, leaveMsg, resetActive, isMockActive, mockView, mockSection, setGoal, goalCard, goalInline, setupRows, goalControls, trackRow, calcBand, buildOutlineText, analyzeWriting, checkParaphrase, buildHarvard, genListenItem, EAP_DRILLS, READING_PASSAGES, WRITING_PROMPTS, EAP_LECTURES, SPEAK_BANK, AWL_WORDS, PARA_SOURCES, PHRASE_BANK, EAP_GRADES, IELTS_BANDS, oxfordUrl, revPending, ddayInfo, PRES_QA, genEapDrillQ, allWords, cefrProfile, genDynamicReading, genDynamicLecture, genDynamicCueCard, genDynamicWriting, exportCloud, mergeCloud, importCloud, reloadLocal, genVocabQ, genGrammarQ, CEFR_LEVELS, isAdaptOn, getKanGoal, getKanDone, addKanDone };
 })();
-;(window.IEN_GOT = window.IEN_GOT || {}).de = 'a62bd7b8';
+;(window.IEN_GOT = window.IEN_GOT || {}).de = '03896cad';
