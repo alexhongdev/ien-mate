@@ -71,7 +71,7 @@ const GAPS = [1, 3, 7, 14], BLOCK = 25, PASS = .8;
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const day = (n = 0) => { const d = new Date(); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const mix = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const fresh = () => ({ v: 1, rev: 0, cfg: null, units: {}, wrong: {}, log: {}, cards: {}, stat: {}, seen: {}, tests: [], why: [], pp: [], hq: {}, hl: {}, hv: null, how: [], cq: {}, cl: [], off: {}, st: null, lk: null, lh: [], po: null, rq: [], dr: '', rvd: {}, wk: {}, tm: null, wr: {}, lp: {}, sp: 1, born: '', plan: null, level: 3, levelDay: day(), snaps: [] });
+const fresh = () => ({ v: 1, rev: 0, cfg: null, units: {}, wrong: {}, log: {}, cards: {}, stat: {}, seen: {}, tests: [], why: [], pp: [], hq: {}, hl: {}, hv: null, how: [], cq: {}, cl: [], off: {}, st: null, lk: null, lh: [], po: null, rq: [], dr: '', rvd: {}, wk: {}, tm: null, wr: {}, lp: {}, sp: 1, born: '', plan: null, level: 3, levelDay: day(), snaps: [], got: {} });
 let lkRdy = 0, S = fresh(), view = 'today', ses = null, gsel = 'hpow', gi = {}, ask = 0, said = '', wd = { q: '', s: 'all', u: '', o: 'unit', h: '' }, tsub = 'all', dbRef = null, canCloud = false;
 
 /* ---------- 저장 ---------- */
@@ -128,7 +128,7 @@ const own = (o, id = DV()) => { if (!isO(o.dl)) { o.dl = {}; if (id !== 'old' &&
 const unDl = o => { const T = sumDl(o.dl); o.log = {}; o.cd = {}; for (const q in T) { const [d, k] = q.split('|'), x = T[q]; if (!x) continue; if (k === '#') o.cd[d] = x; else { const L = o.log[d] = o.log[d] || {}, [a, b] = k.split('.'); if (b) (L[a] = L[a] || {})[b] = x; else L[a] = x; } } return o; };
 /* 무엇을 언제 바꿨는지 적는다. S.mt {항목: 바꾼 때}, S.tb {항목: 지운 때}. 저장할 때마다 지난번(SEEN)과 견주어 저절로 적으므로 고치는 쪽 코드는 신경 쓰지 않아도 된다.
    항목 이름: 설정은 'cfg.ex', 맨 위 값은 'rd', 묶음 안의 것은 'wk|id', 목록은 'cl|id'. 합칠 때 나중에 바꾼 쪽을 쓰고, 지운 뒤에 다시 고치지 않은 것은 되살리지 않는다 */
-const MK = ['wk', 'hq', 'hl', 'wr', 'rvd', 'cards', 'wrong', 'cq'], MA = ['cl', 'pp', 'tests', 'why'], MX = new Set(['v', 'rev', 'rz', 'cfg', 'units', 'stat', 'seen', 'log', 'cd', 'dl', 'vv', 'mt', 'tb', 'lp', 'off', 'tqm', 'rp', 'lh', 'mxh', 'ms', 'how', 'rq', 'pv', 'pvl', 'mxu', 'sp', 'born', 'lk', 'st', ...MK, ...MA]), aid = x => isO(x) && x.id ? x.id : hsh(JSON.stringify(x));
+const MK = ['wk', 'hq', 'hl', 'wr', 'rvd', 'cards', 'wrong', 'cq'], MA = ['cl', 'pp', 'tests', 'why'], MX = new Set(['v', 'rev', 'rz', 'cfg', 'units', 'stat', 'seen', 'log', 'cd', 'dl', 'vv', 'mt', 'tb', 'lp', 'off', 'tqm', 'rp', 'lh', 'mxh', 'ms', 'how', 'rq', 'pv', 'pvl', 'mxu', 'sp', 'born', 'lk', 'st', 'unk', ...MK, ...MA]), aid = x => isO(x) && x.id ? x.id : hsh(JSON.stringify(x));
 const parts = o => { const r = {}, J = x => JSON.stringify(x) ?? ''; r.lk = o.lk ? J([o.lk.id, o.lk.bu, o.lk.al, o.lk.p]) : ''; r.st = o.st ? J([o.st.on, o.st.off, o.st.c, o.st.p]) : ''; for (const k in o) if (!MX.has(k)) r[k] = J(o[k]); for (const k in o.cfg || {}) if (k === 'cur' || k === 'tar' || k === 'ex' || k === 'adj') for (const s in o.cfg[k]) r[`cfg.${k}.${s}`] = J(o.cfg[k][s]); else r['cfg.' + k] = J(o.cfg[k]); for (const k of MK) for (const i in o[k] || {}) r[k + '|' + i] = J(o[k][i]); for (const k of MA) for (const x of o[k] || []) r[k + '|' + aid(x)] = J(x); return r; };
 let SEEN = null; const seenNow = () => { SEEN = parts(S); };
 const stamp = () => { const N = parts(S), T = Math.max(Date.now(), (S.rev || 0) + 1), O = SEEN; SEEN = N; if (!O) return; S.mt = S.mt || {}; S.tb = S.tb || {}; for (const k in N) if (N[k] !== O[k]) { S.mt[k] = Math.max(T, (S.mt[k] || 0) + 1); delete S.tb[k]; } for (const k in O) if (!(k in N) && k.includes('|')) { S.tb[k] = Math.max(T, (S.tb[k] || 0) + 1); delete S.mt[k]; } const L = Object.keys(S.tb); if (L.length > 1500) for (const k of L.sort((x, y) => S.tb[x] - S.tb[y]).slice(0, L.length - 1200)) delete S.tb[k]; };
@@ -191,7 +191,7 @@ function mg(a, b, first) { // first: 처음 만난 두 기록. 방금 만든 기
   if ((a.rz || 0) !== (b.rz || 0)) return JSON.parse(JSON.stringify((a.rz || 0) > (b.rz || 0) ? a : b));
   const o = JSON.parse(JSON.stringify(a)), B = JSON.parse(JSON.stringify(b)), obj = x => x && typeof x === 'object' && !Array.isArray(x);
   const each = (k, f) => { if (!obj(B[k])) return; o[k] = obj(o[k]) ? o[k] : {}; for (const i in B[k]) o[k][i] = i in o[k] ? f(o[k][i], B[k][i], i) : B[k][i]; }, sa = a.seen || {}, sb = b.seen || {};
-  for (const k in { ...(a.wrong || {}), ...(b.wrong || {}) }) if ((sb[k] || 0) > (sa[k] || 0)) { if (b.wrong[k]) o.wrong[k] = B.wrong[k]; else delete o.wrong[k]; } // 더 많이 푼 쪽의 결과를 따른다
+  for (const k in { ...(a.wrong || {}), ...(b.wrong || {}) }) if ((sb[k] || 0) > (sa[k] || 0)) { if (b.wrong[k]) o.wrong[k] = B.wrong[k]; else delete o.wrong[k]; } else if (!(k in (o.wrong || {})) && (sb[k] || 0) === (sa[k] || 0) && !(a.tb || {})['wrong|' + k]) (o.wrong = o.wrong || {})[k] = B.wrong[k]; // 더 많이 푼 쪽의 결과를 따른다. 지운 표시 없이 빠진 것은 남긴다
   const max = (x, y) => typeof x === 'number' && typeof y === 'number' ? Math.max(x, y) : x;
   each('seen', max); each('mxu', max); each('pv', max);
   each('units', (x, y) => !!x.ok !== !!y.ok ? (x.ok ? x : y) : (y.at || '') > (x.at || '') || (y.at || '') === (x.at || '') && (y.n || 0) > (x.n || 0) ? y : x);
@@ -213,6 +213,7 @@ function mg(a, b, first) { // first: 처음 만난 두 기록. 방금 만든 기
   { const m = {}; for (const x of o.lh || []) if (x.id) { const y = m[x.id]; if (!y || x.ok > y.ok || x.ok === y.ok && x.g > y.g) m[x.id] = x; } if (Array.isArray(o.lh)) o.lh = o.lh.filter(x => !x.id || m[x.id] === x).sort((x, y) => (x.t || 0) - (y.t || 0)); // 끝난 잠금은 되살리지 않는다
     const L = [a.lk, b.lk].filter(x => obj(x) && !(x.id in m)).map(cp); o.lk = L.length < 2 ? L[0] || null : L[0].id !== L[1].id ? ((L[1].s || 0) > (L[0].s || 0) ? L[1] : L[0]) : newer('lk') ? lkMg(L[1], L[0]) : lkMg(L[0], L[1]); }
   if ((B.fd || '') > (o.fd || '')) o.fd = B.fd;
+  { const U = {}; for (const x of [b.unk, a.unk]) if (obj(x)) for (const k in x) U[k] = { ...(U[k] || {}), ...x[k] }; o.unk = JSON.parse(JSON.stringify(U)); } // 맡겨 둔 것은 양쪽 다 남긴다
   for (const k in B) if (o[k] === undefined || o[k] === null && !['mx', 'lk', 'hv', 'fc', 'tm', 'fo'].includes(k)) o[k] = B[k];
   o.mt = { ...ma }; for (const k in mb) if (mb[k] > (o.mt[k] || 0)) o.mt[k] = mb[k];
   o.tb = { ...(a.tb || {}) }; for (const k in b.tb || {}) if (b.tb[k] > (o.tb[k] || 0)) o.tb[k] = b.tb[k];
@@ -222,11 +223,13 @@ function mg(a, b, first) { // first: 처음 만난 두 기록. 방금 만든 기
 }
 // 밖에서 온 기록을 받는다. how: 'first' 처음 만남, 'join' 이 기기에만 있는 것과 합쳐서 다시 올린다, '' 그대로 받는다
 const svDraw = () => { if (ses || document.activeElement?.closest?.('form,#rpp') || document.querySelector('#lvp,#lkp,#ptp,#fop')) return; const y = scrollY; render(); scrollTo(0, y); };
+// 지운 표시(tb) 없이 빠진 기록은 지운 것이 아니라, 옛 버전이 몰라서 버린 것이다. 내 것을 남긴다
+const keepMine = d => { let n = 0; if ((d.rz || 0) !== (S.rz || 0)) return 0; for (const k of MK) for (const i in S[k] || {}) if (!(i in (d[k] || {})) && !(d.tb || {})[k + '|' + i] && !d.unk?.[k]?.[i] && (k !== 'wrong' || (d.seen?.[i] || 0) <= (S.seen[i] || 0))) { (d[k] = d[k] || {})[i] = S[k][i]; n++; } return n; };
 function svTake(d, how) {
   if (devOn) return;
   own(S); const no = !S.cfg;
   if (how || wt(d) < wt(S)) bakPut(S, how === 'first' ? '로그인하기 전' : '다른 기기의 기록을 받기 전');
-  if (how) { const n = how === 'first' ? mgFirst(S, d) : d.rev > S.rev ? mg(d, S) : mg(S, d); n.rev = Math.max(d.rev, S.rev); n.vv = d.vv || {}; if (d._eng) n._eng = d._eng; if (how === 'first') window.ENG_MOD?.firstMeet?.(d._eng); adopt(n); save(); } else { adopt(d); LS('oreumak', S); mirror(); }
+  if (how) { const n = how === 'first' ? mgFirst(S, d) : d.rev > S.rev ? mg(d, S) : mg(S, d); n.rev = Math.max(d.rev, S.rev); n.vv = d.vv || {}; if (d._eng) n._eng = d._eng; if (how === 'first') window.ENG_MOD?.firstMeet?.(d._eng); adopt(n); save(); } else { const back = keepMine(d); adopt(d); if (back) save(); else { LS('oreumak', S); mirror(); } }
   ntSoon(); if (no && S.cfg && lkRdy && view === 'setup' && !ses) { fbM = ''; view = 'today'; try { history.replaceState(null, '', '#today'); } catch (e) {} render(); scrollTo(0, 0); return; } // 첫 화면을 보는 동안 기록이 왔다
   svDraw();
 }
@@ -238,13 +241,22 @@ function spMig() {
   for (const k in S.lp || {}) { const L = S.lp[k]; if (L.fa) L.fa = more(L.fa); if (L.wk) L.wk = more(L.wk); }
   if (S.fc) S.fc.ks = S.fc.ks.map(k => SPLIT.v[k] || k); if (S.mx && S.mx.Q.mc) for (const x of S.mx.Q.mc) x[0] = SPLIT.q[x[0]] || SPLIT.g[x[0]] || x[0];
 }
-const adopt = d => { const o = S.lk; if (!devOn && d && d._eng && window.ENG_MOD?.importCloud) window.ENG_MOD.importCloud(d._eng); S = Object.assign(fresh(), JSON.parse(JSON.stringify(d))); delete S._eng; if (!d.sp) spMig(); exMig(); useSubs(); tidy(); if (lkRdy) lkSync(o); seenNow(); };
-function tidy() { // 단원 구성이 바뀌면 없어진 단원과 문제의 기록을 지운다
+const adopt = d => { const o = S.lk; if (!devOn && d && d._eng && window.ENG_MOD?.importCloud) window.ENG_MOD.importCloud(d._eng); S = Object.assign(fresh(), JSON.parse(JSON.stringify(d))); delete S._eng; { const F = fresh(); for (const k in F) if (F[k] && typeof F[k] === 'object' && (!S[k] || typeof S[k] !== 'object' || Array.isArray(F[k]) !== Array.isArray(S[k]))) S[k] = F[k]; } /* 모양이 망가진 칸은 빈 칸으로 바꿔서 앱이 열리게 */ if (!d.sp) spMig(); exMig(); useSubs(); tidy(); if (lkRdy) lkSync(o); seenNow(); };
+/* 이 버전이 모르는 기록은 지우지 않고 S.unk에 맡겨 둔다. 같은 계정의 다른 기기가 더 새 버전이면, 여기서 모르는 문제도 거기서는 진짜 기록이다.
+   S.unk {종류: {열쇠: {v 기록, n 그때까지 푼 수, d 맡긴 날}}}. 아는 버전이 되면 돌려놓고, 90일이 지나면 버린다 */
+const UKN = { units: k => !!BY[k], stat: k => !!BY[k], wrong: k => !!make(k), seen: k => !!BY[k.split(':')[0]], cards: k => { try { return !!card(k); } catch (e) { return false; } }, hq: k => !!HQ[k], cq: k => !!cqOf(k), wr: k => !!WR[k] };
+function park() {
+  const U = S.unk = isO(S.unk) ? S.unk : {}, old = day(-90);
+  for (const k in UKN) {
+    S[k] = isO(S[k]) ? S[k] : {};
+    for (const i in U[k] || {}) { const x = U[k][i]; if (UKN[k](i)) { if (!(i in S[k]) && (k !== 'wrong' || (S.seen[i] || 0) <= (x.n || 0))) S[k][i] = x.v; delete U[k][i]; } else if ((x.d || '') < old) delete U[k][i]; }
+    for (const i in S[k]) if (!UKN[k](i)) { (U[k] = U[k] || {})[i] = { v: S[k][i], n: S.seen?.[i] || 0, d: day() }; delete S[k][i]; }
+    if (U[k] && !Object.keys(U[k]).length) delete U[k];
+  }
+}
+function tidy() { // 단원 구성이 바뀌면 없어진 단원과 문제의 기록을 화면에서 뺀다
   if (S.cfg && S.cfg.deg === 'both') S.cfg.deg = 'ba'; // 없어진 '지리학 고민 중'
-  for (const k of ['units', 'stat']) for (const u in S[k]) if (!BY[u]) delete S[k][u];
-  for (const k in S.wrong) if (!make(k)) delete S.wrong[k];
-  for (const k in S.seen) if (!BY[k.split(':')[0]]) delete S.seen[k];
-  for (const k in S.cards) { let _ok = false; try { _ok = !!card(k); } catch (e) {} if (!_ok) delete S.cards[k]; }
+  park();
   if (S.wx) { for (const u of ALLU) u.terms.forEach((x, i) => { if (S.wx[wX(x[0], x[1])]) delete S.cards['v:' + u.id + ':' + i]; }); delete S.wx; } // 예전의 ‘목록에서 빼기’. 처음 상태로 되돌리려던 것이라 기록만 지우고 목록에 돌려놓는다
   if (S.fc) { const L = wAll(), n = S.fc.ks.length; if (S.fc.ks.some(k => !wOf(k, L)) || !n) S.fc = null; }
   for (const k in S.wr) if (!WR[k]) delete S.wr[k];
@@ -447,7 +459,7 @@ function plan() {
   if (!ses) wkPlan();
 }
 function replan() {
-  const keep = S.plan && Array.isArray(S.plan.items) ? S.plan.items.filter(i => i.done) : [];
+  const keep = S.plan && S.plan.date === day() && Array.isArray(S.plan.items) ? S.plan.items.filter(i => i.done) : [];
   seed(); soloChk();
   const less = S.plan && S.plan.date === day() ? S.plan.less : 0;
   if (total(todo()) && !keep.some(i => i.k === 'review')) keep.push({ k: 'review' });
@@ -740,7 +752,7 @@ b24|A small firm grows quickly > The owner cannot supervise everyone > Managers 
     e12: { gpN() { const g = R(10, 60) / 10, p = R(2, 30) / 10, a = r2(g - p, 1); return { q: `Real GDP grows by ${g}% and the population grows by ${p}%. Approximately how much does real GDP per person grow, in per cent?`, ko: '1인당 실질 GDP는 약 몇 % 늘까요?', a, tol: .06, how: `${g} − ${p} = ${neg(a)}%. 인구가 는 만큼 한 사람 몫에서 빼요.` }; } },
     e23: { qrN() { const b = R(3, 10), k = R(3, 12), t = b * k; return t > 65 ? C.e23.qrN() : { q: `The richest 20% of households receive ${t}% of all income. The poorest 20% receive ${b}%. How many times larger is the share of the richest group?`, ko: '상위 20%의 몫은 하위 20%의 몇 배일까요?', a: k, how: `${t} ÷ ${b} = ${k}배예요. 클수록 불평등해요.` }; } },
     e24: { txN() { const al = 10, b1 = R(2, 4) * 10, inc = al + b1 + R(1, 4) * 10, t = (b1 * .2 + (inc - al - b1) * .4) * 1000; return { q: `The first £${al},000 of income is tax-free. The next £${b1},000 is taxed at 20%, and income above that is taxed at 40%. How much tax is paid on an income of £${inc},000, in pounds?`, ko: '구간마다 나눠서 세금을 계산하세요.', a: Math.round(t), how: `£${b1},000 × 20% = ${gbp(b1 * 200)}. 남은 £${inc - al - b1},000 × 40% = ${gbp((inc - al - b1) * 400)}. 합은 ${gbp(Math.round(t))}예요.` }; } },
-    e13: { moN() { const L = R(8, 35) * 10000, d = P([.25, .5, .75, 1, 1.5, 2]); return { q: `A family has an interest-only mortgage of ${gbp(L)}. The bank raises its interest rate by ${d} percentage points. How much more interest does the family pay each year, in pounds?`, ko: '1년 이자가 얼마나 늘까요?', a: r2(L * d / 100), how: `${gbp(L)} × ${d}% = £${r2(L * d / 100)}. 그만큼 다른 소비가 줄어요.` }; } },
+    e13: { moN() { const L = R(8, 35) * 10000, d = P([.25, .5, .75, 1, 1.5, 2]); return { q: `A family has an interest-only mortgage of ${gbp(L)}. The bank raises its interest rate by ${d} percentage point${d === 1 ? '' : 's'}. How much more interest does the family pay each year, in pounds?`, ko: '1년 이자가 얼마나 늘까요?', a: r2(L * d / 100), how: `${gbp(L)} × ${d}% = £${r2(L * d / 100)}. 그만큼 다른 소비가 줄어요.` }; } },
     e14: { trN2() { const p = R(10, 30), t = R(2, 8), q1 = R(20, 60) * 10, d = R(3, 15) * 10; return { q: `A country imports ${q1} thousand bags at £${p} each. A tariff of £${t} per bag cuts imports to ${q1 - d} thousand. How much tariff revenue does the government collect, in £ thousand?`, ko: '관세 수입은 몇천 파운드일까요?', a: t * (q1 - d), how: `관세 뒤의 수입량에 곱해요. £${t} × ${q1 - d} = ${t * (q1 - d)}이고 단위는 £ thousand예요.` }; } },
     k2: { eqN() { const e = R(4, 9), d = R(3, 8), s = R(3, 8), q = R(5, 9) * 10, ps = [-2, -1, 0, 1, 2].map(i => e + i); return { q: `Look at the table. What is the equilibrium price, in pounds?<div style="overflow-x:auto"><table class="tt dt"><tr><th>Price (£)</th><th>Demand</th><th>Supply</th></tr>${ps.map((p, i) => `<tr><td>${p}</td><td>${q - (i - 2) * d}</td><td>${q + (i - 2) * s}</td></tr>`).join('')}</table></div>`, ko: '표에서 균형가격을 찾으세요.', a: e, how: `£${e}에서 수요와 공급이 ${q}개로 같아요.` }; } },
     // Business
@@ -2830,7 +2842,7 @@ async function wrPush(id) {
 async function wrCloud(col) { // 기기마다 더 나중에 쓴 글을 남긴다
   if (devOn) return;
   try {
-    const s = await col.get(); wrCol = col;
+    wrCol = col; const s = await col.get(); // 먼저 적어 둔다. 인터넷 없이 열었다가 나중에 연결돼도 글이 올라가게
     for (const d of s.docs) { const v = d.data(); if (WR[d.id] && v && (v.at || 0) > ((txt[d.id] || {}).at || 0)) txt[d.id] = JSON.parse(JSON.stringify(v)); }
     for (const id in txt) if (!s.docs.some(d => d.id === id && (d.data().at || 0) >= (txt[id].at || 0))) wrPush(id);
     wrLocal(); if (view === 'write' && !ses && !document.activeElement?.closest?.('form')) render();
@@ -3663,7 +3675,7 @@ function mxBuild(s, r, h, m = 'std') {
     const mu = S.mxu || {}, poolU = UNITS.filter(u => u.s === s && mxIn(u, r)), allU = poolU;
     const pick = us => {
       const L = [], seenQ = new Set(), norm = t => String(t).trim().replace(/\s+/g, ' ');
-      const cands = mix(us).flatMap(u => (u.q || []).map((_, i) => u.id + ':' + i)).sort((a, b) => (mu[a] || 0) - (mu[b] || 0));
+      const cands = mix(us.flatMap(u => (u.q || []).map((_, i) => u.id + ':' + i))).sort((a, b) => (mu[a] || 0) - (mu[b] || 0));
       // IEN_SAFE59_V1: 절반쯤은 그때그때 만드는 문제. 안 나온 고정 문제가 떨어지면 만드는 문제로 채운다
       const gens = mix(us.flatMap(u => (u.gen || []).filter(k => !/^gr/.test(k)).map(k => u.id + ':g:' + k))).sort((a, b) => (mu['g:' + a.split(':')[2]] || 0) - (mu['g:' + b.split(':')[2]] || 0)), ty = {};
       const made = n => { while (L.length < n && gens.length) { const k = gens.shift(), t = typ41(k); if (ty[t] >= 2) continue; const e = mxGen(k); if (!e) continue; const v = mxQ(e); if (v.r < 0 || new Set(v.o.map(norm)).size !== 4 || seenQ.has(norm(v.q))) continue; seenQ.add(norm(v.q)); ty[t] = (ty[t] || 0) + 1; L.push(e); } };
@@ -4221,7 +4233,7 @@ function mxPace(M,i) {
 }
 const _mxEnT = (k, s) => ({ mc: 'Multiple Choice', sh: /chem|bio/.test(s) ? 'Calculations' : 'Short Answer', hq: /math|tech|fm/.test(s) ? 'Long Questions' : 'Structured Questions', sw: 'Short Writing', d: 'Data Response', p: 'Essay', e: 'Essay' }[k] || 'Section');
 const _mxEnSub = s => ({ math: 'Mathematics', fm: 'Further Mathematics', phys: 'Physics', chem: 'Chemistry', bio: 'Biology', econ: 'Economics', biz: 'Business', bus: 'Business', tech: 'Technical Mathematics', eng: 'English' }[s] || String(s || '').toUpperCase());
-const _hmEn = m => m >= 60 ? `${Math.floor(m / 60)}h${m % 60 ? ' ' + (m % 60) + 'm' : ''}` : `${m}m`;
+const _hmEn = m => m >= 60 ? `${Math.floor(m / 60)} hr${m % 60 ? ' ' + (m % 60) + ' min' : ''}` : `${m} min`;
 function mxFlags(M) {
   const L=mxSec(M), a=Object.keys(M.flags||{}), mk=M.st==='mark';
   return a.length?`<div class="row"><b class="sm">${mk?'다시 볼 문제':'Flagged'}</b>${a.map(key=>{
@@ -4345,7 +4357,7 @@ function mxView() {
   if (window.ENG_MOD?.isMockActive?.()) return window.ENG_MOD.mockView();
   if (tq) return tqView(); if (tf) return tfView(); if (cz) return czView(); const M = S.mx; if (!M || M.off) return mxList(); if (M.st === 'end') return mxEnd();
   const L = mxSec(M), i = Math.min(M.tab, L.length - 1), mk = M.st === 'mark', nx = i < L.length - 1;
-  const tabs = id => L.length < 2 ? '' : `<div class="row" role="group" aria-label="${mk ? '시험지 부분' : 'Exam sections'}"${id ? '' : ' style="margin-top:6px"'}>${L.map((x, j) => `<button class="chip" data-a="mxtab" data-v="${j}" aria-pressed="${i === j}">${mk ? `${j + 1}부 ${x.t} ${x.m}점` : `Section ${j + 1}: ${_mxEnT(x.k, M.s)} (${x.m}m)`}</button>`).join('')}</div>`;
+  const tabs = id => L.length < 2 ? '' : `<div class="row" role="group" aria-label="${mk ? '시험지 부분' : 'Exam sections'}"${id ? '' : ' style="margin-top:6px"'}>${L.map((x, j) => `<button class="chip" data-a="mxtab" data-v="${j}" aria-pressed="${i === j}">${mk ? `${j + 1}부 ${x.t} ${x.m}점` : `Section ${j + 1}: ${_mxEnT(x.k, M.s)} (${x.m} marks)`}</button>`).join('')}</div>`;
   const mTag = M.m && M.m !== 'std' ? ` · ${mxMN(M.m)}` : '';
   const paceEn = (() => { const end = n => Math.round(M.lim * L.slice(0, n).reduce((a, b) => a + b.m, 0) / mxTot(M)); return _hmEn(end(i + 1) - end(i)); })();
   return `<section class="w"><div class="study ${M.s}"><div class="row mxh"><button class="b s q bk" data-a="mxback">${mk ? '뒤로' : 'Exit'}</button>${mk ? `<b class="tn" id="mxg" role="status">${mxAll(M)} / ${mxTot(M)}점</b>` : `<b class="tn" data-mc role="timer">${mxClk()}</b>`}</div><div class="gap" style="gap:6px"><p class="sm">${mk ? `<span class="nm">${nmW(M.s)}</span> · ${mxRN(M.s, M.r)}${mTag} · ${mxTot(M)}점 · ${hm(M.lim)}` : `<span class="nm" lang="en">${_mxEnSub(M.s)}</span> · ${mxTot(M)} marks · ${_hmEn(M.lim)}`}</p><h1 style="font-size:30px"${mk ? '' : ' lang="en"'}>${mk ? (M.fin ? `${M.fin.n}회독 최종 테스트 채점` : '모의고사 채점') : (M.fin ? `Round ${M.fin.n} Final Exam` : 'Mock Exam')}</h1></div>${mk && !i ? `<p>${M.used}분 걸렸어요. 부분마다 채점하고 마지막에 결과를 봐요. 중간에 나가도 매긴 점수는 남아 있어요.</p>${mxHow(M, 1)}` : ''}${tabs(1)}${mk?'':mxNav(M, L[i].k)}${mk?'':mxFlags(M)}<div><h2${mk ? '' : ' lang="en"'}>${mk ? `${L.length > 1 ? `${i + 1}부 ` : ''}${L[i].t} <span class="sm mu" style="font-weight:500">${L[i].m}점 · ${L[i].d}</span>` : `${L.length > 1 ? `Section ${i + 1}: ` : ''}${_mxEnT(L[i].k, M.s)} <span class="sm mu" style="font-weight:500">${L[i].m} marks · Rec. ${paceEn}</span>`}</h2></div>${mxPart(M, L[i].k)}${mk?'':mxFlags(M)}<div class="row">${nx ? `<button class="b p" data-a="mxtab" data-v="${i + 1}">${mk ? `${i + 2}부로 넘어가기` : `Next Section (${i + 2}) →`}</button>` : ''}${mk ? `<button class="b${nx ? '' : ' p'}" data-a="mxend">채점 끝내고 결과 보기</button>` : `<button class="b${nx ? '' : ' p'}" data-a="mxsub">Submit Exam</button>`}</div></div></section>`;
@@ -5406,6 +5418,10 @@ if (!document.getElementById('anki-css')) {
 /* === NAV_PRIORITY_V1: 1순위 영어(EAP/IELTS) -> 2순위 IFY 과목 -> 3순위 전공 용어 === */
 const TABS = { today: '오늘', eng: '영어', hw: '과제', review: '복습', units: '단원', mx: '모의고사', paper: '기출', write: '쓰기', graphs: '자료실', words: '용어', goal: '목표', settings: '설정' }; // IEN_SAFE23_V1: the terms tab is back
 if (ADV) { delete TABS.eng; document.title = 'IEN Mate · 심화 수학'; }
+// 휴대폰에서 아래로 내리면 위 메뉴를 숨기고, 위로 올리면 다시 보인다(index.html의 body.nvh)
+let nvY = 0; addEventListener('scroll', () => { const y = Math.max(0, scrollY), d = y - nvY; if (Math.abs(d) < 8) return; nvY = y; document.body.classList.toggle('nvh', d > 0 && y > 200); }, { passive: true });
+let tdmO = 0, fodO = 0; // 오늘 탭에서 접어 둔 칸을 펼쳤나
+app.addEventListener('toggle', e => { if (e.target.id === 'tdm') tdmO = e.target.open ? 1 : 0; if (e.target.id === 'fod') fodO = e.target.open ? 1 : 0; }, true);
 const nav = () => { const rv = revSplit(); return `<nav aria-label="메뉴"><div class="w"><b class="brand" data-a="home" role="button" tabindex="0" aria-label="오늘 탭 맨 위로"><img src="icon.svg" alt="" width="26" height="26">IEN Mate</b><div class="nav-tabs">${Object.entries(TABS).filter(([k]) => k !== 'write' || ES().length).map(([k, t]) => `<button data-a="go" data-v="${k}"${(view === k || k === 'today' && /^(rec|fm|lock|lap)$/.test(view) || k === 'hw' && /^(work|wguide)$/.test(view) || k === 'paper' && view === 'hand' || k === 'today' && /^(prep|how)$/.test(view) || k === 'review' && view === 'sum' || k === 'units' && view === 'hub' || k === 'goal' && view === 'report') ? ' aria-current="page"' : ''}${k === 'review' && rv.n ? ` aria-label="복습 ${esc(rv.txt)}" title="${esc(rv.txt)}"` : ''}>${t}${k === 'review' && rv.n ? `<span class="rv-pc"> ${rv.s}</span><span class="rdot rv-mo" aria-hidden="true"></span>` : k === 'today' && wkRem().length ? '<span class="rdot" role="img" aria-label="과제 알림 있음"></span>' : k === 'hw' && hwHot() ? '<span class="rdot" role="img" aria-label="급한 과제 있음"></span>' : ''}</button>`).join('')}</div><button class="rfb" data-a="refr" aria-label="새로고침" title="새로고침">${RFI}<span>새로고침</span></button></div></nav>`; };
 const RFI = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5A8 8 0 1 0 18 17.3"/><path d="M20.5 5.5v6h-6"/></svg>';
 const sel = (id, v, a) => `<select id="${id}" name="${id}">${a.map(([k, t]) => `<option value="${esc(k)}"${k === v ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
@@ -5435,6 +5451,40 @@ const GR_CUT = { U: 0, E: 35, D: 40, C: 50, B: 60, A: 70, 'A*': 80 };
 const repFam = s => /^(math|tech|fm)$/.test(s) ? 'math' : /^(chem|bio)$/.test(s) ? 'sci' : 'soc';
 const repFamNm = s => repFam(s) === 'math' ? '수학' : repFam(s) === 'sci' ? '과학' : '사회';
 
+/* ---------- 예상 등급 ----------
+   시험처럼 푼 점수(기출, 모의고사, 손풀이)만 쓴다. 단원 문제, 카드, 진도는 쓰지 않는다. 첫날 단원을 다 맞혀도 등급이 떨어지거나, 시험을 한 번도 안 봤는데 A*가 나오지 않게.
+   EXAM의 항목마다 따로 계산해서 실제 성적 비율로 더한다. 과제는 받은 점수를 넣기 전에는 빼고 계산한다.
+   S.got {과목: {EXAM 순번: 받은 점수}}: 선생님께 받은 진짜 점수. 넣으면 예상 대신 그 점수를 쓴다 */
+const GE_T = { pp: 3, std: 2, fin: 2, hand: 1.2, new: 1, weak: .6, speed: .4, test: .4 }; // 기록마다 믿을 만한 정도
+const GE_R = { math: ['1', 'p1', 'p2'], tech: ['1', '2'], fm: ['1', '2'], econ: ['', 'all'], biz: ['', 'all'], chem: ['1', '', 'all'], bio: ['1', '', 'all'] }; // EXAM의 항목이 보는 범위. ''는 과제
+const GE_MIN = 30; // 믿을 만한 정도 × 배점의 합이 이만큼 쌓이기 전에는 예상하지 않는다
+function gradeEst(s) {
+  const start = GR_MID[S.cfg?.cur?.[s]] ?? 55, T = new Date(day() + 'T00:00').getTime(), pc = (g, m) => Math.max(0, Math.min(100, g / m * 100)), E = [];
+  const dec = d => { const a = (T - new Date((d || day()) + 'T00:00').getTime()) / 864e5; return !(a > 14) ? 1 : a <= 42 ? .7 : .4; }; // 오래된 기록은 덜 본다
+  const ov = (a, b) => a === b ? 1 : a === 'all' || a === 'fin' || b === 'all' ? .6 : 0, of = L => r => { const k = L.filter(u => BY[u]); return k.length ? k.filter(u => mxIn(BY[u], r)).length / k.length : .6; }; // 그 기록이 이 범위를 얼마나 담고 있나
+  for (const x of S.mxh || []) if (x.s === s && x.m > 0) E.push({ p: pc(x.g, x.m), m: x.m, w: (GE_T[x.m2 || 'std'] || 1) * dec(x.d), in: r => ov(x.r, r) });
+  for (const x of S.tests || []) if (x.s === s && x.n > 0) E.push({ p: pc(x.r, x.n), m: x.n, w: GE_T.test * dec(x.d), in: () => .6 });
+  for (const id in S.hq || {}) { const h = HQ[id]; if (!h || h.s !== s) continue; const M = Math.max(1, hsum(h)), f = of(h.p.map(p => p.u)); for (const r of S.hq[id].h || []) if (Array.isArray(r)) E.push({ p: pc(+r[1] || 0, M), m: M, w: GE_T.hand * dec(r[0]), in: f }); }
+  for (const x of S.pp || []) if (x.s === s) for (const q of (x.qs || []).filter(full)) E.push({ p: pc(+q.g || 0, q.m), m: q.m, w: GE_T.pp * dec(x.d), in: of(q.u ? [q.u] : []) });
+  const sum = r => { let n = 0, t = 0; for (const e of E) { const k = e.w * e.m * (r === null ? 1 : e.in(r)); n += k; t += k * e.p; } return { n, p: n ? t / n : 0 }; };
+  const mid = x => (GE_MIN * start + x.n * x.p) / (GE_MIN + x.n), half = n => Math.max(5, Math.round(32 / Math.sqrt(n / 10 + 4))), all = sum(null), got = (S.got || {})[s] || {};
+  // got 받은 점수, est 이 범위의 시험 기록으로 예상, far 다른 범위의 기록으로 짐작, work 과제, none 기록 부족
+  const C = EXAM[s].map(([t, w], i) => {
+    const r = GE_R[s][i]; if (Number.isFinite(got[i])) return { i, t, w, k: 'got', p: got[i], h: 0 }; if (!r) return { i, t, w, k: 'work' };
+    const x = sum(r); return x.n >= GE_MIN ? { i, t, w, k: 'est', p: mid(x), h: half(x.n) } : all.n >= GE_MIN ? { i, t, w, k: 'far', p: mid({ n: all.n * .5, p: all.p }), h: half(all.n * .5) + 3 } : { i, t, w, k: 'none' };
+  });
+  const K = C.filter(c => c.p !== undefined), W = K.reduce((a, c) => a + c.w, 0), known = C.some(c => c.k === 'est' || c.k === 'far') || C.every(c => c.k === 'got');
+  const p = W ? Math.round(K.reduce((a, c) => a + c.w * c.p, 0) / W) : start, h = W ? Math.round(K.reduce((a, c) => a + c.w * c.h, 0) / W) : 0;
+  const have = C.reduce((a, c) => a + (c.k === 'got' ? c.w * c.p : 0), 0), left = C.reduce((a, c) => a + (c.k === 'got' ? 0 : c.w), 0);
+  return { known, p, lo: Math.max(0, p - h), hi: Math.min(100, p + h), n: Math.round(all.n), comps: C, work: C.reduce((a, c) => a + (c.k === 'work' ? c.w : 0), 0), need: left ? Math.ceil((GR_CUT[S.cfg?.tar?.[s] || 'A'] * 100 - have) / left) : null, max: Math.round((have + left * 100) / 100) };
+}
+const geGr = r => !r.ge.known ? '아직 몰라요' : r.lowGr === r.highGr ? r.lowGr : `${r.lowGr}~${r.highGr}`, geOn = (r, g) => r.ge.known && GR.indexOf(g) >= GR.indexOf(r.lowGr) && GR.indexOf(g) <= GR.indexOf(r.highGr);
+// 남은 시험과 과제에서 평균 몇 점을 받으면 목표 등급인가
+const geNeed = r => { const g = r.ge; return g.need === null ? '점수를 모두 넣었어요' : g.need <= 0 ? `이미 ${r.tar}를 채웠어요` : g.need > 100 ? `남은 것을 다 맞아도 최고 ${band(g.max)}(${g.max}점)예요` : `남은 시험과 과제에서 평균 ${g.need}점이면 ${r.tar}`; };
+const geTable = r => `<div class="ge">${r.ge.comps.map(c => `<div><div><b>${esc(c.t)}</b> <span class="sm mu">성적의 ${c.w}%</span><p class="sm mu">${{ got: '받은 점수로 계산했어요', est: `예상 ${Math.round(c.p)}점`, far: `예상 ${Math.round(c.p)}점 (다른 범위의 시험으로 짐작)`, work: '받은 점수를 넣으면 계산에 들어가요', none: '시험 기록이 모자라요' }[c.k]}</p></div><label>받은 점수<input type="number" inputmode="decimal" min="0" max="100" data-got="${r.s}|${c.i}" value="${c.k === 'got' ? c.p : ''}" placeholder="—" aria-label="${esc(c.t)} 받은 점수(100점 만점)"></label></div>`).join('')}</div>`;
+const gotIn = e => { if (!e.dataset.got) return false; const [s, i] = e.dataset.got.split('|'), v = e.value.trim(); S.got = isO(S.got) ? S.got : {}; const g = S.got[s] = { ...(S.got[s] || {}) }; if (v === '' || !Number.isFinite(+v)) delete g[i]; else g[i] = Math.max(0, Math.min(100, +v)); save(); return true; }; // 치는 즉시 저장하고, 화면은 칸을 벗어날 때 다시 그린다
+app.addEventListener('change', e => { if (!gotIn(e.target)) return; const y = scrollY; render(); scrollTo(0, y); });
+app.addEventListener('input', e => { gotIn(e.target); });
 function repCalc(s) {
   const c = S.cfg || { cur: {}, tar: {} };
   const cur = (c.cur && c.cur[s]) || 'C', tar = (c.tar && c.tar[s]) || 'A', startPct = GR_MID[cur] ?? 55;
@@ -5543,37 +5593,8 @@ function repCalc(s) {
   }
   const wrPct = wrCkN ? Math.round(wrCkSum / wrCkN) : (ess.length && wrDone ? Math.round(wrDone / ess.length * 100) : null);
 
-  // Combine Hand/PP + Writing for Social/Science coursework reflection
-  const descPct = (fam === 'soc' && wrPct != null && handPct != null) ? Math.round(handPct * 0.65 + wrPct * 0.35)
-    : (fam === 'soc' && handPct == null && wrPct != null) ? wrPct : handPct;
-
-  // Subject-specific NCUK-aligned weights
-  const W = fam === 'math'
-    ? { m: 0.45, h: 0.30, u: 0.15, s: 0.10, lbl: '수학 NCUK 시험 비중 (모의고사 45% · 손풀이/기출 30% · 단원/정답률 15% · 복습 10%)' }
-    : fam === 'sci'
-      ? { m: 0.35, h: 0.30, u: 0.20, s: 0.15, lbl: '과학 NCUK 평가 비중 (모의고사 35% · 손풀이/기출 30% · 단원/정답률 20% · 용어/복습 15%)' }
-      : { m: 0.30, h: 0.35, u: 0.20, s: 0.15, lbl: '사회 NCUK 평가 비중 (모의고사 30% · 서술형/쓰기/기출 35% · 단원/그래프 20% · 복습 15%)' };
-
-  const unitSig = (accPct != null || doneU.length + progU.length > 0)
-    ? Math.round((accPct != null ? accPct * 0.65 : startPct * 0.65) + Math.min(100, unitComp * 0.8 + 20) * 0.35)
-    : null;
-
-  const sigs = [];
-  if (mockPct != null) sigs.push({ k: '모의고사', p: mockPct, w: W.m });
-  if (descPct != null) sigs.push({ k: fam === 'soc' ? '서술형·쓰기' : '손풀이·기출', p: descPct, w: W.h });
-  if (unitSig != null) sigs.push({ k: '단원·정답률', p: unitSig, w: W.u });
-  if (srsPct != null) sigs.push({ k: '복습 유지율', p: srsPct, w: W.s });
-
-  const examN = mocks.length + hands.length;
-  let predPct = startPct;
-  if (sigs.length) {
-    const wSum = sigs.reduce((a, x) => a + x.w, 0);
-    const raw = sigs.reduce((a, x) => a + x.p * x.w, 0) / wSum;
-    const ev = Math.min(1, examN * 0.30 + ppN * 0.20 + (doneU.length + progU.length) * 0.10 + (qTot >= 10 ? 0.22 : qTot * 0.02));
-    predPct = Math.round(startPct * (1 - ev) + raw * ev);
-  }
-  predPct = Math.max(10, Math.min(98, predPct));
-  const predGr = band(predPct);
+  // 예상 등급은 시험처럼 푼 점수로만 계산한다(gradeEst). 단원, 정답률, 카드는 아래의 분석에서만 보여 준다
+  const ge = gradeEst(s), predPct = ge.known ? ge.p : startPct, predGr = ge.known ? band(predPct) : cur, examN = mocks.length + hands.length;
 
   // Recency check (most recent mock/hand/pp date)
   const allExams = mocks.map(x => ({ d: x.d, p: x.p })).concat(hands.map(x => ({ d: x.d, p: x.p }))).sort((a, b) => a.d.localeCompare(b.d));
@@ -5589,35 +5610,10 @@ function repCalc(s) {
   }
   const volTxt = vol == null ? '측정 전' : vol <= 5 ? `안정적 (±${vol}%p)` : vol <= 10 ? `보통 (±${vol}%p)` : `기복 큼 (±${vol}%p)`;
 
-  // 4-Pillar Reliability Score (0-100%)
-  const pMock = Math.min(30, mocks.length * 10);
-  const pHand = Math.min(25, hands.length * 9 + ppN * 6);
-  const pCov = Math.min(30, Math.round(covPct * 0.5));
-  const pFresh = freshExam ? 15 : allExams.length ? (lastExamAge <= 30 ? 7 : 0) : 0;
-  let relScore = Math.min(100, pMock + pHand + pCov + pFresh);
-  // Coverage guard: if syllabus coverage < 30%, cap reliability at 58%
-  if (covPct < 30) relScore = Math.min(relScore, 58);
-
-  const rel = relScore >= 75 ? 2 : relScore >= 40 ? 1 : 0;
-  const relTxt = ['초기 추정', '참고용', '실전 근접'][rel];
-
-  // Uncertainty margin (±%p) based on reliability & consistency
-  const baseMargin = Math.round(11 - relScore * 0.085);
-  const margin = Math.max(2, Math.min(12, baseMargin + (vol != null && vol > 8 ? 2 : 0)));
-  const lowPct = Math.max(10, predPct - margin), highPct = Math.min(98, predPct + margin);
-  const lowGr = band(lowPct), highGr = band(highPct);
-  const rangeTxt = lowGr === highGr ? `안정적 ${predGr}` : `${lowGr}~${highGr} 구간`;
-
-  const relChecks = [
-    { k: '모의고사 (3회+)', ok: mocks.length >= 3, v: `${mocks.length}회` },
-    { k: '손풀이·기출 (3회+)', ok: hands.length >= 3, v: `${hands.length}회${ppN ? ` (기출 ${ppN})` : ''}` },
-    { k: '범위 진도 (50%+)', ok: covPct >= 50, v: `${covPct}%` },
-    { k: '최근 14일 실전', ok: freshExam, v: allExams.length ? (freshExam ? `${lastExamAge}일 전` : `${lastExamAge}일 전 (오래됨)`) : '없음' }
-  ];
+  const rel = !ge.known ? 0 : ge.n >= 240 ? 2 : 1, relTxt = ['시험 기록 부족', '참고용', '믿을 만해요'][rel], lowPct = ge.lo, highPct = ge.hi, lowGr = band(lowPct), highGr = band(highPct);
   const warns = [];
-  if (covPct < 30) warns.push(`아직 전체 단원의 ${covPct}%만 다뤘어요. 안 배운 범위 때문에 실제 시험과 차이가 클 수 있어요.`);
-  if (allExams.length && !freshExam) warns.push(`최근 실전 시험 기록이 ${lastExamAge}일 전이라 신뢰도가 낮아졌어요. 모의고사나 손풀이를 1회 더 보면 정확해져요.`);
-  if (vol != null && vol > 10) warns.push(`최근 시험 점수 기복(±${vol}%p)이 커요. 취약 단원을 잡으면 예상 범위가 훨씬 좁아져요.`);
+  if (ge.known && !freshExam && allExams.length) warns.push(`가장 최근 시험 기록이 ${lastExamAge}일 전이에요. 모의고사를 한 번 더 보면 정확해져요.`);
+  if (vol != null && vol > 10) warns.push(`최근 점수가 들쭉날쭉해요(±${vol}점). 약한 단원을 먼저 잡으세요.`);
 
   const giCur = GR.indexOf(cur), giPred = GR.indexOf(predGr);
   const deltaGr = giPred - giCur, deltaPct = predPct - startPct;
@@ -5625,19 +5621,19 @@ function repCalc(s) {
   const gapPct = nextGr ? Math.max(1, GR_CUT[nextGr] - predPct) : 0;
 
   return {
-    s, cur, tar, startPct, predPct, predGr, rel, relTxt, relScore, margin, lowPct, highPct, lowGr, highGr, rangeTxt,
-    vol, volTxt, covPct, ppN, freshExam, lastExamAge, relChecks, warns, weightLbl: W.lbl,
+    ge, s, cur, tar, startPct, predPct, predGr, rel, relTxt, lowPct, highPct, lowGr, highGr,
+    vol, volTxt, covPct, ppN, freshExam, lastExamAge, warns,
     deltaGr, deltaPct, nextGr, gapPct,
     U, doneU, progU, unitComp, unitStats, traps, qTot, qRight, accPct,
     mocks, mockPct, hands, handPct, handMissN,
     cTot, cOk, srsPct, vTot, vOk, vocabPct, weakVocab: weakVocab.slice(0, 5),
     gTot, gOk, graphPct, weakGraphs: weakGraphs.slice(0, 4),
-    ess, wrDone, wrPct, sigs, examN, mockW: Math.round(W.m * 100)
+    ess, wrDone, wrPct, examN
   };
 }
 function snapRec(s, why) {
   if (!S.cfg || !SK.includes(s)) return;
-  const r = repCalc(s), d = day();
+  const r = repCalc(s), d = day(); if (!r.ge.known) return; // 시험 기록이 모자라면 남기지 않는다
   S.snaps = Array.isArray(S.snaps) ? S.snaps : [];
   const idx = S.snaps.findIndex(x => x.d === d && x.s === s);
   const item = { d, s, p: r.predPct, g: r.predGr, w: why || '주간 기록' };
@@ -5668,8 +5664,7 @@ function repSeries(s, r) {
   // 1. Historical mocks & hand-written scores (reconstructs past timeline automatically)
   for (const m of r.mocks) put(m.d, m.p, m.label);
   for (const h of r.hands) put(h.d, h.p, '손풀이 ' + h.t);
-  // 2. Saved snapshots override same-day reconstructed points
-  for (const x of (S.snaps || [])) if (x && x.s === s && x.d) put(x.d, x.p, x.w || '학습 스냅샷');
+  // 2. 예전 방식으로 적힌 S.snaps는 그리지 않는다. 실제 시험 점수만 점으로 찍는다
   // 3. Ensure Day 1 baseline exists at the start
   const firstD = [...map.keys()].sort()[0];
   const baseD = firstD && firstD < born ? firstD : born;
@@ -5682,7 +5677,7 @@ function repSeries(s, r) {
   }
   // 4. Append today's live prediction if different from last point
   const last = pts[pts.length - 1];
-  if (!last || last.d !== day() || Math.abs(last.p - r.predPct) >= 1) {
+  if (r.ge.known && (!last || last.d !== day() || Math.abs(last.p - r.predPct) >= 1)) {
     pts.push({ d: day(), p: r.predPct, g: r.predGr, w: '오늘 현재 예상' });
   }
   return pts.slice(-14);
@@ -5725,7 +5720,7 @@ function repAnalysis(s, r) {
       <div class="rp-kpis">
         <div class="rp-kpi"><span class="sm mu">단원 통과</span><b class="tn">${r.doneU.length} / ${r.U.length}</b><span class="sm mu">진행 중 ${r.progU.length}개</span></div>
         <div class="rp-kpi"><span class="sm mu">누적 정답률</span><b class="tn">${r.accPct != null ? r.accPct + '%' : '—'}</b><span class="sm mu">${r.qTot ? `${r.qRight}/${r.qTot}문제` : '풀이 기록 없음'}</span></div>
-        <div class="rp-kpi"><span class="sm mu">시작 대비 변화</span><b class="tn">${r.deltaPct >= 0 ? '+' : ''}${r.deltaPct}%p</b><span class="sm mu">시작 ${r.cur} (${r.startPct}%) 기준</span></div>
+        <div class="rp-kpi"><span class="sm mu">시작 대비 변화</span><b class="tn">${r.ge.known ? `${r.deltaPct >= 0 ? '+' : ''}${r.deltaPct}점` : '—'}</b><span class="sm mu">${r.ge.known ? `시작 ${r.cur} (${r.startPct}%) 기준` : '모의고사를 보면 나와요'}</span></div>
       </div>
       <div><h3>자주 틀리는 함정 단원 TOP 3</h3>${r.traps.length ? `<div class="gap" style="gap:8px;margin-top:8px">${r.traps.map((x, i) => `<div class="rp-ai"><div><b>${i + 1}. ${x.u.t}</b><p class="sm mu">오답 노트 ${x.wc}개${x.acc != null ? ` · 정답률 ${x.acc}%` : ''}</p></div><button class="b s" data-a="hub" data-v="${x.u.id}">단원 복습</button></div>`).join('')}</div>` : '<p class="sm mu" style="margin-top:6px">아직 반복해서 틀린 단원이 없어요. 문제를 풀면 자동으로 잡혀요.</p>'}</div>
       <div><h3>단원별 숙달도</h3><p class="sm mu" style="margin-bottom:8px">단원을 누르면 바로 열려요. 빨간 테두리는 오답이 쌓인 단원이에요.</p><div class="rp-ugrid">${r.unitStats.map(x => `<button type="button" class="rp-u ${x.stCode}" data-a="hub" data-v="${x.u.id}"><span>${x.u.t}</span><b class="sm tn">${x.stCode === 'trap' ? '오답 ' + x.wc : x.stCode === 'ok' ? '✓' : x.acc != null ? x.acc + '%' : '—'}</b></button>`).join('')}</div></div>
@@ -5769,13 +5764,13 @@ function repActions(s, r) {
   if (weakU) {
     acts.push({
       t: r.traps[0] ? `오답이 쌓인 ‘${weakU.t}’ 보강하기` : `다음 핵심 단원 ‘${weakU.t}’ 끝내기`,
-      d: r.traps[0] ? `오답 노트 ${r.traps[0].wc}개만 잡아도 정확도가 확 올라가요.` : '단원 통과율을 올리면 예상 등급이 바로 반응해요.',
+      d: r.traps[0] ? `오답 노트 ${r.traps[0].wc}개만 잡아도 정확도가 확 올라가요.` : '안 배운 단원이 줄면 시험에서 통째로 놓치는 문제가 줄어요.',
       btn: '단원 열기', a: 'hub', v: weakU.id
     });
   }
   acts.push({
-    t: `${SUBJECTS[s].ko} 취약 단원 모의고사 1회 보기`,
-    d: r.mocks.length ? `현재 모의고사 평균 ${r.mockPct}%. 실전 점수가 예상 성적의 ${r.mockW}%를 차지해요.` : '모의고사를 1회만 봐도 예상 성적 신뢰도가 확 올라가요.',
+    t: `${SUBJECTS[s].ko} ${r.ge.known ? '취약 단원' : '공식 실전형'} 모의고사 1회 보기`,
+    d: r.ge.known ? `지금까지 모의고사 평균은 ${r.mockPct ?? '—'}%예요.` : '한 번만 봐도 예상 등급이 나와요.',
     btn: '모의고사 시작', a: 'rep_mock', v: s
   });
   const fam = repFam(s);
@@ -5798,11 +5793,9 @@ function repActions(s, r) {
       btn: '손풀이 열기', a: 'rep_hand', v: s
     });
   }
-  const head = r.nextGr
-    ? `${r.predGr} → <b>${r.nextGr}</b>까지 약 <b>${r.gapPct}%</b> 남았어요`
-    : `이미 최고 구간 <b>A*</b>예요! 약점만 다지면 완벽해요`;
+  const head = r.ge.known ? geNeed(r) : '먼저 지금 위치를 알아야 해요';
   return `<div class="rp-card hi ${s}">
-    <div><h2>다음 등급까지 딱 이것만</h2><p style="margin-top:4px">${head}</p></div>
+    <div><h2>목표 ${r.tar}까지 딱 이것만</h2><p style="margin-top:4px">${head}</p></div>
     <div class="rp-act">${acts.slice(0, 3).map(x => `<div class="rp-ai"><div><b>${x.t}</b><p class="sm mu">${x.d}</p></div><button class="b p" data-a="${x.a}" data-v="${x.v}">${x.btn}</button></div>`).join('')}</div>
   </div>`;
 }
@@ -5812,13 +5805,13 @@ function repCard() {
   let rs; try { rs = SK.map(repCalc); } catch (e) { return ''; }
   return `<div class="rp-ban">
     <div class="row" style="justify-content:space-between;gap:8px 12px">
-      <div><h2>내 성장 리포트</h2><p class="sm mu">처음 성적 대비 변화와 현재 NCUK 예상 등급을 과목별로 확인해요.</p></div>
+      <div><h2>내 성장 리포트</h2><p class="sm mu">예상 등급은 모의고사, 손풀이, 기출 점수로만 계산해요. 단원을 푼 것만으로는 바뀌지 않아요.</p></div>
       <button class="b p" data-a="go" data-v="report">리포트 열기</button>
     </div>
     <div class="rp-mini">${rs.map(r => `<div class="rp-mi ${r.s}">
-      <div class="row" style="justify-content:space-between;gap:6px"><span class="nm sm">${nmW(r.s)}</span><span class="rp-rel r${r.rel}">${r.relTxt} ${r.relScore}%</span></div>
-      <b class="tn">${r.cur} → ${r.predGr} <span class="sm mu" style="font-weight:500">(${r.predPct}%)</span></b>
-      <span class="sm mu">목표 ${r.tar} · ${r.deltaPct > 0 ? `+${r.deltaPct}%p 성장` : r.deltaPct < 0 ? `${r.deltaPct}%p` : '출발선 유지'}</span>
+      <div class="row" style="justify-content:space-between;gap:6px"><span class="nm sm">${nmW(r.s)}</span>${r.ge.known ? `<span class="rp-rel r${r.rel}">${r.relTxt}</span>` : ''}</div>
+      <b class="tn">${geGr(r)}</b>
+      <span class="sm mu">${r.ge.known ? `목표 ${r.tar} · ${geNeed(r)}` : '모의고사를 한 번 보면 나와요'}</span>
     </div>`).join('')}</div>
   </div>`;
 }
@@ -5834,22 +5827,22 @@ function repView() {
 
   if (repSub === 'all') {
     const startPt = rs.reduce((a, r) => a + PT[r.cur], 0);
-    const predPt = rs.reduce((a, r) => a + PT[r.predGr], 0);
+    const allK = rs.every(r => r.ge.known), predPt = rs.reduce((a, r) => a + PT[r.predGr], 0);
     const tarPt = rs.reduce((a, r) => a + PT[r.tar], 0);
     const dPt = predPt - startPt;
     return `<section class="w gap" style="gap:24px">
       ${backB()}
-      <div class="gap" style="gap:6px"><h1>성장 리포트</h1><p class="mu">공부 기록(모의고사 · 손풀이 · 단원 · 복습)을 모아 지금 예상 성적과 성장 추이를 보여 줘요.</p></div>
+      <div class="gap" style="gap:6px"><h1>성장 리포트</h1><p class="mu">시험처럼 푼 점수(모의고사, 손풀이, 기출)로 예상 등급을 계산하고, 단원과 복습은 따로 보여 줘요.</p></div>
       ${tabs}
       <div class="rp-card">
         <div class="row" style="justify-content:space-between;gap:8px">
-          <div><h2>NCUK 3과목 예상 합산</h2><p class="sm mu">처음 ${startPt}점 → 현재 예상 <b>${predPt}점</b> · 목표 ${tarPt}점</p></div>
-          ${dPt !== 0 ? `<span class="${dPt > 0 ? 'rp-up' : 'rp-dn'}">${dPt > 0 ? '+' : ''}${dPt}점 변화</span>` : '<span class="rp-rel r0">시작 단계</span>'}
+          <div><h2>NCUK 3과목 예상 합산</h2><p class="sm mu">${allK ? `처음 ${startPt}점 → 현재 예상 <b>${predPt}점</b> · 목표 ${tarPt}점` : `목표 ${tarPt}점 · 아직 예상할 수 없는 과목: ${rs.filter(r => !r.ge.known).map(r => nmW(r.s)).join(', ')}`}</p></div>
+          ${!allK ? '' : dPt !== 0 ? `<span class="${dPt > 0 ? 'rp-up' : 'rp-dn'}">${dPt > 0 ? '+' : ''}${dPt}점 변화</span>` : '<span class="rp-rel r0">시작 단계</span>'}
         </div>
         <div class="rp-kpis">
           ${rs.map(r => `<div class="rp-kpi ${r.s}">
-            <div class="row" style="justify-content:space-between"><span class="nm sm">${nmW(r.s)}</span><span class="rp-rel r${r.rel}">${r.relTxt} ${r.relScore}%</span></div>
-            <b class="tn">${r.predGr} <span class="sm mu" style="font-weight:500">${r.predPct}%</span></b>
+            <div class="row" style="justify-content:space-between"><span class="nm sm">${nmW(r.s)}</span>${r.ge.known ? `<span class="rp-rel r${r.rel}">${r.relTxt}</span>` : ''}</div>
+            <b class="tn">${geGr(r)}</b>
             <span class="sm mu">시작 ${r.cur} → 목표 ${r.tar}</span>
           </div>`).join('')}
         </div>
@@ -5858,11 +5851,11 @@ function repView() {
         const pts = repSeries(r.s, r);
         return `<div class="rp-card ${r.s}">
           <div class="row" style="justify-content:space-between;gap:8px">
-            <div><h2 class="nm">${SUBJECTS[r.s].ko}</h2><p class="sm mu">${repFamNm(r.s)} 계열 · 시작 ${r.cur} → 현재 예상 <b>${r.predGr} (${r.predPct}%)</b> → 목표 ${r.tar}</p></div>
+            <div><h2 class="nm">${SUBJECTS[r.s].ko}</h2><p class="sm mu">${repFamNm(r.s)} 계열 · 시작 ${r.cur} → ${r.ge.known ? `현재 예상 <b>${geGr(r)}</b>` : '<b>지금은 아직 몰라요</b>'} → 목표 ${r.tar}</p></div>
             <button class="b s" data-a="rep_sub" data-v="${r.s}">자세히 보기</button>
           </div>
-          <div class="mx-bands" aria-label="NCUK 등급 구간">${[['U', '<35%'], ['E', '35%+'], ['D', '40%+'], ['C', '50%+'], ['B', '60%+'], ['A', '70%+'], ['A*', '80%+']].map(([gr, cut]) => `<div class="mx-bd${r.predGr === gr ? ' on' : ''}">${gr}<small>${cut}</small></div>`).join('')}</div>
-          <p class="sm mu">${r.nextGr ? `다음 등급 <b>${r.nextGr}</b>까지 약 ${r.gapPct}% 남음` : '최고 등급 A* 구간 유지 중'} · 단원 ${r.doneU.length}/${r.U.length} · 시험·손풀이 ${r.examN}회</p>
+          <div class="mx-bands" aria-label="NCUK 등급 구간">${[['U', '<35%'], ['E', '35%+'], ['D', '40%+'], ['C', '50%+'], ['B', '60%+'], ['A', '70%+'], ['A*', '80%+']].map(([gr, cut]) => `<div class="mx-bd${geOn(r, gr) ? ' on' : ''}">${gr}<small>${cut}</small></div>`).join('')}</div>
+          <p class="sm mu">${r.ge.known ? geNeed(r) : '모의고사를 한 번 보면 예상 등급이 나와요'} · 단원 ${r.doneU.length}/${r.U.length} · 시험·손풀이 ${r.examN}회</p>
         </div>`;
       }).join('')}</div>
     </section>`;
@@ -5874,36 +5867,28 @@ function repView() {
   return `<section class="w gap ${r.s}" style="gap:24px">
     ${backB()}
     <div class="gap" style="gap:6px">
-      <div class="row" style="justify-content:space-between;gap:8px"><h1><span class="nm">${SUBJECTS[r.s].ko}</span> 리뷰</h1><span class="rp-rel r${r.rel}">신뢰도 ${r.relScore}% · ${r.relTxt}</span></div>
-      <p class="mu">시작 성적 <b>${r.cur}</b>에서 지금까지 얼마나 성장했는지와 현재 예상 등급이에요.</p>
+      <div class="row" style="justify-content:space-between;gap:8px"><h1><span class="nm">${SUBJECTS[r.s].ko}</span> 리뷰</h1><span class="rp-rel r${r.rel}">${r.relTxt}</span></div>
+      <p class="mu">실제 성적과 같은 비율로 계산해요. 받은 점수를 넣으면 그만큼 정확해져요.</p>
     </div>
     ${tabs}
     <div class="rp-card">
       <div class="row" style="justify-content:space-between;align-items:flex-end;gap:10px">
         <div>
           <p class="sm mu">현재 예상 NCUK 등급</p>
-          <p style="font-size:40px;font-weight:750;line-height:1.1" class="tn">${r.predGr} <span style="font-size:20px;font-weight:500" class="mu">${r.predPct}% ±${r.margin}%p</span></p>
-          <div class="row" style="gap:6px;margin-top:6px"><span class="rp-range">예상 범위: ${r.rangeTxt}</span><span class="rp-range">점수 일관성: ${r.volTxt}</span></div>
+          <p style="font-size:40px;font-weight:750;line-height:1.1" class="tn">${geGr(r)}${r.ge.known ? ` <span style="font-size:20px;font-weight:500" class="mu">${r.lowPct === r.highPct ? r.lowPct : `${r.lowPct}~${r.highPct}`}점</span>` : ''}</p>
+          <p class="sm mu" style="margin-top:6px">${r.ge.known ? `${r.ge.work ? `아직 점수를 넣지 않은 과제(${r.ge.work}%)는 빼고 계산했어요. ` : ''}${geNeed(r)}` : '시험처럼 푼 기록이 아직 모자라요. 공식 실전형 모의고사를 한 번 보면 나와요.' + (r.ge.comps.some(c => c.k === 'got') ? ` ${geNeed(r)}.` : '')}</p>
         </div>
         <div class="row" style="gap:6px">
-          ${r.deltaGr > 0 ? `<span class="rp-up">시작보다 +${r.deltaGr}등급</span>` : r.deltaPct > 0 ? `<span class="rp-up">+${r.deltaPct}%p 성장</span>` : r.deltaPct < 0 ? `<span class="rp-dn">${r.deltaPct}%p</span>` : '<span class="rp-rel r0">시작과 동일</span>'}
+          ${!r.ge.known ? '' : r.deltaGr > 0 ? `<span class="rp-up">시작보다 +${r.deltaGr}등급</span>` : r.deltaPct > 0 ? `<span class="rp-up">+${r.deltaPct}%p 성장</span>` : r.deltaPct < 0 ? `<span class="rp-dn">${r.deltaPct}%p</span>` : '<span class="rp-rel r0">시작과 동일</span>'}
           <span class="tag">목표 ${r.tar}</span>
         </div>
       </div>
-      <div class="mx-bands" aria-label="NCUK 등급 구간">${bands.map(([gr, cut]) => `<div class="mx-bd${r.predGr === gr ? ' on' : ''}">${gr}<small>${cut}</small></div>`).join('')}</div>
-      <div class="rp-sigs">
-        <p class="sm mu">${r.weightLbl}</p>
-        ${r.sigs.length ? r.sigs.map(x => `<div class="rp-sig"><span>${x.k}</span><span class="tk"><i style="width:${x.p}%"></i></span><b class="tn">${x.p}%</b></div>`).join('') : '<p class="sm mu">아직 풀이 기록이 없어서 처음 입력한 시작 성적(' + r.cur + ')을 기준으로 보여 드려요.</p>'}
-      </div>
-      <div class="rp-conf">
-        <div class="row" style="justify-content:space-between;gap:8px"><b class="sm">예상 성적 신뢰도 ${r.relScore}% (${r.relTxt})</b><span class="sm mu">4가지 기준이 찰수록 오차(±%p)가 줄어요</span></div>
-        <div class="tk" style="height:8px"><i style="width:${r.relScore}%"></i></div>
-        <div class="rp-chks">${r.relChecks.map(c => `<div class="rp-chk${c.ok ? ' ok' : ''}"><span>${c.ok ? '✓ ' : ''}${c.k}</span><b class="tn">${c.v}</b></div>`).join('')}</div>
-        ${r.warns.map(w => `<div class="rp-warn">⚠️ ${w}</div>`).join('')}
-      </div>
+      <div class="mx-bands" aria-label="NCUK 등급 구간">${bands.map(([gr, cut]) => `<div class="mx-bd${geOn(r, gr) ? ' on' : ''}">${gr}<small>${cut}</small></div>`).join('')}</div>
+      ${geTable(r)}
+      ${r.warns.map(w => `<div class="rp-warn">⚠️ ${w}</div>`).join('')}
     </div>
     <div class="rp-card">
-      <div><h2>성장 타임라인</h2><p class="sm mu">처음 성적부터 모의고사·손풀이·주간 학습마다 자동으로 찍힌 변화예요. 점을 누르면 상세 기록이 나와요.</p></div>
+      <div><h2>성장 타임라인</h2><p class="sm mu">처음 성적에서 시작해서, 모의고사와 손풀이, 기출 점수가 하나씩 찍혀요. 점을 누르면 자세한 기록이 나와요.</p></div>
       ${repSvg(pts, r.s, r.tar)}
     </div>
     ${repAnalysis(r.s, r)}
@@ -5961,19 +5946,21 @@ const V = {
       // IEN_SAFE37_V1: 9+2칸처럼 먼저 하는 공부의 칸 수를 앞에 쓴다. 한쪽이 없으면 숫자 하나만 쓴다
       const cn = (ify, eng) => (engFirst() ? [eng, ify] : [ify, eng]).filter(Boolean).join('+') + '칸';
       const subLine = totLeft
-        ? (engNext
+        ? (!ordOf() && ek.left > 0 && left.length
+          ? `약 ${totMin}분. 어느 쪽부터 해도 돼요. (영어 ${ek.left}칸 + IFY ${left.length}칸)`
+          : engNext
           ? `약 ${totMin}분. 먼저 <b>영어 (${window.ENG_MOD?.engLbl?.() || 'EAP'})</b>부터 해요.${left.length ? ` (영어 ${ek.left}칸 + IFY ${left.length}칸)` : ''}`
           : `약 ${totMin}분. ${nu ? `먼저 <span class="nm ${nu.s}">${nmW(nu.s)}</span>, ${nu.t}부터 해요.` : (left.length && it[nx]?.k === 'work' ? `먼저 <span class="nm ${it[nx].s}">${esc(wW(it[nx].w).t)}</span>부터 해요.` : left.length && it[nx]?.k === 'test' ? '먼저 이번 주 모의시험부터 봐요.' : ek.left > 0 ? `먼저 <b>영어 (${window.ENG_MOD?.engLbl?.() || 'EAP'})</b>부터 해요.` : devOn ? 'DEV 모드에서는 복습 없이도 모든 단원을 바로 볼 수 있어요.' : '오늘 복습을 끝내면 새 단원이 열려요.')}${left.length && ek.left ? ` (IFY ${left.length}칸 + 영어 ${ek.left}칸)` : ''}`)
         : '계획한 만큼 다 했어요. 쉬어도 되고, 힘이 남으면 한 칸 더 해도 돼요.';
       return `<h1>${totLeft ? (totLeft === totAll ? '오늘은 ' + cn(it.length, ek.goal) : cn(left.length, ek.left) + ' 남았어요') : '오늘 공부 끝!'}</h1>${studyOrderBar()}<p>${subLine}</p>`;
     })()}${(F => F.length ? `<p>오늘은 ${F.map(s => `<b class="${s}"><span class="nm">${nmW(s)}</span></b>`).join(', ')}에 집중하는 날이에요.</p>` : '')(foc())}${dd}${reviewBanner}<div class="hgo">${reviewFirstToday ? '' : ordLock('ify') ? '<button class="b p" data-a="go" data-v="eng">영어 공부 시작하기</button>' : left.length ? `<button class="b p" data-a="start" data-v="${nx}">시작하기</button>` : '<button class="b p" data-a="more">한 칸 더 하기</button>'}<button class="b" data-a="prep">예습</button><button class="b" data-a="go" data-v="how">공부법</button><button class="b" data-a="mock">${S.mx ? '모의고사 이어서' : '모의고사'}</button><button class="b" data-a="go" data-v="paper">기출${ppRedo().length ? ' ' + ppRedo().length : ''}</button></div><div class="ntb"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3.5H6.5A1.5 1.5 0 0 0 5 5v14a1.5 1.5 0 0 0 1.5 1.5h10A1.5 1.5 0 0 0 18 19v-6.5M3 8h3.5M3 12h3.5M3 16h3.5"/><path d="m11 13.5.6-2.8 7-7a1.55 1.55 0 0 1 2.2 2.2l-7 7z"/></svg><p><b>가능하면 노트를 옆에 펴 두고 공부하세요.</b><br>눈으로만 본 내용은 금방 사라져요. 손으로 쓴 것이 오래 남아요.</p></div></div>${track()}</div></div>
-    <section class="w gap" style="gap:36px">${fmBar()}${fv.tip ? `<p class="start" role="status">${fv.tip}</p>` : ''}${(x => x && `<div class="nt2">${x}</div>`)(advNote() + devLeakNote() + fbNote() + rdNote())}${remBox()}${vrNote()}${S.hv && S.hv.st !== 'end' ? handBox() : ''}${lpR() ? finBox() : ''}<div class="home day"><div class="tdl"><div class="hd2" id="knt"><h2>오늘 순서</h2>${UNITS.some(u => knOk(u.id)) ? `<button class="b s kn" data-a="${knQ().length ? 'knnx' : 'knsel'}">${KNI}${knQ().length ? `아는 단원 이어서 확인 ${knQ().length}` : '아는 단원 고르기'}</button>` : ''}</div>${foBox()}<ol class="plan">${(() => {
+    <section class="w gap" style="gap:36px">${fmBar()}${fv.tip ? `<p class="start" role="status">${fv.tip}</p>` : ''}${(x => x && `<div class="nt2">${x}</div>`)(advNote() + devLeakNote() + fbNote() + rdNote())}${remBox()}${vrNote()}${S.hv && S.hv.st !== 'end' ? handBox() : ''}${lpR() ? finBox() : ''}<div class="home day"><div class="tdl"><div class="hd2" id="knt"><h2>오늘 순서</h2>${UNITS.some(u => knOk(u.id)) ? `<button class="b s kn" data-a="${knQ().length ? 'knnx' : 'knsel'}">${KNI}${knQ().length ? `아는 단원 이어서 확인 ${knQ().length}` : '아는 단원 고르기'}</button>` : ''}</div><details class="more" id="fod"${fodO || S.cfg.solo || S.fo ? ' open' : ''}><summary>오늘 집중할 과목 고르기</summary>${foBox()}</details><ol class="plan">${(() => {
       const ek = window.ENG_MOD?.kanSummary ? window.ENG_MOD.kanSummary() : null;
       const engLi = ek ? `<li class="eng ${ek.left === 0 ? 'ok' : engFirst() ? 'now' : ''}" data-a="go" data-v="eng" style="cursor:pointer"><span class="n">${ek.left === 0 ? '✓' : 'E'}</span><div><h3>영어 집중 공부 (${window.ENG_MOD?.engLbl?.() || 'EAP'})</h3><p class="sm mu">오늘 ${ek.done}/${ek.goal}칸 (${ek.left > 0 ? ek.left + '칸 남음 · 25분 자동 타이머' : '목표 완료'}) · CEFR ${esc(ek.cefr)}</p></div></li>` : '';
       return engFirst() ? engLi : '';
     })()}${it.map((i, n) => { const u = BY[i.u]; return `<li class="${i.s || ''} ${i.done ? 'ok' : n === nx ? 'now' : ''}"><span class="n">${i.done ? '✓' : n + 1}</span><div><h3>${itemT(i)}</h3><p class="sm mu">${u ? `<span class="nm">${nmW(u.s)}</span> · ${semN(u.s, u.sem)}${u.paper ? ' Paper ' + u.paper : u.wk ? ' ' + u.wk : ''} · <span lang="en">${u.en}</span> · 25분` : i.k === 'work' ? `<span class="nm">${nmW(i.s)}</span> · ${S.wk[i.w] && esc(wkLine(i.w)) || '내기'} · 마감 ${isD(S.wk[i.w]?.due) ? wdd(S.wk[i.w].due) : ''} · 25분` : i.k === 'test' ? '배운 단원을 섞어서 10문제 · 15분' : i.done ? '오늘 몫 완료' : (t => `단원 ${t.unit}개, 카드 ${t.card}장, 틀린 문제 ${t.wrong}개${t.core ? `, 핵심 질문 ${t.core}개` : ''} · 약 ${mint(t)}분`)(todo())}</p></div>${i.done ? '<span class="sm mu">완료</span>' : `<div class="row">${u ? `<button class="b s q" data-a="swap" data-v="${n}">다른 단원</button>${i.o ? `<button class="b s" data-a="unswap" data-v="${n}">원래대로</button>` : ''}` : ''}<button class="b ${n === nx ? 'p' : 's'}" data-a="start" data-v="${n}">시작</button></div>`}</li>`; }).join('')}${(() => { const ek = window.ENG_MOD?.kanSummary ? window.ENG_MOD.kanSummary() : null; return ek && !engFirst() ? `<li class="eng ${ek.left === 0 ? 'ok' : ''}" data-a="go" data-v="eng" style="cursor:pointer"><span class="n">${ek.left === 0 ? '✓' : 'E'}</span><div><h3>영어 집중 공부 (${window.ENG_MOD?.engLbl?.() || 'EAP'})</h3><p class="sm mu">오늘 ${ek.done}/${ek.goal}칸 (${ek.left > 0 ? ek.left + '칸 남음 · 25분 자동 타이머' : '목표 완료'}) · CEFR ${esc(ek.cefr)}</p></div></li>` : ''; })()}</ol>${left.some(i => i.u) ? `<div class="row"><button class="b s q" data-a="unswap">오늘 순서 초기화</button><span class="sm mu" role="status">${said || '바꾼 단원을 처음 추천한 순서로 되돌려요. 공부 기록은 지워지지 않아요.'}</span></div>` : ''}${S.plan.less ? '<p class="sm mu">오늘은 복습이 많아서 새 공부를 ' + +S.plan.less + '칸 줄였어요.</p>' : ''}<p class="sm mu">수업에서 배운 단원을 먼저 하고 싶으면 ‘단원’에서 골라 바로 시작해도 돼요.</p>${prepBox()}</div>
-    <div class="side"><div class="gap" style="gap:16px">${window.ENG_MOD?.todayCard ? window.ENG_MOD.todayCard() : ''}<div class="mock gap" id="clb">${cellBox()}</div></div>${hwMini()}${doneBox()}<p class="sm mu">단원 순서, 강제 모드, 공부 알림은 설정 탭에 있어요. <button class="b s q mr" data-a="setgo">설정 열기</button></p></div></div>
-    ${msNote()}${repCard()}${exCard()}${lapCard()}${aimCard()}${howBox()}${ckNow()}${wrWeek()}${ppNote(1)}</section>`;
+    <div class="side"><div class="mock gap" id="clb">${cellBox()}</div>${hwMini()}${doneBox()}<p class="sm mu">단원 순서, 강제 모드, 공부 알림은 설정 탭에 있어요. <button class="b s q mr" data-a="setgo">설정 열기</button></p></div></div>
+    ${msNote()}${ckNow()}${howBox()}<details class="more" id="tdm"${tdmO ? ' open' : ''}><summary>더 보기 <span class="sm mu">회독, 영어, 성장 리포트, 시험 날짜, 하루 공부량</span></summary><div class="gap" style="gap:36px;padding-top:18px"><div class="trm">${track()}</div>${window.ENG_MOD?.todayCard ? window.ENG_MOD.todayCard() : ''}${repCard()}${exCard()}${lapCard()}${aimCard()}${wrWeek()}</div></details>${ppNote(1)}</section>`;
   },
   units() {
     return `<section class="w gap" style="gap:34px"><div class="gap" style="gap:6px"><div class="hd2"><h1>단원</h1>${knS || !UNITS.some(u => knOk(u.id)) ? '' : `<button class="b kn" data-a="${knQ().length ? 'knnx' : 'knsel'}">${KNI}${knQ().length ? `이어서 확인 ${knQ().length}` : '아는 단원 고르기'}</button>`}</div><p class="mu">단원마다 <b>예습 → 개념 → 문제 → 복습</b>을 앱에서 하고, 마지막 <b>기출 점검</b>은 Past Papers로 해요. 센터 진도에 맞춰 아무 단원이나 먼저 해도 돼요.</p></div>${flowBox18()}<div class="row">${SK.map(s => { const a = UNITS.filter(u => u.s === s && u.sem && inR(u)); return `<button class="b s ${s}" data-a="ujump" data-v="${s}"><span class="nm">${nmW(s)}</span> ${a.filter(ld).length}/${a.length}</button>`; }).join('')}${SK.includes('chem') ? '<button class="b s" data-a="ptab">주기율표</button>' : ''}<button class="b s" data-a="subgo">과목 바꾸기</button></div>${knBox()}${knS ? '' : lapBox()}${SK.map(s => { const us = UNITS.filter(u => u.s === s && inR(u)); return `<div class="${s}" id="u-${s}"><h2 class="nm" style="font-size:28px">${/^(math|tech|fm)$/.test(s) ? SUBJECTS[s].ko : `${SUBJECTS[s].ko} <span class="sm" style="font-weight:500" lang="en">${SUBJECTS[s].en}</span>`}</h2>${[0, 1, 2].filter(k => us.some(u => u.sem === k)).map(k => `${k || knS ? '' : s === 'econ' ? startE() : s === MS ? start() : startB(s)}<h3 class="semh">${semN(s, k, 1)}</h3>${knS && us.some(u => u.sem === k && knOk(u.id) && knT(u.id) < KNT) ? `<div style="margin:0 0 6px"><button class="b s" data-a="knall" data-v="${s}|${k}">${us.filter(u => u.sem === k && knOk(u.id) && knT(u.id) < KNT).every(u => knS.has(u.id)) ? '모두 빼기' : '모두 고르기'}</button></div>` : ''}<div class="units">${us.filter(u => u.sem === k).map(u => { const o = S.units[u.id]; return `<div class="un tap"><span class="dot ${o ? (ld(u) ? 'full' : 'half') : ''}" role="img" aria-label="${o ? (ld(u) ? '통과' : o.ok ? '이번 회독에는 아직' : '공부 중') : '아직 안 함'}"></span><div><h3>${u.t}${deg().u[u.id] ? ' <span class="tag">전공</span>' : ''}</h3><p class="sm mu">${u.paper ? `Paper ${u.paper} · ` : u.wk ? u.wk + ' · ' : ''}<span lang="en">${u.en}</span>${o ? (o.skip ? ' · 이미 아는 내용' : o.ok || o.n ? ` · 최고 ${Math.round(o.best * 100)}%` : o.ez ? ' · 쉬운 단계 통과' : ' · 쉬운 단계 공부 중') : ''}</p><p style="margin-top:4px">${strip(u)}</p></div>${knS ? (!knOk(u.id) ? '<span class="sm mu">통과</span>' : knT(u.id) >= KNT ? '<span class="sm mu">내일 또</span>' : `<label class="knl"><input type="checkbox" data-kn="${u.id}"${knS.has(u.id) ? ' checked' : ''}> 알아요</label>`) : `<button class="b s q nx" data-a="hub" data-v="${u.id}" aria-label="${u.t} 열기"></button>`}</div>`; }).join('')}</div>`).join('')}</div>`; }).join('')}${knS ? `<div class="knq" id="knq" role="status">${knBar()}</div>` : ''}</section>`;
@@ -6191,7 +6178,7 @@ const ACT = {
   ptab() { ptOpen(); }, refr() { refr(); },
   rep_sub(v) { repSub = v; repPt = -1; render(); scrollTo(0, 0); },
   rep_pt(v) { repPt = +v; render(); },
-  rep_mock(v) { if (SK.includes(v)) mxo = { s: v, r: mxR(v).some(x => x[0] === mxo.r) ? mxo.r : '1', h: mxo.h, m: 'weak' }; go('mx'); },
+  rep_mock(v) { if (SK.includes(v)) mxo = { s: v, r: mxR(v).some(x => x[0] === mxo.r) ? mxo.r : '1', h: mxo.h, m: repCalc(v).ge.known ? 'weak' : 'std' }; go('mx'); },
   rep_hand(v) { if (SK.includes(v)) hs = v; go('hand'); },
   rep_vocab(v) { wd.s = SK.includes(v) ? v : 'all'; wd.u = ''; go('words'); },
   rep_graph(v) { if (GRAPHS[v]) gsel = v; refT = 'g'; go('graphs'); },
@@ -6385,7 +6372,9 @@ function lvAsk(yes, no, act) { // 물어볼 것이 없으면 바로 나간다
 const wdraw = (a, v) => { render(); app.querySelector(`[data-a=${a}][data-v="${v}"]`)?.focus({ preventScroll: true }); };
 let mxI = 0;
 app.addEventListener('focusout', e => { if (e.target.id === 'fcq') e.target.value = document.getElementById('fcm').textContent; });
-app.addEventListener('input', e => { if (/^eng-(ta$|smemo$|pta$|c-|ol-|dict-|fm-|pres-)/.test(e.target.id) && window.ENG_MOD) { window.ENG_MOD.onInput(e.target); return; } if (e.target.id === 'fcq') { const n = Math.min(Math.floor(+e.target.value), +e.target.max); if (n >= 1) { fp().n = n; document.getElementById('fcm').textContent = n; fcSet(); clearTimeout(mxI); mxI = setTimeout(save, 500); } return; } if (e.target.hasAttribute('data-hmemo') && S.hv) { S.hv.memo = e.target.value.slice(0, 1500); clearTimeout(mxI); mxI = setTimeout(save, 600); return; } if (e.target.dataset.ms && S.mx) { (S.mx.sa = S.mx.sa || {})[e.target.dataset.ms] = e.target.value.slice(0, 40); clearTimeout(mxI); mxI = setTimeout(save, 700); return; } if (e.target.dataset.w) return wrType(e.target); if (e.target.id === 'rq') { refQ = e.target.value; document.getElementById('rfl').innerHTML = refFl(); return; } if (e.target.id === 'wq') { wd.q = e.target.value; document.getElementById('wl').innerHTML = wordsHtml(); } });
+// 기출 점수는 치는 즉시 넣는다. 칸의 값은 다시 쓰지 않고, 범위 맞추기는 칸을 벗어날 때 ppInput이 한다
+const ppLive = e => { const p = ppOf(); if (!p) return false; if (e.id === 'pn') { p.n = e.value.trim() || p.n; save(); return true; } if (!e.dataset.p) return false; const [i, f] = e.dataset.p.split('|'), q = p.qs[+i], v = e.value; if (!q) return false; if (f === 'm') q.m = v === '' ? 0 : Math.max(0, Math.min(200, +v || 0)); else if (f === 'g') q.g = v === '' ? '' : Math.max(0, Math.min(q.m || 200, +v || 0)); else if (f === 'n') q.n = v.trim().slice(0, 8); else return false; save(); return true; };
+app.addEventListener('input', e => { if (ppLive(e.target)) return; if (/^eng-(ta$|smemo$|pta$|c-|ol-|dict-|fm-|pres-)/.test(e.target.id) && window.ENG_MOD) { window.ENG_MOD.onInput(e.target); return; } if (e.target.id === 'fcq') { const n = Math.min(Math.floor(+e.target.value), +e.target.max); if (n >= 1) { fp().n = n; document.getElementById('fcm').textContent = n; fcSet(); clearTimeout(mxI); mxI = setTimeout(save, 500); } return; } if (e.target.hasAttribute('data-hmemo') && S.hv) { S.hv.memo = e.target.value.slice(0, 1500); clearTimeout(mxI); mxI = setTimeout(save, 600); return; } if (e.target.dataset.ms && S.mx) { (S.mx.sa = S.mx.sa || {})[e.target.dataset.ms] = e.target.value.slice(0, 40); clearTimeout(mxI); mxI = setTimeout(save, 700); return; } if (e.target.dataset.w) return wrType(e.target); if (e.target.id === 'rq') { refQ = e.target.value; document.getElementById('rfl').innerHTML = refFl(); return; } if (e.target.id === 'wq') { wd.q = e.target.value; document.getElementById('wl').innerHTML = wordsHtml(); } });
 app.addEventListener('click', e => {
   if((ses||S.lk||buOf())&&pmA?.state!=='running')prepareRestSound();
   const lb = e.target.closest('label.f'); if (lb && !e.target.closest('input,select,textarea,button')) { e.preventDefault(); return; } // 이름이나 옆의 빈 곳을 누르면 칸이 열리지 않게
@@ -6425,7 +6414,7 @@ app.addEventListener('change', e => {
   const xg = /^gex-(\w+)$/.exec(e.target.id); if (xg) { (S.cfg.ex = S.cfg.ex || {})[xg[1]] = e.target.value; replan(); save(); document.getElementById('exr').innerHTML = exRows(); document.getElementById('rtb').innerHTML = rtBar(); return; } // 날짜를 치는 도중에 칸이 다시 그려지지 않게 결과만 고친다
   const gr = /^g(cur|tar)-(\w+)$/.exec(e.target.id); if (gr) { const id = e.target.id, y = scrollY; e.target.blur?.(); S.cfg[gr[1]][gr[2]] = e.target.value; S.cfg.tar[gr[2]] = tarOf(S.cfg.cur[gr[2]], S.cfg.tar[gr[2]]); replan(); save(); render(); scrollTo(0, y); if (!matchMedia?.('(pointer:coarse)').matches) document.getElementById(id)?.focus({ preventScroll: true }); return; }
   if (e.target.id === 'fn') return tpDraw();
-  if (e.target.dataset.p) return ppInput(e.target); if (e.target.dataset.wk) return wkInput(e.target); if (e.target.dataset.ck) return ckInput(e.target); if (e.target.id === 'pn') { const p = ppOf(); p.n = e.target.value.trim() || p.n; e.target.value = p.n; save(); return; } if (e.target.id === 'deg') { document.getElementById('degn').innerHTML = degNote(DEG[e.target.value]); return; } if (e.target.id === 'dg') return ACT.deg(e.target.value); if (e.target.id === 'gs') { e.target.blur?.(); gsel = e.target.value; render(); if (!matchMedia?.('(pointer:coarse)').matches) document.getElementById('gs')?.focus({ preventScroll: true }); return; } const m = /^adj-(\w+)$/.exec(e.target.id); if (m) { S.cfg.adj[m[1]] = +e.target.value; replan(); save(); const y = scrollY; render(); scrollTo(0, y); if (!matchMedia?.('(pointer:coarse)').matches) document.getElementById(e.target.id)?.focus({ preventScroll: true }); } });
+  if (e.target.dataset.p) return ppInput(e.target); if (e.target.dataset.wk) return wkInput(e.target); if (e.target.dataset.ck) return ckInput(e.target); if (e.target.id === 'pn') { const p = ppOf(); if (!p) return; p.n = e.target.value.trim() || p.n; e.target.value = p.n; save(); return; } if (e.target.id === 'deg') { document.getElementById('degn').innerHTML = degNote(DEG[e.target.value]); return; } if (e.target.id === 'dg') return ACT.deg(e.target.value); if (e.target.id === 'gs') { e.target.blur?.(); gsel = e.target.value; render(); if (!matchMedia?.('(pointer:coarse)').matches) document.getElementById('gs')?.focus({ preventScroll: true }); return; } const m = /^adj-(\w+)$/.exec(e.target.id); if (m) { S.cfg.adj[m[1]] = +e.target.value; replan(); save(); const y = scrollY; render(); scrollTo(0, y); if (!matchMedia?.('(pointer:coarse)').matches) document.getElementById(e.target.id)?.focus({ preventScroll: true }); } });
 // 설정 화면의 값을 읽어 저장한다. 처음이 아니면 고를 때마다 바로 저장한다
 function setCfg() {
     const g = id => { const e = document.getElementById(id); return e ? e.value : null; }, o = S.cfg || {};
