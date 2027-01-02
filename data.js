@@ -28629,7 +28629,7 @@ window.HAND61 = () => {
         kanGoal: Math.max(1, Math.min(16, +o.kanGoal || 2)),
         kanToday: o.kanToday && o.kanToday.d === td ? o.kanToday : { d: td, n: 0 },
         kanSec: Number.isFinite(+o.kanSec) && +o.kanSec > 0 && +o.kanSec <= 1500 ? Math.round(+o.kanSec) : 1500,
-        kanPhase: o.kanPhase === 'rest' ? 'rest' : 'study',
+        kanPhase: o.kanPhase === 'rest' ? 'rest' : 'study', kanAt: +o.kanAt > 0 ? +o.kanAt : +o.syncAt || 0,
         kanSprint5: o.kanSprint5 === true && o.kanPhase !== 'rest' && +o.kanSec > 0 && +o.kanSec <= 300,
         kanStreak: o.kanStreak && typeof o.kanStreak === 'object' ? { days: Math.max(0, +o.kanStreak.days || 0), lastDay: String(o.kanStreak.lastDay || ''), ...(o.kanStreak.off ? { off: 1 } : {}), ...(+o.kanStreak.t > 0 ? { t: +o.kanStreak.t } : {}) } : { days: 0, lastDay: '' },
         mockAdapt: o.mockAdapt !== false,
@@ -29089,9 +29089,9 @@ window.HAND61 = () => {
     stopListeningPlayback(); stopSttClean(false); stopRecClean(false);
   });
   window.addEventListener?.('pageshow', e => {
-    if (!e.persisted) return;
+    if (!e.persisted) return; const nw = freshKan();
     const b = document.querySelector('ien-focus [data-v="kantoggle"]'); // the focus clock was paused on leaving
-    if (b && !kanTmr.running && !b.disabled) { b.textContent = '계속하기'; window.toast?.('영어 집중 시간은 ' + fmtT(kanTmr.leftSec) + '에서 멈춰 뒀어요. 공부를 이어서 하면 다시 가요.'); }
+    if (b && !kanTmr.running && !b.disabled) { b.textContent = '계속하기'; if (!nw) window.toast?.('영어 집중 시간은 ' + fmtT(kanTmr.leftSec) + '에서 멈춰 뒀어요. 공부를 이어서 하면 다시 가요.'); }
   });
   document.addEventListener('visibilitychange',catchUpExams);
   window.addEventListener?.('pageshow',catchUpExams);
@@ -30344,7 +30344,15 @@ Old office computers are cleaned, repaired and given to schools.|the largest sch
 
 
   /* ---------- 3F. ENGLISH 25-MIN = 1 KAN + 5-MIN MICRO SPRINT + STREAK + 10S GRACE (ENG_FINAL_V8) ---------- */
-  var kanTmr = { phase: ST.kanPhase || 'study', leftSec: ST.kanSec || 1500, running: false, userPaused: false, tid: null, tickN: 0, sprint5: !!ST.kanSprint5, hiddenAt: null, awayTimer: null, returnedMsg: '' };
+  var kanTmr = { phase: ST.kanPhase || 'study', leftSec: ST.kanSec || 1500, running: false, userPaused: false, tid: null, tickN: 0, sprint5: !!ST.kanSprint5, hiddenAt: null, awayTimer: null, returnedMsg: '', used: ST.kanAt || 0 };
+  /* IEN_SAFE64_V1: a block left unfinished does not carry over to the next day. used is when the clock last moved (saved as ST.kanAt).
+     Studying past midnight is not cut: it starts again only when the clock has stood still for an hour and the date has changed. */
+  function freshKan() {
+    if (!kanTmr || kanTmr.phase === 'study' && kanTmr.leftSec === 1500 && !kanTmr.sprint5) return false;
+    const u = kanTmr.used || 0; if (Date.now() - u < 36e5 || new Date(u).toDateString() === new Date().toDateString()) return false;
+    kanTmr.phase = 'study'; kanTmr.leftSec = 1500; kanTmr.sprint5 = false; kanTmr.acc = 0; kanTmr.userPaused = false; kanTmr.returnedMsg = ''; kanTmr.used = Date.now(); syncKanPersist();
+    const t = document.querySelector('ien-focus .eng-tag'); if (t) { t.textContent = '집중'; t.className = 'eng-tag ielts'; } showKan46(); return true;
+  }
   function yestStr() { const d = new Date(); d.setDate(d.getDate() - 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   /* IEN_SAFE47_V1: kanStreak.off marks a day whose blocks were all taken back, so that day does not count. t is when it was last changed; the later change wins between devices. */
   function getStreak() {
@@ -30416,7 +30424,7 @@ Old office computers are cleaned, repaired and given to schools.|the largest sch
   function syncKanPersist() {
     ST.kanSec = Math.max(1, Math.min(1500, kanTmr.leftSec || 1500));
     ST.kanPhase = kanTmr.phase === 'rest' ? 'rest' : 'study';
-    ST.kanSprint5 = !!kanTmr.sprint5;
+    ST.kanSprint5 = !!kanTmr.sprint5; ST.kanAt = kanTmr.used || 0;
     saveSt();
   }
   function clearKanAway() {
@@ -30452,7 +30460,7 @@ Old office computers are cleaned, repaired and given to schools.|the largest sch
     if (examHold()) return false;
     if (!kanTmr.running || kanTmr.phase === 'rest' || kanTmr.hiddenAt == null || Date.now() - kanTmr.hiddenAt < 10000) return false; // a break goes on while the student is away
     stopKanTimer(false);
-    kanTmr.returnedMsg = '돌아왔어요! ' + fmtT(kanTmr.leftSec) + ' 남았어요. 이어서 할까요?';
+    if (!freshKan()) kanTmr.returnedMsg = '돌아왔어요! ' + fmtT(kanTmr.leftSec) + ' 남았어요. 이어서 할까요?';
     const btn = document.querySelector('ien-focus [data-v="kantoggle"]');
     if (btn) btn.textContent = '계속하기';
     return true;
@@ -30466,14 +30474,15 @@ Old office computers are cleaned, repaired and given to schools.|the largest sch
   }
   function startKanTimer(renderFn) {
     if (kanTmr.running) return;
+    freshKan(); kanTmr.used = Date.now();
     kanTmr.running = true;
     kanTmr.userPaused = false;
     kanTmr.at = lastAct46 = Date.now(); kanTmr.acc = 0;
     kanTmr.tid = setInterval(() => {
       const now = Date.now(), dt = Math.max(0,now-(kanTmr.at || now)); kanTmr.at = now;
-      if (!kanTmr.running || pauseIfAway()) return;
+      if (!kanTmr.running || pauseIfAway()) return; freshKan();
       if (kanTmr.phase === 'study' && (document.hidden || examHold() || kanWait())) { showKan46(); return; }
-      kanTmr.acc += kanTmr.phase === 'study' ? Math.min(dt,2000) : dt; const n = Math.floor(kanTmr.acc/1000); kanTmr.acc -= n*1000; if (!n) return;
+      kanTmr.acc += kanTmr.phase === 'study' ? Math.min(dt,2000) : dt; const n = Math.floor(kanTmr.acc/1000); kanTmr.acc -= n*1000; if (!n) return; kanTmr.used = now;
       kanTmr.leftSec = Math.max(0, kanTmr.leftSec - n);
       kanTmr.tickN = (kanTmr.tickN + n) % 10;
       if (kanTmr.tickN < n) syncKanPersist();
@@ -30561,6 +30570,7 @@ Old office computers are cleaned, repaired and given to schools.|the largest sch
     });
   }
   function kanMiniBar() {
+    freshKan();
     const rest = kanTmr.phase === 'rest';
     const hold = !rest && kanTmr.running ? examHold() : '';
     const label = hold ? (hold === 'prep' ? '시험 준비 중' : '쉬는 시간') : rest ? '휴식' : kanTmr.sprint5 ? '워밍업' : '집중';
@@ -30582,7 +30592,7 @@ Old office computers are cleaned, repaired and given to schools.|the largest sch
         syncKanPersist();
       } else {
         pauseIfAway();
-        clearKanAway();
+        clearKanAway(); freshKan();
         lastAct46 = Date.now(); if (kanTmr.phase === 'study') kanTmr.at = Date.now();
       }
     });
