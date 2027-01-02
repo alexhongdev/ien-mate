@@ -128,8 +128,8 @@ const own = (o, id = DV()) => { if (!isO(o.dl)) { o.dl = {}; if (id !== 'old' &&
 const unDl = o => { const T = sumDl(o.dl); o.log = {}; o.cd = {}; for (const q in T) { const [d, k] = q.split('|'), x = T[q]; if (!x) continue; if (k === '#') o.cd[d] = x; else { const L = o.log[d] = o.log[d] || {}, [a, b] = k.split('.'); if (b) (L[a] = L[a] || {})[b] = x; else L[a] = x; } } return o; };
 /* 무엇을 언제 바꿨는지 적는다. S.mt {항목: 바꾼 때}, S.tb {항목: 지운 때}. 저장할 때마다 지난번(SEEN)과 견주어 저절로 적으므로 고치는 쪽 코드는 신경 쓰지 않아도 된다.
    항목 이름: 설정은 'cfg.ex', 맨 위 값은 'rd', 묶음 안의 것은 'wk|id', 목록은 'cl|id'. 합칠 때 나중에 바꾼 쪽을 쓰고, 지운 뒤에 다시 고치지 않은 것은 되살리지 않는다 */
-const MK = ['wk', 'hq', 'hl', 'wr', 'rvd', 'cards', 'wrong', 'cq'], MA = ['cl', 'pp', 'tests', 'why'], MX = new Set(['v', 'rev', 'rz', 'cfg', 'units', 'stat', 'seen', 'log', 'cd', 'dl', 'vv', 'mt', 'tb', 'lp', 'off', 'tqm', 'rp', 'lh', 'mxh', 'ms', 'how', 'rq', 'pv', 'pvl', 'mxu', 'sp', 'born', 'lk', 'st', 'unk', ...MK, ...MA]), aid = x => isO(x) && x.id ? x.id : hsh(JSON.stringify(x));
-const parts = o => { const r = {}, J = x => JSON.stringify(x) ?? ''; r.lk = o.lk ? J([o.lk.id, o.lk.bu, o.lk.al, o.lk.p]) : ''; r.st = o.st ? J([o.st.on, o.st.off, o.st.c, o.st.p]) : ''; for (const k in o) if (!MX.has(k)) r[k] = J(o[k]); for (const k in o.cfg || {}) if (k === 'cur' || k === 'tar' || k === 'ex' || k === 'adj') for (const s in o.cfg[k]) r[`cfg.${k}.${s}`] = J(o.cfg[k][s]); else r['cfg.' + k] = J(o.cfg[k]); for (const k of MK) for (const i in o[k] || {}) r[k + '|' + i] = J(o[k][i]); for (const k of MA) for (const x of o[k] || []) r[k + '|' + aid(x)] = J(x); return r; };
+const MK = ['wk', 'hq', 'hl', 'wr', 'rvd', 'cards', 'wrong', 'cq'], MA = ['cl', 'pp', 'tests', 'why'], MX = new Set(['v', 'rev', 'rz', 'cfg', 'units', 'stat', 'seen', 'log', 'cd', 'dl', 'vv', 'mt', 'tb', 'lp', 'off', 'tqm', 'rp', 'lh', 'mxh', 'ms', 'how', 'rq', 'pv', 'pvl', 'mxu', 'sp', 'born', 'lk', 'st', 'unk', 'got', ...MK, ...MA]), aid = x => isO(x) && x.id ? x.id : hsh(JSON.stringify(x));
+const parts = o => { const r = {}, J = x => JSON.stringify(x) ?? ''; r.lk = o.lk ? J([o.lk.id, o.lk.bu, o.lk.al, o.lk.p]) : ''; r.st = o.st ? J([o.st.on, o.st.off, o.st.c, o.st.p]) : ''; for (const k in o) if (!MX.has(k)) r[k] = J(o[k]); for (const k in o.cfg || {}) if (k === 'cur' || k === 'tar' || k === 'ex' || k === 'adj') for (const s in o.cfg[k]) r[`cfg.${k}.${s}`] = J(o.cfg[k][s]); else r['cfg.' + k] = J(o.cfg[k]); for (const k of MK) for (const i in o[k] || {}) r[k + '|' + i] = J(o[k][i]); for (const k of MA) for (const x of o[k] || []) r[k + '|' + aid(x)] = J(x); for (const s in isO(o.got) ? o.got : {}) for (const i in isO(o.got[s]) ? o.got[s] : {}) r[`got|${s}.${i}`] = J(o.got[s][i]); return r; };
 let SEEN = null; const seenNow = () => { SEEN = parts(S); };
 const stamp = () => { const N = parts(S), T = Math.max(Date.now(), (S.rev || 0) + 1), O = SEEN; SEEN = N; if (!O) return; S.mt = S.mt || {}; S.tb = S.tb || {}; for (const k in N) if (N[k] !== O[k]) { S.mt[k] = Math.max(T, (S.mt[k] || 0) + 1); delete S.tb[k]; } for (const k in O) if (!(k in N) && k.includes('|')) { S.tb[k] = Math.max(T, (S.tb[k] || 0) + 1); delete S.mt[k]; } const L = Object.keys(S.tb); if (L.length > 1500) for (const k of L.sort((x, y) => S.tb[x] - S.tb[y]).slice(0, L.length - 1200)) delete S.tb[k]; };
 const joinUp = (d, o) => sy() === null && !(d.vv || {})[DV()] ? mgFirst(o, d) : mg(o, d);
@@ -214,17 +214,19 @@ function mg(a, b, first) { // first: 처음 만난 두 기록. 방금 만든 기
     const L = [a.lk, b.lk].filter(x => obj(x) && !(x.id in m)).map(cp); o.lk = L.length < 2 ? L[0] || null : L[0].id !== L[1].id ? ((L[1].s || 0) > (L[0].s || 0) ? L[1] : L[0]) : newer('lk') ? lkMg(L[1], L[0]) : lkMg(L[0], L[1]); }
   if ((B.fd || '') > (o.fd || '')) o.fd = B.fd;
   { const U = {}; for (const x of [b.unk, a.unk]) if (obj(x)) for (const k in x) U[k] = { ...(U[k] || {}), ...x[k] }; o.unk = JSON.parse(JSON.stringify(U)); } // 맡겨 둔 것은 양쪽 다 남긴다
+  // 받은 점수는 시험마다 따로 합친다. 전에는 통째로 적었으므로(mt.got) 시험마다 적은 때가 없으면 그것을 쓴다 (IEN_SAFE65_V1)
+  if (obj(B.got)) { const t = (m, q) => m[q] || m.got || 0; o.got = obj(o.got) ? o.got : {}; for (const s in B.got) if (obj(B.got[s])) { o.got[s] = obj(o.got[s]) ? o.got[s] : {}; for (const i in B.got[s]) { const q = `got|${s}.${i}`; if (!(i in o.got[s]) || !first && t(mb, q) > t(ma, q)) o.got[s][i] = B.got[s][i]; } } }
   for (const k in B) if (o[k] === undefined || o[k] === null && !['mx', 'lk', 'hv', 'fc', 'tm', 'fo'].includes(k)) o[k] = B[k];
   o.mt = { ...ma }; for (const k in mb) if (mb[k] > (o.mt[k] || 0)) o.mt[k] = mb[k];
   o.tb = { ...(a.tb || {}) }; for (const k in b.tb || {}) if (b.tb[k] > (o.tb[k] || 0)) o.tb[k] = b.tb[k];
   for (const q in o.tb) { const i = q.indexOf('|'), k = q.slice(0, i), id = q.slice(i + 1); if ((o.mt[q] || 0) > o.tb[q]) { delete o.tb[q]; continue; } if (k === 'wrong') { const x = a.tb?.[q] ? b : a, y = x === a ? b : a; if ((x.seen?.[id] || 0) > (y.seen?.[id] || 0)) continue; } // 지운 뒤에 다른 기기에서 또 틀렸으면 남긴다
-    if (MA.includes(k)) { if (Array.isArray(o[k])) o[k] = o[k].filter(x => aid(x) !== id); } else if (o[k]) delete o[k][id]; }
+    if (k === 'got') { const [s, n] = id.split('.'); if (obj(o.got?.[s])) delete o.got[s][n]; } else if (MA.includes(k)) { if (Array.isArray(o[k])) o[k] = o[k].filter(x => aid(x) !== id); } else if (o[k]) delete o[k][id]; }
   return o;
 }
 // 밖에서 온 기록을 받는다. how: 'first' 처음 만남, 'join' 이 기기에만 있는 것과 합쳐서 다시 올린다, '' 그대로 받는다
 const svDraw = () => { if (ses || document.activeElement?.closest?.('form,#rpp') || document.querySelector('#lvp,#lkp,#ptp,#fop')) return; const y = scrollY; render(); scrollTo(0, y); };
 // 지운 표시(tb) 없이 빠진 기록은 지운 것이 아니라, 옛 버전이 몰라서 버린 것이다. 내 것을 남긴다
-const keepMine = d => { let n = 0; if ((d.rz || 0) !== (S.rz || 0)) return 0; for (const k of MK) for (const i in S[k] || {}) if (!(i in (d[k] || {})) && !(d.tb || {})[k + '|' + i] && !d.unk?.[k]?.[i] && (k !== 'wrong' || (d.seen?.[i] || 0) <= (S.seen[i] || 0))) { (d[k] = d[k] || {})[i] = S[k][i]; n++; } return n; };
+const keepMine = d => { let n = 0; if ((d.rz || 0) !== (S.rz || 0)) return 0; for (const k of MK) for (const i in S[k] || {}) if (!(i in (d[k] || {})) && !(d.tb || {})[k + '|' + i] && !d.unk?.[k]?.[i] && (k !== 'wrong' || (d.seen?.[i] || 0) <= (S.seen[i] || 0))) { (d[k] = d[k] || {})[i] = S[k][i]; n++; } for (const s in isO(S.got) ? S.got : {}) for (const i in isO(S.got[s]) ? S.got[s] : {}) if (!(i in (d.got?.[s] || {})) && !(d.tb || {})[`got|${s}.${i}`]) { d.got = isO(d.got) ? d.got : {}; (d.got[s] = d.got[s] || {})[i] = S.got[s][i]; n++; } return n; };
 function svTake(d, how) {
   if (devOn) return;
   own(S); const no = !S.cfg;
@@ -4577,7 +4579,7 @@ const GACT = {
     fbSay('기록을 올리는 중이에요.'); clearTimeout(pushT); if (S.rev > (sy() || 0)) await push(); for (let i = 0; i < 50 && S.rev > (sy() || 0); i++) await new Promise(f => setTimeout(f, 200));
     if (S.rev > (sy() || 0) || Object.values(wrBusy).some(Boolean)) return fbSay('아직 온라인에 못 올린 기록이 있어요. 인터넷에 연결된 다음 다시 눌러 주세요.');
     try { await (await fbLoad()).out(); } catch (e) { return fbSay('로그아웃하지 못했어요. 다시 눌러 주세요.'); }
-    /* IEN_SAFE9_V1 */ gone = 1; for (const k of ['oreumak', 'oreumak-wr', 'oreumak-sy', 'oreumak-in', 'oreumak-ob', 'oreumak-dv', 'oreumak-nx', 'oreumak-eng', ...['', '-wr', '-sy', '-pl', '-left'].map(x => 'oreumak' + x + '-adv'), 'ienpo-adv', 'ienlock-adv']) try { localStorage.removeItem(k); } catch (e) {} if (ntOn()) await ntStop().catch(() => {}); BAK = []; for (const k of ['S', 'txt', 'prev', 'bak']) { await idb('readwrite', o => o.delete(k)); if (LS('oreumak-in') === null && window.IEN_ADV) await idb('readwrite', o => o.delete(k), 'oreumak-adv'); } location.hash = ''; location.reload();
+    /* IEN_SAFE9_V1 */ gone = 1; window.ENG_MOD?.resetActive?.(); /* 보던 영어 시험을 닫아야 새로고침할 때 다시 저장되지 않는다 */ for (const k of ['oreumak', 'oreumak-wr', 'oreumak-sy', 'oreumak-in', 'oreumak-ob', 'oreumak-dv', 'oreumak-nx', 'oreumak-eng', 'oreumak-eng-mock', ...['', '-wr', '-sy', '-pl', '-left'].map(x => 'oreumak' + x + '-adv'), 'ienpo-adv', 'ienlock-adv']) try { localStorage.removeItem(k); } catch (e) {} if (ntOn()) await ntStop().catch(() => {}); BAK = []; for (const k of ['S', 'txt', 'prev', 'bak']) { await idb('readwrite', o => o.delete(k)); if (LS('oreumak-in') === null && window.IEN_ADV) await idb('readwrite', o => o.delete(k), 'oreumak-adv'); } location.hash = ''; location.reload();
   },
   async gwipe() {
     if (ADV) return;
@@ -5226,7 +5228,7 @@ const devBar = () => !devOn ? '' : `<div id="devbar" style="background:#1d2b4f;c
 const DEVACT = {
   advon(v, b) { if (!advHas()) return; if (b) b.disabled = true; advMove(1); }, advoff(v, b) { if (!ADV) return; if (b) b.disabled = true; advMove(0); },
   devtog() { devOpen = devOpen ? 0 : 1; render(); },
-  devoff() { window.ENG_MOD?.pauseKan?.(); for (const k of ['oreumak-dev-on', 'oreumak-dev', 'oreumak-wr-dev', 'ienpo-dev', 'ienlock-dev', 'oreumak-pl-dev', 'oreumak-eng-dev']) try { localStorage.removeItem(k); } catch (e) {} try { sessionStorage.removeItem('oreumak-dev-on'); sessionStorage.removeItem('oreumak-re'); sessionStorage.setItem('oreumak-top', '1'); history.scrollRestoration = 'manual'; history.replaceState(null, '', location.pathname + location.search + '#today'); } catch (e) {} document.body.classList.remove('rdy'); scrollTo(0, 0); location.reload(); },
+  devoff() { window.ENG_MOD?.pauseKan?.(); for (const k of ['oreumak-dev-on', 'oreumak-dev', 'oreumak-wr-dev', 'ienpo-dev', 'ienlock-dev', 'oreumak-pl-dev', 'oreumak-eng-dev', 'oreumak-eng-dev-mock']) try { localStorage.removeItem(k); } catch (e) {} try { sessionStorage.removeItem('oreumak-dev-on'); sessionStorage.removeItem('oreumak-re'); sessionStorage.setItem('oreumak-top', '1'); history.scrollRestoration = 'manual'; history.replaceState(null, '', location.pathname + location.search + '#today'); } catch (e) {} document.body.classList.remove('rdy'); scrollTo(0, 0); location.reload(); },
   devsub(v) { const a = v.split(','); if (!subsOk(a)) return; if (!S.cfg) S.cfg = { subs: a, cur: {}, tar: {}, adj: {}, ex: {}, deg: 'none', sem: 1 }; else S.cfg.subs = a; S.mx = null; S.hv = null; useSubs(); replan(); save(); ses = null; render(); },
   devpick(v) {
     if (!SUBJECTS[v]) return;
@@ -5345,7 +5347,7 @@ const DEVACT = {
     try { save(); } catch (e) { console.error('devrep save:', e); }
     repSub = 'all'; repPt = -1; go('report');
   },
-  devrst() { window.ENG_MOD?.pauseKan?.(); for (const k of ['oreumak-dev', 'oreumak-wr-dev', 'ienpo-dev', 'ienlock-dev', 'oreumak-pl-dev', 'oreumak-eng-dev']) try { localStorage.removeItem(k); } catch (e) {} try { sessionStorage.removeItem('oreumak-re'); sessionStorage.setItem('oreumak-top', '1'); history.scrollRestoration = 'manual'; } catch (e) {} document.body.classList.remove('rdy'); scrollTo(0, 0); location.reload(); },
+  devrst() { window.ENG_MOD?.pauseKan?.(); for (const k of ['oreumak-dev', 'oreumak-wr-dev', 'ienpo-dev', 'ienlock-dev', 'oreumak-pl-dev', 'oreumak-eng-dev', 'oreumak-eng-dev-mock']) try { localStorage.removeItem(k); } catch (e) {} try { sessionStorage.removeItem('oreumak-re'); sessionStorage.setItem('oreumak-top', '1'); history.scrollRestoration = 'manual'; } catch (e) {} document.body.classList.remove('rdy'); scrollTo(0, 0); location.reload(); },
   devfix(v) {
     if (devOn) return;
     if (v === 'bak') {

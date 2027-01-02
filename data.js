@@ -30700,7 +30700,7 @@ Old office computers are cleaned, repaired and given to schools.|the largest sch
   }
   // IEN_SAFE25_V1. all = 0 keeps goals, settings and words the student saved. One copy of the old record stays on this device.
   function resetStudy(all) {
-    resetActive();
+    resetActive(); dropMock(); // IEN_SAFE65_V1: 보던 시험도 함께 지운다
     const old = loadSt(), key = stKey();
     try { const raw = localStorage.getItem(key); if (raw && !isDev() && (old.solved || Object.keys(old.drafts).length || Object.keys(old.awlOk).length)) localStorage.setItem('oreumak-eng-bak', raw); } catch (e) {}
     try { localStorage.removeItem(key); } catch (e) {}
@@ -32777,7 +32777,7 @@ marvel,0,7y7m7K7C74625w6B3+7T7i3a eccentricity,0,6t7V7T7q6C5?3d6:7Z7f3i5j hypoth
   const FMK = () => stKey() + '-mock';
   const keepMock = () => { try { if (fullMock && !fullMock.end) localStorage.setItem(FMK(), JSON.stringify({ at: Date.now(), m: { ...fullMock, tid: null } })); } catch (e) {} };
   const dropMock = () => { try { localStorage.removeItem(FMK()); } catch (e) {} };
-  const savedMock = () => { try { const x = JSON.parse(localStorage.getItem(FMK())); return x && Date.now() - x.at < 864e5 && x.m && !x.m.end && Array.isArray(x.m.stages) ? x : null; } catch (e) { return null; } };
+  const savedMock = () => { try { const x = JSON.parse(localStorage.getItem(FMK())); return x && x.at > (ST.rz || 0) && Date.now() - x.at < 864e5 && x.m && !x.m.end && Array.isArray(x.m.stages) ? x : null; } catch (e) { return null; } };
   function resumeFullMock(renderFn) {
     const x = savedMock(); if (!x) return; stopTimer(); stopVgTimer(); mockAi = null; fullMock = x.m;
     for (const it of fullMock.data.lItems || []) { it.norm = dict50(it.nk || 'date').norm; if (it.seg) SEG50.set(it.script, it.seg); } // 채점 함수와 녹음 조각을 다시 붙인다
