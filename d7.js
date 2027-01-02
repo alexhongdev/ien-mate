@@ -1379,6 +1379,13 @@ n9: () => { const s = pk([2, 4, 5, 10]), z = pk([-2, -1.5, 1, 1.5, 2]), m = R(40
 n11: () => { const m = R(40, 90), e = R(10, 60) / 10; return N(`A 95% confidence interval for a mean is (${n(m - e)}, ${n(m + e)}). What was the sample mean?`, '신뢰구간에서 거꾸로 표본평균을 구하세요.', m, `표본평균은 구간의 한가운데예요. (${n(m - e)} + ${n(m + e)}) ÷ 2 = ${m}이에요.`); }
 });
 for (const [id, f] of Object.entries(RV)) { const u = id.replace(/^(x12|bi13|k1)b$/, '$1'); add(u, 'rv_' + id, f); }
+/* IEN_SAFE70_V1: 확인 시험을 여러 번 보면 문제가 겹치던 두 단원(x23, x12)에 숫자가 바뀌는 문제를 더한다 */
+for (const [u, k, f] of [
+['x23', 'b', () => { const a = R(2, 6), b = R(1, 3), m = R(2, 4), e = m ** b, v = a * b * (e + 1 / e) / 2; return N(`Find the gradient of y = ${a} sinh ${co(b, 'x')} at x = ln ${m}. (3 significant figures)`, '미분한 다음 x = ln의 값을 넣으세요.', +v.toPrecision(3), `${F('dy', 'dx')} = ${a * b} cosh ${co(b, 'x')}이에요. x = ln ${m}이면 e${S(b === 1 ? 'x' : b + 'x')} = ${e}이라 cosh ${co(b, 'x')} = ${F(`${e} + ${F(1, e)}`, 2)}이고, 답은 ${+v.toPrecision(3)}이에요.`, Math.max(.011, v * .006)); }],
+['x23', 'c', () => { const a = R(2, 6), c = R(1, 9), v = Math.asinh(c / a); return N(`Find the value of ∫ ${F('1', `√(x² + ${a * a})`)} dx from x = 0 to x = ${c}. (3 decimal places)`, 'arsinh로 적분하세요.', r(v, 3), `적분하면 arsinh(${F('x', a)})예요. arsinh(${F(c, a)}) − arsinh 0 = ln(${F(c, a)} + √(${F(c * c, a * a)} + 1)) = ${n(v, 3)}이에요.`); }],
+['x23', 'd', () => { const [p, q] = pk([[1, 2], [1, 3], [3, 5], [4, 5], [1, 5], [2, 3], [3, 4], [5, 7]]), v = Math.atanh(p / q); return N(`Use the logarithmic form to find artanh(${F(p, q)}). (3 decimal places)`, 'artanh의 로그 꼴을 쓰세요.', r(v, 3), `artanh x = ${F(1, 2)} ln(${F('1 + x', '1 − x')})이에요. ${F(1, 2)} ln(${F(q + p, q - p)}) = ${n(v, 3)}이에요.`); }],
+['x12', 'c', () => { const k = R(1, 3), m = R(1, 2), d = m + 1 + k, A = R(1, 4), C = R(1, 5), y1 = A + C, v = A * 2 ** (m + 1) + C / 2 ** k; return N(`${F('dy', 'dx')} + ${F(k === 1 ? 'y' : k + 'y', 'x')} = ${A * d}x${m === 1 ? '' : S(m)} and y = ${y1} when x = 1. Find y when x = 2. (3 significant figures)`, '적분인자를 써서 y를 구한 다음 x = 2를 넣으세요.', +v.toPrecision(3), `적분인자는 ${k === 1 ? 'x' : 'x' + S(k)}예요. y = ${A === 1 ? '' : A}x${S(m + 1)} + ${F(C, k === 1 ? 'x' : 'x' + S(k))}이고 x = 2이면 ${+v.toPrecision(3)}이에요.`, Math.max(.011, v * .006)); }]
+]) add(u, 'rv_' + u + k, f);
 /* ── 3. 그래프 읽기. 모눈 위에 그려서 값을 직접 읽는다 ── */
 const V = ['var(--l1)', 'var(--l2)', 'var(--l3)'];
 const plot = o => {
@@ -3187,4 +3194,4 @@ window.HAND61 = () => {
   V('padx26', r => { const m = r(2, 6), A = r(1, 4), e = m === 2 ? 'e²ˣ' : `e<sup>${m}x</sup>`, B = m * A; return { q: `Consider y″ − ${2 * m}y′ + ${m * m}y = 0, with y(0) = ${A} and y′(0) = 0.`, p: [[null, null, `(m − ${m})² = 0.`, `C${e} would require C = ${A} but then y′(0) = ${B}.`], [null, null, `y = (A + Bx)${e}.`, `A = ${A} and B + ${m}A = 0, so B = −${B}.`, `The exponential never vanishes, so x = ${F(1, m)}.`]] }; });
 };
 
-;(window.IEN_GOT = window.IEN_GOT || {}).d7 = '1994fc42';
+;(window.IEN_GOT = window.IEN_GOT || {}).d7 = '948ad1ff';
